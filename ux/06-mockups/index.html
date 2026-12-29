@@ -1,0 +1,2078 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Mestral RPG · Mockups hi-fi A6 — telas-chave em 360×800 e 1280×720</title>
+<meta name="description" content="Mockups hi-fi da reconstrução UI-driven do Mestral RPG (card A6): 23 telas-chave em 360×800 e 1280×720, consumindo os tokens e componentes do design system «Vela e tinta» nos dois temas (escuro padrão, claro opcional). Arquivo único offline.">
+<link rel="icon" href="data:,">
+<style>
+/* =====================================================================
+   Mestral RPG — Mockups hi-fi (Card A6) · arquivo único offline
+   Consome os tokens e as classes .ms-* do design system A5/T
+   («Vela e tinta»): escuro = :root (padrão), claro = [data-tema="claro"].
+   Documento: prefixo .mk- · frames do app: prefixo .ap- (shell) e .fr-.
+   ===================================================================== */
+
+/* ---------- TOKENS · ESCURO (padrão) — cópia literal do DS §2 ---------- */
+:root{
+  /* ---------- COR · superfícies ---------- */
+  --cor-fundo: #12100d;
+  --cor-superficie-1: #1c1915;
+  --cor-superficie-2: #26221c;
+  --cor-superficie-3: #332d24;
+  --cor-superficie-selecionada: #3a2f1c;
+  --cor-linha: #3d362c;
+  --cor-linha-forte: #7d6f58;
+  --cor-borda-campo: #8a7b62;
+
+  /* ---------- COR · texto ---------- */
+  --cor-texto: #f2e8d5;
+  --cor-texto-2: #c4b79e;
+  --cor-texto-3: #a3967e;
+  --cor-texto-desabilitado: #8b806d;
+  --cor-texto-sobre-primaria: #1b1405;
+  --cor-texto-sobre-destrutivo: #ffffff;
+
+  /* ---------- COR · ação e marca ---------- */
+  --cor-primaria: #f0b24a;
+  --cor-primaria-hover: #f7c468;
+  --cor-primaria-pressionada: #d29a3a;
+  --cor-primaria-suave: #3a2f1c;
+  --cor-destrutivo: #b23a31;
+  --cor-destrutivo-hover: #c1483f;
+  --cor-destrutivo-pressionado: #97302a;
+  --cor-destrutivo-borda: #e8847a;
+  --cor-foco: #9bd4ff;
+
+  /* ---------- COR · semântica ---------- */
+  --cor-sucesso: #85d6a3;
+  --cor-sucesso-fundo: #16281f;
+  --cor-sucesso-borda: #3f7d5e;
+  --cor-aviso: #f4c66a;
+  --cor-aviso-fundo: #2b2415;
+  --cor-aviso-borda: #8a6f33;
+  --cor-erro: #ff9c90;
+  --cor-erro-fundo: #2c1614;
+  --cor-erro-borda: #b04a41;
+  --cor-info: #9bd4ff;
+  --cor-info-fundo: #14222e;
+  --cor-info-borda: #3d6e8f;
+
+  /* ---------- COR · participantes ---------- */
+  --cor-participante-1: #ffb86b;
+  --cor-participante-2: #a5d68a;
+  --cor-participante-3: #82c9f0;
+  --cor-participante-4: #d9a3ec;
+  --cor-participante-5: #ecd27f;
+  --cor-participante-6: #ff9e9e;
+
+  /* ---------- TIPOGRAFIA ---------- */
+  --fonte-titulo: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+  --fonte-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-dado: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", "Courier New", monospace;
+  --t-xs: 12px;
+  --t-sm: 13px;
+  --t-md: 15px;
+  --t-lg: 17px;
+  --t-xl: 20px;
+  --t-2xl: 26px;
+  --t-3xl: 34px;
+  --t-num: 30px;
+  --lh-apertada: 1.2;
+  --lh-titulo: 1.3;
+  --lh-corpo: 1.5;
+  --lh-leitura: 1.65;
+  --peso-normal: 400;
+  --peso-medio: 500;
+  --peso-forte: 600;
+  --peso-maximo: 700;
+  --esp-letra-kicker: 0.08em;
+
+  /* ---------- ESPAÇAMENTO (base 4) ---------- */
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-5: 20px;
+  --esp-6: 24px;
+  --esp-7: 32px;
+  --esp-8: 40px;
+  --esp-9: 48px;
+  --esp-10: 64px;
+
+  /* ---------- RAIO ---------- */
+  --raio-xs: 4px;
+  --raio-sm: 6px;
+  --raio-md: 10px;
+  --raio-lg: 14px;
+  --raio-pilula: 999px;
+
+  /* ---------- SOMBRA / ELEVAÇÃO ---------- */
+  --sombra-1: 0 1px 2px rgba(0,0,0,.45);
+  --sombra-2: 0 6px 16px rgba(0,0,0,.5);
+  --sombra-3: 0 16px 40px rgba(0,0,0,.6);
+
+  /* ---------- MOVIMENTO ---------- */
+  --dur-rapida: 120ms;
+  --dur-media: 180ms;
+  --dur-lenta: 280ms;
+  --ease-saida: cubic-bezier(.2,.7,.3,1);
+  --ease-entrada: cubic-bezier(.4,0,1,1);
+  --ease-padrao: cubic-bezier(.4,0,.2,1);
+
+  /* ---------- MEDIDAS FIXAS ---------- */
+  --alvo-min: 44px;
+  --alvo-campo: 48px;
+  --altura-cabecalho: 56px;
+  --altura-aba-celular: 56px;
+  --altura-aba-desktop: 48px;
+  --largura-coluna: 880px;
+  --largura-dialogo: 520px;
+
+  /* ---------- CAMADAS ---------- */
+  --z-banner: 10;
+  --z-compositor: 20;
+  --z-dock: 30;
+  --z-dialogo: 50;
+  --z-toast: 60;
+}
+
+/* ---------- TEMA CLARO — os MESMOS nomes de token (ADR-0009) ----------
+   Vale em <html data-tema="claro"> (app) e em qualquer frame [data-tema="claro"].
+   Nenhum componente é duplicado: tudo lê os mesmos tokens. */
+html[data-tema="claro"], [data-tema="claro"]{
+  --cor-fundo: #ece3d0;
+  --cor-superficie-1: #faf5e9;
+  --cor-superficie-2: #fffcf4;
+  --cor-superficie-3: #e4d9c1;
+  --cor-superficie-selecionada: #f7e7c2;
+  --cor-linha: #d6c9ae;
+  --cor-linha-forte: #8a7a5f;
+  --cor-borda-campo: #75664c;
+
+  --cor-texto: #1f180e;
+  --cor-texto-2: #473d2e;
+  --cor-texto-3: #615642;
+  --cor-texto-desabilitado: #958974;
+  --cor-texto-sobre-primaria: #fffdf7;
+  --cor-texto-sobre-destrutivo: #ffffff;
+
+  --cor-primaria: #82540a;
+  --cor-primaria-hover: #6c4505;
+  --cor-primaria-pressionada: #573703;
+  --cor-primaria-suave: #f7e7c2;
+  --cor-destrutivo: #b23a31;
+  --cor-destrutivo-hover: #c1483f;
+  --cor-destrutivo-pressionada: #97302a;
+  --cor-destrutivo-borda: #b23a31;
+  --cor-foco: #1f5f99;
+
+  --cor-sucesso: #1e6b3f;
+  --cor-sucesso-fundo: #e3f2e7;
+  --cor-sucesso-borda: #3f8a5e;
+  --cor-aviso: #7a5200;
+  --cor-aviso-fundo: #fbf0d2;
+  --cor-aviso-borda: #a8791f;
+  --cor-erro: #9b2c22;
+  --cor-erro-fundo: #fbe4e0;
+  --cor-erro-borda: #b85248;
+  --cor-info: #1b5a86;
+  --cor-info-fundo: #e2eef8;
+  --cor-info-borda: #3f7fa8;
+
+  --cor-participante-1: #8a4a00;
+  --cor-participante-2: #3c6b1f;
+  --cor-participante-3: #155f86;
+  --cor-participante-4: #6f3d85;
+  --cor-participante-5: #6b5400;
+  --cor-participante-6: #99403f;
+
+  --sombra-1: 0 1px 2px rgba(60,45,20,.16);
+  --sombra-2: 0 6px 16px rgba(60,45,20,.20);
+  --sombra-3: 0 16px 40px rgba(60,45,20,.24);
+  color-scheme: light;
+}
+
+/* =====================================================================
+   BASE
+   ===================================================================== */
+*, *::before, *::after{ box-sizing: border-box; }
+html{ color-scheme: dark; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html[data-tema="claro"]{ color-scheme: light; }
+body{
+  margin: 0; background: var(--cor-fundo); color: var(--cor-texto);
+  font-family: var(--fonte-ui); font-size: var(--t-md); line-height: var(--lh-corpo);
+  -webkit-font-smoothing: antialiased;
+}
+img, svg{ max-width: 100%; }
+code, kbd, pre, samp{ font-family: var(--fonte-dado); }
+:focus-visible{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+::selection{ background: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); }
+.ms-icone{ fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mk-sr{ position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* =====================================================================
+   COMPONENTES .ms-* — cópia fiel do design system A5/T (C1–C22)
+   ===================================================================== */
+
+/* C1 · BOTÃO */
+.ms-btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-2);
+  min-height: var(--alvo-min); padding: 0 var(--esp-4); margin: 0;
+  border: 1px solid transparent; border-radius: var(--raio-md);
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-forte); line-height: 1.1;
+  letter-spacing: .01em; text-align: center; text-decoration: none; white-space: nowrap;
+  cursor: default; user-select: none; vertical-align: middle;
+  transition: background-color var(--dur-rapida) var(--ease-padrao), border-color var(--dur-rapida) var(--ease-padrao),
+              color var(--dur-rapida) var(--ease-padrao), transform var(--dur-rapida) var(--ease-saida),
+              box-shadow var(--dur-rapida) var(--ease-padrao);
+}
+.ms-btn svg{ width: 20px; height: 20px; flex: none; }
+.ms-btn--primario{ background: var(--cor-primaria); border-color: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); box-shadow: var(--sombra-1); }
+.ms-btn--primario:hover, .ms-btn--primario.is-hover{ background: var(--cor-primaria-hover); border-color: var(--cor-primaria-hover); }
+.ms-btn--primario:active, .ms-btn--primario.is-pressionado{ background: var(--cor-primaria-pressionada); border-color: var(--cor-primaria-pressionada); box-shadow: none; transform: translateY(1px); }
+.ms-btn--secundario{ background: transparent; border-color: var(--cor-borda-campo); color: var(--cor-texto); }
+.ms-btn--secundario:hover, .ms-btn--secundario.is-hover{ background: var(--cor-superficie-2); border-color: var(--cor-texto-2); }
+.ms-btn--secundario:active, .ms-btn--secundario.is-pressionado{ background: var(--cor-superficie-3); border-color: var(--cor-texto-2); transform: translateY(1px); }
+.ms-btn--destrutivo{ background: var(--cor-destrutivo); border-color: var(--cor-destrutivo-borda); color: var(--cor-texto-sobre-destrutivo); }
+.ms-btn--destrutivo:hover, .ms-btn--destrutivo.is-hover{ background: var(--cor-destrutivo-hover); }
+.ms-btn--destrutivo:active, .ms-btn--destrutivo.is-pressionado{ background: var(--cor-destrutivo-pressionado); transform: translateY(1px); }
+.ms-btn--terciario{ background: transparent; border-color: transparent; color: var(--cor-texto-2); padding: 0 var(--esp-2); text-decoration: underline; text-underline-offset: 3px; font-weight: var(--peso-medio); }
+.ms-btn--terciario:hover, .ms-btn--terciario.is-hover{ color: var(--cor-texto); background: var(--cor-superficie-1); }
+.ms-btn--terciario:active, .ms-btn--terciario.is-pressionado{ background: var(--cor-superficie-2); color: var(--cor-texto); }
+.ms-btn:disabled, .ms-btn[aria-disabled="true"], .ms-btn.is-desabilitado{
+  background: var(--cor-superficie-2) !important; border: 1px dashed var(--cor-linha-forte) !important;
+  color: var(--cor-texto-desabilitado) !important; box-shadow: none !important; cursor: not-allowed; transform: none !important;
+}
+.ms-btn--48{ min-height: 48px; padding: 0 var(--esp-5); }
+.ms-btn--icone{ width: var(--alvo-min); min-width: var(--alvo-min); padding: 0; }
+.ms-btn--bloco{ display: flex; width: 100%; }
+.ms-girando{
+  display: inline-block; width: 16px; height: 16px; flex: none; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent; animation: ms-girar 800ms linear infinite;
+}
+@keyframes ms-girar{ to{ transform: rotate(360deg); } }
+
+/* C2 · CAMPO */
+.ms-campo{ display: flex; flex-direction: column; gap: 6px; }
+.ms-campo__rotulo{ font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-texto-2); }
+.ms-campo__rotulo .ms-campo__opc{ font-weight: var(--peso-normal); color: var(--cor-texto-3); }
+.ms-campo__controle{ position: relative; display: flex; align-items: center; }
+.ms-campo__entrada{
+  display: block; width: 100%; min-height: var(--alvo-campo); padding: 11px var(--esp-3); margin: 0;
+  background: var(--cor-superficie-2); color: var(--cor-texto);
+  border: 1px solid var(--cor-borda-campo); border-radius: var(--raio-md);
+  font-family: var(--fonte-ui); font-size: 16px; line-height: 1.4;
+  transition: border-color var(--dur-rapida) var(--ease-padrao), background-color var(--dur-rapida) var(--ease-padrao);
+  -webkit-appearance: none; appearance: none;
+}
+.ms-campo__entrada::placeholder{ color: var(--cor-texto-3); opacity: 1; }
+.ms-campo__entrada:focus-visible, .ms-campo__entrada.is-foco{
+  outline: 2px solid var(--cor-foco); outline-offset: 2px; border-color: var(--cor-foco); background: var(--cor-superficie-2);
+}
+.ms-campo__entrada:disabled, .ms-campo__entrada.is-desabilitado{
+  background: var(--cor-fundo); border-style: dashed; border-color: var(--cor-linha-forte); color: var(--cor-texto-desabilitado); cursor: not-allowed;
+}
+textarea.ms-campo__entrada{ min-height: 132px; padding: 12px var(--esp-3); line-height: var(--lh-leitura); resize: vertical; }
+.ms-campo--erro .ms-campo__entrada{ border-color: var(--cor-erro); box-shadow: inset 0 0 0 1px var(--cor-erro); background: var(--cor-superficie-2); }
+.ms-campo__dica{ font-size: var(--t-sm); color: var(--cor-texto-3); }
+.ms-campo__erro{ display: flex; align-items: flex-start; gap: 6px; font-size: var(--t-sm); font-weight: var(--peso-medio); color: var(--cor-erro); }
+.ms-campo__erro svg{ width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.ms-campo__contagem{ font-size: var(--t-xs); color: var(--cor-texto-3); text-align: right; font-variant-numeric: tabular-nums; }
+.ms-busca .ms-campo__entrada{ padding-left: 42px; padding-right: 52px; }
+.ms-busca__icone{ position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--cor-texto-3); pointer-events: none; }
+.ms-busca__limpar{ position: absolute; right: 2px; top: 50%; transform: translateY(-50%); }
+
+/* C3 · SELEÇÃO */
+.ms-selecao{
+  display: block; width: 100%; min-height: var(--alvo-campo); padding: 0 44px 0 var(--esp-3); margin: 0;
+  background-color: var(--cor-superficie-2); color: var(--cor-texto);
+  border: 1px solid var(--cor-borda-campo); border-radius: var(--raio-md);
+  font-family: var(--fonte-ui); font-size: 16px; font-weight: var(--peso-medio); line-height: 1.4;
+  -webkit-appearance: none; appearance: none; cursor: default;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c4b79e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 20px 20px;
+}
+.ms-selecao:disabled, .ms-selecao.is-desabilitado{ background-color: var(--cor-fundo); border-style: dashed; border-color: var(--cor-linha-forte); color: var(--cor-texto-desabilitado); cursor: not-allowed; }
+.ms-caixa{
+  display: flex; align-items: center; gap: var(--esp-3); min-height: 56px; padding: var(--esp-2) var(--esp-3);
+  border: 1px solid var(--cor-linha); border-radius: var(--raio-md); background: var(--cor-superficie-1);
+  cursor: default; position: relative;
+}
+.ms-caixa__marca{
+  width: 22px; height: 22px; flex: none; display: grid; place-items: center;
+  border: 2px solid var(--cor-borda-campo); border-radius: var(--raio-xs); background: var(--cor-superficie-2);
+}
+.ms-caixa.is-selecionado{ border-color: var(--cor-primaria); background: var(--cor-primaria-suave); }
+.ms-caixa__texto{ display: flex; flex-direction: column; gap: 1px; min-width: 0; font-size: var(--t-md); }
+.ms-caixa__texto b{ font-weight: var(--peso-forte); color: var(--cor-texto); }
+.ms-caixa__texto small{ font-size: var(--t-sm); color: var(--cor-texto-2); }
+
+/* C4 · CHIP */
+.ms-chip{
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: var(--alvo-min); padding: 0 var(--esp-3); margin: 0;
+  border-radius: var(--raio-pilula); border: 1.5px dashed var(--cor-borda-campo);
+  background: transparent; color: var(--cor-texto); font-family: var(--fonte-ui); font-size: var(--t-sm);
+  font-weight: var(--peso-forte); line-height: 1; white-space: nowrap; cursor: default;
+}
+.ms-chip--mono{ font-family: var(--fonte-dado); font-size: var(--t-sm); }
+.ms-chip svg{ width: 16px; height: 16px; flex: none; }
+.ms-chip--ligado{ border-style: solid; border-color: var(--cor-primaria); background: var(--cor-primaria-suave); }
+.ms-chip:disabled, .ms-chip.is-desabilitado{ background: transparent; border-color: var(--cor-linha-forte); color: var(--cor-texto-desabilitado); cursor: not-allowed; }
+
+/* C5 · ABAS DO DESKTOP + SUB-ABAS */
+.ms-abas{ display: flex; gap: var(--esp-1); border-bottom: 1px solid var(--cor-linha); overflow-x: auto; }
+.ms-aba{
+  position: relative; display: inline-flex; align-items: center; gap: var(--esp-2);
+  min-height: var(--altura-aba-desktop); padding: 0 var(--esp-4);
+  color: var(--cor-texto-2); text-decoration: none; font-size: var(--t-md); font-weight: var(--peso-medio);
+  white-space: nowrap; border-radius: var(--raio-sm) var(--raio-sm) 0 0;
+}
+.ms-aba svg{ width: 20px; height: 20px; flex: none; }
+.ms-aba[aria-current="page"], .ms-aba.is-ativa{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-aba[aria-current="page"]::after, .ms-aba.is-ativa::after{
+  content: ""; position: absolute; left: var(--esp-3); right: var(--esp-3); bottom: -1px; height: 3px;
+  border-radius: 3px 3px 0 0; background: var(--cor-primaria);
+}
+.ms-aba__badge{
+  display: inline-flex; align-items: center; min-height: 20px; padding: 0 7px; border-radius: var(--raio-pilula);
+  background: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); font-size: 11px; font-weight: var(--peso-maximo);
+  letter-spacing: .02em; line-height: 1;
+}
+.ms-aba__badge--suave{ background: var(--cor-superficie-3); color: var(--cor-texto); border: 1px solid var(--cor-linha-forte); }
+.ms-subabas{ display: flex; gap: var(--esp-1); border-bottom: 1px solid var(--cor-linha); overflow-x: auto; }
+.ms-subaba{
+  display: inline-flex; align-items: center; min-height: var(--alvo-min); padding: 0 var(--esp-3);
+  background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: var(--raio-sm) var(--raio-sm) 0 0;
+  color: var(--cor-texto-2); font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-medio); cursor: default; white-space: nowrap;
+}
+.ms-subaba[aria-selected="true"], .ms-subaba.is-ativa{ color: var(--cor-texto); font-weight: var(--peso-forte); border-bottom-color: var(--cor-primaria); }
+
+/* C6 · DOCK DO CELULAR */
+.ms-dock{
+  display: flex; align-items: stretch; flex: none; background: var(--cor-superficie-1);
+  border-top: 1px solid var(--cor-linha-forte); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.ms-dock__item{
+  position: relative; flex: 1 1 0; min-width: var(--alvo-min); min-height: var(--altura-aba-celular);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 7px 2px 5px; color: var(--cor-texto-2); text-decoration: none;
+  background: transparent; border: 0; font-family: var(--fonte-ui); cursor: default;
+  font-size: var(--t-xs); font-weight: var(--peso-medio); line-height: 1.1; text-align: center;
+}
+.ms-dock__item svg{ width: 24px; height: 24px; flex: none; }
+.ms-dock__item[aria-current="page"], .ms-dock__item.is-ativa{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-dock__item[aria-current="page"]::before, .ms-dock__item.is-ativa::before{
+  content: ""; position: absolute; top: -1px; left: 14px; right: 14px; height: 3px;
+  background: var(--cor-primaria); border-radius: 0 0 3px 3px;
+}
+.ms-dock__badge{
+  position: absolute; top: 2px; right: 2px; display: inline-flex; align-items: center; min-height: 16px; padding: 0 4px;
+  border-radius: var(--raio-pilula); background: var(--cor-primaria); color: var(--cor-texto-sobre-primaria);
+  font-size: 10px; font-weight: var(--peso-maximo); letter-spacing: 0; line-height: 1;
+}
+.ms-dock__badge--suave{ background: var(--cor-superficie-3); color: var(--cor-texto); border: 1px solid var(--cor-linha-forte); }
+
+/* C7 · CARTÃO */
+.ms-cartao{
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg);
+  padding: var(--esp-4); box-shadow: var(--sombra-1); color: var(--cor-texto);
+}
+.ms-cartao--selecionado{ border-color: var(--cor-primaria); background: var(--cor-primaria-suave); box-shadow: inset 0 0 0 1px var(--cor-primaria); }
+.ms-cartao--erro{ border-color: var(--cor-erro-borda); background: var(--cor-erro-fundo); }
+.ms-cartao__titulo{ margin: 0 0 var(--esp-1); font-size: var(--t-lg); font-weight: var(--peso-forte); line-height: var(--lh-titulo); color: var(--cor-texto); }
+.ms-cartao__meta{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-cartao__linha{ display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3); }
+
+/* C8 · LISTA */
+.ms-lista{ list-style: none; margin: 0; padding: 0; overflow: hidden; background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg); }
+.ms-lista__linha{
+  display: flex; align-items: center; gap: var(--esp-3); min-height: 56px; padding: var(--esp-2) var(--esp-4);
+  border-top: 1px solid var(--cor-linha); color: var(--cor-texto); text-decoration: none; background: transparent;
+  font-size: var(--t-md);
+}
+.ms-lista__linha:first-child{ border-top: 0; }
+.ms-lista__principal{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ms-lista__titulo{ font-weight: var(--peso-forte); line-height: 1.35; }
+.ms-lista__meta{ font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-lista__fim{ flex: none; display: inline-flex; align-items: center; gap: var(--esp-2); color: var(--cor-texto-2); font-size: var(--t-sm); }
+.ms-lista__fim svg{ width: 20px; height: 20px; }
+.ms-lista__linha.is-selecionada{ background: var(--cor-primaria-suave); box-shadow: inset 3px 0 0 var(--cor-primaria); }
+.ms-lista__linha[aria-disabled="true"], .ms-lista__linha.is-desabilitado{ color: var(--cor-texto-desabilitado); cursor: not-allowed; }
+
+/* C9–C12 · FEED E LINHA DO EVENTO */
+.ms-feed{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-evento{
+  --cor-participante: var(--cor-linha-forte);
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-left: 3px solid var(--cor-participante);
+  border-radius: var(--raio-md); padding: var(--esp-3) var(--esp-4); box-shadow: var(--sombra-1);
+  color: var(--cor-texto); font-size: var(--t-md); line-height: var(--lh-corpo);
+}
+.ms-evento--p1{ --cor-participante: var(--cor-participante-1); }
+.ms-evento--p2{ --cor-participante: var(--cor-participante-2); }
+.ms-evento--p3{ --cor-participante: var(--cor-participante-3); }
+.ms-evento--p4{ --cor-participante: var(--cor-participante-4); }
+.ms-evento--p5{ --cor-participante: var(--cor-participante-5); }
+.ms-evento--p6{ --cor-participante: var(--cor-participante-6); }
+.ms-evento__cabecalho{ display: flex; align-items: center; flex-wrap: wrap; gap: var(--esp-2); margin-bottom: 4px; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-evento__autor{ font-size: var(--t-md); font-weight: var(--peso-forte); color: var(--cor-participante); }
+.ms-evento__hora{ font-family: var(--fonte-dado); font-size: 12px; color: var(--cor-texto-3); }
+.ms-evento__corpo{ margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ms-evento__nota{ margin: var(--esp-1) 0 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-evento__acao{ margin-top: var(--esp-2); display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.ms-evento__link{
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--alvo-min); padding: 0 var(--esp-2);
+  color: var(--cor-primaria); font-weight: var(--peso-forte); text-decoration: underline; text-underline-offset: 3px; border-radius: var(--raio-sm);
+}
+.ms-evento__link svg{ width: 18px; height: 18px; }
+.ms-evento--sussurro{ background: var(--cor-info-fundo); border: 1.5px dashed var(--cor-info-borda); border-left: 3px solid var(--cor-info); }
+.ms-evento--sussurro .ms-evento__nota{ color: var(--cor-info); }
+.ms-evento--sussurro .ms-evento__autor{ color: var(--cor-info); }
+.ms-evento--rolagem{ border-left-color: var(--cor-participante); }
+.ms-rolagem__equacao{
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 2px 0 6px;
+  font-family: var(--fonte-dado); font-size: var(--t-lg); line-height: 1.4;
+}
+.ms-rolagem__expr{ color: var(--cor-texto-2); }
+.ms-rolagem__dado{ color: var(--cor-texto); }
+.ms-rolagem__descartado{ color: var(--cor-texto-3); text-decoration: line-through; text-decoration-thickness: 2px; }
+.ms-rolagem__sinal{ color: var(--cor-texto-3); }
+.ms-rolagem__total{ font-size: var(--t-num); font-weight: var(--peso-maximo); color: var(--cor-texto); line-height: 1; }
+.ms-rolagem__total--critico{ color: var(--cor-primaria); }
+.ms-rolagem__veredito{ display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2); }
+.ms-rolagem__detalhe{ font-size: var(--t-sm); color: var(--cor-texto-2); margin: 0; }
+.ms-evento--privada{ background: var(--cor-superficie-2); border-style: solid; }
+.ms-evento--pendente{ background: transparent; border: 1.5px dashed var(--cor-linha-forte); border-left: 3px solid var(--cor-linha-forte); box-shadow: none; color: var(--cor-texto-2); }
+.ms-evento--rejeitada{ background: var(--cor-erro-fundo); border-color: var(--cor-erro-borda); border-left-color: var(--cor-erro); }
+.ms-evento--rejeitada .ms-evento__erro{ margin: 0; color: var(--cor-erro); font-weight: var(--peso-medio); }
+.ms-evento--handout{ border-left-color: var(--cor-aviso); }
+.ms-evento--handout .ms-evento__titulo{ margin: 0 0 4px; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo); color: var(--cor-texto); }
+.ms-evento--handout .ms-evento__corpo{ color: var(--cor-texto-2); }
+.ms-evento--nota .ms-evento__titulo, .ms-evento--sessao .ms-evento__titulo{ margin: 0; font-weight: var(--peso-forte); }
+.ms-evento--combate{ border-left-color: var(--cor-aviso); }
+.ms-evento--hp{ border-left-color: var(--cor-sucesso); }
+.ms-evento--hp .ms-rolagem__equacao{ font-size: var(--t-md); }
+
+/* C13 · SELO */
+.ms-selo{
+  display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 8px;
+  border-radius: var(--raio-pilula); border: 1px solid var(--cor-linha-forte); background: transparent;
+  font-family: var(--fonte-ui); font-size: var(--t-xs); font-weight: var(--peso-forte); line-height: 1.1;
+  letter-spacing: .02em; white-space: nowrap; color: var(--cor-texto-2);
+}
+.ms-selo svg{ width: 13px; height: 13px; flex: none; }
+.ms-selo--neutro{ border-color: var(--cor-linha-forte); color: var(--cor-texto-2); }
+.ms-selo--atencao{ background: var(--cor-primaria); border-color: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); }
+.ms-selo--sucesso{ background: var(--cor-sucesso-fundo); border-color: var(--cor-sucesso-borda); color: var(--cor-sucesso); }
+.ms-selo--erro{ background: var(--cor-erro-fundo); border-color: var(--cor-erro-borda); color: var(--cor-erro); }
+.ms-selo--aviso{ background: var(--cor-aviso-fundo); border-color: var(--cor-aviso-borda); color: var(--cor-aviso); }
+.ms-selo--info{ background: var(--cor-info-fundo); border-color: var(--cor-info-borda); color: var(--cor-info); }
+.ms-selo--pendente{ border-style: dashed; border-color: var(--cor-borda-campo); color: var(--cor-texto-2); }
+.ms-selo--cache{
+  border-style: dashed; border-color: var(--cor-linha-forte); color: var(--cor-texto);
+  background: repeating-linear-gradient(-45deg, transparent 0 4px, var(--cor-superficie-3) 4px 7px);
+}
+.ms-selo--privado{ background: var(--cor-superficie-3); border-color: var(--cor-borda-campo); color: var(--cor-texto); }
+
+/* C14 · TOAST (estático dentro do frame) */
+.ms-toasts{ display: flex; flex-direction: column; gap: var(--esp-2); margin: 0; padding: 0; list-style: none; width: 100%; max-width: 440px; }
+.ms-toast{
+  display: flex; align-items: flex-start; gap: var(--esp-3);
+  background: var(--cor-superficie-2); border: 1px solid var(--cor-linha-forte); border-left: 4px solid var(--cor-info);
+  border-radius: var(--raio-md); padding: var(--esp-3) var(--esp-2) var(--esp-3) var(--esp-4); box-shadow: var(--sombra-3);
+  color: var(--cor-texto); font-size: var(--t-md); line-height: var(--lh-corpo);
+}
+.ms-toast__icone{ width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--cor-info); }
+.ms-toast__corpo{ flex: 1 1 auto; min-width: 0; }
+.ms-toast__titulo{ margin: 0; font-weight: var(--peso-forte); }
+.ms-toast__texto{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-toast__fechar{
+  display: inline-flex; align-items: center; justify-content: center; width: var(--alvo-min); height: var(--alvo-min); flex: none;
+  background: transparent; border: 0; border-radius: var(--raio-sm); color: var(--cor-texto-2); cursor: default;
+}
+.ms-toast__fechar svg{ width: 18px; height: 18px; }
+.ms-toast--sucesso{ border-left-color: var(--cor-sucesso); }
+.ms-toast--sucesso .ms-toast__icone{ color: var(--cor-sucesso); }
+.ms-toast--erro{ border-left-color: var(--cor-erro); }
+.ms-toast--erro .ms-toast__icone{ color: var(--cor-erro); }
+.ms-toast--aviso{ border-left-color: var(--cor-aviso); }
+.ms-toast--aviso .ms-toast__icone{ color: var(--cor-aviso); }
+
+/* C15 · DIÁLOGO (caixa; o scrim do frame é .ap-scrim) */
+.ms-dialogo__caixa{
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha-forte); border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-3); padding: var(--esp-5); display: flex; flex-direction: column; gap: var(--esp-3); width: 100%;
+}
+.ms-dialogo__cabeca{ display: flex; align-items: flex-start; justify-content: space-between; gap: var(--esp-3); }
+.ms-dialogo__titulo{ margin: 0; text-wrap: balance; font-family: var(--fonte-titulo); font-size: var(--t-xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-dialogo__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); }
+.ms-dialogo__texto b{ color: var(--cor-texto); }
+.ms-dialogo__consequencia{ margin: 0; padding: var(--esp-3); border-radius: var(--raio-md); background: var(--cor-erro-fundo); border: 1px solid var(--cor-erro-borda); color: var(--cor-erro); font-size: var(--t-sm); line-height: 1.5; }
+.ms-dialogo__acoes{ display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--esp-2); margin-top: var(--esp-2); }
+.ms-dialogo__acoes .ms-btn{ flex: 1 1 auto; }
+
+/* C16 · ESTADO VAZIO */
+.ms-vazio{ display: flex; flex-direction: column; align-items: center; gap: var(--esp-3); padding: var(--esp-8) var(--esp-4); text-align: center; color: var(--cor-texto); }
+.ms-vazio__icone{
+  display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  background: var(--cor-superficie-2); border: 1px solid var(--cor-linha-forte); color: var(--cor-texto-2);
+}
+.ms-vazio__icone svg{ width: 28px; height: 28px; }
+.ms-vazio__titulo{ margin: 0; text-wrap: balance; font-family: var(--fonte-titulo); font-size: var(--t-xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); }
+.ms-vazio__texto{ margin: 0; max-width: 40ch; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); }
+.ms-vazio--compacto{ padding: var(--esp-5) var(--esp-3); }
+
+/* C17 · ESQUELETO */
+.ms-esqueleto{
+  display: block; height: 14px; border-radius: var(--raio-xs); background: var(--cor-superficie-3);
+  animation: ms-pulsar 1400ms var(--ease-padrao) infinite;
+}
+.ms-esqueleto--titulo{ height: 18px; width: 42%; }
+.ms-esqueleto--texto{ width: 92%; }
+.ms-esqueleto--texto-2{ width: 76%; }
+.ms-esqueleto--curto{ width: 38%; }
+.ms-esqueleto--avatar{ width: 28px; height: 28px; border-radius: 50%; flex: none; }
+.ms-esqueleto-lista{ display: flex; flex-direction: column; gap: 10px; padding: var(--esp-3) var(--esp-4); }
+.ms-esqueleto-lista[role="status"]{ background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg); }
+.ms-esqueleto-lista__linha{ display: flex; align-items: center; gap: var(--esp-3); }
+.ms-esqueleto-lista__linha > div{ flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; }
+@keyframes ms-pulsar{ 0%, 100%{ opacity: 1; } 50%{ opacity: .5; } }
+
+/* C18 · ALERTA E BANNERS */
+.ms-alerta{
+  display: flex; align-items: flex-start; gap: var(--esp-3); padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--cor-erro-borda); border-left: 4px solid var(--cor-erro); border-radius: var(--raio-md);
+  background: var(--cor-erro-fundo); color: var(--cor-texto); font-size: var(--t-md); line-height: var(--lh-corpo);
+}
+.ms-alerta__icone{ width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--cor-erro); }
+.ms-alerta__corpo{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ms-alerta__titulo{ margin: 0; font-weight: var(--peso-forte); color: var(--cor-erro); }
+.ms-alerta__texto{ margin: 0; color: var(--cor-texto); font-size: var(--t-sm); line-height: var(--lh-corpo); }
+.ms-alerta__acao{ display: flex; flex-wrap: wrap; gap: var(--esp-2); margin-top: 4px; }
+.ms-alerta--aviso{ border-color: var(--cor-aviso-borda); border-left-color: var(--cor-aviso); background: var(--cor-aviso-fundo); }
+.ms-alerta--aviso .ms-alerta__icone, .ms-alerta--aviso .ms-alerta__titulo{ color: var(--cor-aviso); }
+.ms-alerta--sucesso{ border-color: var(--cor-sucesso-borda); border-left-color: var(--cor-sucesso); background: var(--cor-sucesso-fundo); }
+.ms-alerta--sucesso .ms-alerta__icone, .ms-alerta--sucesso .ms-alerta__titulo{ color: var(--cor-sucesso); }
+.ms-alerta--info{ border-color: var(--cor-info-borda); border-left-color: var(--cor-info); background: var(--cor-info-fundo); }
+.ms-alerta--info .ms-alerta__icone, .ms-alerta--info .ms-alerta__titulo{ color: var(--cor-info); }
+.ms-banner{
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--esp-2) var(--esp-3);
+  padding: var(--esp-2) var(--esp-4); min-height: 44px;
+  background: var(--cor-aviso-fundo); border-bottom: 1px solid var(--cor-aviso-borda); border-left: 4px solid var(--cor-aviso);
+  color: var(--cor-texto); font-size: var(--t-sm); line-height: 1.45;
+}
+.ms-banner svg{ width: 18px; height: 18px; flex: none; color: var(--cor-aviso); }
+.ms-banner__corpo{ flex: 1 1 200px; min-width: 0; }
+.ms-banner__acoes{ display: flex; flex-wrap: wrap; gap: var(--esp-2); margin-left: auto; }
+.ms-banner--sucesso{ background: var(--cor-sucesso-fundo); border-color: var(--cor-sucesso-borda); border-left-color: var(--cor-sucesso); }
+.ms-banner--sucesso svg{ color: var(--cor-sucesso); }
+.ms-banner--info{ background: var(--cor-info-fundo); border-color: var(--cor-info-borda); border-left-color: var(--cor-info); }
+.ms-banner--info svg{ color: var(--cor-info); }
+.ms-banner--erro{ background: var(--cor-erro-fundo); border-color: var(--cor-erro-borda); border-left-color: var(--cor-erro); }
+.ms-banner--erro svg{ color: var(--cor-erro); }
+
+/* C19 · AJUDA DE PRIMEIRO USO */
+.ms-proximo-passo{
+  display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-4);
+  background: var(--cor-primaria-suave); border: 1px solid var(--cor-aviso-borda); border-radius: var(--raio-lg);
+}
+.ms-proximo-passo__topo{ display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); }
+.ms-proximo-passo__kicker{ margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte); letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-aviso); }
+.ms-proximo-passo__conta{ font-size: var(--t-sm); color: var(--cor-texto-2); font-variant-numeric: tabular-nums; }
+.ms-passos{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ms-passos li{ display: flex; align-items: flex-start; gap: var(--esp-2); font-size: var(--t-sm); color: var(--cor-texto-3); line-height: 1.4; }
+.ms-passos li svg{ width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.ms-passos li.is-feito{ text-decoration: line-through; color: var(--cor-texto-3); }
+.ms-passos li.is-feito svg{ color: var(--cor-sucesso); }
+.ms-passos li.is-atual{ color: var(--cor-texto); font-weight: var(--peso-forte); font-size: var(--t-md); }
+.ms-proximo-passo__titulo{ margin: 0; text-wrap: balance; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-proximo-passo__texto{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-proximo-passo__acoes{ display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2); }
+.ms-apontamento{
+  display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3) var(--esp-4);
+  background: var(--cor-superficie-1); border: 1.5px dashed var(--cor-linha-forte); border-radius: var(--raio-md);
+  font-size: var(--t-sm); line-height: 1.55; color: var(--cor-texto-2);
+}
+.ms-apontamento p{ margin: 0; }
+.ms-apontamento b{ color: var(--cor-texto); }
+.ms-apontamento__acoes{ display: flex; justify-content: flex-end; }
+
+/* C20 · PARTICIPANTE */
+.ms-participante{ --cor-participante: var(--cor-participante-1); display: inline-flex; align-items: center; gap: var(--esp-2); }
+.ms-participante--1{ --cor-participante: var(--cor-participante-1); }
+.ms-participante--2{ --cor-participante: var(--cor-participante-2); }
+.ms-participante--3{ --cor-participante: var(--cor-participante-3); }
+.ms-participante--4{ --cor-participante: var(--cor-participante-4); }
+.ms-participante--5{ --cor-participante: var(--cor-participante-5); }
+.ms-participante--6{ --cor-participante: var(--cor-participante-6); }
+.ms-avatar{
+  --cor-participante: var(--cor-participante-1);
+  display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%;
+  background: var(--cor-participante); color: var(--cor-texto-sobre-primaria);
+  font-family: var(--fonte-ui); font-size: var(--t-xs); font-weight: var(--peso-maximo); line-height: 1; letter-spacing: 0;
+}
+.ms-avatar--32{ width: 32px; height: 32px; }
+.ms-participante__nome{ font-weight: var(--peso-forte); color: var(--cor-participante); font-size: var(--t-md); }
+.ms-participante__papel{ font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-presenca-dot{
+  display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--cor-sucesso); flex: none;
+  box-shadow: 0 0 0 3px var(--cor-sucesso-fundo);
+}
+.ms-presenca-dot--off{ background: var(--cor-texto-3); box-shadow: 0 0 0 3px var(--cor-superficie-2); }
+
+/* C21 · COMPOSITOR DA MESA */
+.ms-compositor{
+  display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-2);
+  background: var(--cor-superficie-1); border-top: 1px solid var(--cor-linha-forte);
+}
+.ms-compositor__linha{ display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; min-height: 48px; }
+.ms-compositor .ms-chip{ padding: 0 10px; }
+.ms-compositor__campo{ flex: 1 1 60px; min-width: 0; display: flex; }
+.ms-compositor__campo .ms-campo__entrada{ min-height: 48px; padding: 10px var(--esp-3); font-size: 16px; border-radius: var(--raio-pilula); }
+.ms-compositor__fila{ display: flex; align-items: center; gap: 6px; font-size: var(--t-xs); color: var(--cor-texto-2); }
+
+/* C22 · CONTROLE DE TEMA */
+.ms-tema{
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+  background: var(--cor-superficie-2); border: 1px solid var(--cor-borda-campo);
+  border-radius: var(--raio-pilula); vertical-align: middle;
+}
+.ms-tema__opcao{
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: var(--alvo-min); min-height: var(--alvo-min); padding: 0 14px; margin: 0;
+  border: 1px solid transparent; border-radius: var(--raio-pilula); background: transparent;
+  color: var(--cor-texto-2); font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-forte);
+  line-height: 1; cursor: default; white-space: nowrap;
+}
+.ms-tema__opcao svg{ width: 18px; height: 18px; flex: none; }
+.ms-tema__opcao[aria-pressed="true"]{
+  background: var(--cor-superficie-selecionada); border-color: var(--cor-primaria); color: var(--cor-texto);
+}
+.ms-tema__opcao[aria-pressed="true"] svg{ color: var(--cor-primaria); }
+.ms-tema__opcao:disabled, .ms-tema__opcao[aria-disabled="true"]{ color: var(--cor-texto-desabilitado); cursor: not-allowed; }
+
+/* =====================================================================
+   HARNESS DO DOCUMENTO (.mk-)
+   ===================================================================== */
+.mk-pular{
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--cor-primaria); color: var(--cor-texto-sobre-primaria);
+  padding: 12px 16px; font-weight: var(--peso-forte); border-radius: 0 0 var(--raio-md) 0;
+}
+.mk-pular:focus{ left: 0; }
+.mk-topo{ max-width: 1400px; margin: 0 auto; padding: 28px 20px 6px; }
+.mk-kicker{ margin: 0 0 8px; font-size: var(--t-xs); font-weight: var(--peso-forte); letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-primaria); }
+.mk-topo h1{ margin: 0 0 10px; font-family: var(--fonte-titulo); font-size: clamp(28px, 4vw, 44px); line-height: 1.08; letter-spacing: -.01em; font-weight: var(--peso-maximo); }
+.mk-topo h1 em{ font-style: italic; color: var(--cor-primaria); }
+.mk-lead{ margin: 0; max-width: 80ch; font-size: var(--t-lg); line-height: 1.55; color: var(--cor-texto-2); }
+.mk-lead b{ color: var(--cor-texto); }
+.mk-notas{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 18px; }
+.mk-notas > div{ background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg); padding: 14px; }
+.mk-notas h2{ margin: 0 0 6px; font-family: var(--fonte-ui); font-size: 11px; letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-texto-3); }
+.mk-notas p, .mk-notas ul{ margin: 0; font-size: var(--t-sm); line-height: 1.5; color: var(--cor-texto-2); }
+.mk-notas ul{ padding-left: 16px; }
+.mk-notas li + li{ margin-top: 3px; }
+.mk-notas b{ color: var(--cor-texto); }
+.mk-code{ font-family: var(--fonte-dado); font-size: 12px; background: var(--cor-superficie-2); border: 1px solid var(--cor-linha); border-radius: var(--raio-xs); padding: 1px 5px; color: var(--cor-texto); overflow-wrap: anywhere; }
+
+.mk-barra{
+  position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  margin-top: 22px; padding: 6px 14px;
+  background: var(--cor-fundo); background: color-mix(in srgb, var(--cor-fundo) 96%, transparent);
+  border-top: 1px solid var(--cor-linha); border-bottom: 1px solid var(--cor-linha);
+}
+.mk-barra__t{ font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--cor-texto-3); font-weight: var(--peso-forte); white-space: nowrap; }
+.mk-seg{ display: inline-flex; gap: 2px; padding: 3px; background: var(--cor-superficie-2); border: 1px solid var(--cor-borda-campo); border-radius: var(--raio-pilula); }
+.mk-seg button{
+  display: inline-flex; align-items: center; justify-content: center; min-height: var(--alvo-min); padding: 0 12px; margin: 0;
+  border: 1px solid transparent; border-radius: var(--raio-pilula); background: transparent; color: var(--cor-texto-2);
+  font-family: var(--fonte-ui); font-size: var(--t-sm); font-weight: var(--peso-forte); cursor: pointer; white-space: nowrap;
+}
+.mk-seg button:hover{ background: var(--cor-superficie-3); color: var(--cor-texto); }
+.mk-seg button[aria-pressed="true"]{ background: var(--cor-superficie-selecionada); border-color: var(--cor-primaria); color: var(--cor-texto); }
+.mk-barra a.mk-link{ display: inline-flex; align-items: center; min-height: var(--alvo-min); padding: 0 8px; color: var(--cor-primaria); font-size: var(--t-sm); font-weight: var(--peso-forte); text-underline-offset: 3px; }
+.mk-barra__esp{ flex: 1 1 1px; }
+
+.mk-main{ max-width: 1400px; margin: 0 auto; padding: 0 20px 72px; }
+.mk-sec{ padding-top: 30px; scroll-margin-top: 66px; }
+.mk-sec > h2{ margin: 0 0 12px; padding-bottom: 10px; font-family: var(--fonte-titulo); font-size: clamp(22px, 3vw, 30px); line-height: 1.25; border-bottom: 1px solid var(--cor-linha); }
+.mk-sec > h2 small{ font-family: var(--fonte-ui); font-size: var(--t-sm); font-weight: var(--peso-medio); color: var(--cor-texto-3); margin-left: 8px; }
+.mk-p{ margin: 0 0 12px; max-width: 86ch; color: var(--cor-texto-2); font-size: var(--t-md); }
+.mk-p b{ color: var(--cor-texto); }
+.mk-legenda-grade{ display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin: 0 0 8px; }
+.mk-legenda-grade > div{ background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg); padding: 12px 14px; font-size: var(--t-sm); line-height: 1.55; color: var(--cor-texto-2); }
+.mk-legenda-grade h3{ margin: 0 0 6px; font-family: var(--fonte-ui); font-size: 11px; letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-texto-3); }
+.mk-legenda-grade b{ color: var(--cor-texto); }
+
+.mk-idx{ display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); margin: 0; padding: 0; list-style: none; }
+.mk-idx__card{ display: flex; flex-direction: column; gap: 2px; padding: 8px 12px 4px; background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg); }
+.mk-idx__row{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mk-idx__n{ display: inline-flex; align-items: center; min-height: var(--alvo-min); font-family: var(--fonte-dado); font-size: 12px; font-weight: var(--peso-maximo); color: var(--cor-primaria); text-decoration: none; }
+.mk-idx__t{ display: inline-flex; align-items: center; min-height: var(--alvo-min); flex: 1 1 140px; color: var(--cor-texto); font-weight: var(--peso-forte); text-decoration: none; font-size: var(--t-md); }
+.mk-idx__t:hover, .mk-idx__n:hover{ color: var(--cor-primaria); text-decoration: underline; text-underline-offset: 3px; }
+.mk-idx__vp{ display: inline-flex; align-items: center; min-height: var(--alvo-min); padding: 0 8px; font-family: var(--fonte-dado); font-size: 12px; color: var(--cor-texto-2); text-decoration: underline; text-underline-offset: 3px; }
+.mk-idx__meta{ font-size: 12px; color: var(--cor-texto-3); padding-bottom: 6px; }
+
+.mk-tela{ padding-top: 40px; scroll-margin-top: 66px; }
+.mk-tela__cab{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.mk-cod{
+  display: inline-block; margin: 0; padding: 3px 7px; font-family: var(--fonte-dado); font-size: var(--t-xs); font-weight: var(--peso-maximo);
+  letter-spacing: .06em; line-height: 1.2; color: var(--cor-texto-sobre-primaria); background: var(--cor-primaria); border-radius: var(--raio-xs);
+}
+.mk-tela h2{ margin: 0; font-family: var(--fonte-titulo); font-size: clamp(21px, 2.6vw, 28px); line-height: 1.25; }
+.mk-tela__five{ display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; padding: 0; list-style: none; }
+.mk-chip-l{ display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: var(--raio-pilula); border: 1px solid var(--cor-linha-forte); font-size: var(--t-xs); font-weight: var(--peso-forte); color: var(--cor-texto-2); }
+.mk-chip-l--tema{ border-color: var(--cor-primaria); color: var(--cor-primaria); }
+.mk-tela__why{ margin: 6px 0 14px; max-width: 92ch; font-size: 14px; color: var(--cor-texto-2); }
+.mk-tela__why b{ color: var(--cor-texto); }
+.mk-quadros{ display: flex; flex-direction: column; gap: 26px; }
+.mk-quadro{ display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+body[data-view="360"] .mk-quadro[data-vp="1280"]{ display: none; }
+body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
+.mk-quadro__cap{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.mk-quadro__rot{ font-family: var(--fonte-dado); font-size: 12px; font-weight: var(--peso-maximo); letter-spacing: .04em; color: var(--cor-texto); }
+.mk-quadro__rot span{ font-weight: var(--peso-normal); color: var(--cor-texto-3); }
+.mk-quadro__tema{ display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.mk-quadro__tema-rot{ font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--cor-texto-3); font-weight: var(--peso-forte); white-space: nowrap; }
+.mk-tw{ display: inline-flex; gap: 2px; padding: 2px; background: var(--cor-superficie-2); border: 1px solid var(--cor-borda-campo); border-radius: var(--raio-pilula); }
+.mk-tw button{ display: inline-flex; align-items: center; justify-content: center; min-height: var(--alvo-min); min-width: var(--alvo-min); padding: 0 10px; margin: 0; border: 1px solid transparent; border-radius: var(--raio-pilula); background: transparent; color: var(--cor-texto-2); font-family: var(--fonte-ui); font-size: var(--t-xs); font-weight: var(--peso-forte); cursor: pointer; }
+.mk-tw button:hover{ background: var(--cor-superficie-3); color: var(--cor-texto); }
+.mk-tw button[aria-pressed="true"]{ background: var(--cor-superficie-selecionada); border-color: var(--cor-primaria); color: var(--cor-texto); }
+.mk-palco{ max-width: 100%; overflow-x: auto; padding: 2px 2px 12px; }
+.mk-palco--360{ overflow-x: visible; padding-left: 0; }
+.mk-dica-rolagem{ margin: 0; font-size: 12px; color: var(--cor-texto-3); }
+
+.mk-rodape{ border-top: 1px solid var(--cor-linha); padding: 24px 20px 40px; color: var(--cor-texto-3); font-size: var(--t-sm); }
+.mk-rodape p{ max-width: 1400px; margin: 0 auto; }
+.mk-rodape b{ color: var(--cor-texto-2); }
+
+/* =====================================================================
+   FRAME DO MOCKUP (.fr) — viewport literal
+   ===================================================================== */
+.fr{
+  position: relative; display: flex; flex-direction: column; overflow: hidden; flex: none;
+  background: var(--cor-fundo); color: var(--cor-texto);
+  border: 1px solid var(--cor-linha-forte); border-radius: 18px; box-shadow: var(--sombra-2);
+  font-family: var(--fonte-ui); font-size: var(--t-md); line-height: var(--lh-corpo); text-align: left;
+  color-scheme: inherit;
+}
+.fr[data-vp="360"]{ width: 360px; height: 800px; border-radius: 26px; }
+.fr[data-vp="1280"]{ width: 1280px; height: 720px; border-radius: 14px; }
+.fr [data-tema="claro"]{ color-scheme: light; }
+
+/* Shell do app */
+.app{ display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; background: var(--cor-fundo); }
+.ap-cab{
+  flex: none; display: flex; align-items: center; gap: 6px; min-height: var(--altura-cabecalho);
+  padding: 0 8px; background: var(--cor-superficie-1); border-bottom: 1px solid var(--cor-linha);
+}
+.ap-cab .ms-btn--terciario{ text-decoration: none; }
+.ap-cab__t{ flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 2px 0; }
+.ap-cab__t b{ font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: 1.15; font-weight: var(--peso-maximo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-cab__t small{ font-size: var(--t-xs); color: var(--cor-texto-2); line-height: 1.3; }
+.fr-d .ap-cab{ padding: 0 16px; gap: 10px; }
+.fr-d .ap-cab__t{ flex-direction: row; align-items: baseline; gap: 8px; }
+.fr-d .ap-cab__sep{ color: var(--cor-texto-3); }
+.fr-d .ap-cab__papel{ font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ap-cab__pres{ display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-sm); color: var(--cor-texto-2); white-space: nowrap; }
+.ap-cab__esp{ flex: 1 1 0; }
+.fr-d .ap-cab .ms-btn--secundario{ padding: 0 12px; font-size: var(--t-sm); }
+
+.ap-sub{
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 36px; padding: 0 16px; background: var(--cor-superficie-1); border-bottom: 1px solid var(--cor-linha);
+  font-size: var(--t-sm); color: var(--cor-texto-2);
+}
+.ap-sub__l{ display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.ap-sub__r{ display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.ap-sub .ms-btn--terciario{ padding: 0 6px; font-size: var(--t-sm); }
+.fr-d .ap-sub--d{ background: transparent; border-bottom: 0; padding: 0 0 8px; min-height: 32px; }
+
+.ap-abas{ flex: none; padding: 0 16px; background: var(--cor-superficie-1); border-bottom: 1px solid var(--cor-linha); }
+.ap-abas .ms-abas{ border-bottom: 0; overflow: visible; }
+
+.ap-corpo{ flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.fr-d .ap-corpo{ align-items: center; }
+.ap-col{ width: 100%; height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.fr-d .ap-col{ width: var(--largura-coluna); max-width: 100%; }
+.ap-rolar{ flex: 1 1 0; min-height: 0; overflow: hidden; padding: 12px 16px 10px; display: flex; flex-direction: column; gap: 8px; }
+.fr-d .ap-rolar{ padding: 6px 0 4px; gap: 10px; }
+.ap-rolar--cheio{ padding: 0; }
+.ap-rolar.is-cut{ -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent 100%); mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent 100%); }
+.fr-m .ap-rolar{ gap: 7px; }
+.fr-m .ap-sec{ gap: 6px; padding-top: 10px; }
+.fr-m .ms-evento{ padding: 10px 12px; }
+.fr-m .ms-compositor__linha{ gap: 5px; }
+.fr-m .ms-compositor .ms-chip{ padding: 0 8px; font-size: 12px; }
+.ms-compositor__campo .ms-campo__entrada{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-rolar--centro{ align-items: center; justify-content: center; }
+
+.ap-barra{ flex: none; display: flex; gap: 8px; padding: 8px 12px; background: var(--cor-superficie-1); border-top: 1px solid var(--cor-linha); }
+.fr-d .ap-barra{ padding: 6px 0 12px; background: transparent; border-top: 1px solid var(--cor-linha); }
+.ap-barra .ms-btn{ flex: 1 1 0; }
+
+/* Telas fora do shell (campanhas, convite) */
+.pl-cab{ flex: none; display: flex; align-items: center; gap: 8px; min-height: var(--altura-cabecalho); padding: 0 16px; background: var(--cor-superficie-1); border-bottom: 1px solid var(--cor-linha); }
+.pl-marca{ display: inline-flex; align-items: center; gap: 8px; font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo); }
+.pl-marca svg{ width: 22px; height: 22px; color: var(--cor-primaria); }
+.pl-corpo{ flex: 1 1 0; min-height: 0; overflow: hidden; padding: 20px 16px; display: flex; flex-direction: column; gap: 12px; }
+.fr-d .pl-corpo{ padding: 32px 24px; align-items: center; }
+.pl-col{ width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 12px; }
+.fr-d .pl-col--camp{ max-width: 720px; }
+
+/* Conteúdo do app — blocos */
+.ap-h1{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: 1.2; font-weight: var(--peso-maximo); letter-spacing: -.005em; }
+.ap-h1--sm{ font-size: var(--t-xl); }
+.ap-meta{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ap-note{ margin: 0; font-size: var(--t-xs); color: var(--cor-texto-3); line-height: 1.45; }
+.ap-up{ margin: 0; font-size: 11px; font-weight: var(--peso-forte); letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-texto-3); }
+.ap-sec{ border-top: 1px solid var(--cor-linha); padding-top: 12px; margin-top: 2px; display: flex; flex-direction: column; gap: 8px; }
+.ap-sec:first-child{ border-top: 0; padding-top: 0; margin-top: 0; }
+.ap-h3{ margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte); letter-spacing: .07em; text-transform: uppercase; color: var(--cor-texto-3); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.ap-h3 small{ text-transform: none; letter-spacing: 0; font-weight: var(--peso-medio); font-size: var(--t-xs); color: var(--cor-texto-3); }
+.ap-p{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); line-height: 1.5; }
+.ap-p b{ color: var(--cor-texto); }
+.ap-row{ display: flex; align-items: center; gap: 8px; }
+.ap-row--bet{ justify-content: space-between; }
+.ap-row--wrap{ flex-wrap: wrap; }
+.ap-row--top{ align-items: flex-start; }
+.ap-grow{ flex: 1 1 0; min-width: 0; }
+.ap-grid2{ display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+.fr-d .ap-grid2{ gap: 12px 20px; }
+.ap-gap-lg{ display: flex; flex-direction: column; gap: 12px; }
+.ap-col2{ display: flex; flex-direction: column; gap: 10px; }
+.fr-d .ap-col2{ display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px 20px; align-items: start; }
+.ap-kpis{ display: flex; flex-wrap: wrap; gap: 8px; }
+.ap-kpi{ display: flex; flex-direction: column; gap: 1px; padding: 7px 12px; min-width: 88px; background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-md); }
+.ap-kpi small{ font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--cor-texto-3); font-weight: var(--peso-forte); }
+.ap-kpi b{ font-family: var(--fonte-dado); font-size: var(--t-xl); line-height: 1.2; color: var(--cor-texto); }
+.ap-kpi--pv{ background: var(--cor-primaria-suave); border-color: var(--cor-primaria); }
+.ap-kpi--pv b{ color: var(--cor-primaria); }
+.ap-kpi.ap-kpi--pv small, .ap-kpi.ap-kpi--pv em{ color: var(--cor-texto-2); }
+.ap-kpi em{ font-style: normal; font-size: 11px; color: var(--cor-texto-3); }
+.ap-attrs{ display: flex; flex-wrap: wrap; gap: 6px; }
+.ap-attr{ display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 8px; background: var(--cor-superficie-2); border: 1px solid var(--cor-linha); border-radius: var(--raio-sm); font-size: var(--t-xs); color: var(--cor-texto-2); white-space: nowrap; }
+.ap-attr b{ font-family: var(--fonte-dado); font-size: var(--t-md); color: var(--cor-texto); }
+.ap-fake{ display: flex; align-items: center; color: var(--cor-texto-3); font-weight: var(--peso-normal); }
+.ap-fake--valor{ color: var(--cor-texto); }
+.ms-selecao.ap-fake{ color: var(--cor-texto); }
+.ap-rolar-btn{ flex: 1 1 60px; }
+.ap-check{ display: inline-flex; align-items: center; gap: 8px; min-height: var(--alvo-min); font-size: var(--t-md); color: var(--cor-texto); }
+.ap-check__bz{ width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 2px solid var(--cor-borda-campo); border-radius: var(--raio-xs); background: var(--cor-superficie-2); }
+.ap-check__bz svg{ width: 14px; height: 14px; color: var(--cor-texto-sobre-primaria); stroke-width: 3; }
+.ap-check--on .ap-check__bz{ background: var(--cor-primaria); border-color: var(--cor-primaria); }
+.ap-seg{ display: flex; width: 100%; }
+.ap-seg .ms-tema__opcao{ flex: 1 1 0; }
+.ap-cb__linha{ align-items: flex-start; gap: 10px; padding-top: 8px; padding-bottom: 8px; min-height: 56px; }
+.ap-cb__pos{ width: 16px; flex: none; text-align: center; font-family: var(--fonte-dado); font-size: var(--t-md); color: var(--cor-texto-3); padding-top: 1px; }
+.ap-cb__pv{ flex: none; text-align: right; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--cor-texto-3); font-weight: var(--peso-forte); padding-top: 1px; }
+.ap-cb__pv b{ display: block; font-family: var(--fonte-dado); font-size: var(--t-md); letter-spacing: 0; text-transform: none; color: var(--cor-texto); }
+.ap-cb__sub{ font-size: var(--t-xs); color: var(--cor-texto-3); font-family: var(--fonte-dado); }
+.ap-subabas{ margin: 0 -16px; padding: 0 8px; overflow-y: hidden; }
+.ap-subabas .ms-subaba{ padding: 0 10px; font-size: var(--t-sm); }
+.fr-d .ap-subabas{ margin: 0; padding: 0; }
+.fr-d .ap-subabas .ms-subaba{ padding: 0 12px; font-size: var(--t-md); }
+.ap-kv{ display: flex; gap: 8px; font-size: var(--t-sm); line-height: 1.45; }
+.ap-kv dt{ flex: none; width: 132px; color: var(--cor-texto-3); font-weight: var(--peso-forte); }
+.ap-kv dd{ margin: 0; color: var(--cor-texto-2); }
+.ap-code{ font-family: var(--fonte-dado); font-size: var(--t-sm); background: var(--cor-superficie-2); border: 1px solid var(--cor-linha-forte); border-radius: var(--raio-sm); padding: 10px 12px; color: var(--cor-texto); overflow-wrap: anywhere; word-break: break-all; line-height: 1.45; }
+.ap-feed{ flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
+.fr-d .ap-feed{ gap: 10px; }
+.ap-msg-roll{ display: flex; align-items: center; gap: 6px; }
+
+/* Overlay (scrim + folha/modal) */
+.ap-overlay{ position: absolute; inset: 0; z-index: 5; display: flex; }
+.ap-scrim{ position: absolute; inset: 0; background: rgba(8,7,5,.72); }
+[data-tema="claro"] .ap-scrim{ background: rgba(60,48,28,.42); }
+.ap-sheet-wrap{ position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 0; padding: 0; z-index: 1; }
+.ap-sheet{
+  background: var(--cor-superficie-1); border-top: 1px solid var(--cor-linha-forte); border-radius: 18px 18px 0 0;
+  box-shadow: var(--sombra-3); padding: 10px 16px 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.ap-sheet__cab{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ap-sheet__cab b{ font-family: var(--fonte-titulo); font-size: var(--t-lg); }
+.ap-modal{ position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 16px; }
+.ap-modal .ms-dialogo__caixa{ max-width: var(--largura-dialogo); }
+.ap-alvo-44{ min-height: var(--alvo-min); }
+
+/* extras dos mockups (linhas de rolagem, glossário, textos) */
+.mk-frame-wrap{ display: inline-block; vertical-align: top; }
+.ap-gloss{ margin: 0; display: grid; gap: 5px; }
+.ap-gloss > div{ display: flex; gap: 8px; line-height: 1.4; }
+.ap-gloss dt{ flex: none; width: 132px; font-size: var(--t-xs); font-weight: var(--peso-forte); color: var(--cor-texto); }
+.ap-gloss dd{ margin: 0; font-size: var(--t-xs); color: var(--cor-texto-2); }
+.ap-lista-flat{ list-style: none; margin: 0; padding: 0; overflow: hidden; background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg); }
+.ap-skills{ }
+.ap-skill{ display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 8px 0 12px; border-top: 1px solid var(--cor-linha); font-size: var(--t-sm); }
+.ap-skill:first-child{ border-top: 0; }
+.ap-at{ width: 30px; flex: none; font-family: var(--fonte-dado); font-size: 10.5px; letter-spacing: .04em; color: var(--cor-texto-3); }
+.ap-checkdot{ width: 14px; height: 14px; flex: none; display: inline-grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--cor-linha-forte); color: var(--cor-texto-sobre-primaria); }
+.ap-checkdot--on{ background: var(--cor-primaria); border-color: var(--cor-primaria); }
+.ap-checkdot svg{ width: 10px; height: 10px; stroke-width: 3; }
+.ap-skill__nome{ flex: 1 1 auto; min-width: 0; color: var(--cor-texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-skill__val{ flex: none; width: 34px; text-align: right; font-family: var(--fonte-dado); font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ap-skill__val--prof{ color: var(--cor-texto); }
+.ap-mini{ width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; }
+.ap-mini--lbl{ width: auto; min-width: 44px; height: 44px; min-height: 44px; padding: 0 10px; font-size: var(--t-xs); }
+.ap-atk{ display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--cor-linha); }
+.ap-atk:first-child{ border-top: 0; }
+.ap-skills--2{ display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+.ap-skills--2 .ap-skill:nth-child(2){ border-top: 0; }
+.ap-skills--2 .ap-skill:nth-child(odd){ border-right: 1px solid var(--cor-linha); }
+.ap-skills--2 .ap-at{ display: none; }
+.ap-skills--2 .ap-skill{ padding: 0 6px 0 10px; gap: 6px; }
+.ap-skills--2 .ap-skill__nome{ flex: 0 1 auto; }
+.ap-skills--2 .ap-skill__val{ flex: 1 1 auto; width: auto; text-align: left; }
+.ap-texto{ min-height: 110px; align-items: flex-start; white-space: pre-wrap; line-height: var(--lh-leitura); color: var(--cor-texto); font-size: var(--t-md); }
+.ap-checks .ap-check{ font-size: var(--t-sm); }
+.fr-d .ap-kpis{ display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 8px; }
+.fr-d .ap-kpi{ padding: 6px 10px; }
+.fr-d .ap-kpi b{ font-size: 18px; }
+.fr-d .ap-skill{ min-height: 44px; }
+.is-selecionada .ap-cb__pos, .is-selecionada .ap-note, .is-selecionada .ap-cb__sub{ color: var(--cor-texto-2); }
+.fr-d .ap-sec{ gap: 6px; padding-top: 10px; }
+.ap-gloss--2{ display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px 16px; }
+.ap-gloss--2 > div{ display: flex; flex-direction: column; gap: 1px; }
+.ap-gloss--2 dt{ width: auto; }
+.ap-f6 .ap-sec{ padding-top: 8px; }
+.fr-m .ap-f6 .ap-sec{ padding-top: 6px; gap: 4px; }
+
+/* =====================================================================
+   MOVIMENTO REDUZIDO (regra global do DS)
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  *, *::before, *::after{
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+  .ms-girando{ animation: none; border-right-color: currentColor; opacity: .8; }
+  .ms-esqueleto{ animation: none; }
+}
+@media (max-width: 600px){
+  .mk-topo{ padding: 20px 12px 4px; }
+  .mk-main{ padding: 0 12px 56px; }
+  .mk-barra{ padding: 6px 8px; }
+  .mk-seg button{ padding: 0 9px; }
+  .mk-palco{ margin-left: -12px; margin-right: -12px; overflow-x: auto; padding-left: 0; padding-right: 0; }
+  .mk-palco--360{ padding-left: 0; padding-right: 0; }
+}
+</style>
+</head>
+<body data-view="ambos">
+<a class="mk-pular" href="#conteudo">Pular para o conteúdo</a>
+
+<!-- ===== sprite de ícones — cópia do design system A5 (traço 1.8, offline) ===== -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-mesa" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+  <symbol id="i-ficha" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-combate" viewBox="0 0 24 24"><path d="M5 19l9-9M14 5l5 5M11 7l6 6M5 5l4 4M4 20l4-4"/></symbol>
+  <symbol id="i-caderno" viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 3v18M12 8h4M12 12h4"/></symbol>
+  <symbol id="i-biblioteca" viewBox="0 0 24 24"><path d="M4 5h6v15H4zM10 4h6v16h-6z"/><path d="M16 6l4 1-3 14-4-1z"/></symbol>
+  <symbol id="i-dado" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></symbol>
+  <symbol id="i-cadeado" viewBox="0 0 24 24"><path d="M6 11h12v9H6z"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/><path d="M12 15v2"/></symbol>
+  <symbol id="i-handout" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-seta-baixo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-seta-direita" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-seta-esquerda" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-ajuda" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.3c-.6.3-1.1.9-1.1 1.7v.5"/><path d="M12 17v.5"/></symbol>
+  <symbol id="i-engrenagem" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+  <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-6-7-2z"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-atualizar" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-copiar" viewBox="0 0 24 24"><path d="M9 9h11v11H9z"/><path d="M5 15H4V4h11v1"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24"><path d="M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
+  <symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+</svg>
+
+<header class="mk-topo" id="topo">
+  <p class="mk-kicker">Mestral RPG · Reconstrução UI-driven · Fase A (UX) · Card A6</p>
+  <h1>Mockups hi-fi <em>«Vela e tinta»</em> — as telas-chave nos dois viewports</h1>
+  <p class="mk-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada <b>de folha em branco</b> com os tokens e as classes do design system A5/T: <b><span id="mk-n-telas">23</span> telas-chave</b>, cada uma em <b>360×800</b> (celular, desenhado primeiro) e <b>1280×720</b> (desktop), em <b><span id="mk-n-quadros">46</span> quadros</b> com viewport literal. <b>Escuro é o padrão</b>; <b>claro</b> aparece nas telas marcadas (Mesa do jogador e Combate) e pode ser ligado em qualquer quadro pelo controle de revisão. Os dados de exemplo são plausíveis e consistentes entre as telas (campanha «Crônicas do Vale», mestre Você, Léo, Nina e Rafa; Lira, Tomo e Yara).</p>
+  <div class="mk-notas">
+    <div>
+      <h2>Como abrir</h2>
+      <p>Arquivo único e offline (CSS e JS inline, fontes do sistema, sem CDN, sem build).<br>
+      <code class="mk-code">python3 -m http.server 8106 --directory C:/Users/jonna/Documents/mestral-rpg-ui-driven/ux/06-mockups</code><br>
+      → <code class="mk-code">http://localhost:8106/</code>. Ou abra <code class="mk-code">index.html</code> direto no navegador.</p>
+    </div>
+    <div>
+      <h2>Como cada frame é medido</h2>
+      <p>Cada quadro é um <b>viewport literal em px CSS</b>, escala <b>1:1</b>, sem zoom: <b>360×800</b> (moldura de celular) e <b>1280×720</b> (janela de desktop). Os tamanhos são fixos e declarados em <code class="mk-code">data-vp</code>; o conteúdo é recortado (não há rolagem dentro do frame) — o que passa da dobra fica para a rolagem do app. Em janela menor que 1280 px, <b>o quadro de 1280 rola dentro do seu próprio contêiner</b> (a página não rola de lado).</p>
+    </div>
+    <div>
+      <h2>Dois temas, o escuro é o padrão</h2>
+      <p><b>Escuro</b> é o padrão (a noite de jogo); <b>claro</b> («papel ao sol») é opção do dispositivo, com os mesmos tokens sobrescritos em <code class="mk-code">[data-tema="claro"]</code> (ADR-0009) — nenhum componente ou cor é duplicado. A Mesa do jogador (M3) e o Combate (C1, C2, C5) estão no <b>claro</b>; cada quadro tem um alternador de revisão <b>Escuro | Claro</b> que troca só a paleta. No app, o controle de tema (C22) vive em <b>Ajuda → «Este dispositivo» → Aparência</b> — não no cabeçalho (ux/03 §6.4).</p>
+    </div>
+  </div>
+</header>
+
+<nav class="mk-barra" aria-label="Revisão dos mockups">
+  <a class="mk-link" href="#indice">Índice</a>
+  <span class="mk-barra__t" aria-hidden="true">Viewport</span>
+  <div class="mk-seg" role="group" aria-label="Viewport dos quadros exibidos">
+    <button type="button" data-view-btn="ambos" aria-pressed="true">Ambos</button>
+    <button type="button" data-view-btn="360" aria-pressed="false">360×800</button>
+    <button type="button" data-view-btn="1280" aria-pressed="false">1280×720</button>
+  </div>
+  <span class="mk-barra__esp"></span>
+  <a class="mk-link" href="#como-medir">Como medir</a>
+  <a class="mk-link" href="#conferencia">Conferência</a>
+</nav>
+
+<main id="conteudo" class="mk-main">
+
+  <section class="mk-sec" id="como-medir" aria-labelledby="como-medir-t">
+    <h2 id="como-medir-t">Como ler e medir cada frame <small>viewport indicado em cada quadro</small></h2>
+    <div class="mk-legenda-grade">
+      <div>
+        <h3>Viewport</h3>
+        <b>360×800</b> = celular (primeiro cidadão: dock do polegar de 5 × 72×56, compositor de 2 linhas, ação principal no terço inferior, área segura). <b>1280×720</b> = desktop (mesma geografia: cabeçalho 56, abas no topo 48, coluna centrada de 880 px). O rótulo de cada quadro traz a medida e o tema: <i>«360×800 · celular · tema escuro»</i>.
+      </div>
+      <div>
+        <h3>Medida</h3>
+        O frame é um <code class="mk-code">div.fr</code> com <code class="mk-code">width/height</code> exatos (360×800 ou 1280×720) e <code class="mk-code">overflow:hidden</code>; <code class="mk-code">getBoundingClientRect()</code> devolve esses valores (1:1). Desktop em janela estreita: rolagem horizontal <b>dentro</b> do quadro (<code class="mk-code">.mk-palco</code>), nunca na página.
+      </div>
+      <div>
+        <h3>Alvos e foco</h3>
+        Todo controle desenhado usa as classes <code class="mk-code">.ms-*</code> do DS (≥ 44 px, foco visível 2 px com offset 2, contraste AA nos dois temas). O documento é estático: os controles do app são <code class="mk-code">&lt;span&gt;</code> estilizados (sem parada falsa de Tab); os controles de revisão (viewport e tema do quadro) são <code class="mk-code">&lt;button&gt;</code> reais.
+      </div>
+      <div>
+        <h3>Ordem e rótulo</h3>
+        Cada tela traz <b>título</b>, <b>estado</b> e <b>ação principal</b> legíveis em ~5 s (chips logo abaixo do título). Os três chips de cada tela são: «título · estado · ação». Nenhuma tela é beco: toda tela tem ação, volta ou estado vazio que ensina.
+      </div>
+    </div>
+    <p class="mk-p"><b>Legenda dos chips:</b> <span class="mk-chip-l">o que é (título)</span> <span class="mk-chip-l">como está (estado)</span> <span class="mk-chip-l">o que faço (ação principal)</span> <span class="mk-chip-l mk-chip-l--tema">tema do quadro</span> — e o alternador à direita da legenda troca o tema <b>daquele quadro</b> (só revisão).</p>
+  </section>
+
+  <section class="mk-sec" id="indice" aria-labelledby="indice-t">
+    <h2 id="indice-t">Índice das telas <small><span id="mk-idx-n">23</span> telas · 2 viewports cada · link direto para 360×800 e 1280×720</small></h2>
+    <p class="mk-p">Agrupadas por superfície e estado. O código de cada tela é o mesmo dos wireframes (A4) quando a tela correspondo — ex.: M1 Mesa (mestre), F1 Ficha, C1 Combate, K1 Caderno, B1 Biblioteca, A1 Ajuda.</p>
+    <ul class="mk-idx" id="mk-indice"></ul>
+  </section>
+
+  <div id="mk-telas"></div>
+
+  <section class="mk-sec" id="conferencia" aria-labelledby="conferencia-t">
+    <h2 id="conferencia-t">Conferência <small>o que foi medido no navegador</small></h2>
+    <p class="mk-p">A página foi servida por <code class="mk-code">python3 -m http.server 8106</code> e aberta em <b>Chrome headless</b> (CDP, 1×) em <b>1440×1000</b>, <b>390×844</b> e <b>360×800</b>: <b>23 telas · 46 quadros · 0 recursos externos · 0 rolagem horizontal da página</b>.</p>
+    <ul class="mk-p" style="padding-left:18px">
+      <li><b>Quadros:</b> 46 <code class="mk-code">div.fr</code> medidos com <code class="mk-code">getBoundingClientRect()</code> — 23 com <b>360×800</b> e 23 com <b>1280×720</b> exatos, escala 1:1 (sem transform). Nenhum elemento escapa das laterais do quadro.</li>
+      <li><b>Rolagem horizontal da página:</b> 0 em 1440, 390 e 360 px, nas três opções do harness (Ambos, 360×800, 1280×720). Em janela menor que 1280, o quadro desktop rola dentro do próprio contêiner (<code class="mk-code">.mk-palco</code>).</li>
+      <li><b>Recursos externos:</b> 0 — nenhuma requisição fora do próprio arquivo (CSS, JS e sprite SVG inline; fontes do sistema; único <code class="mk-code">data:</code> é o chevron do select, herdado do DS).</li>
+      <li><b>Contraste AA (texto):</b> <b>1.302 nós de texto</b> medidos em cada tema (fundo efetivo composto pela cadeia de ancestrais, <code class="mk-code">getComputedStyle</code>) — <b>escuro mínimo 5,44:1</b> (placeholder do compositor sobre S2) e <b>claro mínimo 5,33:1</b> (PV sobre âmbar suave); <b>0 falhas</b> abaixo de 4,5:1. Isentos: 22 nós desabilitados/esqueleto/cartões pendentes do offline e 8 sobre <code class="mk-code">background-image</code> (hachura de cache, chevron).</li>
+      <li><b>Alvos ≥ 44 px:</b> <b>749 controles e linhas</b> medidos (botões, ícones 44, chips, abas, sub-abas, dock, caixas de perícia, linhas de lista/perícia/ataque, segmented); <b>menor lado 44 px</b>, <b>0 abaixo</b>. Os controles do harness (viewport, tema por quadro, links do índice) também têm 44 px de altura.</li>
+      <li><b>Temas:</b> 8 quadros nascem no <b>claro</b> (M3 Mesa do jogador e C1/C2/C5 Combate, nos dois viewports) e 38 no <b>escuro</b> (padrão). O alternador de revisão de cada quadro (92 botões, 46 grupos) troca <code class="mk-code">data-tema</code> e <code class="mk-code">aria-pressed</code>; fundo computado do frame <code class="mk-code">rgb(18,16,13)</code> ↔ <code class="mk-code">rgb(236,227,208)</code>. O tema do quadro é só do quadro — não persiste nem muda o harness.</li>
+      <li><b>Harness:</b> viewport (persistido em <code class="mk-code">localStorage</code>, chave <code class="mk-code">mestral.mock.view.v1</code>), índice com <b>23 telas</b> e <b>92 links</b> (tela, 360×800, 1280×720), JS validado com <code class="mk-code">node --check</code>.</li>
+      <li><b>Rolagem interna (de propósito):</b> 11 quadros cortam conteúdo abaixo da dobra — feed da Mesa (M1 e M3, em 360 e 1280), Ajuda (360), Ficha (360), template (360), editor de nota (360), Convites (360, 24 px), Ajustes (360) e o fundo do diálogo (360). Neles o <code class="mk-code">.ap-rolar</code> ganha máscara de 26 px no rodapé para indicar continuação; os demais 35 quadros cabem inteiros.</li>
+    </ul>
+    <p class="mk-p"><b>Não verificado:</b> leitor de tela real (NVDA/VoiceOver), Safari/iOS (<code class="mk-code">env(safe-area-inset-*)</code>, <code class="mk-code">visualViewport</code> com teclado, zoom de campo), Firefox (<code class="mk-code">color-mix()</code>) e zoom 200% / alto contraste do Windows. O documento é estático: nenhum controle do app é clicável de verdade — o que existe de vivo é o harness (viewport, tema por quadro, índice). O tema claro foi conferido nos dois temas em todos os 46 quadros pela auditoria de contraste e pelos alternadores.</p>
+  </section>
+</main>
+
+<footer class="mk-rodape">
+  <p><b>Mestral RPG — mockups hi-fi (Card A6)</b> · Fase A (UX) · arquivo único offline, fontes do sistema, sem bibliotecas · consome <code class="mk-code">ux/05-design-system</code> (tokens + C1–C22, A5/T) e <code class="mk-code">ux/04-wireframes</code> (57 telas, A4) · direção: <code class="mk-code">decisoes/ADR-0006-direcao-visual.md</code> · tema claro: <code class="mk-code">decisoes/ADR-0009-tema-claro.md</code> · escuro padrão, claro opcional · 360×800 primeiro, 1280×720 com a mesma geografia · desenho folha em branco (nada do <code class="mk-code">web/</code> original foi olhado) · sem código de produção (Fase A).</p>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------------------------------------------------------------
+     Helpers de markup estático (controles do app = <span>, sem Tab)
+     --------------------------------------------------------------- */
+  function ic(n, sz){
+    var s = sz || 20;
+    return '<svg class="ms-icone" width="' + s + '" height="' + s + '" aria-hidden="true"><use href="#i-' + n + '"></use></svg>';
+  }
+  function btn(txt, cls){
+    return '<span class="ms-btn ' + (cls || 'ms-btn--secundario') + '">' + txt + '</span>';
+  }
+  function btnIc(n, cls, label){
+    return '<span class="ms-btn ' + (cls || 'ms-btn--secundario') + ' ms-btn--icone" aria-label="' + label + '">' + ic(n, 20) + '</span>';
+  }
+  function chip(txt, cls){
+    return '<span class="ms-chip ' + (cls || '') + '">' + txt + '</span>';
+  }
+  function selo(txt, cls){
+    return '<span class="ms-selo ' + (cls || '') + '">' + txt + '</span>';
+  }
+  function avatar(letra, p){
+    return '<span class="ms-avatar ms-participante--' + p + '">' + letra + '</span>';
+  }
+  function dot(off){
+    return '<span class="ms-presenca-dot' + (off ? ' ms-presenca-dot--off' : '') + '" aria-hidden="true"></span>';
+  }
+  function check(on, txt){
+    return '<span class="ap-check' + (on ? ' ap-check--on' : '') + '"><span class="ap-check__bz" aria-hidden="true">' + (on ? ic('check', 14) : '') + '</span>' + txt + '</span>';
+  }
+  function campo(valor, clss){
+    return '<span class="ms-campo__entrada ap-fake ' + (clss || '') + '">' + valor + '</span>';
+  }
+  function selectLike(valor, dis){
+    return '<span class="ms-selecao ap-fake' + (dis ? ' is-desabilitado' : '') + '"' + (dis ? ' aria-disabled="true"' : '') + '>' + valor + '</span>';
+  }
+
+  /* ---------------------------------------------------------------
+     Feed (C9–C12)
+     --------------------------------------------------------------- */
+  function evMsg(p, autor, hora, texto){
+    return '<div class="ms-evento ms-evento--p' + p + ' ms-evento--mensagem">' +
+      '<div class="ms-evento__cabecalho"><span class="ms-evento__autor">' + autor + '</span><span class="ms-evento__hora">' + hora + '</span></div>' +
+      '<p class="ms-evento__corpo">' + texto + '</p></div>';
+  }
+  function evRoll(o){
+    var cab = '<div class="ms-evento__cabecalho"><span class="ms-evento__autor">' + o.autor + '</span><span class="ms-evento__hora">' + o.hora + '</span>' + (o.extra || '') + '</div>';
+    var eq = '<div class="ms-rolagem__equacao"><span class="ms-rolagem__expr">' + o.expr + '</span>' +
+      (o.descardado ? '<span class="ms-rolagem__descartado">' + o.descardado + '</span>' : '') +
+      '<span class="ms-rolagem__dado">' + o.dado + '</span>' +
+      (o.mod ? '<span class="ms-rolagem__sinal">+</span><span class="ms-rolagem__dado">' + o.mod + '</span>' : '') +
+      '<span class="ms-rolagem__sinal">=</span><span class="ms-rolagem__total' + (o.crit ? ' ms-rolagem__total--critico' : '') + '">' + o.total + '</span></div>';
+    var ver = o.veredito ? '<div class="ms-rolagem__veredito">' + o.veredito + '</div>' : '';
+    return '<div class="ms-evento ms-evento--p' + o.p + ' ms-evento--rolagem' + (o.cls ? ' ' + o.cls : '') + '">' + cab + eq + ver +
+      (o.det ? '<p class="ms-rolagem__detalhe">' + o.det + '</p>' : '') + '</div>';
+  }
+  function evSussurro(de, hora, texto, nota){
+    return '<div class="ms-evento ms-evento--sussurro">' +
+      '<div class="ms-evento__cabecalho"><span class="ms-selo ms-selo--info">Sussurro</span><span class="ms-evento__autor">' + de + '</span><span class="ms-evento__hora">' + hora + '</span></div>' +
+      '<p class="ms-evento__corpo">' + texto + '</p>' +
+      '<p class="ms-evento__nota">' + nota + '</p></div>';
+  }
+  function evHandout(titulo, hora, trecho, nota, acao){
+    return '<div class="ms-evento ms-evento--handout">' +
+      '<div class="ms-evento__cabecalho">' + ic('handout', 16) + '<span class="ms-selo ms-selo--aviso">Handout</span><span class="ms-evento__hora">' + hora + '</span></div>' +
+      '<p class="ms-evento__titulo">' + titulo + '</p>' +
+      (trecho ? '<p class="ms-evento__corpo">' + trecho + '</p>' : '') +
+      (nota ? '<p class="ms-evento__nota">' + nota + '</p>' : '') +
+      (acao ? '<div class="ms-evento__acao">' + acao + '</div>' : '') + '</div>';
+  }
+  function evPendente(txt, hora, expr){
+    return '<div class="ms-evento ms-evento--pendente">' +
+      '<div class="ms-evento__cabecalho"><span class="ms-selo ms-selo--pendente">guardada · aguardando conexão</span><span class="ms-evento__hora">' + hora + '</span></div>' +
+      '<p class="ms-evento__corpo">' + txt + '</p>' +
+      '<p class="ms-evento__nota">' + expr + '</p></div>';
+  }
+  function evRejeitada(hora, corpo, erro){
+    return '<div class="ms-evento ms-evento--rejeitada">' +
+      '<div class="ms-evento__cabecalho"><span class="ms-selo ms-selo--erro">Não enviada</span><span class="ms-evento__hora">' + hora + '</span></div>' +
+      '<p class="ms-evento__corpo">' + corpo + '</p>' +
+      '<p class="ms-evento__nota ms-evento__erro">' + erro + '</p></div>';
+  }
+  function evSessao(titulo, hora, sub){
+    return '<div class="ms-evento ms-evento--sessao">' +
+      '<div class="ms-evento__cabecalho"><span class="ms-selo ms-selo--info">Sessão</span><span class="ms-evento__hora">' + hora + '</span></div>' +
+      '<p class="ms-evento__titulo">' + titulo + '</p>' +
+      '<p class="ms-evento__nota">' + sub + '</p></div>';
+  }
+  function evCombate(txt, hora, sub, acao){
+    return '<div class="ms-evento ms-evento--combate">' +
+      '<div class="ms-evento__cabecalho"><span class="ms-selo ms-selo--aviso">Combate</span><span class="ms-evento__hora">' + hora + '</span></div>' +
+      '<p class="ms-evento__corpo">' + txt + '</p>' +
+      (sub ? '<p class="ms-evento__nota">' + sub + '</p>' : '') +
+      (acao ? '<div class="ms-evento__acao">' + acao + '</div>' : '') + '</div>';
+  }
+  function evPv(hora, txt, det){
+    return '<div class="ms-evento ms-evento--hp">' +
+      '<div class="ms-evento__cabecalho"><span class="ms-selo ms-selo--sucesso">PV</span><span class="ms-evento__hora">' + hora + '</span></div>' +
+      '<p class="ms-evento__corpo">' + txt + '</p>' + (det ? '<p class="ms-evento__nota">' + det + '</p>' : '') + '</div>';
+  }
+
+  /* ---------------------------------------------------------------
+     Shell do app dentro do frame
+     --------------------------------------------------------------- */
+  var TABS = [
+    ['mesa', 'Mesa', 'mesa'],
+    ['ficha', 'Ficha', 'ficha'],
+    ['combate', 'Combate', 'combate'],
+    ['caderno', 'Caderno', 'caderno'],
+    ['biblioteca', 'Biblioteca', 'biblioteca']
+  ];
+  function badgesHtml(b){
+    if(!b) return '';
+    if(b.txt){ return '<span class="ms-aba__badge' + (b.suave ? ' ms-aba__badge--suave' : '') + '">' + b.txt + '</span>'; }
+    return '';
+  }
+  function dock(active, badges){
+    var h = '<nav class="ms-dock" aria-label="Abas da campanha">';
+    TABS.forEach(function(t){
+      var at = t[0] === active;
+      var bd = badges && badges[t[0]];
+      h += '<span class="ms-dock__item' + (at ? ' is-ativa' : '') + '"' + (at ? ' aria-current="page"' : '') + '>' + ic(t[2], 24) + t[1] +
+        (bd ? '<span class="ms-dock__badge' + (bd.suave ? ' ms-dock__badge--suave' : '') + '">' + bd.txt + '</span>' : '') + '</span>';
+    });
+    return h + '</nav>';
+  }
+  function abas(active, badges){
+    var h = '<div class="ap-abas"><nav class="ms-abas" aria-label="Abas da campanha">';
+    TABS.forEach(function(t){
+      var at = t[0] === active;
+      var bd = badges && badges[t[0]];
+      h += '<span class="ms-aba' + (at ? ' is-ativa' : '') + '"' + (at ? ' aria-current="page"' : '') + '>' + ic(t[2], 20) + t[1] + badgesHtml(bd) + '</span>';
+    });
+    return h + '</nav></div>';
+  }
+  function cab(s, vp){
+    var papel = s.role === 'gm' ? 'Mestre' : 'Jogador';
+    var titulo = s.titulo || 'Crônicas do Vale';
+    var sub = s.cabSub || papel;
+    if(vp === '360'){
+      return '<header class="ap-cab">' +
+        '<span class="ms-btn ms-btn--terciario ms-btn--icone" aria-label="Voltar">' + ic('seta-esquerda', 20) + '</span>' +
+        '<div class="ap-cab__t"><b>' + titulo + '</b><small>' + sub + '</small></div>' +
+        '<span class="ms-btn ms-btn--secundario ms-btn--icone" aria-label="Ajuda">' + ic('ajuda', 20) + '</span>' +
+        (s.role === 'gm' ? '<span class="ms-btn ms-btn--secundario ms-btn--icone" aria-label="Campanha">' + ic('engrenagem', 20) + '</span>' : '') +
+        '</header>';
+    }
+    return '<header class="ap-cab ap-cab--d">' +
+      '<span class="ms-btn ms-btn--terciario">' + ic('seta-esquerda', 18) + (s.back || 'Campanhas') + '</span>' +
+      '<div class="ap-cab__t"><b>' + titulo + '</b><span class="ap-cab__sep" aria-hidden="true">·</span><small class="ap-cab__papel">' + papel + '</small></div>' +
+      (s.presenca ? '<span class="ap-cab__pres">' + dot() + s.presenca + '</span>' : '') +
+      '<span class="ap-cab__esp"></span>' +
+      '<span class="ms-btn ms-btn--secundario">' + ic('ajuda', 18) + 'Ajuda</span>' +
+      (s.role === 'gm' ? '<span class="ms-btn ms-btn--secundario">' + ic('engrenagem', 18) + 'Campanha</span>' : '') +
+      '</header>';
+  }
+  function subHtml(s, vp){
+    if(!s.sub) return '';
+    var l = vp === '360' ? s.sub.l : s.sub.d;
+    var r = s.sub.r;
+    if(!l && !r) return '';
+    return '<div class="ap-sub' + (vp === '1280' ? ' ap-sub--d' : '') + '">' +
+      '<span class="ap-sub__l">' + (l || '') + '</span>' +
+      (r ? '<span class="ap-sub__r">' + r + '</span>' : '') + '</div>';
+  }
+  function compositor(role, fila, vp){
+    var priv = role === 'gm' ? chip('Privada') : '';
+    var dest = chip('Para: a mesa ▾');
+    var ph = vp === '360' ? 'Escreva…' : 'Escreva para a mesa…';
+    return '<div class="ms-compositor">' +
+      '<div class="ms-compositor__linha">' + dest +
+        '<span class="ms-compositor__campo"><span class="ms-campo__entrada ap-fake">' + ph + '</span></span>' +
+        '<span class="ms-btn ms-btn--primario ms-btn--48 ms-btn--icone" aria-label="Enviar">' + ic('enviar', 20) + '</span>' +
+      '</div>' +
+      '<div class="ms-compositor__linha">' + chip('1d20 ▾', 'ms-chip--mono') +
+        '<span class="ms-btn ms-btn--primario ms-btn--48 ap-rolar-btn">' + (fila ? 'Rolar' : 'Rolar') + '</span>' +
+        chip('CD —') + priv +
+      '</div>' +
+      (fila ? '<div class="ms-compositor__fila">' + ic('dado', 14) + '<span>' + fila + '</span></div>' : '') +
+      '</div>';
+  }
+  function barra(b){
+    if(!b) return '';
+    var h = '<div class="ap-barra">';
+    if(b.s){ h += '<span class="ms-btn ms-btn--secundario ms-btn--48">' + b.s + '</span>'; }
+    if(b.p){ h += '<span class="ms-btn ms-btn--primario ms-btn--48">' + b.p + '</span>'; }
+    return h + '</div>';
+  }
+  function appFrame(s, vp, corpo, opt){
+    opt = opt || {};
+    var html = '<div class="app">';
+    if(!s.plain) html += cab(s, vp);
+    if(vp === '1280' && !s.plain){ html += abas(s.tab, s.badges); }
+    if(s.banner) html += s.banner;
+    var rl = 'ap-rolar' + (s.rolarCls ? ' ' + s.rolarCls : '');
+    if(s.plain){
+      html += corpo;
+    } else if(vp === '360'){
+      html += subHtml(s, vp);
+      html += '<div class="ap-corpo"><div class="' + rl + '">' + corpo + '</div></div>';
+      if(s.composer) html += compositor(s.composer, s.fila, vp);
+      if(s.barra) html += barra(s.barra);
+      if(!opt.semDock) html += dock(s.tab, s.badges);
+    } else {
+      html += '<div class="ap-corpo"><div class="ap-col">' + subHtml(s, vp) +
+        '<div class="' + rl + '">' + corpo + '</div>' +
+        (s.barra ? barra(s.barra) : '') +
+        (s.composer ? compositor(s.composer, s.fila, vp) : '') +
+        '</div></div>';
+    }
+    html += '</div>';
+    if(s.overlay){ html += s.overlay(vp); }
+    return html;
+  }
+  function plainCab(direita){
+    return '<header class="pl-cab"><span class="pl-marca">' + ic('dado', 22) + 'Mestral</span><span class="ap-cab__esp"></span>' + (direita || '') + '</header>';
+  }
+  var GLOSS = [
+    ['PV · CA · CD', 'Pontos de vida; Classe de Armadura; Classe de Dificuldade (0–100). Sem CD não há veredito: o cartão mostra só o total.'],
+    ['Iniciativa · rodada · turno', 'Iniciativa é a ordem (d20 + modificador). Uma rodada tem um turno por combatente.'],
+    ['Sussurro', 'Mensagem só entre você e o mestre (o par é sempre mestre ↔ jogador). Expira em ~30 dias e não vai no export.'],
+    ['Handout', 'Título + trecho (até 280 caracteres) de uma nota publicado no feed.'],
+    ['Só mestre · Privada', 'Nota que ninguém mais vê × rolagem que só o mestre vê no feed dele.'],
+    ['Em cache · aguardando conexão', 'Leitura guardada no aparelho × ação na fila, à espera do servidor.'],
+    ['Calculado · Manual', 'Valor derivado pelo servidor × valor ajustado à mão (override).']
+  ];
+
+  /* =====================================================================
+     TELAS — parte 1: Ajuda, entrada/campanhas, Mesa
+     ===================================================================== */
+  var SCREENS = [];
+
+  /* ---------- A1 · Ajuda — primeiro uso, apontamentos e Aparência ---------- */
+  SCREENS.push({
+    id: 'a1', n: 'A1', g: 'Ajuda · primeiro uso', nome: 'Ajuda — primeiro uso, apontamentos e Aparência (tema)',
+    role: 'gm', tab: null, back: 'Voltar', tema: 'escuro',
+    titulo: 'Ajuda', cabSub: 'Crônicas do Vale · Mestre',
+    cinco: ['Ajuda', 'Este dispositivo · Como usar · Rever apontamentos', 'Aparência: Escuro (padrão) | Claro · Rever apontamentos desta aba'],
+    why: 'O destino do «?»: guarda a preferência <b>do dispositivo</b> (tema claro ligado/desligado — C22, primeiro bloco, acima da dobra), ensina cada aba, religa os apontamentos de primeiro uso, define os termos de mesa e aponta a licença. Nunca modal.',
+    body: function(vp){
+      var apar = '<div class="ms-cartao">' +
+        '<div class="ap-row ap-row--bet ap-row--wrap"><b>Aparência</b>' + selo('Escuro (padrão)', '') + '</div>' +
+        '<p class="ap-note" style="margin-top:6px">O tema vale só neste aparelho. <b>Escuro é o padrão</b> (noite de jogo); «Claro» é a opção para dia ou luz forte.</p>' +
+        '<div class="ms-tema ap-seg" role="group" aria-label="Tema: Escuro (padrão) ou Claro" style="margin-top:8px">' +
+          '<span class="ms-tema__opcao" aria-pressed="true">' + ic('lua', 18) + 'Escuro</span>' +
+          '<span class="ms-tema__opcao" aria-pressed="false">' + ic('sol', 18) + 'Claro</span>' +
+        '</div>' +
+        '<p class="ap-note" style="margin-top:8px">A escolha fica guardada neste dispositivo (<code>localStorage · mestral.tema</code>) e é aplicada antes do primeiro paint. Não vai para o servidor e não é dado de campanha.</p>' +
+        '</div>';
+      var rever = '<div class="ap-sec"><h3 class="ap-h3">Rever apontamentos</h3>' +
+        '<div class="ap-row ap-row--wrap">' + btn('Rever apontamentos desta aba', 'ms-btn--secundario') + btn('Primeiros passos da mesa (mestre)', 'ms-btn--secundario') + '</div>' +
+        '<p class="ap-note">Reexibe a frase de primeiro uso da aba; para o mestre, reabre o cartão «Próximo passo» se ainda faltar passo.</p></div>';
+      var comoLista = [['Mesa', 'Onde a noite acontece: feed e compositor. Rolar e conversar no mesmo lugar.'],
+        ['Ficha', 'Seu personagem e as fichas da mesa. Toque numa perícia ou ataque para rolar no feed.'],
+        ['Combate', 'A ordem e de quem é a vez, igual para todos. O mestre avança o turno.'],
+        ['Caderno', 'Notas e sessões. «Só mestre» fica em segredo; «Pública» aparece no feed só pelo título.'],
+        ['Biblioteca', 'Catálogo (a regra, em inglês), NPCs da mesa e — para o mestre — a Minha biblioteca.']];
+      var como = '<div class="ap-sec"><h3 class="ap-h3">Como usar <small>um cartão por aba</small></h3><ul class="ms-lista">' +
+        comoLista.map(function(x){
+          return '<li class="ms-lista__linha" style="min-height:44px;padding:5px 12px"><span class="ms-lista__principal"><span class="ms-lista__titulo">' + x[0] + '</span><span class="ms-lista__meta">' + x[1] + '</span></span></li>';
+        }).join('') + '</ul></div>';
+      var glossario = '<div class="ap-sec"><h3 class="ap-h3">Glossário de mesa</h3><dl class="ap-gloss">' +
+        GLOSS.map(function(g){ return '<div><dt>' + g[0] + '</dt><dd>' + g[1] + '</dd></div>'; }).join('') + '</dl></div>';
+      var licenca = '<div class="ap-sec"><h3 class="ap-h3">Licença e créditos</h3><p class="ap-p">SRD 5.2.1 © Wizards of the Coast LLC · CC BY 4.0 → <b>Licença e créditos</b> (página pública). Mestral não é afiliado à Wizards of the Coast.</p></div>';
+      if(vp === '360'){
+        return '<h1 class="ap-h1">Ajuda</h1><p class="ap-meta">Este dispositivo · Como usar · Rever apontamentos · Glossário · Licença</p>' +
+          '<div class="ap-sec"><h3 class="ap-h3">Este dispositivo</h3>' + apar + '</div>' +
+          rever + como +
+          '<p class="ap-note">Glossário de mesa e Licença e créditos logo abaixo ▾</p>';
+      }
+      return '<h1 class="ap-h1">Ajuda</h1><p class="ap-meta">Este dispositivo · Como usar · Rever apontamentos · Glossário de mesa · Licença e créditos</p>' +
+        '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start;margin-top:2px">' +
+          '<div style="display:flex;flex-direction:column;gap:10px;min-width:0"><div class="ap-sec"><h3 class="ap-h3">Este dispositivo</h3>' + apar + '</div>' + rever + '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:10px;min-width:0">' + como + licenca + '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:10px;min-width:0">' + glossario + '</div>' +
+        '</div>';
+    }
+  });
+
+  /* ---------- E4 · Convite — prévia pública ---------- */
+  SCREENS.push({
+    id: 'e4', n: 'E4', g: 'Entrada · campanhas', nome: 'Convite — prévia pública (antes de criar conta)',
+    role: 'pl', plain: true, tema: 'escuro',
+    cinco: ['«Você foi convidado para «Crônicas do Vale»»', 'papel Jogador · válido até 31/12, 20:00 · 4 membros', 'Aceitar convite (Cria sua conta e cai na Mesa)'],
+    why: 'A prévia é pública e não pede nada: mostra <b>mesa, papel e validade</b> antes do cadastro («cadastro antes do valor» é anti-meta). Quem já tem conta vai para Entrar; o aceite cai direto na Mesa.',
+    body: function(vp){
+      var cartao = '<div class="ap-sec"><h3 class="ap-h3">Convite</h3>' +
+        '<h1 class="ap-h1">Você foi convidado para «Crônicas do Vale»</h1>' +
+        '<div class="ms-cartao ap-gap-lg">' +
+          '<div class="ap-row ap-row--bet ap-row--wrap"><span class="ap-up">Mesa</span><b>Crônicas do Vale</b></div>' +
+          '<div class="ap-row ap-row--bet ap-row--wrap"><span class="ap-up">Sistema</span><span>D&amp;D 5e 2024 · SRD 5.2.1</span></div>' +
+          '<div class="ap-row ap-row--bet ap-row--wrap"><span class="ap-up">Seu papel</span>' + selo('Jogador', 'ms-selo--info') + '</div>' +
+          '<div class="ap-row ap-row--bet ap-row--wrap"><span class="ap-up">Validade</span><span>até 31/12, 20:00</span></div>' +
+          '<div class="ap-row ap-row--bet ap-row--wrap"><span class="ap-up">Membros</span><span>4 · 1 mestre e 3 jogadores</span></div>' +
+        '</div>' +
+        '<p class="ap-p">O mestre criou um convite para você entrar na mesa como <b>Jogador</b>. Ao aceitar, você cria sua conta e cai <b>direto na Mesa</b>.</p>' +
+        (vp === '360' ? '' : '<div class="ap-row ap-row--wrap">' + btn('Aceitar convite', 'ms-btn--primario ms-btn--48') + btn('Já tenho conta — entrar', 'ms-btn--secundario ms-btn--48') + '</div>') +
+        '<p class="ap-note">Quem convida e revoga é o mestre, em Campanha → Convites. Convite expirado, usado ou revogado? Peça um novo link ao mestre.</p>' +
+        '<p class="ap-note"><b>Licença e créditos</b> (página pública)</p>' +
+        '</div>';
+      if(vp === '360'){
+        return plainCab(btn('Entrar', 'ms-btn--terciario')) +
+          '<div class="pl-corpo">' + cartao + '</div>' +
+          '<div class="ap-barra"><span class="ms-btn ms-btn--primario ms-btn--48">Aceitar convite</span></div>';
+      }
+      return plainCab('') + '<div class="pl-corpo"><div class="pl-col">' + cartao + '</div></div>';
+    }
+  });
+
+  /* ---------- E7v · Minhas campanhas — vazio da primeira campanha ---------- */
+  SCREENS.push({
+    id: 'e7v', n: 'E7', g: 'Entrada · campanhas', nome: 'Minhas campanhas — o vazio da primeira campanha',
+    role: 'pl', plain: true, tema: 'escuro',
+    cinco: ['«Minhas campanhas»', 'Sua mesa ainda não tem campanhas (0 campanhas)', 'Criar campanha (48 · terço inferior) · Importar campanha'],
+    why: 'O estado vazio que ensina: frase do que falta + a única ação que resolve (<b>Criar campanha</b>) + o caminho alternativo (<b>Importar campanha</b>, que cria sempre uma campanha nova como Mestre). A regra de papéis é dita em voz alta.',
+    body: function(vp){
+      var vazio = '<div><h1 class="ap-h1">Minhas campanhas</h1><p class="ap-meta">Léo · leo@exemplo.com · 0 campanhas</p></div>' +
+        '<div class="ms-vazio">' +
+          '<span class="ms-vazio__icone">' + ic('mesa', 28) + '</span>' +
+          '<h2 class="ms-vazio__titulo">Sua mesa ainda não tem campanhas</h2>' +
+          '<p class="ms-vazio__texto">Crie a primeira campanha para abrir a mesa. O sistema (D&amp;D 5e 2024) e o papel <b>Mestre</b> já vêm definidos — você só dá o nome.</p>' +
+          (vp === '360' ? '' : '<div class="ap-row ap-row--wrap" style="justify-content:center">' + btn('Criar campanha', 'ms-btn--primario ms-btn--48') + btn('Importar campanha', 'ms-btn--secundario ms-btn--48') + '</div>') +
+          '<p class="ap-note">Quem cria uma campanha é <b>Mestre</b> dela. Quem entra por convite é <b>Jogador</b>.</p>' +
+        '</div>' +
+        '<div class="ms-alerta ms-alerta--info"><span class="ms-alerta__icone">' + ic('info', 20) + '</span><div class="ms-alerta__corpo"><p class="ms-alerta__titulo">Importar campanha</p><p class="ms-alerta__texto">Abre um arquivo <code>mestral-campaign</code> v1/v2 e cria sempre uma campanha nova como Mestre — nunca sobrescreve nem mescla.</p></div></div>' +
+        '<p class="ap-note">Conta: Léo · leo@exemplo.com — <b>Sair</b> fica na barra de cima. · <b>Licença e créditos</b></p>';
+      if(vp === '360'){
+        return plainCab(btn('Sair', 'ms-btn--terciario')) +
+          '<div class="pl-corpo">' + vazio + '</div>' +
+          '<div class="ap-barra"><span class="ms-btn ms-btn--primario ms-btn--48">Criar campanha</span></div>';
+      }
+      return plainCab(btn('Sair', 'ms-btn--terciario')) + '<div class="pl-corpo"><div class="pl-col pl-col--camp">' + vazio + '</div></div>';
+    }
+  });
+
+  /* ---------- M2 · Mesa nova — «Próximo passo» + apontamento ---------- */
+  SCREENS.push({
+    id: 'm2', n: 'M2', g: 'Mesa', nome: 'Mesa nova — o primeiro uso do mestre («Próximo passo» + apontamento)',
+    role: 'gm', tab: 'mesa', escuro: true, tema: 'escuro', composer: 'gm',
+    sub: { l: dot() + '1 na mesa · ao vivo', d: '', r: '<span class="ms-btn ms-btn--terciario">Filtrar</span>' },
+    presenca: '1 na mesa · ao vivo',
+    cinco: ['Mesa · «Próximo passo»', 'primeiro uso: 2 de 3 · «Crie a primeira ficha»', 'Criar personagem (o passo atual)'],
+    why: 'Ajuda de primeiro uso <b>no lugar do conteúdo</b>, sem modal: um passo por vez com a ação que resolve (passo feito fica riscado; ao concluir os 3 o cartão some e vira o vazio que ensina), mais o apontamento da aba na primeira visita — dispensável e reabrível pelo «?».',
+    body: function(vp){
+      var passo = '<div class="ms-proximo-passo">' +
+        '<div class="ms-proximo-passo__topo"><p class="ms-proximo-passo__kicker">Próximo passo</p><span class="ms-proximo-passo__conta">2 de 3</span></div>' +
+        '<ol class="ms-passos">' +
+          '<li class="is-feito">' + ic('check', 16) + 'Convide seus jogadores</li>' +
+          '<li class="is-atual">' + ic('seta-direita', 16) + 'Crie a primeira ficha</li>' +
+          '<li>' + ic('seta-direita', 16) + 'Role o primeiro d20</li>' +
+        '</ol>' +
+        '<p class="ms-proximo-passo__texto">Escolha classe, espécie e antecedente — o resto vem pronto e é editável depois.</p>' +
+        '<div class="ms-proximo-passo__acoes">' + btn('Criar personagem', 'ms-btn--primario ms-btn--48') + btn('Dispensar', 'ms-btn--terciario') + '</div>' +
+      '</div>';
+      var apont = '<div class="ms-apontamento"><p><b>Rolar e conversar ficam aqui embaixo:</b> um toque em <b>Rolar</b> já rola 1d20; para outro dado, toque em <b>1d20</b> antes.</p><div class="ms-apontamento__acoes">' + btn('Entendi', 'ms-btn--secundario') + '</div></div>';
+      return passo + apont;
+    }
+  });
+
+  /* ---------- M1 · Mesa ao vivo — Mestre ---------- */
+  SCREENS.push({
+    id: 'm1', n: 'M1', g: 'Mesa', nome: 'Mesa ao vivo — Mestre (feed cronológico + compositor de 2 linhas)',
+    role: 'gm', tab: 'mesa', tema: 'escuro', composer: 'gm', badges: { combate: { txt: 'R2' } },
+    sub: { l: dot() + '3 na mesa · ao vivo', d: '', r: '<span class="ms-btn ms-btn--terciario">Filtrar</span>' },
+    presenca: '3 na mesa · ao vivo',
+    cinco: ['Crônicas do Vale · Mestre', '3 na mesa · ao vivo · combate na rodada 2', 'Rolar (1 gesto, no polegar) · Enviar'],
+    why: 'A noite acontece aqui: <b>feed cronológico único</b> (mensagens, sussurro, rolagem, handout, PV…) e o <b>compositor em 2 linhas</b> — mensagem/sussurro em cima, rolagem embaixo (mais perto do polegar). Rolar em 1 gesto com o chip <code>1d20</code> e o CD atual; <code>Privada</code> só existe para o mestre.',
+    body: function(vp){
+      return evMsg(2, 'Léo', '20:41', 'vou abrir a porta') +
+        evRoll({ p: 4, autor: 'Rafa · Lira', hora: '20:42', expr: '1d20+5', dado: '14', mod: '5', total: '19',
+          veredito: selo('Passou · CD 15', 'ms-selo--sucesso') + '<span class="ms-rolagem__detalhe">Percepção · total 19 vs CD 15</span>' }) +
+        evSussurro('Você → Léo', '20:43', 'A porta range; o corredor cheira a enxofre. Só você percebe a marca de garra na parede.', 'Só você e Léo veem · não vai no export.') +
+        evMsg(3, 'Nina', '20:44', 'Seguro a tocha e avanço dois passos.') +
+        evHandout('Os olhos na escuridão', '20:46', 'Uma marca de garra na pedra, ainda úmida…', '', '<span class="ms-evento__link">' + ic('seta-direita', 18) + 'Abrir nota</span>') +
+        (vp === '1280' ? evRoll({ p: 1, autor: 'Você', hora: '20:47', expr: '1d20+4', dado: '13', mod: '4', total: '17',
+          extra: selo('Privada', 'ms-selo--privado'), det: 'Rolagem privada do mestre — só você vê.', cls: 'ms-evento--privada' }) : '');
+    }
+  });
+
+  /* ---------- M3 · Mesa ao vivo — Jogador (tema claro) ---------- */
+  SCREENS.push({
+    id: 'm3', n: 'M3', g: 'Mesa', nome: 'Mesa ao vivo — Jogador (mesmo feed, filtrado · tema claro)',
+    role: 'pl', tab: 'mesa', tema: 'claro', composer: 'pl', badges: { combate: { txt: 'R2' } },
+    sub: { l: dot() + '3 na mesa · ao vivo', d: '', r: '<span class="ms-btn ms-btn--terciario">Filtrar</span>' },
+    presenca: '3 na mesa · ao vivo',
+    cinco: ['Crônicas do Vale · Jogador', '3 na mesa · ao vivo (feed público + os seus sussurros)', 'Rolar (1 gesto) · Enviar'],
+    why: 'Mesma geografia e mesmas 5 abas do mestre; muda a ação dentro da aba: sem <b>⚙</b>, sem o chip <code>Privada</code>, destinatário só «a mesa / Sussurro para o mestre». Sussurros alheios e rolagens privadas do mestre nunca chegam. Aqui no <b>tema claro</b> (opção do dispositivo, ADR-0009).',
+    body: function(vp){
+      return evMsg(2, 'Léo', '20:38', 'vou abrir a porta') +
+        evRoll({ p: 2, autor: 'Léo · Tomo', hora: '20:39', expr: '1d20+2', dado: '12', mod: '2', total: '14',
+          det: 'Total 14 · sem CD' }) +
+        evRoll({ p: 4, autor: 'Rafa · Lira', hora: '20:42', expr: '1d20+5', dado: '14', mod: '5', total: '19',
+          veredito: selo('Passou · CD 15', 'ms-selo--sucesso') + '<span class="ms-rolagem__detalhe">Percepção · total 19 vs CD 15</span>' }) +
+        evMsg(3, 'Nina', '20:44', 'Seguro a tocha e avanço dois passos.') +
+        evHandout('Mapa da cripta', '20:46', 'Uma passagem estreita desce até a cripta; à direita, o rio subterrâneo.', 'O mestre compartilhou um handout com a mesa.', '<span class="ms-evento__link">' + ic('seta-direita', 18) + 'Abrir nota</span>') +
+        (vp === '1280' ? evPv('20:47', '<b>Lira</b>: 12 → 9 de 12', 'Dano de 3 — espada curta do goblin.') : '');
+    }
+  });
+
+  /* ---------- M9v · Mesa vazia — o vazio que ensina ---------- */
+  SCREENS.push({
+    id: 'm9v', n: 'M9', g: 'Mesa · estados', nome: 'Mesa vazia — «A mesa ainda está em silêncio»',
+    role: 'pl', tab: 'mesa', tema: 'escuro', composer: 'pl',
+    sub: { l: dot() + '1 na mesa · ao vivo', d: '', r: '<span class="ms-btn ms-btn--terciario">Filtrar</span>' },
+    presenca: '1 na mesa · ao vivo',
+    cinco: ['Crônicas do Vale · Jogador', 'vazio que ensina (sem eventos ainda)', 'Diga oi ou role um d20 (o compositor já está lá)'],
+    why: 'Estado vazio da Mesa: frase do que falta + a ação que resolve já no lugar (o compositor não some). Não há botão extra duplicado — o próprio gesto de Rolar/Enviar é o caminho.',
+    body: function(vp){
+      return '<div class="ms-vazio" style="padding-top:36px">' +
+        '<span class="ms-vazio__icone">' + ic('mesa', 28) + '</span>' +
+        '<h2 class="ms-vazio__titulo">A mesa ainda está em silêncio</h2>' +
+        '<p class="ms-vazio__texto">Diga oi ou role um d20 — o compositor já está aqui embaixo. O resultado aparece para todos e fica registrado no servidor.</p>' +
+        '<p class="ap-note">Enquanto isso, Ficha, Caderno e Biblioteca continuam disponíveis nas abas.</p>' +
+        '</div>';
+    }
+  });
+
+  /* ---------- F1 · Ficha do personagem — Lira ---------- */
+  function adv(dado){
+    return '<svg class="ms-icone" width="18" height="18" aria-hidden="true"><use href="#i-dado"></use></svg>';
+  }
+  function skillRow(at, nome, val, prof){
+    return '<li class="ap-skill"><span class="ap-at">' + at + '</span><i class="ap-checkdot' + (prof ? ' ap-checkdot--on' : '') + '" aria-hidden="true">' + (prof ? ic('check', 10) : '') + '</i>' +
+      '<span class="ap-skill__nome">' + nome + '</span><b class="ap-skill__val' + (prof ? ' ap-skill__val--prof' : '') + '">' + val + '</b>' +
+      '<span class="ms-btn ms-btn--secundario ms-btn--icone ap-mini" aria-label="Rolar ' + nome + '">' + adv() + '</span></li>';
+  }
+  function ataqueRow(nome, meta){
+    return '<li class="ap-atk"><div class="ap-grow"><b>' + nome + '</b><div class="ap-note">' + meta + '</div></div>' +
+      '<span class="ap-row"><span class="ms-btn ms-btn--secundario ap-mini ap-mini--lbl">Acerto</span><span class="ms-btn ms-btn--secundario ap-mini ap-mini--lbl">Dano</span></span></li>';
+  }
+  function attrsHTML(){
+    return '<div class="ap-attrs">' +
+      '<span class="ap-attr">FOR <b>16</b> (+3)</span><span class="ap-attr">DES <b>14</b> (+2)</span><span class="ap-attr">CON <b>14</b> (+2)</span>' +
+      '<span class="ap-attr">INT <b>10</b> (+0)</span><span class="ap-attr">SAB <b>12</b> (+1)</span><span class="ap-attr">CAR <b>10</b> (+0)</span>' +
+      '<span class="ap-attr">Prof. <b>+2</b></span><span class="ap-attr">DV <b>d10</b> 1/1</span></div>';
+  }
+  var SKILLS_HTML = skillRow('FOR', 'Atletismo', '+5', true) + skillRow('DES', 'Acrobacia', '+2') + skillRow('DES', 'Furtividade', '+2') +
+    skillRow('SAB', 'Percepção', '+1') + skillRow('SAB', 'Sobrevivência', '+1') + skillRow('CAR', 'Intimidação', '+2', true) +
+    skillRow('INT', 'Arcanismo', '+0') + skillRow('INT', 'História', '+0') + skillRow('INT', 'Investigação', '+0') +
+    skillRow('SAB', 'Intuição', '+1') + skillRow('SAB', 'Medicina', '+1') + skillRow('CAR', 'Persuasão', '+0') +
+    skillRow('DES', 'Prestidigitação', '+2') + skillRow('SAB', 'Adestrar Animais', '+1') + skillRow('INT', 'Natureza', '+0') +
+    skillRow('INT', 'Religião', '+0') + skillRow('CAR', 'Atuação', '+0') + skillRow('CAR', 'Enganação', '+0');
+  var SAVES_HTML = [['Força', '+5', true], ['Destreza', '+2'], ['Constituição', '+4', true], ['Inteligência', '+0'], ['Sabedoria', '+1'], ['Carisma', '+0']]
+    .map(function(s){ return skillRow('', s[0], s[1], s[2]); }).join('');
+  function fichaTopo(){
+    return '<div class="ap-row ap-row--top"><div class="ap-grow">' +
+      '<p class="ap-up">Guerreira 1 · Humana · Soldado</p>' +
+      '<h1 class="ap-h1">Lira ' + selo('Calculado', 'ms-selo--info') + '</h1>' +
+      '<p class="ap-note">de Rafa · sua ficha</p></div>' + btn('Editar', 'ms-btn--secundario') + '</div>' +
+      '<div class="ap-kpis">' +
+        '<div class="ap-kpi ap-kpi--pv"><small>PV</small><b>9/12</b><em>dano/cura</em></div>' +
+        '<div class="ap-kpi"><small>CA</small><b>16</b></div>' +
+        '<div class="ap-kpi"><small>Iniciativa</small><b>+2</b></div>' +
+        '<div class="ap-kpi"><small>Perc. passiva</small><b>11</b></div>' +
+        '<div class="ap-kpi"><small>Desloc.</small><b>9 m</b></div>' +
+      '</div>' + attrsHTML();
+  }
+  function fichaAtaques(){
+    return '<div class="ap-sec"><h3 class="ap-h3">Ataques <small>Acerto e Dano rolam no feed da Mesa</small></h3><ul class="ap-lista-flat">' +
+      ataqueRow('Espada longa', '+5 acerto · 1d8+3 cortante · maestria: derrubar') +
+      ataqueRow('Arco longo', '+4 acerto · 1d8+2 perfurante') +
+      '</ul><p class="ap-note">Crítico dobra os dados e soma o modificador uma vez.</p></div>';
+  }
+  SCREENS.push({
+    id: 'f1', n: 'F1', g: 'Ficha', nome: 'Ficha do personagem — Lira, Guerreira 1 (derivados do servidor)',
+    role: 'pl', tab: 'ficha', tema: 'escuro',
+    cinco: ['Lira · Guerreira 1', 'PV 9/12 · CA 16 · Iniciativa +2 · selo «Calculado»', 'tocar em perícia/ataque para rolar · Editar (dono/mestre)'],
+    why: 'A folha viva: derivados e expressões vêm do servidor (selo «Calculado»; override vira «Manual»). Cada perícia, salvaguarda e ataque é uma linha com o botão de rolar à direita; o <b>PV</b> é o chip destacado e abre a folha de dano/cura (F4).',
+    body: function(vp){
+      if(vp === '360'){
+        return fichaTopo() + fichaAtaques() +
+          '<div class="ap-sec"><h3 class="ap-h3">Perícias <small>18 · toque para rolar</small></h3><ul class="ms-lista ap-skills">' + SKILLS_HTML + '</ul></div>';
+      }
+      return '<div class="ap-col2">' +
+        '<div style="display:flex;flex-direction:column;gap:8px;min-width:0">' + fichaTopo() + fichaAtaques() +
+          '<div class="ap-sec"><h3 class="ap-h3">Salvaguardas <small>6 · toque para rolar</small></h3><ul class="ms-lista ap-skills ap-skills--2">' + SAVES_HTML + '</ul></div>' +
+        '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:8px;min-width:0">' +
+          '<div class="ap-sec"><h3 class="ap-h3">Perícias <small>18 · toque para rolar</small></h3><ul class="ms-lista ap-skills ap-skills--2">' + SKILLS_HTML + '</ul></div>' +
+          '<div class="ap-sec"><h3 class="ap-h3">Recursos e condições</h3>' +
+            '<div class="ap-row ap-row--wrap">' + selo('Segundo fôlego 1/1', '') + selo('Condições: nenhuma', '') + selo('Concentração: —', '') + selo('Sem magias', '') + '</div>' +
+            '<p class="ap-note">Em 0 PV: estado de morte (Caída → Estável → Morta) e teste de morte na folha de PV.</p></div>' +
+        '</div>' +
+      '</div>';
+    }
+  });
+  /* =====================================================================
+     TELAS — parte 2: Ficha (template), Combate, Biblioteca, Caderno
+     ===================================================================== */
+  function subAbas(itens){
+    return '<div class="ms-subabas ap-subabas" role="tablist" aria-label="Sub-abas">' + itens.map(function(it){
+      return '<span class="ms-subaba' + (it[1] ? ' is-ativa' : '') + '" role="tab" aria-selected="' + (it[1] ? 'true' : 'false') + '">' + it[0] + '</span>';
+    }).join('') + '</div>';
+  }
+  function subBib(active){
+    var it = [['Catálogo', active === 'catalogo'], ['NPCs da mesa', active === 'npcs']];
+    if(active !== 'npcs-pl'){ it.push(['Minha biblioteca', active === 'minha']); }
+    return subAbas(it);
+  }
+  function subCaderno(active){
+    return subAbas([['Notas', active === 'notas'], ['Sessões', active === 'sessoes']]);
+  }
+  function subCampanha(active){
+    return subAbas([['Membros', active === 'membros'], ['Convites', active === 'convites'], ['Ajustes', active === 'ajustes']]);
+  }
+  function campoRotulado(rotulo, valor, cls){
+    return '<span class="ms-campo"><span class="ms-campo__rotulo">' + rotulo + '</span>' +
+      '<span class="ms-campo__entrada ap-fake ' + (cls || '') + '">' + valor + '</span></span>';
+  }
+
+  /* ---------- F6 · Criar personagem por template ---------- */
+  var F6_SKILLS = [['Atletismo', true], ['Intimidação', true], ['Acrobacia', false], ['História', false], ['Percepção', false], ['Sobrevivência', false]];
+  SCREENS.push({
+    id: 'f6', n: 'F6', g: 'Ficha', nome: 'Criar personagem por template — raça/classe/antecedente (5 escolhas)',
+    role: 'pl', tab: 'ficha', back: 'Ficha', tema: 'escuro',
+    barra: { s: 'Cancelar', p: 'Salvar personagem' },
+    cinco: ['Criar personagem', 'cinco escolhas em uma página · 2 de 2 perícias', 'Salvar personagem (48 · polegar)'],
+    why: 'A criação nova por <b>template de raça/classe</b>: cinco decisões numa página só (não é wizard) — Nome, Classe, Espécie (→ subespécie), Antecedente e Perícias da classe. O resto (atributos, equipamento, magias, PV) vem com <b>padrão sensato</b> e é editável depois; o resumo só mostra o que o catálogo dá.',
+    body: function(vp){
+      var nome = '<div class="ap-sec"><h3 class="ap-h3">1 · Nome do personagem</h3>' + campo('Lira', 'ap-fake--valor') + '</div>';
+      var classe = '<div class="ap-sec"><h3 class="ap-h3">2 · Classe <small>Guerreira em PT-BR · d10 · 2 perícias</small></h3>' + selectLike('Fighter') + '</div>';
+      var especie = '<div class="ap-sec"><h3 class="ap-h3">3 · Espécie</h3>' +
+        '<div class="ap-grid2"><span class="ms-campo"><span class="ms-campo__rotulo">Espécie</span>' + selectLike('Human') + '</span>' +
+        '<span class="ms-campo"><span class="ms-campo__rotulo">Subespécie</span>' + selectLike('—', true) + '</span></div>' +
+        '<p class="ap-note">Human não tem subespécie — ela só aparece quando a espécie tem.</p></div>';
+      var ante = '<div class="ap-sec"><h3 class="ap-h3">4 · Antecedente <small>talento: Savage Attacker · 2 perícias</small></h3>' +
+        selectLike('Soldier') + '</div>';
+      var pericias = '<div class="ap-sec"><h3 class="ap-h3">5 · Perícias da classe <small>escolha exatamente 2 · 2 de 2</small></h3>' +
+        '<div class="ap-grid2 ap-checks">' + F6_SKILLS.map(function(x){ return check(x[1], x[0]); }).join('') + '</div>' +
+        (vp === '1280' ? '<p class="ap-note">Nomes do catálogo em inglês; rótulos em PT-BR. + 2 perícias do antecedente entram no editor.</p>' : '') + '</div>';
+      var resumo = '<div class="ms-cartao" style="background:var(--cor-primaria-suave);border-color:var(--cor-aviso-borda)">' +
+        '<p class="ap-up" style="color:var(--cor-aviso)">Resumo</p>' +
+        '<p class="ap-p" style="margin-top:4px"><b>Fighter 1 (d10) · Human · Soldier · 2 de 2 perícias</b></p>' +
+        '<p class="ap-note" style="margin-top:4px;color:var(--cor-texto-2)">Só o que o catálogo dá — nenhum número derivado antes de salvar. Atributos, equipamento e PV = máximo vêm prontos e você edita depois (Avançado).</p></div>';
+      if(vp === '360'){
+        return '<div class="ap-f6"><h1 class="ap-h1 ap-h1--sm">Criar personagem</h1><p class="ap-meta">Cinco escolhas. O resto vem pronto e você edita depois.</p>' +
+          nome + classe + especie + ante + pericias + '</div>' + resumo;
+      }
+      return '<h1 class="ap-h1 ap-h1--sm">Criar personagem</h1><p class="ap-meta">Cinco escolhas. O resto vem pronto e você edita depois.</p>' +
+        '<div class="ap-col2"><div style="display:flex;flex-direction:column;gap:8px;min-width:0">' + nome + classe + especie + ante + '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:8px;min-width:0">' + pericias + resumo + '</div></div>';
+    }
+  });
+
+  /* ---------- Combate (C1 / C2 / C5) ---------- */
+  function cbRow(o){
+    return '<li class="ms-lista__linha ap-cb__linha' + (o.now ? ' is-selecionada' : '') + '">' +
+      '<span class="ap-cb__pos">' + o.pos + '</span>' +
+      '<span class="ms-lista__principal">' +
+        '<span class="ap-row ap-row--wrap" style="gap:6px"><b class="ms-lista__titulo">' + o.name + '</b>' +
+          (o.owner ? '<span class="ap-note">' + o.owner + '</span>' : '') + (o.tag || '') + '</span>' +
+        '<span class="ap-cb__sub">' + o.sub + '</span>' + (o.cond || '') +
+      '</span>' +
+      '<span class="ap-cb__pv">' + o.rl + '<b>' + o.rv + '</b></span></li>';
+  }
+  function combateBody(gm){
+    var tag = gm ? selo('Turno atual', 'ms-selo--atencao') : selo('Sua vez', 'ms-selo--atencao');
+    var rows =
+      cbRow({ pos: 1, name: 'Lira', owner: 'de Rafa', now: true, tag: tag, sub: 'd20 14 + 2 = 16', rl: 'PV', rv: '9/12',
+        cond: '<span class="ap-row ap-row--wrap" style="margin-top:4px;gap:6px">' + selo('Do combate · Envenenado · 2 rodadas', 'ms-selo--pendente') +
+          (gm ? '<span class="ms-btn ms-btn--terciario ms-btn--icone ap-mini" aria-label="Remover condição">' + ic('x', 18) + '</span>' : '') + '</span>' }) +
+      cbRow({ pos: 2, name: 'Goblin A', sub: 'd20 12 + 2 = 14', rl: 'CA', rv: '15', cond: '<span class="ap-note" style="display:block;margin-top:2px">sem ficha vinculada</span>' }) +
+      cbRow({ pos: 3, name: 'Yara', owner: 'de Nina', sub: 'd20 10 + 2 = 12', rl: 'PV', rv: '14/14', cond: '<span style="display:block;margin-top:4px">' + selo('Da ficha: Amedrontada', '') + '</span>' }) +
+      cbRow({ pos: 4, name: 'Goblin B', sub: 'd20 7 + 2 = 9', rl: 'CA', rv: '13', cond: '<span class="ap-note" style="display:block;margin-top:2px">sem ficha vinculada</span>' }) +
+      cbRow({ pos: 5, name: 'Tomo', owner: 'de Léo', sub: 'd20 5 + 2 = 7', rl: 'PV', rv: '6/8' });
+    return '<div class="ap-row ap-row--top">' +
+        '<div class="ap-grow"><h1 class="ap-h1 ap-h1--sm">Emboscada na estrada</h1>' +
+        '<p class="ap-meta"><b>Rodada 2 · Turno 1/5</b> · Próximo: Goblin A</p></div>' +
+        (gm ? '<span class="ms-btn ms-btn--secundario ms-btn--icone" aria-label="Ações do combate" style="font-size:20px;font-weight:700;line-height:1">⋯</span>' : '') +
+      '</div>' +
+      '<ul class="ms-lista">' + rows + '</ul>' +
+      (gm ? '<p class="ap-note">Ordem = iniciativa decrescente, com a auditoria de cada rolagem. «⋯» abre as Ações do combate; tocar no PV de um vinculado abre dano/cura na Ficha.</p>'
+          : '<p class="ap-note">O mestre avança o turno. Você lê a ordem, rola e cuida da ficha pelas abas Mesa e Ficha.</p>');
+  }
+  SCREENS.push({
+    id: 'c1', n: 'C1', g: 'Combate', nome: 'Combate em andamento — Mestre (iniciativa, turno, condição, dano, encerrar)',
+    role: 'gm', tab: 'combate', tema: 'claro', badges: { combate: { txt: 'R2' } },
+    barra: { s: '‹ Anterior', p: 'Próximo turno' },
+    cinco: ['«Emboscada na estrada»', 'Rodada 2 · Turno 1/5 · Próximo: Goblin A · selo «Turno atual»', 'Próximo turno (48 · polegar) · ⋯ Ações do combate'],
+    why: 'A ordem e de quem é a vez, iguais para todos, no <b>tema claro</b>. Cada linha mostra a auditoria da iniciativa, PV/CA do vinculado e a condição com a origem à mostra («Da ficha: …» × «Do combate: …»); o turno atual é destacado por fundo + selo textual, nunca só cor.',
+    body: function(vp){ return combateBody(true); }
+  });
+  SCREENS.push({
+    id: 'c2', n: 'C2', g: 'Combate', nome: 'Combate em andamento — Jogador («Sua vez» na linha e na aba)',
+    role: 'pl', tab: 'combate', tema: 'claro', badges: { combate: { txt: 'Sua vez' } },
+    cinco: ['«Emboscada na estrada»', 'Rodada 2 · Turno 1/5 · Próximo: Goblin A · selo «Sua vez»', 'ler a ordem; rolar e cuidar da ficha pelas abas Mesa e Ficha'],
+    why: 'Mesma ordem, sem nenhum controle de mutação: o jogador lê, descobre <b>«Sua vez»</b> na própria linha e no badge da aba, e cuida do dano/cura na aba Ficha. Sem «⋯», sem barra «Próximo turno», sem remover condição.',
+    body: function(vp){ return combateBody(false); }
+  });
+  SCREENS.push({
+    id: 'c5', n: 'C5', g: 'Combate', nome: 'Ações do combate — encerrar (folha no celular, diálogo no desktop)',
+    role: 'gm', tab: 'combate', tema: 'claro', badges: { combate: { txt: 'R2' } },
+    barra: { s: '‹ Anterior', p: 'Próximo turno' },
+    cinco: ['«Ações do combate»', 'combate ativo em andamento (folha/diálogo sobre C1)', 'escolher: avulso · rolar iniciativas · Encerrar combate'],
+    why: 'As três ações raras do combate num só lugar, abertas pelo «⋯». <b>Encerrar combate</b> pede confirmação com a verdade do corte: «o histórico deste combate não fica guardado à parte — o que fica é o registro no feed». Depois de encerrar, a aba volta ao vazio que ensina (C3).',
+    body: function(vp){ return combateBody(true); },
+    overlay: function(vp){
+      var caixa = '<div class="ap-sheet__cab"><b>Ações do combate</b><span class="ms-btn ms-btn--terciario ms-btn--icone" aria-label="Fechar">' + ic('x', 20) + '</span></div>' +
+        '<ul class="ms-lista">' +
+          '<li class="ms-lista__linha"><span class="ms-lista__principal"><span class="ms-lista__titulo">Adicionar combatente avulso</span><span class="ms-lista__meta">nome + iniciativa (−99 a 999) · sem PV</span></span><span class="ms-lista__fim">' + ic('seta-direita', 20) + '</span></li>' +
+          '<li class="ms-lista__linha"><span class="ms-lista__principal"><span class="ms-lista__titulo">Rolar iniciativas dos vinculados</span><span class="ms-lista__meta">sorteia de novo as fichas ligadas; a ordem é reordenada</span></span><span class="ms-lista__fim">' + ic('seta-direita', 20) + '</span></li>' +
+          '<li class="ms-lista__linha"><span class="ms-lista__principal"><span class="ms-lista__titulo" style="color:var(--cor-erro)">Encerrar combate</span><span class="ms-lista__meta">pede confirmação · o registro é o feed</span></span><span class="ms-lista__fim">' + ic('seta-direita', 20) + '</span></li>' +
+        '</ul>' +
+        '<p class="ap-note">Confirmar avisa: «O histórico deste combate não fica guardado à parte — o que fica é o registro no feed.» Depois, a aba volta ao vazio que ensina.</p>';
+      if(vp === '360'){
+        return '<div class="ap-overlay" role="dialog" aria-modal="true" aria-label="Ações do combate"><div class="ap-scrim"></div>' +
+          '<div class="ap-sheet-wrap"><div class="ap-sheet">' + caixa + '</div></div></div>';
+      }
+      return '<div class="ap-overlay" role="dialog" aria-modal="true" aria-label="Ações do combate"><div class="ap-scrim"></div>' +
+        '<div class="ap-modal"><div class="ms-dialogo__caixa">' + caixa + '</div></div></div>';
+    }
+  });
+
+  /* ---------- B1 · Biblioteca · Catálogo ---------- */
+  function buscaHTML(valor){
+    return '<span class="ms-busca ap-grow" style="display:flex;position:relative"><span class="ms-busca__icone">' + ic('lupa', 20) + '</span>' +
+      '<span class="ms-campo__entrada ap-fake">' + valor + '</span></span>';
+  }
+  function linhaResultado(titulo, meta){
+    return '<li class="ms-lista__linha"><span class="ms-lista__principal"><span class="ms-lista__titulo">' + titulo + '</span><span class="ms-lista__meta">' + meta + '</span></span><span class="ms-lista__fim">' + ic('seta-direita', 20) + '</span></li>';
+  }
+  SCREENS.push({
+    id: 'b1', n: 'B1', g: 'Biblioteca', nome: 'Biblioteca · Catálogo — busca no SRD 5.2.1 (14 tipos, 1.326 registros)',
+    role: 'gm', tab: 'biblioteca', tema: 'escuro',
+    cinco: ['Biblioteca · Catálogo', '14 tipos · 1.326 registros · busca «dragon» · 7 resultados', 'Buscar (campo + botão 48) · ou tocar um tipo'],
+    why: 'A regra na mesa: busca e filtro por tipo no <b>SRD 5.2.1</b> — nomes e texto em inglês, interface em PT-BR. Busca e filtro vivem na URL; o filtro Tipo mostra os 14 tipos com contagem; resultados abrem o registro (B3); «Mostrar mais 20» amplia.',
+    body: function(vp){
+      return '<h1 class="ap-h1">Biblioteca</h1><p class="ap-meta">14 tipos · 1.326 registros</p>' +
+        subBib('catalogo') +
+        '<div class="ap-row">' + buscaHTML('dragon') + '<span class="ms-btn ms-btn--primario ms-btn--48">Buscar</span></div>' +
+        '<div class="ap-row ap-row--bet ap-row--wrap">' + chip('Tipo: Todos (14) ▾') + '<span class="ap-note">7 resultados · 1–5</span></div>' +
+        '<ul class="ms-lista">' +
+          linhaResultado('Adult Red Dragon', 'Monstro · ND 17') +
+          linhaResultado('Young Red Dragon', 'Monstro · ND 10') +
+          linhaResultado('Red Dragon Wyrmling', 'Monstro · ND 4') +
+          linhaResultado('Dragon Turtle', 'Monstro · ND 17') +
+          linhaResultado('Dragon Slayer', 'Item mágico · raro') +
+        '</ul>' +
+        '<div class="ap-row" style="justify-content:center">' + btn('Mostrar mais 2', 'ms-btn--secundario') + '</div>' +
+        '<p class="ap-note">Sem resultado: «Nada encontrado para “x”. Tente o nome em inglês ou limpe o filtro» + <b>Limpar filtro</b>. Offline, o catálogo diz «precisa de conexão».</p>';
+    }
+  });
+
+  /* ---------- B4 · Biblioteca · NPCs da mesa ---------- */
+  SCREENS.push({
+    id: 'b4', n: 'B4', g: 'Biblioteca', nome: 'Biblioteca · NPCs da mesa — só os campos compartilhados',
+    role: 'gm', tab: 'biblioteca', tema: 'escuro',
+    cinco: ['Biblioteca · NPCs da mesa', '3 NPCs compartilhados · sem atualização ao vivo', 'abrir um NPC para ler o que foi compartilhado'],
+    why: 'O que o mestre compartilhou, <b>projetado campo a campo</b> — inclusive para o mestre. Cada NPC diz quais campos foram compartilhados; «Anotações privadas» nunca aparecem. Não há tempo real: os jogadores veem ao abrir ou reabrir a lista.',
+    body: function(vp){
+      var lista = '<ul class="ms-lista">' +
+        '<li class="ms-lista__linha is-selecionada"><span class="ms-lista__principal"><span class="ms-lista__titulo">Goblin Chefe</span><span class="ms-lista__meta">Compartilhado: CA, PV, Descrição, Ações</span></span><span class="ms-lista__fim">' + ic('seta-baixo', 20) + '</span></li>' +
+        linhaResultado('Taverna do Corvo', 'Compartilhado: Descrição') +
+        linhaResultado('Capitão Aldric', 'Compartilhado: CA, PV, Atributos, Ações') +
+        '</ul>';
+      var aberto = '<div class="ms-cartao">' +
+        '<div class="ap-row ap-row--bet ap-row--wrap"><b class="ms-cartao__titulo" style="margin:0">Goblin Chefe</b>' + selo('Só campos compartilhados', 'ms-selo--info') + '</div>' +
+        '<dl class="ap-kv" style="margin:8px 0 0"><dt>CA</dt><dd><b>15</b> · couro e escudo</dd></dl>' +
+        '<dl class="ap-kv" style="margin:4px 0 0"><dt>PV</dt><dd><b>21</b> (3d8+6)</dd></dl>' +
+        '<dl class="ap-kv" style="margin:4px 0 0"><dt>Descrição</dt><dd>Pequeno, cruel e covarde; lidera os goblins pelo medo e foge quando o bando cai.</dd></dl>' +
+        '<dl class="ap-kv" style="margin:4px 0 0"><dt>Ações</dt><dd><b>Cimitarra</b> — +4 acerto, alcance 1,5 m, 1d6+2 cortante.</dd></dl>' +
+        '</div>';
+      return '<h1 class="ap-h1">Biblioteca</h1><p class="ap-meta">NPCs da mesa · o que foi compartilhado</p>' +
+        subBib('npcs') +
+        '<div class="ms-alerta ms-alerta--info"><span class="ms-alerta__icone">' + ic('info', 20) + '</span><div class="ms-alerta__corpo"><p class="ms-alerta__titulo">Sem atualização ao vivo</p><p class="ms-alerta__texto">Os jogadores veem as mudanças ao abrir ou reabrir a lista.</p></div></div>' +
+        (vp === '360' ? lista + aberto : '<div class="ap-col2"' + '>' + lista + aberto + '</div>') +
+        '<p class="ap-note">O leitor mostra exatamente os campos marcados — inclusive para o mestre. <b>«Anotações privadas» nunca aparecem.</b> Compartilhar é em Minha biblioteca → NPC → Compartilhar.</p>';
+    }
+  });
+
+  /* ---------- K1 · Caderno · Notas (mestre) ---------- */
+  function notaRow(titulo, meta, seloHtml, selecionada){
+    return '<li class="ms-lista__linha' + (selecionada ? ' is-selecionada' : '') + '"><span class="ms-lista__principal"><span class="ms-lista__titulo">' + titulo + '</span><span class="ms-lista__meta">' + meta + '</span></span><span class="ms-lista__fim">' + seloHtml + ic('seta-direita', 20) + '</span></li>';
+  }
+  SCREENS.push({
+    id: 'k1', n: 'K1', g: 'Caderno', nome: 'Caderno · Notas (mestre) — Só mestre × Públicas, sessão e etiquetas',
+    role: 'gm', tab: 'caderno', tema: 'escuro',
+    barra: { p: 'Nova nota' },
+    cinco: ['Caderno', '7 notas · 3 públicas · sub-abas Notas | Sessões', 'Nova nota (48 · polegar) · abrir uma nota'],
+    why: 'O que a mesa lembra: o mestre escreve, o jogador lê o que é público. Cada linha traz título, selo textual <b>Só mestre</b> ou <b>Pública</b> (nunca só cor), sessão vinculada e etiquetas. «Pública» publica no feed <b>só o título</b> — nunca o texto.',
+    body: function(vp){
+      return '<h1 class="ap-h1">Caderno</h1><p class="ap-meta">7 notas · 3 públicas</p>' +
+        subCaderno('notas') +
+        '<ul class="ms-lista">' +
+          notaRow('Os olhos na escuridão', 'Sessão: A cripta de Valen · etiquetas: vilão, pista', selo('Só mestre', ''), true) +
+          notaRow('Mapa da cripta', 'Sessão: A cripta de Valen · publicada no feed', selo('Pública', '')) +
+          notaRow('Carta do prefeito', 'sem sessão · publicada no feed', selo('Pública', '')) +
+          notaRow('O pacto do corvo', 'sem sessão · 1 etiqueta', selo('Só mestre', '')) +
+        '</ul>' +
+        '<p class="ap-note">«Só mestre» fica em segredo; «Pública» aparece no feed — só o título, nunca o texto. Publicar como handout manda um trecho de até 280 caracteres para a mesa.</p>';
+    }
+  });
+
+  /* ---------- K3 · Editor de nota + publicar handout ---------- */
+  SCREENS.push({
+    id: 'k3', n: 'K3', g: 'Caderno', nome: 'Editor de nota — «Só mestre» por padrão e publicar como handout',
+    role: 'gm', tab: 'caderno', back: 'Caderno', tema: 'escuro',
+    barra: { s: 'Cancelar', p: 'Salvar nota' },
+    cinco: ['Nova nota', 'Quem vê: Só mestre (padrão) · «Mais opções» recolhido', 'Salvar nota (48) · Publicar no feed (handout)'],
+    why: 'Título, texto puro e <b>Quem vê</b> (Só mestre × Pública). O resto — sessão, etiquetas, ordem — fica em «Mais opções». Publicar no feed é um <b>handout</b> (título + trecho ≤ 280): o texto completo nunca vai; nota Só mestre entrega só o título.',
+    body: function(vp){
+      var texto = '<span class="ms-campo"><span class="ms-campo__rotulo">Texto <span class="ms-campo__opc">· puro, sem markdown</span></span>' +
+        '<span class="ms-campo__entrada ap-fake ap-texto">A marca de garra na pedra ainda está úmida.\nQuem subiu do rio não era um goblin.\n\nPista: a cripta tem duas entradas — a segunda fica atrás do altar.</span>' +
+        '<span class="ms-campo__contagem">183 / 20.000</span></span>';
+      var quemVe = '<div><span class="ap-up">Quem vê</span>' +
+        '<div class="ms-tema ap-seg" role="group" aria-label="Quem vê: Só mestre ou Pública">' +
+          '<span class="ms-tema__opcao" aria-pressed="true">Só mestre</span><span class="ms-tema__opcao" aria-pressed="false">Pública</span></div>' +
+        '<p class="ap-note" style="margin-top:6px">Nota <b>Só mestre</b> não aparece para jogadores nem no feed.</p></div>';
+      var mais = '<div class="ms-cartao ap-row ap-row--bet" style="padding:10px 12px"><span class="ap-p"><b>Mais opções</b> — Sessão, etiquetas e ordem da lista</span><span class="ms-lista__fim">' + ic('seta-direita', 20) + '</span></div>';
+      var handout = '<div class="ap-sec"><h3 class="ap-h3">Publicar no feed</h3>' +
+        '<p class="ap-p">Publica um <b>handout</b>: título + trecho de até 280 caracteres. O texto completo nunca vai no feed.</p>' +
+        '<span class="ms-campo"><span class="ms-campo__rotulo">Trecho do handout</span><span class="ms-campo__entrada ap-fake">Uma marca de garra na pedra, ainda úmida…</span><span class="ms-campo__contagem">42 / 280</span></span>' +
+        '<div>' + btn('Publicar no feed (handout)', 'ms-btn--secundario ms-btn--48') + '</div>' +
+        '<p class="ap-note">Nota Só mestre: os jogadores veem só o título. Para o texto aparecer, torne <b>Pública</b>.</p>' +
+        '<p class="ap-note"><b style="color:var(--cor-erro);text-decoration:underline">Excluir nota</b></p></div>';
+      var form = campoRotulado('Título', 'Os olhos na escuridão') + texto + quemVe + mais;
+      if(vp === '360'){
+        return '<h1 class="ap-h1 ap-h1--sm">Nova nota</h1>' + form + handout;
+      }
+      return '<h1 class="ap-h1 ap-h1--sm">Nova nota</h1><div class="ap-col2">' +
+        '<div style="display:flex;flex-direction:column;gap:10px;min-width:0">' + form + '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:10px;min-width:0">' + handout + '</div></div>';
+    }
+  });
+  /* ---------- K4 · Caderno · Sessões (crônica da noite) ---------- */
+  SCREENS.push({
+    id: 'k4', n: 'K4', g: 'Caderno', nome: 'Caderno · Sessões — a crônica da noite e as notas vinculadas',
+    role: 'gm', tab: 'caderno', tema: 'escuro',
+    barra: { p: 'Registrar sessão' },
+    cinco: ['Caderno · Sessões', '3 sessões · crônica da noite (28/12)', 'Registrar sessão (48 · polegar) · abrir uma sessão'],
+    why: 'A sessão é a <b>crônica da noite</b>: data, resumo e as notas vinculadas — nada de texto gerado nem recorte por hora. O jogador lê as mesmas sessões, sem «Registrar sessão».',
+    body: function(vp){
+      var lista = '<ul class="ms-lista">' +
+        '<li class="ms-lista__linha is-selecionada"><span class="ms-lista__principal"><span class="ms-lista__titulo">A cripta de Valen</span><span class="ms-lista__meta">28/12/2026 · 3 notas vinculadas</span></span><span class="ms-lista__fim">' + ic('seta-baixo', 20) + '</span></li>' +
+        linhaResultado('Chegada a Porto Sereno', '14/12/2026 · 1 nota') +
+        linhaResultado('Sessão zero', '01/12/2026 · sem notas') +
+        '</ul>';
+      var cronica = '<div class="ms-cartao">' +
+        '<div class="ap-row ap-row--bet ap-row--wrap"><b class="ms-cartao__titulo" style="margin:0">A cripta de Valen</b><span class="ap-note">28/12/2026</span></div>' +
+        '<p class="ap-up" style="margin-top:10px">Crônica da noite</p>' +
+        '<p class="ap-p" style="margin-top:4px">O grupo desceu pelo poço do moinho e achou a cripta de Valen. Léo abriu a porta; Lira levou 3 de dano da armadilha e segurou a tocha enquanto Nina lia o altar. A noite terminou com o pacto do corvo e a promessa de voltar pelo rio.</p>' +
+        '<div class="ap-row ap-row--wrap" style="margin-top:10px">' +
+          selo('Os olhos na escuridão · Só mestre', '') + selo('Mapa da cripta · Pública', '') + selo('Carta do prefeito · Pública', '') +
+        '</div>' +
+        '<div class="ap-row ap-row--wrap" style="margin-top:10px">' + btn('Abrir sessão', 'ms-btn--secundario') + btn('Editar', 'ms-btn--terciario') + '</div>' +
+        '<p class="ap-note" style="margin-top:8px">Excluir sessão avisa: «As notas desta sessão continuam na campanha, sem sessão».</p>' +
+        '</div>';
+      var nota = '<p class="ap-note">A sessão só tem data: título, data e resumo. As notas vinculadas continuam sendo notas do Caderno.</p>';
+      if(vp === '360'){ return '<h1 class="ap-h1">Caderno</h1><p class="ap-meta">3 sessões · crônica da noite</p>' + subCaderno('sessoes') + lista + cronica + nota; }
+      return '<h1 class="ap-h1">Caderno</h1><p class="ap-meta">3 sessões · crônica da noite</p>' + subCaderno('sessoes') +
+        '<div class="ap-col2"><div style="min-width:0">' + lista + nota + '</div><div style="min-width:0">' + cronica + '</div></div>';
+    }
+  });
+
+  /* ---------- G2 · Campanha · Convites ---------- */
+  SCREENS.push({
+    id: 'g2', n: 'G2', g: 'Campanha (⚙)', nome: 'Campanha · Convites — o link aparece uma só vez',
+    role: 'gm', tab: null, back: 'Mesa', tema: 'escuro',
+    titulo: 'Campanha', cabSub: 'Crônicas do Vale · Mestre',
+    barra: { p: 'Gerar link de convite' },
+    cinco: ['Campanha · Convites', 'link gerado · expira em 72 h (31/12) · 2 convites anteriores', 'Copiar o link agora · Gerar link de convite'],
+    why: 'Convite é <b>link</b> (sem campo de e-mail). O link completo — o token — aparece <b>uma só vez</b>, com o aviso em destaque e «Copiar»; um retry não devolve o token. A lista mostra criado/expira/usado e «Revogar», e <b>nunca</b> mostra o token.',
+    body: function(vp){
+      var card = '<div class="ms-cartao" style="border-color:var(--cor-primaria);box-shadow:inset 0 0 0 1px var(--cor-primaria)">' +
+        '<div class="ap-row ap-row--bet ap-row--wrap">' + selo('Link de convite', 'ms-selo--info') + '<span class="ap-note">expira em 72 h · 31/12, 20:10</span></div>' +
+        '<p class="ap-p" style="margin-top:8px"><b>Este link aparece uma só vez aqui — copie agora.</b></p>' +
+        '<div class="ap-code" style="margin-top:8px">https://mesa.exemplo/convite/9f3a2c7e-4b1d-4e8a-9c02-7d5e1f0a8b3c</div>' +
+        '<div class="ap-row ap-row--wrap" style="margin-top:10px">' + btn(ic('copiar', 18) + 'Copiar', 'ms-btn--primario ms-btn--48') + btn('Mudar validade (1–168 h)', 'ms-btn--secundario') + '</div>' +
+        '<p class="ap-note" style="margin-top:8px">Se perder este link, gere outro: ele não aparece de novo. A linha na lista nunca mostra o link.</p></div>';
+      var antigos = '<div class="ap-sec"><h3 class="ap-h3">Convites anteriores <small>2</small></h3><ul class="ms-lista">' +
+        '<li class="ms-lista__linha"><span class="ms-lista__principal"><span class="ms-lista__titulo">Convidado em 28/12 · 20:10</span><span class="ms-lista__meta">expira em 31/12 · não usado</span></span><span class="ms-lista__fim">' + btn('Revogar', 'ms-btn--secundario') + '</span></li>' +
+        '<li class="ms-lista__linha"><span class="ms-lista__principal"><span class="ms-lista__titulo">Convidado em 20/12 · 19:02</span><span class="ms-lista__meta">usado por Nina · 20/12</span></span><span class="ms-lista__fim">' + selo('Usado', 'ms-selo--pendente') + '</span></li>' +
+        '</ul></div>';
+      return '<h1 class="ap-h1">Campanha</h1><p class="ap-meta">Convites · o link aparece uma vez</p>' + subCampanha('convites') + card + antigos +
+        '<p class="ap-note">Revogar invalida na hora: o link morto diz «Este convite não vale mais» na prévia pública. Quem recebe o link vê a prévia da mesa antes de criar a conta.</p>';
+    }
+  });
+
+  /* ---------- G3 · Campanha · Ajustes (export/import, arquivar, excluir) ---------- */
+  function ajustesBody(){
+    var nome = '<div class="ap-sec"><h3 class="ap-h3">Nome</h3><div class="ap-row"><span class="ms-campo ap-grow"><span class="ms-campo__rotulo">Nome da campanha</span><span class="ms-campo__entrada ap-fake">Crônicas do Vale</span></span>' + btn('Renomear', 'ms-btn--secundario ms-btn--48') + '</div></div>';
+    var exp = '<div class="ap-sec"><h3 class="ap-h3">Exportar dados (JSON)</h3>' +
+      '<p class="ap-p">Baixa um arquivo <code>mestral-campaign</code> <b>v2</b> com campanha, membros (por e-mail), fichas, notas (inclusive <b>Só mestre</b>), sessões, combates, NPCs (inclusive anotações privadas) e eventos. <b>Não vai: sussurros.</b> Senhas nunca.</p>' +
+      '<div>' + btn('Exportar dados (JSON)', 'ms-btn--secundario ms-btn--48') + '</div>' +
+      '<p class="ap-note">Exportar não grava evento. Se o arquivo passar do tamanho máximo, ele avisa.</p></div>';
+    var imp = '<div class="ap-sec"><h3 class="ap-h3">Importar campanha <small>em Minhas campanhas → Importar campanha</small></h3>' +
+      '<p class="ap-p">Abre um arquivo <code>mestral-campaign</code> v1/v2 e cria <b>sempre uma campanha nova</b> como Mestre — nunca sobrescreve nem mescla.</p>' +
+      '<div>' + btn('Importar campanha…', 'ms-btn--secundario ms-btn--48') + '</div></div>';
+    var arq = '<div class="ap-sec"><h3 class="ap-h3">Arquivar campanha</h3>' +
+      '<p class="ap-p">A campanha continua na sua lista com o selo «Arquivada» e pode ser reaberta quando quiser.</p>' +
+      '<div>' + btn('Arquivar campanha', 'ms-btn--secundario ms-btn--48') + '</div></div>';
+    var exc = '<div class="ap-sec"><h3 class="ap-h3">Excluir campanha</h3>' +
+      '<p class="ap-p">Apaga a campanha inteira para todos: fichas, notas, sessões, combates e eventos. <b>Não tem volta.</b> Para confirmar, digite o nome da campanha.</p>' +
+      campoRotulado('Digite o nome para confirmar', 'Crônicas do Vale') +
+      '<div>' + btn('Excluir campanha', 'ms-btn--secundario ms-btn--48 is-desabilitado') + '</div></div>';
+    var nota = '<p class="ap-note">Tema claro × escuro não mora aqui: é preferência do dispositivo (Ajuda → Este dispositivo → Aparência) — não é dado da campanha e não vai no export.</p>';
+    return { nome: nome, exp: exp, imp: imp, arq: arq, exc: exc, nota: nota };
+  }
+  SCREENS.push({
+    id: 'g3', n: 'G3', g: 'Campanha (⚙)', nome: 'Campanha · Ajustes — exportar/importar, arquivar, excluir',
+    role: 'gm', tab: null, back: 'Mesa', tema: 'escuro',
+    titulo: 'Campanha', cabSub: 'Crônicas do Vale · Mestre',
+    cinco: ['Campanha · Ajustes', 'nome · arquivo · arquivar · excluir (consequências escritas)', 'Exportar dados (JSON) · Importar campanha · Excluir (dupla confirmação)'],
+    why: 'O arquivo da campanha e as ações raras e irreversíveis: <b>exportar</b> (com o que vai e o que não vai), <b>importar</b> (o inverso, em Minhas campanhas), <b>arquivar</b> e <b>excluir</b> com confirmação forte pelo nome. Toda consequência é escrita em texto, sem tooltip.',
+    body: function(vp){
+      var b = ajustesBody();
+      var head = '<h1 class="ap-h1">Campanha</h1><p class="ap-meta">Ajustes · nome, arquivo, arquivar, excluir</p>' + subCampanha('ajustes');
+      if(vp === '360'){ return head + b.nome + b.exp + b.imp + b.exc + b.arq + b.nota; }
+      return head + '<div class="ap-col2"><div style="display:flex;flex-direction:column;gap:10px;min-width:0">' + b.nome + b.exp + b.imp + '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:10px;min-width:0">' + b.exc + b.arq + b.nota + '</div></div>';
+    }
+  });
+
+  /* =====================================================================
+     TELAS — parte 4: estados (carregando, erro, offline/reconexão, diálogo)
+     ===================================================================== */
+  function esqueletoCard(){
+    return '<div class="ms-esqueleto-lista" role="status" aria-label="Carregando eventos da mesa">' +
+      '<div class="ms-esqueleto-lista__linha"><span class="ms-esqueleto ms-esqueleto--avatar"></span><div><span class="ms-esqueleto ms-esqueleto--titulo"></span><span class="ms-esqueleto ms-esqueleto--texto"></span><span class="ms-esqueleto ms-esqueleto--texto-2"></span></div></div></div>';
+  }
+  SCREENS.push({
+    id: 'e-car', n: 'E-CAR', g: 'Estados', nome: 'Carregando — esqueleto de 3 cartões no feed (compositor já ativo)',
+    role: 'gm', tab: 'mesa', tema: 'escuro', composer: 'gm',
+    sub: { l: '<span class="ms-girando" aria-hidden="true"></span> conectando…', d: '', r: '<span class="ms-btn ms-btn--terciario">Filtrar</span>' },
+    cinco: ['Crônicas do Vale · Mestre', 'carregando o histórico (conectando…)', 'Rolar · Enviar (o compositor não depende do histórico)'],
+    why: 'Carregando é <b>esqueleto no lugar do conteúdo</b>, nunca tela em branco: três cartões com <code>role="status"</code>, o sub-cabeçalho dizendo «conectando…» e o compositor já ativo — quem chega pode rolar antes do histórico terminar.',
+    body: function(vp){ return esqueletoCard() + esqueletoCard() + esqueletoCard() + '<p class="ap-note">Nenhum total aparece antes de o servidor responder — o histórico chega em instantes.</p>'; }
+  });
+  SCREENS.push({
+    id: 'e-err', n: 'E-ERR', g: 'Estados', nome: 'Erro — «Não consegui abrir a mesa agora» + cartão de envio rejeitado',
+    role: 'gm', tab: 'mesa', tema: 'escuro', composer: 'gm',
+    sub: { l: dot(true) + 'sem conexão com o histórico', d: '', r: '<span class="ms-btn ms-btn--terciario">Filtrar</span>' },
+    cinco: ['Crônicas do Vale · Mestre', 'erro ao abrir o histórico · envio rejeitado pela regra', 'Tentar de novo (o feed em cache continua)'],
+    why: 'Erro diz <b>o que aconteceu e o que fazer</b> numa frase, com saída («Tentar de novo») e sem código de erro. O envio rejeitado vira cartão com <code>role="alert"</code> e a razão da regra — nunca um total inventado no cliente.',
+    body: function(vp){
+      return '<div class="ms-alerta" role="alert"><span class="ms-alerta__icone">' + ic('alerta', 20) + '</span><div class="ms-alerta__corpo">' +
+          '<p class="ms-alerta__titulo">Não consegui abrir a mesa agora</p>' +
+          '<p class="ms-alerta__texto">O servidor não respondeu. O que já estava carregado continua aqui — tente de novo em alguns segundos.</p>' +
+          '<div class="ms-alerta__acao">' + btn(ic('atualizar', 18) + 'Tentar de novo', 'ms-btn--secundario') + '</div>' +
+        '</div></div>' +
+        evRejeitada('20:49', '1d21', 'Não entendi “1d21”. Use d4, d6, d8, d10, d12, d20 ou d100 (ex.: 2d6+3).') +
+        '<p class="ap-note">Todo erro diz o que aconteceu e o que fazer, com uma saída — sem código e sem nome de rota. Ex.: «Muitas rolagens seguidas. Espere N s» · «Sua sessão expirou. Entre de novo».</p>';
+    }
+  });
+  var BANNER_OFF = '<div class="ms-banner" role="status">' + ic('alerta', 18) +
+    '<span class="ms-banner__corpo"><b>Sem conexão.</b> Você continua vendo o que já carregou; mensagens, sussurros e rolagens ficam na fila.</span>' +
+    '<span class="ms-banner__acoes">' + btn('Tentar agora', 'ms-btn--secundario') + '</span></div>';
+  SCREENS.push({
+    id: 'e-off', n: 'E-OFF', g: 'Estados', nome: 'Offline / reconexão — cache, fila e «guardada · aguardando conexão»',
+    role: 'pl', tab: 'mesa', tema: 'escuro', composer: 'pl', banner: BANNER_OFF,
+    fila: '2 guardadas · aguardando conexão',
+    sub: { l: dot(true) + 'ao vivo pausado · em cache · 20:47', d: '', r: '<span class="ms-btn ms-btn--terciario">Filtrar</span>' },
+    cinco: ['Crônicas do Vale · Jogador', 'sem conexão · feed em cache · 2 guardadas na fila', 'Tentar agora · rolar mesmo offline (entra na fila)'],
+    why: 'Offline não é beco: o feed em cache continua legível com selo <b>em cache · HH:mm</b>, a presença diz «ao vivo pausado», e mensagem, sussurro e rolagem <b>enfileiram</b> como cartões «guardada · aguardando conexão» (sem total). Handout e nota não enfileiram: dizem «precisa de conexão».',
+    body: function(vp){
+      return '<div class="ms-evento ms-evento--p3"><div class="ms-evento__cabecalho"><span class="ms-evento__autor">Nina</span><span class="ms-evento__hora">20:44</span>' + selo('em cache · 20:47', 'ms-selo--cache') + '</div>' +
+          '<p class="ms-evento__corpo">Seguro a tocha e avanço dois passos.</p></div>' +
+        evPendente('1d20+5 · Percepção', '20:49', 'guardada · aguardando conexão — o total só aparece quando o servidor responder.') +
+        evPendente('Sussurro para o mestre — «viu uma marca na parede?»', '20:50', 'guardada · aguardando conexão.') +
+        (vp === '360' ? '<p class="ap-note">Ao reconectar: «Conexão restabelecida.» — nada duplica.</p>' : '<p class="ap-note">Ao reconectar: «Conexão restabelecida.» (~4 s) e «Sincronizando 2 guardadas…»; cada item vira o cartão do servidor.</p>');
+    }
+  });
+  var OVERLAY_DLG = function(vp){
+    var caixa = '<div class="ms-dialogo__cabeca"><h2 class="ms-dialogo__titulo">Excluir «Crônicas do Vale»?</h2>' +
+      '<span class="ms-btn ms-btn--terciario ms-btn--icone" aria-label="Fechar">' + ic('x', 20) + '</span></div>' +
+      '<p class="ms-dialogo__texto">Para confirmar, digite o nome da campanha. Esta ação é do mestre e vale para todos os membros.</p>' +
+      '<p class="ms-dialogo__consequencia">Apaga a campanha inteira para todos: fichas, notas, sessões, combates e eventos. <b>Não tem volta.</b></p>' +
+      '<span class="ms-campo"><span class="ms-campo__rotulo">Digite o nome da campanha para confirmar</span>' +
+        '<span class="ms-campo__entrada ap-fake ap-fake--valor" role="textbox" aria-invalid="false">Crônicas do Vale</span>' +
+        '<span class="ms-campo__dica">O botão só habilita com o nome exato. Enquanto exclui: «Excluindo…» e botão desabilitado.</span></span>' +
+      '<div class="ms-dialogo__acoes">' + btn('Cancelar', 'ms-btn--secundario ms-btn--48') + btn('Excluir campanha', 'ms-btn--destrutivo ms-btn--48') + '</div>';
+    return '<div class="ap-overlay" role="dialog" aria-modal="true" aria-label="Excluir campanha"><div class="ap-scrim"></div>' +
+      '<div class="ap-modal"><div class="ms-dialogo__caixa">' + caixa + '</div></div></div>';
+  };
+  SCREENS.push({
+    id: 'e-dlg', n: 'E-DLG', g: 'Estados', nome: 'Diálogo destrutivo — excluir campanha com o nome digitado',
+    role: 'gm', tab: null, back: 'Mesa', tema: 'escuro',
+    titulo: 'Campanha', cabSub: 'Crônicas do Vale · Mestre',
+    cinco: ['«Excluir «Crônicas do Vale»?»', 'confirmação forte: nome digitado, consequência escrita', 'Excluir campanha (destrutivo) · Cancelar (devolve o foco)'],
+    why: 'A confirmação destrutiva do C15: título com o nome do objeto, a consequência em bloco de erro e o campo que exige o <b>nome exato</b> para habilitar. O botão destrutivo é o único vermelho; «Cancelar» devolve o foco ao elemento que abriu; Esc fecha.',
+    body: function(vp){ var b = ajustesBody(); return '<h1 class="ap-h1">Campanha</h1><p class="ap-meta">Ajustes · nome, arquivo, arquivar, excluir</p>' + subCampanha('ajustes') + '<div class="ap-col2"><div style="min-width:0">' + b.nome + b.exp + '</div><div style="min-width:0">' + b.exc + b.arq + '</div></div>'; },
+    overlay: OVERLAY_DLG
+  });
+
+  /* =====================================================================
+     RENDER — índice, telas, quadros
+     ===================================================================== */
+  function quadroHTML(s, vp){
+    var tema = s.tema;
+    var corpo = appFrame(s, vp, s.body(vp));
+    var rot = vp === '360' ? '360×800 · celular' : '1280×720 · desktop';
+    var label = 'Mockup ' + s.n + ' — ' + s.nome + ' — ' + rot + ', tema ' + tema;
+    return '<div class="mk-quadro" data-vp="' + vp + '" id="q-' + s.id + '-' + vp + '">' +
+      '<div class="mk-quadro__cap">' +
+        '<span class="mk-quadro__rot">QUADRO ' + (vp === '360' ? '1' : '2') + ' · ' + rot + ' <span>· 1:1 · ' + (vp === '360' ? '360×800' : '1280×720') + ' px CSS</span></span>' +
+        '<span class="mk-quadro__tema">' +
+          '<span class="mk-quadro__tema-rot">Tema do quadro</span>' +
+          '<span class="mk-tw" role="group" aria-label="Tema do quadro ' + s.n + ' em ' + rot + ' (revisão)">' +
+            '<button type="button" data-set-tema="escuro" aria-pressed="' + (tema === 'escuro') + '">Escuro</button>' +
+            '<button type="button" data-set-tema="claro" aria-pressed="' + (tema === 'claro') + '">Claro</button>' +
+          '</span>' +
+        '</span>' +
+      '</div>' +
+      '<div class="mk-palco' + (vp === '360' ? ' mk-palco--360' : '') + '">' +
+        (vp === '1280' ? '<p class="mk-dica-rolagem">Quadro de 1280 px em 1:1 — se a janela for menor que isso, role este quadro para o lado →</p>' : '') +
+        '<div class="mk-frame-wrap" data-tema="' + tema + '">' +
+          '<div class="fr fr-' + (vp === '360' ? 'm' : 'd') + '" data-vp="' + vp + '" role="group" aria-label="' + label.replace(/"/g, '&quot;') + '" data-label-base="' + label.replace(/"/g, '&quot;') + '">' + corpo + '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  function telaHTML(s){
+    var chips = s.cinco.map(function(c){ return '<li class="mk-chip-l">' + c + '</li>'; }).join('');
+    var temaChip = '<li class="mk-chip-l mk-chip-l--tema">tema ' + s.tema + (s.tema === 'claro' ? ' (claro)' : ' (padrão)') + '</li>';
+    return '<section class="mk-tela" id="t-' + s.id + '" aria-labelledby="h-' + s.id + '">' +
+      '<div class="mk-tela__cab"><span class="mk-cod">' + s.n + '</span><span class="mk-chip-l">' + s.g + '</span><span class="mk-chip-l">' + (s.role === 'gm' ? 'Mestre' : (s.plain ? 'Público' : 'Jogador')) + '</span></div>' +
+      '<h2 id="h-' + s.id + '">' + s.nome + '</h2>' +
+      '<ul class="mk-tela__five">' + chips + temaChip + '</ul>' +
+      '<p class="mk-tela__why">' + s.why + '</p>' +
+      '<div class="mk-quadros" id="q-' + s.id + '">' + quadroHTML(s, '360') + quadroHTML(s, '1280') + '</div>' +
+    '</section>';
+  }
+  function idxHTML(){
+    return SCREENS.map(function(s){
+      return '<li class="mk-idx__card">' +
+        '<div class="mk-idx__row"><a class="mk-idx__n" href="#t-' + s.id + '">' + s.n + '</a><a class="mk-idx__t" href="#t-' + s.id + '">' + s.nome + '</a></div>' +
+        '<div class="mk-idx__row"><a class="mk-idx__vp" href="#q-' + s.id + '-360" data-goto-vp="360">360×800</a><a class="mk-idx__vp" href="#q-' + s.id + '-1280" data-goto-vp="1280">1280×720</a>' +
+        '<span class="mk-idx__meta">' + s.g + ' · tema ' + s.tema + (s.tema === 'claro' ? ' (claro)' : ' (padrão)') + '</span></div>' +
+      '</li>';
+    }).join('');
+  }
+
+  function boot(){
+    var indice = document.getElementById('mk-indice');
+    var telas = document.getElementById('mk-telas');
+    if(!indice || !telas) return;
+    indice.innerHTML = idxHTML();
+    telas.innerHTML = SCREENS.map(telaHTML).join('');
+    document.getElementById('mk-n-telas').textContent = SCREENS.length;
+    document.getElementById('mk-n-quadros').textContent = SCREENS.length * 2;
+    document.getElementById('mk-idx-n').textContent = SCREENS.length;
+    Array.prototype.forEach.call(document.querySelectorAll('.ap-rolar'), function(el){ if(el.scrollHeight > el.clientHeight + 2){ el.classList.add('is-cut'); } });
+
+    /* viewport (revisão) */
+    var VIEW_KEY = 'mestral.mock.view.v1';
+    var botoes = Array.prototype.slice.call(document.querySelectorAll('[data-view-btn]'));
+    function setView(v, persist){
+      document.body.setAttribute('data-view', v);
+      botoes.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-view-btn') === v ? 'true' : 'false'); });
+      if(persist){ try{ localStorage.setItem(VIEW_KEY, v); }catch(e){} }
+    }
+    botoes.forEach(function(b){ b.addEventListener('click', function(){ setView(b.getAttribute('data-view-btn'), true); }); });
+    try{
+      var salvo = localStorage.getItem(VIEW_KEY);
+      if(salvo === '360' || salvo === '1280' || salvo === 'ambos'){ setView(salvo, false); }
+    }catch(e){}
+
+    /* links do índice para um viewport: revela o quadro antes de pular */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-goto-vp]'), function(a){
+      a.addEventListener('click', function(){
+        if(document.body.getAttribute('data-view') !== 'ambos'){ setView('ambos', true); }
+      });
+    });
+
+    /* tema por quadro (revisão) */
+    Array.prototype.forEach.call(document.querySelectorAll('.mk-tw'), function(grupo){
+      grupo.addEventListener('click', function(ev){
+        var btn = ev.target.closest ? ev.target.closest('button[data-set-tema]') : null;
+        if(!btn) return;
+        var tema = btn.getAttribute('data-set-tema');
+        var quadro = grupo.closest('.mk-quadro');
+        if(!quadro) return;
+        var wrap = quadro.querySelector('.mk-frame-wrap');
+        var fr = quadro.querySelector('.fr');
+        wrap.setAttribute('data-tema', tema);
+        Array.prototype.forEach.call(grupo.querySelectorAll('button'), function(b){
+          b.setAttribute('aria-pressed', b.getAttribute('data-set-tema') === tema ? 'true' : 'false');
+        });
+        if(fr){
+          var base = fr.getAttribute('data-label-base') || '';
+          fr.setAttribute('aria-label', base.replace(/tema (escuro|claro)/, 'tema ' + tema));
+        }
+      });
+    });
+  }
+
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', boot); }
+  else { boot(); }
+})();
+</script>
+</body>
+</html>
