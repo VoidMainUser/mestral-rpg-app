@@ -1,0 +1,695 @@
+import { useEffect, useMemo, useState } from 'react'
+import { CampaignShell, Apontamento, VoltarLink } from '../components/Shells.jsx'
+import { BlocoErro, Caixa, Campo, Dialogo, EsqueletoLinhas, Icon, Selo, SubAbas, Vazio, useRecurso, useToast } from '../components/ui.jsx'
+import { useCampanha } from '../context/CampaignContext.jsx'
+import { navegar } from '../router.js'
+import { get, post, put, patch, del, mensagemErro, novoRequestId } from '../api.js'
+import { CAMPOS_NPC, CAMPO_ROTULO, CAMPOS_UTEIS, ATTRS } from '../ficha/dados.js'
+import { Link } from '../components/ui.jsx'
+
+function SubBiblioteca({ ativo }) {
+  const camp = useCampanha()
+  const itens = [
+    { id: 'catalogo', nome: 'Catálogo', href: '/c/' + camp.cid + '/biblioteca' },
+    { id: 'npcs', nome: 'NPCs da mesa', href: '/c/' + camp.cid + '/biblioteca/npcs-da-mesa' },
+  ]
+  if (camp.gm) itens.push({ id: 'minha', nome: 'Minha biblioteca', href: '/c/' + camp.cid + '/biblioteca/minha' })
+  return <SubAbas grupo="Biblioteca" ativo={ativo} itens={itens} />
+}
+
+function textoNpc(valor) {
+  if (valor == null || valor === '') return ''
+  if (Array.isArray(valor)) {
+    if (valor.length && typeof valor[0] === 'object') return valor.map((v) => (v.name ? v.name + (v.description ? ': ' + v.description : '') : JSON.stringify(v))).join('\n')
+    return valor.join(', ')
+  }
+  if (typeof valor === 'object') {
+    if ('str' in valor) return ATTRS.map(([k, , ab]) => ab + ' ' + valor[k]).join(' · ')
+    return JSON.stringify(valor)
+  }
+  return String(valor)
+}
+
+function CamposNpc({ npc, campos }) {
+  const linhas = []
+  for (const k of campos) {
+    if (k === 'name' || k === 'description') continue
+    const v = npc[k]
+    if (v == null || v === '' || (Array.isArray(v) && !v.length)) continue
+    if (k === 'tags') {
+      linhas.push(<div key={k}><dt>{CAMPO_ROTULO[k] || k}</dt><dd>{v.map((t) => <span key={t} className="ficha-chip">{t}</span>)}</dd></div>)
+    } else if (Array.isArray(v) && v.length && typeof v[0] === 'object') {
+      linhas.push(<div key={k}><dt>{CAMPO_ROTULO[k] || k}</dt><dd>{v.map((it, i) => <div key={i}><b>{it.name}</b>{it.description ? ' — ' + it.description : ''}</div>)}</dd></div>)
+    } else {
+      linhas.push(<div key={k}><dt>{CAMPO_ROTULO[k] || k}</dt><dd className={k === 'spellcasting' ? 'nota-pre' : undefined}>{textoNpc(v)}</dd></div>)
+    }
+  }
+  return <dl className="npc-dl">{linhas}</dl>
+}
+
+function valCa(record) {
+  const ac = record?.armor_class ?? record?.ac
+  if (typeof ac === 'number') return ac
+  if (Array.isArray(ac) && ac.length) return ac[0].value ?? ac[0].ac ?? '—'
+  if (ac && typeof ac === 'object') return ac.value ?? ac.ac ?? '—'
+  return '—'
+}
+function valDesloc(record) {
+  const sp = record?.speed
+  if (!sp) return '—'
+  if (typeof sp === 'string') return sp
+  if (typeof sp === 'object') return Object.entries(sp).map(([k, v]) => (k === 'walk' ? v : k + ' ' + v)).join(', ')
+  return String(sp)
+}
+function textoSrd(record) {
+  if (!record) return ''
+  if (record.armor_class !== undefined || record.actions || record.traits || record.hit_points !== undefined) {
+    const linhas = []
+    const cab = [record.size, record.type, record.alignment].filter(Boolean).join(', ')
+    if (record.name) linhas.push(record.name + (cab ? ' — ' + cab : ''))
+    linhas.push('AC ' + valCa(record) + ' · HP ' + (record.hit_points ?? '—') + (record.hit_dice ? ' (' + record.hit_dice + ')' : '') + ' · Speed ' + valDesloc(record))
+    if (record.abilities) {
+      const ab = record.abilities
+      linhas.push('STR ' + ab.str + ' DEX ' + ab.dex + ' CON ' + ab.con + ' INT ' + ab.int + ' WIS ' + ab.wis + ' CHA ' + ab.cha)
+    }
+    const bloco = (titulo, itens) => {
+      if (!Array.isArray(itens) || !itens.length) return
+      linhas.push('', titulo)
+      for (const it of itens) {
+        if (typeof it === 'string') linhas.push('- ' + it)
+        else if (it && typeof it === 'object') linhas.push('- ' + (it.name ? it.name + '. ' : '') + (it.desc || it.description || ''))
+      }
+    }
+    if (Array.isArray(record.desc) && record.desc.length) { linhas.push('', ...record.desc) }
+    bloco('Traits', record.traits)
+    bloco('Actions', record.actions)
+    bloco('Bonus Actions', record.bonus_actions)
+    bloco('Reactions', record.reactions)
+    bloco('Legendary Actions', record.legendary_actions)
+    return linhas.join('\n')
+  }
+  const partes = []
+  const push = (v) => {
+    if (v == null) return
+    if (typeof v === 'string') partes.push(v)
+    else if (Array.isArray(v)) v.forEach(push)
+    else if (typeof v === 'object') {
+      if (v.name) partes.push('— ' + v.name + (v.description ? ': ' + v.description : ''))
+      if (v.entries) v.entries.forEach(push)
+      if (v.items) v.items.forEach(push)
+      if (v.desc) push(v.desc)
+    }
+  }
+  push(record.desc)
+  push(record.entries)
+  if (!partes.length) return JSON.stringify(record, null, 2)
+  return partes.join('\n')
+}
+
+/* ------------------------------------------------------------------ Catálogo */
+export function Catalogo() {
+  const camp = useCampanha()
+  const tiposRes = useRecurso(() => get('/api/catalog/types'), [])
+  const [q, setQ] = useState('')
+  const [tipo, setTipo] = useState('')
+  const [consulta, setConsulta] = useState({ q: '', type: '' })
+  const busca = useRecurso(() => {
+    if (!consulta.q && !consulta.type) return Promise.resolve(null)
+    return get('/api/catalog/search?q=' + encodeURIComponent(consulta.q) + '&type=' + encodeURIComponent(consulta.type) + '&limit=50')
+  }, [consulta.q, consulta.type])
+  const tipos = tiposRes.dados?.types || []
+  const totalRegistros = tipos.reduce((s, t) => s + t.count, 0)
+  const temFiltro = !!(consulta.q || consulta.type)
+
+  function buscar(ev) { ev.preventDefault(); setConsulta({ q: q.trim(), type: tipo }) }
+  function porTipo(id) { setTipo(id); setConsulta({ q: '', type: id }) }
+  function limpar() { setQ(''); setTipo(''); setConsulta({ q: '', type: '' }) }
+
+  return (
+    <CampaignShell aba="biblioteca">
+      <SubBiblioteca ativo="catalogo" />
+      <Apontamento aba="biblioteca" />
+      <div className="cab-tela">
+        <div>
+          <p className="ap-kicker">Biblioteca</p>
+          <h1 className="ap-h1" tabIndex={-1}>Catálogo</h1>
+          <p className="ap-meta">Regras do SRD 5.2.1 em inglês · <b>{tipos.length || 14} tipos · {totalRegistros || 1326} registros</b> no total.</p>
+        </div>
+      </div>
+      <form className="cat-busca" role="search" onSubmit={buscar} noValidate>
+        <label className="ms-campo ms-busca">
+          <span className="ms-campo__rotulo">Buscar no catálogo</span>
+          <span className="ms-campo__controle">
+            <Icon n="lupa" s={20} />
+            <input className="ms-campo__entrada" type="search" name="q" maxLength={100} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nome em inglês (ex.: goblin, fire bolt, shield)" enterKeyHint="search" />
+          </span>
+        </label>
+        <label className="ms-campo">
+          <span className="ms-campo__rotulo">Tipo</span>
+          <select className="ms-selecao" name="tipo" value={tipo} onChange={(e) => setTipo(e.target.value)}>
+            <option value="">Todos os tipos</option>
+            {tipos.map((t) => <option key={t.type} value={t.type}>{t.label + ' (' + t.count + ')'}</option>)}
+          </select>
+        </label>
+        <button type="submit" className="ms-btn ms-btn--primario ms-btn--48">Buscar</button>
+      </form>
+
+      {!camp.onlineParaEscrita ? (
+        <div className="ms-cartao"><Vazio icone="biblioteca" titulo="O catálogo precisa de conexão" texto="Ele não fica guardado no aparelho. Conecte-se e busque de novo." /></div>
+      ) : tiposRes.carregando || (busca.carregando && temFiltro) ? (
+        <div className="cat-self" aria-busy="true"><EsqueletoLinhas n={6} rotulo="Buscando no catálogo" /></div>
+      ) : (tiposRes.erro && !temFiltro) || busca.erro ? (
+        <BlocoErro titulo="Catálogo indisponível agora." texto={busca.erro?.code === 'catalog_unavailable' ? 'Não consegui carregar o catálogo agora.' : 'Não consegui falar com o catálogo. Tente de novo em instantes.'} onTentar={() => { tiposRes.recarregar(); if (temFiltro) busca.recarregar() }} />
+      ) : !temFiltro ? (
+        <>
+          <p className="ap-nota">Sem busca: escolha um <b>tipo</b> para ver os registros, ou digite um nome (o SRD é em inglês — “lobo” pode não achar “Wolf”).</p>
+          <ul className="cat-tipos">
+            {tipos.map((t) => (
+              <li key={t.type}>
+                <button type="button" className="ms-chip cat-tipo" onClick={() => porTipo(t.type)} aria-label={t.label + ': ' + t.count + ' registros no catálogo'}>
+                  <b>{t.label}</b><span>{t.count}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="ap-nota">Contagens do catálogo real ({totalRegistros || 1326} registros). A busca é por nome e resumo, em inglês (SRD).</p>
+        </>
+      ) : (
+        <>
+          <div className="cat-res-cab">
+            <p className="ap-meta" role="status"><b>{busca.dados?.total ?? 0}</b> {(busca.dados?.total ?? 0) === 1 ? 'resultado' : 'resultados'}{consulta.q ? ' para “' + consulta.q + '”' : ''}{consulta.type ? ' · tipo: ' + ((tipos.find((t) => t.type === consulta.type) || {}).label || consulta.type) : ''}</p>
+            <button type="button" className="ms-btn ms-btn--terciario" onClick={limpar}>Limpar filtro</button>
+          </div>
+          {!(busca.dados?.results || []).length ? (
+            <div className="ms-cartao">
+              <Vazio icone="lupa" titulo={'Nada encontrado' + (consulta.q ? ' para “' + consulta.q + '”' : '')} texto="Tente o nome em inglês ou limpe o filtro. A busca é por nome (sem busca em texto).">
+                <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={limpar}>Limpar filtro</button>
+              </Vazio>
+            </div>
+          ) : (
+            <>
+              <ul className="ms-lista">
+                {(busca.dados.results || []).map((reg) => (
+                  <li key={reg.type + ':' + reg.index}>
+                    <Link className="ms-lista__linha" to={'/c/' + camp.cid + '/biblioteca/catalogo/' + reg.type + '/' + encodeURIComponent(reg.index)}>
+                      <span className="ms-lista__principal">
+                        <span className="ms-lista__titulo">{reg.name}</span>
+                        <span className="ms-lista__meta">{reg.summary}</span>
+                      </span>
+                      <span className="ms-lista__fim">
+                        <span className="cat-tipo-rot">{reg.typeLabel || reg.type}</span>
+                        <Icon n="seta-direita" s={20} />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {(busca.dados.total || 0) > 50 ? <p className="ap-nota">Mostrando 50 de {busca.dados.total} — refine a busca.</p> : null}
+              <p className="ap-nota">Privacidade: o catálogo é público do SRD e não fica guardado no aparelho.</p>
+            </>
+          )}
+        </>
+      )}
+    </CampaignShell>
+  )
+}
+
+export function RegistroCatalogo({ tipo, slug }) {
+  const camp = useCampanha()
+  const toast = useToast()
+  const { dados, carregando, erro, recarregar } = useRecurso(() => get('/api/catalog/entries/' + encodeURIComponent(tipo) + '/' + encodeURIComponent(slug)), [tipo, slug])
+  const meusRes = useRecurso(() => (camp.gm && tipo === 'monsters' ? get('/api/statblocks') : Promise.resolve(null)), [camp.gm, tipo])
+  const [salvo, setSalvo] = useState(null)
+  const [ocupado, setOcupado] = useState(false)
+  const entry = dados?.entry
+  const jaCopiado = useMemo(() => {
+    if (salvo) return salvo
+    if (!entry) return null
+    return (meusRes.dados?.statblocks || []).find((s) => s.name === entry.name && (s.statblock?.tags || []).includes('SRD 5.2.1')) || null
+  }, [meusRes.dados, entry, salvo])
+
+  async function guardar() {
+    if (!camp.onlineParaEscrita) { toast('Guardar na biblioteca precisa de conexão.', { tipo: 'erro' }); return }
+    setOcupado(true)
+    try {
+      const r = await post('/api/statblocks/from-catalog', { index: entry.index, requestId: novoRequestId() })
+      setSalvo(r.statblock)
+      toast('Salvo na Minha biblioteca como ' + r.statblock.name + '.', { tipo: 'sucesso' })
+    } catch (err) { toast(mensagemErro(err), { tipo: 'erro' }) } finally { setOcupado(false) }
+  }
+
+  return (
+    <CampaignShell aba="biblioteca">
+      <VoltarLink to={'/c/' + camp.cid + '/biblioteca'}>Catálogo</VoltarLink>
+      <SubBiblioteca ativo="catalogo" />
+      {!camp.onlineParaEscrita ? (
+        <div className="ms-cartao"><Vazio icone="biblioteca" titulo="O catálogo precisa de conexão" texto="O registro não fica guardado no aparelho." /></div>
+      ) : carregando ? (
+        <EsqueletoLinhas n={6} rotulo="Carregando o registro" />
+      ) : erro ? (
+        erro.status === 404 ? (
+          <><h1 className="ap-h1">Registro</h1><div className="ms-cartao"><Vazio icone="biblioteca" titulo="Este registro saiu do catálogo" texto="Ele não está no snapshot atual."><Link className="ms-btn ms-btn--secundario ms-btn--48" to={'/c/' + camp.cid + '/biblioteca'}>Voltar ao Catálogo</Link></Vazio></div></>
+        ) : <BlocoErro titulo="Catálogo indisponível agora." texto="Tente de novo em instantes." onTentar={recarregar} />
+      ) : (
+        <>
+          <p className="ap-kicker">{entry.typeLabel || entry.type} · SRD 5.2.1</p>
+          <h1 className="ap-h1" tabIndex={-1}>{entry.name}</h1>
+          <div className="ms-cartao">
+            <p className="ap-p">{entry.summary}</p>
+            {tipo === 'monsters' && entry.record ? (
+              <dl className="npc-dl">
+                <div><dt>CA</dt><dd>{String(valCa(entry.record))}</dd></div>
+                <div><dt>PV</dt><dd>{entry.record.hit_points != null ? String(entry.record.hit_points) : '—'}</dd></div>
+                <div><dt>Deslocamento</dt><dd>{valDesloc(entry.record)}</dd></div>
+                <div><dt>ND</dt><dd>{String(entry.record.challenge_rating ?? entry.record.cr ?? '—')}</dd></div>
+              </dl>
+            ) : null}
+          </div>
+          <section className="ms-cartao">
+            <h2 className="ms-cartao__titulo">Texto do SRD (inglês)</h2>
+            <p className="ap-p sr-text nota-pre">{textoSrd(entry.record)}</p>
+            <p className="ap-nota">SRD 5.2.1 © Wizards of the Coast LLC · CC BY 4.0. <Link to="/licenca">Licença e créditos</Link>.</p>
+          </section>
+          {tipo === 'monsters' && camp.gm ? (
+            jaCopiado ? (
+              <div className="ms-cartao">
+                <p className="ap-p"><Icon n="check" s={18} /> Já está na sua biblioteca como <b>{jaCopiado.name}</b>.</p>
+                <div className="ms-proximo-passo__acoes">
+                  <Link className="ms-btn ms-btn--secundario ms-btn--48" to={'/c/' + camp.cid + '/biblioteca/minha/' + jaCopiado.id}>Abrir na Minha biblioteca</Link>
+                </div>
+              </div>
+            ) : (
+              <>
+                <button type="button" className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" onClick={guardar} disabled={ocupado}><Icon n="copiar" s={18} />Guardar na minha biblioteca</button>
+                <p className="ap-nota">Copia o monstro como um NPC privado seu. Depois você edita e escolhe os campos que a mesa vê.</p>
+              </>
+            )
+          ) : null}
+          {tipo !== 'monsters' ? <p className="ap-nota">Só monstros podem ser guardados na Minha biblioteca.</p> : null}
+          {tipo === 'monsters' && !camp.gm ? <p className="ap-nota">Guardar no catálogo é do mestre — você lê o registro à vontade.</p> : null}
+        </>
+      )}
+    </CampaignShell>
+  )
+}
+
+/* ------------------------------------------------------------------ NPCs da mesa */
+export function NpcsDaMesa() {
+  const camp = useCampanha()
+  const { dados, carregando, erro, recarregar } = useRecurso(() => get('/api/campaigns/' + camp.cid + '/statblocks'), [camp.cid])
+  const lista = dados?.statblocks || []
+  return (
+    <CampaignShell aba="biblioteca">
+      <SubBiblioteca ativo="npcs" />
+      <Apontamento aba="biblioteca" />
+      {carregando ? <><h1 className="ap-h1">NPCs da mesa</h1><EsqueletoLinhas n={4} rotulo="Carregando os NPCs da mesa" /></>
+        : erro && !dados ? <><h1 className="ap-h1">NPCs da mesa</h1><BlocoErro titulo="Não consegui carregar os NPCs da mesa." texto="Tente de novo em instantes." onTentar={recarregar} /></>
+        : (
+          <>
+            <div className="cab-tela">
+              <div>
+                <p className="ap-kicker">Biblioteca</p>
+                <h1 className="ap-h1" tabIndex={-1}>NPCs da mesa</h1>
+                <p className="ap-meta">Só os campos que o mestre compartilhou — <b>inclusive para o mestre</b>.</p>
+              </div>
+              {camp.gm ? <Link className="ms-btn ms-btn--secundario ms-btn--48" to={'/c/' + camp.cid + '/biblioteca/minha'}>Minha biblioteca</Link> : null}
+            </div>
+            {!camp.onlineParaEscrita ? <p className="ap-nota off-nota"><Icon n="info" s={14} /> Sem conexão: última projeção guardada no aparelho, sem atualização ao vivo. Abra de novo quando houver rede.</p> : null}
+            {!lista.length ? (
+              <div className="ms-cartao">
+                {camp.gm ? (
+                  <Vazio icone="biblioteca" titulo="Nenhum NPC compartilhado nesta mesa ainda" texto="Abra a Minha biblioteca, escolha um NPC e compartilhe os campos que a mesa pode ver.">
+                    <Link className="ms-btn ms-btn--primario ms-btn--48" to={'/c/' + camp.cid + '/biblioteca/minha'}>Ir para Minha biblioteca</Link>
+                  </Vazio>
+                ) : <Vazio icone="biblioteca" titulo="O mestre ainda não compartilhou NPCs nesta mesa" texto="Quando ele compartilhar um NPC, os campos escolhidos aparecem aqui." />}
+              </div>
+            ) : (
+              <>
+                <p className="ap-nota">Não há tempo real para NPCs: os jogadores veem a mudança ao abrir ou reabrir a lista.</p>
+                <ul className="ms-lista">
+                  {lista.map((n) => (
+                    <li key={n.id}>
+                      <Link className="ms-lista__linha" to={'/c/' + camp.cid + '/biblioteca/npcs-da-mesa/' + n.id}>
+                        <span className="ms-lista__principal">
+                          <span className="ms-lista__titulo">{n.statblock?.name || 'NPC'}</span>
+                          <span className="ms-lista__meta">{(n.statblock?.description || '').slice(0, 100)}</span>
+                          <span className="ms-lista__meta">{n.fields.length} campos compartilhados</span>
+                        </span>
+                        <span className="ms-lista__fim"><Icon n="seta-direita" s={20} /></span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </>
+        )}
+    </CampaignShell>
+  )
+}
+
+export function NpcMesaLeitor({ nid }) {
+  const camp = useCampanha()
+  const { dados, carregando, erro, recarregar } = useRecurso(() => get('/api/campaigns/' + camp.cid + '/statblocks'), [camp.cid])
+  const item = (dados?.statblocks || []).find((x) => x.id === nid)
+  return (
+    <CampaignShell aba="biblioteca">
+      <VoltarLink to={'/c/' + camp.cid + '/biblioteca/npcs-da-mesa'}>NPCs da mesa</VoltarLink>
+      <SubBiblioteca ativo="npcs" />
+      {carregando ? <EsqueletoLinhas n={5} rotulo="Carregando o NPC" /> : erro && !dados ? <BlocoErro titulo="Não consegui carregar o NPC." texto="Tente de novo em instantes." onTentar={recarregar} /> : !item ? (
+        <div className="ms-cartao"><Vazio icone="biblioteca" titulo="Este NPC não está mais na mesa" texto="O mestre removeu o compartilhamento (o NPC continua na biblioteca dele)."><Link className="ms-btn ms-btn--secundario ms-btn--48" to={'/c/' + camp.cid + '/biblioteca/npcs-da-mesa'}>Voltar</Link></Vazio></div>
+      ) : (
+        <>
+          <p className="ap-kicker">NPC da mesa</p>
+          <h1 className="ap-h1" tabIndex={-1}>{item.fields.includes('name') ? (item.statblock.name || 'NPC') : 'NPC compartilhado'}</h1>
+          {item.fields.includes('description') && item.statblock.description ? <div className="ms-cartao"><p className="ap-p nota-pre">{item.statblock.description}</p></div> : null}
+          <div className="ms-cartao"><CamposNpc npc={item.statblock} campos={item.fields} /></div>
+          <p className="ap-nota"><Icon n="cadeado" s={14} /> Os jogadores veem só os campos marcados pelo mestre — <b>Anotações privadas</b> nunca são compartilhadas (nem aparecem aqui).</p>
+        </>
+      )}
+    </CampaignShell>
+  )
+}
+
+/* ------------------------------------------------------------------ Minha biblioteca (GM) */
+export function MinhaBiblioteca() {
+  const camp = useCampanha()
+  const toast = useToast()
+  const meusRes = useRecurso(() => get('/api/statblocks'), [])
+  const mesaRes = useRecurso(() => get('/api/campaigns/' + camp.cid + '/statblocks'), [camp.cid])
+  const [shareId, setShareId] = useState(null)
+  const [ocupado, setOcupado] = useState(false)
+  const lista = meusRes.dados?.statblocks || []
+  const shares = mesaRes.dados?.statblocks || []
+
+  async function duplicar(id) {
+    if (!camp.onlineParaEscrita) { toast('Precisa de conexão.', { tipo: 'erro' }); return }
+    setOcupado(true)
+    try { const r = await post('/api/statblocks/' + id + '/duplicate', {}, { requestId: novoRequestId() }); toast('Duplicado: ' + r.statblock.name, { tipo: 'sucesso' }); meusRes.recarregar() }
+    catch (err) { toast(mensagemErro(err), { tipo: 'erro' }) } finally { setOcupado(false) }
+  }
+  async function removerShare(id) {
+    setOcupado(true)
+    try { await del('/api/campaigns/' + camp.cid + '/statblocks/' + id + '/share'); toast('Removido da mesa (o NPC continua na sua biblioteca).', { tipo: 'info' }); mesaRes.recarregar() }
+    catch (err) { toast(mensagemErro(err), { tipo: 'erro' }) } finally { setOcupado(false) }
+  }
+  async function excluir(id, nome) {
+    if (!confirm('Excluir o NPC «' + nome + '»? Não tem volta.')) return
+    if (!camp.onlineParaEscrita) { toast('Excluir precisa de conexão.', { tipo: 'erro' }); return }
+    setOcupado(true)
+    try { await del('/api/statblocks/' + id); toast('NPC excluído.', { tipo: 'info' }); meusRes.recarregar(); mesaRes.recarregar() }
+    catch (err) { toast(mensagemErro(err), { tipo: 'erro' }) } finally { setOcupado(false) }
+  }
+
+  return (
+    <CampaignShell aba="biblioteca">
+      <SubBiblioteca ativo="minha" />
+      {!camp.onlineParaEscrita ? (
+        <><p className="ap-kicker">Biblioteca</p><h1 className="ap-h1" tabIndex={-1}>Minha biblioteca</h1><div className="ms-cartao"><Vazio icone="biblioteca" titulo="Minha biblioteca precisa de conexão" texto="Esta rota não fica guardada no aparelho. Conecte-se e abra de novo." /></div></>
+      ) : meusRes.carregando ? (
+        <><h1 className="ap-h1">Minha biblioteca</h1><EsqueletoLinhas n={4} rotulo="Carregando a biblioteca" /></>
+      ) : meusRes.erro ? (
+        <><h1 className="ap-h1">Minha biblioteca</h1><BlocoErro titulo="Não consegui carregar a sua biblioteca." texto="Tente de novo em instantes." onTentar={meusRes.recarregar} /></>
+      ) : (
+        <>
+          <div className="cab-tela">
+            <div>
+              <p className="ap-kicker">Só mestre</p>
+              <h1 className="ap-h1" tabIndex={-1}>Minha biblioteca</h1>
+              <p className="ap-meta">{lista.length} {lista.length === 1 ? 'NPC' : 'NPCs'} · privados por padrão; compartilhe campos um a um.</p>
+            </div>
+            <div className="cab-tela__acoes">
+              <Link className="ms-btn ms-btn--secundario ms-btn--48" to={'/c/' + camp.cid + '/biblioteca'}>Copiar do Catálogo</Link>
+              <Link className="ms-btn ms-btn--primario ms-btn--48" to={'/c/' + camp.cid + '/biblioteca/minha/novo'}><Icon n="mais" s={18} />Novo NPC</Link>
+            </div>
+          </div>
+          {!lista.length ? (
+            <div className="ms-cartao">
+              <Vazio icone="biblioteca" titulo="Sua biblioteca está vazia" texto="Copie um monstro do Catálogo ou crie um NPC do zero. Os NPCs são privados até você compartilhar campos com a mesa.">
+                <Link className="ms-btn ms-btn--primario ms-btn--48" to={'/c/' + camp.cid + '/biblioteca'}>Ir ao Catálogo</Link>
+                <Link className="ms-btn ms-btn--secundario ms-btn--48" to={'/c/' + camp.cid + '/biblioteca/minha/novo'}>Novo NPC</Link>
+              </Vazio>
+            </div>
+          ) : (
+            <div className="npcs-lista">
+              {lista.map((n) => {
+                const sh = shares.find((s) => s.id === n.id)
+                return (
+                  <article key={n.id} className="ms-cartao npc-card">
+                    <div className="npc-card__cab">
+                      <div>
+                        <h2 className="ms-cartao__titulo">{n.name}</h2>
+                        <p className="ms-cartao__meta">
+                          {(n.statblock.tags || []).length ? n.statblock.tags.map((t) => '#' + t).join(' ') + ' · ' : ''}
+                          {sh ? <Selo tipo="ms-selo--sucesso">Na mesa · {sh.fields.length} campos</Selo> : <Selo tipo="ms-selo--privado" icone="cadeado">Privado</Selo>}
+                        </p>
+                      </div>
+                    </div>
+                    <p className="ap-p">{(n.statblock.description || '').slice(0, 140)}</p>
+                    <div className="npc-card__acoes">
+                      <Link className="ms-btn ms-btn--secundario" to={'/c/' + camp.cid + '/biblioteca/minha/' + n.id}>Abrir</Link>
+                      <button type="button" className="ms-btn ms-btn--secundario" onClick={() => setShareId(n.id)}>{sh ? 'Editar compartilhamento' : 'Compartilhar nesta campanha'}</button>
+                      <button type="button" className="ms-btn ms-btn--secundario" onClick={() => duplicar(n.id)} disabled={ocupado}>Duplicar</button>
+                      {sh ? <button type="button" className="ms-btn ms-btn--secundario" onClick={() => removerShare(n.id)} disabled={ocupado}>Remover da mesa</button> : null}
+                      <button type="button" className="ms-btn ms-btn--destrutivo" onClick={() => excluir(n.id, n.name)} disabled={ocupado}>Excluir</button>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          )}
+          {shareId ? <DialogoShare camp={camp} statblockId={shareId} atual={(shares.find((s) => s.id === shareId)?.fields) || []} onFechar={() => setShareId(null)} onSalvo={() => { mesaRes.recarregar(); setShareId(null) }} /> : null}
+        </>
+      )}
+    </CampaignShell>
+  )
+}
+
+export function NpcDetalhe({ nid }) {
+  const camp = useCampanha()
+  const toast = useToast()
+  const { dados, carregando, erro, recarregar } = useRecurso(() => get('/api/statblocks/' + nid), [nid])
+  const mesaRes = useRecurso(() => get('/api/campaigns/' + camp.cid + '/statblocks'), [camp.cid])
+  const [share, setShare] = useState(false)
+  const [ocupado, setOcupado] = useState(false)
+  const n = dados?.statblock
+  const sh = (mesaRes.dados?.statblocks || []).find((s) => s.id === nid)
+  async function duplicar() {
+    setOcupado(true)
+    try { const r = await post('/api/statblocks/' + nid + '/duplicate', {}, { requestId: novoRequestId() }); toast('Duplicado: ' + r.statblock.name, { tipo: 'sucesso' }); navegar('/c/' + camp.cid + '/biblioteca/minha/' + r.statblock.id) }
+    catch (err) { toast(mensagemErro(err), { tipo: 'erro' }) } finally { setOcupado(false) }
+  }
+  async function removerShare() {
+    setOcupado(true)
+    try { await del('/api/campaigns/' + camp.cid + '/statblocks/' + nid + '/share'); toast('Removido da mesa.', { tipo: 'info' }); mesaRes.recarregar() }
+    catch (err) { toast(mensagemErro(err), { tipo: 'erro' }) } finally { setOcupado(false) }
+  }
+  return (
+    <CampaignShell aba="biblioteca">
+      <VoltarLink to={'/c/' + camp.cid + '/biblioteca/minha'}>Minha biblioteca</VoltarLink>
+      <SubBiblioteca ativo="minha" />
+      {carregando ? <EsqueletoLinhas n={5} rotulo="Carregando o NPC" /> : erro ? (
+        <><h1 className="ap-h1">NPC</h1><div className="ms-cartao"><Vazio icone="biblioteca" titulo="Este NPC não está na sua biblioteca" texto="Ele foi excluído ou é de outro mestre." /><BlocoErro titulo="Não encontrado" texto="Confira a lista da Minha biblioteca." onTentar={recarregar} /></div></>
+      ) : !n ? null : (
+        <>
+          <p className="ap-kicker">Meu NPC</p>
+          <h1 className="ap-h1" tabIndex={-1}>{n.name}</h1>
+          <p className="ap-meta">{sh ? <Selo tipo="ms-selo--sucesso">Na mesa · {sh.fields.length} campos compartilhados</Selo> : <Selo tipo="ms-selo--privado" icone="cadeado">Privado — só você vê</Selo>}</p>
+          <div className="ms-cartao">
+            <p className="ap-p nota-pre">{n.description || ''}</p>
+            <CamposNpc npc={n} campos={CAMPOS_NPC.map((x) => x[0]).filter((k) => k !== 'description')} />
+          </div>
+          {n.privateNotes ? (
+            <section className="ms-cartao npc-privado">
+              <h2 className="ms-cartao__titulo"><Icon n="cadeado" s={18} /> Anotações privadas</h2>
+              <p className="ap-p nota-pre">{n.privateNotes}</p>
+              <p className="ap-nota">Nunca entram em compartilhamento — nem para o mestre na projeção da mesa.</p>
+            </section>
+          ) : null}
+          <div className="npc-card__acoes">
+            <Link className="ms-btn ms-btn--primario ms-btn--48" to={'/c/' + camp.cid + '/biblioteca/minha/' + nid + '/editar'}><Icon n="lapis" s={18} />Editar</Link>
+            <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={() => setShare(true)}>{sh ? 'Editar compartilhamento' : 'Compartilhar nesta campanha'}</button>
+            <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={duplicar} disabled={ocupado}>Duplicar</button>
+            {sh ? <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={removerShare} disabled={ocupado}>Remover da mesa</button> : null}
+          </div>
+          {share ? <DialogoShare camp={camp} statblockId={nid} atual={sh?.fields || []} onFechar={() => setShare(false)} onSalvo={() => { mesaRes.recarregar(); setShare(false) }} /> : null}
+        </>
+      )}
+    </CampaignShell>
+  )
+}
+
+function DialogoShare({ camp, statblockId, atual, onFechar, onSalvo }) {
+  const toast = useToast()
+  const [campos, setCampos] = useState(atual || [])
+  const [ocupado, setOcupado] = useState(false)
+  useEffect(() => { setCampos(atual || []) }, [statblockId])
+  async function salvar() {
+    if (!campos.length) return
+    if (!camp.onlineParaEscrita) { toast('Compartilhar precisa de conexão.', { tipo: 'erro' }); return }
+    setOcupado(true)
+    try {
+      await put('/api/campaigns/' + camp.cid + '/statblocks/' + statblockId + '/share', { fields: campos })
+      toast('NPC compartilhado (' + campos.length + ' campos).', { tipo: 'sucesso' })
+      onSalvo()
+    } catch (err) { toast(mensagemErro(err), { tipo: 'erro' }) } finally { setOcupado(false) }
+  }
+  async function remover() {
+    setOcupado(true)
+    try { await del('/api/campaigns/' + camp.cid + '/statblocks/' + statblockId + '/share'); toast('Removido da mesa.', { tipo: 'info' }); onSalvo() }
+    catch (err) { toast(mensagemErro(err), { tipo: 'erro' }) } finally { setOcupado(false) }
+  }
+  return (
+    <Dialogo aberto titulo="Compartilhar NPC nesta campanha" onFechar={onFechar} folha largo>
+      <div className="share-npc">
+        <p className="ms-dialogo__texto">Escolha os campos que a mesa pode ver. <b>Os jogadores veem só os campos marcados</b> — e o mestre também na tela «NPCs da mesa». <b>Anotações privadas nunca</b> aparecem na lista.</p>
+        <div className="share-topo">
+          <p className="ap-meta" role="status">{campos.length} de 18 campos marcados</p>
+          <button type="button" className="ms-btn ms-btn--secundario" onClick={() => setCampos([...CAMPOS_UTEIS])}>Marcar os úteis</button>
+        </div>
+        <div className="share-lista">
+          {CAMPOS_NPC.map(([id, rotulo]) => (
+            <Caixa key={id} rotulo={rotulo} sub={id} checked={campos.includes(id)} name={'f_' + id} onChange={(v) => setCampos((c) => v ? (c.includes(id) ? c : [...c, id]) : c.filter((x) => x !== id))} />
+          ))}
+        </div>
+        <div className="ms-dialogo__acoes">
+          <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={onFechar}>Cancelar</button>
+          <button type="button" id="share-salvar" className="ms-btn ms-btn--primario ms-btn--48" onClick={salvar} disabled={!campos.length || ocupado}>Compartilhar na mesa</button>
+        </div>
+        {atual && atual.length ? <button type="button" className="ms-btn ms-btn--terciario" onClick={remover} disabled={ocupado}>Remover da mesa (não apaga o NPC)</button> : null}
+      </div>
+    </Dialogo>
+  )
+}
+
+function vaziaStatblock(nome = 'Novo NPC') {
+  return {
+    schemaVersion: 1, name: nome, description: '', ac: 10, hp: 1, hitDice: '', speed: '',
+    abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+    savingThrows: '', skills: '', senses: '', languages: '', challengeRating: '',
+    traits: [], actions: [], reactions: [], legendaryActions: [], spellcasting: '', privateNotes: '', tags: [],
+  }
+}
+function featuresParaTexto(arr) { return (arr || []).map((f) => f.name + (f.description ? ': ' + f.description : '')).join('\n') }
+function textoParaFeatures(txt) {
+  return String(txt || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 30).map((l) => {
+    const i = l.indexOf(':')
+    if (i > 0) return { name: l.slice(0, i).trim().slice(0, 80), description: l.slice(i + 1).trim().slice(0, 4000) }
+    return { name: l.slice(0, 80), description: '' }
+  })
+}
+function tagsParaTexto(arr) { return (arr || []).join(', ') }
+function textoParaTags(txt) { return String(txt || '').split(',').map((t) => t.trim()).filter(Boolean).slice(0, 10) }
+
+export function NpcEditor({ nid }) {
+  const camp = useCampanha()
+  const toast = useToast()
+  const { dados, carregando, erro, recarregar } = useRecurso(() => (nid ? get('/api/statblocks/' + nid) : Promise.resolve(null)), [nid])
+  const [f, setF] = useState(null)
+  const [erroForm, setErroForm] = useState('')
+  const [ocupado, setOcupado] = useState(false)
+  useEffect(() => {
+    if (f) return
+    if (nid && !dados) return
+    const n = nid ? dados.statblock : vaziaStatblock()
+    setF({
+      name: n.name || '', description: n.description || '', ac: String(n.ac), hp: String(n.hp), hitDice: n.hitDice || '', speed: n.speed || '',
+      challengeRating: n.challengeRating || '', abilities: { ...n.abilities }, savingThrows: n.savingThrows || '', skills: n.skills || '',
+      senses: n.senses || '', languages: n.languages || '', spellcasting: n.spellcasting || '', privateNotes: n.privateNotes || '',
+      tags: tagsParaTexto(n.tags), traits: featuresParaTexto(n.traits), actions: featuresParaTexto(n.actions), reactions: featuresParaTexto(n.reactions), legendaryActions: featuresParaTexto(n.legendaryActions),
+    })
+  }, [nid, dados, f])
+  if (nid && carregando && !dados) return <CampaignShell aba="biblioteca"><VoltarLink to={'/c/' + camp.cid + '/biblioteca/minha'}>Minha biblioteca</VoltarLink><h1 className="ap-h1">Editar NPC</h1><EsqueletoLinhas n={5} rotulo="Carregando" /></CampaignShell>
+  if (nid && erro) return <CampaignShell aba="biblioteca"><VoltarLink to={'/c/' + camp.cid + '/biblioteca/minha'}>Minha biblioteca</VoltarLink><h1 className="ap-h1">NPC</h1><div className="ms-cartao"><Vazio icone="biblioteca" titulo="Este NPC não está na sua biblioteca" texto="Ele foi excluído." /><BlocoErro titulo="Não encontrado" texto="Confira a lista da Minha biblioteca." onTentar={recarregar} /></div></CampaignShell>
+  if (!f) return <CampaignShell aba="biblioteca"><h1 className="ap-h1">Novo NPC</h1><EsqueletoLinhas n={5} rotulo="Carregando" /></CampaignShell>
+  const set = (p) => setF((x) => ({ ...x, ...p }))
+  async function salvar(ev) {
+    ev.preventDefault()
+    setErroForm('')
+    const e = {}
+    if (!f.name.trim() || f.name.trim().length > 80) e.name = 'Nome obrigatório (até 80).'
+    const ac = Number(f.ac); if (!Number.isInteger(ac) || ac < 0 || ac > 40) e.ac = 'CA: inteiro de 0 a 40.'
+    const hp = Number(f.hp); if (!Number.isInteger(hp) || hp < 1 || hp > 999) e.hp = 'PV: inteiro de 1 a 999.'
+    for (const [k, nome] of ATTRS) { const v = Number(f.abilities[k]); if (!Number.isInteger(v) || v < 1 || v > 30) e['ab_' + k] = nome + ': 1–30.' }
+    if (Object.keys(e).length) { setErroForm(Object.values(e).join(' ')); return }
+    if (!camp.onlineParaEscrita) { setErroForm('Editar NPC precisa de conexão.'); return }
+    setOcupado(true)
+    try {
+      const statblock = {
+        schemaVersion: 1, name: f.name.trim().slice(0, 80), description: f.description.slice(0, 4000), ac, hp,
+        hitDice: f.hitDice.slice(0, 40), speed: f.speed.slice(0, 200),
+        abilities: Object.fromEntries(ATTRS.map(([k]) => [k, Number(f.abilities[k])])),
+        savingThrows: f.savingThrows.slice(0, 300), skills: f.skills.slice(0, 300), senses: f.senses.slice(0, 300), languages: f.languages.slice(0, 300),
+        challengeRating: f.challengeRating.slice(0, 10), traits: textoParaFeatures(f.traits).slice(0, 30), actions: textoParaFeatures(f.actions).slice(0, 40),
+        reactions: textoParaFeatures(f.reactions).slice(0, 20), legendaryActions: textoParaFeatures(f.legendaryActions).slice(0, 20),
+        spellcasting: f.spellcasting.slice(0, 8000), privateNotes: f.privateNotes.slice(0, 8000), tags: textoParaTags(f.tags),
+      }
+      let r
+      if (nid) r = await put('/api/statblocks/' + nid, { statblock, requestId: novoRequestId() })
+      else r = await post('/api/statblocks', { statblock, requestId: novoRequestId() })
+      toast('NPC salvo.', { tipo: 'sucesso' })
+      navegar('/c/' + camp.cid + '/biblioteca/minha/' + (r.statblock?.id || nid))
+    } catch (err) {
+      if (err.code === 'invalid_input') setErroForm('O servidor recusou o NPC: confira os campos (nome, CA 0–40, PV 1–999, atributos 1–30, até 10 etiquetas).')
+      else setErroForm(mensagemErro(err))
+    } finally { setOcupado(false) }
+  }
+  return (
+    <CampaignShell aba="biblioteca">
+      <VoltarLink to={'/c/' + camp.cid + '/biblioteca/minha' + (nid ? '/' + nid : '')}>{nid ? 'NPC' : 'Minha biblioteca'}</VoltarLink>
+      <SubBiblioteca ativo="minha" />
+      <p className="ap-kicker">{nid ? 'Meu NPC' : 'Novo NPC · privado até compartilhar'}</p>
+      <h1 className="ap-h1" tabIndex={-1}>{nid ? dados.statblock.name : 'Novo NPC'}</h1>
+      {erroForm ? <div className="ms-alerta" role="alert"><Icon n="alerta" s={20} /><div className="ms-alerta__corpo"><p className="ms-alerta__titulo">Confira os campos</p><p className="ms-alerta__texto">{erroForm}</p></div></div> : null}
+      <form className="form-col" onSubmit={salvar} noValidate>
+        <section className="tpl-sec">
+          <h2 className="ap-h3">Identidade</h2>
+          <Campo rotulo="Nome"><input className="ms-campo__entrada" name="nome" maxLength={80} value={f.name} onChange={(e) => set({ name: e.target.value })} required /></Campo>
+          <Campo rotulo="Descrição"><textarea className="ms-campo__entrada ms-area" name="descricao" rows={3} maxLength={4000} value={f.description} onChange={(e) => set({ description: e.target.value })} /></Campo>
+          <Campo rotulo="Etiquetas" opc="(até 10, separadas por vírgula)"><input className="ms-campo__entrada" name="tags" value={f.tags} onChange={(e) => set({ tags: e.target.value })} placeholder="aliada, valen" /></Campo>
+        </section>
+        <section className="tpl-sec">
+          <h2 className="ap-h3">Combate</h2>
+          <div className="form-grade3">
+            <Campo rotulo="CA"><input className="ms-campo__entrada" name="ac" type="number" min="0" max="40" value={f.ac} onChange={(e) => set({ ac: e.target.value })} /></Campo>
+            <Campo rotulo="PV"><input className="ms-campo__entrada" name="hp" type="number" min="1" max="999" value={f.hp} onChange={(e) => set({ hp: e.target.value })} /></Campo>
+            <Campo rotulo="Dados de vida"><input className="ms-campo__entrada" name="hitDice" maxLength={40} value={f.hitDice} onChange={(e) => set({ hitDice: e.target.value })} /></Campo>
+            <Campo rotulo="Deslocamento"><input className="ms-campo__entrada" name="speed" maxLength={200} value={f.speed} onChange={(e) => set({ speed: e.target.value })} /></Campo>
+            <Campo rotulo="ND"><input className="ms-campo__entrada" name="challengeRating" maxLength={10} value={f.challengeRating} onChange={(e) => set({ challengeRating: e.target.value })} /></Campo>
+          </div>
+        </section>
+        <section className="tpl-sec">
+          <h2 className="ap-h3">Atributos e perícias</h2>
+          <div className="form-grade3">
+            {ATTRS.map(([k, nome, ab]) => (
+              <Campo key={k} rotulo={nome}>
+                <input className="ms-campo__entrada" type="number" min="1" max="30" value={f.abilities[k]} onChange={(e) => set({ abilities: { ...f.abilities, [k]: e.target.value } })} aria-label={ab} />
+              </Campo>
+            ))}
+          </div>
+          <Campo rotulo="Salvaguardas"><input className="ms-campo__entrada" name="savingThrows" maxLength={300} value={f.savingThrows} onChange={(e) => set({ savingThrows: e.target.value })} /></Campo>
+          <Campo rotulo="Perícias"><input className="ms-campo__entrada" name="skills" maxLength={300} value={f.skills} onChange={(e) => set({ skills: e.target.value })} /></Campo>
+          <Campo rotulo="Sentidos"><input className="ms-campo__entrada" name="senses" maxLength={300} value={f.senses} onChange={(e) => set({ senses: e.target.value })} /></Campo>
+          <Campo rotulo="Idiomas"><input className="ms-campo__entrada" name="languages" maxLength={300} value={f.languages} onChange={(e) => set({ languages: e.target.value })} /></Campo>
+        </section>
+        <section className="tpl-sec">
+          <h2 className="ap-h3">Bloco (o que a mesa lê)</h2>
+          <Campo rotulo="Traços" opc="(um por linha: Nome: descrição)"><textarea className="ms-campo__entrada ms-area" name="traits" rows={3} value={f.traits} onChange={(e) => set({ traits: e.target.value })} /></Campo>
+          <Campo rotulo="Ações" opc="(uma por linha: Nome: descrição)"><textarea className="ms-campo__entrada ms-area" name="actions" rows={3} value={f.actions} onChange={(e) => set({ actions: e.target.value })} /></Campo>
+          <Campo rotulo="Reações"><textarea className="ms-campo__entrada ms-area" name="reactions" rows={2} value={f.reactions} onChange={(e) => set({ reactions: e.target.value })} /></Campo>
+          <Campo rotulo="Ações lendárias"><textarea className="ms-campo__entrada ms-area" name="legendaryActions" rows={2} value={f.legendaryActions} onChange={(e) => set({ legendaryActions: e.target.value })} /></Campo>
+          <Campo rotulo="Conjuração"><textarea className="ms-campo__entrada ms-area" name="spellcasting" rows={2} value={f.spellcasting} onChange={(e) => set({ spellcasting: e.target.value })} /></Campo>
+        </section>
+        <section className="tpl-sec npc-privado">
+          <h2 className="ap-h3"><Icon n="cadeado" s={16} /> Anotações privadas <small>nunca compartilhadas</small></h2>
+          <Campo rotulo="Só você vê este texto"><textarea className="ms-campo__entrada ms-area" name="privateNotes" rows={3} value={f.privateNotes} onChange={(e) => set({ privateNotes: e.target.value })} /></Campo>
+        </section>
+        <div className="form-acoes">
+          <button type="submit" className="ms-btn ms-btn--primario ms-btn--48" disabled={ocupado || !camp.onlineParaEscrita}>Salvar NPC</button>
+          <Link className="ms-btn ms-btn--secundario ms-btn--48" to={'/c/' + camp.cid + '/biblioteca/minha' + (nid ? '/' + nid : '')}>Cancelar</Link>
+        </div>
+        <p className="ap-nota">O NPC nasce <b>privado</b>. Compartilhar é um passo separado: você marca campo a campo o que a mesa vê.</p>
+      </form>
+    </CampaignShell>
+  )
+}

@@ -1,0 +1,33 @@
+{
+  "name": "Mestral RPG",
+  "short_name": "Mestral",
+  "description": "Mesa online de D&D 5e 2024 (SRD 5.2.1) em pt-BR: feed ao vivo, fichas, combate, caderno e biblioteca.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#12100d",
+  "background_color": "#12100d",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

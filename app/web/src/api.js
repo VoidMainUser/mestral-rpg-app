@@ -1,0 +1,130 @@
+/* Cliente HTTP do app: cookie de sessão (same-origin), JSON, erros do contrato,
+   x-request-id por gesto, cache local de leitura (último estado guardado no aparelho). */
+
+export class ApiError extends Error {
+  constructor(status, code, message, extra = {}) {
+    super(message || code || 'Erro')
+    this.name = 'ApiError'
+    this.status = status
+    this.code = code
+    this.issues = extra.issues || null
+    this.retryAfter = extra.retryAfter || null
+    this.data = extra.data || null
+  }
+  get offline() { return this.status === 0 }
+}
+
+export function novoRequestId(prefixo = '') {
+  let id
+  try { id = crypto.randomUUID() } catch { id = 'r-' + Math.random().toString(36).slice(2) + Date.now().toString(36) }
+  const limpo = String(id).replace(/[^A-Za-z0-9._-]/g, '-')
+  return (prefixo ? prefixo + '-' : '') + limpo.slice(0, 64 - (prefixo ? prefixo.length + 1 : 0))
+}
+
+const MENSAGENS = {
+  invalid_input: 'Confira os campos e tente de novo.',
+  invalid_notation: 'Não entendi essa expressão de dado.',
+  unauthorized: 'Sua sessão expirou. Entre de novo.',
+  forbidden: 'Você não tem permissão para isso.',
+  campaign_not_found: 'Campanha não encontrada.',
+  not_found: 'Não encontrado.',
+  invite_invalid: 'Este convite não vale mais.',
+  reset_invalid: 'Código inválido ou expirado.',
+  character_not_found: 'Ficha não encontrada.',
+  combat_not_found: 'Nenhum combate ativo.',
+  condition_not_found: 'Condição não encontrada.',
+  setup_closed: 'A mesa já está configurada — entre com sua conta.',
+  email_taken: 'Este e-mail já tem conta no Mestral.',
+  combat_active: 'Já existe um combate ativo.',
+  no_characters: 'A mesa ainda não tem fichas.',
+  no_combatants: 'O combate não tem combatentes.',
+  no_linked_combatants: 'Nenhum combatente com ficha vinculada.',
+  conflict: 'Alguém salvou antes de você. Recarregue e tente de novo.',
+  not_dying: 'A ficha não está caída (PV 0).',
+  payload_too_large: 'Arquivo ou conteúdo grande demais.',
+  export_too_large: 'A campanha é grande demais para exportar.',
+  too_many_requests: 'Muitas tentativas. Espere um pouco e tente de novo.',
+  internal_error: 'Erro inesperado no servidor. Tente de novo.',
+  catalog_unavailable: 'Não consegui carregar o catálogo agora.',
+  invalid_credentials: 'E-mail ou senha incorretos.',
+  offline: 'Sem conexão com o servidor.',
+}
+
+export function mensagemErro(err) {
+  if (!err) return 'Algo deu errado.'
+  if (err.code === 'invalid_notation') return 'Não entendi essa expressão. Use d4, d6, d8, d10, d12, d20 ou d100 (ex.: 2d6+3).'
+  return MENSAGENS[err.code] || err.message || 'Algo deu errado.'
+}
+
+/* --------- cache local de leitura (último estado guardado no aparelho) --------- */
+function chaveCache(userId) { return 'mestral.cache.v1.' + (userId || 'anon') }
+function lerMapa(userId) {
+  try { return JSON.parse(localStorage.getItem(chaveCache(userId)) || '{}') || {} } catch { return {} }
+}
+function gravarMapa(userId, mapa) {
+  try { localStorage.setItem(chaveCache(userId), JSON.stringify(mapa)) } catch { /* cota cheia: ignora */ }
+}
+export function guardarCache(userId, path, data) {
+  if (!userId) return
+  const mapa = lerMapa(userId)
+  mapa[path] = { data, em: new Date().toISOString() }
+  gravarMapa(userId, mapa)
+}
+export function lerCache(userId, path) {
+  const item = lerMapa(userId)[path]
+  return item ? { data: item.data, em: item.em } : null
+}
+export function limparCacheLocal(userId) {
+  try {
+    if (userId) localStorage.removeItem(chaveCache(userId))
+    else for (const k of Object.keys(localStorage)) if (k.startsWith('mestral.cache.v1.')) localStorage.removeItem(k)
+  } catch { /* ignora */ }
+}
+
+/* --------- fetch JSON --------- */
+export async function api(path, { method = 'GET', body, headers = {}, signal, requestId, noAuthRedirect = false } = {}) {
+  const h = { Accept: 'application/json', ...headers }
+  const init = { method, credentials: 'same-origin', headers: h, signal }
+  if (body !== undefined) {
+    if (body instanceof FormData) init.body = body
+    else { h['Content-Type'] = 'application/json'; init.body = JSON.stringify(body) }
+  }
+  if (requestId) h['x-request-id'] = requestId
+  let res
+  try {
+    res = await fetch(path, init)
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw e
+    throw new ApiError(0, 'offline', MENSAGENS.offline)
+  }
+  let data = null
+  const tipo = res.headers.get('content-type') || ''
+  if (res.status !== 204 && res.status !== 304) {
+    try { data = tipo.includes('json') ? await res.json() : await res.text() } catch { data = null }
+  }
+  if (res.status === 304) return { data: null, status: 304, headers: res.headers }
+  if (!res.ok) {
+    const code = (data && typeof data === 'object' && data.error) || 'http_' + res.status
+    const err = new ApiError(res.status, code, (data && data.message) || MENSAGENS[code], {
+      issues: data && Array.isArray(data.issues) ? data.issues : null,
+      retryAfter: Number(res.headers.get('retry-after')) || null,
+      data,
+    })
+    if (res.status === 401 && !noAuthRedirect) {
+      try { window.dispatchEvent(new CustomEvent('mestral:nao-autorizado')) } catch { /* ssr */ }
+    }
+    throw err
+  }
+  return { data, status: res.status, headers: res.headers }
+}
+
+export const get = (path, opts) => api(path, { ...opts, method: 'GET' }).then((r) => r.data)
+export const post = (path, body, opts) => api(path, { ...opts, method: 'POST', body }).then((r) => r.data)
+export const put = (path, body, opts) => api(path, { ...opts, method: 'PUT', body }).then((r) => r.data)
+export const patch = (path, body, opts) => api(path, { ...opts, method: 'PATCH', body }).then((r) => r.data)
+export const del = (path, opts) => api(path, { ...opts, method: 'DELETE' }).then((r) => r.data)
+
+/* Detecta erro de rede em qualquer camada. */
+export function ehOffline(err) {
+  return (err && err.offline) || (typeof navigator !== 'undefined' && navigator.onLine === false)
+}
