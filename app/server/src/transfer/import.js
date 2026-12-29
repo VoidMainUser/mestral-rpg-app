@@ -1,0 +1,394 @@
+// Importação de campanha: valida (v1 ou v2), normaliza para v2 e grava tudo
+// em uma única transação SQLite com ids novos e remapeamento por e-mail/nome.
+// Retrato é "upload referenciado": o JSON traz {mime,size,sha256}; o import
+// localiza o upload existente pelo fingerprint e cria uma linha própria para
+// o personagem novo. Com `config`, copia o arquivo para um storage_path novo
+// (isolado); sem `config`, reutiliza o mesmo storage_path do upload achado.
+
+import { createHash, randomUUID } from 'node:crypto'
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
+import { dirname } from 'node:path'
+import { TransferError, toDate } from './format.js'
+import { parseCampaignImport } from './schema.js'
+import { ALLOWED_IMAGE_MIMES, deleteUploadFile, resolveUploadPath } from '../uploads.js'
+
+// BE-11 (MEL-24): idempotência por CONTEÚDO. O `requestId` do cliente cobre
+// o retry voluntário da mesma tentativa; este hash cobre o caso "o mesmo
+// arquivo importado de novo" (timeout/413/duplo clique sem id, ou com id
+// novo), que antes criava uma segunda campanha inteira. O escopo inclui o
+// importador: duas pessoas importando o mesmo arquivo recebem cada uma a sua
+// campanha (a campanha é sempre do importador). JSON canônico (chaves
+// ordenadas) para que a ordem das propriedades não mude a chave. Guardado em
+// `campaigns.request_id` (slot único já existente da migração 010), com prefixo
+// `import-` que não colide com requestId de cliente (formato A-Za-z0-9._-).
+function canonicalJson(value) {
+  if (value === null || value === undefined) return 'null'
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalJson(item)).join(',')}]`
+  if (typeof value === 'object') {
+    const keys = Object.keys(value).sort()
+    return `{${keys
+      .map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`)
+      .join(',')}}`
+  }
+  return JSON.stringify(value) ?? 'null'
+}
+
+export function campaignImportKey(userId, payload) {
+  const hash = createHash('sha256')
+  hash.update('mestral-campaign-import-v1\n')
+  hash.update(String(userId ?? ''))
+  hash.update('\n')
+  hash.update(canonicalJson(payload))
+  return `import-${hash.digest('hex')}`
+}
+
+export function findImportedCampaign(db, importKey) {
+  if (typeof importKey !== 'string' || importKey === '') return null
+  const row = db.prepare('SELECT id FROM campaigns WHERE request_id = ?').get(importKey)
+  return row ? { campaignId: row.id, deduped: true } : null
+}
+
+export function importCampaignExport(db, {
+  userId,
+  payload,
+  now = new Date(),
+  config,
+  importKey = null,
+} = {}) {
+  const data = parseCampaignImport(payload)
+  const iso = toDate(now).toISOString()
+  const copiedStoragePaths = []
+  // A chave derivada (hash do conteúdo + importador) é a que vive em
+  // `campaigns.request_id`; `requestId` explícito segue aceito na rota como
+  // fallback de retry legado.
+  const idempotencyKey = importKey ?? campaignImportKey(userId, payload)
+
+  const execute = db.transaction(() => {
+    const existing = findImportedCampaign(db, idempotencyKey)
+    if (existing) return existing
+    const campaignId = randomUUID()
+    db.prepare(
+      `INSERT INTO campaigns (id, name, system, status, created_at, updated_at, request_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      campaignId,
+      data.campaign.name,
+      data.campaign.system,
+      data.campaign.status,
+      iso,
+      iso,
+      idempotencyKey,
+    )
+    db.prepare(
+      `INSERT INTO memberships (campaign_id, user_id, role, joined_at)
+       VALUES (?, ?, 'gm', ?)`,
+    ).run(campaignId, userId, iso)
+
+    const findUserByEmail = db.prepare('SELECT id FROM users WHERE email = ? COLLATE NOCASE')
+    const userCache = new Map()
+    const resolveUser = (email) => {
+      if (typeof email !== 'string' || email === '') return null
+      const normalized = email.trim().toLowerCase()
+      if (userCache.has(normalized)) return userCache.get(normalized)
+      const row = findUserByEmail.get(normalized)
+      const id = row?.id ?? null
+      userCache.set(normalized, id)
+      return id
+    }
+
+    const ownerByEmail = new Map()
+    const importerRow = db.prepare('SELECT email FROM users WHERE id = ?').get(userId)
+    if (typeof importerRow?.email === 'string') {
+      ownerByEmail.set(importerRow.email.toLowerCase(), userId)
+    }
+    const memberUserIds = new Set()
+    let membersInserted = 0
+    const insertMembership = db.prepare(
+      `INSERT INTO memberships (campaign_id, user_id, role, joined_at)
+       VALUES (?, ?, 'player', ?)`,
+    )
+    for (const member of data.members) {
+      const resolved = resolveUser(member.email)
+      if (!resolved) continue
+      ownerByEmail.set(member.email.toLowerCase(), resolved)
+      if (resolved === userId || memberUserIds.has(resolved)) continue
+      memberUserIds.add(resolved)
+      insertMembership.run(campaignId, resolved, iso)
+      membersInserted += 1
+    }
+
+    const insertCharacter = db.prepare(
+      `INSERT INTO characters (
+         id, campaign_id, owner_user_id, name, portrait_upload_id, sheet_json,
+         created_at, updated_at
+       ) VALUES (?, ?, ?, ?, NULL, ?, ?, ?)`,
+    )
+    const findUploadByFingerprint = db.prepare(
+      `SELECT id, filename, mime, size, sha256, storage_path AS storagePath
+       FROM uploads
+       WHERE sha256 = ? AND size = ? AND mime = ?
+       ORDER BY created_at ASC, id ASC
+       LIMIT 1`,
+    )
+    const insertUpload = db.prepare(
+      `INSERT INTO uploads (
+         id, campaign_id, character_id, filename, mime, size, sha256, storage_path,
+         created_by, created_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    const setPortrait = db.prepare('UPDATE characters SET portrait_upload_id = ? WHERE id = ?')
+
+    const linkPortrait = (characterId, portrait) => {
+      if (!portrait) return null
+      const source = findUploadByFingerprint.get(portrait.sha256, portrait.size, portrait.mime)
+      if (!source) return null
+      const extension = ALLOWED_IMAGE_MIMES[portrait.mime]
+      if (!extension) return null
+      let storagePath = source.storagePath
+      if (config) {
+        const sourcePath = resolveUploadPath(config, source.storagePath)
+        if (!existsSync(sourcePath)) return null
+        storagePath = `${characterId}/${randomUUID()}.${extension}`
+        const destinationPath = resolveUploadPath(config, storagePath)
+        mkdirSync(dirname(destinationPath), { recursive: true })
+        copyFileSync(sourcePath, destinationPath)
+        copiedStoragePaths.push(storagePath)
+      }
+      const uploadId = randomUUID()
+      insertUpload.run(
+        uploadId,
+        campaignId,
+        characterId,
+        source.filename,
+        source.mime,
+        source.size,
+        source.sha256,
+        storagePath,
+        userId,
+        iso,
+      )
+      return uploadId
+    }
+
+    let charactersInserted = 0
+    let portraitsLinked = 0
+    // AR-10: nome -> id importado (primeiro com o nome vence), para religar
+    // os combatentes vinculados do export.
+    const characterIdByName = new Map()
+    for (const character of data.characters) {
+      const ownerUserId = ownerByEmail.get(character.ownerEmail) ?? userId
+      const newId = randomUUID()
+      insertCharacter.run(
+        newId,
+        campaignId,
+        ownerUserId,
+        character.name,
+        JSON.stringify(character.sheet),
+        character.createdAt,
+        character.updatedAt,
+      )
+      if (!characterIdByName.has(character.name)) characterIdByName.set(character.name, newId)
+      const uploadId = linkPortrait(newId, character.portrait)
+      if (uploadId) {
+        setPortrait.run(uploadId, newId)
+        portraitsLinked += 1
+      }
+      charactersInserted += 1
+    }
+
+    const insertSession = db.prepare(
+      `INSERT INTO campaign_sessions (
+         id, campaign_id, title, date, summary, created_by, created_at, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    const sessionIds = data.sessions.map((session) => {
+      const id = randomUUID()
+      insertSession.run(
+        id,
+        campaignId,
+        session.title,
+        session.date,
+        session.summary,
+        userId,
+        session.createdAt,
+        session.updatedAt,
+      )
+      return id
+    })
+
+    const insertNote = db.prepare(
+      `INSERT INTO notes (
+         id, campaign_id, session_id, title, body, visibility, tags_json, position,
+         created_by, created_at, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    let notesInserted = 0
+    for (const note of data.notes) {
+      const sessionId = note.sessionIndex === null ? null : sessionIds[note.sessionIndex] ?? null
+      insertNote.run(
+        randomUUID(),
+        campaignId,
+        sessionId,
+        note.title,
+        note.body,
+        note.visibility,
+        JSON.stringify(note.tags),
+        note.position,
+        userId,
+        note.createdAt,
+        note.updatedAt,
+      )
+      notesInserted += 1
+    }
+
+    const insertCombat = db.prepare(
+      `INSERT INTO combat_sessions (
+         id, campaign_id, title, status, round, current_turn, created_by,
+         created_at, updated_at, ended_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    const insertCombatant = db.prepare(
+      `INSERT INTO combatants (
+         id, combat_session_id, name, initiative, position, character_id, created_at, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    const insertCondition = db.prepare(
+      `INSERT INTO combat_conditions (
+         combatant_id, condition_id, label, summary, level, duration, created_at, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    let combatsInserted = 0
+    for (const combat of data.combats) {
+      const combatId = randomUUID()
+      insertCombat.run(
+        combatId,
+        campaignId,
+        combat.title,
+        combat.status,
+        combat.round,
+        combat.currentTurn,
+        userId,
+        combat.createdAt,
+        combat.updatedAt,
+        combat.endedAt,
+      )
+      for (const combatant of combat.combatants) {
+        const combatantId = randomUUID()
+        insertCombatant.run(
+          combatantId,
+          combatId,
+          combatant.name,
+          combatant.initiative,
+          combatant.position,
+          // AR-10: religa pelo nome quando a ficha existe na importação;
+          // export antigo (sem characterName) ou nome sem ficha = manual.
+          combatant.characterName ? (characterIdByName.get(combatant.characterName) ?? null) : null,
+          iso,
+          iso,
+        )
+        for (const condition of combatant.conditions) {
+          insertCondition.run(
+            combatantId,
+            condition.conditionId,
+            condition.label,
+            condition.summary,
+            condition.level,
+            condition.duration,
+            condition.createdAt,
+            condition.updatedAt,
+          )
+        }
+      }
+      combatsInserted += 1
+    }
+
+    const insertStatblock = db.prepare(
+      `INSERT INTO statblocks (id, owner_user_id, name, data_json, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    )
+    const insertShare = db.prepare(
+      `INSERT INTO statblock_shares (
+         statblock_id, campaign_id, fields_json, shared_by, shared_at, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?)`,
+    )
+    let statblocksInserted = 0
+    for (const statblock of data.statblocks) {
+      const statblockId = randomUUID()
+      insertStatblock.run(
+        statblockId,
+        userId,
+        statblock.name,
+        JSON.stringify(statblock.data),
+        statblock.createdAt,
+        statblock.updatedAt,
+      )
+      insertShare.run(
+        statblockId,
+        campaignId,
+        JSON.stringify(statblock.fields),
+        userId,
+        iso,
+        iso,
+      )
+      statblocksInserted += 1
+    }
+
+    const insertEvent = db.prepare(
+      `INSERT INTO events (campaign_id, type, visibility, actor_user_id, payload_json, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    )
+    let eventsInserted = 0
+    for (const event of data.events) {
+      const actorUserId = event.actorEmail === null ? null : resolveUser(event.actorEmail)
+      insertEvent.run(
+        campaignId,
+        event.type,
+        event.visibility,
+        actorUserId,
+        JSON.stringify(event.payload),
+        event.createdAt,
+      )
+      eventsInserted += 1
+    }
+
+    return {
+      campaign: {
+        id: campaignId,
+        name: data.campaign.name,
+        system: data.campaign.system,
+        status: data.campaign.status,
+        createdAt: iso,
+        updatedAt: iso,
+      },
+      summary: {
+        members: membersInserted,
+        characters: charactersInserted,
+        notes: notesInserted,
+        sessions: sessionIds.length,
+        combats: combatsInserted,
+        statblocks: statblocksInserted,
+        events: eventsInserted,
+        portraits: portraitsLinked,
+      },
+    }
+  })
+
+  try {
+    return execute.immediate()
+  } catch (error) {
+    if (config) {
+      for (const storagePath of copiedStoragePaths) {
+        deleteUploadFile(config, storagePath)
+      }
+    }
+    // Corrida entre duas importações iguais: o índice único de
+    // `campaigns.request_id` barra a segunda; devolve a campanha da primeira
+    // em vez de 500 (os arquivos copiados já foram limpos acima).
+    if (typeof error?.code === 'string' && error.code.startsWith('SQLITE_CONSTRAINT')) {
+      const existing = findImportedCampaign(db, idempotencyKey)
+      if (existing) return existing
+    }
+    if (error instanceof TransferError) throw error
+    throw error
+  }
+}

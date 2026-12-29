@@ -1,0 +1,105 @@
+import { requireAuth } from '../auth.js'
+import { requireGm } from '../access.js'
+import { resolveRequestId } from '../request-id.js'
+import {
+  CAMPAIGN_IMPORT_BODY_LIMIT,
+  TransferError,
+  buildCampaignExport,
+  exportFileName,
+  importCampaignExport,
+} from '../campaign-transfer.js'
+import {
+  campaignImportKey,
+  findImportedCampaign,
+} from '../transfer/import.js'
+
+export default async function transferRoutes(app, { ctx }) {
+  const { db, config } = ctx
+  const auth = requireAuth(db)
+
+  app.get(
+    '/api/campaigns/:campaignId/export',
+    { preHandler: [auth, requireGm(db)] },
+    async (request, reply) => {
+      const { campaignId } = request.params
+      const now = new Date()
+      let exported
+      try {
+        exported = buildCampaignExport(db, campaignId, { now })
+      } catch (error) {
+        if (error instanceof TransferError && error.code === 'CAMPAIGN_NOT_FOUND') {
+          return reply.code(404).send({ error: 'campaign_not_found' })
+        }
+        // BE-02: o próprio export respeita o mesmo teto do import (8 MiB e
+        // tetos por coleção) e recusa com 413 em vez de emitir arquivo que o
+        // import rejeitaria.
+        if (error instanceof TransferError && error.code === 'EXPORT_TOO_LARGE') {
+          return reply.code(413).send({ error: 'export_too_large' })
+        }
+        throw error
+      }
+      const fileName = exportFileName(exported.campaign.name, now)
+      reply.header('Content-Type', 'application/json; charset=utf-8')
+      reply.header('Content-Disposition', `attachment; filename="${fileName}"`)
+      reply.header('Cache-Control', 'no-store')
+      return reply.send(exported)
+    },
+  )
+
+  app.post(
+    '/api/campaigns/import',
+    { preHandler: auth, bodyLimit: CAMPAIGN_IMPORT_BODY_LIMIT },
+    async (request, reply) => {
+      // MEL-24/BE-11: idempotência por CONTEÚDO (+ importador). O `requestId`
+      // do cliente (MEL-19/FE-11) continua sendo aceito como retry explícito,
+      // mas o mesmo arquivo importado de novo — com ou sem id, ou com id novo
+      // — devolve a campanha já criada (200 `{ campaignId, deduped: true }`)
+      // em vez de duplicar a mesa inteira. Precisa acontecer ANTES da cota de
+      // importação: retry do mesmo arquivo não pode virar 429.
+      const requestId = resolveRequestId(request)
+      const importKey = campaignImportKey(request.user.id, request.body)
+      if (requestId) {
+        const existing = db
+          .prepare('SELECT id FROM campaigns WHERE request_id = ?')
+          .get(requestId)
+        if (existing) {
+          return reply.code(200).send({ campaignId: existing.id, deduped: true })
+        }
+      }
+      const existingByContent = findImportedCampaign(db, importKey)
+      if (existingByContent) {
+        return reply.code(200).send(existingByContent)
+      }
+
+      // SEC B-04 (MEL-24): teto de importação (janela longa, por usuário e
+      // por IP). Consumido só para import novo (o dedupe acima não gasta
+      // cota). 429 com Retry-After, como as demais escritas.
+      const limiter = request.server?.writeLimiter
+      if (limiter) {
+        const verdict = limiter.checkImport({ ip: request.ip, userId: request.user.id })
+        if (!verdict.allowed) {
+          reply.header('retry-after', String(verdict.retryAfterSec))
+          return reply.code(429).send({ error: 'too_many_requests' })
+        }
+      }
+
+      try {
+        const result = importCampaignExport(db, {
+          userId: request.user.id,
+          payload: request.body,
+          now: new Date(),
+          config,
+          requestId,
+          importKey,
+        })
+        if (result.deduped) return reply.code(200).send(result)
+        return reply.code(201).send(result)
+      } catch (error) {
+        if (error instanceof TransferError) {
+          return reply.code(400).send({ error: 'invalid_input' })
+        }
+        throw error
+      }
+    },
+  )
+}

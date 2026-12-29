@@ -1,0 +1,379 @@
+import { readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import {
+  CATALOG_EDITION,
+  CATALOG_SOURCE,
+  CATALOG_TYPES,
+  SNAPSHOT_FILE,
+  sha256Hex,
+} from './catalog-snapshot.js'
+import { expandAliases } from './catalog-aliases.js'
+import { isPlainObject } from './validation.js'
+
+const DEFAULT_CATALOG_DIR = fileURLToPath(new URL('../catalog/', import.meta.url))
+const DEFAULT_LIMIT = 20
+const TYPE_IDS = CATALOG_TYPES.map((entry) => entry.type)
+const TYPE_LABELS = new Map(CATALOG_TYPES.map((entry) => [entry.type, entry.label]))
+const TYPE_ORDER = new Map(TYPE_IDS.map((type, position) => [type, position]))
+const cache = new Map()
+// MEL-23/BE-09: cache por query (resultado já ordenado/limitado). Teto
+// simples: ao passar de SEARCH_CACHE_LIMIT entradas, limpa tudo (o custo de
+// recomputar uma busca indexada é sub-milissegundo).
+const searchCache = new Map()
+const SEARCH_CACHE_LIMIT = 500
+
+export class CatalogError extends Error {
+  constructor(code) {
+    super(code)
+    this.name = 'CatalogError'
+    this.code = code
+  }
+}
+
+export function clearCatalogCache() {
+  cache.clear()
+  searchCache.clear()
+}
+
+function matchesCatalogSource(source) {
+  return (
+    isPlainObject(source) &&
+    source.repository === CATALOG_SOURCE.repository &&
+    source.commit === CATALOG_SOURCE.commit &&
+    source.path === CATALOG_SOURCE.path &&
+    source.license === CATALOG_SOURCE.license &&
+    source.licenseUrl === CATALOG_SOURCE.licenseUrl
+  )
+}
+
+function resolveCatalogDir(catalogDir) {
+  if (typeof catalogDir === 'string' && catalogDir.trim() !== '') return resolve(catalogDir)
+  if (process.env.CATALOG_DIR) return resolve(process.env.CATALOG_DIR)
+  return resolve(DEFAULT_CATALOG_DIR)
+}
+
+function readJsonFile(path) {
+  let text
+  try {
+    text = readFileSync(path, 'utf8')
+  } catch {
+    throw new CatalogError('CATALOG_UNAVAILABLE')
+  }
+  try {
+    return JSON.parse(text)
+  } catch {
+    throw new CatalogError('CATALOG_UNAVAILABLE')
+  }
+}
+
+function validateCatalog(manifest, snapshot, snapshotBytes) {
+  if (!isPlainObject(manifest) || !isPlainObject(snapshot)) {
+    throw new CatalogError('CATALOG_CORRUPT')
+  }
+  if (!matchesCatalogSource(manifest.source)) {
+    throw new CatalogError('CATALOG_CORRUPT')
+  }
+  if (typeof manifest.generatedAt !== 'string' || Number.isNaN(Date.parse(manifest.generatedAt))) {
+    throw new CatalogError('CATALOG_CORRUPT')
+  }
+  if (manifest.schemaVersion !== 1 || snapshot.schemaVersion !== 1) {
+    throw new CatalogError('CATALOG_CORRUPT')
+  }
+  if (manifest.edition !== CATALOG_EDITION || snapshot.edition !== CATALOG_EDITION) {
+    throw new CatalogError('CATALOG_CORRUPT')
+  }
+  if (!isPlainObject(manifest.snapshot) || manifest.snapshot.file !== SNAPSHOT_FILE) {
+    throw new CatalogError('CATALOG_CORRUPT')
+  }
+  if (manifest.snapshot.sha256 !== sha256Hex(snapshotBytes)) {
+    throw new CatalogError('CATALOG_CORRUPT')
+  }
+  if (manifest.snapshot.bytes !== snapshotBytes.length) {
+    throw new CatalogError('CATALOG_CORRUPT')
+  }
+  if (!Array.isArray(manifest.files) || manifest.files.length !== CATALOG_TYPES.length) {
+    throw new CatalogError('CATALOG_CORRUPT')
+  }
+  CATALOG_TYPES.forEach((entry, position) => {
+    const file = manifest.files[position]
+    if (
+      !isPlainObject(file) ||
+      file.type !== entry.type ||
+      file.file !== entry.file ||
+      file.sha256 !== entry.sha256
+    ) {
+      throw new CatalogError('CATALOG_CORRUPT')
+    }
+  })
+  if (!isPlainObject(manifest.counts) || !isPlainObject(snapshot.counts) || !isPlainObject(snapshot.categories)) {
+    throw new CatalogError('CATALOG_CORRUPT')
+  }
+  for (const entry of CATALOG_TYPES) {
+    const records = snapshot.categories[entry.type]
+    if (!Array.isArray(records)) throw new CatalogError('CATALOG_CORRUPT')
+    if (snapshot.counts[entry.type] !== records.length) throw new CatalogError('CATALOG_CORRUPT')
+    if (manifest.counts[entry.type] !== records.length) throw new CatalogError('CATALOG_CORRUPT')
+  }
+  return { manifest, snapshot }
+}
+
+export function loadCatalog({ catalogDir } = {}) {
+  const dir = resolveCatalogDir(catalogDir)
+  if (cache.has(dir)) return cache.get(dir)
+  const manifest = readJsonFile(join(dir, 'manifest.json'))
+  let snapshotBytes
+  try {
+    snapshotBytes = readFileSync(join(dir, SNAPSHOT_FILE))
+  } catch {
+    throw new CatalogError('CATALOG_UNAVAILABLE')
+  }
+  let snapshot
+  try {
+    snapshot = JSON.parse(snapshotBytes.toString('utf8'))
+  } catch {
+    throw new CatalogError('CATALOG_UNAVAILABLE')
+  }
+  const loaded = validateCatalog(manifest, snapshot, snapshotBytes)
+  const entry = { ...loaded, index: buildCatalogIndex(loaded.snapshot) }
+  cache.set(dir, entry)
+  return entry
+}
+
+// MEL-23/BE-09: índice normalizado construído UMA vez por load (ao lado do
+// snapshot). Antes cada busca normalizava recursivamente todas as strings de
+// todos os 1326 registros (35–80 ms no event loop); agora o custo por busca é
+// só comparar `includes` sobre strings já normalizadas.
+function collectNormalizedText(value, parts) {
+  if (typeof value === 'string') {
+    const normalized = normalizeText(value)
+    if (normalized !== '') parts.push(normalized)
+    return
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectNormalizedText(item, parts)
+    return
+  }
+  if (isPlainObject(value)) {
+    for (const item of Object.values(value)) collectNormalizedText(item, parts)
+  }
+}
+
+function buildCatalogIndex(snapshot) {
+  const byType = new Map()
+  const entryByTypeIndex = new Map()
+  let recordCount = 0
+  for (const entry of CATALOG_TYPES) {
+    const type = entry.type
+    const entries = snapshot.categories[type].map((record) => {
+      const index = recordIndex(record)
+      const name = typeof record.name === 'string' ? record.name : ''
+      const nameNorm = normalizeText(name)
+      const parts = []
+      collectNormalizedText(record, parts)
+      // O separador `\u0000` não é colapsado por normalizeText: impede que
+      // uma busca case "atravessando" dois campos distintos (paridade com o
+      // `containsText` antigo, que testava string por string).
+      const textNorm = parts.join('\u0000')
+      if (!entryByTypeIndex.has(`${type}\u0000${index}`)) {
+        entryByTypeIndex.set(`${type}\u0000${index}`, record)
+      }
+      recordCount += 1
+      return {
+        type,
+        index,
+        name,
+        nameNorm,
+        textNorm,
+        summary: catalogEntrySummary(type, record),
+        sortName: nameNorm,
+      }
+    })
+    byType.set(type, entries)
+  }
+  return { byType, entryByTypeIndex, recordCount }
+}
+
+export function listCatalogTypes({ catalogDir } = {}) {
+  const { snapshot } = loadCatalog({ catalogDir })
+  return CATALOG_TYPES.map((entry) => ({
+    type: entry.type,
+    label: entry.label,
+    count: snapshot.categories[entry.type].length,
+  }))
+}
+
+export function getCatalogManifest({ catalogDir } = {}) {
+  return loadCatalog({ catalogDir }).manifest
+}
+
+function normalizeText(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function compareStrings(left, right) {
+  if (left < right) return -1
+  if (left > right) return 1
+  return 0
+}
+
+function recordIndex(record) {
+  if (typeof record.index === 'string' && record.index !== '') return record.index
+  const slug = normalizeText(record.name).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  return slug || 'item'
+}
+
+// Pontuação (menor = melhor): nome direto 0–2; alias pt-BR no nome 3–5;
+// texto direto 6; texto via alias 7. Acerto direto de NOME sempre vence o
+// alias; um acerto só de texto (fraco) perde para o nome traduzido.
+function scoreEntry(entry, normalizedQuery) {
+  const { nameNorm, textNorm } = entry
+  if (nameNorm === normalizedQuery) return 0
+  if (nameNorm.startsWith(normalizedQuery)) return 1
+  if (nameNorm.includes(normalizedQuery)) return 2
+  if (textNorm.includes(normalizedQuery)) return 6
+  return -1
+}
+
+function scoreEntryWithAliases(entry, aliasTerms) {
+  let best = -1
+  for (const needle of aliasTerms) {
+    const { nameNorm, textNorm } = entry
+    let score = -1
+    if (nameNorm === needle) score = 3
+    else if (nameNorm.startsWith(needle)) score = 4
+    else if (nameNorm.includes(needle)) score = 5
+    else if (textNorm.includes(needle)) score = 7
+    if (score !== -1 && (best === -1 || score < best)) best = score
+  }
+  return best
+}
+
+// Um acerto "forte" é o nome do registro (direto). Só nesse caso os aliases
+// pt-BR ficam de fora — um termo que já nomeia um registro do snapshot não é
+// traduzido por cima (ex.: catálogo com nomes em pt-BR).
+const NAME_MATCH_MAX_SCORE = 2
+
+export function catalogEntrySummary(type, record) {
+  switch (type) {
+    case 'spells':
+      return `Nível ${record.level} · ${record.school?.name ?? 'Magia'}`
+    case 'magic-items':
+      return `${record.rarity?.name ?? String(record.rarity ?? 'Item mágico')}`
+    case 'equipment': {
+      const category = record.equipment_categories?.[0]
+      if (typeof category === 'string') return category
+      return `${category?.name ?? 'Equipamento'}`
+    }
+    case 'monsters':
+      return `CR ${record.challenge_rating} · ${record.type ?? 'monstro'}`
+    case 'classes':
+      return `Dado de vida d${record.hit_die}`
+    case 'subclasses':
+      return 'Subclasse'
+    case 'species':
+      return 'Espécie'
+    case 'subspecies':
+      return 'Subespécie'
+    case 'backgrounds':
+      return 'Antecedente'
+    case 'feats':
+      return 'Talento'
+    case 'conditions':
+      return 'Condição'
+    case 'weapon-masteries':
+      return 'Maestria'
+    case 'skills':
+      return 'Perícia'
+    case 'traits':
+      return 'Traço'
+    default:
+      return TYPE_LABELS.get(type) ?? String(type)
+  }
+}
+
+export function searchCatalog({ q = '', type = null, limit = 20, catalogDir } = {}) {
+  const requestedType = type ?? null
+  if (requestedType !== null && !TYPE_IDS.includes(requestedType)) {
+    throw new CatalogError('INVALID_TYPE')
+  }
+  const { index } = loadCatalog({ catalogDir })
+  const query = typeof q === 'string' ? q.trim() : ''
+  const normalizedQuery = normalizeText(query)
+  const limitValue = Number.isInteger(limit) && limit > 0 ? limit : DEFAULT_LIMIT
+  const cacheKey = `${requestedType ?? '*'}\u0000${limitValue}\u0000${query}`
+  const cached = searchCache.get(cacheKey)
+  if (cached) {
+    return {
+      results: cached.results.map((result) => ({ ...result })),
+      total: cached.total,
+      query,
+      type: requestedType,
+    }
+  }
+  const types = requestedType === null ? TYPE_IDS : [requestedType]
+  const entries = []
+  for (const currentType of types) {
+    for (const entry of index.byType.get(currentType)) entries.push(entry)
+  }
+  let matched = []
+  if (normalizedQuery === '') {
+    matched = entries.map((entry) => ({ score: 0, entry }))
+  } else {
+    for (const entry of entries) {
+      const score = scoreEntry(entry, normalizedQuery)
+      if (score >= 0) matched.push({ score, entry })
+    }
+    const hasNameMatch = matched.some((item) => item.score <= NAME_MATCH_MAX_SCORE)
+    // BE-09: fallback pt-BR → inglês quando nenhum NOME do snapshot casa a
+    // consulta (o catálogo é SRD em inglês; buscas que só acham texto são
+    // fracas e cedem lugar ao nome traduzido).
+    if (!hasNameMatch) {
+      const aliasTerms = expandAliases(normalizedQuery)
+      if (aliasTerms.length > 0) {
+        const seen = new Set(matched.map((item) => item.entry))
+        for (const entry of entries) {
+          if (seen.has(entry)) continue
+          const score = scoreEntryWithAliases(entry, aliasTerms)
+          if (score >= 0) matched.push({ score, entry })
+        }
+      }
+    }
+  }
+  matched.sort((left, right) => {
+    if (left.score !== right.score) return left.score - right.score
+    return (
+      TYPE_ORDER.get(left.entry.type) - TYPE_ORDER.get(right.entry.type) ||
+      compareStrings(left.entry.sortName, right.entry.sortName) ||
+      compareStrings(left.entry.index, right.entry.index)
+    )
+  })
+  const total = matched.length
+  const results = matched.slice(0, limitValue).map(({ entry }) => ({
+    type: entry.type,
+    typeLabel: TYPE_LABELS.get(entry.type),
+    index: entry.index,
+    name: entry.name,
+    summary: entry.summary,
+  }))
+  if (searchCache.size >= SEARCH_CACHE_LIMIT) searchCache.clear()
+  searchCache.set(cacheKey, { results, total })
+  return {
+    results: results.map((result) => ({ ...result })),
+    total,
+    query,
+    type: requestedType,
+  }
+}
+
+export function getCatalogEntry(type, index, { catalogDir } = {}) {
+  if (!TYPE_IDS.includes(type)) throw new CatalogError('INVALID_TYPE')
+  const { index: catalogIndex } = loadCatalog({ catalogDir })
+  if (typeof index !== 'string') return null
+  return catalogIndex.entryByTypeIndex.get(`${type}\u0000${index}`) ?? null
+}

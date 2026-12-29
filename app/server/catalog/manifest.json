@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "edition": "SRD 5.2.1",
+  "source": {
+    "repository": "5e-bits/5e-srd-api",
+    "commit": "4a936a9047ac73354d57c36c0e0d2dbfc47c8d25",
+    "path": "packages/5e-database/src/2024/en",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "generatedAt": "2026-12-21T02:41:39.187Z",
+  "files": [
+    {
+      "type": "spells",
+      "file": "5e-SRD-Spells.json",
+      "sha256": "7fff694debc6aa2a0671a8e3045ab1cec42bcc6da74a7b4ef36bc71e9663d98d",
+      "bytes": 526353,
+      "records": 339
+    },
+    {
+      "type": "magic-items",
+      "file": "5e-SRD-Magic-Items.json",
+      "sha256": "1599fae94b4cb626423fbf018ac97c20e1771a28dde152a915315548252ed204",
+      "bytes": 324565,
+      "records": 277
+    },
+    {
+      "type": "equipment",
+      "file": "5e-SRD-Equipment.json",
+      "sha256": "8b67b6186103007ef4fad0f6991f1010c13d8434c231e3c836d66bf12b61bcd6",
+      "bytes": 192388,
+      "records": 182
+    },
+    {
+      "type": "monsters",
+      "file": "5e-SRD-Monsters.json",
+      "sha256": "71c37d1a8ec3a91180fc9f416ed3b0f39bc634d45bd687bd4c39159b3ba8a284",
+      "bytes": 1343340,
+      "records": 341
+    },
+    {
+      "type": "classes",
+      "file": "5e-SRD-Classes.json",
+      "sha256": "dd148b6f804e155af5bb6b624d7c084c45ec2af255ced567996e08cb079c63c2",
+      "bytes": 190941,
+      "records": 12
+    },
+    {
+      "type": "subclasses",
+      "file": "5e-SRD-Subclasses.json",
+      "sha256": "739e673b125feecd4cbe5bb994f87991a266d46b2feb871ef1ca5a98d5ddf69c",
+      "bytes": 32939,
+      "records": 12
+    },
+    {
+      "type": "species",
+      "file": "5e-SRD-Species.json",
+      "sha256": "f7ca52628c680a5b4e051bb4d6a9ded44a6a9ecef60a7c923140da9ce442ea5c",
+      "bytes": 9476,
+      "records": 9
+    },
+    {
+      "type": "subspecies",
+      "file": "5e-SRD-Subspecies.json",
+      "sha256": "7c4f422aeb2d6990f692168747a5ca860e65f4658a4012f5206dee58099976d3",
+      "bytes": 16292,
+      "records": 24
+    },
+    {
+      "type": "backgrounds",
+      "file": "5e-SRD-Backgrounds.json",
+      "sha256": "a4b8e0e470f931150fd3e7c1c8858edd4dd62e00c72c756f481ada47dae2431a",
+      "bytes": 15611,
+      "records": 4
+    },
+    {
+      "type": "feats",
+      "file": "5e-SRD-Feats.json",
+      "sha256": "36670e6782126799f577b6e3d124ac23cccde071679a0e513e52d200b3ea2156",
+      "bytes": 9785,
+      "records": 17
+    },
+    {
+      "type": "conditions",
+      "file": "5e-SRD-Conditions.json",
+      "sha256": "8c1d49897efa0f8cfd366f36f8cee62ed10b1bff051d3c6ce5827dfbb02a737a",
+      "bytes": 8050,
+      "records": 15
+    },
+    {
+      "type": "weapon-masteries",
+      "file": "5e-SRD-Weapon-Mastery-Properties.json",
+      "sha256": "0932ec552adfc63fdf87d8e5c3fad4035a728092c78e1c8a32a8712c4ce6d969",
+      "bytes": 2811,
+      "records": 8
+    },
+    {
+      "type": "skills",
+      "file": "5e-SRD-Skills.json",
+      "sha256": "f3aa1afd9c2f132882cbb17f72a41482f7578d167e72d166259d1455c4b73887",
+      "bytes": 5439,
+      "records": 18
+    },
+    {
+      "type": "traits",
+      "file": "5e-SRD-Traits.json",
+      "sha256": "be1a046b86e0dfceb49e35f70c316a257eef7eb3a685c2dcc919d1fb92b5351e",
+      "bytes": 54565,
+      "records": 68
+    }
+  ],
+  "snapshot": {
+    "file": "srd-5.2.1.json",
+    "sha256": "20cab21f9836c747896e312800d794a3cc5c8ac38ec1fb0c1ae72acebbf3af5b",
+    "bytes": 1966533
+  },
+  "counts": {
+    "spells": 339,
+    "magic-items": 277,
+    "equipment": 182,
+    "monsters": 341,
+    "classes": 12,
+    "subclasses": 12,
+    "species": 9,
+    "subspecies": 24,
+    "backgrounds": 4,
+    "feats": 17,
+    "conditions": 15,
+    "weapon-masteries": 8,
+    "skills": 18,
+    "traits": 68
+  }
+}

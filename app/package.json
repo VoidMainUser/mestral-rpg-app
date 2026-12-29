@@ -1,0 +1,23 @@
+{
+  "name": "mestral-rpg",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "node --watch server/src/server.js",
+    "dev:web": "npm run dev -w web",
+    "build": "node scripts/build.mjs",
+    "start": "node server/src/server.js",
+    "test": "npm test --workspaces --if-present",
+    "smoke": "node scripts/smoke.mjs",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs"
+  }
+}
