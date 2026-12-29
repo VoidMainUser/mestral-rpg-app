@@ -1,0 +1,97 @@
+# 04 · Wireframes lo-fi anotados — Card A4
+
+Arquivo único: **`index.html`** (HTML + CSS + JS inline; sem build, sem CDN, sem fontes externas; roda offline).
+Cobre **48 telas** nos dois viewports — **360×800** (celular, desenhado primeiro) e **1280×720** (desktop) —, cada uma com anotações de **em ~5 s** (título · estado · ação principal), **ordem de foco (Tab)**, **comportamento**, **segundo nível · fora desta tela**, os **quatro estados** (vazio · carregando · erro · offline), **360×800 · alvos · acessibilidade** e **próximas telas** (links para a tela seguinte do fluxo).
+
+Na mesma página: **Padrões** (P1–P7: cartões do feed, compositor e chips, ajuda de primeiro uso, banners, abas e badges, medidas/foco/erro, o que não existe) e **Decisões A4** (escolhas de desenho da folha, o que ficou de fora e a rastreabilidade direção do dono → tela).
+
+## Como abrir
+
+Com servidor local (recomendado para copiar a URL):
+
+```bash
+python3 -m http.server 8104 --directory C:/Users/jonna/Documents/mestral-rpg-ui-driven/ux/04-wireframes
+# depois abra http://localhost:8104/
+```
+
+Ou abra `index.html` direto no navegador (`file:///…/ux/04-wireframes/index.html`) — não há módulos, fetch nem recursos externos.
+
+## Como alternar o viewport
+
+- Barra fixa no topo: **Celular 360×800** · **Desktop 1280×720** · **Ambos** — ou teclas `1` `2` `3`. A escolha fica guardada no navegador.
+- Em **Ambos** os dois quadros aparecem empilhados; o quadro de 1280 px é reduzido para caber na janela e a legenda mostra a escala (`1:1` quando cabe).
+- Cada quadro é um `role="img"` com `aria-label`; o texto acessível de cada tela são as suas anotações. Os controles do documento são `<button>` com `aria-pressed`.
+- O índice abaixo do cabeçalho leva direto a qualquer tela (`#e1` … `#a1`); os links «Próximas telas» fazem o caminho do fluxo.
+
+## Índice das telas
+
+| id | Tela | Rota | Papel | Tipo |
+|---|---|---|---|---|
+| E1 | Primeiro acesso — setup do mestre | `/primeiro-acesso` | Mestre (0 usuários no servidor) | Tela |
+| E2 | Entrar | `/entrar` | Público | Tela |
+| E3 | Redefinir senha | `/redefinir-senha` | Público | Tela |
+| E4 | Convite — prévia pública | `/convite/:token` | Visitante (sem conta) | Tela |
+| E5 | Convite — aceitar e criar a conta | `/convite/:token/aceitar` | Visitante (sem conta) | Tela |
+| E6 | Licença e créditos | `/licenca` | Público | Tela |
+| E7 | Minhas campanhas | `/campanhas` | Autenticado | Tela |
+| E8 | Criar campanha (folha) | `/campanhas` → Criar campanha | Autenticado | Folha |
+| E9 | Importar campanha | `/campanhas/importar` | Autenticado | Tela |
+| M1 | Mesa — a noite acontece aqui | `/c/:id/mesa` | Mestre | Tela |
+| M2 | Mesa nova — «Próximo passo» + apontamento | `/c/:id/mesa` | Mestre (mesa nova) | Estado |
+| M3 | Mesa — o jogador vê o mesmo feed, filtrado | `/c/:id/mesa` | Jogador | Tela |
+| M4 | Mesa · folha Expressão (1d20 ▾) | `/c/:id/mesa` → 1d20 | Mestre (jogador sem 「Privada」) | Folha |
+| M5 | Mesa · folha CD (CD —) | `/c/:id/mesa` → CD — | Mestre e jogador | Folha |
+| M6 | Mesa · folha Destinatário (Para: a mesa ▾) | `/c/:id/mesa` → Para: | Mestre (jogador: mesa / mestre) | Folha |
+| M7 | Mesa · folha Filtrar o feed | `/c/:id/mesa` → Filtrar | Mestre e jogador | Folha |
+| M8 | Mesa sem conexão — cache, fila e «guardada» | `/c/:id/mesa` (offline) | Mestre e jogador | Estado |
+| M9 | PWA — instalar o app e nova versão | `/c/:id/mesa` | Mestre e jogador | Estado |
+| F1 | Ficha — o personagem e as rolagens da folha | `/c/:id/ficha` | Jogador (dono) | Tela |
+| F2 | Ficha vazia do jogador — o vazio que ensina | `/c/:id/ficha` | Jogador (sem personagem) | Estado |
+| F3 | Fichas da mesa (visão do mestre) | `/c/:id/ficha` | Mestre | Tela |
+| F4 | Ficha · folha de PV — dano, cura, descanso | `/c/:id/ficha` → PV | Dono e mestre | Folha |
+| F5 | Editor de ficha (+ «Avançado» recolhido) | `/c/:id/ficha/:fid/editar` | Dono e mestre | 2º nível |
+| F6 | Criar personagem — template de raça/classe | `/c/:id/ficha/novo` | Jogador (ou mestre via F3) | 2º nível |
+| C1 | Combate ativo — ordem, turno e condições | `/c/:id/combate` | Mestre | Tela |
+| C2 | Combate ativo — o jogador lê e vê «Sua vez» | `/c/:id/combate` | Jogador | Tela |
+| C3 | Combate vazio — o vazio que ensina | `/c/:id/combate` | Mestre (jogador sem botão) | Estado |
+| C4 | Iniciar combate — das fichas, todas marcadas | `/c/:id/combate/iniciar` | Mestre | 2º nível |
+| C5 | Combate · folha «⋯ Ações do combate» | `/c/:id/combate` → ⋯ | Mestre | Folha |
+| C6 | Combate · folha Combatente e condição | `/c/:id/combate` → linha | Mestre | Folha |
+| K1 | Caderno · Notas (mestre) | `/c/:id/caderno` | Mestre | Tela |
+| K2 | Caderno · Notas (jogador — só as públicas) | `/c/:id/caderno` | Jogador | Tela |
+| K3 | Editor de nota — «Só mestre» por padrão e handout | `/c/:id/caderno/notas/nova` | Mestre | 2º nível |
+| K4 | Caderno · Sessões — a crônica das noites | `/c/:id/caderno/sessoes` | Mestre (jogador sem ação) | Tela |
+| K5 | Sessão — a crônica da noite e as notas vinculadas | `/c/:id/caderno/sessoes/:sid` | Jogador (leitura) | 2º nível |
+| K6 | Registrar sessão — data de hoje por padrão | `/c/:id/caderno/sessoes/nova` | Mestre | 2º nível |
+| B1 | Biblioteca · Catálogo — busca, filtro e resultados | `/c/:id/biblioteca` | Mestre e jogador | Tela |
+| B2 | Catálogo inicial — os 14 tipos como atalho | `/c/:id/biblioteca` | Mestre e jogador | Estado |
+| B3 | Registro do catálogo — texto do SRD e crédito | `/c/:id/biblioteca/catalogo/:tipo/:indice` | Mestre e jogador | 2º nível |
+| B4 | NPCs da mesa — só os campos compartilhados | `/c/:id/biblioteca/npcs-da-mesa` | Mestre e jogador | Tela |
+| B5 | Minha biblioteca — o acervo do mestre | `/c/:id/biblioteca/minha` | Mestre | Tela |
+| B6 | NPC — bloco, campos compartilhados e ações | `/c/:id/biblioteca/minha/:id` | Mestre dono | 2º nível |
+| B7 | Editor de NPC — schema e anotações privadas à parte | `/c/:id/biblioteca/minha/novo` | Mestre | 2º nível |
+| B8 | Compartilhar NPC — os 18 campos, um a um | `/c/:id/biblioteca/minha/:id` → Compartilhar | Mestre dono | Folha |
+| G1 | Campanha · Membros — remover e gerar código | `/c/:id/campanha` | Mestre | Tela |
+| G2 | Campanha · Convites — o link aparece uma vez | `/c/:id/campanha/convites` | Mestre | Tela |
+| G3 | Campanha · Ajustes — exportar, arquivar, excluir | `/c/:id/campanha/ajustes` | Mestre | Tela |
+| A1 | Ajuda — como usar, apontamentos, glossário e licença | `/c/:id/ajuda` | Mestre (jogador sem «Primeiros passos») | Tela |
+
+**Tipos:** *Tela* = permanente ou de segundo nível; *Folha* = sobreposição aberta por um controle (no celular, folha inferior; no desktop, diálogo de 540 px no rodapé); *Estado* = estado que muda a geografia (vazio que ensina, offline com fila, PWA).
+
+## Padrões (na própria página)
+
+P1 cartões do feed (8 tipos + pendentes + rejeição) · P2 compositor em 2 linhas e chips · P3 ajuda de primeiro uso (cartão «Próximo passo», apontamento, vazio que ensina) · P4 banners · P5 abas e badges · P6 medidas, alvos, foco e erro · P7 o que não existe.
+
+## Base, escopo e limites
+
+- Base de verdade: `ux/03-arquitetura-informacao.md` (A3), `ux/02-jornadas.md` (A2), `ux/00-inventario-funcional.md` (A1) e `decisoes/ADR-0001..0005`.
+- Desenho folha em branco: nada da interface original (`web/`), design anterior ou relatórios de terceiros foi consultado.
+- Lo-fi em cinza, sem skin e sem cor de marca — a direção visual (cor, tipografia, elevação) é do card **A5**.
+- Sem código de produção e sem a pasta `app/` (Fase A).
+- Uma decisão de leitura anotada: o compositor desenha **mensagem/sussurro em cima e rolagem embaixo** (a linha do polegar rola) — ADR-0004 §Decisão 1; a numeração «linha 1/2» do A3 descreve os controles, não a ordem vertical.
+
+## Conferência
+
+- Aberto em Chrome headless (158) em 1440 px e em 390 px de largura: 48 seções, 96 quadros (48 × 2 viewports), 48 links no índice, nenhum recurso externo, nenhum `undefined`/`NaN`, nenhum transbordo horizontal no documento nem nos quadros (overflow vertical só onde há rolagem indicada por «▾ rola»: F1, F5, F6, A1, G3, B7).
+- JS validado com `node --check`; alternância de viewport testada por clique e por teclado (1/2/3), com persistência em `localStorage`.
+- 1440 px: quadro desktop em 1:1; janelas menores: reduzido proporcionalmente (legenda informa a escala).
