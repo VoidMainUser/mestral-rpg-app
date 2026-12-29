@@ -1,0 +1,687 @@
+# 03 · Arquitetura de informação — abas, fluxo, ajuda e estados (Card A3)
+
+- **Missão:** Fase A (UX) da reconstrução UI-driven do Mestral RPG — decidir a geografia da interface: quantas abas, onde ficam, o que cada uma guarda, como se entra em cada papel, onde nasce e se reabre a ajuda, e quais são os estados **vazio / carregando / erro / offline** de cada tela.
+- **Data:** 2026-12-29.
+- **Base:** `ux\00-inventario-funcional.md` (comportamento verificado no servidor), `ux\01-pesquisa.md` (personas, princípios, cortes), `ux\02-jornadas.md` (16 jornadas, 24 cortes, estados por passo) e as docs permitidas do original (`docs\fichas.md`, `docs\combate.md`, `docs\catalogo-mesa.md`, `docs\pwa.md`, `docs\exportacao.md`).
+- **Nada foi olhado da interface atual** (`web\` do original, `docs\plano\`, `docs\investigacao\`, `mestral-rpg-app-design\`, relatório `arcane-dice…`): o desenho é folha em branco.
+- **Convenção de evidência:** `[V]` = comportamento verificado no `00` (§x) ou em doc permitida · `[D]` = decisão de design desta reconstrução (A3) · `[NV]` = não verificável.
+- **Decisões formalizadas:** `decisoes\ADR-0001-abas.md` … `ADR-0005-cortes-menos-e-mais.md`.
+
+---
+
+## 0 · A decisão em uma página
+
+**A campanha tem 5 abas primárias, iguais para Mestre e Jogador, com uma barra só:**
+
+| # | Aba | Em uma frase | Guarda | NÃO guarda | Vazio vira |
+|---|---|---|---|---|---|
+| 1 | **Mesa** | onde a noite acontece | feed cronológico único (8 tipos de evento), compositor de mensagem/sussurro, rolagem em 1 gesto (CD opcional, privada só do mestre), presença, banners, fila offline | ficha, notas, catálogo, NPCs, painel de combate, membros/convites | «A mesa ainda está em silêncio — diga oi ou role um d20» |
+| 2 | **Ficha** | seu personagem e as fichas da mesa | ficha com derivados do servidor, rolagem por perícia/salvaguarda/ataque/iniciativa, PV/CA/iniciativa, dano/cura/descanso, edição (dono/mestre), **criar personagem por template** | ordem de combate, feed, notas | jogador: «Você ainda não tem personagem nesta mesa» + **Criar personagem** |
+| 3 | **Combate** | a ordem, o turno e as condições | combate ativo (rodada, turno X/Y, próximo, ordem com auditoria de iniciativa, condições da ficha × do tracker, PV/CA dos vinculados, selo «Sua vez»), ações do mestre, iniciar das fichas, encerrar | histórico de combates encerrados (não existe [V 00 §5.3]), PV de avulso (não existe), dano (é na Ficha) | «Nenhum combate ativo» + **Iniciar combate** (mestre) |
+| 4 | **Caderno** | o que a mesa lembra | Notas (`Só mestre` × `Pública`, etiquetas, sessão, publicar como handout) e Sessões (data, resumo = crônica da noite + notas vinculadas) | histórico do feed (é a Mesa), busca full-text, markdown, anexos | mestre: «Nenhuma nota ainda» + **Nova nota** · jogador: «O mestre ainda não publicou notas» |
+| 5 | **Biblioteca** | o que se consulta | Catálogo SRD (14 tipos, 1.326 registros), NPCs da mesa (campos compartilhados), Minha biblioteca (NPCs do mestre, só GM) | fichas, tradução do SRD, homebrew, NPC em tempo real (não há evento WS) | catálogo: os 14 tipos como atalho; NPCs: «O mestre ainda não compartilhou NPCs nesta mesa» |
+
+**Segundo nível** (não são abas; entram pelo cabeçalho): **Campanha** (⚙, só mestre: Membros · Convites · Ajustes) e **Ajuda** (?). Sub-abas só existem em **Caderno** (Notas · Sessões) e **Biblioteca** (Catálogo · NPCs da mesa · Minha biblioteca [só mestre]).
+
+**Onde ficam:** celular (≤ 767 px, desenhado primeiro em **360×800**) → **barra fixa inferior**, 5 itens × 72 px, 56 px + área segura, ao alcance do polegar. Desktop (**1280×720**) → **abas no topo**, sob o cabeçalho da campanha, conteúdo em coluna centrada de 880 px.
+
+**Entrada:** visitante do convite → `/convite/:token` → aceite → **direto na Mesa**; jogador → `/entrar` → `/campanhas` → Mesa; mestre de primeira vez → `/primeiro-acesso` → `/campanhas` (vazio «Criar campanha») → Mesa com o cartão **«Próximo passo»**.
+
+**Ajuda:** nasce no lugar (cartão «Próximo passo» na Mesa + apontamentos de 1 frase na primeira visita a cada aba + todo estado vazio), é dispensável («Entendi») e reaberta pelo **?** do cabeçalho. Nunca modal.
+
+---
+
+## 1 · Decisões e justificativas
+
+### 1.1 Quantas abas — 5
+
+| Opção | Itens na barra (360 px) | Veredito |
+|---|---|---|
+| **5 abas** (escolhida) | 5 × 72 px | ✅ um propósito por aba; alvo folgado; rótulo legível; cobre ao vivo (Mesa, Ficha, Combate) e preparação/consulta (Caderno, Biblioteca) |
+| 3 abas fundidas (Mesa · Ficha · «Mesa do mestre») | 3 | ❌ «Mesa do mestre» vira um dashboard com quatro propósitos (notas, sessões, NPCs, catálogo) — fere «uma tela = um propósito» |
+| 4 abas (juntando Combate dentro da Mesa) | 4 | ❌ durante o combate o mestre precisa da ordem na tela enquanto conversa e rola; esconder o tracker atrás de um cartão custa 2 toques toda rodada e some com o estado «de quem é a vez» |
+| 6 abas (Campanha como 6ª) | 6 × 60 px | ❌ Campanha é rara (1× por campanha + manutenção) → «raro desce para segundo nível»; 6 rótulos não cabem com 44 px de alvo |
+| 7+ abas (Notas, Sessões, NPCs, Catálogo separados) | 7+ | ❌ alvos < 44 px, rótulos ilegíveis, barra rolável = destino escondido |
+| «Mais»/hambúrguer | 4 + Mais | ❌ destino enterrado, dois toques, estado invisível — anti-meta «estado escondido» (01 §4) |
+
+**Justificativa do corte em 5:** a linha de base é a *noite de jogo*: ao vivo o mestre alterna **Mesa** (falar/rolar), **Combate** (turno/condição) e **Ficha** (PV); entre turnos espia a **Biblioteca** (regra/NPC) e depois escreve no **Caderno**. As cinco têm uso frequente — exceto Caderno e Biblioteca em algumas mesas — e todas as demais necessidades são raras (Campanha) ou de leitura ocasional (Ajuda, Licença).
+
+### 1.2 Onde ficam
+
+| Faixa | Posição das abas | Por quê |
+|---|---|---|
+| **≤ 767 px** (base: 360×800) | **barra fixa inferior** (5 × 72 px, 56 px + `env(safe-area-inset-bottom)`) | o polegar alcança o terço inferior de uma mão só; o topo fica com o cabeçalho (título/estado) e os botões raros; **uma** barra de abas; o teclado virtual cobre o rodapé → enquanto digita, a barra de abas some e o compositor sobe colado ao teclado |
+| **≥ 768 px** (base: 1280×720) | **abas no topo**, logo abaixo do cabeçalho da campanha, alinhadas à esquerda, texto + indicador de aba ativa | «abas claras no desktop»: nome por extenso, sempre visíveis, sem menu lateral roubando largura do feed |
+
+O ponto de virada (768 px) é o menor tablet em retrato; abaixo dele a barra é inferior. Nada de hover em faixa nenhuma: todo controle é botão/chip com rótulo visível.
+
+### 1.3 Nomes em linguagem de mesa (PT-BR)
+
+| Aba | Nome | Por que este | Evita |
+|---|---|---|---|
+| 1 | **Mesa** | é onde a mesa está; já é o nome dado às superfícies em 01/02 | «Início», «Feed», «Chat», «Ao vivo» |
+| 2 | **Ficha** | o papel do personagem; todos na mesa dizem «abre a ficha» | «Personagem», «Herói», «Character» |
+| 3 | **Combate** | o nome que a mesa usa para a iniciativa/rodada | «Iniciativa» (é um número, não a superfície), «Tracker», «Encontro» |
+| 4 | **Caderno** | o caderno da mesa: notas e sessões — o mestre escreve, o jogador lê o que é público | «Notas» (não cobre sessões), «Wiki», «Diário», «Documentos» |
+| 5 | **Biblioteca** | guarda o que se consulta: catálogo de regras e NPCs | «Catálogo» (é uma sub-aba, não o todo), «Biblioteca de dados», «Referência» |
+| 2º | **Campanha** | o abrigo: membros, convites, ajustes | «Configurações», «Ajustes» (é uma sub-aba), «Admin», «Settings» |
+| 2º | **Ajuda** | o «?» do cabeçalho | «Suporte», «FAQ», «Tutorial» |
+| sub | **Notas** · **Sessões** | palavras da mesa; «Sessões» inclui a crônica da noite | «Crônica» como sub-aba (é o conteúdo da sessão, não um documento separado [V 00 §5.6]) |
+| sub | **Catálogo** · **NPCs da mesa** · **Minha biblioteca** | catálogo = SRD; «NPCs da mesa» = projeção compartilhada; «Minha biblioteca» = acervo pessoal do mestre [V 00 §5.5] | «Statblocks», «Monstros» (é 1 dos 14 tipos), «Compartilhados» |
+
+No cabeçalho, sob o nome da campanha, o papel em uma palavra: **Mestre** ou **Jogador** — a pessoa entende em 5 s o que pode fazer.
+
+### 1.4 Permanente × segundo nível (regra do «raro desce»)
+
+| Nível | O que vive aqui | Onde fica |
+|---|---|---|
+| **Permanente** | 5 abas; cabeçalho (← Campanhas, nome · papel, **?** Ajuda, **⚙** Campanha [só mestre]); presença + estado de conexão (sub-cabeçalho da Mesa); compositor (mensagem + rolagem) na Mesa; «Rolar» nas linhas da Ficha; banner de conexão / fila; cartão «Próximo passo» enquanto a mesa é nova | shell |
+| **Segundo nível — tela** | Campanha (Membros · Convites · Ajustes), Ajuda, Importar campanha, Template de personagem, Editor de ficha (+ «Avançado»), Iniciar combate, Nova nota / Editor de nota, Nova sessão / Sessão, Registro do catálogo, NPC (leitura/edição), Compartilhar NPC | rota própria, volta pelo «←» do cabeçalho ou pelo «Voltar» do telefone |
+| **Segundo nível — dentro da aba** | sub-abas Notas/Sessões e Catálogo/NPCs da mesa/Minha biblioteca; filtro do feed («Filtrar»); folha de ajuste de PV; folha de condição do combatente; folha «Ações do combate» («⋯») | sem sair da aba; `role="tablist"` nas sub-abas |
+| **Fora do shell** | `/`, `/primeiro-acesso`, `/entrar`, `/redefinir-senha`, `/convite/:token`, `/licenca`, `/campanhas`, `/campanhas/importar` | sem barra de abas |
+
+**Critério (aplicado caso a caso):** se o uso é **semanal ou mais** (falar, rolar, ver PV, ver de quem é a vez, achar uma regra) → permanente. Se o uso é **uma vez, por noite ou por incidente** (convidar, exportar, iniciar combate, editar ficha, registrar sessão, compartilhar NPC) → segundo nível. Se o uso é **uma vez na vida da campanha** (configurar, arquivar, excluir) → segundo nível dentro de Campanha.
+
+### 1.5 «Ao vivo × preparação» — separados por aba, não por modo
+
+| Aba | Natureza | O que é ao vivo | O que é preparação |
+|---|---|---|---|
+| Mesa | **ao vivo** | tudo: feed, presença, compositor, rolagem | — |
+| Combate | **ao vivo** (quando ativo) | ordem, turno, condições, «Sua vez» | só a preparação de iniciar (tela própria) |
+| Ficha | **ao vivo + preparação** | rolar perícia/ataque; dano/cura/descanso ao vivo | edição da ficha; criar personagem |
+| Caderno | **preparação** (e leitura ao vivo) | — | notas, sessões, handout; o jogador só lê |
+| Biblioteca | **consulta** (vale ao vivo e na preparação) | busca de regra durante a cena | copiar monstro, montar NPC, compartilhar |
+
+Não existe um «modo preparação» que esconde a Mesa: as abas de preparação convivem com as de jogo na mesma barra, mas **não misturam conteúdo** — o feed nunca mostra o editor de notas, e o Caderno nunca mostra o feed.
+
+### 1.6 Por que não abas diferentes por papel
+O que muda entre Mestre e Jogador é **a ação dentro da aba** (botões de mestre só existem para o mestre), não a geografia. Dois mapas mentais diferentes custariam ajuda em dobro, confundiriam quem troca de mesa e quebrariam a regra «ensinar em 5 s». A única diferença de estrutura: para o **jogador** não existe o botão **⚙ Campanha** no cabeçalho e não existe a sub-aba **Minha biblioteca**.
+
+---
+
+## 2 · Diagrama — mapa de telas, abas e entrada
+
+### 2.1 Raiz (fora do shell)
+
+```
+ENTRADA — sem barra de abas
+┌───────────────────────────────────────────────────────────────────────────┐
+│  /  (roteador de entrada: consulta GET /api/auth/status e a sessão)       │
+│   ├── sem sessão + setupRequired=true ──► /primeiro-acesso                │
+│   ├── sem sessão + setupRequired=false ─► /entrar                         │
+│   └── com sessão ───────────────────────► /campanhas                      │
+│                                                                           │
+│  /primeiro-acesso ──[201]──► /campanhas                                   │
+│  /entrar ───────────[200]──► /campanhas ──(voltarPara=convite)──► /convite│
+│  /convite/:token ──► /convite/:token/aceitar ──[201]──► /c/:id/mesa      │
+│  /redefinir-senha?token=… ──[200]──► /campanhas                           │
+│  /licenca (pública, sem login; link no rodapé de /campanhas, na Ajuda e  │
+│            no detalhe do Catálogo)                                        │
+│                                                                           │
+│  /campanhas ──(abrir)──► /c/:campanhaId/mesa                              │
+│       ├── Criar campanha (nome só) ──► /c/:id/mesa                        │
+│       └── /campanhas/importar ──[201]──► /c/:novoId/mesa (como Mestre)    │
+│                               └─[200 deduped]──► /c/:existente/mesa       │
+└───────────────────────────────────────────────────────────────────────────┘
+```
+
+### 2.2 Shell da campanha — `/c/:campanhaId/*`
+
+```
+CABEÇALHO (sempre visível, 56 px + área segura no topo)
+  ← Campanhas │ Crônicas do Vale · Mestre │ (Mesa: ● 3 na mesa) │ [?] Ajuda │ [⚙] Campanha
+                                                                             ⚙ só Mestre
+ABAS PRIMÁRIAS — 5, mesma barra para os dois papéis
+  no celular: barra INFERIOR (polegar)      no desktop: abas no TOPO
+  ┌──────┬───────┬─────────┬─────────┬────────────┐
+  │ Mesa │ Ficha │ Combate │ Caderno │ Biblioteca │
+  └──┬───┴───┬───┴────┬────┴────┬────┴─────┬──────┘
+     │       │        │         │          │
+     ▼       ▼        ▼         ▼          ▼
+  FEED +   Minhas   ATIVO:     sub:        sub:
+  COMPOS.  fichas   ordem,     Notas       Catálogo
+  (ao      (ou      turno,     Sessões     NPCs da mesa
+  vivo)    «Fichas  condições, (crônica    Minha biblioteca (só Mestre)
+           da mesa»  ações GM   da noite)
+           p/ Mestre) VAZIO:
+            │        «Iniciar
+            │         combate»
+            ├─ 2º nível: template de personagem  /ficha/novo
+            ├─ 2º nível: ficha aberta             /ficha/:fid
+            └─ 2º nível: editar (+ Avançado)      /ficha/:fid/editar
+             │
+             ├─ 2º nível: iniciar combate          /combate/iniciar
+             └─ folhas: adicionar/editar combatente · condição · «⋯ Ações do combate»
+             │
+             ├─ 2º nível: nova nota / nota         /caderno/notas/nova · /caderno/notas/:nid
+             └─ 2º nível: nova sessão / sessão     /caderno/sessoes/nova · /caderno/sessoes/:sid
+             │
+             ├─ 2º nível: registro do catálogo     /biblioteca/catalogo/:tipo/:indice
+             ├─ 2º nível: NPC da mesa (leitura)    /biblioteca/npcs-da-mesa/:id
+             └─ 2º nível: NPC da biblioteca + compartilhar  /biblioteca/minha/:id (só Mestre)
+
+SEGUNDO NÍVEL pelo CABEÇALHO (não são abas; o conteúdo ocupa a tela, as abas continuam visíveis)
+  ⚙ Campanha  ──  [ Membros | Convites | Ajustes ]     (só Mestre)
+  ? Ajuda     ──  [ Como usar | Rever apontamentos | Glossário | Licença e créditos ]
+
+BANNERS TRANSVERSAIS (abaixo do cabeçalho, acima do conteúdo; nunca bloqueiam)
+  «Sem conexão…» / «Conexão restabelecida.» · «Nova versão disponível» · «Instalar o Mestral…»
+  (exibidos uma vez por evento; o de instalação só na Mesa; ver §8.9)
+```
+
+### 2.3 As duas rotas de entrada (GM × Jogador) em uma figura
+
+```
+ MESTRE, 1º USO (0 usuários no servidor)                JOGADOR, 1º ACESSO (convite)
+ ─────────────────────────────────────────              ────────────────────────────────
+ /  ─► setupRequired=true                               /convite/<token>   (prévia pública)
+        │                                                      │ «Aceitar convite»
+        ▼                                                      ▼
+ /primeiro-acesso  (nome, e-mail, senha)                /convite/<token>/aceitar (nome, e-mail, senha)
+        │ 201 (sessão aberta)                                  │ 201 (conta criada + sessão)
+        ▼                                                      ▼
+ /campanhas  VAZIO                                       /c/<id>/mesa  (direto na Mesa, não na lista)
+   «Sua mesa ainda não tem campanhas»                          │ banner «Você entrou na mesa de X»
+        │ «Criar campanha» (só o nome)                         │ apontamentos de primeiro uso
+        ▼                                                      ▼
+ /c/<id>/mesa  com cartão «Próximo passo»               Mesa · Ficha vazia → «Criar personagem»
+   passo 1 convidar  (Campanha → Convites: link 1×)
+   passo 2 criar ficha (Ficha → template)
+   passo 3 rolar o 1º d20 (Mesa)
+```
+
+---
+
+## 3 · As cinco abas — o que cada uma guarda e o que NÃO guarda
+
+### 3.1 Mesa — `/c/:id/mesa`
+
+**Guarda (é a única superfície destas coisas):**
+- **Feed cronológico único** com os 8 tipos de evento [V 00 §3]: `message` (pública), `whisper` (só o par GM↔jogador, selo «Sussurro» + direção «Você → Léo» / «Léo → você»), `roll` (pública ou privada do mestre, com CD e veredito), `handout` (título + trecho de 280 chars; `excerpt` vazio para não-mestre em nota `gm_only` [V 00 §1.2]; «Abrir nota» só se a nota é pública), `note` (título + ação published/updated/unpublished/deleted — nunca o corpo), `session` (título + data), `combat` (created/combatant_added/combatant_updated/combatant_removed/condition_added/condition_removed/turn_advanced/turn_retreated/ended → com «Ver combate» que leva à aba Combate), `hp` («Lira: 12 → 7 de 12») [V 00 §3].
+- **Cartões locais pendentes** (não são eventos): «Rolando…», «guardada · aguardando conexão» (fila até 50) [V 00 §5.2].
+- **Abertura pelo presente:** `GET /events?tail=1` (últimos 100 visíveis, ordem cronológica), botão **«Carregar eventos anteriores»** no topo quando `hasMore`; retomada por `after=<lastSeq>` na reconexão [V 00 §3].
+- **Compositor em 2 linhas** (fixo no rodapé): linha 1 **rolagem** (`[1d20 ▾]` · **Rolar** · `[CD —]` · `[Privada]` só mestre); linha 2 **mensagem/sussurro** (`[Para: a mesa ▾]` · campo · enviar) [D — ADR-0004].
+- **Presença** no sub-cabeçalho: «● 3 na mesa · ao vivo» (lista `{nome, papel}` ao tocar; derivada dos sockets [V 00 §3]); offline → «ao vivo pausado».
+- **Filtro do feed** em segundo nível (`Filtrar`): tipos do feed; padrão «Tudo»; não persiste [D].
+- **Cartão «Próximo passo»** enquanto a mesa é nova (só mestre; §6) e banner de instalação.
+
+**NÃO guarda:** ficha (nem mini-ficha), lista de notas, sessões, catálogo, NPCs, membros/convites/ajustes, **edição/exclusão de evento** (não existe rota; o feed é registro [V 00 §5.10] — a correção é uma nova fala), compositor de ficha, dano/cura (é na Ficha).
+
+### 3.2 Ficha — `/c/:id/ficha`
+
+**Guarda:**
+- **Jogador:** a(s) sua(s) ficha(s). Com 1 personagem, abre direto na folha; com 0 → vazio que ensina («Você ainda não tem personagem nesta mesa» + **Criar personagem** + «Preencher ficha em branco» em segundo nível [V qualquer membro cria personagem 00 §2.5]).
+- **Mestre:** segmento **Minha ficha** (se tiver personagem) e **Fichas da mesa** (todas, com dono e retrato; abrir; **Criar personagem**; excluir personagem).
+- **Folha:** PV/CA/iniciativa/percepção passiva/deslocamento, perícias (18) e salvaguardas (6) com bônus e expressão derivados pelo servidor, ataques com **Acerto** e **Dano** (crítico com dados dobrados), espaços, preparadas, recursos, condições da ficha, concentração, estado de morte (`consciente`/`morrendo`/`estável`/`morto`), selos **Calculado** / **Manual** [V 00 §5.1].
+- **Rolagem da ficha:** botão ≥ 44 px em cada linha → o cartão cai na **Mesa** (mesmo feed de todos [V 00 §5.2]); «Com CD» abre ali mesmo; botões de rolagem só para o dono e o mestre [D].
+- **Cuidar ao vivo:** folha de PV (dano, cura, PV temporários, testes contra a morte), **Descanso curto** e **Descanso longo**, concentração; salvar com `expectedUpdatedAt`; `409` → «Recarregar ficha» [V 00 §5.1].
+- **Editar** (dono/mestre): editor por blocos + **Avançado** (ajustes estruturados, overrides, notas) em seção recolhida [D].
+- **Template de personagem** `/ficha/novo` (segundo nível): cinco decisões — **Nome → Classe → Espécie (→ subespécie) → Antecedente → perícias da classe (escolher N)**; atributos, equipamento, magias e PV já vêm com padrão sensato [D — ADR-0003].
+
+**NÃO guarda:** ordem/turno/condições do **tracker** (é o Combate; a ficha tem as suas condições próprias [V 00 §5.3]), feed, notas; **não guarda** histórico/versões (não existe [V]), PDF/impressão (corte 13), level-up assistido (corte 14), classe/espécie fora do template.
+
+### 3.3 Combate — `/c/:id/combate`
+
+**Guarda:**
+- **Combate ativo** (`GET /combat`): título; **«Rodada N · Turno X/Y · Próximo: [nome]»** (no último turno, «· nova rodada» [D]); lista `initiative DESC, position ASC, id ASC` com a **auditoria** da iniciativa («d20 14 + 2 = 16»), selo **«Sua vez»** (dono do combatente atual) / **«Turno atual»**, **PV/CA/condições da ficha** dos vinculados (derivados a cada leitura) e **condições do tracker** (listas separadas por origem) [V 00 §5.3].
+- **Ações do mestre:** **Próximo turno** (barra fixa inferior — polegar) · **Anterior** (desabilitado no turno 0 da rodada 1 [V]); «⋯ Ações do combate» → Adicionar combatente (nome + iniciativa −99..999) · Rolar iniciativas dos vinculados · **Encerrar combate** (confirmação diz que não há histórico à parte); tocar num combatente → Editar (nome, iniciativa, vincular/desvincular) · Remover · Adicionar condição (15 do catálogo, duração 1–40, nível 1–6 só para Exaustão) · Remover condição; tocar no PV de um vinculado → folha da **Ficha** do personagem (dano) [V 00 §5.3].
+- **Vazio:** «Nenhum combate ativo» + **Iniciar combate** (mestre) → `/combate/iniciar`: Título (padrão sensato: «Combate de hoje»/data) + lista de fichas **todas marcadas** + «Rolar iniciativas e começar» (`from-sheets` rola no servidor) [V 00 §5.3]; «adicionar combatente avulso» em segundo nível.
+- **Jogador:** lê tudo isso; nenhum controle de mutação (o servidor responderia 403 [V 00 §5.3]).
+
+**NÃO guarda:** histórico de combates encerrados (não existe [V]); PV/barra para combatente avulso (não existe no modelo [V] — a tela diz «sem ficha vinculada» e oferece **Vincular a uma ficha**); dano no avulso; mapa/tabuleiro (fora de escopo); rolagem automática por turno (corte 22); «reusar lineup anterior» ([NV], cortado).
+
+### 3.4 Caderno — `/c/:id/caderno`
+
+**Sub-abas** (`role="tablist"`, setas ←/→, última usada lembrada):
+
+**Notas** (padrão) — `/caderno`
+- Lista: mestre vê todas (ordem `position, created_at` [V]); jogador só as públicas.
+- Editor (mestre): **Título** (1–120), **Texto** (≤ 20.000, texto puro, quebras preservadas, **sem markdown**), **Quem vê** (`Só mestre` — padrão — ou `Pública`); **Mais opções** (recolhido): Sessão (lista das sessões), Etiquetas (≤ 10 × 1–30), Ordem (0–9999) [V 00 §5.6].
+- Ações da nota (mestre): Salvar · **Publicar no feed (handout)** (com aviso: nota `Só mestre` → jogadores veem só o título; para o texto aparecer, torne pública [V ADR-0011]) · Excluir · alternar visibilidade (evento só em transição pública, sem corpo [V]).
+- Jogador: leitura das públicas; nota `Só mestre` nunca aparece (o servidor responde 404 honesto [V]).
+
+**Sessões (crônica)** — `/caderno/sessoes`
+- Lista por `date DESC, created_at ASC` [V]; **Registrar sessão** (mestre): Título (1–120), Data (`AAAA-MM-DD`, padrão hoje), Resumo (≤ 20.000); editar/excluir (excluir avisa «As notas desta sessão continuam na campanha, sem sessão» [V]).
+- Detalhe da sessão = **crônica da noite**: cabeçalho com data + título, o resumo e as **notas vinculadas** (públicas para o jogador) [D — o servidor não tem rota de crônica [V 00 §5.6]]. Nada de texto gerado, nada de recorte por hora (a sessão só tem data).
+
+**NÃO guarda:** o histórico do feed (é a Mesa), busca full-text (corte 10), markdown/HTML (corte 9), anexos (corte 12), notas escritas por jogador (403 [V]), edição de sessão pelo jogador.
+
+### 3.5 Biblioteca — `/c/:id/biblioteca`
+
+**Sub-abas:** **Catálogo** (padrão; todos) · **NPCs da mesa** (todos) · **Minha biblioteca** (só mestre [V 00 §2.14]).
+
+**Catálogo** — `/biblioteca`
+- Campo de busca (`q` ≤ 100), filtro **Tipo** («Todos» ou um dos 14, com contagem: Magias 339, Itens mágicos 277, Equipamentos 182, Monstros 341, Classes 12, Subclasses 12, Espécies 9, Subespécies 24, Antecedentes 4, Talentos 17, Condições 15, Maestrias de arma 8, Perícias 18, Traços 68 [V 00 §0]), limite até 50 (padrão 20), total de resultados; fallback PT→EN só quando nenhum nome casa [V 00 §5.4].
+- **Registro** `/biblioteca/catalogo/:tipo/:indice`: tipo em PT-BR, resumo, **texto do SRD em inglês**, crédito CC BY 4.0 + link **Licença e créditos**; para monstro e usuário mestre: **Guardar na minha biblioteca** [V 00 §5.5].
+- Voltar preserva busca e filtro (vivem na URL) [D].
+
+**NPCs da mesa** — `/biblioteca/npcs-da-mesa`
+- Lista das projeções por campanha: **só os campos compartilhados — inclusive para o mestre** [V 00 §5.5]; leitor do bloco. Sem tempo real (não há evento WS [V]): a tela avisa «os jogadores veem ao abrir/reabrir a lista» [D].
+
+**Minha biblioteca** (mestre) — `/biblioteca/minha`
+- Lista dos NPCs do próprio mestre (privados por padrão); ações: **Novo NPC**, **Copiar do catálogo** (via registro de monstro), **Duplicar** («Cópia de …», não herda compartilhamentos [V]), **Excluir**, **Compartilhar nesta campanha** → folha com os **18 campos** compartilháveis (caixas + «marcar os úteis»; **Anotações privadas não aparece**; botão desabilitado com 0 marcados; «Os jogadores veem só os campos marcados») e **Remover da mesa** (não apaga o NPC) [V 00 §5.5].
+- Editor do NPC: campos do schema (nome, descrição, CA, PV, dados de vida, deslocamento, atributos, salvaguardas, perícias, sentidos, idiomas, ND, traços, ações, reações, ações lendárias, conjuração, **Anotações privadas**, etiquetas); sem markdown [V 00 §2.14].
+
+**NÃO guarda:** fichas de personagem; homebrew de regras; biblioteca compartilhada entre mestres/marketplace (corte 15); tradução do SRD (corte 21); NPC em tempo real.
+
+### 3.6 Segundo nível pelo cabeçalho
+
+**⚙ Campanha** — `/c/:id/campanha` (só Mestre; o botão não existe para jogador) — sub-abas:
+- **Membros:** lista `{nome, papel, desde}`; **Remover** (confirmação: «O personagem dele fica na campanha; ele perde o acesso» [V]); **Gerar código de redefinição** por jogador (validade padrão 30 min, 5–1440; código mostrado **uma vez** com **Copiar**; alvo precisa ser `player` [V 00 §2.17]); o mestre não vê «Remover» para si [V].
+- **Convites:** **Gerar link de convite** (validade 1–168 h, padrão 72 h; link completo com **Copiar**; aviso em destaque «Este link aparece uma só vez aqui — copie agora», porque retry devolve `token:null` [V 00 §2.3]); lista (criado, expira em, foi usado, **Revogar**).
+- **Ajustes:** Nome (renomear); Arquivar/Reabrir (a campanha continua na lista com selo «Arquivada» [V]); **Exportar dados (JSON)** com o aviso do que vai e do que não vai («Não vai: sussurros»; «contém notas privadas» [V 00 §5.7]); **Excluir campanha** (confirmação forte com o nome: «apaga a campanha inteira… Não tem volta» [V]).
+
+**? Ajuda** — `/c/:id/ajuda` (todos): Como usar · **Rever apontamentos** (desta aba; mestre também «Primeiros passos da mesa») · Glossário de mesa (PV, CA, CD, iniciativa, rodada/turno, sussurro, handout, `Só mestre`, privada, em cache, aguardando conexão, Calculado/Manual) · **Licença e créditos** → `/licenca`. Funciona offline (conteúdo local); só o link de licença busca a rota pública.
+
+### 3.7 Fora das abas (entrada) — resumo
+
+| Rota | Tela | Papel |
+|---|---|---|
+| `/primeiro-acesso` | Setup do mestre: Sua mesa começa aqui (Nome, E-mail, Senha ≥10, «Criar conta de mestre») | só quando 0 usuários |
+| `/entrar` | Entrar (E-mail, Senha, «Esqueci — preciso de um código do mestre» → `/redefinir-senha`) | público |
+| `/redefinir-senha` | Código + nova senha; sem token → instrução («peça ao mestre em Campanha → Membros») | público |
+| `/convite/:token` → `/convite/:token/aceitar` | Prévia (nome da mesa, papel jogador, validade, «Já tenho conta — entrar») e aceite (Nome, E-mail, Senha; «O convite cria uma conta nova nesta mesa») | público |
+| `/licenca` | Licença e créditos (SRD 5.2.1, CC BY 4.0, atribuição) | público |
+| `/campanhas` | Minhas campanhas: cartões (nome, papel, status, selo «Arquivada»), **Criar campanha** (nome só), **Importar campanha**, conta («Léo · e-mail · **Sair**»), link Licença | autenticado |
+| `/campanhas/importar` | Importar: escolher arquivo ≤ 8 MiB, o que acontece (campanha **nova**, importador **mestre**, membros sem conta ignorados), «Importar» → resumo + Abrir | autenticado |
+
+**Sair:** único lugar = `/campanhas` (conta). O logout limpa cache e fila; se há N itens na fila, avisa antes [V 00 §5.8]. Não existe tela de troca de senha autenticada [V lacuna 00 §8] e ela **não é desenhada**.
+
+---
+
+## 4 · GM × Jogador — matriz de tela
+
+| Superfície | Mestre | Jogador |
+|---|---|---|
+| Cabeçalho | ← Campanhas · nome · **Mestre** · `?` · **⚙** | ← Campanhas · nome · **Jogador** · `?` (sem ⚙) |
+| **Mesa** | feed completo (público + `gm` + seus sussurros); compositor com 「Para: a mesa / Sussurro para [jogador]」; rolar com 「CD」 e 「Privada」; filtrar; «Próximo passo» na mesa nova | feed filtrado (público + seus sussurros com o mestre); compositor com 「Para: a mesa / Sussurro para o mestre」; rolar com 「CD」; sem 「Privada」; cartão de handout de nota `Só mestre` sem trecho e sem «Abrir nota» |
+| **Ficha** | Minha ficha + Fichas da mesa; abre/edita/exclui qualquer ficha; cria personagem | suas fichas; abre/edita só a sua; cria personagem; vê as demais só se acessar por link? — não: o jogador só tem a própria ficha na aba [D] |
+| **Combate** | todos os controles; vazio com **Iniciar combate** | leitura (ordem, turno, condições, PV/CA dos vinculados, «Sua vez»); vazio sem ação: «Quando o mestre iniciar, a ordem aparece aqui» |
+| **Caderno** | todas as notas; Nova/editar/excluir; publicar handout; registrar/editar/excluir sessão | notas públicas e sessões (com resumo e notas públicas vinculadas); somente leitura |
+| **Biblioteca** | Catálogo · NPCs da mesa · Minha biblioteca (criar, copiar, duplicar, editar, compartilhar por campos, remover) | Catálogo · NPCs da mesa (leitura); sem Minha biblioteca |
+| **⚙ Campanha** | Membros · Convites · Ajustes (exportar, arquivar, excluir, código de reset) | não existe |
+| **? Ajuda** | Como usar · Rever apontamentos · **Primeiros passos da mesa** · Glossário · Licença | Como usar · Rever apontamentos · Glossário · Licença |
+
+Regra de honestidade da UI: **nenhum botão que o servidor recusaria**. Tudo o que é `requireGm`/`403` (mutações de combate, notas, sessões, handout, convites, export, biblioteca, código de reset) simplesmente **não é renderizado** para o jogador — a matriz acima é a regra.
+
+---
+
+## 5 · Ao vivo × preparação (resumo)
+
+| Superfície | Ao vivo | Preparação | Leitura de apoio |
+|---|---|---|---|
+| Mesa | ✅ feed, presença, compositor, rolagem | — | — |
+| Combate | ✅ ordem/turno/condições/ações | iniciar combate (tela própria) | — |
+| Ficha | ✅ rolar, PV, descanso | ✅ editar, template | — |
+| Caderno | — | ✅ notas, sessões, handout | ✅ jogador lê |
+| Biblioteca | ✅ buscar regra/NPC durante a cena | ✅ montar NPC, compartilhar | ✅ |
+| Campanha | — | ✅ | — |
+
+O estado ao vivo «puxa» para a Mesa: `hp` e eventos `combat` no feed têm atalho para a aba correspondente («Ver combate»). O estado de preparação **não** interrompe o feed: o WS continua assinado em qualquer aba; a aba **Mesa** mostra o badge de novidades (§10.4).
+
+---
+
+## 6 · Ajuda de primeiro uso — onde nasce, onde reabre
+
+### 6.1 Três camadas, todas no lugar (sem modal, sem overlay)
+
+| Camada | O que é | Onde nasce | Como some | Como volta |
+|---|---|---|---|---|
+| **A · Cartão «Próximo passo»** | bloco de 1 passo por vez, com a ação que resolve: 1 «Convide seus jogadores» → **Gerar link de convite**; 2 «Crie a primeira ficha» → **Criar personagem**; 3 «Role o primeiro d20» → foca/realça o **Rolar** da Mesa. Passo concluído = riscado e o próximo aparece; todos concluídos = o cartão some | **Mesa**, primeiro item do feed, só para o **mestre** da mesa nova (enquanto não houver (a) convite gerado, (b) ficha, (c) rolagem) [D] | «Dispensar» (44 px) ou conclusão dos 3 passos | **? → Rever apontamentos → «Primeiros passos da mesa»** |
+| **B · Apontamentos da aba** | 1 frase + «Entendi», no topo do conteúdo da aba, **na primeira visita** de cada aba (por usuário/dispositivo) | Mesa · Ficha · Combate · Caderno · Biblioteca — ver textos em 6.2 | «Entendi» (some e não volta nesse dispositivo) | **? → Rever apontamentos desta aba** |
+| **C · Vazio que ensina** | Todo estado vazio tem uma frase do que falta + a ação que resolve (§8) e **o que é privado por padrão se diz em voz alta** (ex.: no sussurro, «Só você e Léo veem»; no editor de nota, «Nota Só mestre não aparece para jogadores nem no feed») | toda tela com lista vazia; folha de destinatário; compartilhar NPC | nunca some (é o estado) | é o próprio estado |
+
+### 6.2 Textos dos apontamentos (1 frase cada, PT-BR de mesa)
+
+| Aba | Apontamento |
+|---|---|
+| Mesa | «Rolar e conversar ficam aqui embaixo: um toque em Rolar já rola 1d20; para outro dado, toque em `1d20` antes.» |
+| Ficha | «Toque em qualquer perícia, salvaguarda ou ataque para rolar no feed da Mesa. Editar aparece só para você e para o mestre.» |
+| Combate | «É a ordem e de quem é a vez. O mestre avança o turno; todos veem igual. O PV vem da ficha do combatente vinculado.» |
+| Caderno | «`Só mestre` fica em segredo; `Pública` aparece no feed — só o título, nunca o texto. Publicar como handout manda o trecho para a mesa.» |
+| Biblioteca | «Catálogo é a regra (em inglês). Minha biblioteca são os seus NPCs. Os jogadores veem só os campos que você marcar — Anotações privadas nunca.» |
+
+### 6.3 Regras da ajuda
+- **Nunca modal, nunca bloqueia o feed nem um gesto** (o cartão A é o primeiro item do feed e rola para cima junto; o apontamento B é um bloco no topo do conteúdo e rola).
+- **Nunca rouba foco**: `role="note"`; o botão «Entendi» está na ordem de tabulação depois do conteúdo; o bloco não recebe foco automático; sem animação que capture a atenção (e nada de animação com `prefers-reduced-motion`).
+- **Persistência:** só local, por usuário e dispositivo (`mestral.ajuda.v1.<userId>`): não há rota de preferência no servidor [V 70 rotas 00 §2]. Trocar de dispositivo mostra os apontamentos de novo — aceitável, é help não estado de jogo.
+- **Reabertura pelo `?`** (44×44, sempre no cabeçalho, em todas as abas): a tela **Ajuda** tem «Rever apontamentos desta aba» (religa os apontamentos B somente desta aba) e, para o mestre, «Primeiros passos da mesa» (religa o cartão A se ainda faltar passo). O **Ajuda** também é o dono do **Glossário de mesa** e do link **Licença e créditos**.
+- **O agente de ajuda é o próprio fluxo:** os textos mandam tocar no que está na tela («toque em `1d20`»), não em lugares abstratos.
+- **Nada de ajuda «de segundo uso»**: depois de dispensada, só volta se a pessoa pedir (`?`).
+
+---
+
+## 7 · Rotas de entrada por papel (decisão)
+
+| Papel / situação | Onde cai | Por quê |
+|---|---|---|
+| **Visitante do convite** (sem conta) | `/convite/:token` → prévia (mesa, papel, validade) → `/convite/:token/aceitar` → **`/c/:id/mesa`** (direto na Mesa, não na lista) | «cadastro antes do valor» é anti-meta: a prévia é pública e não pede nada; depois do aceite a pessoa está **na mesa**; a Mesa é a tela de maior valor |
+| **Visitante do convite** com conta existente | prévia avisa (a conta já existe → o convite é para conta nova); «Já tenho conta — entrar» → `/entrar` → `/campanhas` (o servidor não tem rota de aceite logado [V 00 §8 lacuna]) | não desenhar um «aceitar logado» que o servidor não tem; a mensagem diz o caminho (pedir novo link / o mestre convida — mesma lacuna) |
+| **Primeiro acesso do mestre** (0 usuários) | `/` → `setupRequired` → `/primeiro-acesso` → `/campanhas` (vazio «Criar campanha») → criar (só o nome) → **`/c/:id/mesa`** com o cartão «Próximo passo» | o setup não é login: a primeira tela é criar a conta de mestre, e a primeira parada dentro da campanha já ensina convite → ficha → rolagem |
+| **Jogador (retorno)** | `/entrar` → `/campanhas` (cartões com papel; «Arquivada» quando for o caso) → cartão → **`/c/:id/mesa`** | sempre abre na Mesa (é onde a noite está); a Ficha fica a 1 toque |
+| **Mestre (retorno)** | `/entrar` → `/campanhas` → cartão → **`/c/:id/mesa`** | idem; o «?» está a 1 toque |
+| **Importador** (qualquer autenticado) | `/campanhas` → **Importar campanha** → `/campanhas/importar` → `201` → **`/c/:novoId/mesa`** como Mestre (dedupe → campanha existente) | importação sempre cria campanha nova e o importador é mestre [V 00 §5.7] |
+| **Jogador com código de reset** | `/redefinir-senha?token=…` → sessão nova → `/campanhas` → Mesa | o código é entregue por fora pelo mestre [V 00 §2.17]; a sessão nova já cai logada |
+| **Qualquer pessoa** | `/licenca` (pública) | licença CC BY 4.0 acessível sem login [V 00 §5.9] |
+| **Sessão expirada / revogada (4401)** | qualquer tela → `/entrar?motivo=sessao` («Sua sessão expirou. Entre de novo.»); se havia fila, avisa «N itens guardados serão perdidos ao sair» antes de limpar [D/ V 00 §5.8] | não há estado «meio logado» |
+
+---
+
+## 8 · Estados: vazio / carregando / erro / offline (por tela)
+
+Regras gerais de redação: **erro** = o que aconteceu + o que fazer (tentar de novo / recarregar / esperar N s), nunca código; erro de campo = foco no campo, `aria-invalid`, `aria-describedby`; **carregando** = esqueleto no lugar do conteúdo, nunca tela em branco, botão principal desabilitado enquanto depende da leitura, `aria-busy`; **vazio** = frase que ensina + ação; **offline** = selo «em cache · HH:mm» na leitura, selo «aguardando conexão» na fila, e a frase «precisa de conexão» no que não é enfileirável. O servidor é a verdade (§0 de 02).
+
+Cache disponível offline [V 00 §5.8]: `GET /api/campaigns` e `GET /api/campaigns/{id}/…` **exceto** `invites`, `export` e `password-reset`. **Não** são cacheados: catálogo, biblioteca de NPCs (`/api/statblocks*`), convite, licença, login, export. Erro de servidor (4xx/5xx) **não** cai no cache.
+
+### 8.1 Entrada (fora do shell)
+
+| Tela | Vazio | Carregando | Erro | Offline |
+|---|---|---|---|---|
+| `/primeiro-acesso` | n/a (se `setupRequired:false` → `/entrar` com «A mesa já está configurada — entre com sua conta») | esqueleto dos 3 campos enquanto `auth/status` responde; botão desabilitado | validação local (nome 2–80, e-mail, senha 10–200); `409 setup_closed` → vira «Entrar»; `429` → espere; falha de rede → «Não consegui falar com o servidor» | «Para configurar a mesa, conecte-se à internet» (não cacheada) |
+| `/entrar` | n/a; links: «Redefinir senha» e «Voltar ao convite» (se veio de um) | esqueleto; botão «Entrando…» | `401 invalid_credentials` → «E-mail ou senha não conferem» (`role=alert`); `429` → «Muitas tentativas. Tente de novo em N s»; campos vazios → local | «Entrar precisa de conexão» (sem sessão não há cache de entrada) |
+| `/redefinir-senha` | sem token → instrução: «Peça ao mestre o código (Campanha → Membros)» + campos Código e Nova senha | esqueleto; «Enviando…» | `404 reset_invalid` → «Código inválido ou expirado. Peça um novo ao mestre»; `429` (10/min) → espere; senha < 10 → campo | «Redefinir senha precisa de conexão» |
+| `/convite/:token` (prévia) | sem token → «Link de convite incompleto. Peça um novo ao mestre» | esqueleto do cartão (mesa, papel, validade) | `404 invite_invalid` → «Este convite não vale mais (expirou, foi usado ou foi revogado). Peça um novo link ao mestre» + «Já tenho conta — entrar» | «O convite precisa de conexão para ser conferido» (não cacheado) |
+| `/convite/:token/aceitar` | n/a | «Criando sua conta…» | `409 email_taken` → «Este e-mail já tem conta. Use Entrar e peça um novo convite ao mestre»; `404 invite_invalid` (venceu no meio — servidor desfaz o usuário) → mesma mensagem da prévia; `429`; validação local | «O aceite precisa de conexão» |
+| `/licenca` | n/a | esqueleto do texto | «Não consegui carregar a licença agora» + «Tentar de novo» | «Licença e créditos precisa de conexão» (rota fora do cache) |
+| `/campanhas` | «Sua mesa ainda não tem campanhas» + **Criar campanha** (+ **Importar campanha**) — vale para quem não está em nenhuma mesa | esqueleto de 3 cartões | «Não consegui carregar suas campanhas» + «Tentar de novo»; `401` → `/entrar` | última lista do usuário **em cache** com selo; «Criar campanha» e «Importar» dizem «precisa de conexão»; «Abrir mesa» ainda entra (cache) |
+| `/campanhas/importar` | n/a; texto fixo do que acontece (campanha nova, importador mestre, membros sem conta ignorados, convites refeitos) | «Importando…» (botão desabilitado, progresso indeterminado) | `400` → «Arquivo inválido ou de outro formato (esperado mestral-campaign v1/v2)»; `413` → «Arquivo maior que 8 MiB»; `429` → espere; `200 deduped` → «Você já importou este arquivo — abrindo a campanha existente» (fim alternativo) | «Importar precisa de conexão» |
+
+### 8.2 Mesa
+
+| Estado | O que aparece |
+|---|---|
+| **Vazio** | «A mesa ainda está em silêncio — diga oi ou role um d20.» (os controles do compositor já estão lá; nenhuma ação separada). Se o mestre é o dono de mesa nova, o cartão «Próximo passo» (§6) ocupa o lugar dessa frase enquanto está visível |
+| **Carregando** | esqueleto de 3 cartões no feed; compositor já ativo (não depende do histórico); sub-cabeçalho «conectando…» |
+| **Erro** | histórico: «Não consegui abrir a mesa agora» + «Tentar de novo»; WS cai → banner (§8.9) — o feed em cache permanece; envio rejeitado → cartão com `role=alert` e a razão (`400` «Não entendi “1d21”. Use d4, d6, d8, d10, d12, d20 ou d100 (ex.: 2d6+3)»; `400`/`403` sussurro inválido; `429` «Muitas rolagens seguidas. Espere N s»); `4401` → «Sua sessão expirou. Entre de novo» |
+| **Offline** | banner «Sem conexão…» persistente; feed do cache com selo «em cache · HH:mm»; presença «ao vivo pausado»; **mensagem, sussurro e rolagem enfileiram** → cartão «guardada · aguardando conexão» (teto 50 → «Fila cheia: sincronize antes de enviar»); **nunca** total de dado antes do servidor; selo «N guardadas» no compositor; handout e nota **não** enfileiram («precisa de conexão») |
+
+### 8.3 Ficha (aba, folha, template, editor)
+
+| Tela | Vazio | Carregando | Erro | Offline |
+|---|---|---|---|---|
+| Ficha — lista (Minhas fichas / Fichas da mesa) | jogador: «Você ainda não tem personagem nesta mesa» + **Criar personagem** + «Preencher ficha em branco» · mestre: «A mesa ainda não tem fichas» + **Criar personagem** | esqueleto de linhas | «Não consegui carregar as fichas» + «Tentar de novo» | lista em cache com selo |
+| Ficha — folha `/ficha/:fid` | ficha nova já tem o básico (do template); sem ataques → «Adicione ataques em Editar» | esqueleto dos blocos; «Salvando…» | `404` → «Esta ficha não está mais aqui» + «Voltar às fichas»; `400` + `issues` → campo focado e marcado (o resto do formulário fica); `409` → «Outra pessoa salvou esta ficha (versão mais nova)» + **Recarregar ficha** (nunca sobrescreve); `413` → «a ficha passou do tamanho permitido»; `429` | leitura em cache com selo; **Salvar/Editar/Descanso** dizem «precisa de conexão»; **rolagem da ficha enfileira** com selo; PV mudado offline fica não salvo (selo «alterações não salvas») |
+| Template `/ficha/novo` | n/a | esqueleto das listas (classes, espécies, antecedentes vêm do catálogo — exigem sessão/rede); «Salvando…» | «Escolha uma classe» / «Escolha exatamente N perícias»; `503 catalog_unavailable` → «Não consegui carregar as classes agora» + «Tentar de novo»; `400` (raro) → campo; `429` | «Criar personagem precisa de conexão» (catálogo não é cacheado) |
+| Editor `/ficha/:fid/editar` (+ Avançado) | n/a | «Salvando…» | `400 issues`; `409` → «Recarregar ficha»; `413`; `429` | «Editar ficha precisa de conexão» (não enfileira); rascunho fica em memória enquanto a aba está aberta, avisado «não salvo» |
+
+### 8.4 Combate (aba e iniciar)
+
+| Tela | Vazio | Carregando | Erro | Offline |
+|---|---|---|---|---|
+| Combate `/combate` | mestre: «Nenhum combate ativo» + **Iniciar combate** (+ «avulso» em 2º nível) · jogador: «Nenhum combate ativo. Quando o mestre iniciar, a ordem aparece aqui» · sem combatentes no ativo: «Adicione um combatente para começar a rodada» (mestre) | esqueleto do painel / das linhas | «Não consegui abrir o combate» + «Tentar de novo»; `combat_not_found` durante o uso → «O combate acabou. Atualizar o painel»; `409 no_combatants`; `404 condition_not_found` → «já foi removida; atualizando»; `409 conflict` → «O combate mudou; recarregar»; WS cai → painel marcado «sem atualizações ao vivo» | última leitura em cache com selo; **botões do mestre** desabilitados com «precisa de conexão»; jogador continua lendo ordem/turno do cache |
+| Iniciar `/combate/iniciar` | campanha sem fichas: «A mesa ainda não tem fichas — crie uma primeiro» (leva à Ficha) e botão desabilitado | «Rolando iniciativas e começando…» | «Dê um nome ao combate»; `409 combat_active` → «Já existe um combate ativo: [título]. Abrir o combate?»; `409 no_characters` → o vazio; `404 character_not_found` → «Uma ficha saiu da mesa — recarregue as fichas e escolha de novo» (transação desfeita); `429` | «Iniciar combate precisa de conexão» |
+| Ações do mestre (avançar, condição, combatente, encerrar) | — | botão no estado «…» (desabilitado durante o envio; `requestId` estável) | `409 no_combatants`; `409 no_linked_combatants` → «Nenhum combatente vinculado a ficha»; `400` (initiative fora de −99..999 / condição inválida); `429` | «precisa de conexão» (não enfileira) |
+
+### 8.5 Caderno
+
+| Tela | Vazio | Carregando | Erro | Offline |
+|---|---|---|---|---|
+| Notas (lista) | mestre: «Nenhuma nota ainda» + **Nova nota** · jogador: «O mestre ainda não publicou notas» | esqueleto de linhas | «Não consegui carregar as notas» + «Tentar de novo» | lista em cache com selo |
+| Nota (editor `/caderno/notas/nova`, `/:nid`) | editor abre com Título vazio, Texto vazio, **Quem vê = Só mestre** e a frase «Nota Só mestre não aparece para jogadores nem no feed» | «Salvando…» | «Dê um título à nota»; `400` (etiqueta > 30, sessão de outra campanha, `position` fora de 0–9999); `409` → «A nota mudou em outra aba; recarregar» (não sobrescreve); `429` | leitura do cache; editar «precisa de conexão»; rascunho em memória «não salvo» |
+| Sessões (lista/detalhe) | mestre: «Nenhuma sessão registrada» + **Registrar sessão** · jogador: «O mestre ainda não registrou sessões» | esqueleto | «Use AAAA-MM-DD» (data inválida, local + 400); título vazio; `409` | cache com selo; escrever «precisa de conexão»; excluir avisa «As notas desta sessão continuam na campanha, sem sessão» |
+| Publicar handout (na nota) | aviso prévio: nota `Só mestre` → «Os jogadores veem só o título…» | «Publicando…» | `404` «Esta nota não existe mais»; `429` | «Publicar handout precisa de conexão» (não enfileira) |
+
+### 8.6 Biblioteca
+
+| Tela | Vazio | Carregando | Erro | Offline |
+|---|---|---|---|---|
+| Catálogo `/biblioteca` | sem busca: os **14 tipos com contagem** como atalho de filtro; busca sem resultado: «Nada encontrado para “x”. Tente o nome em inglês ou limpe o filtro» + **Limpar filtro** | esqueleto de linhas; durante nova busca, resultados anteriores esmaecidos (não piscam) | `503 catalog_unavailable` → «Catálogo indisponível agora» + «Tentar de novo»; `400` (q > 100) → «Busca longa demais» | «O catálogo precisa de conexão» (não cacheado) |
+| Registro `/biblioteca/catalogo/:tipo/:indice` | n/a | esqueleto do registro | `404` → «Este registro saiu do catálogo» | «precisa de conexão» |
+| NPCs da mesa | jogador: «O mestre ainda não compartilhou NPCs nesta mesa» · mestre: «Nenhum NPC compartilhado nesta mesa ainda — abra Minha biblioteca e compartilhe» | esqueleto | «Não consegui carregar os NPCs da mesa» + «Tentar de novo» | última projeção em cache com selo + nota «sem atualização ao vivo; abra de novo quando houver rede» |
+| Minha biblioteca (só mestre) | «Sua biblioteca está vazia — copie um monstro do Catálogo ou crie um NPC» + **Ir ao Catálogo** / **Novo NPC** | esqueleto | `403` não deveria ocorrer (a sub-aba não aparece para quem não é mestre); `404` de outro mestre → «Este NPC não está na sua biblioteca»; `413` | «Minha biblioteca precisa de conexão» (rota fora da campanha, não cacheada) |
+| Compartilhar NPC | 0 campos marcados → botão desabilitado «Escolha ao menos um campo» (o servidor exige 1–18) | «Compartilhando…» | `403` → «Você é mestre desta campanha, mas este NPC é de outra pessoa» (ou não é mestre aqui); `404` | «precisa de conexão» |
+| Editor de NPC / Duplicar / Copiar do catálogo | n/a | «Salvando…» | `400` (schema); `404`/`503` (cópia do catálogo); `413` | «precisa de conexão» |
+
+### 8.7 Campanha (mestre) e Ajuda
+
+| Tela | Vazio | Carregando | Erro | Offline |
+|---|---|---|---|---|
+| Campanha — Membros | só você: «Convide seus jogadores para a mesa» + **Ir para Convites** (sem «Remover» para você) | esqueleto | `400` «Não é possível remover a si mesmo» (o botão não aparece); alvo não é `player` no código → «Só é possível gerar código para jogadores» (o botão só aparece para jogador); `429` | Membros em cache com selo; gerar código «precisa de conexão» |
+| Campanha — Convites | «Nenhum convite ainda» + **Gerar link de convite** | «Gerando…» | `429` → espere; link perdido → «Gere um novo link se perdeu o anterior» (o token só aparece uma vez) | «Convites precisam de conexão» (rota não cacheada) |
+| Campanha — Ajustes | n/a | «Salvando…» / «Exportando…» / «Excluindo…» | `400` nome vazio; `413 export_too_large` → «A campanha passou do tamanho do arquivo…»; `429` | «Ajustes precisam de conexão»; export não é cacheado |
+| Ajuda `/ajuda` | n/a | n/a (conteúdo local) | n/a | funciona offline; só «Licença e créditos» diz «precisa de conexão» |
+
+### 8.8 Estados transversais (banners) — não bloqueiam, não roubam foco
+
+| Situação | Onde / o que aparece |
+|---|---|
+| **Sem conexão** | banner no topo do conteúdo, sob o cabeçalho, `role="status"`: «Sem conexão. Você continua vendo o que já carregou; mensagens, sussurros e rolagens ficam na fila.» |
+| **Conexão restabelecida** | mesma faixa: «Conexão restabelecida.» por ~4 s [V docs/pwa.md]; em seguida o replay (`subscribe` + `after=lastSeq`) e o escoamento da fila (com «Sincronizando N…» em `role=status`) |
+| **Nova versão** | mesma faixa: «Nova versão disponível — atualize quando puder.» + **Atualizar** / **Agora não** (≥ 44 px); com fila: «há N itens na fila — sincronize antes de atualizar»; se falhar, o botão restaura e diz «não foi possível atualizar agora» [V docs/pwa.md] |
+| **Instalar o app** | cartão dispensável no topo da **Mesa** (não modal): Android «Instalar» + «Agora não»; iOS só a instrução «Compartilhar → Adicionar à Tela de Início»; dispensa definitiva; nada se já instalado [V docs/pwa.md] |
+| **Fila** | selo «N guardadas» no compositor da Mesa; no cartão pendente «guardada · aguardando conexão» |
+| **Sessão expirada (4401)** | `/entrar?motivo=sessao` com «Sua sessão expirou. Entre de novo.»; se havia fila, avisa «N itens guardados serão perdidos ao sair» |
+| **Reconexão com espera** | 1008/1013/4403 → tentativas com espera crescente [V códigos; backoff é D]; o sub-cabeçalho da Mesa mostra «reconectando…» |
+
+### 8.9 Regras gerais de erro (como se escreve)
+1. Dizer **o que aconteceu** e **o que fazer** em uma frase: «Não consegui carregar as notas. **Tentar de novo**».
+2. Nunca mostrar código (`404`, `invalid_notation`, `combat_active`) nem nome de rota; `403`/`404` de recurso alheio viram «não encontrado» honesto.
+3. Erro de campo: mensagem colada ao campo (`aria-describedby`), foco vai para o primeiro campo com problema, o resto do formulário fica.
+4. `409` é sempre **recarregar** (nunca sobrescrita silenciosa) e diz quem mudou quando se sabe («Outra pessoa salvou esta ficha»).
+5. `429` diz a espera (`Retry-After`) e desabilita a ação até dar o tempo.
+6. `409 combat_active`/`deduped`/`setup_closed` são **fins alternativos** — levam ao objeto existente, não são beco.
+7. Todo erro de ação tem **saída**: «Tentar de novo», «Recarregar ficha», «Voltar às fichas», «Voltar ao convite», «Ir para Convites».
+
+---
+
+## 9 · Comportamento em 360×800 e 1280×720
+
+### 9.1 360×800 — primeiro cidadão (desenhado antes)
+
+**Mesa (mestre):**
+```
+┌────────────────────────────────────────┐
+│ ←  Crônicas do Vale                 ?  ⚙ │ 56 + safe-area-top
+│    Mestre                              │
+├────────────────────────────────────────┤
+│ ● 3 na mesa · ao vivo        [Filtrar] │ 36  sub-cabeçalho (aria-live)
+├────────────────────────────────────────┤
+│  ┌ Próximo passo: 1 de 3 ───────────┐  │ ← só na mesa nova (mestre)
+│  │ Convide seus jogadores.          │  │
+│  │ [ Gerar link de convite ]        │  │
+│  └──────────────────────────────────┘  │
+│  ┌ Léo · 20:41 ────────────────────┐   │
+│  │ vou abrir a porta               │   │
+│  └──────────────────────────────────┘   │
+│  ┌ 🎲 Rafa · 20:42 ─────────────────┐  │
+│  │ 1d20+5 · [14] + 5 = 19           │  │
+│  │ [ Passou · CD 15 ]  (Privada)    │  │
+│  └──────────────────────────────────┘  │
+│                                        │
+│                                        │  feed rola; o compositor fica
+├────────────────────────────────────────┤  fixo acima das abas
+│ [1d20 ▾] [      Rolar      ] [CD —] [Privada] │ 48  linha 1: rolagem (1 gesto)
+│ [Para: a mesa ▾] [ Escreva…  ] [ ➤ ]   │ 48  linha 2: mensagem/sussurro
+├────────────────────────────────────────┤
+│  Mesa   Ficha  Combate  Caderno  Bibl. │ 56 + safe-area-bottom
+│  ▔▔▔▔                                  │      (polegar)
+└────────────────────────────────────────┘
+```
+- **Rolar em 1 gesto:** o toque em **Rolar** dispara com a expressão atual (`1d20` por padrão) e o CD do chip «CD —» (vazio = sem CD) e o 「Privada」 (só mestre). Sem confirmação. O cartão «Rolando…» entra no feed; ao responder, vira o resultado do servidor.
+- **CD:** tocar em «CD —» abre um campo pequeno (inteiro 0–100; «Sem CD» limpa); valor inválido bloqueia o gesto e explica ali.
+- **Expressão:** tocar em 「1d20 ▾」 abre uma folha com atalhos (`1d20`, `d8`, `2d6`, `2d20kh1` = vantagem) + campo livre + a ajuda da gramática (d4/d6/d8/d10/d12/d20/d100, `kh/kl`, ±N).
+- **Destinatário:** 「Para: a mesa ▾」 abre a folha «Para a mesa / Sussurro para Léo / Sussurro para Nina» (jogador: «Para a mesa / Sussurro para o mestre»). Ao escolher sussurro, o campo diz «Sussurro para Léo — só você e Léo veem»; o cartão no feed leva selo **Sussurro** + direção.
+
+**Combate ativo (mestre):**
+```
+┌────────────────────────────────────────┐
+│ ←  Crônicas do Vale                 ?  ⚙ │
+├────────────────────────────────────────┤
+│ Emboscada na estrada              [⋯]  │  título + Ações do combate (2º nível)
+│ Rodada 2 · Turno 3/5 · Próximo: Nina   │  estado (sticky, aria-live)
+├────────────────────────────────────────┤
+│ 1  Léo       16  ● Sua vez   PV 9/12   │
+│     [ Envenenado · 2 rodadas  × ]      │  condição do tracker (44 px)
+│ 2  Goblin A  14  CA 15  (sem ficha)    │
+│ 3  Nina      12   Turno atual  PV 14/14│
+│     Da ficha: [ Amedrontada ]          │  origem separada
+│ 4  Goblin B   9                        │
+│ 5  Rafa (você) 7                       │
+│                                        │
+├────────────────────────────────────────┤
+│ [          Próximo turno          ]    │ 48  ação principal (polegar; mestre)
+│  Mesa   Ficha  Combate  Caderno  Bibl. │ 56  aba ativa «Combate»
+└────────────────────────────────────────┘
+```
+- 「⋯ Ações do combate» (44×44) → folha: **Adicionar combatente** · **Rolar iniciativas dos vinculados** · **Encerrar combate** (com a confirmação do que não fica).
+- Jogador: sem 「⋯」 e sem a barra «Próximo turno»; «Sua vez» aparece na linha do combatente dele.
+
+**Medidas de 360×800:**
+
+| Elemento | Medida | Regra |
+|---|---|---|
+| Cabeçalho | 56 + `env(safe-area-inset-top)` | fixo; título 17 px/600 (trunca com …), papel 12 px; 2–3 alvos 44×44 (← Campanhas; `?`; `⚙` só mestre) |
+| Sub-cabeçalho de estado | 36–44 | sticky sob o cabeçalho; 13 px; `aria-live="polite"` para o que muda sozinho (presença, rodada/turno, «em cache») |
+| Conteúdo | flex (≈ 380–420 px livres na Mesa) | padding 16; uma coluna; `scroll-padding-bottom` = altura do compositor; sem rolagem horizontal |
+| Cartões do feed | ≥ 56 de altura | 1 coluna; texto 15–16 px; selos textuais (Sussurro, Privada, Só mestre, em cache, aguardando conexão) |
+| Compositor | 2 × 48 + 8 de respiro | fixo acima da barra de abas; **sobe junto com o teclado** (`visualViewport`); a barra de abas **some** enquanto digita; o campo nunca fica coberto; o último cartão fica visível |
+| Barra de ação primária | 48 | fixa acima da barra de abas (Combate: «Próximo turno») |
+| Barra de abas | 56 + `env(safe-area-inset-bottom)` | 5 × 72 px; ícone 24 + rótulo 12; ativa = barra superior + peso (não só cor) + `aria-current="page"`; badges textuais («R2», «Sua vez», «N novas») |
+| Alvos | ≥ 44×44; linhas de lista ≥ 56 | espaçamento ≥ 8; campos com texto 16 px (evita zoom no iOS); foco visível 2 px com offset |
+| Hover | **nada depende dele** | chips abrem por toque; `:hover` é só realce em dispositivo com mouse |
+
+**Regras de teclado (360×800):** a página usa `100dvh` (não `100vh`); quando o teclado abre, o compositor é posicionado sobre o `visualViewport` (campo + botão sempre visíveis); a barra de abas recolhe enquanto digita e volta ao fechar; o feed reancora no último cartão. O mesmo vale para o editor de nota/ficha/nome: o campo focado é rolado para ficar acima do teclado.
+
+### 9.2 1280×720 — desktop (bônus, mesma geografia)
+
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ ← Campanhas   Crônicas do Vale · Mestre       ● 3 na mesa      [? Ajuda] [⚙ Campanha] │ 56
+├──────────────────────────────────────────────────────────────────────────────┤
+│   Mesa      Ficha      Combate      Caderno      Biblioteca                  │ 48  abas no topo
+│   ▔▔▔▔                                                                       │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                      ┌──────────────────────────────────────────────┐        │
+│                      │  feed (coluna 880 px, centrada; padding 24)   │        │
+│                      │  ...                                         │        │
+│                      │                                              │        │
+│                      └──────────────────────────────────────────────┘        │
+│                      ┌──────────────────────────────────────────────┐        │
+│                      │ [1d20▾] [Rolar] [CD —] [Privada]              │        │ sticky
+│                      │ [Para: a mesa ▾] [Escreva para a mesa…  ] [➤] │        │ base da
+│                      └──────────────────────────────────────────────┘        │ coluna
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+- Abas no **topo**, texto + indicador de ativação; **a mesma ordem e os mesmos nomes** do celular.
+- Conteúdo em **uma coluna centrada de 880 px** (feed, ficha, combate, caderno lêem bem nessa largura; a ficha pode organizar os blocos em 2 colunas no desktop, preservando a ordem do DOM — decisão de A4).
+- Compositor: 2 linhas na base da coluna (não atravessa 1280 px); **Enter envia**, **Shift+Enter quebra linha** (dica visível abaixo do campo); o botão Rolar continua sendo o gesto de 1 clique.
+- Alvos ≥ 44 px continuam valendo (o mouse não reduz o alvo); foco visível; nada de menu suspenso que só abre com hover (os menus abrem com clique/Enter/setas).
+- 720 px de altura: cabeçalho 56 + abas 48 + compositor ~112 → ~500 px de feed visível; o conteúdo rola dentro da coluna, a página não rola.
+
+### 9.3 Entender em ~5 segundos: título / estado / ação principal
+
+| Tela | 1 · Título (o quê) | 2 · Estado (como está) | 3 · Ação principal (o que faço) |
+|---|---|---|---|
+| Mesa | «Crônicas do Vale» | «● 3 na mesa · ao vivo» (ou «sem conexão — em cache») | **Rolar** / **Enviar** (rodapé) |
+| Ficha | «Lira · Guerreira 1» | «PV 12/12 · CA 16 · Iniciativa +2» | tocar na perícia/ataque para rolar; **Editar** (dono/mestre) |
+| Combate | «Emboscada na estrada» | «Rodada 2 · Turno 3/5 · Próximo: Nina» + «Sua vez» | **Próximo turno** (mestre) · ler a ordem (jogador) |
+| Caderno | «Caderno · Notas» | «7 notas · 3 públicas» (mestre) / lista | **Nova nota** (mestre) · abrir a nota |
+| Biblioteca | «Biblioteca · Catálogo» | «14 tipos · 1.326 registros» | **Buscar** |
+| Campanha | «Campanha · Membros» | «4 membros · 1 mestre» | **Convidar** (Convites) |
+| Vazio (qualquer) | título da superfície | a frase do que falta | a única ação que resolve |
+
+Regra de posição: **título e estado no topo** (fixos); **ação principal no terço inferior** (polegar). Nenhuma tela tem duas ações primárias lado a lado.
+
+### 9.4 Acessibilidade desde o wireframe
+- **Estrutura:** `<html lang="pt-BR">`; `<header>` (cabeçalho), `<nav aria-label="Seções da mesa">` para as abas (links com `aria-current="page"` — são páginas, não painéis), `<main id="conteudo">`, link «Pular para o conteúdo» (primeiro tabulável); sub-abas (Notas/Sessões, Catálogo/NPCs/Minha) são `role="tablist"` + `role="tab"` + `aria-selected` + `role="tabpanel"`, com setas ←/→ e Home/End.
+- **Foco:** visível sempre (`outline` 2 px, offset 2, contraste ≥ 3:1), **ordem lógica** = cabeçalho → banner → conteúdo → compositor/barra de ação → abas (no celular as abas são as últimas do DOM, na ordem visual inferior); ao navegar entre abas o foco vai para o título da aba (`h1`); ao abrir uma tela de segundo nível o foco vai para o título dela; o «voltar» devolve o foco ao elemento que abriu.
+- **Anúncios:** `aria-live="polite"` no sub-cabeçalho de estado (presença, turno, «em cache») e para o cartão de rolagem que chega; `role="status"` para fila/replay/conexão; `role="alert"` para erro de ação; nunca anunciar o feed inteiro.
+- **Rótulos:** todo controle tem nome acessível textual (os chips de expressão/CD/Privada anunciam o valor atual: «Expressão: 1d20», «CD: sem CD», «Rolagem privada: desligada»); ícones são decorativos (`aria-hidden`) quando o rótulo está visível.
+- **Estado nunca só por cor:** selos textuais (Privada, Sussurro, Só mestre, Pública, Sua vez, Turno atual, Arquivada, Calculado/Manual, em cache, aguardando conexão) + sublinhado/peso na aba ativa.
+- **Contraste AA:** texto 4.5:1, elementos gráficos/estado 3:1; **sem hover obrigatório**; **sem animação essencial** e respeitar `prefers-reduced-motion`; **sem fontes/bibliotecas externas** (roda offline; fontes do sistema).
+- **Erros:** `aria-invalid`, `aria-describedby`, foco no primeiro campo com problema; mensagens com o mesmo texto para todos (não «role=alert» duplicado).
+
+### 9.5 Feed — comportamento decidido aqui
+- Abre com `tail=1` (últimos 100 visíveis), rolado para o fim; `hasMore` → botão «Carregar eventos anteriores» no **topo** (não rola sozinho no histórico); `after=<lastSeq>` ao voltar a conexão.
+- **Auto-seguir só perto do fim** (≤ 80 px do rodapé): com a pessoa lendo o histórico, o feed **não** pula; aparece o chip flutuante «N novas ↓» (≥ 44 px) e a leitura fica onde está.
+- **Dedupe:** por `event.id` (id global crescente [V 00 §3]) e por `requestId` nos cartões pendentes; replay nunca duplica.
+- **Pendentes:** «Rolando…» / «Enviando…» / «guardada · aguardando conexão» — substituídos pelo cartão oficial quando o servidor responde; **nenhum total antes da resposta**.
+- **Sem editar/excluir** (não há rota): os cartões não têm menu.
+- Filtro (2º nível): tipos do feed; padrão «Tudo».
+
+---
+
+## 10 · URL, histórico e memória
+
+### 10.1 Rotas da aplicação (decididas)
+
+| Rota | Tela | Quem |
+|---|---|---|
+| `/` | roteador de entrada (§2.1) | todos |
+| `/primeiro-acesso` | Setup do mestre | somente 0 usuários |
+| `/entrar` | Login | público |
+| `/redefinir-senha` (`?token=`) | Redefinir senha | público |
+| `/convite/:token` · `/convite/:token/aceitar` | Prévia e aceite | público |
+| `/licenca` | Licença e créditos | público |
+| `/campanhas` · `/campanhas/importar` | Minhas campanhas · Importar | autenticado |
+| `/c/:id/mesa` | **Mesa** (aba 1; padrão ao abrir a campanha) | membro |
+| `/c/:id/ficha` · `/ficha/novo` · `/ficha/:fid` · `/ficha/:fid/editar` | **Ficha** (aba 2) + 2º nível | membro (editar: dono/mestre) |
+| `/c/:id/combate` · `/combate/iniciar` | **Combate** (aba 3) + 2º nível | membro (iniciar/ações: mestre) |
+| `/c/:id/caderno` · `/caderno/notas/nova` · `/caderno/notas/:nid` · `/caderno/sessoes` · `/caderno/sessoes/nova` · `/caderno/sessoes/:sid` | **Caderno** (aba 4): Notas (padrão) · Sessões | leitura: membro; escrita: mestre |
+| `/c/:id/biblioteca` (Catálogo) · `/biblioteca/catalogo/:tipo/:indice` · `/biblioteca/npcs-da-mesa` · `/biblioteca/npcs-da-mesa/:id` · `/biblioteca/minha` · `/biblioteca/minha/novo` · `/biblioteca/minha/:id` | **Biblioteca** (aba 5) | catálogo/NPCs da mesa: membro; minha biblioteca: mestre |
+| `/c/:id/campanha` (Membros) · `/campanha/convites` · `/campanha/ajustes` | **Campanha** (⚙, 2º nível) | mestre |
+| `/c/:id/ajuda` | **Ajuda** (?, 2º nível) | membro |
+
+### 10.2 Regras de navegação
+- **URL é a verdade da posição:** toda aba/sub-aba/tela de 2º nível é endereço próprio (favoritar, voltar, atualizar a página). O «voltar» do telefone volta à aba anterior (histórico real); «←» no cabeçalho das telas de 2º nível volta à aba de origem; «← Campanhas» (cabeçalho do shell) sai para a lista.
+- **Abrir campanha cai sempre na Mesa** (a rota `/c/:id` redireciona para `/c/:id/mesa`).
+- **Última sub-aba lembrada** por usuário/dispositivo em Caderno e Biblioteca (a URL continua canônica; a memória só decide para onde vai `/c/:id/caderno` e `/c/:id/biblioteca`).
+- **Busca e filtro do catálogo** vivem na URL (`?q=&type=`) — voltar do registro restaura busca/filtro; o feed não guarda filtro entre recargas [D].
+- **Rascunhos em memória** (texto do compositor, expressão, CD, editor aberto) sobrevivem a trocar de aba e voltar; não sobrevivem a recarregar a página nem a sair da campanha. Nunca vão para o cache offline (o que enfileira é só o que foi enviado e está na fila [V 00 §5.2]).
+- **Aba ativa nunca é um estado de negócio:** «de quem é a vez», «combate ativo», «N na fila» são lidos do servidor/estado global — visíveis em qualquer aba pelos badges.
+
+### 10.3 Badges da barra de abas
+| Badge | Quando | Texto/`aria-label` |
+|---|---|---|
+| Combate | combate ativo | «R2» (rodada) → `aria-label="Combate — rodada 2, turno 3 de 5"` |
+| Combate | combatente atual é do usuário | «Sua vez» → `aria-label="Combate — sua vez"` |
+| Mesa | há eventos novos e a aba ativa não é a Mesa | «N novas» → `aria-label="Mesa — 3 eventos novos"`; limpa ao abrir a Mesa |
+| — | sem badge | nada |
+
+### 10.4 Estados que atravessam abas
+O WS fica assinado em toda a campanha (não só na Mesa): eventos de combate, `hp` e presença atualizam o badge do Combate e o sub-cabeçalho da Mesa. Se o WS cair, o banner (§8.8) aparece em qualquer aba; na Mesa o feed marca «ao vivo pausado».
+
+---
+
+## 11 · Rastreabilidade — direção do dono → decisão → ADR
+
+| Direção do dono | Como virou decisão nesta IA | Onde | ADR |
+|---|---|---|---|
+| **Abas** (claras no desktop, polegar no celular) | 5 abas primárias iguais para os papéis; barra inferior no celular, abas no topo no desktop; Campanha/Ajuda em 2º nível; sub-abas só em Caderno/Biblioteca | §1.1–1.3, §2, §9 | ADR-0001 |
+| **Ajuda no primeiro uso** (ensina fazendo, dispensável, reabrível) | cartão «Próximo passo» + apontamentos de 1 frase por aba + vazio que ensina; «Entendi»; reabre pelo «?»; nunca modal | §6 | ADR-0002 |
+| **Templates por raça/classe** | Ficha → «Criar personagem»: Nome → Classe → Espécie (→ subespécie) → Antecedente → N perícias; resto com padrão sensato e editável | §3.2, §7 | ADR-0003 |
+| **Chat e rolagem ao vivo no mesmo lugar, rolar em 1 gesto** | um compositor em 2 linhas na Mesa; Rolar em 1 toque; resultado auditável no feed de todos; «Com CD» e 「Privada」 (só mestre) opcionais | §0, §3.1, §9.1 | ADR-0004 |
+| **Menos é mais / dividir para conquistar** | 5 abas = 1 propósito; ao vivo × preparação por aba; raro desce a 2º nível; padrões sensatos; 24 cortes ratificados | §1.4–1.5, 01 §5 | ADR-0005 |
+| **Fluxo bem definido** (começo, retorno, fim; vazio ensina; nenhum beco) | estados de cada tela com saída; pendente → oficial; fins alternativos (409/200 deduped) levam ao objeto | §8 | ADR-0005 |
+| **Celular 360×800 cidadão de primeira classe** | desenhado primeiro; medidas, polegar, safe area, teclado, compositor visualViewport, alvos ≥ 44 | §9.1 | ADR-0001 |
+| **Acessibilidade desde o wireframe** | foco visível/ordem lógica, aria, contraste AA, nunca só cor, nunca hover | §9.4 | ADR-0001, ADR-0002 |
+| **Linguagem de mesa em PT-BR** | nomes das abas e de todos os rótulos de estado em PT-BR de mesa; zero termo de API na cara do usuário | §1.3, §8 | ADR-0001 |
+| **Sem bibliotecas/fontes externas** | fontes do sistema; nenhum serviço além do próprio servidor (e a API do próprio) | §9.4 | — |
+
+---
+
+## 12 · O que fica para os próximos cards · Não decidido aqui · Não verificável
+
+**Passa para A4 (wireframes/telas):** desenho pixel-level dos cartões do feed (8 tipos + pendentes), da folha (blocos e ordem), do painel de combate, do editor de ficha, do template (passos e estados de cada passo), do editor de nota e do bloco de NPC; microcópia de cada estado (aqui só a regra e o texto-chave). **Passa para A5 (direção visual):** tipografia, espaçamento, cores, ícones, elevação, o `ADR-0006-direcao-visual.md`. **Passa para a Fase B:** implementação (rotas, componentes, service worker, outbox, `visualViewport`, `aria-live`).
+
+**Não decidido aqui (por não ser arquitetura de informação):** orientação da folha em duas colunas no desktop (A4); gesto/atalho opcional de teclado além de Enter/Shift+Enter; texto final do glossário (A4/A5).
+
+**Não verificável (com motivo):** telas/comportamento de cliente do original (`web/` proibido); crônica AR-5 e «kit sessão zero» (doc fora da lista) — a superfície «crônica» aqui é `[D]` sobre sessões + notas vinculadas [V 00 §5.6]; «reusar lineup anterior» (sem rota); veredito por CA (servidor guarda só CD); `NOTICE.md` (fora da lista). Política de reconexão (códigos 4401/4403/1008/1013 são `[V]`; backoff explícito é `[D]`).
+
+**Mudanças que só o dono autoriza (exigem servidor):** rótulo da rolagem viajar para todos; PV de combatente avulso; sair da campanha pelo jogador; reset do GM; aceite de convite com conta existente; crônica no servidor; preferência de ajuda no servidor. Nada disso está prometido nas telas acima.
+
+---
+
+### SOURCES (navegação)
+
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\00-inventario-funcional.md` — inventário verificado (70 rotas, 8 tipos de evento, visibilidade, ficha, rolagem, combate, NPCs, notas, sessões, export/import, PWA/offline): base de todo `[V]`.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\01-pesquisa.md` — 3 personas, 17 trabalhos, 13 princípios, anti-metas, 24 cortes e as 6 lacunas verificadas.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\02-jornadas.md` — 16 jornadas com passos, cliques, retorno imediato, fins e becos; de onde vêm os textos de estado e as rotas de entrada.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0001-abas.md` — 5 abas, onde ficam, segundo nível, sub-abas, badges.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0002-ajuda-primeiro-uso.md` — cartão «Próximo passo», apontamentos, «?», persistência local.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0003-templates-de-personagem.md` — template como produtor de `sheet` (5 decisões, 2 escritas, limites do catálogo).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0004-chat-e-rolagem-ao-vivo.md` — compositor único em 2 linhas, Rolar em 1 gesto, resultado auditável, fila.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0005-cortes-menos-e-mais.md` — política «raro desce», padrões sensatos, 24 cortes ratificados e o que exigiria servidor.
+- `C:\Users\jonna\Documents\mestral-rpg-app\docs\` — `pwa.md` (cache escopado, outbox 50, banners, instalação), `fichas.md` (derivados, dano/descanso no cliente, 409), `combate.md` (CD opcional, veredito no cliente), `catalogo-mesa.md` (NPCs por 18 campos, notas, sessões), `exportacao.md` (v2, exclusões).
+- `C:\Users\jonna\Documents\mestral-rpg-app\server\src\routes\` — rotas que definem o que existe (ex.: `invites.route.js` 409 `email_taken`; `password-reset.route.js` alvo `player`; `transfer.route.js` export/import).
+- `C:\Users\jonna\Documents\mestral-rpg-app\server\migrations\` — schema que sustenta as decisões (um combate ativo por campanha; `events` como fonte do histórico).
