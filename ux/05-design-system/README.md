@@ -1,7 +1,7 @@
-# 05 · Design system «Vela e tinta» — Card A5
+# 05 · Design system «Vela e tinta» — Cards A5 + T (tema claro)
 
 Arquivo único: **`index.html`** (HTML + CSS + JS inline; sem build, sem CDN, sem fontes externas; roda offline).
-Direção visual: tema escuro quente («tinta e pergaminho»), âmbar de chama como única cor de ação, foco em luar azul, serifa de livro nos títulos, sans do sistema na interface e mono nos dados. Decisão em `decisoes/ADR-0006-direcao-visual.md`.
+Direção visual: **tema escuro quente** («tinta e pergaminho») como **padrão** — âmbar de chama como única cor de ação, foco em luar azul, serifa de livro nos títulos, sans do sistema na interface e mono nos dados. **Tema claro opcional** («papel ao sol»): mesmos nomes de token, sobrescritos em `html[data-tema="claro"]`, sem duplicar componentes. Decisões em `decisoes/ADR-0006-direcao-visual.md` (direção) e `decisoes/ADR-0009-tema-claro.md` (tema claro).
 
 ## Como abrir
 
@@ -12,15 +12,21 @@ python3 -m http.server 8105 --directory C:/Users/jonna/Documents/mestral-rpg-ui-
 
 Ou abra `index.html` direto no navegador (`file:///…/ux/05-design-system/index.html`) — não há módulos, fetch nem recursos externos.
 
+## Como ver o tema claro
+
+- Na **barra fixa** do documento: **Tema da página: Escuro | Claro**. Padrão = **escuro**; a escolha fica guardada neste navegador (`localStorage.mestral.tema`) e é aplicada antes do primeiro paint (sem piscar).
+- Em **5 · Componentes → C22** há o controle ao vivo (o mesmo segmented que vive em Ajuda → «Este dispositivo» → Aparência no app) e o palco de estados (Escuro selecionado · Claro selecionado · hover · focus-visible · desabilitado).
+- O app **não** liga o claro sozinho por `prefers-color-scheme`: só a escolha do usuário no dispositivo (ADR-0009).
+
 ## O que revisar em 1 minuto
 
-- **1 · Direção** — a amostra 360×800 da Mesa, a paleta e o que a direção recusa.
-- **2 · Tokens** — 97 custom properties no `:root` (cor, tipografia, espaço, raio, sombra, movimento, medidas, camadas) com tabela visível.
-- **3 · Contraste AA** — 39 pares medidos no navegador (razões reais); mínimo de texto **4,68:1**, mínimo de UI **3,19:1**, 0 falhas.
-- **4 · Alvos ≥ 44 px** — 17 componentes medidos com `getBoundingClientRect()`; menor lado **44 px**, 0 abaixo.
-- **5 · Componentes (C1–C21)** — palco de estados (normal · hover · focus-visible · pressionado · desabilitado · carregando · erro · vazio), exemplos vivos e anatomia (`<details>`: estrutura, `aria`, foco, teclado, consumo).
-- **6 · Como consumir** — prefixos, 10 regras, mapa de composição para os mockups (A6) e onde cada estado nasce.
-- **7 · Verificação** — o que foi medido em Chrome headless e o que ficou «Não verificado».
+- **1 · Direção** — a amostra 360×800 da Mesa, a paleta (com os dois hex por cor) e o que a direção recusa.
+- **2 · Tokens** — **97 custom properties** no `:root` (escuro); **2.11** lista os **44 tokens sobrescritos** no claro (superfícies, texto, ação, foco, semântica, participantes, sombras).
+- **3 · Contraste AA** — **53 pares medidos no navegador em cada tema**: escuro mínimo de texto **4,68:1** e de UI **3,19:1**; claro mínimo de texto **4,92:1** e de UI **3,56:1**; **0 falhas** nos dois.
+- **4 · Alvos ≥ 44 px** — **18 componentes medidos** com `getBoundingClientRect()` nos dois temas; menor lado **44 px**, 0 abaixo.
+- **5 · Componentes (C1–C22)** — palco de estados (normal · hover · focus-visible · pressionado · desabilitado · carregando · erro · vazio), exemplos vivos e anatomia (`<details>`: estrutura, `aria`, foco, teclado, consumo). **C22 = controle de tema** (Escuro | Claro).
+- **6 · Como consumir** — prefixos, 10 regras, mapa de composição para os mockups (A6), onde cada estado nasce e **6.5** a receita do tema claro (copiar os dois blocos de token + script antes do paint + C22 em Ajuda).
+- **7 · Verificação** — o que foi medido (nos dois temas) em Chrome headless e o que ficou «Não verificado».
 
 ## Índice dos componentes
 
@@ -36,12 +42,12 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/05-design-system/index
 | C8 | Lista | C19 | Ajuda de primeiro uso (checklist + apontamento) |
 | C9 | Feed — mensagem | C20 | Participante (fio, nome, avatar, presença) |
 | C10 | Feed — sussurro | C21 | Compositor da Mesa (composição de 2 linhas) |
-| C11 | Feed — rolagem (sem CD, CD, privada, pendente, fila, erro) | | |
+| C11 | Feed — rolagem (sem CD, CD, privada, pendente, fila, erro) | C22 | Controle de tema (Escuro \| Claro) |
 
 ## Base, escopo e limites
 
-- Base: `ux/03-arquitetura-informacao.md`, `ux/04-wireframes/index.html` (P1–P7), `ux/01-pesquisa.md`, ADR-0001..0005 e `decisoes/ADR-0006-direcao-visual.md`.
+- Base: `ux/03-arquitetura-informacao.md` (§6.4: onde o controle de tema vive), `ux/04-wireframes/index.html` (P1–P7; A1), `ux/01-pesquisa.md`, ADR-0001..0005, `decisoes/ADR-0006-direcao-visual.md` e `decisoes/ADR-0009-tema-claro.md`.
 - Desenho folha em branco: nada da interface original (`web/`) nem de material de design anterior foi consultado.
-- Fase A: sem código de produção e sem a pasta `app/`; as telas hi-fi são do card A6 (consomem estes tokens e classes).
+- Fase A: sem código de produção e sem a pasta `app/`; as telas hi-fi são do card A6 (consomem estes tokens e classes, **nos dois temas**).
 - Sem bibliotecas, sem CDN, sem fontes externas; ícones em sprite SVG inline; único `data:` é o chevron do `<select>`.
-- **Não verificado:** leitor de tela real (NVDA/VoiceOver), Safari/iOS (`safe-area`, `visualViewport`, zoom de campo), Firefox (`::backdrop`, `:focus-visible`), zoom 200% e alto contraste do Windows. Contraste e alvos foram medidos em Chrome headless 158 em 1440×1000, 390×844 e 360×800.
+- **Não verificado:** leitor de tela real (NVDA/VoiceOver), Safari/iOS (`safe-area`, `visualViewport`, zoom de campo, `color-scheme` antes do paint), Firefox (`::backdrop`, `color-mix()`), zoom 200% e alto contraste do Windows. Contraste, alvos, tema claro (troca, persistência e aplicação antes do paint) e ausência de rolagem horizontal foram medidos em Chrome headless 159 em 1440×1000, 390×844 e 360×800 (CDP).

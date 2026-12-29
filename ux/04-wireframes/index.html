@@ -422,6 +422,18 @@ footer.docfoot{max-width:1400px;margin:22px auto 60px;padding:0 20px;font-size:1
   .vb-nav{order:3;width:100%;justify-content:flex-start}
   .seg button{padding:0 10px;font-size:13px}
 }
+/* ---------- controle de tema (desenho lo-fi, cinza) + prévia do harness no claro ---------- */
+.wf-seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff;align-self:flex-start}
+.wf-seg__o{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 16px;font-size:14px;font-weight:600;border-left:1.5px solid var(--ink);white-space:nowrap}
+.wf-seg__o:first-child{border-left:0}
+.wf-seg__o.on{background:var(--ink);color:#fff}
+.vb-tema-rot{font:600 12px/1 var(--mono);color:#555;white-space:nowrap}
+html[data-wf-tema="claro"]{--doc:#faf9f6;--wash:#ffffff}
+html[data-wf-tema="claro"] .dochead,html[data-wf-tema="claro"] .screen{background:#ffffff}
+html[data-wf-tema="claro"] .ann-box{background:#ffffff;border-color:#c7c6c2}
+html[data-wf-tema="claro"] .idxg{background:#ffffff}
+html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
+@media (max-width:820px){.vb-tema-rot{display:none}}
 </style>
 </head>
 <body data-view="both">
@@ -432,12 +444,13 @@ footer.docfoot{max-width:1400px;margin:22px auto 60px;padding:0 20px;font-size:1
   <h1>Wireframes lo-fi anotados
     <span class="h1-sub">Mestral RPG — mesa online de D&amp;D 5e (2024, SRD 5.2.1) em pt-BR · Mestre e jogadores</span>
   </h1>
-  <p class="lead">Todas as telas dos fluxos da Fase A — <b><span data-total-telas>57</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
+  <p class="lead">Todas as telas dos fluxos da Fase A — <b><span data-total-telas>57</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). <b>Tema claro existe e é opcional</b>: o escuro é o padrão e o controle vive em <b>Ajuda → Este dispositivo → Aparência</b> (A1), com a escolha persistindo no dispositivo — ADR-0009. Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
   <div class="howto">
     <div>
       <h2>Como alternar o viewport</h2>
       <p>Use os botões <b>Celular</b> · <b>Desktop</b> · <b>Ambos</b> na barra fixa do topo (ela acompanha a rolagem) — ou as teclas <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>. A escolha fica guardada neste navegador. Em <b>Ambos</b>, o celular 360×800 e o desktop 1280×720 aparecem empilhados; o quadro de 1280 px é reduzido para caber na janela e o rótulo mostra a escala (1:1 quando cabe).</p>
       <p>O índice abaixo leva direto a cada tela; o rodapé de cada tela lista as <b>próximas telas</b> do fluxo.</p>
+      <p><b>Tema (prévia):</b> o botão <b>Escuro · Claro</b> da barra fixa clareia o papel do <i>harness</i> e muda o desenho do controle em A1 (Aparência) + a anotação. O harness é papel neutro (não é a pele escura do app) e o wireframe continua cinza, lo-fi — nunca é colorido.</p>
     </div>
     <div>
       <h2>Como ler o desenho</h2>
@@ -472,6 +485,11 @@ footer.docfoot{max-width:1400px;margin:22px auto 60px;padding:0 20px;font-size:1
       <a href="#padroes">Padrões</a>
       <a href="#decisoes">Decisões A4</a>
     </nav>
+    <span class="vb-tema-rot" id="vb-tema-rot">Tema (prévia)</span>
+    <div class="seg" role="group" aria-labelledby="vb-tema-rot">
+      <button type="button" data-tema-doc-btn="escuro" aria-pressed="true">Escuro</button>
+      <button type="button" data-tema-doc-btn="claro" aria-pressed="false">Claro</button>
+    </div>
     <span class="vb-count" id="vb-count"></span>
   </div>
 </div>
@@ -808,6 +826,13 @@ footer.docfoot{max-width:1400px;margin:22px auto 60px;padding:0 20px;font-size:1
     <li><b>Acessibilidade do próprio documento:</b> o quadro é <code>role="img"</code> com <code>aria-label</code> (é um desenho, não uma tela interativa); o texto acessível de cada tela são as suas anotações. Os controles de viewport são <code>&lt;button&gt;</code> com <code>aria-pressed</code> e atalhos 1/2/3.</li>
   </ol>
 
+  <h3>Decisão do card T (tema claro — ADR-0009)</h3>
+  <ol>
+    <li><b>Onde o controle vive:</b> em <b>Ajuda → «Este dispositivo» → Aparência</b> (A1), um segmented <b>Escuro | Claro</b> com rótulo visível, 44+ px por opção, sem hover obrigatório. Não entra no cabeçalho (não compete com ?/⚙ nem com a ação principal), não vira 6ª aba e não mora em Campanha → Ajustes (é preferência do dispositivo, não da campanha).</li>
+    <li><b>Escuro é o padrão:</b> o claro é opção do dispositivo (<code>localStorage</code>, chave <code>mestral.tema</code>), aplicada antes do paint; não liga sozinho por <code>prefers-color-scheme</code> e não vai para o servidor. Nenhuma tela nova: só o bloco em A1.</li>
+    <li><b>No wireframe:</b> o tema não colore nada — o desenho continua cinza. O alternador «Tema (prévia)» da barra fixa muda só o harness e o estado do controle desenhado em A1, para revisão.</li>
+  </ol>
+
   <h3>Decisões do card D (extensão — testes de morte e vantagem/desvantagem)</h3>
   <ol>
     <li><b>PV 0 / testes de morte (ADR-0007):</b> mesma área de PV (linha do combatente e folha de PV), sem tela nova; selo <b>Caída</b>, contador <b>3×3</b> (✓/✗ com cifras e <code>aria-label</code>), banner <b>«Turno de &lt;nome&gt; — Teste de morte»</b> e ação de 1 gesto <b>Rolar teste de morte (1d20)</b> no turno do caído (CD 10). O GM pode rolar por ele, marcar ✓ Sucesso / ✗ Falha / Estável / Morta em 1 toque ou Pular turno; encerrar o combate, curar ou marcar antes do teste <b>não cobra</b> o teste. Fora de combate, a Ficha em PV 0 (F7) mostra o mesmo bloco com ação explícita.</li>
@@ -851,13 +876,14 @@ footer.docfoot{max-width:1400px;margin:22px auto 60px;padding:0 20px;font-size:1
     <li>Barra fixa no topo: <b>Celular 360×800</b> · <b>Desktop 1280×720</b> · <b>Ambos</b> (ou teclas <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>). Em «Ambos», o quadro de 1280 é reduzido para caber e a legenda mostra a escala.</li>
     <li>Percorra o <a href="#indice">índice</a>: cada tela tem «Em ~5 s» (título · estado · ação principal), «Ordem de foco (Tab)», «Comportamento», «Segundo nível · fora desta tela», os «quatro estados», «360×800 · alvos · acessibilidade» e «Próximas telas» (links que saltam para a tela seguinte do fluxo).</li>
     <li>As peças repetidas estão em <a href="#padroes">Padrões</a> (P1–P7).</li>
+    <li><b>Tema claro:</b> em <a href="#a1">A1 · Ajuda</a> está o bloco «Este dispositivo → Aparência» (Escuro padrão | Claro). O botão «Tema (prévia)» da barra fixa mostra o harness no claro e o estado do controle, sem colorir o wireframe.</li>
   </ul>
 </section>
 
 </main>
 
 <footer class="docfoot">
-  <p><b>Mestral RPG — wireframes lo-fi anotados (Card A4)</b> · Fase A (UX) · 360×800 primeiro, 1280×720 com a mesma geografia · sem cor de marca, sem ícones de biblioteca, sem fontes externas. A direção visual (tipografia, cor, elevação) é do card A5; a construção é da Fase B.</p>
+  <p><b>Mestral RPG — wireframes lo-fi anotados (Card A4 + tema claro do card T)</b> · Fase A (UX) · 360×800 primeiro, 1280×720 com a mesma geografia · sem cor de marca, sem ícones de biblioteca, sem fontes externas. A direção visual (tipografia, cor, elevação) é do card A5 e o tema claro do card T (ADR-0009); a construção é da Fase B.</p>
 </footer>
 
 <script>
@@ -1136,6 +1162,36 @@ function boot() {
   document.querySelectorAll('[data-view-btn]').forEach(function (b) {
     b.addEventListener('click', function () { setView(b.getAttribute('data-view-btn')); });
   });
+
+  /* tema claro só como prévia do harness + desenho do controle em A1 (o wireframe continua cinza) */
+  const TEMA_DOC_LS = 'mestral.wf.tema.doc.v1';
+  function setTemaDoc(tema, persistir) {
+    const claro = tema === 'claro';
+    if (claro) document.documentElement.setAttribute('data-wf-tema', 'claro');
+    else document.documentElement.removeAttribute('data-wf-tema');
+    document.querySelectorAll('[data-tema-doc-btn]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-tema-doc-btn') === (claro ? 'claro' : 'escuro') ? 'true' : 'false');
+    });
+    const oEsc = document.querySelector('[data-wf-a1-escuro]');
+    const oCla = document.querySelector('[data-wf-a1-claro]');
+    const selo = document.querySelector('[data-wf-a1-selo]');
+    const nota = document.querySelector('[data-wf-a1-nota]');
+    if (oEsc) oEsc.classList.toggle('on', !claro);
+    if (oCla) oCla.classList.toggle('on', claro);
+    if (selo) selo.textContent = claro ? 'Claro (prévia)' : 'Escuro (padrão)';
+    if (nota) {
+      nota.textContent = claro
+        ? 'Prévia no claro: na tela real, o segmento marcado reflete o tema do dispositivo. O wireframe continua cinza — mudam só o controle e esta anotação. Escuro é o padrão; a escolha persiste neste dispositivo (localStorage · mestral.tema).'
+        : 'Tema claro existe; escuro é o padrão; a escolha persiste neste dispositivo (localStorage · mestral.tema) e é aplicada antes do paint. Não vai para o servidor.';
+    }
+    if (persistir) { try { localStorage.setItem(TEMA_DOC_LS, claro ? 'claro' : 'escuro'); } catch (e) {} }
+  }
+  document.querySelectorAll('[data-tema-doc-btn]').forEach(function (b) {
+    b.addEventListener('click', function () { setTemaDoc(b.getAttribute('data-tema-doc-btn'), true); });
+  });
+  let temaSalvo = 'escuro';
+  try { temaSalvo = localStorage.getItem(TEMA_DOC_LS) === 'claro' ? 'claro' : 'escuro'; } catch (e) {}
+  setTemaDoc(temaSalvo, false);
 
   let saved = null;
   try { saved = localStorage.getItem(VIEW_LS); } catch (e) { /* ok */ }
@@ -3522,7 +3578,8 @@ S({
     'Exportar (só mestre; não grava evento): JSON mestral-campaign v2 com membros por e-mail, fichas, notas inclusive Só mestre, sessões, combates, NPCs com anotações privadas e eventos. Não vai: sussurros. 413 → «A campanha passou do tamanho do arquivo…».',
     'Arquivar: a campanha continua na lista com selo «Arquivada»; reabrir é «Reabrir campanha» na mesma tela.',
     'Excluir: confirmação forte com o nome digitado («apaga a campanha inteira… Não tem volta»); apaga em cascata. O botão só habilita com o nome certo.',
-    'Só mestre: o jogador não tem ⚙ e não vê esta tela.'
+    'Só mestre: o jogador não tem ⚙ e não vê esta tela.',
+    'Tema não mora aqui: claro × escuro é preferência do dispositivo (Ajuda → Este dispositivo → Aparência, A1; ADR-0009) — não é dado da campanha nem vai no export.'
   ],
   second: 'Exportar é o inverso de Importar campanha (E9), que vive em /campanhas. O arquivo sai como download do navegador.',
   st: [
@@ -3548,13 +3605,25 @@ const GLOSS = [
 
 S({
   id: 'a1', n: 'A1', g: 'Ajuda', k: 'tela', tab: null, role: 'gm', badges: G_BADGES, back: 'Voltar',
-  t: 'Ajuda — como usar, rever apontamentos, glossário e licença', c: 'Ajuda',
+  t: 'Ajuda — este dispositivo (tema), como usar, rever apontamentos, glossário e licença', c: 'Ajuda',
   r: '/c/:id/ajuda', w: 'Mestre (o jogador vê o mesmo, sem «Primeiros passos da mesa»)',
-  why: 'O destino do «?» em todas as abas: ensina cada aba, religa os apontamentos de primeiro uso, define os termos de mesa e aponta a licença.',
+  why: 'O destino do «?» em todas as abas: guarda a preferência do dispositivo (tema claro ligado/desligado), ensina cada aba, religa os apontamentos de primeiro uso, define os termos de mesa e aponta a licença.',
   more: true,
   body: () =>
     '<h1 class="t22">Ajuda</h1>' +
-    '<p class="t13 mut">Como usar · Rever apontamentos · Glossário de mesa · Licença e créditos</p>' +
+    '<p class="t13 mut">Este dispositivo · Como usar · Rever apontamentos · Glossário de mesa · Licença e créditos</p>' +
+    '<div class="sec" id="a1-aparencia">' +
+      '<h3>Este dispositivo</h3>' +
+      '<div class="card soft">' +
+        '<div class="r bet"><b>Aparência</b><span class="tag" data-wf-a1-selo>Escuro (padrão)</span></div>' +
+        '<p class="t12 mut2">O tema vale só neste aparelho. <b>Escuro é o padrão</b> (noite de jogo); «Claro» é a opção para dia ou luz forte.</p>' +
+        '<div class="wf-seg" role="group" aria-label="Tema: Escuro ou Claro (desenho estático — o controle real é um segmented com aria-pressed e alvo 44×44)">' +
+          '<span class="wf-seg__o on" data-wf-a1-escuro>Escuro</span>' +
+          '<span class="wf-seg__o" data-wf-a1-claro>Claro</span>' +
+        '</div>' +
+        '<p class="t12 mut2" data-wf-a1-nota>Tema claro existe; escuro é o padrão; a escolha persiste neste dispositivo (localStorage · mestral.tema) e é aplicada antes do paint. Não vai para o servidor.</p>' +
+      '</div>' +
+    '</div>' +
     '<div class="sec">' +
       '<h3>Como usar — um cartão por aba</h3>' +
       '<div class="card soft"><b>Mesa</b><div class="t13">Onde a noite acontece: feed e compositor. Rolar e conversar no mesmo lugar.</div></div>' +
@@ -3576,14 +3645,16 @@ S({
       '<h3>Licença e créditos</h3>' +
       '<p class="t13">SRD 5.2.1 © Wizards of the Coast · CC BY 4.0 → <span class="danger">Licença e créditos</span> (página pública).</p>' +
     '</div>',
-  five: ['«Ajuda»', '4 seções: Como usar · Rever apontamentos · Glossário · Licença', 'ler; «Rever apontamentos desta aba»'],
-  focus: ['← Voltar → ? → ⚙', 'cartões «Como usar» (leitura)', 'Rever apontamentos desta aba → Primeiros passos da mesa (mestre)', 'Glossário (leitura)', 'Licença e créditos'],
+  five: ['«Ajuda»', '5 seções: Este dispositivo (Aparência) · Como usar · Rever apontamentos · Glossário · Licença', 'Aparência: Escuro (padrão) | Claro; «Rever apontamentos desta aba»'],
+  focus: ['← Voltar → ? → ⚙', 'Aparência: Escuro → Claro (44×44; Enter/Espaço; ←/→ movem)', 'cartões «Como usar» (leitura)', 'Rever apontamentos desta aba → Primeiros passos da mesa (mestre)', 'Glossário (leitura)', 'Licença e créditos'],
   beh: [
     'Conteúdo local: funciona offline; só o link «Licença e créditos» busca a rota pública (E6).',
     '«Rever apontamentos desta aba» religa o apontamento da aba de onde você veio; «Primeiros passos da mesa» (mestre) reabre o cartão «Próximo passo» se ainda faltar passo.',
     'Glossário de mesa em linguagem de mesa (PV, CA, CD, iniciativa, rodada/turno, sussurro, handout, Só mestre, privada, em cache, aguardando conexão, Calculado/Manual).',
     'O «?» do cabeçalho (44×44) existe em todas as abas e em todos os papéis; esta tela não é uma aba (não tem item na barra).',
-    'Nunca modal; ao abrir, o foco vai para o título «Ajuda»; «←» devolve o foco ao «?».'
+    'Nunca modal; ao abrir, o foco vai para o título «Ajuda»; «←» devolve o foco ao «?».',
+    'Tema claro existe; escuro é o padrão (ADR-0009). «Aparência» (Ajuda → Este dispositivo) troca entre Escuro e Claro em 1 toque; a escolha persiste no dispositivo (localStorage · mestral.tema) e é aplicada antes do paint; não vai para o servidor, não é preferência de campanha e não depende de hover. Nada de tema automático pelo SO.',
+    'O controle de tema fica em Ajuda, e não no cabeçalho: não compete com ?/⚙ nem com a ação principal, não cria 6ª aba e o bloco «Este dispositivo» é o primeiro da tela, acima da dobra em 360×800 (polegar alcança após 1 toque no «?» do cabeçalho).'
   ],
   second: '«Licença e créditos» é pública (E6). O glossário e os cartões são apenas leitura.',
   st: [
@@ -3592,7 +3663,7 @@ S({
     'n/a — só «Licença e créditos» pode falhar, e lá diz o que fazer.',
     'Funciona offline; «Licença e créditos» diz «precisa de conexão».'
   ],
-  mob: [A.alvo, 'Cartões de leitura em coluna única; botões de 44+; nada de acordeão escondido.', '«Glossário» em lista de termos (dt/dd) legível por leitor de tela.', A.foco],
+  mob: [A.alvo, 'Cartões de leitura em coluna única; botões de 44+; nada de acordeão escondido.', '«Aparência»: segmented Escuro | Claro com 44 px de altura por opção, largura total do cartão, acima da dobra; estado por aria-pressed + preenchimento escuro + texto (nunca só cor).', '«Glossário» em lista de termos (dt/dd) legível por leitor de tela.', A.foco],
   next: [['e6', 'E6 · Licença e créditos'], ['m2', 'M2 · Mesa nova («Próximo passo»)'], ['m1', 'M1 · Mesa (mestre)']]
 });
 

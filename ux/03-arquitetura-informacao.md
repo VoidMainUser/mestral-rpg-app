@@ -29,6 +29,8 @@
 
 **Ajuda:** nasce no lugar (cartão «Próximo passo» na Mesa + apontamentos de 1 frase na primeira visita a cada aba + todo estado vazio), é dispensável («Entendi») e reaberta pelo **?** do cabeçalho. Nunca modal.
 
+**Tema (escuro padrão, claro opcional):** o **escuro** é o padrão aprovado («Vela e tinta»); o **claro** é uma preferência **do dispositivo**, guardada em **Ajuda → «Este dispositivo» → Aparência** (§6.4) como segmented **Escuro | Claro** (`aria-pressed`, 44+ px, sem hover obrigatório). A escolha persiste em `localStorage` (`mestral.tema`), é aplicada antes do paint e **não** vai para o servidor; o app nunca troca sozinho por `prefers-color-scheme`. ADR-0009.
+
 ---
 
 ## 1 · Decisões e justificativas
@@ -81,6 +83,8 @@ No cabeçalho, sob o nome da campanha, o papel em uma palavra: **Mestre** ou **J
 | **Fora do shell** | `/`, `/primeiro-acesso`, `/entrar`, `/redefinir-senha`, `/convite/:token`, `/licenca`, `/campanhas`, `/campanhas/importar` | sem barra de abas |
 
 **Critério (aplicado caso a caso):** se o uso é **semanal ou mais** (falar, rolar, ver PV, ver de quem é a vez, achar uma regra) → permanente. Se o uso é **uma vez, por noite ou por incidente** (convidar, exportar, iniciar combate, editar ficha, registrar sessão, compartilhar NPC) → segundo nível. Se o uso é **uma vez na vida da campanha** (configurar, arquivar, excluir) → segundo nível dentro de Campanha.
+
+**Tema não vira nível nem aba:** é uma preferência **rara e do dispositivo** — mora dentro de **Ajuda → Este dispositivo → Aparência** (§6.4), ao lado das outras preferências locais (apontamentos). Não entra no cabeçalho (competiria com `?` e `⚙` e com a ação principal), não vira 6ª aba e não vai para **Campanha → Ajustes** (não é dado da campanha).
 
 ### 1.5 «Ao vivo × preparação» — separados por aba, não por modo
 
@@ -162,7 +166,7 @@ ABAS PRIMÁRIAS — 5, mesma barra para os dois papéis
 
 SEGUNDO NÍVEL pelo CABEÇALHO (não são abas; o conteúdo ocupa a tela, as abas continuam visíveis)
   ⚙ Campanha  ──  [ Membros | Convites | Ajustes ]     (só Mestre)
-  ? Ajuda     ──  [ Como usar | Rever apontamentos | Glossário | Licença e créditos ]
+  ? Ajuda     ──  [ Este dispositivo (Aparência: Escuro | Claro) | Como usar | Rever apontamentos | Glossário | Licença e créditos ]
 
 BANNERS TRANSVERSAIS (abaixo do cabeçalho, acima do conteúdo; nunca bloqueiam)
   «Sem conexão…» / «Conexão restabelecida.» · «Nova versão disponível» · «Instalar o Mestral…»
@@ -272,7 +276,7 @@ BANNERS TRANSVERSAIS (abaixo do cabeçalho, acima do conteúdo; nunca bloqueiam)
 - **Convites:** **Gerar link de convite** (validade 1–168 h, padrão 72 h; link completo com **Copiar**; aviso em destaque «Este link aparece uma só vez aqui — copie agora», porque retry devolve `token:null` [V 00 §2.3]); lista (criado, expira em, foi usado, **Revogar**).
 - **Ajustes:** Nome (renomear); Arquivar/Reabrir (a campanha continua na lista com selo «Arquivada» [V]); **Exportar dados (JSON)** com o aviso do que vai e do que não vai («Não vai: sussurros»; «contém notas privadas» [V 00 §5.7]); **Excluir campanha** (confirmação forte com o nome: «apaga a campanha inteira… Não tem volta» [V]).
 
-**? Ajuda** — `/c/:id/ajuda` (todos): Como usar · **Rever apontamentos** (desta aba; mestre também «Primeiros passos da mesa») · Glossário de mesa (PV, CA, CD, iniciativa, rodada/turno, sussurro, handout, `Só mestre`, privada, em cache, aguardando conexão, Calculado/Manual) · **Licença e créditos** → `/licenca`. Funciona offline (conteúdo local); só o link de licença busca a rota pública.
+**? Ajuda** — `/c/:id/ajuda` (todos): **Este dispositivo** (Aparência: **Escuro | Claro** — §6.4; e «Rever apontamentos») · Como usar · **Rever apontamentos** (desta aba; mestre também «Primeiros passos da mesa») · Glossário de mesa (PV, CA, CD, iniciativa, rodada/turno, sussurro, handout, `Só mestre`, privada, em cache, aguardando conexão, Calculado/Manual) · **Licença e créditos** → `/licenca`. Funciona offline (conteúdo local); só o link de licença busca a rota pública.
 
 ### 3.7 Fora das abas (entrada) — resumo
 
@@ -301,7 +305,7 @@ BANNERS TRANSVERSAIS (abaixo do cabeçalho, acima do conteúdo; nunca bloqueiam)
 | **Caderno** | todas as notas; Nova/editar/excluir; publicar handout; registrar/editar/excluir sessão | notas públicas e sessões (com resumo e notas públicas vinculadas); somente leitura |
 | **Biblioteca** | Catálogo · NPCs da mesa · Minha biblioteca (criar, copiar, duplicar, editar, compartilhar por campos, remover) | Catálogo · NPCs da mesa (leitura); sem Minha biblioteca |
 | **⚙ Campanha** | Membros · Convites · Ajustes (exportar, arquivar, excluir, código de reset) | não existe |
-| **? Ajuda** | Como usar · Rever apontamentos · **Primeiros passos da mesa** · Glossário · Licença | Como usar · Rever apontamentos · Glossário · Licença |
+| **? Ajuda** | Este dispositivo (Aparência: Escuro padrão / Claro) · Como usar · Rever apontamentos · **Primeiros passos da mesa** · Glossário · Licença | Este dispositivo (Aparência: Escuro padrão / Claro) · Como usar · Rever apontamentos · Glossário · Licença |
 
 Regra de honestidade da UI: **nenhum botão que o servidor recusaria**. Tudo o que é `requireGm`/`403` (mutações de combate, notas, sessões, handout, convites, export, biblioteca, código de reset) simplesmente **não é renderizado** para o jogador — a matriz acima é a regra.
 
@@ -349,6 +353,21 @@ O estado ao vivo «puxa» para a Mesa: `hp` e eventos `combat` no feed têm atal
 - **Reabertura pelo `?`** (44×44, sempre no cabeçalho, em todas as abas): a tela **Ajuda** tem «Rever apontamentos desta aba» (religa os apontamentos B somente desta aba) e, para o mestre, «Primeiros passos da mesa» (religa o cartão A se ainda faltar passo). O **Ajuda** também é o dono do **Glossário de mesa** e do link **Licença e créditos**.
 - **O agente de ajuda é o próprio fluxo:** os textos mandam tocar no que está na tela («toque em `1d20`»), não em lugares abstratos.
 - **Nada de ajuda «de segundo uso»**: depois de dispensada, só volta se a pessoa pedir (`?`).
+
+### 6.4 Este dispositivo → Aparência (tema claro) — decisão do card T
+
+**Decisão:** o controle de tema vive em **Ajuda → «Este dispositivo» → Aparência**, como **primeiro bloco** da tela Ajuda — um segmented **Escuro | Claro** (`role="group"` + dois `<button>` com `aria-pressed`; rótulo visível; cada opção ≥ 44×44; sem hover obrigatório; estado por texto + preenchimento, nunca só cor). **Escuro é o padrão**; **Claro** é opção do **dispositivo** (`localStorage`, chave `mestral.tema`), aplicada em `html[data-tema="claro"]` **antes do primeiro paint** (script no `<head>`; sem piscar). O app **não** liga o claro sozinho por `prefers-color-scheme`. ADR-0009.
+
+| Pergunta | Resposta e por quê |
+|---|---|
+| **Por que em Ajuda, e não no cabeçalho?** | «Menos é mais»: o cabeçalho já tem `←`, nome · papel, `?` e `⚙` (só mestre) nos 56 px; um 3º ícone compete com a ação principal, aperta o título em 360 px e ficaria visível em todas as abas por uma preferência **rara**. Como `?` já é o dono das preferências locais (apontamentos), tema mora ao lado. |
+| **Por que não é 6ª aba?** | A barra tem 5 itens de 72 px em 360 px (ADR-0001); tema não é superfície de jogo e não se usa toda noite. |
+| **Por que não em Campanha → Ajustes?** | É preferência **do dispositivo** e todos os papéis trocam (o jogador não tem `⚙`); não é dado da campanha, não vai no export e não tem rota no servidor. |
+| **Alcançável pelo polegar no 360?** | Sim: 1 toque no `?` do cabeçalho (44×44, sempre visível) abre Ajuda com **«Este dispositivo» acima da dobra**; o segmented ocupa a largura do cartão, com 44 px de altura por opção e alvos vizinhos ≥ 8 px. Sem hover e sem gesto escondido. |
+| **O que muda nas telas?** | O tema troca só a **paleta** (os mesmos tokens semânticos sobrescritos; nenhum componente duplicado — DS §2.11). Nenhuma tela nova, nenhum controle novo fora de Ajuda; wireframes (A1) desenham o bloco. |
+| **O que acontece ao trocar?** | `aria-pressed` migra para a opção tocada; `html[data-tema]` muda na hora; a escolha é gravada no dispositivo; o que está em andamento (feed, combate, formulário em edição) não é perdido — nada recarrega. |
+| **E na primeira visita?** | Padrão = escuro, sempre. Sem escolha salva ⇒ escuro. «Sugestão pelo SO» só seria possível como texto documentado em Ajuda, nunca troca silenciosa (descartado). |
+| **Estados:** | Aparência não tem estado de servidor (é local): não há carregando/erro/offline; funciona offline. O coração do bloco é o `aria-pressed` + selo textual «Escuro (padrão)» / «Claro». |
 
 ---
 
@@ -442,7 +461,7 @@ Cache disponível offline [V 00 §5.8]: `GET /api/campaigns` e `GET /api/campaig
 | Campanha — Membros | só você: «Convide seus jogadores para a mesa» + **Ir para Convites** (sem «Remover» para você) | esqueleto | `400` «Não é possível remover a si mesmo» (o botão não aparece); alvo não é `player` no código → «Só é possível gerar código para jogadores» (o botão só aparece para jogador); `429` | Membros em cache com selo; gerar código «precisa de conexão» |
 | Campanha — Convites | «Nenhum convite ainda» + **Gerar link de convite** | «Gerando…» | `429` → espere; link perdido → «Gere um novo link se perdeu o anterior» (o token só aparece uma vez) | «Convites precisam de conexão» (rota não cacheada) |
 | Campanha — Ajustes | n/a | «Salvando…» / «Exportando…» / «Excluindo…» | `400` nome vazio; `413 export_too_large` → «A campanha passou do tamanho do arquivo…»; `429` | «Ajustes precisam de conexão»; export não é cacheado |
-| Ajuda `/ajuda` | n/a | n/a (conteúdo local) | n/a | funciona offline; só «Licença e créditos» diz «precisa de conexão» |
+| Ajuda `/ajuda` | n/a | n/a (conteúdo local) | n/a | funciona offline; só «Licença e créditos» diz «precisa de conexão». «Este dispositivo → Aparência» (tema) é local: troca e persiste sem rede |
 
 ### 8.8 Estados transversais (banners) — não bloqueiam, não roubam foco
 
@@ -593,6 +612,7 @@ Regra de posição: **título e estado no topo** (fixos); **ação principal no 
 - **Estado nunca só por cor:** selos textuais (Privada, Sussurro, Só mestre, Pública, Sua vez, Turno atual, Arquivada, Calculado/Manual, em cache, aguardando conexão) + sublinhado/peso na aba ativa.
 - **Contraste AA:** texto 4.5:1, elementos gráficos/estado 3:1; **sem hover obrigatório**; **sem animação essencial** e respeitar `prefers-reduced-motion`; **sem fontes/bibliotecas externas** (roda offline; fontes do sistema).
 - **Erros:** `aria-invalid`, `aria-describedby`, foco no primeiro campo com problema; mensagens com o mesmo texto para todos (não «role=alert» duplicado).
+- **Tema:** o par Escuro/Claro mantém AA nos dois temas (contraste medido no DS §3: 53 pares por tema, 0 falhas); o controle é segmentado com rótulo textual e `aria-pressed` (nunca só ícone/posição), alvo ≥ 44×44, foco visível 2 px com offset 2 e a escolha não é anunciada como surpresa (role=status no exemplo do DS; em produção o `aria-pressed` já diz o estado).
 
 ### 9.5 Feed — comportamento decidido aqui
 - Abre com `tail=1` (últimos 100 visíveis), rolado para o fim; `hasMore` → botão «Carregar eventos anteriores» no **topo** (não rola sozinho no histórico); `after=<lastSeq>` ao voltar a conexão.
@@ -660,18 +680,19 @@ O WS fica assinado em toda a campanha (não só na Mesa): eventos de combate, `h
 | **Acessibilidade desde o wireframe** | foco visível/ordem lógica, aria, contraste AA, nunca só cor, nunca hover | §9.4 | ADR-0001, ADR-0002 |
 | **Linguagem de mesa em PT-BR** | nomes das abas e de todos os rótulos de estado em PT-BR de mesa; zero termo de API na cara do usuário | §1.3, §8 | ADR-0001 |
 | **Sem bibliotecas/fontes externas** | fontes do sistema; nenhum serviço além do próprio servidor (e a API do próprio) | §9.4 | — |
+| **Tema claro** (lacuna apontada pelo dono: falta o modo claro nos wireframes e no design system; escuro continua padrão) | escuro padrão + claro por sobrescrita dos mesmos tokens; controle em Ajuda → Este dispositivo → Aparência (segmented Escuro \| Claro); preferência do dispositivo; persistida em `localStorage` e aplicada antes do paint | §0, §1.4, §3.6, §6.4, §8.7, §9.4 | ADR-0009 |
 
 ---
 
 ## 12 · O que fica para os próximos cards · Não decidido aqui · Não verificável
 
-**Passa para A4 (wireframes/telas):** desenho pixel-level dos cartões do feed (8 tipos + pendentes), da folha (blocos e ordem), do painel de combate, do editor de ficha, do template (passos e estados de cada passo), do editor de nota e do bloco de NPC; microcópia de cada estado (aqui só a regra e o texto-chave). **Passa para A5 (direção visual):** tipografia, espaçamento, cores, ícones, elevação, o `ADR-0006-direcao-visual.md`. **Passa para a Fase B:** implementação (rotas, componentes, service worker, outbox, `visualViewport`, `aria-live`).
+**Passa para A4 (wireframes/telas):** desenho pixel-level dos cartões do feed (8 tipos + pendentes), da folha (blocos e ordem), do painel de combate, do editor de ficha, do template (passos e estados de cada passo), do editor de nota e do bloco de NPC; microcópia de cada estado (aqui só a regra e o texto-chave) — **incluindo o bloco «Este dispositivo → Aparência» em A1** (feito no card T). **Passa para A5 (direção visual):** tipografia, espaçamento, cores, ícones, elevação, o `ADR-0006-direcao-visual.md` e a sobrescrita de tokens do tema claro (`ADR-0009`, feita no card T). **Passa para A6 (mockups) e Fase B:** mockups, protótipo, critérios e validação **nos dois temas**; implementação (rotas, componentes, service worker, outbox, `visualViewport`, `aria-live`, script de tema antes do paint).
 
 **Não decidido aqui (por não ser arquitetura de informação):** orientação da folha em duas colunas no desktop (A4); gesto/atalho opcional de teclado além de Enter/Shift+Enter; texto final do glossário (A4/A5).
 
 **Não verificável (com motivo):** telas/comportamento de cliente do original (`web/` proibido); crônica AR-5 e «kit sessão zero» (doc fora da lista) — a superfície «crônica» aqui é `[D]` sobre sessões + notas vinculadas [V 00 §5.6]; «reusar lineup anterior» (sem rota); veredito por CA (servidor guarda só CD); `NOTICE.md` (fora da lista). Política de reconexão (códigos 4401/4403/1008/1013 são `[V]`; backoff explícito é `[D]`).
 
-**Mudanças que só o dono autoriza (exigem servidor):** rótulo da rolagem viajar para todos; PV de combatente avulso; sair da campanha pelo jogador; reset do GM; aceite de convite com conta existente; crônica no servidor; preferência de ajuda no servidor. Nada disso está prometido nas telas acima.
+**Mudanças que só o dono autoriza (exigem servidor):** rótulo da rolagem viajar para todos; PV de combatente avulso; sair da campanha pelo jogador; reset do GM; aceite de convite com conta existente; crônica no servidor; preferência de ajuda no servidor; **tema por usuário no servidor** (ADR-0009 — hoje é do dispositivo). Nada disso está prometido nas telas acima.
 
 ---
 
@@ -685,6 +706,7 @@ O WS fica assinado em toda a campanha (não só na Mesa): eventos de combate, `h
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0003-templates-de-personagem.md` — template como produtor de `sheet` (5 decisões, 2 escritas, limites do catálogo).
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0004-chat-e-rolagem-ao-vivo.md` — compositor único em 2 linhas, Rolar em 1 gesto, resultado auditável, fila.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0005-cortes-menos-e-mais.md` — política «raro desce», padrões sensatos, 24 cortes ratificados e o que exigiria servidor.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0009-tema-claro.md` — escuro padrão + claro por sobrescrita de tokens; controle em Ajuda → Este dispositivo → Aparência; preferência do dispositivo.
 - `C:\Users\jonna\Documents\mestral-rpg-app\docs\` — `pwa.md` (cache escopado, outbox 50, banners, instalação), `fichas.md` (derivados, dano/descanso no cliente, 409), `combate.md` (CD opcional, veredito no cliente), `catalogo-mesa.md` (NPCs por 18 campos, notas, sessões), `exportacao.md` (v2, exclusões).
 - `C:\Users\jonna\Documents\mestral-rpg-app\server\src\routes\` — rotas que definem o que existe (ex.: `invites.route.js` 409 `email_taken`; `password-reset.route.js` alvo `player`; `transfer.route.js` export/import).
 - `C:\Users\jonna\Documents\mestral-rpg-app\server\migrations\` — schema que sustenta as decisões (um combate ativo por campanha; `events` como fonte do histórico).

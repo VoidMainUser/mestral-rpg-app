@@ -3,10 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <title>Mestral RPG · Design system A5 — direção visual «Vela e tinta»</title>
-<meta name="description" content="Design system da reconstrução UI-driven do Mestral RPG (Card A5): tokens, 21 componentes com todos os estados, contraste AA medido e alvos ≥ 44 px.">
+<meta name="description" content="Design system da reconstrução UI-driven do Mestral RPG (Card A5 + tema claro do card T): tokens escuro (padrão) e claro, 22 componentes com todos os estados, contraste AA medido nos dois temas e alvos ≥ 44 px.">
 <link rel="icon" href="data:,">
+<script>
+/* Tema aplicado ANTES do primeiro paint (sem piscar). Padrão = escuro; NADA liga o claro sozinho
+   por prefers-color-scheme — só a escolha gravada neste dispositivo (ADR-0009). */
+(function(){
+  try{
+    if(localStorage.getItem("mestral.tema") === "claro"){ document.documentElement.setAttribute("data-tema","claro"); }
+  }catch(e){}
+})();
+</script>
 <style>
 /* =====================================================================
    Mestral RPG — Design System A5 · direção visual «Vela e tinta»
@@ -139,10 +148,75 @@
 }
 
 /* =====================================================================
+   TEMA CLARO — sobrescrita dos MESMOS tokens semânticos (ADR-0009)
+   Escuro é o padrão (:root). html[data-tema="claro"] troca a paleta;
+   nenhum componente é duplicado — todo .ms-* lê os mesmos nomes de token.
+   "Papel ao sol": mesa de dia, luz do dia — não compete com «Vela e tinta».
+   ===================================================================== */
+html[data-tema="claro"]{
+  /* superfícies — papel quente: fundo < cartão < campo; pressionado desce */
+  --cor-fundo: #ece3d0;
+  --cor-superficie-1: #faf5e9;
+  --cor-superficie-2: #fffcf4;
+  --cor-superficie-3: #e4d9c1;
+  --cor-superficie-selecionada: #f7e7c2;
+  --cor-linha: #d6c9ae;
+  --cor-linha-forte: #8a7a5f;
+  --cor-borda-campo: #75664c;
+
+  /* texto — tinta escura sobre papel (o inverso do pergaminho) */
+  --cor-texto: #1f180e;
+  --cor-texto-2: #473d2e;
+  --cor-texto-3: #615642;
+  --cor-texto-desabilitado: #958974;
+  --cor-texto-sobre-primaria: #fffdf7;
+  --cor-texto-sobre-destrutivo: #ffffff;
+
+  /* ação — âmbar fundo (o âmbar de chama não passa AA como texto sobre papel) */
+  --cor-primaria: #82540a;
+  --cor-primaria-hover: #6c4505;
+  --cor-primaria-pressionada: #573703;
+  --cor-primaria-suave: #f7e7c2;
+  --cor-destrutivo: #b23a31;
+  --cor-destrutivo-hover: #c1483f;
+  --cor-destrutivo-pressionado: #97302a;
+  --cor-destrutivo-borda: #b23a31;
+  --cor-foco: #1f5f99;
+
+  /* semântica — texto escuro em fundo tingido claro; borda mais firme */
+  --cor-sucesso: #1e6b3f;
+  --cor-sucesso-fundo: #e3f2e7;
+  --cor-sucesso-borda: #3f8a5e;
+  --cor-aviso: #7a5200;
+  --cor-aviso-fundo: #fbf0d2;
+  --cor-aviso-borda: #a8791f;
+  --cor-erro: #9b2c22;
+  --cor-erro-fundo: #fbe4e0;
+  --cor-erro-borda: #b85248;
+  --cor-info: #1b5a86;
+  --cor-info-fundo: #e2eef8;
+  --cor-info-borda: #3f7fa8;
+
+  /* participantes — tons profundos: nome legível sobre papel e avatar com texto claro */
+  --cor-participante-1: #8a4a00;
+  --cor-participante-2: #3c6b1f;
+  --cor-participante-3: #155f86;
+  --cor-participante-4: #6f3d85;
+  --cor-participante-5: #6b5400;
+  --cor-participante-6: #99403f;
+
+  /* sombras — curtas e quentes, para superfícies claras */
+  --sombra-1: 0 1px 2px rgba(60,45,20,.16);
+  --sombra-2: 0 6px 16px rgba(60,45,20,.20);
+  --sombra-3: 0 16px 40px rgba(60,45,20,.24);
+}
+
+/* =====================================================================
    BASE E DOCUMENTO (.ds-)
    ===================================================================== */
 *, *::before, *::after{ box-sizing: border-box; }
 html{ color-scheme: dark; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html[data-tema="claro"]{ color-scheme: light; }
 body{
   margin: 0; background: var(--cor-fundo); color: var(--cor-texto);
   font-family: var(--fonte-ui); font-size: var(--t-md); line-height: var(--lh-corpo);
@@ -207,10 +281,12 @@ code, kbd, pre, samp{ font-family: var(--fonte-dado); }
 
 .ds-nav{
   position: sticky; top: 0; z-index: 6; margin-top: var(--esp-6);
-  background: rgba(18,16,13,.95); border-top: 1px solid var(--cor-linha); border-bottom: 1px solid var(--cor-linha);
+  display: flex; align-items: center; gap: 8px;
+  background: var(--cor-fundo); background: color-mix(in srgb, var(--cor-fundo) 95%, transparent);
+  border-top: 1px solid var(--cor-linha); border-bottom: 1px solid var(--cor-linha);
 }
 .ds-nav ul{
-  max-width: 1180px; margin: 0 auto; padding: 0 16px; list-style: none;
+  flex: 1 1 auto; min-width: 0; margin: 0 auto; padding: 0 16px; list-style: none;
   display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin;
 }
 .ds-nav a{
@@ -222,7 +298,7 @@ code, kbd, pre, samp{ font-family: var(--fonte-dado); }
 .ds-nav a[aria-current="true"]{ color: var(--cor-texto); border-bottom-color: var(--cor-primaria); }
 
 .ds-main{ max-width: 1180px; margin: 0 auto; padding: 0 24px 88px; }
-.ds-secao{ padding-top: var(--esp-8); scroll-margin-top: 60px; }
+.ds-secao{ padding-top: var(--esp-8); scroll-margin-top: 70px; }
 .ds-secao > h2{
   margin: 0 0 var(--esp-4); padding-bottom: var(--esp-3); text-wrap: balance;
   font-family: var(--fonte-titulo); font-size: clamp(24px, 3.4vw, 32px); line-height: var(--lh-titulo);
@@ -665,6 +741,7 @@ a.ms-cartao:active, .ms-cartao--clicavel:active, .ms-cartao--clicavel.is-pressio
    ===================================================================== */
 dialog.ms-dialogo{ max-width: min(var(--largura-dialogo), calc(100vw - 24px)); width: 100%; margin: auto; padding: 0; border: 0; background: transparent; color: var(--cor-texto); }
 dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
+html[data-tema="claro"] dialog.ms-dialogo::backdrop{ background: rgba(60,48,28,.42); }
 .ms-dialogo__caixa{
   background: var(--cor-superficie-1); border: 1px solid var(--cor-linha-forte); border-radius: var(--raio-lg);
   box-shadow: var(--sombra-3); padding: var(--esp-5); display: flex; flex-direction: column; gap: var(--esp-3); width: 100%;
@@ -677,6 +754,7 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
 .ms-dialogo__acoes{ display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--esp-2); margin-top: var(--esp-2); }
 .ms-dialogo__acoes .ms-btn{ flex: 1 1 auto; }
 .ds-scrim{ background: rgba(8,7,5,.72); border: 1px dashed var(--cor-linha-forte); border-radius: var(--raio-lg); padding: var(--esp-5); display: flex; justify-content: center; }
+html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
 
 /* =====================================================================
    C16 · ESTADO VAZIO
@@ -935,6 +1013,39 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
 .ds-specimen-tipos p{ margin: 0; }
 
 /* =====================================================================
+   C22 · CONTROLE DE TEMA — segmented "Escuro | Claro" (e revisão do doc)
+   ===================================================================== */
+.ms-tema{
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+  background: var(--cor-superficie-2); border: 1px solid var(--cor-borda-campo);
+  border-radius: var(--raio-pilula); vertical-align: middle;
+}
+.ms-tema__opcao{
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: var(--alvo-min); min-height: var(--alvo-min); padding: 0 14px; margin: 0;
+  border: 1px solid transparent; border-radius: var(--raio-pilula); background: transparent;
+  color: var(--cor-texto-2); font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-forte);
+  line-height: 1; cursor: pointer; white-space: nowrap;
+  transition: background-color var(--dur-rapida) var(--ease-padrao), color var(--dur-rapida) var(--ease-padrao),
+              border-color var(--dur-rapida) var(--ease-padrao), transform var(--dur-rapida) var(--ease-saida);
+}
+.ms-tema__opcao svg{ width: 18px; height: 18px; flex: none; }
+.ms-tema__opcao:hover:not([aria-pressed="true"]):not(:disabled):not([aria-disabled="true"]),
+.ms-tema__opcao.is-hover{ background: var(--cor-superficie-3); color: var(--cor-texto); }
+.ms-tema__opcao:active:not(:disabled):not([aria-disabled="true"]), .ms-tema__opcao.is-pressionado{ transform: translateY(1px); }
+.ms-tema__opcao[aria-pressed="true"]{
+  background: var(--cor-superficie-selecionada); border-color: var(--cor-primaria);
+  color: var(--cor-texto); cursor: default;
+}
+.ms-tema__opcao[aria-pressed="true"] svg{ color: var(--cor-primaria); }
+.ms-tema__opcao:disabled, .ms-tema__opcao[aria-disabled="true"]{ color: var(--cor-texto-desabilitado); cursor: not-allowed; }
+.ms-tema__opcao:disabled svg, .ms-tema__opcao[aria-disabled="true"] svg{ color: var(--cor-texto-desabilitado); }
+
+/* Controle de revisão do documento, na barra fixa do design system */
+.ds-nav__tema{ display: flex; align-items: center; gap: 8px; flex: none; padding: 4px 12px 4px 0; }
+.ds-nav__tema-rot{ font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--cor-texto-3); font-weight: var(--peso-forte); white-space: nowrap; }
+
+/* =====================================================================
    RESPONSIVO DO DOCUMENTO
    ===================================================================== */
 @media (max-width: 860px){
@@ -942,6 +1053,9 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
   .ds-grade2{ grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px){
+  .ds-nav__tema-rot{ display: none; }
+  .ds-nav__tema{ padding-right: 8px; }
+  .ms-tema__opcao{ padding: 0 10px; }
   .ds-topo{ padding: 24px 12px 4px; }
   .ds-main{ padding: 0 12px 72px; }
   .ds-vivo{ padding: 12px 10px; }
@@ -998,12 +1112,14 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
   <symbol id="i-atualizar" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></symbol>
   <symbol id="i-copiar" viewBox="0 0 24 24"><path d="M9 9h11v11H9z"/><path d="M5 15H4V4h11v1"/></symbol>
   <symbol id="i-lupa" viewBox="0 0 24 24"><path d="M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
+  <symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
 </svg>
 
 <header class="ds-topo" id="topo">
   <p class="ds-kicker">Mestral RPG · Reconstrução UI-driven · Fase A (UX) · Card A5</p>
   <h1>Direção visual <em>«Vela e tinta»</em> — design system</h1>
-  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. Aqui estão os <b><span data-total-tokens>97</span> tokens</b>, os <b><span data-total-componentes>21</span> componentes com todos os estados</b>, o <b>contraste AA medido</b> e os <b>alvos ≥ 44 px</b> que o frontend e os mockups (A6) vão consumir.</p>
+  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. <b>O escuro é o padrão</b>; o <b>tema claro</b> («papel ao sol») é opção do dispositivo e usa <b>os mesmos tokens</b>, sobrescritos em <code>[data-tema="claro"]</code> — ADR-0009. Aqui estão os <b><span data-total-tokens>97</span> tokens</b>, os <b><span data-total-componentes>22</span> componentes com todos os estados</b>, o <b>contraste AA medido nos dois temas</b> e os <b>alvos ≥ 44 px</b> que o frontend e os mockups (A6) vão consumir.</p>
 
   <div class="ds-nota">
     <div>
@@ -1018,15 +1134,16 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
         <li><a href="#direcao">Direção</a> — a amostra 360×800 da Mesa e a paleta.</li>
         <li><a href="#contraste">Contraste AA</a> — razões <b>medidas no navegador</b>.</li>
         <li><a href="#alvos">Alvos</a> — medidas reais dos componentes (≥ 44 px).</li>
-        <li><a href="#componentes">Componentes</a> — 21 fichas com estados + anatomia.</li>
+        <li><a href="#componentes">Componentes</a> — 22 fichas com estados + anatomia (C22 = controle de tema).</li>
+        <li><a href="#tema">Tema claro</a> — tokens em 2.11, contraste nos dois temas em 3 e o C22 em 5.</li>
       </ul>
     </div>
     <div>
       <h2>Base e regras</h2>
-      <p>Vem de <code>ux/03-arquitetura-informacao.md</code> (abas, ajuda, estados), <code>ux/04-wireframes</code> (P1–P7) e ADR-0001..0005. Folha em branco: nada da interface original foi olhado. Fase A: sem código de produção. A decisão da direção está em <code>decisoes/ADR-0006-direcao-visual.md</code>.</p>
+      <p>Vem de <code>ux/03-arquitetura-informacao.md</code> (abas, ajuda, estados), <code>ux/04-wireframes</code> (P1–P7) e ADR-0001..0005. Folha em branco: nada da interface original foi olhado. Fase A: sem código de produção. A direção está em <code>decisoes/ADR-0006-direcao-visual.md</code> e o tema claro em <code>decisoes/ADR-0009-tema-claro.md</code>.</p>
     </div>
   </div>
-  <p class="ds-base">Data: 2026-12-29 · <span data-total-tokens>97</span> tokens · <span data-total-componentes>21</span> componentes · seções: Direção · Tokens · Contraste AA · Alvos · Componentes · Como consumir · Verificação.</p>
+  <p class="ds-base">Data: 2026-12-29 · <span data-total-tokens>97</span> tokens (escuro = <code>:root</code>; claro = sobrescrita de 44 em <code>[data-tema="claro"]</code>) · <span data-total-componentes>22</span> componentes · seções: Direção · Tokens · Contraste AA · Alvos · Componentes · Como consumir · Verificação. · <b>Tema desta página:</b> use o alternador na barra fixa (padrão = escuro).</p>
 </header>
 
 <nav class="ds-nav" aria-label="Índice do design system">
@@ -1039,6 +1156,13 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
     <li><a href="#consumir">6 · Como consumir</a></li>
     <li><a href="#verificacao">7 · Verificação</a></li>
   </ul>
+  <div class="ds-nav__tema">
+    <span class="ds-nav__tema-rot" aria-hidden="true">Tema da página</span>
+    <div class="ms-tema" data-tema-controle role="group" aria-label="Tema de revisão desta página (padrão: escuro)">
+      <button type="button" class="ms-tema__opcao" data-tema-opcao="escuro" aria-pressed="true"><svg class="ms-icone" aria-hidden="true"><use href="#i-lua"></use></svg>Escuro</button>
+      <button type="button" class="ms-tema__opcao" data-tema-opcao="claro" aria-pressed="false"><svg class="ms-icone" aria-hidden="true"><use href="#i-sol"></use></svg>Claro</button>
+    </div>
+  </div>
 </nav>
 
 <main id="conteudo" class="ds-main">
@@ -1051,8 +1175,8 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
   <div class="ds-principios">
     <div class="ds-principio">
       <span class="ds-principio__num">01</span>
-      <h3>Tinta quente, não preto</h3>
-      <p>Um só tema escuro: <code>--cor-fundo #12100d</code> → <code>--cor-superficie-1 #1c1915</code> → <code>--cor-superficie-2 #26221c</code>. Cartões sobem por tom e borda, não por brilho. O texto é pergaminho (15,6:1 no fundo).</p>
+      <h3>Tinta quente, não preto — e o claro é papel ao sol</h3>
+      <p><b>Escuro é o padrão</b> (a noite de jogo): <code>--cor-fundo #12100d</code> → <code>--cor-superficie-1 #1c1915</code> → <code>--cor-superficie-2 #26221c</code>; cartões sobem por tom e borda, não por brilho; texto em pergaminho (15,6:1 no fundo). O <b>claro</b> é a mesma mesa de dia — fundo <code>#ece3d0</code>, cartão <code>#faf5e9</code>, tinta <code>#1f180e</code> — e só liga por escolha do usuário no dispositivo (ADR-0009).</p>
     </div>
     <div class="ds-principio">
       <span class="ds-principio__num">02</span>
@@ -1139,35 +1263,35 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
           <span class="ms-dock__item"><svg class="ms-icone" aria-hidden="true"><use href="#i-biblioteca"/></svg>Biblioteca</span>
         </div>
       </div>
-      <figcaption class="ds-fig__legenda"><b>Amostra 360×800</b> (1:1; só uma amostra de direção — as telas completas são do card A6). Os componentes usados aqui estão nas fichas C1–C21.</figcaption>
+      <figcaption class="ds-fig__legenda"><b>Amostra 360×800</b> (1:1; só uma amostra de direção — as telas completas são do card A6). Os componentes usados aqui estão nas fichas C1–C22 (o tema troca a paleta, não o desenho).</figcaption>
     </figure>
 
     <div>
       <h3 class="ds-sub">A paleta em uma olhada</h3>
       <div class="ds-paleta">
-        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-fundo)"></span><small><b>Fundo</b>#12100d</small></div>
-        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-superficie-1)"></span><small><b>Superfície 1</b>#1c1915</small></div>
-        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-superficie-2)"></span><small><b>Superfície 2</b>#26221c</small></div>
-        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-superficie-3)"></span><small><b>Superfície 3</b>#332d24</small></div>
-        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-texto)"></span><small><b>Pergaminho</b>#f2e8d5</small></div>
-        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-texto-3)"></span><small><b>Texto 3</b>#a3967e</small></div>
-        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-primaria)"></span><small><b>Âmbar</b>#f0b24a</small></div>
-        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-destrutivo)"></span><small><b>Lacre</b>#b23a31</small></div>
-        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-foco)"></span><small><b>Foco · luar</b>#9bd4ff</small></div>
-        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-sucesso)"></span><small><b>Sucesso</b>#85d6a3</small></div>
-        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-erro)"></span><small><b>Erro</b>#ff9c90</small></div>
-        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-aviso)"></span><small><b>Aviso</b>#f4c66a</small></div>
+        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-fundo)"></span><small><b>Fundo</b>escuro #12100d<br>claro #ece3d0</small></div>
+        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-superficie-1)"></span><small><b>Superfície 1</b>escuro #1c1915<br>claro #faf5e9</small></div>
+        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-superficie-2)"></span><small><b>Superfície 2</b>escuro #26221c<br>claro #fffcf4</small></div>
+        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-superficie-3)"></span><small><b>Superfície 3</b>escuro #332d24<br>claro #e4d9c1</small></div>
+        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-texto)"></span><small><b>Pergaminho</b>escuro #f2e8d5<br>claro #1f180e</small></div>
+        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-texto-3)"></span><small><b>Texto 3</b>escuro #a3967e<br>claro #615642</small></div>
+        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-primaria)"></span><small><b>Âmbar</b>escuro #f0b24a<br>claro #82540a</small></div>
+        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-destrutivo)"></span><small><b>Lacre</b>escuro #b23a31<br>claro #b23a31</small></div>
+        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-foco)"></span><small><b>Foco · luar</b>escuro #9bd4ff<br>claro #1f5f99</small></div>
+        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-sucesso)"></span><small><b>Sucesso</b>escuro #85d6a3<br>claro #1e6b3f</small></div>
+        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-erro)"></span><small><b>Erro</b>escuro #ff9c90<br>claro #9b2c22</small></div>
+        <div class="ds-paleta__cor"><span class="ds-paleta__chip" style="background:var(--cor-aviso)"></span><small><b>Aviso</b>escuro #f4c66a<br>claro #7a5200</small></div>
       </div>
 
       <h3 class="ds-sub">O que esta direção recusa</h3>
       <ul class="ds-lista-solta">
-        <li><b>Dois temas / botão de tema:</b> o corte 20 (A2) já fixou uma apresentação só; «Vela e tinta» é a única.</li>
+        <li><b>Claro como padrão, «tema só automático pelo SO» ou tema por usuário no servidor:</b> o escuro continua sendo o padrão; o claro é um opção local do dispositivo (ADR-0009). Não é um segundo design nem uma paleta livre.</li>
         <li><b>Azul-marinho + ciano «app genérico»</b>, gradiente de marca, vidro fosco, neon — competem com o conteúdo da mesa e envelhecem rápido.</li>
         <li><b>Dado 3D, animação de rolagem, som:</b> fora de escopo (ADR-0015). O número é o espetáculo; o total é monoespaçado e grande.</li>
         <li><b>Cor como única informação:</b> todo estado tem selo textual; a cor reforça.</li>
         <li><b>Fonte externa, ícone de biblioteca, CDN:</b> só o que já está no aparelho; o único serviço é o próprio servidor.</li>
       </ul>
-      <p class="ds-p" style="font-size:var(--t-sm)">Decisão e alternativas descartadas: <code>decisoes/ADR-0006-direcao-visual.md</code>.</p>
+      <p class="ds-p" style="font-size:var(--t-sm)">Decisões e alternativas descartadas: <code>decisoes/ADR-0006-direcao-visual.md</code> (direção) e <code>decisoes/ADR-0009-tema-claro.md</code> (escuro padrão + claro por sobrescrita de tokens).</p>
     </div>
   </div>
 </section>
@@ -1175,7 +1299,8 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
 <!-- ============================================================ 2 · TOKENS -->
 <section id="tokens" class="ds-secao" aria-labelledby="tokens-t">
   <h2 id="tokens-t">2 · Tokens — valores nomeados em CSS custom properties</h2>
-  <p class="ds-p">Todos os valores vivem no <code>:root</code> deste arquivo (<b><span data-total-tokens>97</span> tokens</b>, contados pelo próprio JS). Componentes e mockups consomem <b>só tokens</b> — nenhum hex solto fora do <code>:root</code>. Nomes em pt-BR; <code>--esp-*</code> multiplica 4 px; <code>--t-*</code> é a escala tipográfica.</p>
+  <p class="ds-p">Todos os valores vivem no <code>:root</code> deste arquivo (<b><span data-total-tokens>97</span> tokens</b>, contados pelo próprio JS). Componentes e mockups consomem <b>só tokens</b> — nenhum hex solto fora do <code>:root</code> (nem no tema claro). Nomes em pt-BR; <code>--esp-*</code> multiplica 4 px; <code>--t-*</code> é a escala tipográfica.</p>
+  <p class="ds-p"><b>Dois temas, os mesmos nomes:</b> o <code>:root</code> é o <b>escuro (padrão)</b>; <code>html[data-tema="claro"]</code> sobrescreve <b>44 dos 97 tokens</b> (cor e sombra — tipografia, espaço, raio, movimento, medidas e camadas são iguais nos dois). As tabelas 2.1–2.5 mostram os valores do <b>escuro</b>; a <a href="#tema-claro">2.11</a> lista a sobrescrita do <b>claro</b> lado a lado. Nenhum componente é duplicado — todo <code>.ms-*</code> lê os mesmos nomes.</p>
 
   <h3 class="ds-sub">2.1 · Cor — superfícies e estrutura</h3>
   <div class="ds-tabela-rolagem">
@@ -1249,7 +1374,7 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
   </div>
 
   <h3 class="ds-sub">2.5 · Cor — participantes (fio do cartão, nome e avatar)</h3>
-  <p class="ds-p">Atribuição estável por membro da campanha, nesta ordem: 1 Brasa · 2 Musgo · 3 Mar · 4 Ameixa · 5 Ocre · 6 Coral. Todas passam AA de texto sobre <code>--cor-superficie-1</code> (mínimo 8,67:1, Ameixa) e servem de fundo para tinta escura em avatar (mínimo 9,05:1). A cor <b>nunca</b> é a única pista: o nome está sempre escrito ao lado.</p>
+  <p class="ds-p">Atribuição estável por membro da campanha, nesta ordem: 1 Brasa · 2 Musgo · 3 Mar · 4 Ameixa · 5 Ocre · 6 Coral. No escuro, todas passam AA de texto sobre <code>--cor-superficie-1</code> (mínimo 8,67:1, Ameixa) e servem de fundo para tinta escura em avatar (mínimo 9,05:1); no claro, viram tons profundos — texto sobre cartão ≥ 5,82:1 (Musgo) e texto claro sobre avatar ≥ 6,23:1 (Musgo). A cor <b>nunca</b> é a única pista: o nome está sempre escrito ao lado.</p>
   <div class="ds-tabela-rolagem">
     <table class="ds-tabela">
       <thead><tr><th>Token</th><th>Valor</th><th>Nome</th><th>Uso</th></tr></thead>
@@ -1386,6 +1511,61 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
     </table>
   </div>
   <p class="ds-p" style="font-size:var(--t-sm)">Ponto de virada mobile → desktop: <b>768 px</b> (o menor tablet em retrato). É uma <i>media query</i> fixa — CSS não aceita custom property em <code>@media</code> —, não um token.</p>
+
+  <h3 class="ds-sub" id="tema-claro">2.11 · Tema claro — sobrescrita dos mesmos tokens (44 de 97)</h3>
+  <p class="ds-p">O tema claro não é um segundo design: é o bloco <code>html[data-tema="claro"]{ … }</code> no topo deste arquivo, com os <b>mesmos nomes</b> do <code>:root</code> (escuro = padrão). Muda só cor e sombra: <b>papel quente</b> no lugar da tinta (fundo <code>#ece3d0</code> → cartão <code>#faf5e9</code> → campo <code>#fffcf4</code> → pressionado <code>#e4d9c1</code>), tinta escura no lugar do pergaminho, <b>âmbar fundo</b> <code>#82540a</code> (o âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel: só 1,73:1) com texto <code>#fffdf7</code>, luar profundo <code>#1f5f99</code> no foco, trio semântico em tons escuros sobre fundos tingidos claros e os 6 participantes em tons profundos. Hover/pressionado do primário escurecem (em vez de clarear) e o destrutivo é o mesmo lacre <code>#b23a31</code>. Aplicação: <code>data-tema="claro"</code> no <code>&lt;html&gt;</code>, antes do paint, só por escolha do dispositivo (C22, ADR-0009).</p>
+  <div class="ds-tabela-rolagem">
+    <table class="ds-tabela">
+      <caption>Tokens sobrescritos em <code>html[data-tema="claro"]</code> — 44 de 97 (os outros 53 são iguais nos dois temas)</caption>
+      <thead><tr><th>Token</th><th>Escuro (<code>:root</code>, padrão)</th><th>Claro (<code>[data-tema="claro"]</code>)</th><th>Uso</th></tr></thead>
+      <tbody>
+        <tr><td class="ds-token">--cor-fundo</td><td class="num">#12100d</td><td class="num">#ece3d0</td><td class="mut">Fundo do app</td></tr>
+        <tr><td class="ds-token">--cor-superficie-1</td><td class="num">#1c1915</td><td class="num">#faf5e9</td><td class="mut">Cartões, listas, cabeçalho, dock</td></tr>
+        <tr><td class="ds-token">--cor-superficie-2</td><td class="num">#26221c</td><td class="num">#fffcf4</td><td class="mut">Campos, hover, toast</td></tr>
+        <tr><td class="ds-token">--cor-superficie-3</td><td class="num">#332d24</td><td class="num">#e4d9c1</td><td class="mut">Pressionado, esqueleto, selo privado</td></tr>
+        <tr><td class="ds-token">--cor-superficie-selecionada</td><td class="num">#3a2f1c</td><td class="num">#f7e7c2</td><td class="mut">Selecionado / chip ligado (= primária suave)</td></tr>
+        <tr><td class="ds-token">--cor-linha</td><td class="num">#3d362c</td><td class="num">#d6c9ae</td><td class="mut">Divisor decorativo (1,5:1 — só separa)</td></tr>
+        <tr><td class="ds-token">--cor-linha-forte</td><td class="num">#7d6f58</td><td class="num">#8a7a5f</td><td class="mut">Borda de cartão clicável, divisor com função</td></tr>
+        <tr><td class="ds-token">--cor-borda-campo</td><td class="num">#8a7b62</td><td class="num">#75664c</td><td class="mut">Borda de campo, seleção, botão secundário</td></tr>
+        <tr><td class="ds-token">--cor-texto</td><td class="num">#f2e8d5</td><td class="num">#1f180e</td><td class="mut">Texto principal</td></tr>
+        <tr><td class="ds-token">--cor-texto-2</td><td class="num">#c4b79e</td><td class="num">#473d2e</td><td class="mut">Secundário: meta, rótulos, dica</td></tr>
+        <tr><td class="ds-token">--cor-texto-3</td><td class="num">#a3967e</td><td class="num">#615642</td><td class="mut">Terciário: hora, placeholder, legenda</td></tr>
+        <tr><td class="ds-token">--cor-texto-desabilitado</td><td class="num">#8b806d</td><td class="num">#958974</td><td class="mut">Desabilitado (isento de AA)</td></tr>
+        <tr><td class="ds-token">--cor-texto-sobre-primaria</td><td class="num">#1b1405</td><td class="num">#fffdf7</td><td class="mut">Texto sobre botão primário e avatar</td></tr>
+        <tr><td class="ds-token">--cor-texto-sobre-destrutivo</td><td class="num">#ffffff</td><td class="num">#ffffff</td><td class="mut">Texto do botão destrutivo</td></tr>
+        <tr><td class="ds-token">--cor-primaria</td><td class="num">#f0b24a</td><td class="num">#82540a</td><td class="mut">Ação primária, aba ativa, link, «Sua vez»</td></tr>
+        <tr><td class="ds-token">--cor-primaria-hover</td><td class="num">#f7c468</td><td class="num">#6c4505</td><td class="mut">Hover do primário</td></tr>
+        <tr><td class="ds-token">--cor-primaria-pressionada</td><td class="num">#d29a3a</td><td class="num">#573703</td><td class="mut">Pressionado do primário</td></tr>
+        <tr><td class="ds-token">--cor-primaria-suave</td><td class="num">#3a2f1c</td><td class="num">#f7e7c2</td><td class="mut">Fundo de seleção e «Próximo passo»</td></tr>
+        <tr><td class="ds-token">--cor-destrutivo</td><td class="num">#b23a31</td><td class="num">#b23a31</td><td class="mut">Botão destrutivo (mantido: lacre passa nos dois)</td></tr>
+        <tr><td class="ds-token">--cor-destrutivo-hover</td><td class="num">#c1483f</td><td class="num">#c1483f</td><td class="mut">Hover do destrutivo</td></tr>
+        <tr><td class="ds-token">--cor-destrutivo-pressionado</td><td class="num">#97302a</td><td class="num">#97302a</td><td class="mut">Pressionado do destrutivo</td></tr>
+        <tr><td class="ds-token">--cor-destrutivo-borda</td><td class="num">#e8847a</td><td class="num">#b23a31</td><td class="mut">Borda do destrutivo e de erro</td></tr>
+        <tr><td class="ds-token">--cor-foco</td><td class="num">#9bd4ff</td><td class="num">#1f5f99</td><td class="mut">Anel de foco (2 px, offset 2) — luar × luar profundo</td></tr>
+        <tr><td class="ds-token">--cor-sucesso</td><td class="num">#85d6a3</td><td class="num">#1e6b3f</td><td class="mut">Texto/ícone de sucesso, presença, «Passou»</td></tr>
+        <tr><td class="ds-token">--cor-sucesso-fundo</td><td class="num">#16281f</td><td class="num">#e3f2e7</td><td class="mut">Fundo de alerta e selo de sucesso</td></tr>
+        <tr><td class="ds-token">--cor-sucesso-borda</td><td class="num">#3f7d5e</td><td class="num">#3f8a5e</td><td class="mut">Borda de alerta e selo de sucesso</td></tr>
+        <tr><td class="ds-token">--cor-aviso</td><td class="num">#f4c66a</td><td class="num">#7a5200</td><td class="mut">Aviso, «Crítico», handout</td></tr>
+        <tr><td class="ds-token">--cor-aviso-fundo</td><td class="num">#2b2415</td><td class="num">#fbf0d2</td><td class="mut">Fundo de alerta e selo de aviso</td></tr>
+        <tr><td class="ds-token">--cor-aviso-borda</td><td class="num">#8a6f33</td><td class="num">#a8791f</td><td class="mut">Borda de alerta e selo de aviso</td></tr>
+        <tr><td class="ds-token">--cor-erro</td><td class="num">#ff9c90</td><td class="num">#9b2c22</td><td class="mut">Erro, «Falhou», campo inválido</td></tr>
+        <tr><td class="ds-token">--cor-erro-fundo</td><td class="num">#2c1614</td><td class="num">#fbe4e0</td><td class="mut">Fundo de alerta, toast e cartão rejeitado</td></tr>
+        <tr><td class="ds-token">--cor-erro-borda</td><td class="num">#b04a41</td><td class="num">#b85248</td><td class="mut">Borda de erro, campo inválido</td></tr>
+        <tr><td class="ds-token">--cor-info</td><td class="num">#9bd4ff</td><td class="num">#1b5a86</td><td class="mut">Sussurro, informação</td></tr>
+        <tr><td class="ds-token">--cor-info-fundo</td><td class="num">#14222e</td><td class="num">#e2eef8</td><td class="mut">Fundo de sussurro, alerta e banner info</td></tr>
+        <tr><td class="ds-token">--cor-info-borda</td><td class="num">#3d6e8f</td><td class="num">#3f7fa8</td><td class="mut">Borda de sussurro, alerta e banner info</td></tr>
+        <tr><td class="ds-token">--cor-participante-1</td><td class="num">#ffb86b</td><td class="num">#8a4a00</td><td class="mut">Brasa</td></tr>
+        <tr><td class="ds-token">--cor-participante-2</td><td class="num">#a5d68a</td><td class="num">#3c6b1f</td><td class="mut">Musgo</td></tr>
+        <tr><td class="ds-token">--cor-participante-3</td><td class="num">#82c9f0</td><td class="num">#155f86</td><td class="mut">Mar</td></tr>
+        <tr><td class="ds-token">--cor-participante-4</td><td class="num">#d9a3ec</td><td class="num">#6f3d85</td><td class="mut">Ameixa</td></tr>
+        <tr><td class="ds-token">--cor-participante-5</td><td class="num">#ecd27f</td><td class="num">#6b5400</td><td class="mut">Ocre</td></tr>
+        <tr><td class="ds-token">--cor-participante-6</td><td class="num">#ff9e9e</td><td class="num">#99403f</td><td class="mut">Coral</td></tr>
+        <tr><td class="ds-token">--sombra-1</td><td class="num">0 1px 2px rgba(0,0,0,.45)</td><td class="num">0 1px 2px rgba(60,45,20,.16)</td><td class="mut">Cartão em repouso</td></tr>
+        <tr><td class="ds-token">--sombra-2</td><td class="num">0 6px 16px rgba(0,0,0,.5)</td><td class="num">0 6px 16px rgba(60,45,20,.20)</td><td class="mut">Elemento elevado</td></tr>
+        <tr><td class="ds-token">--sombra-3</td><td class="num">0 16px 40px rgba(0,0,0,.6)</td><td class="num">0 16px 40px rgba(60,45,20,.24)</td><td class="mut">Diálogo, toast, amostra</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <!-- ============================================================ 3 · CONTRASTE -->
@@ -1393,45 +1573,63 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
   <h2 id="contraste-t">3 · Contraste AA — medido, não estimado</h2>
   <p class="ds-p"><b>Como foi medido:</b> cada linha tem uma amostra renderizada com as duas cores reais (<code>color</code> e <code>background-color</code> computados pelo navegador). O JS desta página lê <code>getComputedStyle</code> dessa amostra, aplica a fórmula de luminância relativa da WCAG 2.x (sRGB) e escreve a razão e o veredito na tabela ao abrir. Os valores abaixo já foram conferidos numa medição real (Chrome headless 158, 1440×1000) e são recalculados a cada carregamento. Limites: <b>4,5:1 para texto</b> (3:1 para texto grande ≥ 24 px ou ≥ 19 px negrito) e <b>3:1 para componentes e estados de UI</b> (borda de campo, anel de foco, borda de alerta, indicador de aba).</p>
   <div class="ds-resumo" aria-label="Resumo da medição de contraste">
-    <div><span>Menor razão de texto (AA)</span><b data-resumo="min-texto">4,68</b></div>
-    <div><span>Menor razão de UI (AA não-texto)</span><b data-resumo="min-ui">3,19</b></div>
-    <div><span>Pares medidos</span><b data-resumo="total-pares">39</b></div>
-    <div><span>Falhas</span><b data-resumo="falhas">0</b></div>
+    <div><span>Escuro · menor razão de texto (AA)</span><b id="resumo-min-texto-escuro">4,68</b></div>
+    <div><span>Escuro · menor razão de UI</span><b id="resumo-min-ui-escuro">3,19</b></div>
+    <div><span>Escuro · pares medidos</span><b id="resumo-total-pares-escuro">53</b></div>
+    <div><span>Escuro · falhas</span><b id="resumo-falhas-escuro">0</b></div>
+    <div><span>Claro · menor razão de texto (AA)</span><b id="resumo-min-texto-claro">4,92</b></div>
+    <div><span>Claro · menor razão de UI</span><b id="resumo-min-ui-claro">3,56</b></div>
+    <div><span>Claro · pares medidos</span><b id="resumo-total-pares-claro">53</b></div>
+    <div><span>Claro · falhas</span><b id="resumo-falhas-claro">0</b></div>
   </div>
-  <p class="ds-p" style="font-size:var(--t-sm)">O menor par de texto é <b>texto terciário sobre superfície pressionada</b> (4,68:1) — hora e dica são discretas por desenho, nunca abaixo de 12 px. O menor par de UI é a <b>borda de informação sobre cartão</b> (3,19:1); todas as bordas de campo ficam em 4,24:1 (S1) e 3,83:1 (S2).</p>
+  <p class="ds-p" style="font-size:var(--t-sm)">O JS mede a tabela <b>duas vezes</b> no carregamento: com a página no escuro e com <code>data-tema="claro"</code> (e devolve o tema escolhido pelo usuário em seguida). No <b>escuro</b>, o menor par de texto é <b>texto terciário sobre S3</b> (4,68:1) e o menor de UI é a <b>borda de informação sobre cartão</b> (3,19:1). No <b>claro</b>, o menor par de texto é <b>texto sobre destrutivo em hover</b> (4,92:1 — o lacre é o mesmo nos dois temas, com texto branco) e o menor de UI é a <b>borda de aviso sobre cartão</b> (3,56:1); o texto desabilitado continua isento (3,35:1 no claro, 4,07:1 no escuro). Os dois temas têm <b>53 pares, 0 falhas</b>.</p>
 
   <h3 class="ds-sub">3.1 · Texto (limite 4,5:1)</h3>
   <div class="ds-tabela-rolagem">
     <table class="ds-tabela">
-      <thead><tr><th>Par (amostra real)</th><th class="ds-col-token">Tokens</th><th>Razão</th><th>Veredito</th></tr></thead>
+      <thead><tr><th>Par (amostra real)</th><th class="ds-col-token">Tokens</th><th>Escuro · razão</th><th>Escuro · veredito</th><th>Claro · razão</th><th>Claro · veredito</th></tr></thead>
       <tbody>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-fundo)">Aa</span>Texto principal sobre fundo</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-fundo</code></td><td class="num" data-razao>15,63</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-superficie-1)">Aa</span>Texto principal sobre cartão (S1)</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao>14,41</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-superficie-2)">Aa</span>Texto principal sobre campo / toast (S2)</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao>13,01</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-2);background:var(--cor-superficie-1)">Aa</span>Texto secundário sobre cartão (S1)</td><td class="ds-col-token"><code>--cor-texto-2</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao>8,85</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-2);background:var(--cor-superficie-2)">Aa</span>Texto secundário sobre campo (S2)</td><td class="ds-col-token"><code>--cor-texto-2</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao>7,99</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-3);background:var(--cor-superficie-1)">Aa</span>Texto terciário (hora, dica) sobre cartão (S1)</td><td class="ds-col-token"><code>--cor-texto-3</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao>6,02</td><td><span class="ds-veredito ok" data-veredito>AA ✓</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-3);background:var(--cor-superficie-2)">Aa</span>Texto terciário sobre campo (S2)</td><td class="ds-col-token"><code>--cor-texto-3</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao>5,44</td><td><span class="ds-veredito ok" data-veredito>AA ✓</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-3);background:var(--cor-superficie-3)">Aa</span>Texto terciário sobre pressionado (S3)</td><td class="ds-col-token"><code>--cor-texto-3</code> / <code>--cor-superficie-3</code></td><td class="num" data-razao>4,68</td><td><span class="ds-veredito ok" data-veredito>AA ✓</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-primaria);background:var(--cor-superficie-1)">Aa</span>Link / indicador âmbar sobre cartão (S1)</td><td class="ds-col-token"><code>--cor-primaria</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao>9,32</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-primaria);background:var(--cor-primaria)">Aa</span>Tinta sobre botão primário</td><td class="ds-col-token"><code>--cor-texto-sobre-primaria</code> / <code>--cor-primaria</code></td><td class="num" data-razao>9,72</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-primaria);background:var(--cor-primaria-hover)">Aa</span>Tinta sobre primário em hover</td><td class="ds-col-token"><code>--cor-texto-sobre-primaria</code> / <code>--cor-primaria-hover</code></td><td class="num" data-razao>11,36</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-primaria);background:var(--cor-primaria-pressionada)">Aa</span>Tinta sobre primário pressionado</td><td class="ds-col-token"><code>--cor-texto-sobre-primaria</code> / <code>--cor-primaria-pressionada</code></td><td class="num" data-razao>7,33</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-destrutivo);background:var(--cor-destrutivo)">Aa</span>Texto sobre botão destrutivo</td><td class="ds-col-token"><code>--cor-texto-sobre-destrutivo</code> / <code>--cor-destrutivo</code></td><td class="num" data-razao>5,93</td><td><span class="ds-veredito ok" data-veredito>AA ✓</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-destrutivo);background:var(--cor-destrutivo-hover)">Aa</span>Texto sobre destrutivo em hover</td><td class="ds-col-token"><code>--cor-texto-sobre-destrutivo</code> / <code>--cor-destrutivo-hover</code></td><td class="num" data-razao>4,92</td><td><span class="ds-veredito ok" data-veredito>AA ✓</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-destrutivo);background:var(--cor-destrutivo-pressionado)">Aa</span>Texto sobre destrutivo pressionado</td><td class="ds-col-token"><code>--cor-texto-sobre-destrutivo</code> / <code>--cor-destrutivo-pressionado</code></td><td class="num" data-razao>7,58</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-primaria-suave)">Aa</span>Texto sobre seleção / «Próximo passo»</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-primaria-suave</code></td><td class="num" data-razao>10,78</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-2);background:var(--cor-primaria-suave)">Aa</span>Texto secundário sobre seleção</td><td class="ds-col-token"><code>--cor-texto-2</code> / <code>--cor-primaria-suave</code></td><td class="num" data-razao>6,62</td><td><span class="ds-veredito ok" data-veredito>AA ✓</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-erro);background:var(--cor-erro-fundo)">Aa</span>Erro sobre fundo de erro (alerta, toast)</td><td class="ds-col-token"><code>--cor-erro</code> / <code>--cor-erro-fundo</code></td><td class="num" data-razao>8,45</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-erro-fundo)">Aa</span>Texto sobre fundo de erro</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-erro-fundo</code></td><td class="num" data-razao>14,03</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-aviso);background:var(--cor-aviso-fundo)">Aa</span>Aviso sobre fundo de aviso</td><td class="ds-col-token"><code>--cor-aviso</code> / <code>--cor-aviso-fundo</code></td><td class="num" data-razao>9,61</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-sucesso);background:var(--cor-sucesso-fundo)">Aa</span>Sucesso sobre fundo de sucesso</td><td class="ds-col-token"><code>--cor-sucesso</code> / <code>--cor-sucesso-fundo</code></td><td class="num" data-razao>8,95</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-info);background:var(--cor-info-fundo)">Aa</span>Informação sobre fundo de informação</td><td class="ds-col-token"><code>--cor-info</code> / <code>--cor-info-fundo</code></td><td class="num" data-razao>10,21</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-info-fundo)">Aa</span>Texto sobre fundo de sussurro</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-info-fundo</code></td><td class="num" data-razao>13,31</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-2);background:var(--cor-info-fundo)">Aa</span>Texto secundário sobre fundo de sussurro</td><td class="ds-col-token"><code>--cor-texto-2</code> / <code>--cor-info-fundo</code></td><td class="num" data-razao>8,18</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-participante-4);background:var(--cor-superficie-1)">Aa</span>Participante mais claro (Ameixa) sobre cartão</td><td class="ds-col-token"><code>--cor-participante-4</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao>8,67</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-primaria);background:var(--cor-participante-4)">Aa</span>Tinta escura sobre avatar (Ameixa)</td><td class="ds-col-token"><code>--cor-texto-sobre-primaria</code> / <code>--cor-participante-4</code></td><td class="num" data-razao>9,05</td><td><span class="ds-veredito ok" data-veredito>AA ✓ (AAA)</span></td></tr>
-        <tr data-contraste data-min="3" data-isento><td><span class="ds-amostra" style="color:var(--cor-texto-desabilitado);background:var(--cor-superficie-2)">Aa</span>Texto desabilitado sobre campo (isento de AA)</td><td class="ds-col-token"><code>--cor-texto-desabilitado</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao>4,07</td><td><span class="ds-veredito isento" data-veredito>isento</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-fundo)">Aa</span>Texto principal sobre fundo</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-fundo</code></td><td class="num" data-razao="escuro">15,63</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">13,78</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-superficie-1)">Aa</span>Texto principal sobre cartão (S1)</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">14,41</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">16,15</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-superficie-2)">Aa</span>Texto principal sobre campo / toast (S2)</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">13,01</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">17,14</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-2);background:var(--cor-superficie-1)">Aa</span>Texto secundário sobre cartão (S1)</td><td class="ds-col-token"><code>--cor-texto-2</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">8,85</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">9,77</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-2);background:var(--cor-superficie-2)">Aa</span>Texto secundário sobre campo (S2)</td><td class="ds-col-token"><code>--cor-texto-2</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">7,99</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">10,37</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-3);background:var(--cor-superficie-1)">Aa</span>Texto terciário (hora, dica) sobre cartão (S1)</td><td class="ds-col-token"><code>--cor-texto-3</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">6,02</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">6,61</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-3);background:var(--cor-superficie-2)">Aa</span>Texto terciário sobre campo (S2)</td><td class="ds-col-token"><code>--cor-texto-3</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">5,44</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">7,02</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-3);background:var(--cor-superficie-3)">Aa</span>Texto terciário sobre pressionado (S3)</td><td class="ds-col-token"><code>--cor-texto-3</code> / <code>--cor-superficie-3</code></td><td class="num" data-razao="escuro">4,68</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">5,14</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-primaria);background:var(--cor-superficie-1)">Aa</span>Link / indicador âmbar sobre cartão (S1)</td><td class="ds-col-token"><code>--cor-primaria</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">9,32</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">5,99</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-primaria);background:var(--cor-superficie-2)">Aa</span>Link / indicador âmbar sobre campo / toast (S2)</td><td class="ds-col-token"><code>--cor-primaria</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">8,41</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">6,36</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-primaria);background:var(--cor-fundo)">Aa</span>Link / indicador âmbar sobre fundo</td><td class="ds-col-token"><code>--cor-primaria</code> / <code>--cor-fundo</code></td><td class="num" data-razao="escuro">10,10</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">5,11</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-primaria);background:var(--cor-primaria)">Aa</span>Texto sobre botão primário</td><td class="ds-col-token"><code>--cor-texto-sobre-primaria</code> / <code>--cor-primaria</code></td><td class="num" data-razao="escuro">9,72</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">6,41</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-primaria);background:var(--cor-primaria-hover)">Aa</span>Texto sobre primário em hover</td><td class="ds-col-token"><code>--cor-texto-sobre-primaria</code> / <code>--cor-primaria-hover</code></td><td class="num" data-razao="escuro">11,36</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">8,29</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-primaria);background:var(--cor-primaria-pressionada)">Aa</span>Texto sobre primário pressionado</td><td class="ds-col-token"><code>--cor-texto-sobre-primaria</code> / <code>--cor-primaria-pressionada</code></td><td class="num" data-razao="escuro">7,33</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">10,57</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-destrutivo);background:var(--cor-destrutivo)">Aa</span>Texto sobre botão destrutivo</td><td class="ds-col-token"><code>--cor-texto-sobre-destrutivo</code> / <code>--cor-destrutivo</code></td><td class="num" data-razao="escuro">5,93</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">5,93</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-destrutivo);background:var(--cor-destrutivo-hover)">Aa</span>Texto sobre destrutivo em hover</td><td class="ds-col-token"><code>--cor-texto-sobre-destrutivo</code> / <code>--cor-destrutivo-hover</code></td><td class="num" data-razao="escuro">4,92</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">4,92</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-destrutivo);background:var(--cor-destrutivo-pressionada)">Aa</span>Texto sobre destrutivo pressionado</td><td class="ds-col-token"><code>--cor-texto-sobre-destrutivo</code> / <code>--cor-destrutivo-pressionada</code></td><td class="num" data-razao="escuro">7,58</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">7,58</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-primaria-suave)">Aa</span>Texto sobre seleção / «Próximo passo»</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-primaria-suave</code></td><td class="num" data-razao="escuro">10,78</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">14,36</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-2);background:var(--cor-primaria-suave)">Aa</span>Texto secundário sobre seleção</td><td class="ds-col-token"><code>--cor-texto-2</code> / <code>--cor-primaria-suave</code></td><td class="num" data-razao="escuro">6,62</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">8,69</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-erro);background:var(--cor-erro-fundo)">Aa</span>Erro sobre fundo de erro (alerta, toast)</td><td class="ds-col-token"><code>--cor-erro</code> / <code>--cor-erro-fundo</code></td><td class="num" data-razao="escuro">8,45</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">6,22</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-erro-fundo)">Aa</span>Texto sobre fundo de erro</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-erro-fundo</code></td><td class="num" data-razao="escuro">14,03</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">14,45</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-aviso);background:var(--cor-aviso-fundo)">Aa</span>Aviso sobre fundo de aviso</td><td class="ds-col-token"><code>--cor-aviso</code> / <code>--cor-aviso-fundo</code></td><td class="num" data-razao="escuro">9,61</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">6,10</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-aviso-fundo)">Aa</span>Texto sobre fundo de aviso</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-aviso-fundo</code></td><td class="num" data-razao="escuro">12,65</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">15,47</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-sucesso);background:var(--cor-sucesso-fundo)">Aa</span>Sucesso sobre fundo de sucesso</td><td class="ds-col-token"><code>--cor-sucesso</code> / <code>--cor-sucesso-fundo</code></td><td class="num" data-razao="escuro">8,95</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">5,61</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-sucesso-fundo)">Aa</span>Texto sobre fundo de sucesso</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-sucesso-fundo</code></td><td class="num" data-razao="escuro">12,73</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">15,16</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-info);background:var(--cor-info-fundo)">Aa</span>Informação sobre fundo de informação</td><td class="ds-col-token"><code>--cor-info</code> / <code>--cor-info-fundo</code></td><td class="num" data-razao="escuro">10,21</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">6,25</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-info-fundo)">Aa</span>Texto sobre fundo de sussurro</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-info-fundo</code></td><td class="num" data-razao="escuro">13,31</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">14,91</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-2);background:var(--cor-info-fundo)">Aa</span>Texto secundário sobre fundo de sussurro</td><td class="ds-col-token"><code>--cor-texto-2</code> / <code>--cor-info-fundo</code></td><td class="num" data-razao="escuro">8,18</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">9,02</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-participante-1);background:var(--cor-superficie-1)">Aa</span>Participante 1 (Brasa) sobre cartão</td><td class="ds-col-token"><code>--cor-participante-1</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">10,27</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">6,31</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-participante-2);background:var(--cor-superficie-1)">Aa</span>Participante 2 (Musgo) sobre cartão</td><td class="ds-col-token"><code>--cor-participante-2</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">10,49</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">5,82</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-participante-3);background:var(--cor-superficie-1)">Aa</span>Participante 3 (Mar) sobre cartão</td><td class="ds-col-token"><code>--cor-participante-3</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">9,64</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">6,41</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-participante-4);background:var(--cor-superficie-1)">Aa</span>Participante 4 (Ameixa) sobre cartão</td><td class="ds-col-token"><code>--cor-participante-4</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">8,67</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">7,20</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-participante-5);background:var(--cor-superficie-1)">Aa</span>Participante 5 (Ocre) sobre cartão</td><td class="ds-col-token"><code>--cor-participante-5</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">11,75</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">6,67</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-participante-6);background:var(--cor-superficie-1)">Aa</span>Participante 6 (Coral) sobre cartão</td><td class="ds-col-token"><code>--cor-participante-6</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">8,87</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">6,11</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-primaria);background:var(--cor-participante-1)">Aa</span>Texto sobre avatar (Brasa)</td><td class="ds-col-token"><code>--cor-texto-sobre-primaria</code> / <code>--cor-participante-1</code></td><td class="num" data-razao="escuro">10,72</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">6,75</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-primaria);background:var(--cor-participante-2)">Aa</span>Texto sobre avatar (Musgo)</td><td class="ds-col-token"><code>--cor-texto-sobre-primaria</code> / <code>--cor-participante-2</code></td><td class="num" data-razao="escuro">10,95</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">6,23</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-primaria);background:var(--cor-participante-3)">Aa</span>Texto sobre avatar (Mar)</td><td class="ds-col-token"><code>--cor-texto-sobre-primaria</code> / <code>--cor-participante-3</code></td><td class="num" data-razao="escuro">10,06</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">6,85</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-primaria);background:var(--cor-participante-4)">Aa</span>Texto sobre avatar (Ameixa)</td><td class="ds-col-token"><code>--cor-texto-sobre-primaria</code> / <code>--cor-participante-4</code></td><td class="num" data-razao="escuro">9,05</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">7,70</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-primaria);background:var(--cor-participante-5)">Aa</span>Texto sobre avatar (Ocre)</td><td class="ds-col-token"><code>--cor-texto-sobre-primaria</code> / <code>--cor-participante-5</code></td><td class="num" data-razao="escuro">12,27</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">7,14</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-primaria);background:var(--cor-participante-6)">Aa</span>Texto sobre avatar (Coral)</td><td class="ds-col-token"><code>--cor-texto-sobre-primaria</code> / <code>--cor-participante-6</code></td><td class="num" data-razao="escuro">9,26</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">6,53</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="3" data-isento><td><span class="ds-amostra" style="color:var(--cor-texto-desabilitado);background:var(--cor-superficie-2)">Aa</span>Texto desabilitado sobre campo (isento de AA)</td><td class="ds-col-token"><code>--cor-texto-desabilitado</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">4,07</td><td><span class="ds-veredito isento" data-veredito="escuro">isento</span></td><td class="num" data-razao="claro">3,35</td><td><span class="ds-veredito isento" data-veredito="claro">isento</span></td></tr>
       </tbody>
     </table>
   </div>
@@ -1439,34 +1637,37 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
   <h3 class="ds-sub">3.2 · Componentes e estados de UI (limite 3:1)</h3>
   <div class="ds-tabela-rolagem">
     <table class="ds-tabela">
-      <thead><tr><th>Par (amostra real)</th><th class="ds-col-token">Tokens</th><th>Razão</th><th>Veredito</th></tr></thead>
+      <thead><tr><th>Par (amostra real)</th><th class="ds-col-token">Tokens</th><th>Escuro · razão</th><th>Escuro · veredito</th><th>Claro · razão</th><th>Claro · veredito</th></tr></thead>
       <tbody>
-        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-foco);background:var(--cor-fundo)">Aa</span>Anel de foco sobre fundo</td><td class="ds-col-token"><code>--cor-foco</code> / <code>--cor-fundo</code></td><td class="num" data-razao>11,99</td><td><span class="ds-veredito ok" data-veredito>UI ✓</span></td></tr>
-        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-foco);background:var(--cor-superficie-1)">Aa</span>Anel de foco sobre cartão (S1)</td><td class="ds-col-token"><code>--cor-foco</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao>11,05</td><td><span class="ds-veredito ok" data-veredito>UI ✓</span></td></tr>
-        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-foco);background:var(--cor-superficie-2)">Aa</span>Anel de foco sobre campo (S2)</td><td class="ds-col-token"><code>--cor-foco</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao>9,98</td><td><span class="ds-veredito ok" data-veredito>UI ✓</span></td></tr>
-        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-borda-campo);background:var(--cor-superficie-1)">Aa</span>Borda de campo sobre cartão (S1)</td><td class="ds-col-token"><code>--cor-borda-campo</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao>4,24</td><td><span class="ds-veredito ok" data-veredito>UI ✓</span></td></tr>
-        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-borda-campo);background:var(--cor-superficie-2)">Aa</span>Borda de campo sobre campo (S2)</td><td class="ds-col-token"><code>--cor-borda-campo</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao>3,83</td><td><span class="ds-veredito ok" data-veredito>UI ✓</span></td></tr>
-        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-borda-campo);background:var(--cor-superficie-3)">Aa</span>Borda de campo sobre pressionado (S3)</td><td class="ds-col-token"><code>--cor-borda-campo</code> / <code>--cor-superficie-3</code></td><td class="num" data-razao>3,30</td><td><span class="ds-veredito ok" data-veredito>UI ✓</span></td></tr>
-        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-linha-forte);background:var(--cor-superficie-1)">Aa</span>Borda de cartão clicável sobre cartão (S1)</td><td class="ds-col-token"><code>--cor-linha-forte</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao>3,57</td><td><span class="ds-veredito ok" data-veredito>UI ✓</span></td></tr>
-        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-destrutivo-borda);background:var(--cor-superficie-1)">Aa</span>Borda do botão destrutivo sobre cartão</td><td class="ds-col-token"><code>--cor-destrutivo-borda</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao>6,68</td><td><span class="ds-veredito ok" data-veredito>UI ✓</span></td></tr>
-        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-erro-borda);background:var(--cor-superficie-1)">Aa</span>Borda de erro sobre cartão</td><td class="ds-col-token"><code>--cor-erro-borda</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao>3,25</td><td><span class="ds-veredito ok" data-veredito>UI ✓</span></td></tr>
-        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-aviso-borda);background:var(--cor-superficie-1)">Aa</span>Borda de aviso sobre cartão</td><td class="ds-col-token"><code>--cor-aviso-borda</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao>3,67</td><td><span class="ds-veredito ok" data-veredito>UI ✓</span></td></tr>
-        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-sucesso-borda);background:var(--cor-superficie-1)">Aa</span>Borda de sucesso sobre cartão</td><td class="ds-col-token"><code>--cor-sucesso-borda</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao>3,59</td><td><span class="ds-veredito ok" data-veredito>UI ✓</span></td></tr>
-        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-info-borda);background:var(--cor-superficie-1)">Aa</span>Borda de informação sobre cartão</td><td class="ds-col-token"><code>--cor-info-borda</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao>3,19</td><td><span class="ds-veredito ok" data-veredito>UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-foco);background:var(--cor-fundo)">Aa</span>Anel de foco sobre fundo</td><td class="ds-col-token"><code>--cor-foco</code> / <code>--cor-fundo</code></td><td class="num" data-razao="escuro">11,99</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">5,22</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-foco);background:var(--cor-superficie-1)">Aa</span>Anel de foco sobre cartão (S1)</td><td class="ds-col-token"><code>--cor-foco</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">11,05</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">6,12</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-foco);background:var(--cor-superficie-2)">Aa</span>Anel de foco sobre campo (S2)</td><td class="ds-col-token"><code>--cor-foco</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">9,98</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">6,49</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-borda-campo);background:var(--cor-superficie-1)">Aa</span>Borda de campo sobre cartão (S1)</td><td class="ds-col-token"><code>--cor-borda-campo</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">4,24</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">5,13</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-borda-campo);background:var(--cor-superficie-2)">Aa</span>Borda de campo sobre campo (S2)</td><td class="ds-col-token"><code>--cor-borda-campo</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">3,83</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">5,45</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-borda-campo);background:var(--cor-superficie-3)">Aa</span>Borda de campo sobre pressionado (S3)</td><td class="ds-col-token"><code>--cor-borda-campo</code> / <code>--cor-superficie-3</code></td><td class="num" data-razao="escuro">3,30</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">3,99</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-linha-forte);background:var(--cor-superficie-1)">Aa</span>Borda de cartão clicável sobre cartão (S1)</td><td class="ds-col-token"><code>--cor-linha-forte</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">3,57</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">3,84</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-destrutivo-borda);background:var(--cor-superficie-1)">Aa</span>Borda do botão destrutivo sobre cartão</td><td class="ds-col-token"><code>--cor-destrutivo-borda</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">6,68</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">5,45</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-erro-borda);background:var(--cor-superficie-1)">Aa</span>Borda de erro sobre cartão</td><td class="ds-col-token"><code>--cor-erro-borda</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">3,25</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">4,45</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-aviso-borda);background:var(--cor-superficie-1)">Aa</span>Borda de aviso sobre cartão</td><td class="ds-col-token"><code>--cor-aviso-borda</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">3,67</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">3,56</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-sucesso-borda);background:var(--cor-superficie-1)">Aa</span>Borda de sucesso sobre cartão</td><td class="ds-col-token"><code>--cor-sucesso-borda</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">3,59</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">3,85</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-info-borda);background:var(--cor-superficie-1)">Aa</span>Borda de informação sobre cartão</td><td class="ds-col-token"><code>--cor-info-borda</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">3,19</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">4,01</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
       </tbody>
     </table>
   </div>
-  <p class="ds-p" style="font-size:var(--t-sm)"><b>Não verificado / fora desta tabela:</b> contraste sobre retrato de personagem (o DS não usa imagem), sobre conteúdo dinâmico do usuário em cores livres (notas são texto puro) e estados <code>:hover</code> reais de dispositivos sem mouse. O botão destrutivo mede 6,68:1 de borda e 5,93:1 de texto sobre o preenchimento; em hover, 4,92:1 (ainda AA).</p>
+  <p class="ds-p" style="font-size:var(--t-sm)"><b>Não verificado / fora desta tabela:</b> contraste sobre retrato de personagem (o DS não usa imagem), sobre conteúdo dinâmico do usuário em cores livres (notas são texto puro) e estados <code>:hover</code> reais de dispositivos sem mouse. O botão destrutivo mede 6,68:1 de borda e 5,93:1 de texto sobre o preenchimento no escuro (5,45:1 de borda no claro); em hover, 4,92:1 nos dois (ainda AA). O anel de foco <code>#1f5f99</code> do claro fica em 5,22:1 no fundo, 6,12:1 em S1 e 6,49:1 em S2. A coluna «Claro» da tabela só é lida do navegador com o tema claro aplicado — o JS alterna o atributo e restaura o tema escolhido antes de pintar.</p>
 </section>
 
 <!-- ============================================================ 4 · ALVOS -->
 <section id="alvos" class="ds-secao" aria-labelledby="alvos-t">
   <h2 id="alvos-t">4 · Alvos ≥ 44 × 44 px — medidos nos componentes reais</h2>
-  <p class="ds-p"><b>Como foi medido:</b> o JS localiza o exemplo vivo de cada componente nesta página (<code>[data-medir]</code>), lê <code>getBoundingClientRect()</code> e escreve largura × altura e o lado menor na tabela. O mínimo é <code>--alvo-min: 44px</code>; no celular, ações primárias, campos e abas usam 48–56 px. Alvos vizinhos ficam a ≥ 8 px (<code>--esp-2</code>). Medido em 1440×1000; no celular (360) o dock continua com 5 × 72 px e o resto não encolhe abaixo de 44.</p>
+  <p class="ds-p"><b>Como foi medido:</b> o JS localiza o exemplo vivo de cada componente nesta página (<code>[data-medir]</code>), lê <code>getBoundingClientRect()</code> e escreve largura × altura e o lado menor na tabela. O mínimo é <code>--alvo-min: 44px</code>; no celular, ações primárias, campos e abas usam 48–56 px. Alvos vizinhos ficam a ≥ 8 px (<code>--esp-2</code>). A medição é feita <b>nos dois temas</b> (escuro e claro): os tamanhos não mudam com a paleta e as duas colunas do resumo registram o mesmo mínimo. Medido em 1440×1000; no celular (360) o dock continua com 5 × 72 px e o resto não encolhe abaixo de 44.</p>
   <div class="ds-resumo" aria-label="Resumo da medição de alvos">
-    <div><span>Menor lado medido</span><b data-resumo-alvo="min">44</b></div>
-    <div><span>Elementos medidos</span><b data-resumo-alvo="total">17</b></div>
-    <div><span>Abaixo de 44 px</span><b data-resumo-alvo="falhas">0</b></div>
+    <div><span>Escuro · menor lado</span><b id="resumo-alvo-min-escuro">44</b></div>
+    <div><span>Escuro · medidos</span><b id="resumo-alvo-total-escuro">18</b></div>
+    <div><span>Escuro · abaixo de 44 px</span><b id="resumo-alvo-falhas-escuro">0</b></div>
+    <div><span>Claro · menor lado</span><b id="resumo-alvo-min-claro">44</b></div>
+    <div><span>Claro · medidos</span><b id="resumo-alvo-total-claro">18</b></div>
+    <div><span>Claro · abaixo de 44 px</span><b id="resumo-alvo-falhas-claro">0</b></div>
   </div>
   <div class="ds-tabela-rolagem">
     <table class="ds-tabela">
@@ -1489,10 +1690,11 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
         <tr data-alvo-linha="dialogo-acao"><td>Ação do diálogo</td><td class="mut">C15 · «Cancelar»</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
         <tr data-alvo-linha="apontamento-entendi"><td>«Entendi» do apontamento</td><td class="mut">C19</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
         <tr data-alvo-linha="barra-acao"><td>Barra de ação primária (Rolar)</td><td class="mut">C21</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="tema-opcao"><td>Opção do controle de tema</td><td class="mut">C22 · «Escuro» / «Claro»</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
       </tbody>
     </table>
   </div>
-  <p class="ds-p" style="font-size:var(--t-sm)"><b>No celular (360×800):</b> cabeçalho 56 + área segura; compositor 2 × 48 + respiro; barra de ação 48; dock 56 + <code>env(safe-area-inset-bottom)</code> com 5 itens de 72 px. O botão «Rolar» do compositor é a barra de ação do polegar. O campo tem 16 px de fonte (sem zoom forçado no iOS). O teclado virtual sobe o compositor via <code>visualViewport</code> e recolhe o dock.</p>
+  <p class="ds-p" style="font-size:var(--t-sm)"><b>No celular (360×800):</b> cabeçalho 56 + área segura; compositor 2 × 48 + respiro; barra de ação 48; dock 56 + <code>env(safe-area-inset-bottom)</code> com 5 itens de 72 px. O botão «Rolar» do compositor é a barra de ação do polegar. O campo tem 16 px de fonte (sem zoom forçado no iOS). O teclado virtual sobe o compositor via <code>visualViewport</code> e recolhe o dock. O controle de tema (C22) ocupa a largura do cartão em Ajuda → Aparência: duas opções de 48 px de altura por 44 px de largura mínima, uma ao lado da outra.</p>
 </section>
 
 <!-- ============================================================ 5 · COMPONENTES -->
@@ -1578,7 +1780,7 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
         <li>Desabilitado real: <code>disabled</code>. Se precisa explicar por quê, ligue o motivo com <code>aria-describedby</code>.</li>
       </ul></div>
       <div><h4>Foco e teclado</h4><ul>
-        <li>Anel <code>2px solid var(--cor-foco)</code> com <code>outline-offset: 2px</code> — nunca removido; contraste 11,99:1 no fundo.</li>
+        <li>Anel <code>2px solid var(--cor-foco)</code> com <code>outline-offset: 2px</code> — nunca removido; contraste 11,99:1 no fundo escuro e 5,22:1 no claro.</li>
         <li><kbd>Enter</kbd> e <kbd>Espaço</kbd> acionam; a ordem é a do DOM (sem <code>tabindex</code> positivo).</li>
         <li>Enquanto carrega, não recebe novo clique; depois o foco continua no botão (ou vai ao primeiro erro).</li>
       </ul></div>
@@ -3107,6 +3309,78 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
   </details>
 </article>
 
+<!-- C22 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c22" aria-labelledby="c22-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C22</p>
+    <h3 id="c22-t">Controle de tema — «Escuro | Claro»</h3>
+    <p class="ds-comp__desc">O único jeito de trocar a pele: um <b>segmented</b> de duas opções, com rótulo visível e <code>aria-pressed</code>. <b>Escuro é o padrão</b>; <b>Claro</b> é opção <b>do dispositivo</b> (<code>localStorage</code>, chave <code>mestral.tema</code>), aplicada em <code>html[data-tema="claro"]</code> <b>antes do primeiro paint</b> — sem piscar e sem depender de <code>prefers-color-scheme</code>. Vive em <b>Ajuda → «Este dispositivo» → Aparência</b> (ux/03 §6.4); não fica no cabeçalho nem se repete por tela. Cada opção tem ≥ 44×44 px; o teclado e o leitor de tela são os nativos de <code>&lt;button&gt;</code>.</p>
+  </div>
+  <div class="ds-palco" role="group" aria-label="Estados do controle de tema">
+    <div class="ds-estado"><span class="ds-estado__rotulo">Escuro selecionado (padrão)</span>
+      <div class="ms-tema" role="group" aria-label="Tema — exemplo estático"><button type="button" class="ms-tema__opcao" aria-pressed="true"><svg class="ms-icone" aria-hidden="true"><use href="#i-lua"></use></svg>Escuro</button><button type="button" class="ms-tema__opcao" aria-pressed="false"><svg class="ms-icone" aria-hidden="true"><use href="#i-sol"></use></svg>Claro</button></div>
+    </div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">Claro selecionado</span>
+      <div class="ms-tema" role="group" aria-label="Tema — exemplo estático"><button type="button" class="ms-tema__opcao" aria-pressed="false"><svg class="ms-icone" aria-hidden="true"><use href="#i-lua"></use></svg>Escuro</button><button type="button" class="ms-tema__opcao" aria-pressed="true"><svg class="ms-icone" aria-hidden="true"><use href="#i-sol"></use></svg>Claro</button></div>
+    </div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">hover (opção não selecionada)</span>
+      <div class="ms-tema" role="group" aria-label="Tema — exemplo estático"><button type="button" class="ms-tema__opcao" aria-pressed="true"><svg class="ms-icone" aria-hidden="true"><use href="#i-lua"></use></svg>Escuro</button><button type="button" class="ms-tema__opcao is-hover" aria-pressed="false"><svg class="ms-icone" aria-hidden="true"><use href="#i-sol"></use></svg>Claro</button></div>
+    </div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">focus-visible</span>
+      <div class="ms-tema" role="group" aria-label="Tema — exemplo estático"><button type="button" class="ms-tema__opcao" aria-pressed="true"><svg class="ms-icone" aria-hidden="true"><use href="#i-lua"></use></svg>Escuro</button><button type="button" class="ms-tema__opcao is-foco" aria-pressed="false"><svg class="ms-icone" aria-hidden="true"><use href="#i-sol"></use></svg>Claro</button></div>
+    </div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">desabilitado</span>
+      <div class="ms-tema" role="group" aria-label="Tema — exemplo estático"><button type="button" class="ms-tema__opcao" aria-pressed="true" disabled><svg class="ms-icone" aria-hidden="true"><use href="#i-lua"></use></svg>Escuro</button><button type="button" class="ms-tema__opcao" aria-pressed="false" disabled><svg class="ms-icone" aria-hidden="true"><use href="#i-sol"></use></svg>Claro</button></div>
+    </div>
+  </div>
+  <div class="ds-vivo">
+    <p class="ds-vivo__rotulo">Ao vivo — troca o tema desta página inteira e guarda a escolha neste dispositivo</p>
+    <div class="ds-vivo__linha">
+      <div class="ms-tema" data-tema-controle role="group" aria-label="Tema (ao vivo)">
+        <button type="button" class="ms-tema__opcao" data-tema-opcao="escuro" aria-pressed="true"><svg class="ms-icone" aria-hidden="true"><use href="#i-lua"></use></svg>Escuro</button>
+        <button type="button" class="ms-tema__opcao" data-tema-opcao="claro" aria-pressed="false" data-medir="tema-opcao"><svg class="ms-icone" aria-hidden="true"><use href="#i-sol"></use></svg>Claro</button>
+      </div>
+      <span class="ms-selo ms-selo--neutro">Padrão: escuro</span>
+    </div>
+    <p class="ds-vivo__saida" id="c22-saida" role="status" aria-live="polite">Toque em «Claro»: a página inteira troca de tema na hora e a escolha fica em localStorage (mestral.tema). «Escuro» volta ao padrão.</p>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C22 · Controle de tema</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;!-- head: antes do CSS (sem piscar) --&gt;
+&lt;script&gt;
+  try{
+    if(localStorage.getItem("mestral.tema") === "claro")
+      document.documentElement.setAttribute("data-tema","claro");
+  }catch(e){}
+&lt;/script&gt;
+
+&lt;!-- Ajuda → Este dispositivo → Aparência --&gt;
+&lt;div class="ms-tema" role="group" aria-label="Tema"&gt;
+  &lt;button type="button" class="ms-tema__opcao"
+    data-tema-opcao="escuro" aria-pressed="true"&gt;Escuro&lt;/button&gt;
+  &lt;button type="button" class="ms-tema__opcao"
+    data-tema-opcao="claro" aria-pressed="false"&gt;Claro&lt;/button&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li><code>role="group"</code> + <code>aria-label="Tema"</code> no contêiner; cada opção é um <code>&lt;button&gt;</code> com <code>aria-pressed="true|false"</code> — o estado é lido sem depender de cor (a opção selecionada também ganha fundo, borda e ícone).</li>
+        <li>O rótulo é texto visível («Escuro», «Claro»); os ícones (lua/sol) são decorativos (<code>aria-hidden</code>).</li>
+        <li>Nada de <code>role="switch"</code> aqui: dois estados nomeados ficam mais claros em segmented; se um dia virar switch, é <code>role="switch"</code> + <code>aria-checked</code> e rótulo «Tema claro».</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>Alvo ≥ 44×44 por opção (48 de altura no cartão Ajuda); anel <code>2px solid var(--cor-foco)</code> offset 2 — 5,22:1 no fundo claro e 11,99:1 no escuro.</li>
+        <li><kbd>Tab</kbd> entra no grupo; <kbd>Enter</kbd>/<kbd>Espaço</kbd> acionam; <kbd>←</kbd>/<kbd>→</kbd>/<kbd>Home</kbd>/<kbd>End</kbd> movem e selecionam (melhoria do componente; o botão já funciona sozinho).</li>
+        <li>Ao trocar, o foco fica no botão acionado e a <code>role="status"</code> anuncia o tema aplicado.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-tema</code>, <code>.ms-tema__opcao</code> (estado real por <code>aria-pressed</code>; <code>.is-hover</code>/<code>.is-foco</code> só congelam estado neste documento).</li>
+        <li>Tokens: <code>--cor-superficie-2</code>, <code>--cor-superficie-selecionada</code>, <code>--cor-primaria</code>, <code>--cor-borda-campo</code>, <code>--cor-foco</code>, <code>--alvo-min</code>, <code>--raio-pilula</code>.</li>
+        <li>Persistência: <code>localStorage.mestral.tema</code> = <code>"escuro"</code> | <code>"claro"</code>, <b>por dispositivo</b>; não vai para o servidor; padrão = escuro; sem <code>prefers-color-scheme</code> automático (ADR-0009).</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
 </section>
 
 <!-- ============================================================ 6 · CONSUMO -->
@@ -3138,7 +3412,7 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
     <li><b>Estado nunca só por cor:</b> selo textual + forma (tracejado = pendente, hachura = cache, preenchido = atenção).</li>
     <li><b>Texto em campo = 16 px</b> (sem zoom no iOS); label visível; placeholder é exemplo.</li>
     <li><b>O servidor é a verdade.</b> «Rolando…» nunca mostra total; derivados vêm da ficha; veredito vem do servidor (CD 0–100).</li>
-    <li><b>Um tema só</b> (corte 20): «Vela e tinta». Sem botão de tema, sem modo claro.</li>
+    <li><b>Dois temas, um só design:</b> escuro é o padrão; o claro é sobrescrita dos mesmos tokens em <code>html[data-tema="claro"]</code> e só muda por escolha do usuário (C22 em Ajuda → Aparência; <code>localStorage.mestral.tema</code>), nunca por <code>prefers-color-scheme</code> sozinho. Componente não duplica: todo <code>.ms-*</code> lê tokens.</li>
     <li><b>Sem bibliotecas, fontes externas ou CDN.</b> Fontes do sistema; ícones do sprite embutido; <code>data:</code> só para o chevron do select.</li>
     <li><b>Movimento é cortês:</b> transições de 120–180 ms; nada essencial animado; <code>prefers-reduced-motion</code> zerando o que resta.</li>
   </ol>
@@ -3159,6 +3433,7 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
         <tr><td>Convite, entrada, campanhas</td><td class="mut"><code>.ms-campo</code> (C2) · <code>.ms-btn--bloco</code> 48 · <code>.ms-cartao--clicavel</code> (C7) · <code>.ms-vazio</code> (C16)</td></tr>
         <tr><td>Estados: carregando / erro / offline / vazio / diálogo destrutivo</td><td class="mut"><code>.ms-esqueleto-lista</code> (C17) · <code>.ms-alerta</code> + <code>.ms-banner</code> (C18) · <code>.ms-vazio</code> (C16) · <code>.ms-dialogo</code> (C15) · <code>.ms-toast</code> (C14)</td></tr>
         <tr><td>Ajuda de primeiro uso</td><td class="mut"><code>.ms-proximo-passo</code> + <code>.ms-passos</code> + <code>.ms-apontamento</code> (C19)</td></tr>
+        <tr><td>Ajuda → «Este dispositivo» → Aparência (tema claro)</td><td class="mut"><code>.ms-tema</code> + <code>.ms-tema__opcao</code> (C22) num cartão; estado em <code>html[data-tema="claro"]</code> aplicado antes do paint</td></tr>
       </tbody>
     </table>
   </div>
@@ -3180,41 +3455,52 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
       </tbody>
     </table>
   </div>
+
+  <h3 class="ds-sub">6.5 · Tema claro — receita de consumo (mockups A6 e Fase B)</h3>
+  <ol class="ds-lista-solta">
+    <li><b>Copie os dois blocos de tokens:</b> <code>:root { … }</code> (escuro, padrão) e <code>html[data-tema="claro"] { … }</code> (44 valores com os mesmos nomes). Nenhum componente é duplicado e nenhuma classe condicional de tema é necessária.</li>
+    <li><b>Antes do primeiro paint:</b> no <code>&lt;head&gt;</code>, leia <code>localStorage.mestral.tema</code> e, só se for <code>"claro"</code>, ponha <code>data-tema="claro"</code> no <code>&lt;html&gt;</code>. Sem <code>prefers-color-scheme</code> automático (ADR-0009) — no máximo uma sugestão documentada em Ajuda, nunca uma troca silenciosa.</li>
+    <li><b>O controle vive em Ajuda → «Este dispositivo» → Aparência:</b> C22 (segmented com <code>aria-pressed</code>), alvo ≥ 44, sem hover obrigatório. Ao tocar, grave a escolha e troque o atributo no <code>&lt;html&gt;</code>. A escolha é do <b>dispositivo</b> — não vai para o servidor e não é dado de campanha.</li>
+    <li><b>Cor nova = token novo nos dois blocos:</b> qualquer par de cor que o claro exigir entra na tabela 3 (coluna Claro) antes de virar token. O teste de aceite dos mockups e da Fase B roda nos dois temas (contraste AA, foco visível, ≥ 44 e estados).</li>
+  </ol>
 </section>
 
 <!-- ============================================================ 7 · VERIFICAÇÃO -->
 <section id="verificacao" class="ds-secao" aria-labelledby="verificacao-t">
   <h2 id="verificacao-t">7 · Verificação — o que foi medido e o que ficou «Não verificado»</h2>
-  <p class="ds-p"><b>Como este arquivo foi conferido:</b> servido por <code>python3 -m http.server 8105</code> e aberto em <b>Chrome headless 158</b> em três larguras — <b>1440×1000</b> (desktop), <b>390×844</b> (emulação de celular) e <b>360×800</b> — com o JS executando e recarga sem cache a cada ajuste. Contraste e alvos são calculados no próprio arquivo (<code>getComputedStyle</code> e <code>getBoundingClientRect</code>) e foram lidos do navegador para o registro do card.</p>
+  <p class="ds-p"><b>Como este arquivo foi conferido:</b> servido por <code>python3 -m http.server</code> e aberto em <b>Chrome headless 159</b> em três larguras — <b>1440×1000</b> (desktop), <b>390×844</b> e <b>360×800</b> (emulação de dispositivo via CDP, 1×) — com o JS executando e recarga sem cache a cada ajuste. Contraste e alvos são calculados no próprio arquivo (<code>getComputedStyle</code> e <code>getBoundingClientRect</code>), <b>nos dois temas</b>: o JS mede com a página no escuro, repete com <code>data-tema="claro"</code> e devolve o tema escolhido na sequência. Os números foram lidos do navegador para o registro do card (<code>window.__medicao</code>).</p>
   <div class="ds-resumo" aria-label="Resumo da verificação">
     <div><span>Tokens no <code>:root</code></span><b data-total-tokens>97</b></div>
-    <div><span>Componentes (C1–C21)</span><b data-total-componentes>21</b></div>
-    <div><span>Pares de contraste</span><b data-resumo="total-pares">39</b></div>
-    <div><span>Alvos medidos</span><b data-resumo-alvo="total">17</b></div>
+    <div><span>Componentes (C1–C22)</span><b data-total-componentes>22</b></div>
+    <div><span>Pares de contraste por tema</span><b>53 × 2</b></div>
+    <div><span>Alvos medidos por tema</span><b>18 × 2</b></div>
     <div><span>Recursos externos</span><b>0</b></div>
   </div>
   <ul class="ds-lista-solta">
-    <li><b>Contraste:</b> 39 pares medidos no navegador; 0 falhas; menor razão de texto <b>4,68:1</b> (texto terciário sobre S3); menor razão de UI <b>3,19:1</b> (borda de informação).</li>
-    <li><b>Alvos:</b> 17 elementos medidos com <code>getBoundingClientRect()</code>; menor lado <b>44 px</b>; 0 abaixo do mínimo. No dock de 360 px: 5 × 72 × 56.</li>
-    <li><b>Sem recursos externos:</b> nenhuma requisição fora do próprio arquivo (o <code>performance.getEntriesByType('resource')</code> não lista nada); CSS, JS e sprite SVG inline; fontes do sistema; o único <code>data:</code> é o chevron do <code>&lt;select&gt;</code>.</li>
-    <li><b>Layout:</b> sem rolagem horizontal no documento em 1440, 390 e 360 px; tabelas e blocos de código rolam dentro do próprio contêiner quando não cabem; o compositor de duas linhas cabe em 360 px sem quebrar (48 + 48).</li>
-    <li><b>JS:</b> <code>node --check</code> sem erros; botão carrega e volta; campo valida e limpa o erro; chips anunciam o valor; abas trocam <code>aria-current</code>; sub-abas respondem a ←/→/Home/End; dock troca de aba e o badge «3 novas» limpa; diálogo nativo abre com foco no campo, habilita com o nome exato, fecha e devolve o foco; toast de sucesso some sozinho (~6 s), erro fica com «Tentar de novo»; «Entendi» dispensa o apontamento; «Rolar» mostra «Rolando…» (sem total) e vira o cartão oficial.</li>
+    <li><b>Contraste — escuro:</b> 53 pares medidos no navegador; <b>0 falhas</b>; menor razão de texto <b>4,68:1</b> (texto terciário sobre S3); menor razão de UI <b>3,19:1</b> (borda de informação sobre cartão); desabilitado isento em 4,07:1.</li>
+    <li><b>Contraste — claro:</b> os mesmos 53 pares com <code>html[data-tema="claro"]</code>; <b>0 falhas</b>; menor razão de texto <b>4,92:1</b> (texto sobre destrutivo em hover; o lacre é o mesmo nos dois temas); menor razão de UI <b>3,56:1</b> (borda de aviso sobre cartão); desabilitado isento em 3,35:1. O âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel (1,73:1) — por isso o claro usa âmbar fundo <code>#82540a</code> (5,11:1 no fundo, 6,41:1 de texto claro sobre ele).</li>
+    <li><b>Alvos:</b> 18 elementos medidos com <code>getBoundingClientRect()</code> em cada tema; menor lado <b>44 px</b> (C22 «Claro»: 89×44); <b>0 abaixo</b> do mínimo nos dois temas. No dock de 360 px: 5 × 72 × 56.</li>
+    <li><b>Tema claro e C22:</b> clicar «Claro» na barra fixa ou no C22 troca <code>data-tema</code> no <code>&lt;html&gt;</code> (fundo computado <code>rgb(236,227,208)</code>), migra <code>aria-pressed</code> nos dois controles e grava <code>localStorage.mestral.tema="claro"</code>; setas ←/→ movem e selecionam; recarregando com o mesmo perfil a página já vem com <code>&lt;html data-tema="claro"&gt;</code> (script do <code>&lt;head&gt;</code>, antes do paint) e os controles sincronizados. Sem escolha salva, o padrão é o escuro. Nada de <code>prefers-color-scheme</code> automático.</li>
+    <li><b>Sem recursos externos:</b> nenhuma requisição fora do próprio arquivo; CSS, JS e sprite SVG inline; fontes do sistema; o único <code>data:</code> é o chevron do <code>&lt;select&gt;</code>.</li>
+    <li><b>Layout:</b> sem rolagem horizontal no documento em 1440, 390 e 360 px, nos dois temas (barra fixa com o alternador de tema cabe em 360: 62 px de altura, botões 90×44 e 81×44); tabelas e blocos de código rolam dentro do próprio contêiner quando não cabem; o compositor de duas linhas cabe em 360 px sem quebrar (48 + 48).</li>
+    <li><b>JS:</b> <code>node --check</code> sem erros; botão carrega e volta; campo valida e limpa o erro; chips anunciam o valor; abas trocam <code>aria-current</code>; sub-abas respondem a ←/→/Home/End; dock troca de aba e o badge «3 novas» limpa; diálogo nativo abre com foco no campo, habilita com o nome exato, fecha e devolve o foco; toast de sucesso some sozinho (~6 s), erro fica com «Tentar de novo»; «Entendi» dispensa o apontamento; «Rolar» mostra «Rolando…» (sem total) e vira o cartão oficial; o controle de tema troca a página e persiste.</li>
     <li><b><code>prefers-reduced-motion</code>:</b> emulada via CDP (<code>Emulation.setEmulatedMedia</code>): giro e pulso do esqueleto param e as transições caem para 0,01 ms.</li>
   </ul>
   <h3 class="ds-sub">Não verificado (e por quê)</h3>
   <ul class="ds-lista-solta">
     <li><b>Leitor de tela real</b> (NVDA/VoiceOver/TalkBack): os <code>aria</code> estão no markup conforme a anatomia, mas o anúncio não foi ouvido nesta máquina.</li>
-    <li><b>Safari/iOS:</b> <code>env(safe-area-inset-*)</code>, o comportamento de <code>visualViewport</code> com o teclado e o zoom de campo precisam de aparelho/WebKit real; não foram executados.</li>
-    <li><b>Firefox:</b> renderização de <code>::backdrop</code> do <code>&lt;dialog&gt;</code> e do foco em <code>:focus-visible</code> não foi conferida.</li>
-    <li><b>Zoom 200% / reflow</b> e <b>alto contraste do Windows</b>: não medidos.</li>
+    <li><b>Safari/iOS:</b> <code>env(safe-area-inset-*)</code>, o comportamento de <code>visualViewport</code> com o teclado, o zoom de campo e a aplicação de <code>color-scheme</code>/<code>data-tema</code> antes do paint em WebKit precisam de aparelho real; não foram executados.</li>
+    <li><b>Firefox:</b> renderização de <code>::backdrop</code> do <code>&lt;dialog&gt;</code>, <code>color-mix()</code> na barra fixa e focos em <code>:focus-visible</code> não foram conferidos (há <code>background</code> de fallback opaco antes do <code>color-mix</code>).</li>
+    <li><b>Zoom 200% / reflow</b> e <b>alto contraste do Windows</b>: não medidos (o tema claro usa o mesmo layout; nenhum par foi testado em modo de contraste forçado do SO).</li>
     <li><b>Contraste em fotos/retratos</b>: o DS não usa imagem; o avatar é cor + iniciais, sem foto.</li>
+    <li><b><code>prefers-color-scheme</code>:</b> deliberadamente não usado para trocar o tema (ADR-0009); o comportamento do SO em si não foi medido porque não altera o app.</li>
   </ul>
 </section>
 
 </main>
 
 <footer class="ds-rodape">
-  <p><b>Mestral RPG — design system «Vela e tinta» (Card A5)</b> · Fase A (UX) · arquivo único offline, fontes do sistema, sem bibliotecas · base: <code>ux/03</code>, <code>ux/04-wireframes</code> (P1–P7), ADR-0001..0005 e <code>decisoes/ADR-0006-direcao-visual.md</code> · 360×800 primeiro, 1280×720 com a mesma geografia · o comportamento é do servidor; os mockups hi-fi são do card A6.</p>
+  <p><b>Mestral RPG — design system «Vela e tinta» (Card A5 + tema claro do card T)</b> · Fase A (UX) · arquivo único offline, fontes do sistema, sem bibliotecas · base: <code>ux/03</code>, <code>ux/04-wireframes</code> (P1–P7), ADR-0001..0005, <code>decisoes/ADR-0006-direcao-visual.md</code> (direção) e <code>decisoes/ADR-0009-tema-claro.md</code> (escuro padrão + claro opcional) · 360×800 primeiro, 1280×720 com a mesma geografia · o comportamento é do servidor; os mockups hi-fi são do card A6 e cobrem os dois temas.</p>
 </footer>
 
 <script>
@@ -3247,10 +3533,70 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
   }
   function fmt(n){ return n.toFixed(2).replace('.', ','); }
 
-  window.__medicao = { contraste: [], alvos: [] };
+  window.__medicao = { contraste: [], contrasteClaro: [], alvos: [], alvosClaro: [] };
 
-  /* ---------- 1 · contraste (cores computadas das amostras renderizadas) ---------- */
+  /* ---------- 0 · tema (C22) — escuro é o padrão; claro é opção do dispositivo ---------- */
+  var CHAVE_TEMA = 'mestral.tema';
+  function temaAtual(){
+    return document.documentElement.getAttribute('data-tema') === 'claro' ? 'claro' : 'escuro';
+  }
+  function aplicarTema(tema, persistir, anunciar){
+    if(persistir){
+      try{ localStorage.setItem(CHAVE_TEMA, tema === 'claro' ? 'claro' : 'escuro'); }catch(e){}
+    }
+    if(tema === 'claro'){ document.documentElement.setAttribute('data-tema','claro'); }
+    else { document.documentElement.removeAttribute('data-tema'); }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tema-controle] .ms-tema__opcao'), function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-tema-opcao') === tema ? 'true' : 'false');
+    });
+    if(anunciar){
+      saida('c22-saida', tema === 'claro'
+        ? 'Tema claro aplicado. A escolha ficou guardada neste dispositivo (localStorage · mestral.tema = claro) e será aplicada antes do primeiro paint da próxima visita. O padrão continua sendo o escuro.'
+        : 'Tema escuro aplicado — o padrão. A escolha ficou guardada neste dispositivo (localStorage · mestral.tema = escuro).');
+    }
+  }
   (function(){
+    aplicarTema(temaAtual(), false, false);
+    document.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('[data-tema-controle] .ms-tema__opcao') : null;
+      if(!b || b.disabled){ return; }
+      var escolhido = b.getAttribute('data-tema-opcao');
+      if(escolhido === temaAtual()){ return; }
+      aplicarTema(escolhido, true, true);
+    });
+    document.addEventListener('keydown', function(e){
+      var atual = document.activeElement;
+      if(!atual || !atual.closest){ return; }
+      var grupo = atual.closest('[data-tema-controle]');
+      if(!grupo){ return; }
+      if(e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End'){
+        var opcoes = Array.prototype.slice.call(grupo.querySelectorAll('.ms-tema__opcao'));
+        var idx = opcoes.indexOf(atual);
+        if(idx < 0){ return; }
+        e.preventDefault();
+        var n = e.key === 'Home' ? 0 : e.key === 'End' ? opcoes.length - 1 :
+                (idx + (e.key === 'ArrowRight' ? 1 : -1) + opcoes.length) % opcoes.length;
+        opcoes[n].focus();
+        if(opcoes[n].getAttribute('data-tema-opcao') !== temaAtual()){
+          aplicarTema(opcoes[n].getAttribute('data-tema-opcao'), true, true);
+        }
+      }
+    });
+  })();
+
+  /* roda uma medição no escuro e a repete com data-tema="claro", devolvendo o tema escolhido ao fim */
+  function medirNosDoisTemas(fn){
+    var temaDeVolta = temaAtual();
+    if(temaDeVolta !== 'escuro'){ document.documentElement.removeAttribute('data-tema'); }
+    fn('escuro');
+    document.documentElement.setAttribute('data-tema','claro');
+    fn('claro');
+    if(temaDeVolta === 'escuro'){ document.documentElement.removeAttribute('data-tema'); }
+    else { document.documentElement.setAttribute('data-tema','claro'); }
+  }
+
+  /* ---------- 1 · contraste (cores computadas das amostras renderizadas, nos dois temas) ---------- */
+  function medirContrasteTema(tema, colecao){
     var linhas = document.querySelectorAll('[data-contraste]');
     var minTexto = Infinity, minUi = Infinity, falhas = 0, total = 0;
     Array.prototype.forEach.call(linhas, function(tr){
@@ -3263,8 +3609,8 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
       var r = contraste(fg, bg);
       var mn = parseFloat(tr.getAttribute('data-min')) || 4.5;
       var isento = tr.hasAttribute('data-isento');
-      var razao = tr.querySelector('[data-razao]');
-      var veredito = tr.querySelector('[data-veredito]');
+      var razao = tr.querySelector('[data-razao="' + tema + '"]');
+      var veredito = tr.querySelector('[data-veredito="' + tema + '"]');
       if(razao){ razao.textContent = fmt(r); }
       total++;
       if(isento){
@@ -3281,23 +3627,31 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
         }
         if(mn === 4.5){ minTexto = Math.min(minTexto, r); } else { minUi = Math.min(minUi, r); }
       }
-      window.__medicao.contraste.push({ par: tr.querySelector('td').textContent.trim(), razao: r, min: mn, isento: isento });
+      colecao.push({ par: tr.querySelector('td').textContent.trim(), razao: r, min: mn, isento: isento });
     });
-    var rMinTexto = document.querySelector('[data-resumo="min-texto"]');
-    var rMinUi = document.querySelector('[data-resumo="min-ui"]');
-    var rTotal = document.querySelector('[data-resumo="total-pares"]');
-    var rFalhas = document.querySelector('[data-resumo="falhas"]');
-    if(rMinTexto){ rMinTexto.textContent = fmt(minTexto); }
-    if(rMinUi){ rMinUi.textContent = fmt(minUi); }
-    if(rTotal){ rTotal.textContent = String(total); }
-    if(rFalhas){ rFalhas.textContent = String(falhas); }
-    window.__medicao.minTexto = minTexto;
-    window.__medicao.minUi = minUi;
-    window.__medicao.falhasContraste = falhas;
+    saida('resumo-min-texto-' + tema, fmt(minTexto));
+    saida('resumo-min-ui-' + tema, fmt(minUi));
+    saida('resumo-total-pares-' + tema, String(total));
+    saida('resumo-falhas-' + tema, String(falhas));
+    return { minTexto: minTexto, minUi: minUi, falhas: falhas, total: total };
+  }
+  (function(){
+    var r = {};
+    medirNosDoisTemas(function(tema){
+      r[tema] = medirContrasteTema(tema, tema === 'claro' ? window.__medicao.contrasteClaro : window.__medicao.contraste);
+    });
+    window.__medicao.minTexto = r.escuro.minTexto;
+    window.__medicao.minUi = r.escuro.minUi;
+    window.__medicao.falhasContraste = r.escuro.falhas;
+    window.__medicao.pares = r.escuro.total;
+    window.__medicao.minTextoClaro = r.claro.minTexto;
+    window.__medicao.minUiClaro = r.claro.minUi;
+    window.__medicao.falhasContrasteClaro = r.claro.falhas;
+    window.__medicao.paresClaro = r.claro.total;
   })();
 
-  /* ---------- 2 · alvos (getBoundingClientRect dos exemplos vivos) ---------- */
-  (function(){
+  /* ---------- 2 · alvos (getBoundingClientRect dos exemplos vivos, nos dois temas) ---------- */
+  function medirAlvosTema(tema, colecao){
     var els = document.querySelectorAll('[data-medir]');
     var minLado = Infinity, total = 0, falhas = 0;
     Array.prototype.forEach.call(els, function(el){
@@ -3309,28 +3663,38 @@ dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
       total++;
       minLado = Math.min(minLado, lado);
       if(lado < 44){ falhas++; }
-      var tr = document.querySelector('[data-alvo-linha="' + nome + '"]');
-      if(tr){
-        var m = tr.querySelector('[data-medida]');
-        var l = tr.querySelector('[data-lado]');
-        var v = tr.querySelector('[data-alvo-veredito]');
-        if(m){ m.textContent = w + ' × ' + h; }
-        if(l){ l.textContent = String(lado); }
-        if(v){
-          if(lado >= 44){ v.textContent = '✓ ≥ 44'; v.className = 'ds-veredito ok'; }
-          else { v.textContent = '✗ ' + lado; v.className = 'ds-veredito falha'; }
+      if(tema === 'escuro'){
+        var tr = document.querySelector('[data-alvo-linha="' + nome + '"]');
+        if(tr){
+          var m = tr.querySelector('[data-medida]');
+          var l = tr.querySelector('[data-lado]');
+          var v = tr.querySelector('[data-alvo-veredito]');
+          if(m){ m.textContent = w + ' × ' + h; }
+          if(l){ l.textContent = String(lado); }
+          if(v){
+            if(lado >= 44){ v.textContent = '✓ ≥ 44'; v.className = 'ds-veredito ok'; }
+            else { v.textContent = '✗ ' + lado; v.className = 'ds-veredito falha'; }
+          }
         }
       }
-      window.__medicao.alvos.push({ nome: nome, w: w, h: h, lado: lado });
+      colecao.push({ nome: nome, w: w, h: h, lado: lado });
     });
-    var rMin = document.querySelector('[data-resumo-alvo="min"]');
-    var rTotal = document.querySelector('[data-resumo-alvo="total"]');
-    var rFalhas = document.querySelector('[data-resumo-alvo="falhas"]');
-    if(rMin){ rMin.textContent = String(minLado === Infinity ? 0 : minLado); }
-    if(rTotal){ rTotal.textContent = String(total); }
-    if(rFalhas){ rFalhas.textContent = String(falhas); }
-    window.__medicao.minLado = minLado;
-    window.__medicao.alvosFalhas = falhas;
+    saida('resumo-alvo-min-' + tema, String(minLado === Infinity ? 0 : minLado));
+    saida('resumo-alvo-total-' + tema, String(total));
+    saida('resumo-alvo-falhas-' + tema, String(falhas));
+    return { minLado: minLado, total: total, falhas: falhas };
+  }
+  (function(){
+    var r = {};
+    medirNosDoisTemas(function(tema){
+      r[tema] = medirAlvosTema(tema, tema === 'claro' ? window.__medicao.alvosClaro : window.__medicao.alvos);
+    });
+    window.__medicao.minLado = r.escuro.minLado;
+    window.__medicao.alvosFalhas = r.escuro.falhas;
+    window.__medicao.alvosTotal = r.escuro.total;
+    window.__medicao.minLadoClaro = r.claro.minLado;
+    window.__medicao.alvosFalhasClaro = r.claro.falhas;
+    window.__medicao.alvosTotalClaro = r.claro.total;
   })();
 
   /* ---------- 3 · contagens vivas (tokens e componentes) ---------- */

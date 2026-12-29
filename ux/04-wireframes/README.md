@@ -6,6 +6,8 @@ As 9 telas acrescentadas pelo card D (extensão do dono) estão marcadas no índ
 
 Na mesma página: **Padrões** (P1–P7: cartões do feed, compositor e chips, ajuda de primeiro uso, banners, abas e badges, medidas/foco/erro, o que não existe) e **Decisões A4** (escolhas de desenho da folha, o que ficou de fora e a rastreabilidade direção do dono → tela).
 
+**Card T (tema claro, ADR-0009):** o app ganhou tema claro **opcional** — o **escuro continua o padrão**. O controle vive em **Ajuda → «Este dispositivo» → Aparência** (A1, atualizada nos dois viewports): segmented **Escuro | Claro**, 44+ px por opção, `aria-pressed`, persistido no dispositivo (`localStorage · mestral.tema`) e aplicado antes do paint; não vai para o servidor. Sem tela nova (continuam 57): o wireframe segue **lo-fi cinza** — o tema não colore o desenho. O alternador **Tema (prévia)** da barra fixa clareia só o harness e mostra o controle de A1 no estado escolhido + a anotação; G3 (Ajustes) registra que tema não é ajuste de campanha.
+
 ## Como abrir
 
 Com servidor local (recomendado para copiar a URL):
@@ -20,6 +22,7 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/04-wireframes/index.ht
 ## Como alternar o viewport
 
 - Barra fixa no topo: **Celular 360×800** · **Desktop 1280×720** · **Ambos** — ou teclas `1` `2` `3`. A escolha fica guardada no navegador.
+- **Tema (prévia):** **Escuro** (padrão) · **Claro** — muda só o harness (papel mais claro) e o estado do controle desenhado em A1 + a anotação; o wireframe continua cinza. A escolha fica guardada neste navegador (`mestral.wf.tema.doc.v1`).
 - Em **Ambos** os dois quadros aparecem empilhados; o quadro de 1280 px é reduzido para caber na janela e a legenda mostra a escala (`1:1` quando cabe).
 - Cada quadro é um `role="img"` com `aria-label`; o texto acessível de cada tela são as suas anotações. Os controles do documento são `<button>` com `aria-pressed`.
 - O índice abaixo do cabeçalho leva direto a qualquer tela (`#e1` … `#a1`); os links «Próximas telas» fazem o caminho do fluxo.
@@ -84,7 +87,7 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/04-wireframes/index.ht
 | G1 | Campanha · Membros — remover e gerar código | `/c/:id/campanha` | Mestre | Tela |
 | G2 | Campanha · Convites — o link aparece uma vez | `/c/:id/campanha/convites` | Mestre | Tela |
 | G3 | Campanha · Ajustes — exportar, arquivar, excluir | `/c/:id/campanha/ajustes` | Mestre | Tela |
-| A1 | Ajuda — como usar, apontamentos, glossário e licença | `/c/:id/ajuda` | Mestre (jogador sem «Primeiros passos») | Tela |
+| A1 | Ajuda — este dispositivo (tema), como usar, apontamentos, glossário e licença | `/c/:id/ajuda` | Mestre (jogador sem «Primeiros passos») | Tela |
 
 **Tipos:** *Tela* = permanente ou de segundo nível; *Folha* = sobreposição aberta por um controle (no celular, folha inferior; no desktop, diálogo de 540 px no rodapé); *Estado* = estado que muda a geografia (vazio que ensina, offline com fila, PWA).
 
@@ -102,6 +105,7 @@ P1 cartões do feed (8 tipos + pendentes + rejeição) · P2 compositor em 2 lin
 
 ## Conferência
 
-- Aberto em Chrome headless (158) em 1440 px e em 390 px de largura: 48 seções, 96 quadros (48 × 2 viewports), 48 links no índice, nenhum recurso externo, nenhum `undefined`/`NaN`, nenhum transbordo horizontal no documento nem nos quadros (overflow vertical só onde há rolagem indicada por «▾ rola»: F1, F5, F6, A1, G3, B7).
+- Aberto em Chrome headless (159) em 1440×1000, 390×844 e 360×800 (CDP, 1×): **57 seções, 114 quadros** (57 × 2 viewports), **57 links no índice**, nenhum recurso externo, nenhum `undefined`/`NaN`, nenhum transbordo horizontal no documento (1440/390/360). Overflow vertical só onde há rolagem indicada por «▾ rola».
 - JS validado com `node --check`; alternância de viewport testada por clique e por teclado (1/2/3), com persistência em `localStorage`.
+- **Card T:** A1 desenha «Este dispositivo → Aparência» (Escuro padrão | Claro) nos dois viewports; o alternador «Tema (prévia)» clareia o harness, mantém o quadro do wireframe branco/cinza (fundo computado do `.frame` = `#ffffff` nos dois estados), troca o estado do controle desenhado em A1 (44 px de altura por opção) e atualiza o selo e a anotação; clicar de novo em «Escuro» volta ao harness padrão. Sem rolagem horizontal em 360 px com o alternador na barra.
 - 1440 px: quadro desktop em 1:1; janelas menores: reduzido proporcionalmente (legenda informa a escala).
