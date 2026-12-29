@@ -12,6 +12,7 @@ if (!existsSync(webManifest)) {
   console.log('build: app/web ainda nao existe (card B3) — servidor e ESM puro, nada a compilar.')
   process.exit(0)
 }
+// No Windows o npm e um .cmd: sem shell o spawnSync falha (EINVAL) no Node 22.
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
-const result = spawnSync(npm, ['run', 'build', '-w', 'web'], { cwd: APP_ROOT, stdio: 'inherit' })
+const result = spawnSync(npm, ['run', 'build', '-w', 'web'], { cwd: APP_ROOT, stdio: 'inherit', shell: process.platform === 'win32' })
 process.exit(result.status ?? 1)
