@@ -1,0 +1,204 @@
+# A7 · Protótipo funcional navegável — Mestral RPG
+
+Protótipo **HTML + CSS + JS estáticos** da reconstrução UI-driven do Mestral RPG (mesa online de D&D 5e 2024 / SRD 5.2.1, em pt-BR, GM + jogadores). É o entregável do card **A7** da Fase A (UX): um **arquivo único** [`index.html`](index.html) (~503 KB, HTML + CSS + JS inline) que percorre o roteiro de uma noite de jogo inteira, **offline**, **sem build**, **sem CDN**, **sem fontes externas**, **sem backend e sem login real**.
+
+- Tokens e componentes: o CSS do design system «Vela e tinta» (`ux/05-design-system`) foi copiado inteiro (tokens, `html[data-tema="claro"]`, C1–C22 `.ms-*`), sem edição; o protótipo só acrescenta CSS de layout por cima.
+- O sprite SVG é inline (24 ícones do DS + 10 ícones novos para ações do protótipo).
+- Só existe um `data:` no documento: o favicon vazio. Nenhuma requisição de rede é feita ao abrir.
+- Dados de exemplo plausíveis, persistentes em `localStorage` (chave `mestral.proto.v1`), com **reset** pelo painel Demo.
+
+---
+
+## Como abrir
+
+```bash
+python3 -m http.server 8123 --directory C:/Users/jonna/Documents/mestral-rpg-ui-driven/ux/07-prototipo
+```
+
+Depois abra: **http://localhost:8123/index.html**
+
+- Qualquer servidor estático serve; a porta 8123 é só a sugestão do card.
+- Abrir `index.html` direto por `file://` também funciona (nada usa módulos/fetch), mas sirva por HTTP para reproduzir o comportamento de produção.
+- Testado em Chrome/Chromium (desktop e headless via CDP) em **1280×720** e **360×800**.
+
+Na primeira abertura você cai em `#/campanhas` com **dados de exemplo** já carregados (campanha «Crônicas do Vale», 3 fichas, combate ativo «Emboscada na estrada», 3 NPCs, 4 notas — 2 só-mestre e 2 públicas —, 2 sessões, 17 eventos no feed). Para começar do zero: barra do protótipo → **Demo → Reiniciar dados de exemplo** ou **Zerar (primeiro uso)**; o **Roteiro** também tem o passo «Primeiro uso do mestre».
+
+---
+
+## A barra do protótipo (não faz parte do app)
+
+No topo de todas as telas há uma faixa de 56 px com dois botões — **Demo** (mostra papel · rede · estado da tela) e **Roteiro**. Ela é cromo do protótipo, existe só para validação, e nenhuma tela do app depende dela.
+
+### Demo
+
+| Seção | Controles | O que fazem |
+|---|---|---|
+| **Papel na mesa** | `Mestre` · `Jogador (Rafa)` · `Visitante (convite)` | Troca o usuário logado e reabre a Mesa. `Jogador` entra como Rafa (personagem Lira); `Visitante` abre a prévia de um convite válido. Alterna também o que é renderizado: **nenhum controle do mestre aparece para o jogador**. |
+| **Rede** | `Online` · `Offline` | Offline: o cacheado continua legível (Mesa, Ficha, Ajuda); mensagens e rolagens vão para a fila (até 50); PV/CA, catálogo, convites, exportar e importar avisam que precisam de conexão. Voltar a Online mostra «Conexão restabelecida.» e drena a fila. |
+| **Estado da tela atual** | `Normal` · `Carregando` · `Erro` · `Vazio` | Troca o estado da tela aberta (esqueleto, alerta com «Tentar de novo», estado vazio com CTA). Vale para a aba atual; «Recarregar»/«Tentar de novo» voltam ao normal. |
+| **Aparência** | `Escuro` · `Claro` | Mesma chave do app (`localStorage · mestral.tema`), aplicada antes do paint. O controle oficial do app fica em **Ajuda → Este dispositivo → Aparência**. |
+| **Eventos e dados** | Simular «nova versão» · Simular fala de outro jogador · Oferta de instalação · Reiniciar dados de exemplo · Zerar (primeiro uso) | Demonstram banner de nova versão, evento de outro membro chegando, banner de instalação do PWA, reset e estado inicial de primeira vez. |
+
+### Roteiro (11 passos)
+
+Abre um diálogo com o roteiro da noite em 11 paradas; cada botão prepara os dados (quando precisa) e leva à tela do passo:
+
+1. **Primeiro uso do mestre** — setup (E1) → campanha (E7/E8) → convite (G2) → primeira ficha por template (F6), guiado pelo cartão «Próximo passo» (3 passos com `is-feito`/`is-atual`).
+2. **Jogador entra pelo convite e abre a ficha** — visitante vê a prévia do convite (E4), aceita criando a conta (E5), cai na Mesa e abre Ficha (vazia → «Criar personagem»).
+3. **Rolagem rápida com CD (1 gesto)** — na Mesa como jogador: «CD —» → 15 → Rolar; o mesmo cartão aparece para todos.
+4. **Sussurro do mestre e handout** — destinatário «Sussurro para …»; Caderno → nota pública → «Publicar no feed (handout)».
+5. **Rolagem a partir da ficha** — perícia, salvaguarda, ataque (acerto/dano); Dado: Normal/Vantagem/Desvantagem.
+6. **Combate: iniciar, turno, condição, dano, teste de morte, encerrar** — «⋯ Ações do combate», folha de PV, próximo turno, zerar o PV de Lira para ver Caída + contador 3×3 + teste de morte.
+7. **NPC do catálogo compartilhado na mesa** — Catálogo → Goblin Boss → guardar → compartilhar por campos → jogador vê em «NPCs da mesa».
+8. **Notas, sessão e crônica** — notas só-mestre × públicas, handout, sessão com título/data/resumo, e as notas na crônica.
+9. **Exportar e importar JSON** — Ajustes → Exportar campanha (baixa `.json`); Campanhas → Importar campanha (arquivo ou exemplo).
+10. **Queda de rede, leitura offline, reconexão e PWA** — Demo → Offline → enviar/rolar → Online; cartão de instalação no topo da Mesa.
+11. **Ajuda de primeiro uso, dispensar, reabrir e tema** — apontamentos por aba, «?» reabre, «Próximo passo» na mesa nova, Aparência (Escuro padrão · Claro) em Ajuda → Este dispositivo.
+
+---
+
+## Índice de telas e rotas
+
+A rota vive no hash (`#/...`), é recarregável e o botão voltar do navegador funciona. Rota desconhecida cai em **404** («Página não encontrada» + «Ir para Minhas campanhas»). Total: **36 rotas + 404**.
+
+### Acesso e campanhas (shell público, sem abas)
+
+| Rota | Tela |
+|---|---|
+| `#/primeiro-acesso` | Setup do mestre (E1): nome, e-mail, senha com força aceitável; validação inline + resumo. |
+| `#/entrar` | Login (E3) com erro de credenciais, «Esqueci a senha», links de Licença e atalhos de demonstração (entrar como mestre / como jogador). |
+| `#/redefinir-senha` | Novo password com código de 6 caracteres (30 min); aceita `?codigo=`. |
+| `#/convite/:token` | Prévia do convite (E4): campanha, quem convidou, validade, papel; inválido/expirado/revogado têm estado próprio. |
+| `#/convite/:token/aceitar` | Aceite (E5): criar conta (nome, e-mail, senha) e entrar; e-mail já existente é barrado com dica. |
+| `#/licenca` | Licença e créditos (SRD 5.2.1 · CC BY 4.0; o crédito é link de texto, não carrega nada). |
+| `#/campanhas` | Minhas campanhas (E6/E7): lista com papel, nº de membros e estado; vazia → «Crie sua primeira campanha»; criar campanha (só nome); Importar. |
+| `#/campanhas/importar` | Importar campanha (JSON `mestral-campaign` v1/v2, até 8 MiB) por arquivo ou exemplo; resultado e dedupe. |
+
+### Shell da campanha (`:id` = id da campanha; abas Mesa · Ficha · Combate · Caderno · Biblioteca + ⚙ Campanha + ? Ajuda)
+
+| Rota | Tela |
+|---|---|
+| `#/c/:id/mesa` | Mesa ao vivo: feed cronológico único, presença, filtro, compositor (mensagem, d20, CD, privada do mestre, destinatário/sussurro), cartão «Próximo passo», cartão de instalação, apontamento de 1º uso. |
+| `#/c/:id/ficha` | Fichas: GM vê todas (estado, PV, dono); jogador vê as suas; vazia → CTA «Criar personagem». |
+| `#/c/:id/ficha/novo` | Criar personagem por template 5e 2024: Nome · Classe · Espécie (→ subespécie) · Antecedente · N perícias da classe (contagem ao vivo + dica); resumo e inserção na Mesa. |
+| `#/c/:id/ficha/:fid` | Ficha derivada: PV/CA/Iniciativa/Percepção passiva/Deslocamento, atributos, salvaguardas, perícias roláveis, ataques (acerto/dano), condições, magias, traços, estado de morte (contador 3×3 + «Rolar teste de morte (1d20)») quando PV 0, Dado Normal/Vantagem/Desvantagem. |
+| `#/c/:id/ficha/:fid/editar` | Editar ficha: identidade, PV máx/CA/deslocamento/nota de CA, atributos, proficiências de salvaguarda e perícia, ataques (nome, expr. de acerto, expr. de dano), condições, magias, traços; validação e regras de dono/GM. |
+| `#/c/:id/combate` | Combate: «Rodada N · Turno X/Y · Próximo: …» + «· última rodada»/«· nova rodada», selos «Sua vez»/«Turno atual», ordem por iniciativa, linha do combatente (PV, contador de morte, condições, dano/cura por linha/folha), banner `aria-live` do turno do caído, «Rolar por <nome> (1d20)» e «Pular turno do caído», ações do mestre (⋯): adicionar avulso, rolar iniciativas, próximo/anterior, encerrar; linha clicável abre a folha do combatente (iniciativa, ficha vinculada, condições com duração/nível, remover). Vazio → «Nenhum combate ativo» + «Iniciar combate das fichas». |
+| `#/c/:id/combate/iniciar` | Iniciar combate: título «Combate de hoje» (editável), todas as fichas marcadas por padrão, «Rolar iniciativas e começar». Se já existe combate ativo, explica e oferece abrir. |
+| `#/c/:id/caderno` | Notas: lista com selo Só mestre/Pública, busca, «Nova nota». |
+| `#/c/:id/caderno/notas/nova` · `#/c/:id/caderno/notas/:nid/editar` | Editor de nota: Título (1–120), Texto (≤ 20.000, contador), visibilidade (padrão «Só mestre»), salvar; depois de salvar: «Publicar no feed (handout)», Excluir. |
+| `#/c/:id/caderno/notas/:nid` | Leitor de nota (pública para todos; só-mestre barra o jogador com «Esta nota não está aqui»); GM tem Editar/Excluir/Publicar. |
+| `#/c/:id/caderno/sessoes` | Sessões em ordem de data desc: título, data, resumo curto; «Registrar sessão». |
+| `#/c/:id/caderno/sessoes/nova` · `#/c/:id/caderno/sessoes/:sid/editar` | Registrar/editar sessão: Título, Data (padrão hoje), Resumo; validação. |
+| `#/c/:id/caderno/sessoes/:sid` | Crônica da sessão: texto completo + notas vinculadas; GM pode Editar/Excluir (confirmação com aviso). |
+| `#/c/:id/biblioteca` | Catálogo SRD (amostra local): busca (q + tipo), total «14 tipos · 1.326 registros», atalhos por tipo, resultados com estado vazio e «Limpar busca». |
+| `#/c/:id/biblioteca/catalogo/:tipo/:slug` | Registro do catálogo (blocos de estatística em EN), crédito CC BY 4.0, «Guardar na minha biblioteca» (só GM). |
+| `#/c/:id/biblioteca/npcs-da-mesa` | NPCs compartilhados nesta campanha (visível a GM e jogadores). |
+| `#/c/:id/biblioteca/npcs-da-mesa/:nid` | Ficha do NPC **projetada só nos campos compartilhados** (as anotações privadas nunca aparecem). |
+| `#/c/:id/biblioteca/minha` *(só GM)* | Minha biblioteca: lista de NPCs, privacidade, estado de compartilhamento; «Novo NPC». |
+| `#/c/:id/biblioteca/minha/novo` · `#/c/:id/biblioteca/minha/:nid/editar` | Editor de NPC pelos **18 campos compartilháveis** + Anotações privadas (nunca compartilhadas). |
+| `#/c/:id/biblioteca/minha/:nid` | Detalhe do NPC na minha biblioteca, com «Compartilhar…» (um a um dos 18 campos), duplicar e excluir. |
+| `#/c/:id/campanha` *(só GM)* | Membros: papel, personagem, desde, remover (menos o último mestre); «Gerar código de redefinição» (30 min). |
+| `#/c/:id/campanha/convites` *(só GM)* | Convites: gerar link (validade 1 h / 24 h / 72 h padrão / 7 dias, prévia + revogar), lista com estado válido/expirado/revogado, copiar link, abrir prévia. |
+| `#/c/:id/campanha/ajustes` *(só GM)* | Renomear, Exportar campanha (JSON), Arquivar/Desarquivar, Excluir com confirmação forte. |
+| `#/c/:id/ajuda` | Ajuda: «Este dispositivo → Aparência» (**Escuro padrão · Claro**), glossário da mesa, «Rever apontamento da aba …» (rearma o callout de 1º uso daquela aba), voltar à aba de origem. |
+| qualquer outra | **404** — «Página não encontrada» + «Ir para Minhas campanhas». |
+
+### Diálogos e overlays (não têm rota própria)
+
+Abrir destino (Para: a mesa / Sussurro para … / Sussurro para o mestre), Dado (expressão, CD, privada), Filtrar, CD, Presença, Ações do combate, Folha do combatente, Folha de PV, Compartilhar NPC, Exportar, Confirmar exclusão/encerrar, Demo, Roteiro, Ajuda rápida de apontamento. Todos fecham com **Esc**, com o botão × / ação secundária e com clique no fundo (voltando o foco ao gatilho).
+
+---
+
+## O que está implementado (resumo por regra)
+
+- **Papéis**: GM e jogador (e visitante do convite). O que é do mestre não é só escondido — não é renderizado para o jogador (⚙ Campanha, Minha biblioteca, Convites/Ajustes, criar/editar nota e sessão, ações do combate, controles de PV pela folha do GM…). Rotas do GM digitadas à mão redirecionam com «Só o mestre da mesa faz isso.». Ficha: dono edita a sua; GM edita todas; jogador vê as dos outros em leitura.
+- **Mesa**: feed cronológico único com 9 tipos de evento (mensagem, rolagem, sussurro, handout, pendente, rejeitada, sessão, combate, PV). Filtro por tipo (chips), «Carregar eventos anteriores» (abre mostrando os 12 últimos; o botão traz os anteriores), auto-seguir só quando perto do fim, chip flutuante «N novas ↓» ≥ 44 px, dedupe por `id`/`requestId`, pendentes «Rolando… / Enviando… / guardada · aguardando conexão», sem editar/excluir. Presença por perfil; «ao vivo / ao vivo pausado» e «Salvando… / salvo» no sub-cabeçalho.
+- **Dados**: expressões `NdS`, `NdS+mod`, `vantagem = 2d20kh1`, `desvantagem = 2d20kl1`; CD opcional com veredito («Passou · CD 15» / «Falhou · CD 15»), dano não tem V/D; rolagem privada só do GM; erros de expressão viram cartão de rejeitada com exemplos; testes de morte (`1d20`, CD 10): 20 → «Sucesso crítico — volta com 1 PV», 1 → «Falha crítica — 2 falhas», 3 sucessos → Estável, 3 falhas → Morta, cura > 0 zera contadores (ADR-0007); V/D (ADR-0008).
+- **Combate**: ordem `inciativa DESC, posição ASC, id ASC`; rodadas/turnos; iniciar das fichas (rola iniciativas no ato) e avulsos (−99..999, «sem ficha vinculada» + «Vincular a uma ficha»); 15 condições com duração 1–40 e nível 1–6 só para Exaustão; dano/cura na linha e na folha de PV; no turno do caído, banner `aria-live` e ação única de 48 px «Rolar por <nome> (1d20)» ou «Rolar teste de morte (1d20)»; o mestre pode pular o turno do caído, curar/marcar Estável/Morta e encerrar.
+- **Ficha**: derivados no cliente a partir dos mesmos campos do template (`pv`, `ca`, iniciativa, percepção passiva, atributos, salvaguardas, perícias, ataques, magias, traços, condições); edição com validação (nome, nível 1–20, atributos 1–30, PV máx 1–999, CA 1–40, expressões de ataque); template com 12 classes, 9 espécies (Elf → 3 subespécies), 4 antecedentes e a contagem exata de perícias da classe (ex.: Guerreiro 2, Ladino 4), com PV inicial = dado de vida + mod. CON.
+- **Caderno**: notas (padrão só-mestre; pública aparece no feed só como handout — nunca o texto); handout pelo título com trecho de prévia e confirmação «Publicar só o título»; sessão com Data=hoje; ordem por `posição, criado_em` / data desc; excluir só com confirmação e aviso de vínculo.
+- **Biblioteca**: catálogo com busca e filtro por tipo (amostra de 167 registros cobrindo os 14 tipos; os contadores exibem os totais reais 1.326); guardar registro → NPC na minha biblioteca; compartilhar marcando **campos um a um** (18 campos; nada marcado por padrão; `privateNotes` nunca listada nem projetada); «NPCs da mesa» mostra só os campos marcados.
+- **Campanha**: criar só com nome; arquivar/desarquivar; renomear; excluir com confirmação que exige digitar o nome; convites com validade de 1 h / 24 h / 72 h / 7 dias, prévia, revogar (histórico) e copiar link (com fallback que seleciona o campo se o clipboard falhar); código de redefinição de 6 caracteres válido por 30 min; remover membro; exportar JSON (sem sussurros, como no app) e importar (validação de formato, dedupe por `exportadoEm|nome`, abre a campanha existente).
+- **Ajuda e primeiro uso**: apontamentos por aba na 1ª visita com «Entendi» (persistidos em `localStorage · mestral.ajuda.v1.<...>`), «Rever apontamento da aba …» na Ajuda, glossário da mesa; cartão «Próximo passo» da mesa nova com 3 passos que se marcam sozinhos (convite → ficha → rolagem) e some ao completar; PWA: cartão «Instale o app» dispensável, banner de oferta, banner «Nova versão disponível» com «Atualizar» (bloqueado se houver fila offline).
+- **Queda de rede**: mensagens e rolagens enfileiram (até 50; cheia → aviso), fila visível no compositor; ao voltar Online, `idempotência` por `requestId`, planta a fila, banner «Conexão restabelecida.» e toast de quantos subiram; em offline: leitura em cache do feed/ficha/notas, avisos explícitos para o que precisa de servidor (PV/CA, catálogo, convites, exportar, importar, sessão/nota/NPC).
+- **Tema claro** (ADR-0009): escuro é o padrão; claro só por escolha neste dispositivo em **Ajuda → Este dispositivo → Aparência** (48 px, `aria-pressed`, persistido em `localStorage · mestral.tema`, aplicado antes do primeiro paint por script no `<head>`); o app nunca liga o claro por `prefers-color-scheme`; o alternador do painel Demo usa a mesma chave; na troca as transições de cor são desligadas por 320 ms (`html.tema-trocando`) para não piscar meio-termo.
+- **Acessibilidade**: `lang="pt-BR"`, skip-link «Pular para o conteúdo», `<main id="conteudo">`, `aria-current="page"` no item ativo (abas no desktop, dock no celular), sub-abas `role=tablist` com setas/Home/End, foco no `h1` ao trocar de rota/aba, foco visível 2 px, `aria-live`/`role=status`/`role=alert` nos avisos, `aria-invalid` + resumo de erros com foco no primeiro campo inválido, `aria-pressed` nos toggles, Esc/backdrop fecham diálogos e devolvem o foco ao gatilho, `prefers-reduced-motion` herdado do DS, nada depende de hover, alvos ≥ 44 px.
+- **Mobile (360×800 primeiro)**: abas viram dock inferior de 5 itens; sub-abas viram tira horizontal; `env(safe-area-inset-*)` respeitada; `#app` ocupa a altura da `dvh` (com ajuste por `visualViewport`); o campo do compositor usa 16 px (sem zoom no iOS); 0 rolagem horizontal.
+
+---
+
+## Como simular GM × jogador × visitante
+
+1. **Papel**: barra do protótipo → **Demo → Papel na mesa** → `Mestre` / `Jogador (Rafa)` / `Visitante (convite)`.
+   - `Jogador` entra como Rafa (u-rafa), que é dono de **Lira**; abre direto a Mesa da campanha ativa. Nenhum controle do mestre é renderizado; se a Mesa tiver combate, o tracker aparece em leitura com «Sua vez» quando é o turno de Lira.
+   - `Visitante` desloga e abre `#/convite/<token válido>` (cria a conta em «Aceitar convite» e já entra na Mesa; se não houver convite válido, cai no exemplo de convite expirado).
+2. **Rede**: **Demo → Rede → Offline/Online**. Em Offline, o botão do topo mostra `Demo · <papel> · Offline` e a Mesa exibe «sem conexão · leitura em cache».
+3. **Estados**: **Demo → Estado da tela atual** → `Carregando` / `Erro` / `Vazio` (esqueleto, alerta com «Tentar de novo», vazio com CTA).
+4. **Dados**: **Demo → Reiniciar dados de exemplo** (volta ao estado do início) ou **Zerar (primeiro uso)** (cai em `#/primeiro-acesso` com tudo vazio). O **Roteiro** já deixa cada passo no papel certo.
+5. **Conta**: para testar login/redefinição de senha use `#/entrar` (demo: «Entrar como mestre»/«Entrar como jogador», ou o e-mail/senha de exemplo exibidos) e «Esqueci a senha» → código → nova senha.
+
+---
+
+## O que é simulado / o que está fora do protótipo
+
+| Item | No protótipo | No app real |
+|---|---|---|
+| Servidor, banco, API | **Não existe.** Tudo roda em memória + `localStorage` (`mestral.proto.v1`) | API Node + Postgres; o servidor é a verdade |
+| Login / contas | Simulado: usuários de exemplo guardados no próprio `localStorage` (senhas em texto, visíveis se abrir o DevTools). Sem e-mail, sem SMTP, sem recuperação real | Sessão real, convite/reset por e-mail |
+| Rolagem | `Math.random` no cliente, com a **mesma sintaxe** (`NdS+mod`, `kh1`/`kl1`), mesma regra de CD/veredito e cartões | Rolagem determinística/auditável no servidor (`POST /rolls`), com `requestId` idempotente |
+| Sussurro | “Expira em ~30 dias e não vai para o backup” é texto informativo | Expiração real e exclusão do export |
+| Tempo real | Simulado: eventos novos entram no clique (envio, rolagem, «Simular fala de outro jogador»); sem WebSocket | WS/SSE com reconexão por sequência |
+| PWA | **Simulado**: cartões/banners de instalação, estados «Instalado»/«Agora não», banner de nova versão; **não há service worker, manifest nem cache offline real** | PWA instalável de verdade, com leitura offline real |
+| Offline | Simulado pela chave Demo → Rede: fila em memória/localStorage, leitura do cache local, avisos | Service worker + fila real idempotente |
+| Exportar | **Real**: gera e baixa um `.json` (`mestral-campaign` v1) sem sussurros pelo navegador | Igual, pelo servidor |
+| Importar | **Real**: lê o arquivo escolhido (FileReader), valida formato/versão e deduplica | Igual, no servidor |
+| Catálogo SRD | **Amostra local** de 167 registros cobrindo os 14 tipos; contadores mostram os totais reais (1.326) | Catálogo completo (14 tipos · 1.326 registros) |
+| Copiar link | `navigator.clipboard` com fallback que seleciona o campo e avisa | Idem |
+| Tema | **Real** e persistido; o valor também vai em `db.tema` só como espelho | Preferência do dispositivo, nunca no servidor |
+| Impressão/PDF da ficha | **Fora do protótipo** (não há botão) | PDF/impressão do servidor |
+
+Fora de escopo do produto (não existem aqui, por decisão do dono — ADR-0005): mapa tático/tabuleiro, áudio/voz/vídeo, dado 3D, push, e-mail/SMTP, multissistema. Também **não** há: upload de arquivos, compartilhamento de ficha por link, e qualquer código de produção (`app/` não foi criada — Fase A).
+
+---
+
+## Conferência (o que foi medido)
+
+Ferramentas: `node --check` no JS extraído e Chrome/Chromium headless via CDP (viewport emulado). Scripts de medição rodaram sobre a build final; números abaixo são dessa build.
+
+- **Sintaxe**: `node --check` OK (JS único). 0 erros de runtime (`window.onerror`/`unhandledrejection`) nos fluxos exercitados.
+- **Recursos externos**: 0 requisições de rede; 0 `<link rel=stylesheet>`, 0 `<script src>`, 0 `fetch`/XHR, 0 `@import`. URLs no arquivo: `http://www.w3.org/2000/svg` (namespace do sprite, 2×) e um link de crédito em texto.
+- **Viewports**: 1280×720 e 360×800 (mobile, DPR 2). Em 360×800: `scrollWidth == clientWidth == 360` e **0 alvos interativos < 44×44** em 27 rotas auditadas (26 do shell + convite); em 1280×720: 0 overflow em 24 rotas.
+- **Contraste AA** (texto normal ≥ 4,5:1; grande ≥ 3:1; amostragem de todo nó de texto visível, fundo efetivo composto):
+  - Escuro: 604 nós em 10 rotas (Mesa, Ficha, Combate, Caderno, Biblioteca, NPC, Convites, Ajuda, Campanhas, Entrar) — **mínimo 5,44:1**, 0 falhas.
+  - Claro (aplicado via `localStorage` antes do paint): mesmas 10 rotas — **mínimo 5,11:1**, 0 falhas.
+  - Correções feitas nessa medição: cor do autor do sussurro → token de info (como nas peças C9 do DS) e escopo do texto do cartão de conta para não pintar o avatar.
+- **Tema**: alternador em Ajuda e no painel Demo grava `mestral.tema`; `html[data-tema="claro"]` é aplicado pelo script do `<head>` antes do paint; recarregar preserva; `aria-pressed` e status atualizam; funciona para GM, jogador e visitante.
+- **Diálogos**: abrem/fecham por botão, Esc e backdrop; o elemento `<dialog>` é removido do DOM ao fechar; foco devolvido ao gatilho.
+- **Fluxos exercitados de ponta a ponta** (cliques reais, inclusive mobile): primeiro uso (setup → campanha → convite → template → rolagem), convite → aceite → mesa → ficha vazia, mensagem/sussurro/filtro/presença, CD/V-D/privada, ficha (rolagens, editar, PV, morte por 20/1/3 falhas, cura), combate (iniciar das fichas, avulso, condição, dano, próximo turno até virar rodada, rolagem por Lira, encerrar), catálogo (busca, registro, guardar, compartilhar por campos, NPCs da mesa projetados), notas (criar, validar, publicar handout, tornar pública, excluir), sessões (criar, detalhe, excluir), convites (gerar, copiar fallback, revogar), membros (código de redefinição → nova senha), ajustes (renomear, exportar, arquivar), importar (inválido, exemplo, arquivo real), offline (fila, cache, bloqueios, reconexão), PWA (instalar/dispensar, nova versão), estados simulados nas 6 abas.
+
+### Não verificado
+
+- Leitor de tela real (NVDA/VoiceOver/TalkBack) — só atributos/ordem de foco conferidos em DOM.
+- Safari/iOS (área segura real, `visualViewport`, zoom de campo) e Firefox (suporte a `color-mix` e `<dialog>`).
+- Zoom 200% e modo de alto contraste do Windows.
+- Instalação real de PWA, service worker, offline de navegador (por desenho, tudo isso é simulado).
+- Toque real em aparelho físico (medidas feitas por viewport emulado).
+
+---
+
+## Estrutura e dados
+
+- `ux/07-prototipo/index.html` — o protótipo inteiro (HTML + CSS do DS + CSS de layout + sprite + JS).
+- `ux/07-prototipo/README.md` — este arquivo.
+- Chaves em `localStorage`: `mestral.proto.v1` (banco de demonstração: campanhas, fichas, eventos, notas, sessões, NPCs, convites, fila, importados, usuários, preferências do painel), `mestral.tema` (`escuro`|`claro`), `mestral.ajuda.v1.<apontamento>` (apontamentos dispensados). Para limpar tudo: DevTools → Application → Local Storage, ou o próprio painel Demo → Reiniciar.
+- O DOM é remontado a cada rota (`#app`), o estado vive em `S.db` (persistido) e `UI` (efêmero: diálogos, filtro, aba de origem do Ajuda, dado da ficha, scroll do feed). Rota atual = `location.hash`.
+- Sem dependências, sem etapa de build. Se quiser editar: o JS está em um único `<script>` no fim do arquivo, precedido do CSS (`<style>`), com o script de tema no `<head>`.
+
+## Decisões que o validador pode querer conferir
+
+- O protótipo reutiliza o **CSS do DS sem alterar o `ux/05-design-system/index.html`**; o CSS de layout do app fica num bloco separado (marcado «Protótipo A7 »).
+- Ícones extras (filtro, seta-cima, lixo, lápis, olho, sair, chave, convite, coração, ⋯) foram adicionados ao sprite só porque o app real precisa deles; os originais do DS estão intactos.
+- O botão «Sobre / Aparência» do app não fica no cabeçalho (ADR-0009): o tema só se troca em **Ajuda → Este dispositivo → Aparência**; o painel Demo é cromo do protótipo e repete o controle por conveniência de validação.
+- Combate: no turno do caído o mestre tem **duas** saídas imediatas na barra — «Rolar por <nome> (1d20)» e «Pular turno do caído» — e as escapatórias completas em ⋯ Ações (curar > 0, marcar Estável/Morta, encerrar).
+- `#/c/:id/campanha` é o hub de Membros/Convites/Ajustes; a engrenagem do cabeçalho leva a ele.
