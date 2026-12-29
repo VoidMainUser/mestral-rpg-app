@@ -1447,6 +1447,24 @@ textarea.ms-area--alta{ min-height: 190px; line-height: var(--lh-leitura); }
 .conta-card__dados > div > span{ font-size: var(--t-sm); color: var(--cor-texto-2); overflow-wrap: anywhere; }
 .entrar-links{ display: flex; flex-direction: column; gap: 2px; font-size: var(--t-sm); }
 .entrar-links a{ color: var(--cor-primaria); min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: 3px; }
+/* A11 · R-01: todo link de texto inline (parágrafos, notas e meta) tem alvo ≥ 44 px — a aparência só ganha altura de alvo */
+.ap-nota a, .ap-meta a, .ap-p a, .ms-cartao__meta a{ display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 3px; }
+/* A11 · R-09: resumo da folha fixo no topo da aba Ficha (mesma ideia do estado do Combate) */
+.ficha-resumo{ position: sticky; top: 0; z-index: 5; background: var(--cor-fundo); padding: 6px 0 8px; margin: -6px 0 0; border-bottom: 1px solid var(--cor-linha); }
+/* A11 · R-03: retrato do personagem (avatar de iniciais quando não há retrato) */
+.ms-avatar--48{ width: 48px; height: 48px; font-size: var(--t-md); }
+.ms-avatar--56{ width: 56px; height: 56px; font-size: var(--t-lg); }
+.ms-avatar--foto{ padding: 0; overflow: hidden; background: var(--cor-superficie-2); }
+.ms-avatar__foto{ width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.ficha-cab__quem{ display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ficha-cab__quem > div{ display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ficha-retrato{ display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ficha-retrato__acoes{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ficha-retrato__acoes .ms-btn{ cursor: pointer; }
+.ficha-cab__quem .ms-avatar{ width: 52px; height: 52px; font-size: var(--t-lg); }
+.ficha-selos{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 0; }
+.ficha-kpis--extra{ margin-top: 8px; }
+.ap-acoes-msg{ display: flex; flex-direction: column; gap: 6px; align-items: flex-start; margin-top: 8px; }
 .demo-inline{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 6px; border-top: 1px dashed var(--cor-linha); }
 .demo-inline .ap-nota{ flex: 1 0 100%; }
 .campanhas-lista{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -1983,6 +2001,9 @@ function classeTexto(f) {
   return (c ? c.pt : f.classe || 'Personagem') + ' ' + (f.nivel || 1);
 }
 function nomeCurtoClasse(f) { var c = CLASSE_BY_ID[f.classeId]; return c ? c.pt : (f.classe || ''); }
+/* A11 · R-12: a identidade sempre usa o rótulo PT-BR do catálogo (dado segue em inglês, com crédito). */
+function especieTexto(f) { var e = ESPECIE_BY_ID[f.especieId]; return e ? e.pt : (f.especie || ''); }
+function antecedenteTexto(f) { var a = ANTECEDENTE_BY_ID[f.antecedenteId]; return a ? a.pt : (f.antecedente || ''); }
 
 function ataqueDeArma(arma, mods, pb) {
   var md = mods[arma.attr] || 0;
@@ -2011,11 +2032,12 @@ function criarFichaDeTemplate(d) {
   if (cl.arma.extra) ataques.push(ataqueDeArma(cl.arma.extra, mods, pb));
   var ficha = {
     id: uid('f'), nome: d.nome, dono: d.dono, classeId: cl.id, classe: cl.nome, nivel: 1,
-    especieId: es.id, especie: es.nome, subespecie: d.subespecie || null,
-    antecedenteId: bg ? bg.id : null, antecedente: bg ? bg.nome : null,
+    especieId: es.id, especie: es.pt, subespecie: d.subespecie || null,
+    antecedenteId: bg ? bg.id : null, antecedente: bg ? bg.pt : null,
+    retrato: null,
     origem: 'template', criadaEm: agoraISO(),
     atributos: atributos, pv: { atual: pvMax, max: pvMax, temp: 0 },
-    ca: { valor: cl.ca(mods), nota: cl.caNota },
+    ca: { valor: cl.ca(mods), nota: cl.caNota, manual: false },
     deslocamento: (d.velocidade || es.desloc), salvaguardasProf: cl.saves.slice(), periciasProf: pericias,
     ataques: ataques, condicoes: [], concentracao: '',
     magias: cl.conjura ? {
@@ -2117,7 +2139,7 @@ function construirDemo() {
 
   var lira = {
     id: 'lira', nome: 'Lira', dono: 'u-rafa', classeId: 'fighter', classe: 'Fighter', nivel: 1,
-    especieId: 'human', especie: 'Human', subespecie: null, antecedenteId: 'artisan', antecedente: 'Artisan',
+    especieId: 'human', especie: 'Humano', subespecie: null, antecedenteId: 'artisan', antecedente: 'Artesão',
     origem: 'editor', criadaEm: iso(AGORA - 6 * 86400000),
     atributos: { for: 16, des: 14, con: 15, int: 8, sab: 10, car: 12 },
     pv: { atual: 9, max: 12, temp: 0 }, ca: { valor: 16, nota: 'Cota de malha (16)' }, deslocamento: 30,
@@ -2133,7 +2155,7 @@ function construirDemo() {
   };
   var tomo = {
     id: 'tomo', nome: 'Tomo', dono: 'u-leo', classeId: 'wizard', classe: 'Wizard', nivel: 1,
-    especieId: 'elf', especie: 'Elf', subespecie: 'High Elf', antecedenteId: 'acolyte', antecedente: 'Acolyte',
+    especieId: 'elf', especie: 'Elfo', subespecie: 'High Elf', antecedenteId: 'acolyte', antecedente: 'Acólito',
     origem: 'editor', criadaEm: iso(AGORA - 6 * 86400000),
     atributos: { for: 8, des: 14, con: 14, int: 16, sab: 12, car: 10 },
     pv: { atual: 8, max: 8, temp: 0 }, ca: { valor: 12, nota: 'Sem armadura (10 + DES)' }, deslocamento: 30,
@@ -2146,10 +2168,10 @@ function construirDemo() {
   };
   var yara = {
     id: 'yara', nome: 'Yara', dono: 'u-nina', classeId: 'rogue', classe: 'Rogue', nivel: 1,
-    especieId: 'halfling', especie: 'Halfling', subespecie: null, antecedenteId: 'charlatan', antecedente: 'Charlatan',
+    especieId: 'halfling', especie: 'Pequenino', subespecie: null, antecedenteId: 'charlatan', antecedente: 'Charlatão',
     origem: 'editor', criadaEm: iso(AGORA - 6 * 86400000),
     atributos: { for: 8, des: 16, con: 12, int: 13, sab: 10, car: 14 },
-    pv: { atual: 9, max: 9, temp: 0 }, ca: { valor: 14, nota: 'Armadura de couro (11 + DES)' }, deslocamento: 30,
+    pv: { atual: 9, max: 9, temp: 0 }, ca: { valor: 15, nota: 'Armadura de couro (11 + DES) + 1 (escudo do mestre)', manual: true }, deslocamento: 30,
     salvaguardasProf: ['des', 'int'], periciasProf: ['acrobacia', 'furtividade', 'prestidigitacao', 'enganacao', 'persuasao', 'percepcao'],
     ataques: [
       { nome: 'Rapier', tipo: 'Corpo a corpo', maestria: 'Vex', expr: '1d20+5', dano: '1d8+3', danoCrit: '2d8+3' },
@@ -2373,8 +2395,10 @@ function ic(n, sz) {
 function selo(txt, cls, icone) {
   return '<span class="ms-selo ' + (cls || '') + '">' + (icone ? ic(icone, 13) : '') + esc(txt) + '</span>';
 }
-function avatar(nome, cor) {
+function avatar(nome, cor, retrato) {
   var letra = (nome || '?').trim().charAt(0).toUpperCase();
+  /* A11 · R-03: com retrato, mostra a foto; sem retrato, as iniciais (como antes). */
+  if (retrato) return '<span class="ms-avatar ms-avatar--foto ms-participante--' + (cor || 1) + '" aria-hidden="true"><img class="ms-avatar__foto" src="' + esc(retrato) + '" alt=""></span>';
   return '<span class="ms-avatar ms-participante--' + (cor || 1) + '" aria-hidden="true">' + esc(letra) + '</span>';
 }
 function campoSel(campo, rotulo, opcoes, valor, attrs) {
@@ -2476,7 +2500,7 @@ function copiarTexto(txt) {
   function ok() { toast('Copiado para a área de transferência.', { tipo: 'sucesso' }); }
   function fail() {
     toast('Não consegui copiar sozinho. Selecione o texto e copie à mão (Ctrl+C).', { tipo: 'erro' });
-    try { var inp = document.getElementById('invite-link'); if (inp) { inp.focus(); inp.select(); } } catch (e) {}
+    try { var inp = document.getElementById('invite-link') || document.getElementById('convite-msg'); if (inp) { inp.focus(); inp.select(); } } catch (e) {}
   }
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(ok, fail); return; }
@@ -3092,6 +3116,10 @@ function viewConvite(r) {
     return { html: pubShell(h), titulo: 'Convite', chaveTela: 'convite' };
   }
   var validade = dataHoraBR(inv.expiraEm);
+  /* A11 · R-04: se há sessão ativa (e ela não é membro da mesa), a prévia diz o limite e oferece «Entrar nesta mesa». */
+  var sess = usuarioAtual();
+  var jaMembro = !!(sess && c.membros.some(function (m) { return m.id === sess.id; }));
+  var logadoFora = !!(sess && !jaMembro);
   h = '<p class="ap-kicker">Convite · prévia pública</p>' +
     '<h1 class="ap-h1" tabindex="-1">Você foi convidado para «' + esc(c.nome) + '»</h1>' +
     '<p class="ap-meta">Esta prévia não pede cadastro: veja a mesa, o papel e a validade antes de aceitar.</p>' +
@@ -3102,10 +3130,19 @@ function viewConvite(r) {
       '<div class="conv-linha"><span class="ap-up">Validade</span><span>até ' + esc(validade) + '</span></div>' +
       '<div class="conv-linha"><span class="ap-up">Na mesa</span><span>' + membrosResumo(c) + '</span></div>' +
     '</div>' +
-    '<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="#/convite/' + encodeURIComponent(inv.token) + '/aceitar">Aceitar convite</a>' +
-    '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/entrar?voltar=' + encodeURIComponent('#/convite/' + inv.token) + '">Já tenho conta — entrar</a>' +
-    '<p class="ap-nota">Aceitar cria sua conta nova nesta mesa e leva você direto para a Mesa. Se o seu e-mail já tem conta, use «Já tenho conta» (peça um novo convite ao mestre).</p>';
+    (logadoFora
+      ? aviso('Você já está na sua conta', 'Conectado como <b>' + esc(sess.nome) + '</b> (' + esc(sess.email) + '). Este convite vale para uma <b>conta nova</b> nesta mesa: o Mestral ainda não junta um convite à conta que já existe.', 'info') +
+        '<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="#/convite/' + encodeURIComponent(inv.token) + '/aceitar">Entrar nesta mesa</a>' +
+        '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/campanhas">Ir para Minhas campanhas</a>' +
+        '<p class="ap-nota">«Entrar nesta mesa» tenta o aceite com a sua conta e mostra o limite com uma saída: uma mensagem pronta para o mestre. O caminho completo (aceitar convite já dentro da conta) exige uma rota nova no servidor — decisão do dono.</p>'
+      : '<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="#/convite/' + encodeURIComponent(inv.token) + '/aceitar">Aceitar convite</a>' +
+        '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/entrar?voltar=' + encodeURIComponent('#/convite/' + inv.token) + '">Já tenho conta — entrar</a>' +
+        '<p class="ap-nota">Aceitar cria sua conta nova nesta mesa e leva você direto para a Mesa. Se o seu e-mail já tem conta, use «Já tenho conta» (peça um novo convite ao mestre).</p>');
   return { html: pubShell(h), titulo: 'Convite — ' + c.nome, chaveTela: 'convite' };
+}
+/* A11 · R-04: mensagem pronta de saída («copiar mensagem para o mestre») com o nome da mesa. */
+function mensagemConviteMestre(c, email) {
+  return 'Oi! Meu convite para a mesa «' + (c ? c.nome : '') + '» não entra porque o e-mail ' + (email || '') + ' já tem conta no Mestral — o aceite só cria conta nova. Pode me orientar ou gerar um convite para outro e-mail?';
 }
 function membrosResumo(c) {
   var gm = c.membros.filter(function (m) { return m.papel === 'gm'; }).length;
@@ -3122,6 +3159,19 @@ function viewConviteAceitar(r) {
   if (UI.demoEstado === 'carregando') h = '<h1 class="ap-h1">Aceitar convite</h1>' + esqueletoLinhas(4, 'Carregando');
   else if (UI.demoEstado === 'erro') h = '<h1 class="ap-h1">Aceitar convite</h1>' + blocoErro('Não consegui falar com o servidor.', 'Nada foi criado. Tente de novo.');
   else if (!online()) h = '<h1 class="ap-h1" tabindex="-1">Aceitar convite</h1>' + vazioHTML('info', 'O aceite precisa de conexão', 'Nada foi criado. Conecte-se e tente de novo.', '');
+  /* A11 · R-04: conta já logada neste navegador — limite honesto + saída (copiar mensagem para o mestre). */
+  else if (usuarioAtual() && inv && st === 'valido') {
+    var sessA = usuarioAtual();
+    UI.msgConviteMestre = mensagemConviteMestre(c, sessA.email);
+    h = '<p class="ap-kicker">Convite</p><h1 class="ap-h1" tabindex="-1">Este convite não entra na sua conta atual</h1>' +
+      '<div class="ms-cartao ms-cartao--erro"><p class="ms-cartao__titulo">' + ic('alerta', 20) + ' E-mail já tem conta</p>' +
+      '<p class="ms-cartao__meta">Você está conectado como <b>' + esc(sessA.nome) + '</b> (' + esc(sessA.email) + '). O aceite de convite só cria uma <b>conta nova</b> nesta mesa; o servidor ainda não tem rota para aceitar um convite na conta que já existe.</p></div>' +
+      '<p class="ap-meta">«' + esc(c.nome) + '» ainda não é sua. Peça ao mestre um convite para outro e-mail — ou mande a mensagem pronta abaixo no chat da mesa.</p>' +
+      '<button type="button" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" data-act="copiar-msg-convite">' + ic('copiar', 18) + 'Copiar mensagem para o mestre</button>' +
+      '<label class="ms-campo"><span class="ms-campo__rotulo">Mensagem pronta para o mestre</span><textarea class="ms-campo__entrada ms-area" id="convite-msg" readonly rows="3">' + esc(UI.msgConviteMestre) + '</textarea></label>' +
+      '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/campanhas">Ir para Minhas campanhas</a>' +
+      '<p class="ap-nota"><a href="#/convite/' + esc(inv.token) + '">Voltar à prévia do convite</a></p>';
+  }
   else if (!inv || st !== 'valido') {
     return { html: pubShell('<p class="ap-kicker">Convite</p><h1 class="ap-h1" tabindex="-1">Este convite não vale mais</h1>' +
       '<p class="ap-meta">Ele expirou, foi usado ou foi revogado. Peça um novo link ao mestre.</p>' +
@@ -3175,7 +3225,7 @@ function viewCampanhas(r) {
   if (UI.demoEstado === 'carregando') {
     corpo = '<h1 class="ap-h1">Minhas campanhas</h1>' + esqueletoCartoes(3, 'Carregando suas campanhas');
   } else if (UI.demoEstado === 'erro') {
-    corpo = '<h1 class="ap-h1">Minhas campanhas</h1>' + blocoErro('Não consegui carregar suas campanhas.', 'Você continua logado. Tente de novo em instantes.');
+    corpo = '<h1 class="ap-h1">Minhas campanhas</h1>' + blocoErro('Não consegui carregar suas campanhas.', 'Você continua na sua conta. Tente de novo em instantes.');
   } else if (UI.demoEstado === 'vazio' || !minhas.length) {
     corpo = '<h1 class="ap-h1" tabindex="-1">Minhas campanhas</h1>' +
       '<div class="ms-cartao">' + vazioHTML('dado', 'Sua mesa ainda não tem campanhas',
@@ -3201,7 +3251,7 @@ function viewCampanhas(r) {
   var conta = '<div class="conta-card ms-cartao">' +
     '<div class="conta-card__dados">' + avatar(u.nome, 5) + '<div><b>' + esc(u.nome) + '</b><span>' + esc(u.email) + '</span></div></div>' +
     '<button type="button" class="ms-btn ms-btn--secundario" data-act="sair">' + ic('sair', 18) + 'Sair</button></div>' +
-    '<p class="ap-nota">Sair é o único lugar de logout. <a href="#/licenca">Licença e créditos</a>.</p>';
+    '<p class="ap-nota">Sair é o único lugar de sair da conta. <a href="#/licenca">Licença e créditos</a>.</p>';
   var direita = '<button type="button" class="pub-cab__conta" data-act="foco-conta" aria-label="Sua conta: ' + esc(u.nome) + '">' + avatar(u.nome, 5) + '</button>';
   var html = pubShell(corpo + conta, { largura: 'largo', direita: direita });
   return { html: html, titulo: 'Minhas campanhas', chaveTela: 'campanhas' };
@@ -3486,7 +3536,8 @@ function compositorHTML(c) {
       '<button type="button" class="ms-chip' + (dest !== 'mesa' ? ' ms-chip--ligado' : '') + '" data-act="abrir-dest" aria-haspopup="dialog" aria-label="Destinatário: ' + esc(dest === 'mesa' ? 'a mesa' : 'sussurro para ' + nomeDestino(c, dest)) + '">' +
         (dest !== 'mesa' ? ic('cadeado', 16) : '') + esc(chipDest) + '</button>' +
       '<span class="ms-compositor__campo"><input class="ms-campo__entrada" id="msg-input" name="msg" type="text" data-input="msg" value="' + esc(UI.comp.texto || '') + '" placeholder="' + esc(ph) + '" autocomplete="off" enterkeyhint="send" maxlength="4000" aria-label="Mensagem"></span>' +
-      '<button type="submit" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--icone" aria-label="Enviar mensagem">' + ic('enviar', 20) + '</button>' +
+      /* A11 · R-14: Enviar rebaixado a secundário — «Rolar» é a única ação primária amarela do compositor (alvo 44). */
+      '<button type="submit" class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--icone" aria-label="Enviar mensagem">' + ic('enviar', 20) + '</button>' +
     '</form>' + dicaSussurro +
     '<div class="ms-compositor__linha">' +
       '<button type="button" class="ms-chip ms-chip--mono" data-act="abrir-expr" aria-haspopup="dialog" aria-label="' + esc(exprAria(comp.expr)) + '; abrir para mudar">' + esc(exprRotulo(comp.expr)) + '</button>' +
@@ -3517,7 +3568,7 @@ function viewMesa(r) {
   } else {
     /* sub-cabeçalho de presença */
     var pres = presencaMesa(c);
-    var seloConexao = !online() ? '<span class="mesa-sub__cache">' + selo('em cache · ' + (S.db.cacheHora || horaAgora()), 'ms-selo--cache', 'cadeado') + '</span>' : '';
+    var seloConexao = !online() ? '<span class="mesa-sub__cache">' + selo('guardado no aparelho · ' + (S.db.cacheHora || horaAgora()), 'ms-selo--cache', 'cadeado') + '</span>' : '';
     var filtroNome = (FILTROS_FEED.filter(function (f) { return f[0] === UI.filtro; })[0] || [])[1] || 'Tudo';
     sub = '<div class="mesa-sub">' +
       '<button type="button" class="mesa-sub__pres" data-act="ver-presenca" aria-haspopup="dialog" aria-live="polite">' + pres + seloConexao + '</button>' +
@@ -3535,9 +3586,11 @@ function viewMesa(r) {
       feed = '<div class="ms-cartao">' + vazioHTML('mesa', 'A mesa ainda está em silêncio', 'Diga oi ou role um d20 — os controles já estão aqui embaixo.', '') + '</div>';
     } else {
       if (gm && c.nova && !c.proximoDispensado && !passosDaMesa(c).todas) feed += proximoPassoHTML(c);
-      feed += instalarCardHTML();
+      /* A11 · R-08: o apontamento de primeiro uso vem ANTES do cartão de instalação (ajuda não compete com o gesto). */
       feed += apontamentoHTML('mesa');
-      if (inicio > 0) feed += '<button type="button" class="ms-btn ms-btn--terciario carregar-mais" data-act="carregar-anteriores">' + ic('seta-cima', 18) + 'Carregar eventos anteriores (' + inicio + ')</button>';
+      feed += instalarCardHTML();
+      /* A11 · R-15: sem contagem de paginação — o botão fala só o que faz. */
+      if (inicio > 0) feed += '<button type="button" class="ms-btn ms-btn--terciario carregar-mais" data-act="carregar-anteriores">' + ic('seta-cima', 18) + 'Carregar eventos anteriores</button>';
       if (!recorte.length && UI.filtro === 'tudo' && !(gm && c.nova && !c.proximoDispensado && !passosDaMesa(c).todas)) {
         feed += '<div class="ms-cartao">' + vazioHTML('mesa', 'A mesa ainda está em silêncio', 'Diga oi ou role um d20 — os controles já estão aqui embaixo.', '') + '</div>';
       } else if (!recorte.length) {
@@ -3619,7 +3672,7 @@ function viewFichaLista(r) {
   } else {
     corpo += apontamentoHTML('ficha');
     corpo += '<h1 class="ap-h1" tabindex="-1">Ficha</h1>';
-    if (!online()) corpo += '<p class="ap-nota off-nota">' + ic('info', 14) + ' Sem conexão: lista em cache do aparelho.</p>';
+    if (!online()) corpo += '<p class="ap-nota off-nota">' + ic('info', 14) + ' Sem conexão: lista guardada no aparelho.</p>';
 
     var vazioSim = demo === 'vazio';
 
@@ -3661,9 +3714,9 @@ function linhasFichasHTML(c, lista, mostrarDono) {
   return '<ul class="ms-lista ficha-lista">' + lista.map(function (f) {
     var d = derivar(f);
     return '<li><a class="ms-lista__linha" href="#/c/' + c.id + '/ficha/' + f.id + '">' +
-      '<span class="ms-participante ms-participante--' + corAutor(f.dono) + '">' + avatar(f.nome, corAutor(f.dono)) + '</span>' +
+      '<span class="ms-participante ms-participante--' + corAutor(f.dono) + '">' + avatar(f.nome, corAutor(f.dono), f.retrato) + '</span>' +
       '<span class="ms-lista__principal"><span class="ms-lista__titulo">' + esc(f.nome) + '</span>' +
-      '<span class="ms-lista__meta">' + esc(classeTexto(f)) + ' · ' + esc(f.especie || '') + (f.subespecie ? ' (' + esc(f.subespecie) + ')' : '') + (mostrarDono ? ' · de ' + esc(nomeExibido(f.dono)) : '') + '</span></span>' +
+      '<span class="ms-lista__meta">' + esc(classeTexto(f)) + ' · ' + esc(especieTexto(f)) + (f.subespecie ? ' (' + esc(f.subespecie) + ')' : '') + (mostrarDono ? ' · de ' + esc(nomeExibido(f.dono)) : '') + '</span></span>' +
       '<span class="ms-lista__fim"><span class="ficha-lista__pv">PV ' + esc(pvTexto(f)) + '</span>' + seloEstadoMorte(d.estado) + ic('seta-direita', 20) + '</span></a></li>';
   }).join('') + '</ul>';
 }
@@ -3701,14 +3754,16 @@ function viewFolha(r, fid) {
 
   var voltar = ehGM() ? voltarLink('#/c/' + c.id + '/ficha', 'Fichas da mesa') : (personagensDoUsuario(c, S.db.usuario).length > 1 ? voltarLink('#/c/' + c.id + '/ficha', 'Minhas fichas') : voltarLink('#/c/' + c.id + '/mesa', 'Mesa'));
   corpo += voltar + apontamentoHTML('ficha');
-  corpo += '<div class="ficha-cab"><div><h1 class="ap-h1" tabindex="-1">' + esc(f.nome) + '</h1>' +
-    '<p class="ap-meta">' + esc(classeTexto(f)) + ' · ' + esc(f.especie || '') + (f.subespecie ? ' (' + esc(f.subespecie) + ')' : '') + (f.antecedente ? ' · ' + esc(f.antecedente) : '') + (ehGM() ? ' · de ' + esc(nomeExibido(f.dono)) : '') + '</p></div>' +
+  corpo += '<div class="ficha-cab"><div class="ficha-cab__quem">' +
+    '<span class="ms-participante ms-participante--' + corAutor(f.dono) + '">' + avatar(f.nome, corAutor(f.dono), f.retrato) + '</span>' +
+    '<div><h1 class="ap-h1" tabindex="-1">' + esc(f.nome) + '</h1>' +
+    '<p class="ap-meta">' + esc(classeTexto(f)) + ' · ' + esc(especieTexto(f)) + (f.subespecie ? ' (' + esc(f.subespecie) + ')' : '') + (antecedenteTexto(f) ? ' · ' + esc(antecedenteTexto(f)) : '') + (ehGM() ? ' · de ' + esc(nomeExibido(f.dono)) : '') + '</p></div></div>' +
     '<div class="ficha-cab__acoes">' +
     (editavel ? '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="abrir-pv" data-fid="' + f.id + '">' + ic('coracao', 18) + 'Cuidar · PV</button>' +
       '<a class="ms-btn ms-btn--secundario ms-btn--48" href="#/c/' + c.id + '/ficha/' + f.id + '/editar">' + ic('lapis', 18) + 'Editar</a>' : '') +
     '</div></div>';
 
-  if (!online()) corpo += '<p class="ap-nota off-nota">' + ic('info', 14) + ' Sem conexão: leitura em cache. Salvar e editar dizem «precisa de conexão»; rolagens enfileiram.</p>';
+  if (!online()) corpo += '<p class="ap-nota off-nota">' + ic('info', 14) + ' Sem conexão: leitura guardada no aparelho. Salvar e editar dizem «precisa de conexão»; rolagens enfileiram.</p>';
 
   /* estado de morte em PV 0 */
   if (d.estado !== 'consciente') {
@@ -3724,10 +3779,18 @@ function viewFolha(r, fid) {
   }
 
   /* KPIs */
-  corpo += '<div class="ap-kpis ficha-kpis">' +
+  /* A11 · R-09: PV, CA e iniciativa ficam fixos no topo da folha (sticky) — o resto rola. */
+  /* A11 · R-10: selo Manual visível quando o editor gravou ajuste à mão (ex.: CA). */
+  corpo += '<div class="ficha-resumo">' +
+    '<div class="ap-kpis ficha-kpis">' +
     '<button type="button" class="ap-kpi ap-kpi--pv ap-kpi--btn" data-act="abrir-pv" data-fid="' + f.id + '" aria-label="PV ' + pvTexto(f) + '; abrir dano e cura"><small>PV</small><b>' + esc(f.pv.atual + '/' + f.pv.max) + '</b>' + ((f.pv.temp || 0) > 0 ? '<em>+' + f.pv.temp + ' temp.</em>' : '') + '</button>' +
     '<span class="ap-kpi"><small>CA</small><b>' + esc(f.ca.valor) + '</b>' + (f.ca.nota ? '<em>' + esc(f.ca.nota) + '</em>' : '') + '</span>' +
     '<span class="ap-kpi"><small>Iniciativa</small><b>' + sinal(d.iniciativa) + '</b></span>' +
+    '</div>' +
+    '<p class="ap-nota ficha-selos">' + selo('Calculado', 'ms-selo--neutro') + ' derivados pelo servidor' +
+      (f.ca.manual ? ' · ' + selo('Manual', 'ms-selo--neutro') + ' CA ajustada à mão' : '') + '</p>' +
+    '</div>' +
+    '<div class="ap-kpis ficha-kpis ficha-kpis--extra">' +
     '<span class="ap-kpi"><small>Percepção passiva</small><b>' + d.percepcaoPassiva + '</b></span>' +
     '<span class="ap-kpi"><small>Deslocamento</small><b>' + esc(f.deslocamento) + '</b><em>pés</em></span>' +
     '</div>';
@@ -3807,7 +3870,7 @@ function viewFolha(r, fid) {
         (f.notas ? '<p class="ap-p"><b>Notas:</b> ' + esc(f.notas) + '</p>' : '') + '</section>' +
     '</div></div>';
 
-  corpo += '<p class="ap-nota">Selos <b>Calculado</b>: PV, CA, iniciativa, perícias e salvaguardas derivados pelo servidor a partir dos atributos e da proficiência.</p>';
+  corpo += '<p class="ap-nota">Selos: <b>Calculado</b> = PV, CA, iniciativa, perícias e salvaguardas derivados pelo servidor a partir dos atributos e da proficiência; <b>Manual</b> = valor ajustado à mão em Editar (ex.: CA com escudo do mestre) — prevalece sobre o cálculo.</p>';
   return { html: shell(c, r, { aba: 'ficha', corpo: corpo }), titulo: f.nome + ' · Ficha', chaveTela: 'ficha' };
 }
 
@@ -3963,6 +4026,19 @@ function viewEditorFicha(r) {
     (!online() ? aviso('Editar ficha precisa de conexão', 'O rascunho fica nesta tela enquanto você não sair; nada é enfileirado.') : '') +
     '<div class="form-erros" data-erros="editar-ficha"></div>' +
     '<form class="form-col" data-form="editar-ficha" data-fid="' + f.id + '" novalidate>' +
+    /* A11 · R-03: retrato do personagem (dono e mestre) — avatar cai nas iniciais quando não há foto. */
+    '<section class="tpl-sec"><h2 class="ap-h3">Retrato</h2>' +
+      '<div class="ficha-retrato">' +
+        '<span class="ms-participante ms-participante--' + corAutor(f.dono) + '"><span class="ms-avatar ms-avatar--56' + (f.retrato ? ' ms-avatar--foto' : '') + '" aria-hidden="true">' + (f.retrato ? '<img class="ms-avatar__foto" src="' + esc(f.retrato) + '" alt="">' : esc((f.nome || '?').trim().charAt(0).toUpperCase())) + '</span></span>' +
+        '<div class="ficha-retrato__acoes">' +
+          '<label class="ms-campo"><span class="ms-campo__rotulo">Trocar retrato <span class="ms-campo__opc">(PNG, JPEG ou WebP · até 2 MiB)</span></span>' +
+            '<input class="ms-campo__entrada" type="file" id="retrato-arquivo" name="retratoArquivo" accept="image/png,image/jpeg,image/webp" data-change="retrato-escolher" aria-describedby="retrato-dica"></label>' +
+          (f.retrato ? '<button type="button" class="ms-btn ms-btn--terciario" data-act="remover-retrato" data-fid="' + f.id + '">Remover retrato</button>' : '') +
+        '</div>' +
+      '</div>' +
+      '<span class="ms-campo__erro" id="retrato-erro" role="alert" hidden></span>' +
+      '<p class="ap-nota" id="retrato-dica">Sem retrato, o avatar mostra a inicial do personagem. A imagem fica guardada no servidor, é visível só para a mesa e some junto com o personagem.</p>' +
+    '</section>' +
     '<section class="tpl-sec"><h2 class="ap-h3">Identidade</h2>' +
       '<label class="ms-campo"><span class="ms-campo__rotulo">Nome</span><input class="ms-campo__entrada" name="nome" maxlength="80" value="' + esc(f.nome) + '" required></label>' +
       '<div class="form-grade2">' +
@@ -3981,7 +4057,7 @@ function viewEditorFicha(r) {
       '<label class="ms-campo"><span class="ms-campo__rotulo">Deslocamento (pés)</span><input class="ms-campo__entrada" name="deslocamento" type="number" min="0" max="200" value="' + (f.deslocamento || 30) + '"></label>' +
       '</div>' +
       '<label class="ms-campo"><span class="ms-campo__rotulo">Nota da CA <span class="ms-campo__opc">(ex.: Cota de malha (16))</span></span><input class="ms-campo__entrada" name="caNota" maxlength="80" value="' + esc(f.ca.nota || '') + '"></label>' +
-      '<p class="ap-nota">O PV atual não muda aqui — dano e cura são na folha <b>Cuidar · PV</b>.</p></section>' +
+      '<p class="ap-nota">O PV atual não muda aqui — dano e cura são na folha <b>Cuidar · PV</b>. Se você mudar a CA, a folha marca o selo <b>Manual</b> (ajuste à mão prevalece sobre o cálculo).</p></section>' +
     '<section class="tpl-sec"><h2 class="ap-h3">Atributos</h2><div class="form-grade3">' +
       ATTRS.map(function (a) { return '<label class="ms-campo"><span class="ms-campo__rotulo">' + a[1] + '</span><input class="ms-campo__entrada" name="attr_' + a[0] + '" type="number" min="1" max="30" value="' + f.atributos[a[0]] + '"></label>'; }).join('') +
       '</div></section>' +
@@ -4072,7 +4148,7 @@ function viewCombate(r) {
     (gm ? '<button type="button" class="ms-btn ms-btn--secundario ms-btn--icone" data-act="acoes-combate" aria-haspopup="dialog" aria-label="Ações do combate">' + ic('pontos', 20) + '</button>' : '') +
     '</div>';
 
-  if (!online()) corpo += '<p class="ap-nota off-nota">' + ic('info', 14) + ' Sem conexão: última leitura em cache. ' + (gm ? 'Os botões do mestre precisam de conexão.' : 'Você continua lendo ordem e turno.') + '</p>';
+  if (!online()) corpo += '<p class="ap-nota off-nota">' + ic('info', 14) + ' Sem conexão: última leitura guardada no aparelho. ' + (gm ? 'Os botões do mestre precisam de conexão.' : 'Você continua lendo ordem e turno.') + '</p>';
 
   if (atualMorrendo) {
     corpo += '<div class="ms-banner cb-banner-dying" role="status" aria-live="polite">' + ic('alerta', 18) +
@@ -4357,7 +4433,7 @@ function viewNotasLista(r) {
   corpo = cadernoSubabas(c, 'notas') + apontamentoHTML('caderno') +
     '<div class="cab-tela"><div><p class="ap-kicker">Caderno</p><h1 class="ap-h1" tabindex="-1">Notas</h1><p class="ap-meta">' + meta + '</p></div>' +
     (gm ? '<button type="button" class="ms-btn ms-btn--primario ms-btn--48" data-act="abrir-nota-nova">' + ic('mais', 18) + 'Nova nota</button>' : '') + '</div>' +
-    (!online() ? '<p class="ap-nota off-nota">' + ic('info', 14) + ' Sem conexão: lista em cache. ' + (gm ? 'Editar e publicar precisam de conexão.' : '') + '</p>' : '');
+    (!online() ? '<p class="ap-nota off-nota">' + ic('info', 14) + ' Sem conexão: lista guardada no aparelho. ' + (gm ? 'Editar e publicar precisam de conexão.' : '') + '</p>' : '');
 
   if (demo === 'vazio' || !todas.length) {
     corpo += '<div class="ms-cartao">' + (gm
@@ -4472,7 +4548,7 @@ function viewSessoesLista(r) {
     '<div class="cab-tela"><div><p class="ap-kicker">Caderno</p><h1 class="ap-h1" tabindex="-1">Sessões</h1>' +
     '<p class="ap-meta">A crônica da noite: data, resumo e as notas vinculadas. ' + lista.length + ' ' + (lista.length === 1 ? 'sessão registrada' : 'sessões registradas') + '.</p></div>' +
     (gm ? '<button type="button" class="ms-btn ms-btn--primario ms-btn--48" data-act="abrir-sessao-nova">' + ic('mais', 18) + 'Registrar sessão</button>' : '') + '</div>' +
-    (!online() ? '<p class="ap-nota off-nota">' + ic('info', 14) + ' Sem conexão: lista em cache.' + (gm ? ' Escrever precisa de conexão.' : '') + '</p>' : '');
+    (!online() ? '<p class="ap-nota off-nota">' + ic('info', 14) + ' Sem conexão: lista guardada no aparelho.' + (gm ? ' Escrever precisa de conexão.' : '') + '</p>' : '');
 
   if (demo === 'vazio' || !lista.length) {
     corpo += '<div class="ms-cartao">' + (gm
@@ -4627,7 +4703,7 @@ function viewCatalogo(r) {
     '</form>';
 
   if (!online()) {
-    corpo += '<div class="ms-cartao">' + vazioHTML('biblioteca', 'O catálogo precisa de conexão', 'Ele não fica guardado no aparelho (rota fora do cache). Conecte-se e busque de novo.', '') + '</div>';
+    corpo += '<div class="ms-cartao">' + vazioHTML('biblioteca', 'O catálogo precisa de conexão', 'Ele não fica guardado no aparelho. Conecte-se e busque de novo.', '') + '</div>';
     return { html: shell(c, r, { aba: 'biblioteca', corpo: corpo }), titulo: 'Biblioteca · Catálogo', chaveTela: 'biblioteca' };
   }
   if (demo === 'carregando') {
@@ -4670,7 +4746,7 @@ function viewCatalogo(r) {
           '<span class="ms-lista__fim"><span class="cat-tipo-rot">' + esc(tp ? tp.pt : reg.tipo) + '</span>' + ic('seta-direita', 20) + '</span></a></li>';
       }).join('') + '</ul>' +
         (res.lista.length > 50 ? '<p class="ap-nota">Mostrando 50 de ' + res.lista.length + ' — refine a busca.</p>' : '') +
-        '<p class="ap-nota">Privacidade: o catálogo é público do SRD e não entra em cache offline.</p>';
+        '<p class="ap-nota">Privacidade: o catálogo é público do SRD e não fica guardado no aparelho.</p>';
     }
   }
   return { html: shell(c, r, { aba: 'biblioteca', corpo: corpo }), titulo: 'Biblioteca · Catálogo', chaveTela: 'biblioteca' };
@@ -4747,7 +4823,7 @@ function viewNpcsDaMesa(r) {
   corpo += '<div class="cab-tela"><div><p class="ap-kicker">Biblioteca</p><h1 class="ap-h1" tabindex="-1">NPCs da mesa</h1>' +
     '<p class="ap-meta">Só os campos que o mestre compartilhou — <b>inclusive para o mestre</b>.</p></div>' +
     (gm ? '<a class="ms-btn ms-btn--secundario ms-btn--48" href="#/c/' + c.id + '/biblioteca/minha">Minha biblioteca</a>' : '') + '</div>' +
-    (!online() ? '<p class="ap-nota off-nota">' + ic('info', 14) + ' Sem conexão: última projeção em cache, sem atualização ao vivo. Abra de novo quando houver rede.</p>' : '');
+    (!online() ? '<p class="ap-nota off-nota">' + ic('info', 14) + ' Sem conexão: última projeção guardada no aparelho, sem atualização ao vivo. Abra de novo quando houver rede.</p>' : '');
   if (demo === 'vazio' || !lista.length) {
     corpo += '<div class="ms-cartao">' + (gm
       ? vazioHTML('biblioteca', 'Nenhum NPC compartilhado nesta mesa ainda', 'Abra a Minha biblioteca, escolha um NPC e compartilhe os campos que a mesa pode ver.',
@@ -4787,7 +4863,7 @@ function viewMinhaBiblioteca(r) {
   var corpo = bibliotecaSubabas(c, 'minha');
   if (!online()) {
     corpo += '<p class="ap-kicker">Biblioteca</p><h1 class="ap-h1" tabindex="-1">Minha biblioteca</h1><div class="ms-cartao">' +
-      vazioHTML('biblioteca', 'Minha biblioteca precisa de conexão', 'Esta rota não fica guardada no aparelho (fora do cache da campanha). Conecte-se e abra de novo.', '') + '</div>';
+      vazioHTML('biblioteca', 'Minha biblioteca precisa de conexão', 'Esta rota não fica guardada no aparelho. Conecte-se e abra de novo.', '') + '</div>';
     return { html: shell(c, r, { aba: 'biblioteca', corpo: corpo }), titulo: 'Minha biblioteca', chaveTela: 'biblioteca' };
   }
   if (demo === 'carregando') { corpo += '<h1 class="ap-h1">Minha biblioteca</h1>' + esqueletoLinhas(4, 'Carregando a biblioteca'); return { html: shell(c, r, { aba: 'biblioteca', corpo: corpo }), titulo: 'Minha biblioteca', chaveTela: 'biblioteca' }; }
@@ -4850,7 +4926,7 @@ function viewNpcEditor(r, id) {
   var n = id ? npcPorId(c, id) : null;
   var corpo = '<a class="voltar-link" href="#/c/' + c.id + '/biblioteca/minha' + (n ? '/' + n.id : '') + '">' + ic('seta-esquerda', 18) + (n ? 'NPC' : 'Minha biblioteca') + '</a>' + bibliotecaSubabas(c, 'minha');
   if (id && !n) { corpo += '<h1 class="ap-h1">NPC</h1><div class="ms-cartao">' + vazioHTML('biblioteca', 'Este NPC não está na sua biblioteca', 'Ele foi excluído.', '') + '</div>'; return { html: shell(c, r, { aba: 'biblioteca', corpo: corpo }), titulo: 'NPC', chaveTela: 'biblioteca' }; }
-  if (!online()) { corpo += '<h1 class="ap-h1">' + (n ? 'Editar NPC' : 'Novo NPC') + '</h1>' + vazioHTML('biblioteca', 'Editar NPC precisa de conexão', 'A Minha biblioteca não é cacheada. Conecte-se e tente de novo.', ''); return { html: shell(c, r, { aba: 'biblioteca', corpo: corpo }), titulo: 'NPC', chaveTela: 'biblioteca' }; }
+  if (!online()) { corpo += '<h1 class="ap-h1">' + (n ? 'Editar NPC' : 'Novo NPC') + '</h1>' + vazioHTML('biblioteca', 'Editar NPC precisa de conexão', 'A Minha biblioteca não fica guardada no aparelho. Conecte-se e tente de novo.', ''); return { html: shell(c, r, { aba: 'biblioteca', corpo: corpo }), titulo: 'NPC', chaveTela: 'biblioteca' }; }
   if (UI.demoEstado === 'carregando') { corpo += '<h1 class="ap-h1">' + (n ? 'Editar NPC' : 'Novo NPC') + '</h1>' + esqueletoLinhas(5, 'Carregando'); return { html: shell(c, r, { aba: 'biblioteca', corpo: corpo }), titulo: 'NPC', chaveTela: 'biblioteca' }; }
   if (UI.demoEstado === 'erro') { corpo += '<h1 class="ap-h1">' + (n ? 'Editar NPC' : 'Novo NPC') + '</h1>' + blocoErro('Não consegui abrir o editor de NPC.', 'Tente de novo em instantes.'); return { html: shell(c, r, { aba: 'biblioteca', corpo: corpo }), titulo: 'NPC', chaveTela: 'biblioteca' }; }
   var v = function (k) { return n ? esc(n[k] == null ? '' : (Array.isArray(n[k]) ? n[k].join(', ') : n[k])) : ''; };
@@ -4946,7 +5022,7 @@ function viewMembros(r) {
   corpo += '<div class="cab-tela"><div><p class="ap-kicker">Campanha · só mestre</p><h1 class="ap-h1" tabindex="-1">Membros</h1>' +
     '<p class="ap-meta">' + c.membros.length + ' ' + (c.membros.length === 1 ? 'membro' : 'membros') + ' · 1 mestre · ' + players.length + ' ' + (players.length === 1 ? 'jogador' : 'jogadores') + '</p></div>' +
     '<a class="ms-btn ms-btn--secundario ms-btn--48" href="#/c/' + c.id + '/campanha/convites">Ir para Convites</a></div>' +
-    (!online() ? '<p class="ap-nota off-nota">' + ic('info', 14) + ' Sem conexão: membros em cache. Gerar código e remover precisam de conexão.</p>' : '');
+    (!online() ? '<p class="ap-nota off-nota">' + ic('info', 14) + ' Sem conexão: membros guardados no aparelho. Gerar código e remover precisam de conexão.</p>' : '');
 
   if (demo === 'vazio' || !players.length) {
     corpo += '<div class="ms-cartao">' + vazioHTML('ficha', 'Convide seus jogadores para a mesa', 'Gere um link de convite e mande no grupo. Quem entra pelo link cria a conta e cai direto na Mesa como Jogador.',
@@ -4974,7 +5050,7 @@ function viewConvites(r) {
   var corpo = campanhaSubabas(c, 'convites');
   if (!online()) {
     corpo += '<p class="ap-kicker">Campanha · só mestre</p><h1 class="ap-h1" tabindex="-1">Convites</h1><div class="ms-cartao">' +
-      vazioHTML('info', 'Convites precisam de conexão', 'O token do convite só existe no servidor (rota não cacheada) — não dá para gerar nem revogar offline.', '') + '</div>';
+      vazioHTML('info', 'Convites precisam de conexão', 'O token do convite só existe no servidor — não fica guardado no aparelho; não dá para gerar nem revogar offline.', '') + '</div>';
     return { html: shell(c, r, { aba: 'campanha', corpo: corpo }), titulo: 'Campanha · Convites', chaveTela: 'campanha' };
   }
   if (demo === 'carregando') { corpo += '<h1 class="ap-h1">Campanha · Convites</h1>' + esqueletoLinhas(4, 'Carregando os convites'); return { html: shell(c, r, { aba: 'campanha', corpo: corpo }), titulo: 'Campanha · Convites', chaveTela: 'campanha' }; }
@@ -5030,7 +5106,7 @@ function viewAjustes(r) {
   var corpo = campanhaSubabas(c, 'ajustes');
   if (!online()) {
     corpo += '<p class="ap-kicker">Campanha · só mestre</p><h1 class="ap-h1" tabindex="-1">Ajustes</h1><div class="ms-cartao">' +
-      vazioHTML('info', 'Ajustes precisam de conexão', 'Renomear, arquivar, exportar e excluir são escrita no servidor — o export não é cacheado. Nada é enfileirado.', '') + '</div>';
+      vazioHTML('info', 'Ajustes precisam de conexão', 'Renomear, arquivar, exportar e excluir são escrita no servidor — o export não fica guardado no aparelho. Nada é enfileirado.', '') + '</div>';
     return { html: shell(c, r, { aba: 'campanha', corpo: corpo }), titulo: 'Campanha · Ajustes', chaveTela: 'campanha' };
   }
   if (demo === 'carregando') { corpo += '<h1 class="ap-h1">Campanha · Ajustes</h1>' + esqueletoLinhas(5, 'Carregando os ajustes'); return { html: shell(c, r, { aba: 'campanha', corpo: corpo }), titulo: 'Campanha · Ajustes', chaveTela: 'campanha' }; }
@@ -5120,7 +5196,7 @@ var GLOSSARIO = [
   ['Handout', 'Título + trecho (até 280 caracteres) de uma nota publicado no feed. Nota Só mestre mostra só o título aos jogadores.'],
   ['Só mestre · Privada', 'Nota que ninguém mais vê × rolagem que só o mestre vê no feed dele.'],
   ['Calculado · Manual', 'Valor derivado pelo servidor (PV, CA, perícias) × valor ajustado à mão pelo mestre no editor.'],
-  ['Em cache · aguardando conexão', 'Leitura guardada no aparelho × ação na fila, à espera do servidor. Nenhum total aparece antes da resposta.'],
+  ['Guardado no aparelho · aguardando conexão', 'Leitura guardada no aparelho (o antigo «em cache») × ação na fila, à espera do servidor. Nenhum total aparece antes da resposta.'],
   ['Caída · Estável · Morta', 'Em PV 0: Caída (testa no seu turno, CD 10); 3 sucessos = Estável; 3 falhas = Morta. Cura > 0 volta consciente.'],
   ['Vantagem · Desvantagem', 'Role 2d20 e use o maior (vantagem) ou o menor (desvantagem); os dois se cancelam. Vale para ataques, perícias e salvaguardas — dano não tem V/D.'],
   ['Teste de morte', 'Em PV 0, no seu turno: 1d20, CD 10. 10+ = sucesso; 1–9 = falha; 1 natural = 2 falhas; 20 natural = volta com 1 PV.']
@@ -5253,7 +5329,7 @@ F.redefinir = function (f) {
   if (!u) { mostrarErrosForm(f, [{ campo: 'codigo', msg: 'Código inválido ou expirado. Peça um novo ao mestre.' }]); return; }
   u.senha = senha; delete camp.codigos[codigo];
   S.db.usuario = u.id; S.db.demoPapel = 'player'; S.db.ativaId = camp.id; salvar();
-  toast('Senha alterada. Você já está logado.', { tipo: 'sucesso' });
+  toast('Senha alterada. Você já está na sua conta.', { tipo: 'sucesso' });
   navegarPara('#/c/' + camp.id + '/mesa');
 };
 
@@ -5269,7 +5345,14 @@ F.aceitar = function (f) {
   if (erros.length) { mostrarErrosForm(f, erros); return; }
   if (!ach || statusConvite(ach.convite) !== 'valido') { mostrarErrosForm(f, [{ msg: 'Este convite não vale mais (expirou, foi usado ou foi revogado). Peça um novo link ao mestre.' }]); return; }
   if (S.db.usuarios.some(function (x) { return String(x.email).toLowerCase() === email; })) {
+    UI.msgConviteMestre = mensagemConviteMestre(ach.campanha, email);
     mostrarErrosForm(f, [{ campo: 'email', msg: 'Este e-mail já tem conta. Use Entrar e peça um novo convite ao mestre.' }]);
+    /* A11 · R-04: o erro do aceite dá saída — mensagem pronta para o mestre com o nome da mesa. */
+    var boxAceite = f.querySelector('.form-erros');
+    if (boxAceite) boxAceite.insertAdjacentHTML('beforeend',
+      '<div class="ap-acoes-msg"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="copiar-msg-convite">' + ic('copiar', 18) + 'Copiar mensagem para o mestre</button>' +
+      '<label class="ms-campo"><span class="ms-campo__rotulo">Mensagem pronta para o mestre</span><textarea class="ms-campo__entrada ms-area" id="convite-msg" readonly rows="3">' + esc(UI.msgConviteMestre) + '</textarea></label>' +
+      '<p class="ap-nota">Cole no chat da mesa: a mensagem diz o nome de «' + esc(ach.campanha.nome) + '» e o e-mail que já tem conta.</p></div>');
     return;
   }
   var c = ach.campanha, inv = ach.convite;
@@ -5291,12 +5374,14 @@ H['sair'] = function () {
   };
   if (filaCount() > 0) {
     abrirDialogo({ titulo: 'Sair agora?', corpo: '<p class="ms-dialogo__texto">Você tem <b>' + filaCount() + ' ' + (filaCount() === 1 ? 'item guardado' : 'itens guardados') + '</b> na fila.</p>' +
-      '<p class="ms-dialogo__consequencia">Ao sair, ' + (filaCount() === 1 ? 'ele será perdido' : 'eles serão perdidos') + ' — o logout limpa a fila e o cache.</p>' +
+      '<p class="ms-dialogo__consequencia">Ao sair, ' + (filaCount() === 1 ? 'ele será perdido' : 'eles serão perdidos') + ' — sair limpa a fila e o que está guardado no aparelho.</p>' +
       '<div class="ms-dialogo__acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="fechar-dialogo">Cancelar</button>' +
       '<button type="button" class="ms-btn ms-btn--destrutivo ms-btn--48" data-act="confirmar-sair">Sair mesmo assim</button></div>', folha: true });
   } else executar();
 };
 H['confirmar-sair'] = function () { fecharTodosDialogos(); S.db.usuario = null; S.db.fila = []; salvar(); navegarPara('#/entrar?motivo=saiu'); };
+/* A11 · R-04: copiar a mensagem pronta para o mestre (nome da mesa + e-mail com conta). */
+H['copiar-msg-convite'] = function () { copiarTexto(UI.msgConviteMestre || ''); };
 H['foco-conta'] = function () { var el = document.querySelector('.conta-card'); if (el) { el.setAttribute('tabindex', '-1'); el.focus(); el.scrollIntoView({ block: 'center' }); } };
 
 /* ------------------------------------------------------------- campanhas */
@@ -5339,6 +5424,34 @@ C['imp-arquivo'] = function (el) {
     toast('Arquivo maior que 8 MiB — escolha um arquivo menor.', { tipo: 'erro' });
     UI.importArquivo = null; el.value = '';
   }
+};
+/* A11 · R-03: retrato do personagem — valida tipo e tamanho em PT-BR (dono e mestre). */
+C['retrato-escolher'] = function (el) {
+  var err = document.getElementById('retrato-erro');
+  function falha(msg) { if (err) { err.textContent = msg; err.hidden = false; } toast(msg, { tipo: 'erro' }); try { el.value = ''; } catch (e) {} }
+  if (!online()) { falha('Trocar retrato precisa de conexão (a imagem vai para o servidor e não enfileira).'); return; }
+  var c = campanhaAtiva(), r = parseRota(), f = r.sub ? personagemPorId(c, r.sub) : null;
+  if (!f || !podeEditar(f)) { falha('Você só troca o retrato da sua ficha (o mestre troca de todas).'); return; }
+  var arq = (el.files && el.files[0]) || null;
+  if (!arq) return;
+  if (['image/png', 'image/jpeg', 'image/webp'].indexOf(String(arq.type || '').toLowerCase()) < 0) { falha('Use uma imagem PNG, JPEG ou WebP.'); return; }
+  if (arq.size > 2 * 1024 * 1024) { falha('A imagem passa de 2 MiB — escolha uma menor.'); return; }
+  var leitor = new FileReader();
+  leitor.onload = function () {
+    f.retrato = String(leitor.result || '');
+    if (err) { err.textContent = ''; err.hidden = true; }
+    salvar(); render();
+    toast('Retrato atualizado — visível só para a mesa.', { tipo: 'sucesso' });
+  };
+  leitor.onerror = function () { falha('Não consegui ler a imagem. Tente de novo.'); };
+  leitor.readAsDataURL(arq);
+};
+H['remover-retrato'] = function (el) {
+  var c = campanhaAtiva(), f = personagemPorId(c, el.dataset.fid);
+  if (!f || !podeEditar(f)) return;
+  if (!online()) { toast('Remover retrato precisa de conexão.', { tipo: 'erro' }); return; }
+  f.retrato = null; salvar(); render();
+  toast('Retrato removido. O avatar volta às iniciais.', { tipo: 'info' });
 };
 F.importar = function (f) {
   if (!online()) { mostrarErrosForm(f, [{ msg: 'Importar precisa de conexão.' }]); return; }
@@ -5626,9 +5739,9 @@ H['ficha-em-branco'] = function () {
   if (!online()) { toast('Criar personagem precisa de conexão.', { tipo: 'erro' }); return; }
   var f = {
     id: uid('f'), nome: 'Novo personagem', dono: u.id, classeId: 'fighter', classe: 'Fighter', nivel: 1,
-    especieId: 'human', especie: 'Human', subespecie: null, antecedenteId: null, antecedente: null, origem: 'branco', criadaEm: agoraISO(),
+    especieId: 'human', especie: 'Humano', subespecie: null, antecedenteId: null, antecedente: null, retrato: null, origem: 'branco', criadaEm: agoraISO(),
     atributos: { for: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 }, pv: { atual: 8, max: 8, temp: 0 },
-    ca: { valor: 10, nota: '' }, deslocamento: 30, salvaguardasProf: [], periciasProf: [], ataques: [], condicoes: [], concentracao: '',
+    ca: { valor: 10, nota: '', manual: false }, deslocamento: 30, salvaguardasProf: [], periciasProf: [], ataques: [], condicoes: [], concentracao: '',
     magias: null, tracos: [], inventario: '', notas: '', morte: { sucessos: 0, falhas: 0 }
   };
   c.personagens.push(f); salvar();
@@ -5675,7 +5788,7 @@ F.template = function (f) {
   t.pericias = cl ? cl.skills.filter(function (s) { return marcado(f, 'per_' + s); }) : [];
   UI.tpl = t;
   var erros = [];
-  if (!online()) erros.push({ msg: 'Criar personagem precisa de conexão (o catálogo não é cacheado).' });
+  if (!online()) erros.push({ msg: 'Criar personagem precisa de conexão (o catálogo não fica guardado no aparelho).' });
   if (!t.nome || t.nome.length < 1 || t.nome.length > 80) erros.push({ campo: 'nome', msg: 'Dê um nome ao personagem (1 a 80 caracteres).' });
   if (!cl) erros.push({ campo: 'classeId', msg: 'Escolha uma classe.' });
   if (!ESPECIE_BY_ID[t.especieId]) erros.push({ campo: 'especieId', msg: 'Escolha uma espécie.' });
@@ -5778,12 +5891,14 @@ F['editar-ficha'] = function (f) {
   ficha.classe = (CLASSE_BY_ID[ficha.classeId] || { nome: ficha.classe }).nome;
   ficha.nivel = nivel;
   ficha.especieId = valor(f, 'especieId');
-  ficha.especie = (ESPECIE_BY_ID[ficha.especieId] || { nome: ficha.especie }).nome;
+  ficha.especie = (ESPECIE_BY_ID[ficha.especieId] || {}).pt || ficha.especie;
   ficha.subespecie = valor(f, 'subespecie') || null;
   ficha.antecedenteId = valor(f, 'antecedenteId') || null;
-  ficha.antecedente = ficha.antecedenteId ? (ANTECEDENTE_BY_ID[ficha.antecedenteId] || {}).nome || null : null;
+  ficha.antecedente = ficha.antecedenteId ? ((ANTECEDENTE_BY_ID[ficha.antecedenteId] || {}).pt || null) : null;
   ficha.atributos = attrs;
   ficha.pv.max = pvMax; if (ficha.pv.atual > pvMax) ficha.pv.atual = pvMax;
+  /* A11 · R-10: mudar a CA à mão grava um override — a folha passa a mostrar o selo Manual. */
+  if (caValor !== ficha.ca.valor) ficha.ca.manual = true;
   ficha.ca.valor = caValor; ficha.ca.nota = valor(f, 'caNota');
   ficha.deslocamento = desl;
   ficha.salvaguardasProf = ATTRS.map(function (a) { return a[0]; }).filter(function (k) { return marcado(f, 'save_' + k); });
@@ -6241,7 +6356,7 @@ F.npc = function (f) {
     c.npcs.push(n);
   }
   salvar();
-  toast('NPC salvo.' + (n.compartilhado ? ' A mesa vê a versão em cache até reabrir a lista.' : ' Privado até você compartilhar.'), { tipo: 'sucesso' });
+  toast('NPC salvo.' + (n.compartilhado ? ' A mesa vê a versão guardada no aparelho até reabrir a lista.' : ' Privado até você compartilhar.'), { tipo: 'sucesso' });
   navegarPara('#/c/' + c.id + '/biblioteca/minha/' + n.id);
 };
 H['duplicar-npc'] = function (el) {

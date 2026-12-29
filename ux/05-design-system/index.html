@@ -1246,7 +1246,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
           <div class="ms-compositor__linha">
             <span class="ms-chip">Para: a mesa ▾</span>
             <span class="ms-campo__entrada ds-fake-input" style="flex:1;min-width:0;min-height:44px;border-radius:var(--raio-pilula);padding:8px 12px">Escreva…</span>
-            <span class="ms-btn ms-btn--primario ms-btn--48"><svg class="ms-icone" aria-hidden="true"><use href="#i-enviar"/></svg></span>
+            <span class="ms-btn ms-btn--secundario ms-btn--48"><svg class="ms-icone" aria-hidden="true"><use href="#i-enviar"/></svg></span>
           </div>
           <div class="ms-compositor__linha">
             <span class="ms-chip ms-chip--mono">1d20 ▾</span>
@@ -2589,7 +2589,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
   <div class="ds-comp__cab">
     <p class="ds-comp__cod">C13</p>
     <h3 id="c13-t">Selo / badge</h3>
-    <p class="ds-comp__desc">Texto curto em pílula que diz <b>o estado em palavras</b> — a cor só reforça. Nunca é a única pista. Famílias: <b>neutro</b> (contorno: Pública, Arquivada, Calculado, Manual, Turno atual), <b>atenção</b> (âmbar preenchido: Sua vez, Passou · CD), <b>sucesso</b>, <b>erro</b>, <b>aviso</b>, <b>info</b> (fundo tingido), <b>pendente</b> (tracejado: aguardando conexão), <b>cache</b> (hachurado: em cache · 20:41) e <b>privado</b> (S3 + borda: Privada, Só mestre). Altura 24; 12 px, peso 600.</p>
+    <p class="ds-comp__desc">Texto curto em pílula que diz <b>o estado em palavras</b> — a cor só reforça. Nunca é a única pista. Famílias: <b>neutro</b> (contorno: Pública, Arquivada, Calculado, Manual, Turno atual), <b>atenção</b> (âmbar preenchido: Sua vez, Passou · CD), <b>sucesso</b>, <b>erro</b>, <b>aviso</b>, <b>info</b> (fundo tingido), <b>pendente</b> (tracejado: aguardando conexão), <b>guardado no aparelho</b> (hachurado: guardado no aparelho · 20:41) e <b>privado</b> (S3 + borda: Privada, Só mestre). Altura 24; 12 px, peso 600.</p>
   </div>
   <div class="ds-palco" role="group" aria-label="Variantes de selo">
     <div class="ds-estado"><span class="ds-estado__rotulo">Neutro (contorno)</span><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="ms-selo ms-selo--neutro">Pública</span><span class="ms-selo ms-selo--neutro">Arquivada</span><span class="ms-selo ms-selo--neutro">Turno atual</span><span class="ms-selo ms-selo--neutro">Calculado</span><span class="ms-selo ms-selo--neutro">Manual</span></span></div>
@@ -2599,7 +2599,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
     <div class="ds-estado"><span class="ds-estado__rotulo">Aviso</span><span class="ms-selo ms-selo--aviso">Crítico</span></div>
     <div class="ds-estado"><span class="ds-estado__rotulo">Info</span><span class="ms-selo ms-selo--info"><svg class="ms-icone" aria-hidden="true"><use href="#i-cadeado"></use></svg>Sussurro</span></div>
     <div class="ds-estado"><span class="ds-estado__rotulo">Pendente (tracejado)</span><span class="ms-selo ms-selo--pendente">aguardando conexão</span></div>
-    <div class="ds-estado"><span class="ds-estado__rotulo">Cache (hachura)</span><span class="ms-selo ms-selo--cache">em cache · 20:41</span></div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">Guardado no aparelho (hachura)</span><span class="ms-selo ms-selo--cache">guardado no aparelho · 20:41</span></div>
     <div class="ds-estado"><span class="ds-estado__rotulo">Privado</span><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="ms-selo ms-selo--privado"><svg class="ms-icone" aria-hidden="true"><use href="#i-cadeado"></use></svg>Privada</span><span class="ms-selo ms-selo--privado"><svg class="ms-icone" aria-hidden="true"><use href="#i-cadeado"></use></svg>Só mestre</span></span></div>
     <div class="ds-estado"><span class="ds-estado__rotulo">Contagem / rodada (badge)</span><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="ms-aba__badge">R2</span><span class="ms-aba__badge">Sua vez</span><span class="ms-aba__badge ms-aba__badge--suave">3 novas</span></span></div>
   </div>
@@ -2608,14 +2608,14 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
     <div class="ds-anatomia__corpo">
       <div><h4>Estrutura</h4><pre><code>&lt;span class="ms-selo ms-selo--atencao"&gt;Sua vez&lt;/span&gt;
 &lt;span class="ms-selo ms-selo--pendente"&gt;aguardando conexão&lt;/span&gt;
-&lt;span class="ms-selo ms-selo--cache"&gt;em cache · 20:41&lt;/span&gt;
+&lt;span class="ms-selo ms-selo--cache"&gt;guardado no aparelho · 20:41&lt;/span&gt;
 &lt;span class="ms-selo ms-selo--privado"&gt;
   &lt;svg class="ms-icone" aria-hidden="true"&gt;…&lt;/svg&gt;Só mestre
 &lt;/span&gt;</code></pre></div>
       <div><h4>ARIA</h4><ul>
         <li>É texto (<code>span</code>), não botão; não recebe foco.</li>
         <li>Ícone sempre decorativo (<code>aria-hidden</code>); o texto do selo já diz tudo.</li>
-        <li>Lista fechada de rótulos (A3/A4): «Sua vez», «Turno atual», «Passou · CD N», «Falhou · CD N», «Privada», «Só mestre», «Pública», «Sussurro», «em cache · HH:mm», «aguardando conexão», «Arquivada», «Calculado», «Manual».</li>
+        <li>Lista fechada de rótulos (A3/A4): «Sua vez», «Turno atual», «Passou · CD N», «Falhou · CD N», «Privada», «Só mestre», «Pública», «Sussurro», «guardado no aparelho · HH:mm», «aguardando conexão», «Arquivada», «Calculado», «Manual».</li>
       </ul></div>
       <div><h4>Foco e teclado</h4><ul>
         <li>Não focável; não é alvo. Para alternar «Privada», o controle é o chip (C4).</li>
@@ -3149,7 +3149,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
   <div class="ds-comp__cab">
     <p class="ds-comp__cod">C20</p>
     <h3 id="c20-t">Participante — fio, nome, avatar e presença</h3>
-    <p class="ds-comp__desc">Cada membro recebe uma das 6 cores na ordem fixa (1 Brasa … 6 Coral): vira o <b>fio à esquerda</b> do cartão do feed, o <b>nome do autor</b> e o <b>avatar</b> de iniciais. Presença ao vivo = ponto jade («ao vivo») ou ponto neutro («offline · ao vivo pausado»), sempre com texto. A cor nunca é a única pista: o nome está escrito ao lado.</p>
+    <p class="ds-comp__desc">Cada membro recebe uma das 6 cores na ordem fixa (1 Brasa … 6 Coral): vira o <b>fio à esquerda</b> do cartão do feed, o <b>nome do autor</b> e o <b>avatar</b> — foto do personagem (retrato, A11/R-03) quando há, iniciais quando não há. Presença ao vivo = ponto jade («ao vivo») ou ponto neutro («offline · ao vivo pausado»), sempre com texto. A cor nunca é a única pista: o nome está escrito ao lado.</p>
   </div>
   <div class="ds-palco" role="group" aria-label="Participantes">
     <div class="ds-largura-480">
@@ -3198,7 +3198,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
         <li>Não focável; quem é clicável é o nome na lista de presença (folha com a lista, 44 px por linha).</li>
       </ul></div>
       <div><h4>Consumo</h4><ul>
-        <li>Classes: <code>.ms-participante</code> + <code>--1..--6</code>, <code>.ms-avatar</code> (+ <code>--32</code>), <code>__nome</code>, <code>__papel</code>, <code>.ms-presenca-dot</code> (+ <code>--off</code>), <code>.ms-evento--p1..p6</code>.</li>
+        <li>Classes: <code>.ms-participante</code> + <code>--1..--6</code>, <code>.ms-avatar</code> (+ <code>--32</code>, e no protótipo <code>--48</code>/<code>--56</code>/<code>--foto</code> com <code>.ms-avatar__foto</code> para o retrato), <code>__nome</code>, <code>__papel</code>, <code>.ms-presenca-dot</code> (+ <code>--off</code>), <code>.ms-evento--p1..p6</code>.</li>
         <li>Tokens: <code>--cor-participante-1..6</code>, <code>--cor-texto-sobre-primaria</code>, <code>--cor-sucesso</code>, <code>--cor-texto-2</code>.</li>
       </ul></div>
     </div>
@@ -3210,7 +3210,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
   <div class="ds-comp__cab">
     <p class="ds-comp__cod">C21</p>
     <h3 id="c21-t">Compositor da Mesa — a composição de duas linhas</h3>
-    <p class="ds-comp__desc">Onde chat e rolagem ao vivo moram juntos. <b>Linha de cima:</b> mensagem/sussurro (destinatário + campo + Enviar). <b>Linha de baixo:</b> rolagem (<code>1d20 ▾</code> + <b>Rolar</b> + <code>CD —</code> + <code>Privada</code> só do mestre) — a linha do polegar é a que rola: <b>1 toque = 1d20</b>, sem confirmação, sem animação. No celular fica fixo acima do dock e sobe colado ao teclado; o dock recolhe enquanto digita.</p>
+    <p class="ds-comp__desc">Onde chat e rolagem ao vivo moram juntos. <b>Linha de cima:</b> mensagem/sussurro (destinatário + campo + Enviar). <b>Linha de baixo:</b> rolagem (<code>1d20 ▾</code> + <b>Rolar</b> + <code>CD —</code> + <code>Privada</code> só do mestre) — a linha do polegar é a que rola: <b>1 toque = 1d20</b>, sem confirmação, sem animação. Emissor: <b>Enviar</b> é secundário (ícone, 44 px, <code>aria-label</code>) — <b>Rolar</b> é a única ação primária amarela do compositor (A11/R-14). No celular fica fixo acima do dock e sobe colado ao teclado; o dock recolhe enquanto digita.</p>
   </div>
   <div class="ds-palco ds-palco--coluna" role="group" aria-label="Estados do compositor">
     <div class="ds-largura-480">
@@ -3250,7 +3250,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
         <div class="ms-compositor__linha">
           <span class="ms-chip" aria-hidden="true">Para: a mesa ▾</span>
           <input class="ms-campo__entrada" id="c21-campo" type="text" placeholder="Escreva para a mesa…" aria-label="Mensagem para a mesa" style="flex:1;min-width:0;min-height:48px;border-radius:var(--raio-pilula);padding:10px 14px">
-          <button type="button" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--icone" id="c21-enviar" aria-label="Enviar mensagem"><svg class="ms-icone" aria-hidden="true"><use href="#i-enviar"></use></svg></button>
+          <button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--icone" id="c21-enviar" aria-label="Enviar mensagem"><svg class="ms-icone" aria-hidden="true"><use href="#i-enviar"></use></svg></button>
         </div>
         <div class="ms-compositor__linha">
           <span class="ms-chip ms-chip--mono" aria-hidden="true">1d20 ▾</span>
@@ -3275,7 +3275,8 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
       aria-label="Mensagem para a mesa"
       placeholder="Escreva para a mesa…"&gt;
     &lt;button type="submit"
-      class="ms-btn ms-btn--primario ms-btn--48"&gt;Enviar&lt;/button&gt;
+      class="ms-btn ms-btn--secundario ms-btn--48"
+      aria-label="Enviar mensagem"&gt;➤&lt;/button&gt;
   &lt;/div&gt;
   &lt;!-- linha 2: rolagem (o polegar) --&gt;
   &lt;div class="ms-compositor__linha"&gt;
@@ -3492,7 +3493,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
     <li><b>Safari/iOS:</b> <code>env(safe-area-inset-*)</code>, o comportamento de <code>visualViewport</code> com o teclado, o zoom de campo e a aplicação de <code>color-scheme</code>/<code>data-tema</code> antes do paint em WebKit precisam de aparelho real; não foram executados.</li>
     <li><b>Firefox:</b> renderização de <code>::backdrop</code> do <code>&lt;dialog&gt;</code>, <code>color-mix()</code> na barra fixa e focos em <code>:focus-visible</code> não foram conferidos (há <code>background</code> de fallback opaco antes do <code>color-mix</code>).</li>
     <li><b>Zoom 200% / reflow</b> e <b>alto contraste do Windows</b>: não medidos (o tema claro usa o mesmo layout; nenhum par foi testado em modo de contraste forçado do SO).</li>
-    <li><b>Contraste em fotos/retratos</b>: o DS não usa imagem; o avatar é cor + iniciais, sem foto.</li>
+    <li><b>Contraste em fotos/retratos</b>: o DS não usa imagem; o avatar é cor + iniciais. O protótipo (A11/R-03) acrescenta o estado com foto (<code>.ms-avatar--foto</code> + <code>.ms-avatar__foto</code>, iniciais de reserva) — contraste de texto <i>sobre</i> foto não é medido aqui.</li>
     <li><b><code>prefers-color-scheme</code>:</b> deliberadamente não usado para trocar o tema (ADR-0009); o comportamento do SO em si não foi medido porque não altera o app.</li>
   </ul>
 </section>

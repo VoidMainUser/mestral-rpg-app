@@ -615,6 +615,7 @@ textarea.ms-campo__entrada{ min-height: 132px; padding: 12px var(--esp-3); line-
   font-family: var(--fonte-ui); font-size: var(--t-xs); font-weight: var(--peso-maximo); line-height: 1; letter-spacing: 0;
 }
 .ms-avatar--32{ width: 32px; height: 32px; }
+.ap-avatar-ficha{ width: 44px; height: 44px; flex: none; font-size: var(--t-md); }
 .ms-participante__nome{ font-weight: var(--peso-forte); color: var(--cor-participante); font-size: var(--t-md); }
 .ms-participante__papel{ font-size: var(--t-sm); color: var(--cor-texto-2); }
 .ms-presenca-dot{
@@ -1256,7 +1257,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
     return '<div class="ms-compositor">' +
       '<div class="ms-compositor__linha">' + dest +
         '<span class="ms-compositor__campo"><span class="ms-campo__entrada ap-fake">' + ph + '</span></span>' +
-        '<span class="ms-btn ms-btn--primario ms-btn--48 ms-btn--icone" aria-label="Enviar">' + ic('enviar', 20) + '</span>' +
+        '<span class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--icone" aria-label="Enviar">' + ic('enviar', 20) + '</span>' +
       '</div>' +
       '<div class="ms-compositor__linha">' + chip('1d20 ▾', 'ms-chip--mono') +
         '<span class="ms-btn ms-btn--primario ms-btn--48 ap-rolar-btn">' + (fila ? 'Rolar' : 'Rolar') + '</span>' +
@@ -1307,7 +1308,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
     ['Sussurro', 'Mensagem só entre você e o mestre (o par é sempre mestre ↔ jogador). Expira em ~30 dias e não vai no export.'],
     ['Handout', 'Título + trecho (até 280 caracteres) de uma nota publicado no feed.'],
     ['Só mestre · Privada', 'Nota que ninguém mais vê × rolagem que só o mestre vê no feed dele.'],
-    ['Em cache · aguardando conexão', 'Leitura guardada no aparelho × ação na fila, à espera do servidor.'],
+    ['Guardado no aparelho · aguardando conexão', 'Leitura guardada no aparelho (o antigo «em cache») × ação na fila, à espera do servidor.'],
     ['Calculado · Manual', 'Valor derivado pelo servidor × valor ajustado à mão (override).']
   ];
 
@@ -1529,7 +1530,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
   var SAVES_HTML = [['Força', '+5', true], ['Destreza', '+2'], ['Constituição', '+4', true], ['Inteligência', '+0'], ['Sabedoria', '+1'], ['Carisma', '+0']]
     .map(function(s){ return skillRow('', s[0], s[1], s[2]); }).join('');
   function fichaTopo(){
-    return '<div class="ap-row ap-row--top"><div class="ap-grow">' +
+    return '<div class="ap-row ap-row--top"><span class="ms-avatar ms-participante--2 ap-avatar-ficha" aria-hidden="true">L</span><div class="ap-grow">' +
       '<p class="ap-up">Guerreira 1 · Humana · Soldado</p>' +
       '<h1 class="ap-h1">Lira ' + selo('Calculado', 'ms-selo--info') + '</h1>' +
       '<p class="ap-note">de Rafa · sua ficha</p></div>' + btn('Editar', 'ms-btn--secundario') + '</div>' +
@@ -1551,7 +1552,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
     id: 'f1', n: 'F1', g: 'Ficha', nome: 'Ficha do personagem — Lira, Guerreira 1 (derivados do servidor)',
     role: 'pl', tab: 'ficha', tema: 'escuro',
     cinco: ['Lira · Guerreira 1', 'PV 9/12 · CA 16 · Iniciativa +2 · selo «Calculado»', 'tocar em perícia/ataque para rolar · Editar (dono/mestre)'],
-    why: 'A folha viva: derivados e expressões vêm do servidor (selo «Calculado»; override vira «Manual»). Cada perícia, salvaguarda e ataque é uma linha com o botão de rolar à direita; o <b>PV</b> é o chip destacado e abre a folha de dano/cura (F4).',
+    why: 'A folha viva: derivados e expressões vêm do servidor (selo «Calculado»; override vira «Manual»). Cada perícia, salvaguarda e ataque é uma linha com o botão de rolar à direita; o <b>PV</b> é o chip destacado e abre a folha de dano/cura (F4). O resumo <b>PV · CA · Iniciativa fica fixo no topo (sticky)</b> ao rolar (A11/R-09) e o avatar mostra retrato ou inicial (A11/R-03).',
     body: function(vp){
       if(vp === '360'){
         return fichaTopo() + fichaAtaques() +
@@ -1916,7 +1917,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
     id: 'e-err', n: 'E-ERR', g: 'Estados', nome: 'Erro — «Não consegui abrir a mesa agora» + cartão de envio rejeitado',
     role: 'gm', tab: 'mesa', tema: 'escuro', composer: 'gm',
     sub: { l: dot(true) + 'sem conexão com o histórico', d: '', r: '<span class="ms-btn ms-btn--terciario">Filtrar</span>' },
-    cinco: ['Crônicas do Vale · Mestre', 'erro ao abrir o histórico · envio rejeitado pela regra', 'Tentar de novo (o feed em cache continua)'],
+    cinco: ['Crônicas do Vale · Mestre', 'erro ao abrir o histórico · envio rejeitado pela regra', 'Tentar de novo (o feed guardado no aparelho continua)'],
     why: 'Erro diz <b>o que aconteceu e o que fazer</b> numa frase, com saída («Tentar de novo») e sem código de erro. O envio rejeitado vira cartão com <code>role="alert"</code> e a razão da regra — nunca um total inventado no cliente.',
     body: function(vp){
       return '<div class="ms-alerta" role="alert"><span class="ms-alerta__icone">' + ic('alerta', 20) + '</span><div class="ms-alerta__corpo">' +
@@ -1935,11 +1936,11 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
     id: 'e-off', n: 'E-OFF', g: 'Estados', nome: 'Offline / reconexão — cache, fila e «guardada · aguardando conexão»',
     role: 'pl', tab: 'mesa', tema: 'escuro', composer: 'pl', banner: BANNER_OFF,
     fila: '2 guardadas · aguardando conexão',
-    sub: { l: dot(true) + 'ao vivo pausado · em cache · 20:47', d: '', r: '<span class="ms-btn ms-btn--terciario">Filtrar</span>' },
-    cinco: ['Crônicas do Vale · Jogador', 'sem conexão · feed em cache · 2 guardadas na fila', 'Tentar agora · rolar mesmo offline (entra na fila)'],
-    why: 'Offline não é beco: o feed em cache continua legível com selo <b>em cache · HH:mm</b>, a presença diz «ao vivo pausado», e mensagem, sussurro e rolagem <b>enfileiram</b> como cartões «guardada · aguardando conexão» (sem total). Handout e nota não enfileiram: dizem «precisa de conexão».',
+    sub: { l: dot(true) + 'ao vivo pausado · guardado no aparelho · 20:47', d: '', r: '<span class="ms-btn ms-btn--terciario">Filtrar</span>' },
+    cinco: ['Crônicas do Vale · Jogador', 'sem conexão · feed guardado no aparelho · 2 guardadas na fila', 'Tentar agora · rolar mesmo offline (entra na fila)'],
+    why: 'Offline não é beco: o feed guardado no aparelho continua legível com selo <b>guardado no aparelho · HH:mm</b>, a presença diz «ao vivo pausado», e mensagem, sussurro e rolagem <b>enfileiram</b> como cartões «guardada · aguardando conexão» (sem total). Handout e nota não enfileiram: dizem «precisa de conexão».',
     body: function(vp){
-      return '<div class="ms-evento ms-evento--p3"><div class="ms-evento__cabecalho"><span class="ms-evento__autor">Nina</span><span class="ms-evento__hora">20:44</span>' + selo('em cache · 20:47', 'ms-selo--cache') + '</div>' +
+      return '<div class="ms-evento ms-evento--p3"><div class="ms-evento__cabecalho"><span class="ms-evento__autor">Nina</span><span class="ms-evento__hora">20:44</span>' + selo('guardado no aparelho · 20:47', 'ms-selo--cache') + '</div>' +
           '<p class="ms-evento__corpo">Seguro a tocha e avanço dois passos.</p></div>' +
         evPendente('1d20+5 · Percepção', '20:49', 'guardada · aguardando conexão — o total só aparece quando o servidor responder.') +
         evPendente('Sussurro para o mestre — «viu uma marca na parede?»', '20:50', 'guardada · aguardando conexão.') +

@@ -64,3 +64,7 @@ O dono pediu: chat e rolagem **no mesmo lugar**; **rolar em 1 gesto**; **resulta
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\01-pesquisa.md` — princípios 5, 6, 7; cortes 1, 8, 17, 22, 24; anti-meta «espetáculo de dados».
 - `C:\Users\jonna\Documents\mestral-rpg-app\docs\combate.md` — apresentação do resultado e do CD opcional (documento permitido).
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0005-cortes-menos-e-mais.md` — cortes que recortam o compositor.
+
+## Emenda — A11 · R-18 (2026-12-29)
+
+A numeração «Linha 1 / Linha 2» da Decisão 1 é **ordem de leitura do documento, não posição vertical**. O desenho fica assim, como já diz a frase final da Decisão 1 e como wireframes, protótipo e design system desenham: **linha de cima = mensagem/sussurro** (`Para: a mesa ▾` · campo · enviar) e **linha de baixo = rolagem** (`1d20 ▾` · **Rolar** · `CD —` · `Privada`) — a linha do polegar é a que rola. `ux/03` §9.1 foi corrigido na mesma direção. O botão de enviar é secundário (ícone, 44 px): **Rolar** é a única ação primária amarela do compositor (A11/R-14).

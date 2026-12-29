@@ -81,7 +81,7 @@ O **foco é luar (azul)** e não âmbar de propósito: se fosse âmbar, o anel d
 **O que muda nas telas / mockups (A6) e na Fase B:**
 - Todo mockup e todo CSS de produção consomem **só tokens** do `:root` (copiar o bloco) e as classes `.ms-*`; nenhum hex novo fora do `:root` sem nova ADR.
 - Uma ação primária por tela; foco 2 px `--cor-foco` offset 2; alvo ≥ 44; estado por texto + forma; `16 px` em campo; nada depende de hover.
-- O cartão do feed herda a cor do participante no fio + nome + avatar; selos continuam textuais («Passou · CD 15», «Privada», «Só mestre», «em cache · HH:mm», «aguardando conexão»).
+- O cartão do feed herda a cor do participante no fio + nome + avatar; selos continuam textuais («Passou · CD 15», «Privada», «Só mestre», «guardado no aparelho · HH:mm», «aguardando conexão»).
 - O **aviso** (`#f4c66a`) é próximo do âmbar primário (`#f0b24a`): aviso só aparece como **alerta/selo com ícone e texto**, nunca como botão de ação — anotado na anatomia e nos tokens.
 - Qualquer novo par de cor precisa entrar na tabela de contraste medida do design system antes de virar token.
 

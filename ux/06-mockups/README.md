@@ -29,6 +29,7 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/06-mockups/index.html`
 ## Temas
 
 - **Escuro (padrão)**: 38 quadros. **Claro**: 8 quadros — **M3 Mesa ao vivo (jogador)** e **C1, C2, C5 Combate**, nos dois viewports.
+- **Nota de cobertura (A11 · R-17)**: os 8 quadros claros **não** são «cobertura do tema claro» — o tema é revisável em **todo** quadro pelo alternador **Escuro | Claro** do harness (46 grupos / 92 botões). O estado impresso claro é minoritário por escolha (mostra o mesmo layout nos dois temas nos casos-chave); o resto se revisa no alternador.
 - No app, o controle de tema (C22, segmented **Escuro | Claro**) vive em **Ajuda → «Este dispositivo» → Aparência** (ux/03 §6.4; desenhado em A1), **não no cabeçalho** — e não há alternador global: cada quadro traz o seu, só para revisão.
 - Nenhum componente é duplicado: os quadros claros usam `[data-tema="claro"]` sobre os mesmos tokens.
 
@@ -61,6 +62,10 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/06-mockups/index.html`
 | E-DLG | Diálogo destrutivo — excluir campanha com o nome digitado | Mestre | escuro |
 
 **Elenco de exemplo (consistente com A4):** campanha «Crônicas do Vale»; mestre «Você»; jogadores Léo (Tomo, Mago 1), Nina (Yara, Ladina 1) e Rafa (Lira, Guerreira 1, PV 9/12, CA 16, iniciativa +2); combate «Emboscada na estrada» (Rodada 2 · Turno 1/5 · Lira atual · próximo Goblin A); sessão «A cripta de Valen» (28/12/2026).
+
+## Cobertura de morte e V/D (A11 · R-16)
+
+Os 23 quadros hi-fi **não** trazem o turno do caído (C7–C11) nem a folha em PV 0 / o feed com V/D (F7/F8/M10/M11): essas telas foram validadas em **lo-fi** (`ux/04-wireframes`) e no **protótipo** (`ux/07-prototipo`) — registrado aqui em vez de criar dois quadros novos nesta rodada (decisão do A11: polimento registrado, sem redesenho).
 
 ## Base, escopo e limites
 

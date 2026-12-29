@@ -762,7 +762,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
           <span class="tag">Sussurro</span>
           <span class="tag">Privada</span>
           <span class="tag tag--dash">Pública</span>
-          <span class="tag tag--hatch">em cache · 20:41</span>
+          <span class="tag tag--hatch">guardado no aparelho · 20:41</span>
           <span class="tag tag--dash">aguardando conexão</span>
           <span class="tag tag--inv">Sua vez</span>
           <span class="tag">Arquivada</span>
@@ -921,7 +921,7 @@ const A = {
   campo: 'Campos com texto de 16 px (sem zoom no iOS); rótulo, ajuda e erro ligados ao campo (aria-describedby).',
   teclado: 'Teclado virtual: o campo focado e o compositor sobem sobre o visualViewport; a barra de abas recolhe enquanto digita; o feed reancora no último cartão.',
   hover: 'Nada depende de hover; chips e folhas abrem por toque, clique, Enter ou setas.',
-  semcor: 'Estado nunca só por cor: selos textuais (Sussurro, Privada, Só mestre, Pública, Sua vez, Turno atual, Calculada/Manual, em cache, aguardando conexão).',
+  semcor: 'Estado nunca só por cor: selos textuais (Sussurro, Privada, Só mestre, Pública, Sua vez, Turno atual, Calculada/Manual, guardado no aparelho, aguardando conexão).',
   erro: 'Erro = o que aconteceu + o que fazer, em uma frase, sem código de API; campo com problema recebe foco, aria-invalid e mensagem colada.'
 };
 
@@ -1369,6 +1369,7 @@ S({
   beh: [
     'A prévia é pública e não pede nada: mesa, papel e validade (data/hora local legível).',
     '«Aceitar convite» → /convite/:token/aceitar (E5). «Já tenho conta — entrar» → /entrar → /campanhas: o servidor não aceita convite para quem já está logado (lacuna declarada); a tela manda pedir um link novo ao mestre.',
+    'Com sessão ativa (conta de fora da mesa), a prévia avisa o limite («o convite vale para conta nova») e troca os botões por «Entrar nesta mesa» → /convite/:token/aceitar, que mostra o limite com saída «Copiar mensagem para o mestre» + «Ir para Minhas campanhas» (A11/R-04).',
     'Link inválido ou expirado: «Este convite não vale mais (expirou, foi usado ou foi revogado). Peça um novo link ao mestre» + «Já tenho conta — entrar».',
     'Sem token na URL: «Link de convite incompleto. Peça um novo ao mestre».',
     'Não há campo de e-mail em lugar nenhum: convite é link, não convite por e-mail (corte).'
@@ -1406,7 +1407,7 @@ S({
   focus: ['Seu nome → E-mail → Senha', 'Aceitar e entrar na mesa', '«Voltar para a prévia» → Licença e créditos'],
   beh: [
     '201 cria a conta e a sessão → /c/:id/mesa, com a faixa «Você entrou na mesa de Crônicas do Vale» e os apontamentos de primeiro uso na Mesa e na Ficha.',
-    '409 email_taken → «Este e-mail já tem conta. Use Entrar e peça um novo convite ao mestre».',
+    '409 email_taken → «Este e-mail já tem conta. Use Entrar e peça um novo convite ao mestre» + saída «Copiar mensagem para o mestre» (nome da mesa no texto) (A11/R-04).',
     '404 invite_invalid (venceu no meio do preenchimento) → mesma mensagem da prévia; o servidor desfaz a conta criada.',
     '«Voltar para a prévia» preserva o token.',
     'O convite nasce com papel Jogador; não há escolha de papel no aceite.'
@@ -1487,14 +1488,14 @@ S({
     'Selo «Arquivada» é textual e não bloqueia: a campanha continua abrindo; só o mestre reabre em Ajustes (G3).',
     '«Criar campanha» pede só o nome (folha E8); o sistema (D&D 5e 2024) e o papel Mestre já vêm definidos.',
     '«Importar campanha» (E9) cria sempre uma campanha nova como Mestre; nunca sobrescreve nem mescla.',
-    '«Sair» é o único lugar de logout: limpa cache e fila; com itens na fila avisa «N itens guardados serão perdidos ao sair».'
+    '«Sair» é o único lugar de sair da conta: limpa o que está guardado no aparelho e a fila; com itens na fila avisa «N itens guardados serão perdidos ao sair».'
   ],
   second: 'Dentro da campanha: as 5 abas e, para o mestre, Campanha (⚙) → Membros · Convites · Ajustes. O jogador não tem ⚙.',
   st: [
     '«Sua mesa ainda não tem campanhas» + «Criar campanha» (+ «Importar campanha») — para quem ainda não está em nenhuma mesa.',
     'Esqueleto de 3 cartões.',
     '«Não consegui carregar suas campanhas» + Tentar de novo; 401 → /entrar.',
-    'última lista em cache com selo «em cache · HH:mm»; «Criar campanha» e «Importar» dizem «precisa de conexão»; «Abrir mesa» ainda entra pelo cache.'
+    'última lista guardada no aparelho com selo «guardado no aparelho · HH:mm»; «Criar campanha» e «Importar» dizem «precisa de conexão»; «Abrir mesa» ainda entra pelo que está guardado no aparelho.'
   ],
   mob: [A.alvoSemAbas, A.foco, 'Cartões com 56+ de altura, largura toda, seta › à direita (não é o único indicador: o nome é o rótulo).', 'Barra «Criar campanha» (48) acima das abas — o polegar; sem abas aqui (fora do shell).'],
   next: [['e8', 'E8 · Criar campanha'], ['e9', 'E9 · Importar campanha'], ['m1', 'M1 · Mesa (mestre)'], ['m3', 'M3 · Mesa (jogador)']]
@@ -1696,8 +1697,8 @@ S({
   st: [
     '«A mesa ainda está em silêncio — diga oi ou role um d20.» — o compositor já está lá. Na mesa nova do mestre, o cartão «Próximo passo» ocupa este lugar (M2).',
     'Esqueleto de 3 cartões; o compositor já está ativo (não depende do histórico); sub-cabeçalho «conectando…».',
-    '«Não consegui abrir a mesa agora» + Tentar de novo; envio rejeitado vira cartão com role=alert e a razão («Não entendi “1d21”. Use d4, d6, d8, d10, d12, d20 ou d100 (ex.: 2d6+3)»); 429 → «Muitas rolagens seguidas. Espere N s»; WS cai → banner e o feed em cache fica.',
-    'M8: banner «Sem conexão…», feed com selo «em cache · HH:mm», presença «ao vivo pausado», fila com «guardada · aguardando conexão».'
+    '«Não consegui abrir a mesa agora» + Tentar de novo; envio rejeitado vira cartão com role=alert e a razão («Não entendi “1d21”. Use d4, d6, d8, d10, d12, d20 ou d100 (ex.: 2d6+3)»); 429 → «Muitas rolagens seguidas. Espere N s»; WS cai → banner e o feed guardado no aparelho fica.',
+    'M8: banner «Sem conexão…», feed com selo «guardado no aparelho · HH:mm», presença «ao vivo pausado», fila com «guardada · aguardando conexão».'
   ],
   mob: [A.alvo, 'Compositor: 2 linhas de 48 fixas acima das abas; o campo de texto usa 16 px; a barra de abas some enquanto digita.', A.teclado, A.foco, A.semcor],
   next: [['m2', 'M2 · Mesa nova'], ['m3', 'M3 · Mesa (jogador)'], ['m4', 'M4 · Folha Expressão'], ['m5', 'M5 · Folha CD'], ['m6', 'M6 · Folha Destinatário'], ['m7', 'M7 · Folha Filtrar'], ['m8', 'M8 · Mesa sem conexão']]
@@ -1930,18 +1931,18 @@ S({
   t: 'Mesa sem conexão — cache, fila e «guardada»', c: 'Mesa · sem conexão',
   r: '/c/:id/mesa (offline)', w: 'Mestre e jogador',
   why: 'O estado offline que muda a geografia: banner sem bloquear, feed do cache com selo, cartões pendentes na fila e nenhum total antes do servidor.',
-  subhead: '<span class="live"><span class="wf-dot"></span>ao vivo pausado · em cache · 20:41</span><span class="b b--s">Filtrar</span>',
+  subhead: '<span class="live"><span class="wf-dot"></span>ao vivo pausado · guardado no aparelho · 20:41</span><span class="b b--s">Filtrar</span>',
   composer: 'gm', fila: '2 guardadas',
   banner: '<b>Sem conexão.</b> Você continua vendo o que já carregou; mensagens, sussurros e rolagens ficam na fila.',
   body: () =>
-    '<div class="r bet"><span class="tag tag--hatch">em cache · 20:41</span><span class="t12 mut2">sem atualização ao vivo</span></div>' +
+    '<div class="r bet"><span class="tag tag--hatch">guardado no aparelho · 20:41</span><span class="t12 mut2">sem atualização ao vivo</span></div>' +
     fMsg('Léo', '20:39', 'vou abrir a porta') +
     fPendingRoll('1d20+5') +
     '<div class="card card--dash fcard"><div class="fmeta"><span class="tag tag--dash">guardada · aguardando conexão</span><span>· 20:52</span></div><p class="fbody">vou abrir a porta</p></div>' +
     '<p class="t12 mut2">Nenhum total aparece antes de o servidor responder.</p>',
-  five: ['«Sem conexão.» na faixa (role=status)', '«ao vivo pausado · em cache · 20:41» + «2 guardadas» no compositor', 'Rolar / Enviar (enfileiram) — ou continuar lendo o cache'],
+  five: ['«Sem conexão.» na faixa (role=status)', '«ao vivo pausado · guardado no aparelho · 20:41» + «2 guardadas» no compositor', 'Rolar / Enviar (enfileiram) — ou continuar lendo o cache'],
   marks: [[1, 'Faixa de conexão: role=status, no topo do conteúdo, nunca bloqueia e não rouba foco.'], [2, 'Selo de fila no compositor («2 guardadas»); teto de 50 → «Fila cheia: sincronize antes de enviar».'], [3, 'Cartão pendente tracejado: só a expressão e «aguardando conexão»; vira o cartão oficial no replay.']],
-  focus: ['faixa (anunciada, não focável)', 'feed em cache → cartões pendentes', 'compositor: chips (estado) → campo → Enviar → Rolar', 'abas'],
+  focus: ['faixa (anunciada, não focável)', 'feed guardado no aparelho → cartões pendentes', 'compositor: chips (estado) → campo → Enviar → Rolar', 'abas'],
   beh: [
     'Faixa no topo do conteúdo, role=status: «Sem conexão. Você continua vendo o que já carregou; mensagens, sussurros e rolagens ficam na fila.»',
     'Mensagem, sussurro e rolagem enfileiram (até 50, mesmo requestId): cartão local «guardada · aguardando conexão». O que não enfileira diz «precisa de conexão» no próprio controle (handout, nota, convites, catálogo, biblioteca, combate, exportar).',
@@ -1952,12 +1953,12 @@ S({
   ],
   second: 'Nova versão e instalar o app: M9. Não existe tela de fila: a fila é o selo do compositor + os cartões pendentes.',
   st: [
-    'Sem cache (primeira visita offline): «Sem conexão» + «Não consegui abrir a mesa agora» + Tentar de novo.',
+    'Sguardado no aparelho (primeira visita offline): «Sem conexão» + «Não consegui abrir a mesa agora» + Tentar de novo.',
     'Replay em andamento: «Sincronizando 2…» em role=status no sub-cabeçalho.',
     'Replay com item recusado: o cartão sai da fila e vira aviso com role=alert e a razão; os demais seguem.',
     'Este quadro.'
   ],
-  mob: [A.alvo, 'Faixa com texto quebrado em 2–3 linhas; os botões do compositor continuam com 48.', A.foco, '«em cache», «aguardando conexão», «ao vivo pausado» são selos textuais — não só cor.'],
+  mob: [A.alvo, 'Faixa com texto quebrado em 2–3 linhas; os botões do compositor continuam com 48.', A.foco, '«guardado no aparelho», «aguardando conexão», «ao vivo pausado» são selos textuais — não só cor.'],
   next: [['m9', 'M9 · PWA (instalar e nova versão)'], ['m1', 'M1 · Mesa (mestre)']]
 });
 
@@ -1983,7 +1984,7 @@ S({
   beh: [
     'Faixa de nova versão sob o cabeçalho, em qualquer aba: «Nova versão disponível — atualize quando puder.» + Atualizar / Agora não (≥ 44). Com fila: «há N itens na fila — sincronize antes de atualizar». Se falhar, o botão restaura e diz «não foi possível atualizar agora».',
     'Cartão de instalação só na Mesa, não modal: Android → «Instalar» + «Agora não»; iOS → só a instrução «Compartilhar → Adicionar à Tela de Início»; dispensa definitiva; nada aparece se o app já está instalado.',
-    'Instalar é o mesmo app: PWA instalável + leitura offline (shell e última leitura da campanha em cache).',
+    'Instalar é o mesmo app: PWA instalável + leitura offline (shell e última leitura da campanha guardado no aparelho).',
     'Sem push, sem áudio, sem segundo ícone: as faixas são o aviso inteiro.'
   ],
   second: 'Offline e fila: M8. Instalação não mora em Ajustes (não há preferência no servidor).',
@@ -2152,14 +2153,15 @@ S({
     '«Acerto» e «Dano» são dois botões rotulados por ataque; no crítico os dados dobram e o modificador suma uma vez.',
     'Tocar em «PV 9/12» abre a folha de PV (F4): dano, cura, PV temporários, testes contra a morte, descansos.',
     'Botões de rolagem só existem para o dono e o mestre; para os demais jogadores esta ficha não abre por aqui.',
-    'PV mudado offline fica com «alterações não salvas»; a rolagem da ficha enfileira.'
+    'PV mudado offline fica com «alterações não salvas»; a rolagem da ficha enfileira.',
+    'Resumo PV · CA · Iniciativa fica fixo no topo da folha (sticky) enquanto o resto rola; avatar mostra retrato ou inicial (A11/R-03, R-09).',
   ],
   second: '«Editar» (F5) e «Criar personagem» são 2º nível; a folha de PV (F4) é folha. O tracker de combate não mora aqui: as condições desta ficha são as «da ficha», origem separada no Combate (C1).',
   st: [
     'Ficha nova já tem o básico do template; sem ataques → «Adicione ataques em Editar».',
     'Esqueleto dos blocos; «Salvando…» nas ações.',
     '404 → «Esta ficha não está mais aqui» + «Voltar às fichas»; 400 + issues → campo focado e marcado; 409 → «Outra pessoa salvou esta ficha (versão mais nova)» + Recarregar ficha (nunca sobrescreve); 413; 429.',
-    'leitura em cache com selo; Salvar/Editar/Descanso dizem «precisa de conexão»; a rolagem da ficha enfileira.'
+    'leitura guardada no aparelho com selo; Salvar/Editar/Descanso dizem «precisa de conexão»; a rolagem da ficha enfileira.'
   ],
   mob: ['Linhas de perícia e salvaguarda com 44 de altura; o botão de rolar é um quadrado de 44 à direita (a linha toda também responde).', 'Faixa de números em chips de 44; o PV é o chip invertido (destaque) e abre a folha.', 'Perícias em 2 colunas no desktop, 1 no celular (mesma ordem do DOM).', A.foco, A.semcor],
   next: [['f4', 'F4 · Folha de PV'], ['f5', 'F5 · Editor de ficha'], ['f2', 'F2 · Ficha vazia (jogador)'], ['m1', 'M1 · Mesa (mestre)']]
@@ -2189,7 +2191,7 @@ S({
     'Estado permanente, não erro: enquanto não há ficha, a aba Ficha mostra isto.'
   ],
   second: 'O template (F6) e o editor (F5) são o segundo nível daqui; «Editar» não existe enquanto não há ficha.',
-  st: ['Este quadro.', 'Esqueleto de linhas.', '«Não consegui carregar as fichas» + Tentar de novo.', 'Se havia ficha em cache: a folha em cache com selo; se não: o vazio, e «Criar personagem» diz «precisa de conexão».'],
+  st: ['Este quadro.', 'Esqueleto de linhas.', '«Não consegui carregar as fichas» + Tentar de novo.', 'Se havia ficha guardada no aparelho: a folha guardada no aparelho com selo; se não: o vazio, e «Criar personagem» diz «precisa de conexão».'],
   mob: [A.alvo, 'Botão principal de 48 e largura toda (ou 240) no terço de baixo; o link em branco abaixo com 44 de altura.', A.foco],
   next: [['f6', 'F6 · Template de personagem'], ['f5', 'F5 · Editor de ficha'], ['f3', 'F3 · Fichas da mesa (mestre)'], ['m3', 'M3 · Mesa (jogador)']]
 });
@@ -2220,7 +2222,7 @@ S({
     'O jogador não vê esta lista: a aba Ficha dele é a própria ficha (F1 ou F2).'
   ],
   second: 'Por ficha: folha (F1) → folha de PV (F4) → editor (F5). Criar personagem abre o template (F6).',
-  st: ['«A mesa ainda não tem fichas» + Criar personagem.', 'Esqueleto de linhas.', '«Não consegui carregar as fichas» + Tentar de novo.', 'lista em cache com selo «em cache · HH:mm».'],
+  st: ['«A mesa ainda não tem fichas» + Criar personagem.', 'Esqueleto de linhas.', '«Não consegui carregar as fichas» + Tentar de novo.', 'lista guardada no aparelho com selo «guardado no aparelho · HH:mm».'],
   mob: [A.alvo, 'Linhas com 64 de altura (retrato 40 + nome + PV); o PV atual é selo textual.', 'Barra «Criar personagem» (48) acima das abas, no polegar.', A.foco],
   next: [['f1', 'F1 · Ficha (folha)'], ['f5', 'F5 · Editor de ficha'], ['f6', 'F6 · Template de personagem']]
 });
@@ -2309,14 +2311,14 @@ S({
     '«Rolar teste de morte (1d20)» é 1 gesto: POST /rolls { expression: 1d20, dc: 10 } → cartão «Teste de morte» no feed visível a todos; o contador atualiza (PUT /sheet com deathSaves). Nat 1 = 2 falhas; nat 20 = 1 PV e consciente.',
     'Dono e mestre podem rolar; o mestre também marca à mão (✓ sucesso · ✗ falha · Estável · Morta) na folha do PV (F4) — 1 toque.',
     '«Abrir dano/cura» abre F4: cura > 0 zera o contador e devolve a consciência; dano excedente ≥ PV máximo = morte imediata (regra de mesa, ADR-0007).',
-    'Sem conexão o botão diz «precisa de conexão» (muda a ficha; não enfileira); a leitura em cache continua mostrando o estado.'
+    'Sem conexão o botão diz «precisa de conexão» (muda a ficha; não enfileira); a leitura guardada no aparelho continua mostrando o estado.'
   ],
   second: 'Folha de PV (F4) é a mesma área de dano/cura. No combate, o teste é cobrado no turno (C7–C11) e o mestre marca à mão pela folha C6.',
   st: [
     'n/a — este é o estado de 0 PV (com PV > 0 a ficha é F1).',
     'esqueleto dos blocos; «Rolando teste…» no botão.',
     '«Não consegui registrar o teste» + Tentar de novo; 409 conflito → «Outra pessoa salvou esta ficha» + Recarregar ficha (nunca sobrescreve).',
-    'ficha em cache com selo; o botão do teste diz «precisa de conexão»; a cura/edição também.'
+    'ficha guardada no aparelho com selo; o botão do teste diz «precisa de conexão»; a cura/edição também.'
   ],
   mob: [A.alvo, 'Contador 3×3 com símbolos ✓/✗ e tamanho ≥ 22 px cada; alvo do botão de teste 48 de largura toda; contador anunciado em role=group com aria-label.', A.foco, A.semcor],
   next: [['f4', 'F4 · Folha de PV'], ['c7', 'C7 · Combate — teste de morte (jogador)'], ['m11', 'M11 · Mesa — teste no feed']]
@@ -2381,6 +2383,7 @@ S({
   body: () =>
     '<h1 class="t20">Editar ficha</h1>' +
     '<div class="sec"><h3>Identidade</h3>' +
+      '<div class="fld"><small>Retrato</small><span>avatar (inicial «L» ou foto) · <b>Trocar retrato</b> (PNG, JPEG ou WebP ≤ 2 MiB) · Remover retrato</span></div>' +
       '<div class="fld"><small>Nome do personagem</small><span>Lira</span></div>' +
       '<div class="r" style="gap:8px"><div class="fld grow"><small>Classe</small><span>Guerreira</span></div><div class="fld" style="width:86px"><small>Nível</small><span>1</span></div></div>' +
       '<div class="r" style="gap:8px"><div class="fld grow"><small>Espécie</small><span>Humana</span></div><div class="fld grow"><small>Antecedente</small><span>Soldado</span></div></div>' +
@@ -2412,6 +2415,7 @@ S({
   beh: [
     'Editor por blocos: o caminho básico é curto; o raro vive em «Avançado» recolhido (ajustes, overrides, notas, recursos, condições, exaustão, concentração, inventário, magias).',
     'Bônus e expressões são derivados pelo servidor; editar um valor derivado vira override e ganha o selo «Manual».',
+    'Retrato (dono e mestre): «Trocar retrato» valida PNG/JPEG/WebP ≤ 2 MiB em PT-BR («Use uma imagem PNG, JPEG ou WebP.» / «A imagem passa de 2 MiB — escolha uma menor.»); offline diz «precisa de conexão» e não enfileira; o avatar volta às iniciais com «Remover retrato» (A11/R-03).',
     'Salvar manda o documento com expectedUpdatedAt: 400 com issues → primeiro campo com problema recebe foco e aria-invalid, o resto do formulário fica; 409 → «Recarregar ficha»; 413 → «a ficha passou do tamanho permitido».',
     '«Excluir personagem» (mestre) pede confirmação forte e avisa que o registro do feed fica.',
     'Dono e mestre editam; outro jogador não abre esta tela.',
@@ -2528,7 +2532,7 @@ S({
     '«Nenhum combate ativo» + «Iniciar combate» (C3); sem combatentes no ativo: «Adicione um combatente para começar a rodada» (mestre).',
     'Esqueleto do painel / das linhas.',
     '«Não consegui abrir o combate» + Tentar de novo; combate sumiu → «O combate acabou. Atualizar o painel»; 409 sem combatentes; condição já removida → «já foi removida; atualizando»; 409 conflito → «O combate mudou; recarregar»; WS cai → painel marcado «sem atualizações ao vivo».',
-    'última leitura em cache com selo; os botões do mestre ficam desabilitados com «precisa de conexão».'
+    'última leitura guardada no aparelho com selo; os botões do mestre ficam desabilitados com «precisa de conexão».'
   ],
   mob: [A.alvo, 'Linhas com 56+ de altura; o PV é tocável (abre F4); o × da condição tem 44 de alvo.', 'Barra «‹ Anterior | Próximo turno» (48) acima das abas; ⋯ é 44×44 no título.', A.foco, A.semcor],
   next: [['c2', 'C2 · Combate (jogador)'], ['c3', 'C3 · Combate vazio'], ['c4', 'C4 · Iniciar combate'], ['c5', 'C5 · Folha Ações do combate'], ['c6', 'C6 · Folha Combatente e condição']]
@@ -2555,7 +2559,7 @@ S({
     '«Nenhum combate ativo. Quando o mestre iniciar, a ordem aparece aqui.» (sem ação).',
     'Esqueleto do painel / das linhas.',
     '«Não consegui abrir o combate» + Tentar de novo; WS cai → «sem atualizações ao vivo».',
-    'última leitura em cache com selo; a ordem e o turno continuam legíveis offline.'
+    'última leitura guardada no aparelho com selo; a ordem e o turno continuam legíveis offline.'
   ],
   mob: [A.alvo, 'Linhas de 56+; PV/CA e condição em texto.', 'Sem barra de ação (nada para tocar no rodapé) — as abas ficam na base.', A.foco, A.semcor],
   next: [['c1', 'C1 · Combate (mestre)'], ['c3', 'C3 · Combate vazio'], ['f1', 'F1 · Ficha (folha)']]
@@ -2585,7 +2589,7 @@ S({
     'Sem combatente prévio: iniciar já abre a tela C4 com as fichas marcadas.'
   ],
   second: 'C4 (iniciar) é 2º nível daqui; adicionar avulso abre a folha de combatente (C6) com o combate criado.',
-  st: ['Este quadro.', 'Esqueleto do painel.', '«Não consegui abrir o combate» + Tentar de novo.', 'última leitura em cache (se havia combate) ou este vazio com «Iniciar combate» dizendo «precisa de conexão».'],
+  st: ['Este quadro.', 'Esqueleto do painel.', '«Não consegui abrir o combate» + Tentar de novo.', 'última leitura guardada no aparelho (se havia combate) ou este vazio com «Iniciar combate» dizendo «precisa de conexão».'],
   mob: [A.alvo, 'Botão principal de 48 e largura toda (ou 240) no terço de baixo; o link fica abaixo com 44 de altura.', A.foco],
   next: [['c4', 'C4 · Iniciar combate'], ['c1', 'C1 · Combate ativo (mestre)']]
 });
@@ -2743,7 +2747,7 @@ S({
     '1 gesto: «Rolar teste de morte (1d20)» → POST /rolls { expression:"1d20", dc:10, requestId } → cartão «Teste de morte» no feed, visível a todos; o contador atualiza (PUT /sheet com deathSaves).',
     'Leitura do dado: 10+ = Sucesso; 1 = Falha crítica (2 falhas); 20 = Sucesso crítico (volta com 1 PV e consciente); 3 sucessos = Estável; 3 falhas = Morta.',
     'O jogador não avança o turno: só o mestre (o próximo passo do GM é «Próximo turno»). O teste não é opcional quando o turno chega; se o GM pular o turno ou encerrar antes, não é cobrado.',
-    'Sem conexão: o botão diz «precisa de conexão» (o teste muda ficha/contador; não enfileira como rolagem solta). Leitura em cache mostra o estado.',
+    'Sem conexão: o botão diz «precisa de conexão» (o teste muda ficha/contador; não enfileira como rolagem solta). Leitura guardada no aparelho mostra o estado.',
     'A folha de PV (F4) e a Ficha (F7) continuam sendo a mesma área de dano/cura; tocar no PV abre F4.'
   ],
   second: 'Folha de PV (F4) e Ficha em 0 PV (F7). Ações do mestre no mesmo estado: C8. Folha do combatente (C6) ganha ✓/✗/Estável/Morta e Pular turno.',
@@ -2751,7 +2755,7 @@ S({
     'Sem combate ativo: «Nenhum combate ativo» (C3).',
     'Esqueleto das linhas; «Rolando teste…» na faixa; botão desabilitado enquanto envia.',
     '«Não consegui registrar o teste» + Tentar de novo; 409 conflito → «O combate mudou; recarregar»; 409 ficha mais nova → «Recarregar ficha» (nunca sobrescreve).',
-    'leitura em cache; «Rolar teste de morte» diz «precisa de conexão»; o estado e o contador seguem legíveis.'
+    'leitura guardada no aparelho; «Rolar teste de morte» diz «precisa de conexão»; o estado e o contador seguem legíveis.'
   ],
   mob: [A.alvo, 'Contador 3×3 com 6 quadrados de 22 + cifras «2/3»; linha ≥ 56; botão de 48 na barra do polegar; faixa de turno com 44 de altura e texto de 13 px.', 'Ordem de foco: faixa → linha → barra → abas; nada depende de hover; estado nunca só por cor (✓/✗ + texto).', A.semcor],
   next: [['c8', 'C8 · Combate — teste de morte (mestre)'], ['c9', 'C9 · Estável'], ['f7', 'F7 · Ficha em 0 PV'], ['m11', 'M11 · Mesa — teste no feed']]
@@ -2793,7 +2797,7 @@ S({
     'Sem combate ativo: C3.',
     '«Rolando por Lira…» no botão; botões de marcação desabilitados.',
     '«Não consegui registrar» + Tentar de novo; 409 conflito → «O combate mudou; recarregar»; 409 ficha → «Recarregar ficha».',
-    'leitura em cache; botões do mestre dizem «precisa de conexão».'
+    'leitura guardada no aparelho; botões do mestre dizem «precisa de conexão».'
   ],
   mob: [A.alvo, 'Botões manuais 44+ em linha que quebra; contador 3×3 com 22 de lado; barra com 48 para Rolar por Lira e Pular turno.', 'A folha do combatente (C6) e F4 continuam a área de edição; nada de menu escondido.', A.semcor],
   next: [['c7', 'C7 · Teste de morte (jogador)'], ['c9', 'C9 · Estável'], ['c10', 'C10 · Morta'], ['c11', 'C11 · Cura revertendo'], ['f4', 'F4 · Folha de PV']]
@@ -2828,7 +2832,7 @@ S({
     'n/a — este é um estado do combate ativo.',
     'esqueleto das linhas.',
     '«Não consegui atualizar» + Tentar de novo; 409 conflito → «O combate mudou; recarregar».',
-    'leitura em cache; botões do mestre dizem «precisa de conexão».'
+    'leitura guardada no aparelho; botões do mestre dizem «precisa de conexão».'
   ],
   mob: [A.alvo, 'Contador 3×3 com 3 ✓ preenchidos e 1 ✗; selo Estável em texto; botões de 44+.', 'Sem cor exclusiva: ✓/✗ + «Estável» escrito.', A.semcor],
   next: [['c10', 'C10 · Morta'], ['c11', 'C11 · Cura revertendo'], ['c8', 'C8 · Teste de morte (mestre)']]
@@ -2863,7 +2867,7 @@ S({
     'n/a — estado do combate ativo.',
     'esqueleto das linhas.',
     '«Não consegui atualizar» + Tentar de novo; 409 conflito → «O combate mudou; recarregar».',
-    'leitura em cache; botões do mestre dizem «precisa de conexão».'
+    'leitura guardada no aparelho; botões do mestre dizem «precisa de conexão».'
   ],
   mob: [A.alvo, 'Contador com 2 ✓ e 3 ✗; selo Morta em texto; botões de 44+.', 'Estado nunca só por cor (selo textual + contador).', A.semcor],
   next: [['c9', 'C9 · Estável'], ['c11', 'C11 · Cura revertendo'], ['c6', 'C6 · Folha Combatente e condição']]
@@ -2898,7 +2902,7 @@ S({
     'n/a — estado do combate ativo.',
     '«Salvando…» no botão da folha.',
     '409 conflito → «Recarregar ficha» (nunca sobrescreve); 400 → campo.',
-    'leitura em cache; curar diz «precisa de conexão».'
+    'leitura guardada no aparelho; curar diz «precisa de conexão».'
   ],
   mob: [A.alvo, 'Linha de 56+; PV tocável abre F4; sem contador quando PV > 0.', 'Cura aplicada na folha de 48 no polegar.', A.semcor],
   next: [['f4', 'F4 · Folha de PV'], ['c7', 'C7 · Teste de morte (jogador)'], ['c1', 'C1 · Combate ativo (mestre)']]
@@ -2946,7 +2950,7 @@ S({
     'mestre: «Nenhuma nota ainda» + «Nova nota». jogador: «O mestre ainda não publicou notas».',
     'Esqueleto de linhas.',
     '«Não consegui carregar as notas» + Tentar de novo.',
-    'lista em cache com selo «em cache · HH:mm».'
+    'lista guardada no aparelho com selo «guardado no aparelho · HH:mm».'
   ],
   mob: [A.alvo, 'Sub-abas como tablist com 44 de altura; a última usada é lembrada.', 'Linhas de 64+; o selo Só mestre/Pública fica à direita do título e quebra para a linha de baixo se não couber.', A.foco, A.semcor],
   next: [['k3', 'K3 · Editor de nota'], ['k2', 'K2 · Notas (jogador)'], ['k4', 'K4 · Sessões']]
@@ -2981,7 +2985,7 @@ S({
     '«O mestre ainda não publicou notas.» (sem ação)',
     'Esqueleto de linhas.',
     '«Não consegui carregar as notas» + Tentar de novo.',
-    'lista em cache com selo «em cache · HH:mm».'
+    'lista guardada no aparelho com selo «guardado no aparelho · HH:mm».'
   ],
   mob: [A.alvo, 'Mesmas linhas de 64+ do mestre; selo Pública textual.', A.foco, A.semcor],
   next: [['k1', 'K1 · Notas (mestre)'], ['k3', 'K3 · Editor de nota (leitura = mesma tela sem ações)'], ['k5', 'K5 · Sessão (crônica)']]
@@ -3022,7 +3026,7 @@ S({
     'n/a — o editor abre com o padrão (Só mestre).',
     '«Salvando…» / «Publicando…» (botão desabilitado).',
     '«Dê um título à nota»; etiqueta > 30; sessão de outra campanha; posição fora de 0–9999; 409 recarregar; 429.',
-    'leitura em cache; editar «precisa de conexão»; rascunho em memória «não salvo».'
+    'leitura guardada no aparelho; editar «precisa de conexão»; rascunho em memória «não salvo».'
   ],
   mob: [A.alvo, 'Texto com 16 px, cresce com o conteúdo; «Quem vê» em segmento de 48 (a opção ativa é preenchida, não só colorida).', 'Teclado sobe sobre o campo; a barra Cancelar/Salvar permanece visível.', A.foco],
   next: [['k1', 'K1 · Caderno · Notas (mestre)'], ['k2', 'K2 · Notas (jogador)']]
@@ -3059,7 +3063,7 @@ S({
     'mestre: «Nenhuma sessão registrada» + «Registrar sessão». jogador: «O mestre ainda não registrou sessões».',
     'Esqueleto de linhas.',
     '«Não consegui carregar as sessões» + Tentar de novo.',
-    'lista em cache com selo; escrever «precisa de conexão».'
+    'lista guardada no aparelho com selo; escrever «precisa de conexão».'
   ],
   mob: [A.alvo, 'Linhas de 64+; sub-abas como tablist de 44.', 'Barra «Registrar sessão» (48) no polegar (mestre).', A.foco],
   next: [['k6', 'K6 · Nova sessão'], ['k5', 'K5 · Sessão (crônica)']]
@@ -3095,7 +3099,7 @@ S({
     'sessão sem notas: a seção diz «Nenhuma nota vinculada».',
     'Esqueleto do texto e das linhas.',
     '«Esta sessão não está mais aqui» + «Voltar às sessões».',
-    'leitura em cache com selo.'
+    'leitura guardada no aparelho com selo.'
   ],
   mob: [A.alvo, 'Texto em coluna única com medida confortável (16 px); linhas de nota com 56+.', 'A barra de ação do mestre (Editar) fica no topo do conteúdo, nunca só com ícone.', A.foco],
   next: [['k4', 'K4 · Sessões'], ['k3', 'K3 · Editor de nota'], ['k2', 'K2 · Notas (jogador)']]
@@ -3277,7 +3281,7 @@ S({
     'jogador: «O mestre ainda não compartilhou NPCs nesta mesa». mestre: «Nenhum NPC compartilhado nesta mesa ainda — abra Minha biblioteca e compartilhe».',
     'Esqueleto de linhas.',
     '«Não consegui carregar os NPCs da mesa» + Tentar de novo.',
-    'última projeção em cache com selo + «sem atualização ao vivo; abra de novo quando houver rede».'
+    'última projeção guardada no aparelho com selo + «sem atualização ao vivo; abra de novo quando houver rede».'
   ],
   mob: [A.alvo, 'Linhas de 64+ com o resumo dos campos compartilhados em texto (quebra em até 2 linhas).', A.foco, 'O aviso de sem tempo real é um bloco tracejado, não um toast que some.'],
   next: [['b6', 'B6 · NPC (leitor)'], ['b5', 'B5 · Minha biblioteca'], ['b8', 'B8 · Compartilhar NPC']]
@@ -3496,7 +3500,7 @@ S({
     'só você: «Convide seus jogadores para a mesa» + «Ir para Convites».',
     'Esqueleto de linhas.',
     '«Não é possível remover a si mesmo» (o botão não aparece); alvo que não é jogador → «Só é possível gerar código para jogadores»; 429 → espere.',
-    'Membros em cache com selo; gerar código «precisa de conexão».'
+    'Membros guardados no aparelho com selo; gerar código «precisa de conexão».'
   ],
   mob: [A.alvo, 'Cada jogador é um cartão com 2 botões de 44+ na segunda linha; o seu cartão é uma linha só.', 'Sub-abas como tablist com 44 de altura; setas ←/→ e Home/End.', A.foco, A.semcor],
   next: [['g2', 'G2 · Convites'], ['g3', 'G3 · Ajustes'], ['m1', 'M1 · Mesa (mestre)']]
@@ -3599,7 +3603,7 @@ const GLOSS = [
   ['Sussurro', 'Mensagem só entre você e o mestre (o par é sempre GM ↔ jogador). Expira em ~30 dias e não vai no backup.'],
   ['Handout', 'Título + trecho (até 280 caracteres) de uma nota publicado no feed.'],
   ['Só mestre · Privada', 'Nota que ninguém mais vê × rolagem que só o mestre vê no feed dele.'],
-  ['Em cache · aguardando conexão', 'Leitura guardada no aparelho × ação na fila, à espera do servidor.'],
+  ['Guardado no aparelho · aguardando conexão', 'Leitura guardada no aparelho (o antigo «em cache») × ação na fila, à espera do servidor.'],
   ['Calculado · Manual', 'Valor derivado pelo servidor × valor ajustado à mão (override).']
 ];
 
@@ -3650,7 +3654,7 @@ S({
   beh: [
     'Conteúdo local: funciona offline; só o link «Licença e créditos» busca a rota pública (E6).',
     '«Rever apontamentos desta aba» religa o apontamento da aba de onde você veio; «Primeiros passos da mesa» (mestre) reabre o cartão «Próximo passo» se ainda faltar passo.',
-    'Glossário de mesa em linguagem de mesa (PV, CA, CD, iniciativa, rodada/turno, sussurro, handout, Só mestre, privada, em cache, aguardando conexão, Calculado/Manual).',
+    'Glossário de mesa em linguagem de mesa (PV, CA, CD, iniciativa, rodada/turno, sussurro, handout, Só mestre, privada, guardado no aparelho, aguardando conexão, Calculado/Manual).',
     'O «?» do cabeçalho (44×44) existe em todas as abas e em todos os papéis; esta tela não é uma aba (não tem item na barra).',
     'Nunca modal; ao abrir, o foco vai para o título «Ajuda»; «←» devolve o foco ao «?».',
     'Tema claro existe; escuro é o padrão (ADR-0009). «Aparência» (Ajuda → Este dispositivo) troca entre Escuro e Claro em 1 toque; a escolha persiste no dispositivo (localStorage · mestral.tema) e é aplicada antes do paint; não vai para o servidor, não é preferência de campanha e não depende de hover. Nada de tema automático pelo SO.',
