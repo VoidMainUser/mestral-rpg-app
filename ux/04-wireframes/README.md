@@ -1,7 +1,8 @@
 # 04 · Wireframes lo-fi anotados — Card A4
 
 Arquivo único: **`index.html`** (HTML + CSS + JS inline; sem build, sem CDN, sem fontes externas; roda offline).
-Cobre **48 telas** nos dois viewports — **360×800** (celular, desenhado primeiro) e **1280×720** (desktop) —, cada uma com anotações de **em ~5 s** (título · estado · ação principal), **ordem de foco (Tab)**, **comportamento**, **segundo nível · fora desta tela**, os **quatro estados** (vazio · carregando · erro · offline), **360×800 · alvos · acessibilidade** e **próximas telas** (links para a tela seguinte do fluxo).
+Cobre **57 telas** nos dois viewports — **360×800** (celular, desenhado primeiro) e **1280×720** (desktop) —, cada uma com anotações de **em ~5 s** (título · estado · ação principal), **ordem de foco (Tab)**, **comportamento**, **segundo nível · fora desta tela**, os **quatro estados** (vazio · carregando · erro · offline), **360×800 · alvos · acessibilidade** e **próximas telas** (links para a tela seguinte do fluxo).
+As 9 telas acrescentadas pelo card D (extensão do dono) estão marcadas no índice: **C7–C11** (testes de morte no combate: turno do caído, mestre, estável, morta, cura revertendo), **F7** (Ficha em PV 0 fora do combate), **F8** (Ficha com o Dado Vantagem/Desvantagem), **M10** (folha Expressão com o bloco Dado) e **M11** (Mesa com V/D, cancelamento e teste de morte no feed) — ver `ux/10-testes-de-morte.md`, `ux/11-vantagem-desvantagem.md`, `decisoes/ADR-0007`, `decisoes/ADR-0008`. A folha Expressão (M4) e os Padrões P1/P2/P7 foram atualizados.
 
 Na mesma página: **Padrões** (P1–P7: cartões do feed, compositor e chips, ajuda de primeiro uso, banners, abas e badges, medidas/foco/erro, o que não existe) e **Decisões A4** (escolhas de desenho da folha, o que ficou de fora e a rastreabilidade direção do dono → tela).
 
@@ -45,18 +46,27 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/04-wireframes/index.ht
 | M7 | Mesa · folha Filtrar o feed | `/c/:id/mesa` → Filtrar | Mestre e jogador | Folha |
 | M8 | Mesa sem conexão — cache, fila e «guardada» | `/c/:id/mesa` (offline) | Mestre e jogador | Estado |
 | M9 | PWA — instalar o app e nova versão | `/c/:id/mesa` | Mestre e jogador | Estado |
+| M10 | Mesa · Expressão — Dado: Normal · Vantagem · Desvantagem | `/c/:id/mesa` → 1d20 ▾ | Mestre e jogador | Folha |
+| M11 | Mesa — feed com vantagem, desvantagem, cancelamento e teste de morte | `/c/:id/mesa` | Jogador (mestre: o mesmo + Privada) | Tela |
 | F1 | Ficha — o personagem e as rolagens da folha | `/c/:id/ficha` | Jogador (dono) | Tela |
 | F2 | Ficha vazia do jogador — o vazio que ensina | `/c/:id/ficha` | Jogador (sem personagem) | Estado |
 | F3 | Fichas da mesa (visão do mestre) | `/c/:id/ficha` | Mestre | Tela |
 | F4 | Ficha · folha de PV — dano, cura, descanso | `/c/:id/ficha` → PV | Dono e mestre | Folha |
 | F5 | Editor de ficha (+ «Avançado» recolhido) | `/c/:id/ficha/:fid/editar` | Dono e mestre | 2º nível |
 | F6 | Criar personagem — template de raça/classe | `/c/:id/ficha/novo` | Jogador (ou mestre via F3) | 2º nível |
+| F7 | Ficha em 0 PV fora do combate — Caída, contador 3×3 e teste explícito | `/c/:id/ficha` (PV 0) | Dono e mestre | Estado |
+| F8 | Ficha — Dado Normal · Vantagem · Desvantagem nas rolagens (ataques e perícias) | `/c/:id/ficha` → Dado | Dono e mestre | Tela |
 | C1 | Combate ativo — ordem, turno e condições | `/c/:id/combate` | Mestre | Tela |
 | C2 | Combate ativo — o jogador lê e vê «Sua vez» | `/c/:id/combate` | Jogador | Tela |
 | C3 | Combate vazio — o vazio que ensina | `/c/:id/combate` | Mestre (jogador sem botão) | Estado |
 | C4 | Iniciar combate — das fichas, todas marcadas | `/c/:id/combate/iniciar` | Mestre | 2º nível |
 | C5 | Combate · folha «⋯ Ações do combate» | `/c/:id/combate` → ⋯ | Mestre | Folha |
 | C6 | Combate · folha Combatente e condição | `/c/:id/combate` → linha | Mestre | Folha |
+| C7 | Combate — «Turno de Lira — Teste de morte» com 1 gesto (jogador) | `/c/:id/combate` (Lira em 0 PV) | Jogador dono do caído | Tela |
+| C8 | Combate — mestre no turno do caído: rolar por Lira, marcar ou pular | `/c/:id/combate` (Lira em 0 PV) | Mestre | Tela |
+| C9 | Combate — Estável: 3 sucessos, para de testar | `/c/:id/combate` | Mestre (jogador lê igual) | Estado |
+| C10 | Combate — Morta: 3 falhas, estado final até o mestre reverter | `/c/:id/combate` | Mestre (jogador lê igual) | Estado |
+| C11 | Combate — cura > 0: volta consciente, contador zerado | `/c/:id/combate` | Mestre (jogador lê igual) | Estado |
 | K1 | Caderno · Notas (mestre) | `/c/:id/caderno` | Mestre | Tela |
 | K2 | Caderno · Notas (jogador — só as públicas) | `/c/:id/caderno` | Jogador | Tela |
 | K3 | Editor de nota — «Só mestre» por padrão e handout | `/c/:id/caderno/notas/nova` | Mestre | 2º nível |

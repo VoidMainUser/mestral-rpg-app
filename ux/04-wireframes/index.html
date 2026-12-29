@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mestral RPG · Wireframes lo-fi anotados (A4) — 1280×720 e 360×800</title>
-<meta name="description" content="Wireframes lo-fi anotados da reconstrução UI-driven do Mestral RPG: 48 telas em 360×800 e 1280×720, com anotações de foco, estados e prioridade.">
+<meta name="description" content="Wireframes lo-fi anotados da reconstrução UI-driven do Mestral RPG: 57 telas em 360×800 e 1280×720, com anotações de foco, estados e prioridade.">
 <style>
 :root{
   --ink:#1b1b1b; --ink2:#3d3d3a; --ink3:#5e5e5a; --ink4:#7c7c77;
@@ -314,6 +314,20 @@ body[data-view="d"] .fw-wrap--m{display:none}
 .roll-eq{font-family:var(--mono);font-size:13.5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.25}
 .roll-eq b.big{font:700 19px/1 var(--sans)}
 .roll-eq .drop{text-decoration:line-through;color:#888}
+/* PV 0 / testes de morte */
+.ds-box{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1.5px solid #3a3a36;border-radius:8px;padding:6px 9px;background:#f7f6f3;margin-top:4px;min-width:0}
+.ds-cnt{display:flex;flex-direction:column;gap:3px;flex:none}
+.ds-row{display:flex;align-items:center;gap:4px}
+.ds-lbl{font:600 10px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:#555;width:62px}
+.ds-slot{width:22px;height:22px;display:grid;place-items:center;border:1.5px solid #6b6b66;border-radius:4px;font:700 12px/1 var(--sans);color:#555;background:#fff}
+.ds-slot--on{background:#222;color:#fff;border-color:#222}
+.ds-cnt-txt{font:600 11px/1.35 var(--mono);color:#333}
+.ds-acoes{display:flex;gap:6px;flex-wrap:wrap}
+.ds-acoes .b{min-height:44px;padding:0 10px;font-size:12.5px}
+/* vantagem / desvantagem */
+.vd-seg>span{min-height:44px;font-size:12.5px;text-align:center;padding:0 4px}
+.vd-cancel{border:1.5px dashed #3a3a36;border-radius:6px;padding:6px 8px;background:#fff;line-height:1.35}
+.vd-hint{border:1px solid #b9b8b4;border-radius:6px;padding:6px 8px;background:#faf9f7;font-size:12.5px;line-height:1.35}
 .roll-fx{font-size:14px;line-height:1.35}
 .c-stack{display:flex;flex-direction:column;gap:7px;min-height:0}
 
@@ -418,7 +432,7 @@ footer.docfoot{max-width:1400px;margin:22px auto 60px;padding:0 20px;font-size:1
   <h1>Wireframes lo-fi anotados
     <span class="h1-sub">Mestral RPG — mesa online de D&amp;D 5e (2024, SRD 5.2.1) em pt-BR · Mestre e jogadores</span>
   </h1>
-  <p class="lead">Todas as telas dos fluxos da Fase A — <b><span data-total-telas>48</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
+  <p class="lead">Todas as telas dos fluxos da Fase A — <b><span data-total-telas>57</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
   <div class="howto">
     <div>
       <h2>Como alternar o viewport</h2>
@@ -498,6 +512,18 @@ footer.docfoot{max-width:1400px;margin:22px auto 60px;padding:0 20px;font-size:1
       <div class="pat-item"><span class="pl">5 · Rolagem · vantagem + crítico</span>
         <div class="card fcard"><div class="fmeta"><svg class="die" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;stroke:#222;fill:none;stroke-width:1.5;flex:none"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></svg><b>Nina</b><span>· 20:44</span></div><div class="roll-eq"><span>2d20kh1+3</span><span class="mut2">→</span><span class="drop" title="descartado">7</span><span>+ 20</span><span>+ 3</span><span>=</span><b class="big">23</b></div><div class="roll-fx"><span class="tag tag--hatch">Crítico</span> <span class="tag tag--inv">Passou · CD 15</span></div></div>
         <p class="pat-note">O dado descartado (<code>kh1</code>) aparece <s>riscado</s> — legível, não só por cor. «Crítico» acompanha o veredito, não o substitui.</p>
+      </div>
+      <div class="pat-item"><span class="pl">5b · Rolagem · desvantagem (2d20kl1)</span>
+        <div class="card fcard"><div class="fmeta"><svg class="die" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;stroke:#222;fill:none;stroke-width:1.5;flex:none"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></svg><b>Lira</b><span>· 20:48</span><span class="tag tag--dash">Desvantagem</span></div><div class="roll-eq"><span>2d20kl1+5</span><span class="mut2">→</span><span class="drop" title="descartado">18</span><span>7</span><span>+ 5</span><span>=</span><b class="big">12</b></div><div class="roll-fx"><span class="tag">Falhou · CD 15</span> <span class="t12 mut2">Total 12 vs CD 15</span></div></div>
+        <p class="pat-note">Simétrico ao 5: o <b>maior</b> é o descartado (riscado + rótulo «descartado»), o <b>menor</b> conta. Seleção de modo na folha Expressão / na Ficha (M10, F8).</p>
+      </div>
+      <div class="pat-item"><span class="pl">5c · Rolagem · vantagem + desvantagem = normal</span>
+        <div class="card fcard"><div class="fmeta"><svg class="die" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;stroke:#222;fill:none;stroke-width:1.5;flex:none"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></svg><b>Lira</b><span>· 20:49</span><span class="tag">Cancelado</span></div><div class="roll-eq"><span>1d20+5</span><span class="mut2">→</span><span>14</span><span>+ 5</span><span>=</span><b class="big">19</b></div><div class="roll-fx"><span class="t12 mut2">Vantagem + desvantagem se cancelam (1d20 normal).</span></div></div>
+        <p class="pat-note">Cancelamento não é escolha: quando as duas fontes existem, a rolagem é 1d20 normal e o cartão diz o porquê.</p>
+      </div>
+      <div class="pat-item"><span class="pl">5d · Teste de morte (0 PV) no feed</span>
+        <div class="card fcard fcard--roll"><div class="fmeta"><span class="tag tag--inv">Teste de morte</span><b>Lira</b><span>· 20:51</span></div><div class="roll-eq"><span>1d20</span><span class="mut2">→</span><span>12</span><span class="mut2">vs CD 10</span><span>=</span><b class="big">Sucesso</b></div><div class="roll-fx"><span class="tag tag--inv">Sucesso</span> <span class="t12 mut2">2 de 3 sucessos · 1 de 3 falhas</span></div></div>
+        <p class="pat-note">Resultado <b>visível a todos</b>; o contador 3×3 acompanha no cartão/linha. Nat 1 = «Falha crítica · 2 falhas»; nat 20 = «Sucesso crítico · volta com 1 PV».</p>
       </div>
       <div class="pat-item"><span class="pl">6 · Rolagem privada (só mestre)</span>
         <div class="card fcard"><div class="fmeta"><svg class="die" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;stroke:#222;fill:none;stroke-width:1.5;flex:none"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></svg><b>Você</b><span>· 20:45</span><span class="tag">Privada</span></div><div class="roll-eq"><span>1d20+4</span><span class="mut2">→</span><span>17</span><span>+ 4</span><span>=</span><b class="big">21</b></div><div class="roll-fx"><span class="t12 mut2">Só você vê esta rolagem.</span></div></div>
@@ -579,20 +605,22 @@ footer.docfoot{max-width:1400px;margin:22px auto 60px;padding:0 20px;font-size:1
       <div class="pat-item"><span class="pl">Estados dos chips (valor atual anunciado)</span>
         <div class="r rw" style="gap:6px">
           <span class="chip">1d20 ▾</span>
+          <span class="chip chip--on">Vantagem ▾</span>
+          <span class="chip chip--on">Desvantagem ▾</span>
           <span class="chip">2d6+3 ▾</span>
           <span class="chip">CD —</span>
           <span class="chip chip--on">CD 15</span>
           <span class="chip chip--ghost">Privada</span>
           <span class="chip chip--on">Privada · ligada</span>
         </div>
-        <p class="pat-note"><code>aria-label</code>: «Expressão: 1d20» · «CD: sem CD» / «CD: 15» · «Rolagem privada: desligada» / «ligada». O chip tracejado é o estado desligado; o preenchido, o ligado — os dois têm o valor escrito.</p>
+        <p class="pat-note"><code>aria-label</code>: «Dado: 1d20, normal» / «Dado: 2d20kh1, vantagem» / «Dado: 2d20kl1, desvantagem» · «CD: sem CD» / «CD: 15» · «Rolagem privada: desligada» / «ligada». O chip tracejado é o estado desligado; o preenchido, o ligado — os dois têm o valor escrito.</p>
       </div>
       <div class="pat-item"><span class="pl">Selo de fila e textos que trocam</span>
         <div class="r rw" style="gap:6px"><span class="tag tag--dash">2 guardadas</span><span class="tag tag--dash">Enviando…</span></div>
         <p class="pat-note">Campo: «Escreva para a mesa…» → em sussurro: «Sussurro para Léo — só você e Léo veem». Com o teclado aberto, a linha de rolagem e a mensagem sobem sobre o <code>visualViewport</code> e a barra de abas recolhe.</p>
       </div>
       <div class="pat-item"><span class="pl">Folhas do compositor (2º nível)</span>
-        <p class="pat-note">「1d20 ▾」 → Expressão (M4): atalhos 1d20 · d8 · 2d6 · 2d20kh1 + campo + gramática. 「CD —」 → CD 0–100 com «Sem CD» (M5). 「Para: a mesa ▾」 → destinatário (M6). «Filtrar» → tipos do feed, padrão Tudo, não persiste (M7).</p>
+        <p class="pat-note">「1d20 ▾」 (ou «Vantagem ▾» / «Desvantagem ▾») → Expressão (M4): bloco «Dado» (Normal · Vantagem · Desvantagem) + atalhos 1d20 · d8 · 2d6 · 2d20kh1 · 2d20kl1 + campo + gramática. 「CD —」 → CD 0–100 com «Sem CD» (M5). 「Para: a mesa ▾」 → destinatário (M6). «Filtrar» → tipos do feed, padrão Tudo, não persiste (M7).</p>
       </div>
     </div>
   </div>
@@ -748,7 +776,8 @@ footer.docfoot{max-width:1400px;margin:22px auto 60px;padding:0 20px;font-size:1
     <p class="pd">A ausência é silenciosa onde o servidor não tem o conceito; é explicada em uma frase onde a pessoa poderia esperar. Nenhum botão que o servidor recusaria.</p>
     <div class="pat-grid">
       <div class="pat-item"><span class="pl">Cortes que a tela não mostra</span>
-        <p class="pat-note">Editar/apagar evento do feed · histórico de combates encerrados · «Sair da campanha» para o jogador · alvo de CA (só CD) · modo «vantagem» (é o atalho 2d20kh1) · markdown/HTML · busca full-text · anexos além do retrato · PDF/impressão · level-up assistido · marketplace de NPCs · paginação/fuzzy no catálogo · sussurro entre jogadores · lembretes/agenda · tradução do SRD · rolagem automática por turno · histórico de versões da ficha · múltiplas rolagens por cartão · PV de combatente avulso · reset do mestre · crônica no servidor.</p>
+        <p class="pat-note">Editar/apagar evento do feed · histórico de combates encerrados · «Sair da campanha» para o jogador · alvo de CA (só CD) · markdown/HTML · busca full-text · anexos além do retrato · PDF/impressão · level-up assistido · marketplace de NPCs · paginação/fuzzy no catálogo · sussurro entre jogadores · lembretes/agenda · tradução do SRD · rolagem automática por turno · histórico de versões da ficha · múltiplas rolagens por cartão · PV de combatente avulso · reset do mestre · crônica no servidor.</p>
+        <p class="pat-note"><b>Deixou de ser corte (ADR-0007/0008):</b> «modo vantagem» virou o controle Normal · Vantagem · Desvantagem (expressão 2d20kh1/kl1) e PV 0 ganhou o fluxo de Teste de morte com contador 3×3 e cobrança no turno do caído (C7–C11, F7, M10, M11, F8).</p>
       </div>
       <div class="pat-item"><span class="pl">Frases que explicam o corte (quando falta)</span>
         <p class="pat-note">«Não fica histórico à parte — o registro é o feed.» · «As notas desta sessão continuam na campanha, sem sessão.» · «Não vai: sussurros.» · «Sussurro expira em ~30 dias e não vai no backup.» · «Nota Só mestre: os jogadores veem só o título.» · «Os jogadores veem só os campos marcados — Anotações privadas nunca.»</p>
@@ -777,6 +806,12 @@ footer.docfoot{max-width:1400px;margin:22px auto 60px;padding:0 20px;font-size:1
     <li><b>Campanha (⚙) e Ajuda (?):</b> o conteúdo ocupa a tela com as abas ainda visíveis, sem item ativo (não são abas). Sub-abas só em Caderno e Biblioteca.</li>
     <li><b>Elenco de exemplo (consistente entre telas):</b> campanha «Crônicas do Vale»; mestre «Você»; jogadores Léo, Nina e Rafa; personagens Tomo (Léo, Mago 1), Yara (Nina, Ladina 1) e Lira (Rafa, Guerreira 1, PV 9/12, CA 16, iniciativa +2).</li>
     <li><b>Acessibilidade do próprio documento:</b> o quadro é <code>role="img"</code> com <code>aria-label</code> (é um desenho, não uma tela interativa); o texto acessível de cada tela são as suas anotações. Os controles de viewport são <code>&lt;button&gt;</code> com <code>aria-pressed</code> e atalhos 1/2/3.</li>
+  </ol>
+
+  <h3>Decisões do card D (extensão — testes de morte e vantagem/desvantagem)</h3>
+  <ol>
+    <li><b>PV 0 / testes de morte (ADR-0007):</b> mesma área de PV (linha do combatente e folha de PV), sem tela nova; selo <b>Caída</b>, contador <b>3×3</b> (✓/✗ com cifras e <code>aria-label</code>), banner <b>«Turno de &lt;nome&gt; — Teste de morte»</b> e ação de 1 gesto <b>Rolar teste de morte (1d20)</b> no turno do caído (CD 10). O GM pode rolar por ele, marcar ✓ Sucesso / ✗ Falha / Estável / Morta em 1 toque ou Pular turno; encerrar o combate, curar ou marcar antes do teste <b>não cobra</b> o teste. Fora de combate, a Ficha em PV 0 (F7) mostra o mesmo bloco com ação explícita.</li>
+    <li><b>Vantagem e desvantagem (ADR-0008):</b> bloco <b>Normal · Vantagem · Desvantagem</b> na folha Expressão (M4/M10) e na Ficha (F8), em linguagem de mesa; a escolha vira expressão <code>2d20kh1</code>/<code>2d20kl1</code> (sem campo de modo no servidor); cancelamento V+D = normal como estado textual «Cancelado»; os dois d20 no feed (descartado riscado e rotulado) e gravados no histórico; dano sem V/D.</li>
   </ol>
 
   <h3>O que ficou fora deste card (por decisão)</h3>
@@ -922,7 +957,7 @@ function comp(s, v) {
       '<span class="b b--p b--48">Enviar</span>' +
     '</div>' +
     '<div class="wf-crow">' +
-      '<span class="chip">1d20 ▾</span>' +
+      '<span class="chip' + (s.exprChip ? ' chip--on' : '') + '">' + (s.exprChip || '1d20') + ' ▾</span>' +
       '<span class="b b--p b--48 b--f">Rolar</span>' +
       (cp.b ? '<span class="pin">' + cp.b + '</span>' : '') +
       '<span class="chip">CD —</span>' + priv + fila +
@@ -1531,6 +1566,41 @@ function fPendingRoll(expr) {
     '<div class="roll-fx"><span class="tag tag--dash">guardada · aguardando conexão</span></div></div>';
 }
 
+/* ---- PV 0 / testes de morte e V/D (telas C7–C11, F7, M10, M11, F8) ---- */
+function dsSlots(on, kind) {
+  let h = '';
+  for (let i = 0; i < 3; i++) {
+    const filled = i < on;
+    h += '<span class="ds-slot' + (filled ? ' ds-slot--on' : '') + '" aria-hidden="true">' + (filled ? (kind === 's' ? '✓' : '✗') : '·') + '</span>';
+  }
+  return h;
+}
+function dsCounter(s, f, extra) {
+  return '<div class="ds-box" role="group" aria-label="Testes de morte: ' + s + ' de 3 sucessos, ' + f + ' de 3 falhas">' +
+    '<div class="ds-cnt">' +
+      '<span class="ds-row"><span class="ds-lbl">Sucessos</span>' + dsSlots(s, 's') + '<span class="ds-cnt-txt">' + s + '/3</span></span>' +
+      '<span class="ds-row"><span class="ds-lbl">Falhas</span>' + dsSlots(f, 'f') + '<span class="ds-cnt-txt">' + f + '/3</span></span>' +
+    '</div>' +
+    (extra ? '<div class="grow t12 mut">' + extra + '</div>' : '') + '</div>';
+}
+function vdSeg(on) {
+  const o = (k, t) => '<span class="' + (on === k ? 'on' : '') + '">' + t + '</span>';
+  return '<div class="seg2 vd-seg" role="group" aria-label="Dado: Normal, Vantagem ou Desvantagem">' + o('n', 'Normal') + o('v', 'Vantagem') + o('d', 'Desvantagem') + '</div>';
+}
+function vdNote(on) {
+  if (on === 'c') return '<p class="t12 vd-cancel"><b>Cancelado:</b> vantagem + desvantagem = <b>Normal (1d20)</b>. As fontes não se acumulam.</p>';
+  if (on === 'v') return '<p class="t12 mut2">Vantagem: rola <b>2d20</b> e usa o maior (<code>2d20kh1</code>).</p>';
+  if (on === 'd') return '<p class="t12 mut2">Desvantagem: rola <b>2d20</b> e usa o menor (<code>2d20kl1</code>).</p>';
+  return '<p class="t12 mut2">Normal: rola <b>1d20</b>.</p>';
+}
+function fTeste(o) {
+  return '<div class="card fcard fcard--roll">' +
+    '<div class="fmeta"><span class="tag tag--inv">Teste de morte</span><b>' + o.who + '</b><span>· ' + o.time + '</span>' + (o.state ? '<span class="tag">' + o.state + '</span>' : '') + '</div>' +
+    '<div class="roll-eq"><span>1d20</span><span class="mut2">→</span><span' + (o.drop ? ' class="drop"' : '') + '>' + o.die + '</span><span class="mut2">vs CD 10</span><span>=</span><b class="big">' + o.verdict + '</b></div>' +
+    '<div class="roll-fx">' + o.fx + '</div>' +
+    '</div>';
+}
+
 /* ---- corpo reutilizado pela Mesa em jogo (M1 e folhas M4–M7) ---- */
 function mesaEmJogo(v, pins) {
   return '<span class="b b--g" style="align-self:center">↑ Carregar eventos anteriores</span>' +
@@ -1669,20 +1739,23 @@ S({
   sheet: () =>
     '<div class="wf-sh-h"><b>Expressão</b><span class="x">×</span></div>' +
     '<div class="wf-sh-b">' +
+      '<div><div class="up" style="margin-bottom:3px">Dado</div>' + vdSeg('n') + '<div style="margin-top:4px">' + vdNote('n') + '</div></div>' +
       '<div class="typegrid">' +
         '<span class="type-tile"><b>1d20</b><span class="t12 mut2">padrão</span></span>' +
         '<span class="type-tile"><b>d8</b><span class="t12 mut2">um dado</span></span>' +
         '<span class="type-tile"><b>2d6</b><span class="t12 mut2">dois d6</span></span>' +
         '<span class="type-tile"><b>2d20kh1</b><span class="t12 mut2">vantagem</span></span>' +
+        '<span class="type-tile"><b>2d20kl1</b><span class="t12 mut2">desvantagem</span></span>' +
       '</div>' +
-      '<div><div class="fld"><small>Ou escreva a expressão</small><span>1d20</span></div><div class="fld-hint">Use d4, d6, d8, d10, d12, d20 ou d100 · some com +N (ex.: 2d6+3) · vantagem com 2d20kh1</div></div>' +
+      '<div><div class="fld"><small>Ou escreva a expressão</small><span>1d20</span></div><div class="fld-hint">Use d4, d6, d8, d10, d12, d20 ou d100 · some com +N (ex.: 2d6+3) · vantagem = 2d20kh1 · desvantagem = 2d20kl1</div></div>' +
       '<div class="r" style="gap:8px"><span class="b b--s b--48 b--f">Cancelar</span><span class="b b--p b--48 b--f">Usar 1d20</span></div>' +
     '</div>',
   five: ['«Expressão» (folha)', 'valor atual: 1d20 (padrão)', 'Usar 1d20 — volta à Mesa com o chip trocado'],
-  focus: ['Expressão (campo, selecionado ao abrir)', 'atalhos 1d20 · d8 · 2d6 · 2d20kh1', 'Usar 1d20', 'Cancelar', '×'],
+  focus: ['Expressão (campo, selecionado ao abrir)', 'Dado: Normal · Vantagem · Desvantagem', 'atalhos 1d20 · d8 · 2d6 · 2d20kh1 · 2d20kl1', 'Usar 1d20', 'Cancelar', '×'],
   beh: [
     'Abre pelo chip 「1d20 ▾」. Não rola: só define a expressão; o gesto de rolar é sempre o botão Rolar.',
-    'Atalhos + campo livre + gramática. «Vantagem» não é um modo: é o atalho 2d20kh1 (o descartado aparece riscado no cartão, legível para todos).',
+    'Atalhos + campo livre + gramática. O bloco «Dado» (Normal · Vantagem · Desvantagem) é o controle em linguagem de mesa e reescreve a expressão: 1d20 ↔ 2d20kh1 (vantagem) ↔ 2d20kl1 (desvantagem). O descartado aparece riscado no cartão, legível para todos (ADR-0008).',
+    'Cancelamento (vantagem + desvantagem = normal): quando as duas fontes existem, o bloco volta a Normal com o selo textual «Cancelado» — rola 1d20. V/D não se acumulam (ADR-0008).',
     'Expressão inválida bloqueia e explica ali: «Não entendi “1d21”. Use d4, d6, d8, d10, d12, d20 ou d100 (ex.: 2d6+3)» — nada é enviado; o campo fica com a mensagem (aria-invalid).',
     'Escolher atalho preenche o campo; «Usar» fecha a folha e o chip passa a mostrar a expressão escolhida.'
   ],
@@ -1863,6 +1936,85 @@ S({
   next: [['m8', 'M8 · Mesa sem conexão'], ['m1', 'M1 · Mesa (mestre)']]
 });
 
+/* ---------- M10 · folha Expressão com o bloco Dado (V/D) ---------- */
+S({
+  id: 'm10', n: 'M10', g: 'Mesa', k: 'folha', tab: 'mesa', role: 'gm', badges: MESA_BADGES,
+  hmid: '<span class="wf-dot"></span> 3 na mesa',
+  t: 'Mesa · Expressão — Dado: Normal · Vantagem · Desvantagem', c: 'Mesa · Expressão (Dado V/D)',
+  r: '/c/:id/mesa → 1d20 ▾ → Dado', w: 'Mestre e jogador',
+  why: 'A folha Expressão ganha o controle de dado em linguagem de mesa; escolher Normal/Vantagem/Desvantagem reescreve a expressão (1d20 ↔ 2d20kh1 ↔ 2d20kl1) e Rolar continua 1 gesto.',
+  subhead: subPresence('3 na mesa · ao vivo'), composer: 'gm', exprChip: 'Vantagem', more: true,
+  body: () =>
+    '<span class="b b--g" style="align-self:center">↑ Carregar eventos anteriores</span>' +
+    fMsg('Léo', '20:41', 'vou abrir a porta') +
+    fRoll({ who: 'Nina', time: '20:44', expr: '2d20kh1+3', tags: '<span class="tag tag--inv">Vantagem</span>', dice: '<span class="drop" title="descartado">7</span><span>18</span>', mod: '<span>+ 3</span>', total: '21', verdict: '<span class="tag tag--inv">Passou · CD 15</span> <span class="t12 mut2">Total 21 vs CD 15</span>' }) +
+    fRoll({ who: 'Lira', time: '20:48', expr: '2d20kl1+5', tags: '<span class="tag tag--dash">Desvantagem</span>', dice: '<span class="drop" title="descartado">18</span><span>7</span>', mod: '<span>+ 5</span>', total: '12', verdict: '<span class="tag">Falhou · CD 15</span> <span class="t12 mut2">Total 12 vs CD 15</span>' }) +
+    fRoll({ who: 'Lira', time: '20:49', expr: '1d20+5', tags: '<span class="tag">Cancelado</span>', dice: '<span>14</span>', mod: '<span>+ 5</span>', total: '19', verdict: '<span class="t12 mut2">Vantagem + desvantagem se cancelam (1d20 normal)</span>' }),
+  sheet: () =>
+    '<div class="wf-sh-h"><b>Expressão</b><span class="x">×</span></div>' +
+    '<div class="wf-sh-b">' +
+      '<div><div class="up" style="margin-bottom:3px">Dado</div>' + vdSeg('v') + '<div style="margin-top:4px">' + vdNote('v') + '</div></div>' +
+      '<div class="vd-hint"><b>Cancelado?</b> Se a ficha/mesa tiver também uma fonte de desvantagem (ex.: condição <b>Envenenado</b>), o bloco volta a <b>Normal</b> com o selo «Cancelado» — rola 1d20. V e D não se acumulam.</div>' +
+      '<div class="typegrid">' +
+        '<span class="type-tile"><b>1d20</b><span class="t12 mut2">Normal</span></span>' +
+        '<span class="type-tile"><b>2d20kh1</b><span class="t12 mut2">Vantagem</span></span>' +
+        '<span class="type-tile"><b>2d20kl1</b><span class="t12 mut2">Desvantagem</span></span>' +
+        '<span class="type-tile"><b>d8</b><span class="t12 mut2">um dado</span></span>' +
+      '</div>' +
+      '<div><div class="fld"><small>Ou escreva a expressão</small><span>2d20kh1</span></div><div class="fld-hint">Vantagem = 2d20 e usa o maior · desvantagem = 2d20 e usa o menor · as duas se cancelam (1d20).</div></div>' +
+      '<div class="r" style="gap:8px"><span class="b b--s b--48 b--f">Cancelar</span><span class="b b--p b--48 b--f">Usar Vantagem</span></div>' +
+    '</div>',
+  five: ['«Expressão» (folha) com o bloco «Dado»', 'Vantagem selecionada → rola 2d20kh1', 'Usar Vantagem — volta à Mesa com o chip «Vantagem ▾»'],
+  focus: ['Dado: Normal · Vantagem · Desvantagem', 'atalhos 1d20 · 2d20kh1 · 2d20kl1 · d8', 'campo de expressão', 'Usar Vantagem', 'Cancelar', '×'],
+  beh: [
+    'O bloco «Dado» tem 3 opções (≥ 44 px, aria-pressed): Normal (1d20), Vantagem (2d20kh1), Desvantagem (2d20kl1). Escolher reescreve o campo de expressão; «Usar» fecha a folha e o chip do compositor passa a dizer «Vantagem ▾» / «Desvantagem ▾» no lugar de «1d20 ▾».',
+    'No compositor, Rolar continua 1 gesto e envia a expressão atual (2d20kh1) + CD + Privada (só mestre) ao servidor; o payload segue { expression, dc, visibility, requestId } — sem campo de modo (ADR-0008).',
+    'Cancelamento: com fontes das duas (condição da ficha ou escolha da mesa), o bloco fica em Normal com o selo textual «Cancelado» e a folha explica (vd-cancel). V + D = 1d20 normal, independentemente de quantas fontes.',
+    'Rolagem privada do mestre funciona igual com V/D: o cartão leva selo «Privada» e só existe no feed do mestre (servidor filtra visibility=gm).',
+    'Os dois d20 ficam gravados no histórico do servidor (result_json com kept); reabrir a Mesa mostra o mesmo cartão com o descartado riscado e rotulado «descartado».'
+  ],
+  second: 'CD → M5. Destinatário → M6. Filtro → M7. Na Ficha o mesmo controle aparece nas rolagens de ataque e perícia (F8).',
+  st: ['n/a (folha)', 'n/a', 'Expressão inválida (ex.: 2d20khX) → mensagem no campo, foco nele; Rolar não dispara.', 'Funciona offline para escolher o modo; o Rolar de depois enfileira como qualquer rolagem.'],
+  mob: ['Bloco «Dado» com 3 opções de 48 de altura; segue a linha do polegar no compositor. «Cancelado» nunca só por cor: selo textual.', 'Fecha por «×», Cancelar, Esc (devolve o foco ao chip de dado) ou toque fora.'],
+  next: [['m11', 'M11 · Mesa — feed com V/D e cancelamento'], ['m4', 'M4 · Expressão'], ['f8', 'F8 · Ficha — rolagens com V/D']]
+});
+
+/* ---------- M11 · Mesa (jogador) — feed com V/D, cancelamento e teste de morte ---------- */
+S({
+  id: 'm11', n: 'M11', g: 'Mesa', k: 'tela', tab: 'mesa', role: 'pl', badges: MESA_BADGES, composer: 'pl', exprChip: 'Desvantagem',
+  hmid: '<span class="wf-dot"></span> 3 na mesa',
+  t: 'Mesa — feed com vantagem, desvantagem, cancelamento e teste de morte', c: 'Mesa · V/D no feed (jogador)',
+  r: '/c/:id/mesa', w: 'Jogador (mestre vê o mesmo + Privada)',
+  why: 'O mesmo feed mostra os dois d20 com o descartado riscado e rotulado, a nota de cancelamento, o teste de morte e o chip de dado em linguagem de mesa no compositor.',
+  subhead: subPresence('3 na mesa · ao vivo'), more: true,
+  body: () =>
+    fMsg('Léo', '20:41', 'vou abrir a porta') +
+    fRoll({ who: 'Nina', time: '20:44', expr: '2d20kh1+3', tags: '<span class="tag tag--inv">Vantagem</span>', dice: '<span class="drop" title="descartado">7</span><span>18</span>', mod: '<span>+ 3</span>', total: '21', verdict: '<span class="tag tag--inv">Passou · CD 15</span> <span class="t12 mut2">Total 21 vs CD 15</span>' }) +
+    fRoll({ who: 'Lira', time: '20:48', expr: '2d20kl1+5', tags: '<span class="tag tag--dash">Desvantagem</span>', dice: '<span class="drop" title="descartado">18</span><span>7</span>', mod: '<span>+ 5</span>', total: '12', verdict: '<span class="tag">Falhou · CD 15</span> <span class="t12 mut2">Total 12 vs CD 15</span>' }) +
+    fRoll({ who: 'Lira', time: '20:49', expr: '1d20+5', tags: '<span class="tag">Cancelado</span>', dice: '<span>14</span>', mod: '<span>+ 5</span>', total: '19', verdict: '<span class="t12 mut2">Cancelado: vantagem + desvantagem = normal (1d20)</span>' }) +
+    '<div class="card fcard card--wash"><div class="fmeta"><span class="tag">PV</span><b>Lira</b><span>· 20:50</span></div><p class="fbody t14"><b>Lira</b>: 5 → 0 de 12 · <b>Caída</b> (testes de morte)</p></div>' +
+    fTeste({ who: 'Lira', time: '20:51', die: '12', verdict: 'Sucesso', fx: '<span class="tag tag--inv">Sucesso</span> <span class="t12 mut2">2 de 3 sucessos · 1 de 3 falhas</span>' }),
+  five: ['«Crônicas do Vale» + Jogador', 'feed com V/D: dois d20, descartado riscado; teste de morte visível a todos', 'chip «Desvantagem ▾» → Rolar · Enviar'],
+  focus: ['← Campanhas', '? Ajuda', 'sub-cabeçalho: Filtrar', 'cartões do feed (rolagens V/D, cancelamento, hp, teste de morte)', 'compositor: Para: a mesa → campo → Enviar → Desvantagem ▾ → Rolar → CD —', 'abas'],
+  beh: [
+    'O chip de dado mostra o modo escolhido na folha Expressão (M10): «Desvantagem ▾» = 2d20kl1. No jogador não existe 「Privada».',
+    'Cartão de vantagem: 2d20kh1, dois d20, o descartado riscado e com rótulo acessível «(descartado)», o que contou em destaque, total e veredito do CD; selo «Vantagem».',
+    'Cartão de desvantagem: 2d20kl1, o MAIOR riscado e o menor contando; selo «Desvantagem». Os dois d20 vêm do servidor (result.dice com kept).',
+    'Cancelamento: o cartão mostra 1d20 com o selo «Cancelado» e a frase «vantagem + desvantagem = normal»; o evento guarda só 1d20 (não inventa dados).',
+    'Rolagem privada do mestre com V/D nunca chega ao jogador (visibility=gm filtrada no servidor e no WS).',
+    'Teste de morte: cartão próprio com selo «Teste de morte», 1d20 vs CD 10, veredito Sucesso/Falha e o contador 3×3 em texto — visível a todos.'
+  ],
+  second: 'O controle de V/D vive na folha Expressão (M10). Na Ficha, o mesmo controle nas rolagens de ataque e perícia (F8). Teste de morte no Combate: C7–C11.',
+  st: [
+    '«A mesa ainda está em silêncio — diga oi ou role um d20.»',
+    'Esqueleto de 3 cartões; compositor ativo; «conectando…».',
+    'Mesmas mensagens do mestre; rolagem com expressão inválida vira cartão com role=alert e a razão.',
+    'M8: rolagem com V/D enfileira com «guardada · aguardando conexão»; nunca mostra total antes do servidor.'
+  ],
+  mob: [A.alvo, 'Cartão de rolagem com os dois d20 na mesma linha (mono), descartado riscado + rótulo textual; quebra em 2 linhas se precisar.', 'Chip de dado do compositor com 48 de altura e rótulo de mesa («Desvantagem ▾»).', A.foco, A.semcor],
+  next: [['m10', 'M10 · Expressão — bloco Dado'], ['f8', 'F8 · Ficha — rolagens com V/D'], ['c7', 'C7 · Combate — teste de morte (jogador)']]
+});
+
 /* ============================================================
    F · FICHA (aba 2) — F1…F6
    ============================================================ */
@@ -1933,7 +2085,7 @@ S({
         '<div class="kv"><dt>Condições da ficha</dt><dd>nenhuma</dd></div>' +
         '<div class="kv"><dt>Concentração</dt><dd>—</dd></div>' +
         '<div class="kv"><dt>Espaços de magia</dt><dd>— (não conjuradora)</dd></div>' +
-        '<p class="t12 mut2">Em 0 PV: estado de morte (consciente → morrendo → estável → morto) e testes contra a morte na folha de PV.</p>' +
+        '<p class="t12 mut2">Em 0 PV: estado de morte (Caída → Estável → Morta) e teste de morte na folha de PV (F7).</p>' +
       '</div>' +
     '</div>',
   five: ['«Lira» · Guerreira 1 (nome do personagem)', '«PV 9/12 · CA 16 · Iniciativa +2» na faixa de números', 'tocar em perícia/ataque para rolar; «Editar» (dono/mestre)'],
@@ -2051,7 +2203,7 @@ S({
     'Folha de PV: dano, cura, PV temporários, descansos e testes contra a morte. Aplicar calcula no cliente e salva a ficha com expectedUpdatedAt.',
     'Salvou: o evento «hp» aparece no feed da Mesa («Lira: 12 → 9 de 12») e o combate/lista releem o PV.',
     '409 → «Outra pessoa salvou esta ficha (versão mais nova)» + Recarregar ficha; nunca sobrescreve.',
-    'Em 0 PV a folha mostra o estado de morte (morrendo → estável com 3 sucessos → morto com 3 falhas) e os testes contra a morte.',
+    'Em 0 PV a folha mostra o estado (Caída → Estável → Morta), o contador 3×3 de sucessos/falhas e o botão «Rolar teste de morte» (F7, ADR-0007) — mesma área de PV, sem tela nova.',
     'Descanso curto/longo aplica as regras do cliente e salva o documento (dados de vida, PV, espaços, recursos).',
     'Offline: o valor alterado fica «não salvas» (selo); a folha de PV não enfileira.'
   ],
@@ -2059,6 +2211,108 @@ S({
   st: ['n/a', '«Salvando…» no botão.', '409 conflito → Recarregar ficha; 400 issues → campo; 413.', '«precisa de conexão» em Aplicar/Descanso; o valor fica marcado «alterações não salvas».'],
   mob: ['Segmento Dano/Cura com 48; − e + com 44×44; campo numérico 16 px; a folha sobe sobre o teclado e «Aplicar» continua visível.', 'Fecha por «×», Esc ou toque fora; devolve o foco a «PV 9/12».', A.semcor],
   next: [['f1', 'F1 · Ficha (folha)'], ['f5', 'F5 · Editor de ficha'], ['m1', 'M1 · Mesa (mestre)']]
+});
+
+/* ---------- F7 · Ficha em 0 PV fora do combate ---------- */
+S({
+  id: 'f7', n: 'F7', g: 'Ficha', k: 'estado', tab: 'ficha', role: 'pl', badges: FICHA_BADGES, back: 'Campanhas',
+  t: 'Ficha em 0 PV fora do combate — Caída, contador 3×3 e teste explícito', c: 'Ficha · 0 PV fora do combate',
+  r: '/c/:id/ficha (PV 0)', w: 'Dono e mestre',
+  why: 'Sem combate não há turno nem cobrança automática: a ficha mostra o estado de morte na mesma faixa de PV, com o contador 3×3 e a ação explícita de rolar o teste ou cuidar do PV.',
+  more: true,
+  body: () =>
+    '<div class="sheet-grid">' +
+      '<div class="sheet-id sp2">' +
+        '<div class="grow"><p class="up">Guerreira 1 · Humana · Soldado</p>' +
+          '<h1 class="sheet-name">Lira <span class="tag tag--inv">Caída</span></h1>' +
+          '<p class="t12 mut2">de Rafa · sua ficha</p></div>' +
+        '<span class="b b--s">Editar</span>' +
+      '</div>' +
+      '<div class="stats sp2">' +
+        '<span class="stat stat--pv"><small>PV</small><b>0/12</b><span class="t12">▸</span></span>' +
+        '<span class="stat"><small>CA</small><b>16</b></span>' +
+        '<span class="stat"><small>Iniciativa</small><b>+2</b></span>' +
+        '<span class="stat"><small>Estado</small><b>Caída</b></span>' +
+      '</div>' +
+      '<div class="sec sp2">' +
+        '<h3>Testes de morte</h3>' +
+        dsCounter(1, 0, 'Em 0 PV: <b>Caída</b>. Fora de combate não há turno — role o teste quando a mesa pedir, ou cure.') +
+        '<div class="ds-acoes">' +
+          '<span class="b b--p b--48">Rolar teste de morte (1d20)</span>' +
+          '<span class="b b--s b--48">Abrir dano/cura</span>' +
+        '</div>' +
+        '<p class="t12 mut2">CD 10 · 10+ = sucesso · 3 sucessos = <b>Estável</b> · 3 falhas = <b>Morta</b>. Cura &gt; 0 PV volta consciente e zera o contador. Ação do mestre (folha C6): marcar Estável/Morta ou pular o turno no combate.</p>' +
+      '</div>' +
+      '<div class="sec"><h3>Ataques</h3><div class="atk"><div class="grow"><b>Espada longa</b><div class="t12 mut2">+5 · 1d8+3</div></div><span class="b b--s">Acerto</span><span class="b b--s">Dano</span></div></div>' +
+      '<div class="sec"><h3>Perícias</h3>' + skRow('FOR', 'Atletismo', '+5', true) + skRow('SAB', 'Percepção', '+1') + '</div>' +
+    '</div>',
+  five: ['«Lira · Caída» e PV 0/12 em destaque', 'contador 3×3 (1/3 sucessos · 0/3 falhas) e «fora de combate não há turno»', 'Rolar teste de morte (1d20) · Abrir dano/cura'],
+  focus: ['← Campanhas → ? Ajuda (⚙ só mestre)', '«Editar»', 'PV 0/12 (abre a folha F4)', 'Rolar teste de morte (1d20)', 'Abrir dano/cura', 'ataques → perícias', 'abas'],
+  beh: [
+    'Sem combate não existe turno: o teste não é cobrado automaticamente. O bloco mostra o estado e os contadores e oferece a ação explícita — nunca um beco.',
+    '«Rolar teste de morte (1d20)» é 1 gesto: POST /rolls { expression: 1d20, dc: 10 } → cartão «Teste de morte» no feed visível a todos; o contador atualiza (PUT /sheet com deathSaves). Nat 1 = 2 falhas; nat 20 = 1 PV e consciente.',
+    'Dono e mestre podem rolar; o mestre também marca à mão (✓ sucesso · ✗ falha · Estável · Morta) na folha do PV (F4) — 1 toque.',
+    '«Abrir dano/cura» abre F4: cura > 0 zera o contador e devolve a consciência; dano excedente ≥ PV máximo = morte imediata (regra de mesa, ADR-0007).',
+    'Sem conexão o botão diz «precisa de conexão» (muda a ficha; não enfileira); a leitura em cache continua mostrando o estado.'
+  ],
+  second: 'Folha de PV (F4) é a mesma área de dano/cura. No combate, o teste é cobrado no turno (C7–C11) e o mestre marca à mão pela folha C6.',
+  st: [
+    'n/a — este é o estado de 0 PV (com PV > 0 a ficha é F1).',
+    'esqueleto dos blocos; «Rolando teste…» no botão.',
+    '«Não consegui registrar o teste» + Tentar de novo; 409 conflito → «Outra pessoa salvou esta ficha» + Recarregar ficha (nunca sobrescreve).',
+    'ficha em cache com selo; o botão do teste diz «precisa de conexão»; a cura/edição também.'
+  ],
+  mob: [A.alvo, 'Contador 3×3 com símbolos ✓/✗ e tamanho ≥ 22 px cada; alvo do botão de teste 48 de largura toda; contador anunciado em role=group com aria-label.', A.foco, A.semcor],
+  next: [['f4', 'F4 · Folha de PV'], ['c7', 'C7 · Combate — teste de morte (jogador)'], ['m11', 'M11 · Mesa — teste no feed']]
+});
+
+/* ---------- F8 · Ficha — rolagens com V/D ---------- */
+S({
+  id: 'f8', n: 'F8', g: 'Ficha', k: 'tela', tab: 'ficha', role: 'pl', badges: FICHA_BADGES, back: 'Campanhas',
+  t: 'Ficha — Dado Normal · Vantagem · Desvantagem nas rolagens (ataques e perícias)', c: 'Ficha · rolagens com V/D',
+  r: '/c/:id/ficha → Dado', w: 'Dono e mestre',
+  why: 'O mesmo controle de V/D do compositor vale para Acerto e perícias da ficha; dano não tem V/D. Condições da ficha aparecem como pista (não aplicam sozinhas).',
+  more: true,
+  body: () =>
+    '<div class="sheet-grid">' +
+      '<div class="sheet-id sp2"><div class="grow"><p class="up">Guerreira 1 · Humana · Soldado</p><h1 class="sheet-name">Lira</h1><p class="t12 mut2">de Rafa · sua ficha</p></div><span class="b b--s">Editar</span></div>' +
+      '<div class="stats sp2"><span class="stat stat--pv"><small>PV</small><b>9/12</b><span class="t12">▸</span></span><span class="stat"><small>CA</small><b>16</b></span><span class="stat"><small>Iniciativa</small><b>+2</b></span></div>' +
+      '<div class="sec sp2">' +
+        '<h3>Dado das rolagens <span class="t11 mut2" style="letter-spacing:0;text-transform:none;font-weight:500">ataques e perícias · dano não tem V/D</span></h3>' +
+        vdSeg('c') +
+        '<div style="margin-top:4px">' + vdNote('c') + '</div>' +
+        '<div class="vd-hint"><b>Da ficha:</b> <span class="tag tag--dash">Envenenado</span> desvantagem em ataques · <span class="tag tag--dash">alvo Caído/Inconsciente</span> vantagem → <b>cancelado</b> (Normal). As condições são pista: a escolha manual prevalece.</div>' +
+      '</div>' +
+      '<div class="sec">' +
+        '<h3>Ataques <span class="t11 mut2" style="letter-spacing:0;text-transform:none;font-weight:500">Acerto rola com o Dado · Dano sem V/D</span></h3>' +
+        '<div class="atk"><div class="grow"><b>Espada longa</b><div class="t12 mut2">+5 acerto · 1d8+3 cortante</div></div><span class="b b--s">Acerto</span><span class="b b--s">Dano</span></div>' +
+        '<div class="atk"><div class="grow"><b>Arco longo</b><div class="t12 mut2">+4 acerto · 1d8+2 perfurante</div></div><span class="b b--s">Acerto</span><span class="b b--s">Dano</span></div>' +
+        '<p class="t12 mut2">«Acerto» envia 1d20+5 (normal) ou 2d20kh1+5 (vantagem) / 2d20kl1+5 (desvantagem); o botão anuncia o modo no aria-label. «Dano» envia 1d8+3 — sem V/D.</p>' +
+      '</div>' +
+      '<div class="sec">' +
+        '<h3>Perícias <span class="t11 mut2" style="letter-spacing:0;text-transform:none;font-weight:500">18 · mesmo Dado</span></h3>' +
+        '<div class="skl-list">' + skRow('FOR', 'Atletismo', '+5', true) + skRow('DES', 'Acrobacia', '+2') + skRow('SAB', 'Percepção', '+1') + skRow('CAR', 'Intimidação', '+2', true) + '</div>' +
+      '</div>' +
+    '</div>',
+  five: ['«Dado das rolagens» com Normal · Vantagem · Desvantagem', 'estado «Cancelado» (Envenenado + alvo Caído) → Normal', 'tocar em Acerto / perícia rola com o modo escolhido'],
+  focus: ['← Campanhas → ? Ajuda (⚙ só mestre)', '«Editar» → PV → Iniciativa', 'Dado: Normal · Vantagem · Desvantagem (segmento)', 'Acerto → Dano de cada ataque', 'perícias (cada linha com o botão de rolar)', 'abas'],
+  beh: [
+    'O segmento de 3 opções (cada ≥ 44 px, aria-pressed) vale para as próximas rolagens de Acerto e perícia desta tela; volta a Normal ao sair da aba (não persiste — é escolha da rolagem).',
+    'Vantagem = 2d20kh1+mod · Desvantagem = 2d20kl1+mod · Normal = 1d20+mod; a rolagem cai no feed da Mesa como qualquer rolagem da ficha.',
+    'Cancelamento: quando a ficha tem pista de V e de D (ex.: condição Envenenado + alvo Caído/Inconsciente), o segmento fica em Normal com o selo textual «Cancelado» e a linha de ajuda explica; o usuário pode sobrepor manualmente. Condições não aplicam V/D automaticamente (ADR-0008).',
+    'Dano não tem V/D: o botão «Dano» continua igual e não lê o segmento.',
+    'O botão de rolar anuncia o modo no aria-label: «Rolar Acerto de Espada longa com vantagem (2d20kh1+5)».',
+    'A rolagem da ficha enfileira offline como hoje; o segmento é local.'
+  ],
+  second: 'Folha de PV (F4) e testes de morte (F7). O mesmo bloco «Dado» no compositor da Mesa (M10). Dano é sem V/D.',
+  st: [
+    'Sem ataques/perícias? «Adicione ataques em Editar» (F1).',
+    '«Rolando…» no cartão da Mesa; o botão desabilita enquanto envia.',
+    'Expressão derivada falha → erro no cartão com role=alert; 400 inválido não acontece (vem do servidor).',
+    'O segmento funciona offline; a rolagem enfileira com «guardada · aguardando conexão».'
+  ],
+  mob: [A.alvo, 'Segmento de 3 opções com 48 de altura e largura toda; linha de ajuda e pista abaixo; linhas de perícia com 44.', 'O segmento é sticky no topo do conteúdo da Ficha enquanto rola (não cobre o cabeçalho).', A.foco, 'Descartado riscado + rótulo «descartado» no cartão (não só cor).'],
+  next: [['m10', 'M10 · Expressão — bloco Dado'], ['m11', 'M11 · Mesa — feed com V/D'], ['f1', 'F1 · Ficha (folha)']]
 });
 
 /* ---------- F5 ---------- */
@@ -2341,7 +2595,7 @@ S({
     'Abre pelo botão ⋯ (44×44) no título do combate.',
     '«Adicionar combatente avulso»: nome + iniciativa (−99 a 999) → nasce na ordem; sem PV, sem ficha.',
     '«Rolar iniciativas dos vinculados» chama o servidor; sem vinculados → «Nenhum combatente vinculado a ficha». A ordem é reordenada e a auditoria nova aparece.',
-    '«Encerrar combate» pede confirmação com a frase do corte (o histórico não fica à parte; fica o registro no feed). Depois volta o vazio (C3).',
+    '«Encerrar combate» pede confirmação com a frase do corte (o histórico não fica à parte; fica o registro no feed). Depois volta o vazio (C3). Encerrar no turno de um caído <b>não cobra o teste de morte</b> (C8).',
     'Cada ação mostra «…» e desabilita enquanto envia (1 toque = 1 envio); 409 → «O combate mudou; recarregar».'
   ],
   second: 'Editar/vincular/condições de um combatente: C6 (tocar na linha). Iniciar um novo combate: C4.',
@@ -2379,12 +2633,219 @@ S({
     'Vincular a uma ficha escolhe uma das fichas da mesa; a linha passa a mostrar PV/CA/condições da ficha (derivados) e o PV vira tocável.',
     'Condições: 15 do catálogo; duração de 1 a 40 rodadas; nível de 1 a 6 só para Exaustão. Adicionar/remover gera evento de combate no feed.',
     'Iniciativa fora de −99..999 → erro no campo; 404 condição já removida → «já foi removida; atualizando» (o painel se corrige).',
-    'Remover combatente sai da ordem; se era o turno atual, o turno passa ao próximo.'
+    'Remover combatente sai da ordem; se era o turno atual, o turno passa ao próximo.',
+    'Com o vinculado em 0 PV: a folha ganha «Pular turno do caído» (não cobra o teste) e ✓ Sucesso · ✗ Falha · Estável · Morta em 1 toque (C8, ADR-0007).'
   ],
   second: 'O PV do vinculado não se edita aqui: tocar no PV abre a folha de PV da ficha (F4). Adicionar avulso: C5.',
   st: ['n/a', '«Salvando…» no botão.', '400 (iniciativa/condição inválida); 404 condição já removida; 409 conflito → «O combate mudou; recarregar»; 429.', '«precisa de conexão» em Salvar, Remover e condições.'],
   mob: ['Campos de 48; chips de condição e × com 44; «Vincular a uma ficha» com 44 de altura.', 'A folha rola por dentro e sobe sobre o teclado; Salvar/Remover na base.', 'Fecha por «×», Esc ou toque fora; devolve o foco à linha do combatente.'],
   next: [['c1', 'C1 · Combate ativo (mestre)'], ['c5', 'C5 · Folha Ações do combate'], ['f4', 'F4 · Folha de PV']]
+});
+
+/* ---------- C7–C11 · PV 0 no combate: testes de morte ---------- */
+function cbMorteBody(o) {
+  const gm = o.gm;
+  const nowTag = gm ? '<span class="tag tag--inv">Turno atual</span>' : '<span class="tag tag--inv">Sua vez</span>';
+  return '<div class="cb-head">' +
+      '<div class="r bet"><h1 class="t20 b7">Emboscada na estrada</h1>' + (gm ? '<span class="b b--s b--sq">⋯</span>' : '') + '</div>' +
+      '<p class="cb-state"><b>' + o.estado + '</b></p>' +
+    '</div>' +
+    '<div class="cb-list">' +
+      cbRow({ pos: 1, name: 'Lira', owner: 'de Rafa', now: o.now, tag: o.now ? nowTag : '', sub: 'd20 14 + 2 = 16', rl: 'PV', rv: o.pv || '0/12', cond: o.cond }) +
+      cbRow({ pos: 2, name: 'Goblin A', sub: 'd20 12 + 2 = 14', rl: 'CA', rv: '15', cond: '<div class="t12 mut2" style="margin-top:2px">sem ficha vinculada</div>' }) +
+      cbRow({ pos: 3, name: 'Yara', owner: 'de Nina', sub: 'd20 10 + 2 = 12', rl: 'PV', rv: '14/14', cond: '<div class="r" style="margin-top:3px"><span class="tag">Da ficha: Amedrontada</span></div>' }) +
+      cbRow({ pos: 4, name: 'Goblin B', sub: 'd20 7 + 2 = 9', rl: 'CA', rv: '13', cond: '<div class="t12 mut2" style="margin-top:2px">sem ficha vinculada</div>' }) +
+      cbRow({ pos: 5, name: 'Tomo', owner: 'de Léo', sub: 'd20 5 + 2 = 7', rl: 'PV', rv: '6/8' }) +
+    '</div>' +
+    (o.extra || '');
+}
+const CB_TAG_CAIDA = '<div class="r rw" style="margin-top:3px"><span class="tag tag--inv">Caída</span><span class="tag tag--dash">Envenenado · 2 rodadas</span></div>';
+
+/* ---------- C7 · Combate — turno do caído: Teste de morte (jogador) ---------- */
+S({
+  id: 'c7', n: 'C7', g: 'Combate', k: 'tela', tab: 'combate', role: 'pl', badges: { combate: 'Sua vez' },
+  t: 'Combate — «Turno de Lira — Teste de morte» com 1 gesto (jogador)', c: 'Combate · teste de morte (jogador)',
+  r: '/c/:id/combate (Lira em 0 PV, vez dela)', w: 'Jogador dono do caído',
+  why: 'Quando o turno chega ao combatente caído, o banner de turno muda para «Teste de morte» e a ação principal é rolar 1d20 num gesto — sem sair do Combate.',
+  banner: '<span class="tag tag--inv">Turno</span><b>Turno de Lira — Teste de morte</b><span class="t12 mut">role 1d20 · CD 10</span>',
+  actionbar: { p: 'Rolar teste de morte (1d20)' },
+  body: () => cbMorteBody({
+    gm: false, now: true,
+    estado: 'Rodada 2 · Turno 1/5 · Lira (caída) · Próximo: Goblin A',
+    cond: CB_TAG_CAIDA + dsCounter(2, 1, 'Aguardando o teste <b>deste turno</b>. Sucesso em 10+; 3 sucessos = <b>Estável</b>; 3 falhas = <b>Morta</b>.'),
+    extra: '<p class="t12 mut2">O teste é a sua ação neste turno. Um toque em <b>Rolar teste de morte</b> rola, registra no feed e atualiza o contador — o resultado é visível a todos.</p>' +
+      '<div class="up" style="margin-top:4px">No feed (resultado visível a todos)</div>' +
+      fTeste({ who: 'Lira', time: '20:33', die: '15', verdict: 'Sucesso', fx: '<span class="tag tag--inv">Sucesso</span> <span class="t12 mut2">1 de 3 sucessos · 0 de 3 falhas</span>' }) +
+      fTeste({ who: 'Lira', time: '20:45', die: '7', verdict: 'Falha', fx: '<span class="tag">Falha</span> <span class="t12 mut2">1 de 3 sucessos · 1 de 3 falhas</span>' }) +
+      fTeste({ who: 'Lira', time: '20:57', die: '13', verdict: 'Sucesso', fx: '<span class="tag tag--inv">Sucesso</span> <span class="t12 mut2">2 de 3 sucessos · 1 de 3 falhas</span>' })
+  }),
+  five: ['«Turno de Lira — Teste de morte» na faixa + selo «Sua vez»', 'PV 0/12 · Caída · contador 3×3 (2 sucessos, 1 falha)', 'Rolar teste de morte (1d20) — barra de 48 no polegar'],
+  marks: [[1, 'Faixa de turno (aria-live): quando o atual é um vinculado em 0 PV e dying, troca para «Turno de <nome> — Teste de morte» com o CD 10.'], [2, 'Linha do caído: selo Caída + PV 0/12 + contador 3×3 (✓ sucessos, ✗ falhas; cifras + aria-label, não só cor).'], [3, 'Ação primária de 48: «Rolar teste de morte (1d20)» — 1 gesto; desabilita enquanto envia; o resultado vira cartão no feed.']],
+  focus: ['← Campanhas → ? Ajuda (sem ⚙)', 'faixa de turno (anunciada, não focável)', 'linha do caído (leitura) + contador 3×3 (leitura para o jogador)', 'Rolar teste de morte (1d20) (barra)', 'abas (Combate com badge «Sua vez»)'],
+  beh: [
+    'O banner de turno (aria-live="polite") muda para «Turno de Lira — Teste de morte · role 1d20 · CD 10» quando a ordem de iniciativa chega a um vinculado com PV 0 e dying.',
+    '1 gesto: «Rolar teste de morte (1d20)» → POST /rolls { expression:"1d20", dc:10, requestId } → cartão «Teste de morte» no feed, visível a todos; o contador atualiza (PUT /sheet com deathSaves).',
+    'Leitura do dado: 10+ = Sucesso; 1 = Falha crítica (2 falhas); 20 = Sucesso crítico (volta com 1 PV e consciente); 3 sucessos = Estável; 3 falhas = Morta.',
+    'O jogador não avança o turno: só o mestre (o próximo passo do GM é «Próximo turno»). O teste não é opcional quando o turno chega; se o GM pular o turno ou encerrar antes, não é cobrado.',
+    'Sem conexão: o botão diz «precisa de conexão» (o teste muda ficha/contador; não enfileira como rolagem solta). Leitura em cache mostra o estado.',
+    'A folha de PV (F4) e a Ficha (F7) continuam sendo a mesma área de dano/cura; tocar no PV abre F4.'
+  ],
+  second: 'Folha de PV (F4) e Ficha em 0 PV (F7). Ações do mestre no mesmo estado: C8. Folha do combatente (C6) ganha ✓/✗/Estável/Morta e Pular turno.',
+  st: [
+    'Sem combate ativo: «Nenhum combate ativo» (C3).',
+    'Esqueleto das linhas; «Rolando teste…» na faixa; botão desabilitado enquanto envia.',
+    '«Não consegui registrar o teste» + Tentar de novo; 409 conflito → «O combate mudou; recarregar»; 409 ficha mais nova → «Recarregar ficha» (nunca sobrescreve).',
+    'leitura em cache; «Rolar teste de morte» diz «precisa de conexão»; o estado e o contador seguem legíveis.'
+  ],
+  mob: [A.alvo, 'Contador 3×3 com 6 quadrados de 22 + cifras «2/3»; linha ≥ 56; botão de 48 na barra do polegar; faixa de turno com 44 de altura e texto de 13 px.', 'Ordem de foco: faixa → linha → barra → abas; nada depende de hover; estado nunca só por cor (✓/✗ + texto).', A.semcor],
+  next: [['c8', 'C8 · Combate — teste de morte (mestre)'], ['c9', 'C9 · Estável'], ['f7', 'F7 · Ficha em 0 PV'], ['m11', 'M11 · Mesa — teste no feed']]
+});
+
+/* ---------- C8 · Combate — GM: cobra, rola por Lira ou marca à mão ---------- */
+S({
+  id: 'c8', n: 'C8', g: 'Combate', k: 'tela', tab: 'combate', role: 'gm', badges: { combate: 'R2' },
+  t: 'Combate — mestre no turno do caído: rolar por Lira, marcar ou pular', c: 'Combate · teste de morte (mestre)',
+  r: '/c/:id/combate (Lira em 0 PV, vez dela)', w: 'Mestre',
+  why: 'Mesmo estado visto pelo mestre, com a autoridade extra: rolar pelo caído, marcar sucesso/falha/estável/morto em 1 toque ou pular o turno (o teste não é cobrado).',
+  banner: '<span class="tag tag--inv">Turno</span><b>Turno de Lira — Teste de morte</b><span class="t12 mut">CD 10 · o mestre pode rolar por Lira ou marcar</span>',
+  actionbar: { s: 'Pular turno', p: 'Rolar por Lira (1d20)' },
+  body: () => cbMorteBody({
+    gm: true, now: true,
+    estado: 'Rodada 2 · Turno 1/5 · Lira (caída) · Próximo: Goblin A',
+    cond: CB_TAG_CAIDA + dsCounter(2, 1, 'Aguardando o teste deste turno.') +
+      '<div class="ds-acoes" style="margin-top:5px">' +
+        '<span class="b b--s">✓ Sucesso</span><span class="b b--s">✗ Falha</span><span class="b b--s">Estável</span><span class="b b--s">Morta</span>' +
+      '</div>' +
+      '<p class="t11 mut2" style="margin-top:3px">Marcar à mão = 1 toque, gera cartão no feed. Pular turno, encerrar o combate, curar ou marcar Estável/Morta antes do teste → <b>o teste não é cobrado</b>.</p>',
+    extra: '<p class="t12 mut2">Se rolar (ou o jogador rolar), o feed recebe o cartão abaixo e o contador atualiza. 3º sucesso → C9 (Estável). 3ª falha → C10 (Morta). Cura → C11.</p>' +
+      '<div class="up" style="margin-top:4px">Depois do teste — no feed</div>' +
+      fTeste({ who: 'Lira', time: '21:05', die: '12', verdict: 'Sucesso', fx: '<span class="tag tag--inv">Sucesso</span> <span class="t12 mut2">2 de 3 → 3 de 3 · Estável</span> <span class="tag tag--hatch">Estável</span>' })
+  }),
+  five: ['«Turno de Lira — Teste de morte» na faixa (mestre)', 'contador 3×3 + botões manuais ✓ ✗ Estável Morta', 'Rolar por Lira (1d20) · Pular turno'],
+  marks: [[1, 'Faixa de turno do mestre: mesmo texto do jogador + a nota de que ele pode rolar por ela ou marcar à mão.'], [2, 'Botões manuais de 44+ dentro da linha/folha do caído: ✓ Sucesso · ✗ Falha · Estável · Morta — 1 toque cada.'], [3, 'Barra do polegar: «Rolar por Lira (1d20)» (primária 48) e «Pular turno» (secundária) — pular não cobra o teste.']],
+  focus: ['← Campanhas → ? Ajuda → ⚙', '⋯ Ações do combate', 'linha do caído + contador 3×3 + botões manuais (✓ Sucesso → ✗ Falha → Estável → Morta)', 'Pular turno → Rolar por Lira (1d20) (barra)', 'abas'],
+  beh: [
+    'O mestre vê o mesmo banner de teste no turno do caído e pode: (a) rolar por Lira (POST /rolls 1d20 dc 10); (b) marcar ✓ Sucesso, ✗ Falha, Estável ou Morta em 1 toque; (c) Pular turno — o turno avança e o teste não é cobrado; (d) encerrar o combate em ⋯.',
+    'Cada marcação manual grava o novo deathSaves (PUT /sheet) e gera cartão no feed («Lira · Estável (marcado pelo mestre)»); o contador 3×3 reflete na hora.',
+    'Se o GM marcar Estável ou Morta, o banner volta ao normal no próximo turno e o caído não é mais cobrado.',
+    'Se o GM curar (folha de PV F4) antes do turno do caído, o teste não acontece (PV > 0, contadores zerados).',
+    '「⋯ Ações do combate» (C5) acompanha «Pular turno do caído» e «Encerrar combate»; tocar no PV abre a folha de PV da Ficha (F4).',
+    'Todos os botões do mestre ficam desabilitados com «precisa de conexão» offline.'
+  ],
+  second: 'Folha de PV (F4), Ficha em 0 PV (F7), C5 (ações) e C6 (combatente: editar/vincular/condições + ✓✗ Estável/Morta). Visão do jogador: C7.',
+  st: [
+    'Sem combate ativo: C3.',
+    '«Rolando por Lira…» no botão; botões de marcação desabilitados.',
+    '«Não consegui registrar» + Tentar de novo; 409 conflito → «O combate mudou; recarregar»; 409 ficha → «Recarregar ficha».',
+    'leitura em cache; botões do mestre dizem «precisa de conexão».'
+  ],
+  mob: [A.alvo, 'Botões manuais 44+ em linha que quebra; contador 3×3 com 22 de lado; barra com 48 para Rolar por Lira e Pular turno.', 'A folha do combatente (C6) e F4 continuam a área de edição; nada de menu escondido.', A.semcor],
+  next: [['c7', 'C7 · Teste de morte (jogador)'], ['c9', 'C9 · Estável'], ['c10', 'C10 · Morta'], ['c11', 'C11 · Cura revertendo'], ['f4', 'F4 · Folha de PV']]
+});
+
+/* ---------- C9 · Combate — Estável (3 sucessos) ---------- */
+S({
+  id: 'c9', n: 'C9', g: 'Combate', k: 'estado', tab: 'combate', role: 'gm', badges: { combate: 'R2' },
+  t: 'Combate — Estável: 3 sucessos, para de testar até sofrer dano ou ser curada', c: 'Combate · Estável (3 sucessos)',
+  r: '/c/:id/combate (Lira estável)', w: 'Mestre (jogador lê igual)',
+  why: 'Estável é 0 PV sem cobrança de teste: a linha troca o contador por 3 sucessos + selo Estável e o banner volta ao turno normal.',
+  actionbar: { s: '‹ Anterior', p: 'Próximo turno' },
+  body: () => cbMorteBody({
+    gm: true, now: false,
+    estado: 'Rodada 2 · Turno 2/5 · Goblin A · Próximo: Yara',
+    cond: '<div class="r rw" style="margin-top:3px"><span class="tag tag--inv">Estável</span><span class="tag tag--dash">Envenenado · 1 rodada</span></div>' +
+      dsCounter(3, 1, 'Estável: <b>para de testar</b>. Volta a caída se sofrer dano (1 falha); cura > 0 zera o contador e volta consciente.') +
+      '<div class="ds-acoes" style="margin-top:5px"><span class="b b--s">Curar (F4)</span><span class="b b--s">Voltar a caída</span></div>',
+    extra: '<div class="up" style="margin-top:4px">No feed</div>' +
+      fTeste({ who: 'Lira', time: '21:05', die: '12', verdict: 'Sucesso', state: 'Estável', fx: '<span class="tag tag--inv">Sucesso</span> <span class="t12 mut2">3 de 3 sucessos → <b>Estável</b></span>' })
+  }),
+  five: ['«Emboscada na estrada» · turno 2/5 (Goblin A)', 'Lira: PV 0/12 · selo Estável · 3/3 sucessos', 'Próximo turno (não há teste a cobrar da Lira)'],
+  focus: ['← Campanhas → ? Ajuda → ⚙', '⋯ Ações do combate', 'linha da Lira (Estável) → demais linhas', '‹ Anterior → Próximo turno', 'abas'],
+  beh: [
+    'Com 3 sucessos o estado vira Estável: o banner de turno volta ao normal e não há botão de teste para a Lira — ela não age e não testa.',
+    'Estável continua inconsciente e com 0 PV: sofrer dano volta a Caída e conta falha (1; 2 em crítico); cura > 0 volta consciente e zera os contadores.',
+    'O GM pode marcar Estável à mão (C6/F4) e reverter («Voltar a caída») quando fizer sentido na mesa.',
+    'Estável não muda a ordem de iniciativa (a linha continua na posição 1); a linha só deixa de pedir teste.'
+  ],
+  second: 'Curar abre F4; marcar/reverter em C6/F4. Da linha: C1.',
+  st: [
+    'n/a — este é um estado do combate ativo.',
+    'esqueleto das linhas.',
+    '«Não consegui atualizar» + Tentar de novo; 409 conflito → «O combate mudou; recarregar».',
+    'leitura em cache; botões do mestre dizem «precisa de conexão».'
+  ],
+  mob: [A.alvo, 'Contador 3×3 com 3 ✓ preenchidos e 1 ✗; selo Estável em texto; botões de 44+.', 'Sem cor exclusiva: ✓/✗ + «Estável» escrito.', A.semcor],
+  next: [['c10', 'C10 · Morta'], ['c11', 'C11 · Cura revertendo'], ['c8', 'C8 · Teste de morte (mestre)']]
+});
+
+/* ---------- C10 · Combate — Morta (3 falhas) ---------- */
+S({
+  id: 'c10', n: 'C10', g: 'Combate', k: 'estado', tab: 'combate', role: 'gm', badges: { combate: 'R2' },
+  t: 'Combate — Morta: 3 falhas, estado final até o mestre reverter', c: 'Combate · Morta (3 falhas)',
+  r: '/c/:id/combate (Lira morta)', w: 'Mestre (jogador lê igual)',
+  why: 'Com 3 falhas o combatente fica Morta: o selo substitui o contador, o banner volta ao normal e a ficha mostra Morta; o mestre pode reverter à mão.',
+  actionbar: { s: '‹ Anterior', p: 'Próximo turno' },
+  body: () => cbMorteBody({
+    gm: true, now: false,
+    estado: 'Rodada 2 · Turno 1/5 · Goblin A · Próximo: Yara',
+    cond: '<div class="r rw" style="margin-top:3px"><span class="tag tag--inv">Morta</span><span class="tag tag--dash">Envenenado · 1 rodada</span></div>' +
+      dsCounter(2, 3, 'Morta: <b>3 falhas</b>. Estado final — o mestre pode marcar de volta à mão (ex.: «Voltar a caída» ou «Curar») se a mesa quiser.') +
+      '<div class="ds-acoes" style="margin-top:5px"><span class="b b--s">Curar (F4)</span><span class="b b--s">Voltar a caída</span></div>',
+    extra: '<div class="up" style="margin-top:4px">No feed</div>' +
+      fTeste({ who: 'Lira', time: '21:17', die: '4', verdict: 'Falha', state: 'Morta', fx: '<span class="tag">Falha</span> <span class="t12 mut2">2 de 3 → 3 de 3 falhas · <b>Morta</b></span>' })
+  }),
+  five: ['«Emboscada na estrada» · turno 1/5 (Goblin A)', 'Lira: PV 0/12 · selo Morta · 3/3 falhas', 'Próximo turno (sem teste para a Lira)'],
+  focus: ['← Campanhas → ? Ajuda → ⚙', '⋯ Ações do combate', 'linha da Lira (Morta) → demais linhas', '‹ Anterior → Próximo turno', 'abas'],
+  beh: [
+    'Com 3 falhas o estado vira Morta: o banner volta ao normal, não há teste e a linha mostra o selo Morta + contador 3×3 em texto.',
+    'A ficha (F7/F4) mostra «Morta» e o mestre pode reverter à mão («Voltar a caída» ou «Curar») — a morte não é beco: sempre há o que fazer.',
+    'Morta não muda a ordem de iniciativa nem remove o combatente; o mestre decide se remove (C6) ou encerra o combate (C5).',
+    'O evento do feed registra a 3ª falha e o estado; o hp event já leva deathState=dead.'
+  ],
+  second: 'Curar abre F4; marcar/reverter em C6/F4; remover combatente em C6.',
+  st: [
+    'n/a — estado do combate ativo.',
+    'esqueleto das linhas.',
+    '«Não consegui atualizar» + Tentar de novo; 409 conflito → «O combate mudou; recarregar».',
+    'leitura em cache; botões do mestre dizem «precisa de conexão».'
+  ],
+  mob: [A.alvo, 'Contador com 2 ✓ e 3 ✗; selo Morta em texto; botões de 44+.', 'Estado nunca só por cor (selo textual + contador).', A.semcor],
+  next: [['c9', 'C9 · Estável'], ['c11', 'C11 · Cura revertendo'], ['c6', 'C6 · Folha Combatente e condição']]
+});
+
+/* ---------- C11 · Combate — Cura revertendo (PV 0 → 4) ---------- */
+S({
+  id: 'c11', n: 'C11', g: 'Combate', k: 'estado', tab: 'combate', role: 'gm', badges: { combate: 'R2' },
+  t: 'Combate — cura > 0: volta consciente, contador zerado, banner normal', c: 'Combate · cura revertendo',
+  r: '/c/:id/combate (Lira curada para 4 PV)', w: 'Mestre (jogador lê igual)',
+  why: 'Aplicar cura na folha de PV (F4) com o personagem em 0 PV volta a consciência, zera sucessos/falhas e tira a linha do fluxo de teste — a mesma área de PV.',
+  actionbar: { s: '‹ Anterior', p: 'Próximo turno' },
+  body: () => cbMorteBody({
+    gm: true, now: false, pv: '4/12',
+    estado: 'Rodada 2 · Turno 2/5 · Goblin A · Próximo: Yara',
+    cond: '<div class="r rw" style="margin-top:3px"><span class="tag">Consciente</span><span class="tag tag--dash">Envenenado · 1 rodada</span></div>' +
+      '<p class="t12 mut2" style="margin-top:3px">Cura > 0: <b>consciente</b>, contadores 3×3 zerados, o selo Caída sumiu. Volta a testar só se cair a 0 PV de novo.</p>',
+    extra: '<div class="up" style="margin-top:4px">No feed</div>' +
+      '<div class="card fcard card--wash"><div class="fmeta"><span class="tag">PV</span><b>Lira</b><span>· 21:20</span></div><p class="fbody t14"><b>Lira</b>: 0 → 4 de 12 · <b>Consciente</b> (testes de morte zerados)</p></div>' +
+      '<p class="t12 mut2">O evento <code>hp</code> já carrega <code>deathState</code> (aqui <code>conscious</code>); o contador some da linha — não há botão de teste para a Lira neste turno.</p>'
+  }),
+  five: ['«Emboscada na estrada» · turno 2/5 (Goblin A)', 'Lira: PV 4/12 · selo Consciente (sem contador)', 'Próximo turno (sem teste para a Lira)'],
+  focus: ['← Campanhas → ? Ajuda → ⚙', '⋯ Ações do combate', 'linha da Lira (consciente, PV 4/12) → demais linhas', '‹ Anterior → Próximo turno', 'abas'],
+  beh: [
+    'A cura é aplicada na folha de PV (F4) — a mesma área de dano/cura — e o PUT /sheet grava hp.current = 4 e deathSaves {0,0} numa tacada; o evento hp sai com deathState conscious.',
+    'A linha do combatente volta a «PV 4/12 · Consciente» sem contador; o banner de turno volta ao normal e não há teste.',
+    'O mestre e o dono da ficha podem curar; o jogador vê o mesmo estado.',
+    'Curar no meio do combate não reordena a iniciativa; a Lira volta a poder agir no próximo turno dela.'
+  ],
+  second: 'Dano/cura: F4. Ficha em 0 PV: F7. Teste de morte: C7/C8.',
+  st: [
+    'n/a — estado do combate ativo.',
+    '«Salvando…» no botão da folha.',
+    '409 conflito → «Recarregar ficha» (nunca sobrescreve); 400 → campo.',
+    'leitura em cache; curar diz «precisa de conexão».'
+  ],
+  mob: [A.alvo, 'Linha de 56+; PV tocável abre F4; sem contador quando PV > 0.', 'Cura aplicada na folha de 48 no polegar.', A.semcor],
+  next: [['f4', 'F4 · Folha de PV'], ['c7', 'C7 · Teste de morte (jogador)'], ['c1', 'C1 · Combate ativo (mestre)']]
 });
 
 /* ============================================================
