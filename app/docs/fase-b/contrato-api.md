@@ -1,0 +1,515 @@
+# Contrato de API — Fase B (Mestral RPG)
+
+- **Card:** B1 · **Data:** 2026-12-29 · **Base:** `arquitetura.md` + `modelo-dados.md` + protótipo aprovado (`ux\07-prototipo`, 36 rotas + 404) + inventário verificado (`ux\00`).
+- **Contagem:** **76 rotas HTTP** = **70 herdadas** do original (reuso; `server\src\routes\*.route.js` — 17 arquivos) + **6 novas** da Fase B (§3). Mais **1 endpoint WS** (`/ws`, frames inalterados; 1 novo **tipo de evento** `death_save`).
+- **Convenção de evidência:** `arquivo:linha` = relativo a `C:\Users\jonna\Documents\mestral-rpg-app\` (original, somente leitura; `[V]` = lido). `[D]` = decisão desta arquitetura. `ux\…` = pacote Fase A (destino).
+- **Sem campo `mode` de vantagem/desvantagem** (ADR-0014): V/D viajam na expressão (`2d20kh1`/`2d20kl1`). **Tema claro não vai ao servidor** (ADR-0009): é do dispositivo.
+- **Status de cada rota herdada:** `reuso` (idêntica) ou `estendida` (mesma rota, resposta/validação ampliada de forma compatível).
+
+---
+
+## 1 · Convenções gerais
+
+| Item | Contrato | Evidência |
+|---|---|---|
+| Base | Mesma origem do app; prefixo `/api`. Sem CORS: nenhum header `Access-Control-Allow-*` é emitido; `Origin` divergente em escrita → `403 forbidden`. | `[V]` `auth.js:11-23`, `app.js:269-299`; `[D]` hook global (§7) |
+| Formato | JSON UTF-8; corpo de escrita `application/json` (exceto `POST …/portrait`, multipart). Validação **estrita** com Zod 4: `.strict()` — chave extra → `400 invalid_input` (rolls: chave extra → 400, `rolls.route.js:12-22`). | `[V]` `rolls.route.js:12-22`, `ux\00:105` |
+| Sessão | Cookie `mestral_sid` (HttpOnly, SameSite=Lax, Secure em produção, `Path=/`, Max-Age 30 d). Sem sessão → `401 { "error": "unauthorized" }`. | `[V]` `auth.js:137-173` |
+| Autorização | `membro` (`requireMember`) · `GM` (`requireGm`) · `dono ou GM` (`canManageCharacter`) · `GM da campanha + dono do NPC`. Não-membro em rota de campanha → `404 { "error": "campaign_not_found" }` (não revela existência); papel insuficiente → `403 { "error": "forbidden" }`. | `[V]` `access.js:27-73` |
+| Papéis | `gm` \| `player` (fixos). Convite é sempre `player`. | `[V]` `access.js:27`, `001-init.sql:43` |
+| Erros | `{ "error": "<codigo_snake_case>", "message"?: "...", ... }`. Catálogo em §6. `400 invalid_input` pode trazer `issues: [{ path, message }]` (mensagens em PT-BR na ficha: `sheets.route.js:71-79`; `sheet-schema.js:440-493`). `429` traz `Retry-After` (segundos). | `[V]` `[D]` |
+| Idempotência | `requestId` no corpo ou header `x-request-id` (`[A-Za-z0-9._-]{1,64}`); escopo `(dono, escopo, request_id)`; retry devolve `200` com o registro existente (sem novo evento). Rotas idempotentes: criações de campanha, convite, personagem, nota, sessão, NPC (incl. `from-catalog`/`duplicate`), combate, combatente, mensagem, sussurro, handout, condição, avanço de turno, encerramento + **novas**: `hp`, `death-save`, `death-state`, `skip-turn` (índices parciais — `010-request-idempotency.sql`, `011-events-recipient-request.sql`, `013-death-save-events.sql`). | `[V]` `request-id.js:58-87`; `ux\00:396` |
+| Conflito | `ETag: "<updatedAt>"` + `Last-Modified`; `If-Match`/`If-None-Match`/`expectedUpdatedAt`; divergência → `409 { "error": "conflict", "message", "currentVersion", "current" }`; `If-None-Match` igual → `304`. Sem pré-condição: LWW (legado). | `[V]` `concurrency.js:27-116` |
+| Cache HTTP | `/api/*` → `Cache-Control: no-store` (prevalece o header da rota: upload `private, max-age=300`); estáticos: `/assets/<hash>` `immutable`; `index.html`, `/sw.js`, `/manifest.webmanifest` `no-cache`; erros `no-store`. | `[V]` `app.js:93-128`, `ux\00:459` |
+| Limites de corpo | 16 KiB padrão; 64 KiB nas rotas indicadas; 8 MiB no import; 2 MiB no retrato; excesso → `413 payload_too_large`. | `[V]` `config.js:5-6`; `ux\00:105` |
+| Rate limit | Login 5/min (`ip:email`); escritas 600/min por IP, 300/min por usuário, 120/min sensível; import 20/usuário + 40/IP a cada 10 min; reset público 10/min por IP → `429 too_many_requests` + `Retry-After`. | `[V]` `config.js:55-61`; `write-limit.js:43-99` |
+| Corpo de escrita em rota pública | Exige `Origin` compatível com `Host` → senão `403 forbidden`. | `[V]` `auth.js:11-23`; `[D]` hook global §7 |
+| Datas | ISO-8601 UTC (`toISOString()`) em timestamps; `date` de sessão `YYYY-MM-DD`. | `[V]` `[D]` |
+| Convite/links | Token em claro só na resposta de criação; banco guarda `sha256`; retry devolve `token: null`. | `[V]` `invites.route.js:53-99` |
+
+---
+
+## 2 · Rotas herdadas (70) — reuso do original
+
+Legenda da coluna **Muda?**: `reuso` = contrato idêntico; `estendida` = mudança aditiva documentada em §4.
+
+### 2.1 Acesso (5) — `server\src\routes\auth.route.js`
+
+| Método | Caminho | Auth | Pedido (Zod) | Resposta | Erros | Origem | Muda? |
+|---|---|---|---|---|---|---|---|
+| GET | `/api/auth/status` | pública | — | `{ setupRequired: boolean }` | — | `auth.route.js:40-43` | reuso |
+| POST | `/api/auth/setup` | pública + Origin | `z.object({ email: z.email(), name: z.string().trim().min(2).max(80), password: z.string().min(10).max(200) })` | `201 { user }` + cookie | `409 setup_closed`, `400 invalid_input`, `403 forbidden` | `auth.route.js:45-54` | reuso |
+| POST | `/api/auth/login` | pública + Origin; 5/min | `z.object({ email: z.email(), password: z.string().min(1).max(200) })` | `200 { user }` + cookie | `401 invalid_credentials`, `429` | `auth.route.js:56-71` | reuso |
+| POST | `/api/auth/logout` | pública | — | `204` (revoga sessão, limpa cookie) | — | `auth.route.js:73-78` | reuso |
+| GET | `/api/auth/me` | auth | — | `{ user: { id, email, name } }` | `401` | `auth.route.js:80-82` | reuso |
+
+`user` = `{ id, email, name }` (`auth.js:107-127`).
+
+### 2.2 Campanhas (6) — `campaigns.route.js`
+
+| Método | Caminho | Auth | Pedido | Resposta | Erros | Origem |
+|---|---|---|---|---|---|---|
+| POST | `/api/campaigns` | auth | `{ name: z.string().trim().min(1).max(120), requestId? }` | `201 { campaign }`; retry `200` | `400`, `429` | `campaigns.route.js:53-80` |
+| GET | `/api/campaigns` | auth | — | `{ campaigns: [{ id, name, system, status, role, createdAt }] }` (`created_at DESC`) | `401` | `:82-102` |
+| GET | `/api/campaigns/:campaignId` | membro | — | `{ campaign: { id, name, system, status, createdAt, updatedAt }, members: [{ userId, name, role, joinedAt }] }` | `404 campaign_not_found` | `:104-121` |
+| PATCH | `/api/campaigns/:campaignId` | GM | `{ name?, status?: 'active'\|'archived' }` | `{ campaign }` | `400`, `403` | `:123-142` |
+| DELETE | `/api/campaigns/:campaignId` | GM | — | `204` (cascata; apaga arquivos de retrato após commit) | `403` | `:144-172` |
+| DELETE | `/api/campaigns/:campaignId/members/:userId` | GM | — | `204` (não remove a si mesmo → `400`; personagens ficam) | `400`, `404` | `:174-199` |
+
+### 2.3 Convites (5) — `invites.route.js`
+
+| Método | Caminho | Auth | Pedido | Resposta | Erros | Origem |
+|---|---|---|---|---|---|---|
+| POST | `/api/campaigns/:campaignId/invites` | GM | `{ expiresInHours?: int 1–168 (padrão 72), requestId? }` | `201 { invite: { id, token, role:'player', expiresAt, createdAt } }`; retry `200` com `token: null` | `400`, `403`, `429` | `invites.route.js:53-99` |
+| GET | `/api/campaigns/:campaignId/invites` | GM | — | `{ invites: [{ id, role, expiresAt, usedAt, revokedAt, createdAt }] }` | `403` | `:101-116` |
+| DELETE | `/api/campaigns/:campaignId/invites/:inviteId` | GM | — | `204` (marca `revoked_at`; idempotente) | `403` | `:118-135` |
+| GET | `/api/invites/:token` | pública | — | `{ campaignName, role, expiresAt }` | `404 invite_invalid` | `:137-145` |
+| POST | `/api/invites/:token/accept` | pública + Origin | `{ email: z.email(), name: 2–80, password: 10–200 }` | `201 { user, campaignId }` + cookie | `409 email_taken`, `404 invite_invalid` (desfaz o usuário criado), `400` | `:147-197` |
+
+**Novo na Fase B:** `POST /api/invites/:token/join` (§3.1) para conta existente. A prévia pública continua `{ campaignName, role, expiresAt }` (`:137-145`); o cliente descobre a sessão por `GET /api/auth/me` e a participação por `GET /api/campaigns`. O botão «Entrar nesta mesa» chama `/join` e trata `404 invite_invalid` / `200`.
+
+### 2.4 Catálogo SRD (4) — `catalog.route.js`
+
+| Método | Caminho | Auth | Pedido | Resposta | Erros | Origem |
+|---|---|---|---|---|---|---|
+| GET | `/api/catalog/search?q=&type=&limit=` | auth | `q` ≤100; `type` opcional (um dos 14); `limit` int 1–50 (padrão 20) | `{ results: [{ type, typeLabel, index, name, summary }], total, query, type }` | `400 invalid_input`, `503 catalog_unavailable` | `catalog.route.js:43-65` |
+| GET | `/api/catalog/types` | auth | — | `{ types: [{ type, label, count }] }` (14) | `503` | `:67-73` |
+| GET | `/api/catalog/entries/:type/:index` | auth | — | `{ entry: { type, typeLabel, index, name, summary, record } }` | `404 not_found`, `503` | `:75-95` |
+| GET | `/api/catalog/license` | pública | — | `{ edition, attribution, license:'CC BY 4.0', licenseUrl, licenseLegalUrl, source, snapshot, modifications }` | `503` | `:97-103`; `catalog-license.js:1-28` |
+
+### 2.5 Personagens (4) — `characters.route.js`
+
+| Método | Caminho | Auth | Pedido | Resposta | Erros | Origem |
+|---|---|---|---|---|---|---|
+| GET | `/api/campaigns/:campaignId/characters` | membro | — | `{ characters: [{ id, campaignId, ownerUserId, ownerName, name, portraitUploadId, createdAt, updatedAt }] }` | `404 campaign_not_found` | `characters.route.js:55-69` |
+| POST | `/api/campaigns/:campaignId/characters` | membro | `{ name: 1–80, requestId? }` | `201 { character }`; retry `200` | `400` | `:71-99` |
+| PATCH | `/api/characters/:characterId` | dono ou GM | `{ name: 1–80, expectedUpdatedAt?, requestId? }` | `{ character }` + `ETag` | `409 conflict`, `404 not_found` | `:101-133` |
+| DELETE | `/api/characters/:characterId` | dono ou GM | — | `204` (apaga uploads do personagem) | `404` | `:135-153` |
+
+### 2.6 Ficha (2) — `sheets.route.js`
+
+| Método | Caminho | Auth | Pedido | Resposta | Erros | Origem | Muda? |
+|---|---|---|---|---|---|---|---|
+| GET | `/api/characters/:characterId/sheet` | membro | `If-None-Match?` | `{ character, sheet, derived }` + `ETag`/`Last-Modified`; `304` | `404 not_found` | `sheets.route.js:45-61` | reuso |
+| PUT | `/api/characters/:characterId/sheet` (64 KiB) | dono ou GM | `z.object({ sheet: SheetSchema, expectedUpdatedAt?, requestId? }).strict()` | `{ character, sheet, derived }` + `ETag`; se `hp.current` mudou grava evento `hp` público | `400 invalid_input` + `issues[]`, `409 conflict`, `413` | `sheets.route.js:63-127` | **estendida**: evento `hp` ganha `deathSaves` e `cause` (§4.1); **regra da Fase B:** o cliente deve usar `/hp` para dano/cura ao vivo; `PUT /sheet` continua aceito (compat) e recalcula/emite `hp` quando `hp.current` muda |
+
+Schema da ficha: `sheet-schema.js:329-348` (`schemaVersion:1`); derivados `deriveSheet` = `computeBase`+`computeCombat`+`computeMagic` (`sheet-calc.js:5-12`); `deathState` em `derived.hp.deathState` (`sheet-calc-combat.js:71-115`, em especial `:102-106`).
+
+### 2.7 Retrato (2) — `uploads.route.js`
+
+| Método | Caminho | Auth | Pedido | Resposta | Erros | Origem |
+|---|---|---|---|---|---|---|
+| POST | `/api/campaigns/:campaignId/characters/:characterId/portrait` | dono ou GM (membro) | multipart, campo `image`; PNG/JPEG/WebP por magic bytes; ≤ 2 MiB | `201 { portraitUploadId, url: '/api/uploads/<id>' }` (substitui o anterior e apaga o arquivo antigo) | `400 invalid_input` (tipo/arquivo), `413 payload_too_large`, `403 forbidden`, `404 not_found` | `uploads.route.js:21-81`; `uploads.js:92-178` |
+| GET | `/api/uploads/:uploadId` | membro da campanha | — | stream da imagem; `Content-Type` do upload; `Cache-Control: private, max-age=300`; `X-Content-Type-Options: nosniff` | `404 not_found` (não-membro incluído) | `uploads.route.js:83-106` |
+
+**Novo:** `DELETE /api/campaigns/:campaignId/characters/:characterId/portrait` (§3.6) — «Remover retrato» (A11/R-03). O upload original **não tem** rota de remoção (só o `DELETE` do personagem apaga os arquivos) — `characters.route.js:144-153`.
+
+### 2.8 Rolagem (1) — `rolls.route.js`
+
+| Método | Caminho | Auth | Pedido | Resposta | Erros | Origem |
+|---|---|---|---|---|---|---|
+| POST | `/api/campaigns/:campaignId/rolls` | membro (`visibility:'gm'` só GM → `403`) | `z.object({ expression: z.string().min(1).max(200), dc: z.number().int().min(0).max(100).nullable().optional(), visibility: z.enum(['public','gm']).optional(), requestId? }).strict()` | `201 { roll, event }`; retry `200 { roll, event }` | `400 invalid_notation`, `400 invalid_input`, `403 forbidden`, `429` | `rolls.route.js:12-22`, `:69-157` |
+
+- **Sem campo `mode`/`advantage`/`disadvantage`** (`rolls.route.js:12-22`; `ux\00:176`). **Vantagem = `2d20kh1`; desvantagem = `2d20kl1`; cancelamento V+D = `1d20`** (ADR-0014 / ADR-0008). O resultado traz `groups[].dice[{ sides, value, kept }]` (`dice.js:132-168`) → o cliente rotula «descartado» e o selo Vantagem/Desvantagem.
+- `dc` não tem coluna: mora no `payload_json` do evento `roll` (`rolls.route.js:113-115`; `ux\00:393`). **Veredito é do cliente** (`total × dc`); o servidor não decide acerto/erro.
+- `visibility:'gm'` → evento visível só ao GM (HTTP e WS).
+- **Evento `roll`** payload: `{ rollId, expression, result, visibility, dc? }` (`rolls.route.js:96-138`).
+
+### 2.9 Mesa: feed, mensagens, sussurros (3) — `events.route.js`
+
+| Método | Caminho | Auth | Pedido | Resposta | Erros | Origem |
+|---|---|---|---|---|---|---|
+| GET | `/api/campaigns/:campaignId/events?after=&limit=&tail=` | membro | `after` int ≥0; `limit` 1–200 (padrão 100); `tail=1` (não combina com `after`) | histórico `{ events, lastSeq }`; cauda `{ events, lastSeq, hasMore }` (ordem cronológica; já filtrado por papel/sussurro) | `400 invalid_input` | `events.route.js:38-79`; `events.js:116-192` |
+| POST | `/api/campaigns/:campaignId/messages` | membro | `{ body: z.string().trim().min(1).max(2000), requestId? }` | `201 { message, event }`; retry `200` | `400`, `429` | `events.route.js:81-158` |
+| POST | `/api/campaigns/:campaignId/whispers` | membro (par GM↔jogador) | `{ body: 1–2000 (trim), recipientUserId: uuid/membro, requestId? }` | `201 { message, event }`; retry `200` | `400 invalid_input` (auto-sussurro/alvo não-membro), `403 forbidden` (jogador↔jogador, GM↔GM), `429` | `events.route.js:160-257` |
+
+**Evento DTO** (HTTP e WS): `{ id, campaignId, type, visibility, actor: { id, name }, payload, createdAt }` (`events.js:11-21`). `events` é a fonte única do histórico (mensagens/sussurros só no `payload_json`).
+
+### 2.10 Handout (1) — `handout.route.js`
+
+| Método | Caminho | Auth | Pedido | Resposta | Erros | Origem |
+|---|---|---|---|---|---|---|
+| POST | `/api/campaigns/:campaignId/handouts` | GM | `{ noteId: uuid, requestId? }` | `201 { event, noteId }` (evento `handout` com snapshot: `{ noteId, title, excerpt, noteVisibility }`; `excerpt:''` entregue a não-GM quando a nota é `gm_only`; trecho ≤280 chars); retry `200` | `404 not_found` | `handout.route.js:24-69`; `handout.js:12-43` |
+
+### 2.11 Notas (5) — `notes.route.js`
+
+| Método | Caminho | Auth | Pedido | Resposta | Erros | Origem |
+|---|---|---|---|---|---|---|
+| GET | `/api/campaigns/:campaignId/notes` | membro | — | `{ notes }` (GM: todas; jogador: só `public`; ordem `position, created_at`) | — | `notes.route.js:85-93` |
+| GET | `/api/campaigns/:campaignId/notes/:noteId` | membro | `If-None-Match?` | `{ note }` + `ETag` | `404 not_found` (`gm_only` para jogador = 404) | `:95-108` |
+| POST | `/api/campaigns/:campaignId/notes` (64 KiB) | GM | `{ title: 1–120, body: ≤20000 (padrão ''), visibility: 'gm_only'\|'public', sessionId?: uuid\|null, tags?: string[≤10] (1–30 cada), position?: int 0–9999, requestId? }` | `201 { note, event }` (evento `note` só se pública: `action:'published'`, `{ noteId, action, title }`, sem corpo); retry `200 { note, event: null }` | `400`, `403`, `409` | `:110-156` |
+| PATCH | `/api/campaigns/:campaignId/notes/:noteId` (64 KiB) | GM | subconjunto dos campos + `expectedUpdatedAt?` | `{ note, event }` (evento só em transição pública: `published`/`updated`/`unpublished`/`deleted`) | `400`, `404`, `409` | `:158-208`; `notes.js:84-125` |
+| DELETE | `/api/campaigns/:campaignId/notes/:noteId` | GM | — | `204` (evento `deleted` só se era pública) | `404` | `:210-238` |
+
+### 2.12 Sessões da campanha (5) — `sessions.route.js`
+
+| Método | Caminho | Auth | Pedido | Resposta | Erros | Origem |
+|---|---|---|---|---|---|---|
+| GET | `/api/campaigns/:campaignId/sessions` | membro | — | `{ sessions }` (`date DESC, created_at ASC`) | — | `sessions.route.js:46-53` |
+| GET | `/api/campaigns/:campaignId/sessions/:sessionId` | membro | — | `{ session }` | `404 not_found` | `:55-64` |
+| POST | `/api/campaigns/:campaignId/sessions` (64 KiB) | GM | `{ title: 1–120, date: 'YYYY-MM-DD' válida, summary?: ≤20000, requestId? }` | `201 { session, event }` (`type:'session'`, `action:'created'`); retry `200` | `400` | `:66-111` |
+| PATCH | `/api/campaigns/:campaignId/sessions/:sessionId` (64 KiB) | GM | `{ title?, date?, summary? }` (ao menos um) | `{ session, event }` (`action:'updated'`) | `400`, `404` | `:113-146` |
+| DELETE | `/api/campaigns/:campaignId/sessions/:sessionId` | GM | — | `204` (evento `deleted`; notas da sessão ficam com `session_id = NULL`) | `404` | `:148-178` |
+
+### 2.13 Combate (11) — `combat.route.js`
+
+| Método | Caminho | Auth | Pedido | Resposta | Erros | Origem | Muda? |
+|---|---|---|---|---|---|---|---|
+| GET | `/api/campaigns/:campaignId/combat` | membro | `If-None-Match?` | `{ combat }` (DTO do ativo ou `null`); `304` | — | `combat.route.js:151-165` | **estendida**: DTO ganha `deathState`/`deathSaves` (§4.3) |
+| POST | `/api/campaigns/:campaignId/combat` (64 KiB) | GM | `{ title: 1–80, requestId? }` | `201 { combat, event }` (`action:'created'`) | `409 combat_active`, `400` | `:167-235` | estendida (DTO) |
+| POST | `/api/campaigns/:campaignId/combat/from-sheets` (64 KiB) | GM | `{ title: 1–80, characterIds?: uuid[] (≤50; ausente/vazio = todas), requestId? }` | `201 { combat, rolled:[{ combatantId, characterId, name, die, modifier, initiative }], event }` | `409 combat_active`, `409 no_characters`, `404 character_not_found` | `:245-353` | estendida (DTO) |
+| POST | `/api/campaigns/:campaignId/combat/roll-initiatives` (64 KiB) | GM | `{ requestId? }` (ou vazio) | `{ combat, rolled, events }` (um `combatant_updated` por vinculado) | `409 no_linked_combatants`, `404 combat_not_found` | `:359-436` | estendida (DTO) |
+| POST | `/api/campaigns/:campaignId/combat/combatants` (64 KiB) | GM | `{ name?: 1–80 (obrigatório sem vínculo), initiative: int −99..999, characterId?: uuid (da mesma campanha), requestId? }` | `201 { combat, event }` (`combatant_added`) | `404 combat_not_found`, `404 character_not_found` | `:438-521` | estendida (DTO) |
+| PATCH | `/api/campaigns/:campaignId/combat/combatants/:combatantId` (64 KiB) | GM | `{ name?, initiative?, characterId?: uuid\|null (null desvincula), expectedUpdatedAt?, requestId? }` | `{ combat, event }` (`combatant_updated`) | `409 conflict`, `404 not_found`, `404 character_not_found` | `:523-580` | estendida (DTO) |
+| DELETE | `/api/campaigns/:campaignId/combat/combatants/:combatantId` | GM | — | `204` + evento `combatant_removed` | `404 not_found` | `:582-621` | reuso |
+| POST | `/api/campaigns/:campaignId/combat/combatants/:combatantId/conditions` (64 KiB) | GM | `{ conditionId: 15 ids do catálogo, level?: int 1–6 (Exaustão), duration?: string 1–40, requestId? }` | `201 { combat, condition, event }` (`condition_added`; upsert) | `400`, `404 not_found` | `:629-708` | estendida (DTO) |
+| DELETE | `/api/campaigns/:campaignId/combat/combatants/:combatantId/conditions/:conditionId` | GM | — | `{ combat, condition, event }` (`condition_removed`) | `404 condition_not_found` | `:710-781` | estendida (DTO) |
+| POST | `/api/campaigns/:campaignId/combat/advance` (64 KiB) | GM | `{ direction?: 'next'\|'previous' (padrão 'next'), requestId? }` | `{ combat, event }` (`turn_advanced`/`turn_retreated`); recuo sem efeito → `{ combat, event: null }` | `409 no_combatants`, `404 combat_not_found` | `:783-849` | estendida (DTO) |
+| POST | `/api/campaigns/:campaignId/combat/end` | GM | — | `{ combat, event }` (`action:'ended'`, `status:'ended'`) | `404 combat_not_found` | `:851-904` | reuso |
+
+Erros de domínio → HTTP (`combat.route.js:132-146`): `NO_ACTIVE_COMBAT`→404 `combat_not_found` · `COMBATANT_NOT_FOUND`→404 `not_found` · `COMBAT_ACTIVE`→409 `combat_active` · `NO_COMBATANTS`→409 `no_combatants` · `NO_CHARACTERS`→409 `no_characters` · `NO_LINKED_COMBATANTS`→409 `no_linked_combatants` · `CHARACTER_NOT_FOUND`→404 `character_not_found` · `CONDITION_NOT_FOUND`→404 `condition_not_found`.
+
+**Novo:** `POST /api/campaigns/:campaignId/combat/skip-turn` (§3.5).
+
+### 2.14 Biblioteca de NPCs (10) — `statblocks.route.js`
+
+Todas exigem papel `gm` em **alguma** campanha (`isGmUser`, `statblocks.js:45-50`); senão `403 forbidden`. Biblioteca é **do dono**, não da campanha.
+
+| Método | Caminho | Auth | Pedido | Resposta | Erros | Origem |
+|---|---|---|---|---|---|---|
+| GET | `/api/statblocks` | GM (usuário) | — | `{ statblocks }` (do próprio GM; `updated_at DESC`) | `403` | `statblocks.route.js:74-79` |
+| POST | `/api/statblocks` (64 KiB) | GM | documento Zod estrito (20 chaves) **ou** `{ statblock, requestId }` | `201 { statblock }`; retry `200` | `400 invalid_input` + `issues` | `:81-96`; `statblock-schema.js:27-78` |
+| POST | `/api/statblocks/from-catalog` | GM | `{ index: slug do monstro, requestId? }` | `201 { statblock }` (tag `SRD 5.2.1`) | `404 not_found`, `503 catalog_unavailable` | `:98-122` |
+| GET | `/api/statblocks/:statblockId` | GM dono | — | `{ statblock }` | `404 not_found` | `:124-131` |
+| PUT | `/api/statblocks/:statblockId` (64 KiB) | GM dono | documento (ou envelope) | `{ statblock }` | `400`, `404` | `:133-149` |
+| DELETE | `/api/statblocks/:statblockId` | GM dono | — | `204` (remove shares em cascata) | `404` | `:151-159` |
+| POST | `/api/statblocks/:statblockId/duplicate` | GM dono | — (`x-request-id?`) | `201 { statblock }` (nome `Cópia de …`; não herda shares) | `404` | `:161-181` |
+| GET | `/api/campaigns/:campaignId/statblocks` | membro | — | `{ statblocks: [{ id, fields, statblock (projetado), updatedAt }] }` | `404 campaign_not_found` | `:183-189`; `statblocks.js:141-165` |
+| PUT | `/api/campaigns/:campaignId/statblocks/:statblockId/share` | GM da campanha + dono | `z.object({ fields: z.array(z.enum(SHAREABLE_FIELDS)).min(1).max(18) }).strict()` sem repetir | `{ share }` (upsert) | `400`, `403`, `404` | `:191-208`; `statblock-schema.js:6-25` |
+| DELETE | `/api/campaigns/:campaignId/statblocks/:statblockId/share` | GM da campanha + dono | — | `204` (idempotente) | `404` | `:210-220` |
+
+`privateNotes` **nunca** está em `SHAREABLE_FIELDS` e nunca é projetado (`statblock-schema.js:281-295`).
+
+### 2.15 Transferência (2) — `transfer.route.js`
+
+| Método | Caminho | Auth | Pedido | Resposta | Erros | Origem |
+|---|---|---|---|---|---|---|
+| GET | `/api/campaigns/:campaignId/export` | GM | — | `200` JSON `mestral-campaign` **v2** (`schemaVersion:2`), `Content-Disposition: attachment; filename="mestral-campanha-<slug>-<ts>.json"`, `Cache-Control: no-store`; **sussurros fora** | `413 export_too_large` | `transfer.route.js:20-47`; `transfer/export.js:232-271` |
+| POST | `/api/campaigns/import` (corpo até 8 MiB) | auth (qualquer usuário) | arquivo `mestral-campaign` v1 ou v2 | `201 { campaign, summary }`; mesmo arquivo+mesmo importador → `200 { campaignId, deduped: true }` | `400 invalid_input`, `413 payload_too_large`, `429` | `:49-104`; `transfer/import.js:15-49` |
+
+### 2.16 Saúde/observabilidade (2) — `health.route.js`
+
+| Método | Caminho | Auth | Resposta | Origem |
+|---|---|---|---|---|
+| GET | `/api/health` | pública | `200`/`503 { status, rssMb, wsClients, db:{ok,readonly,writable}, dbBytes, walBytes, schemaVersion, lastBackupAt }` | `health.route.js:119-156`, `:297-301` |
+| GET | `/api/metrics` | pública | `text/plain; version=0.0.4` (Prometheus) | `:179-295`, `:303-310` |
+
+### 2.17 Redefinição de senha (2) — `password-reset.route.js`
+
+| Método | Caminho | Auth | Pedido | Resposta | Erros | Origem |
+|---|---|---|---|---|---|---|
+| POST | `/api/campaigns/:campaignId/members/:userId/password-reset` (64 KiB) | GM | `{ expiresInMinutes?: int 5–1440 (padrão 30) }` | `201 { passwordReset: { token, expiresAt, createdAt } }` (token em claro só aqui; 6 chars) | `404`/`400` (alvo precisa ser `player` da campanha) | `password-reset.route.js:50-77` |
+| POST | `/api/auth/password-reset` | pública + Origin; 10/min/IP | `{ token: string, password: 10–200 }` | `200 { user }` + cookie (revoga sessões antigas e abre nova) | `404 reset_invalid` (sem distinguir motivo), `400` | `:79-103`; `password-reset.js:77-114` |
+
+---
+
+## 3 · Rotas novas da Fase B (6)
+
+### 3.1 `POST /api/invites/:token/join` — aceite de convite com conta existente (ADR-0012)
+
+- **Auth:** sessão válida (`requireAuth`), **sem** exigir membership. `Origin` obrigatório/igual ao `Host` (escrita sensível).
+- **Pedido:** sem corpo (ou `{}`); `x-request-id` opcional.
+- **Regras (transação imediata):**
+  1. convite válido (`token_hash`, `revoked_at IS NULL`, `used_at IS NULL`, `expires_at > agora`) → senão `404 invite_invalid`;
+  2. se o usuário **já é membro** da campanha: `200 { campaignId, campaignName, role, alreadyMember: true }` (não consome convite; idempotente);
+  3. senão: `UPDATE invites SET used_at=?, used_by=? WHERE id=? AND revoked_at IS NULL AND used_at IS NULL` (se 0 linhas → `404 invite_invalid`) + `INSERT INTO memberships (campaign_id, user_id, role='player', joined_at)` → `200 { campaignId, campaignName, role:'player', alreadyMember: false }`.
+  4. **Não** cria usuário, **não** emite cookie novo (mantém a sessão atual), **não** emite evento no feed.
+- **Erros:** `401 unauthorized` · `403 forbidden` (Origin) · `404 invite_invalid` · `429`.
+- **Origem da base:** `invites.route.js:137-197` (validação de convite/uso) e `001-init.sql:39-51` + `access.js:27-61` (membership). Rota **nova** — o original não tem aceite logado (`409 email_taken` em `invites.route.js:147-197`).
+- **Fluxo de UI (W2):** `/convite/:token` com sessão ativa → «Entrar nesta mesa» → `/join` → `200` → `/c/:campaignId/mesa`; `404` → mesma tela de convite inválido; erro de rede → «precisa de conexão».
+
+### 3.2 `POST /api/campaigns/:campaignId/characters/:characterId/hp` — dano/cura/PV temporário (ADR-0013)
+
+- **Auth:** dono da ficha ou GM. `Origin`/`x-request-id` conforme §1.
+- **Pedido (Zod estrito):**
+
+```js
+z.object({
+  op: z.enum(['damage', 'heal', 'temp']),
+  amount: z.number().int().min(0).max(999),
+  critical: z.boolean().optional(),   // só dano: falha em 0 PV = 2 (5e 2024)
+  note: z.string().trim().max(200).optional(),
+  requestId: z.string().regex(/^[A-Za-z0-9._-]{1,64}$/).optional(),
+}).strict()
+```
+
+- **Regras 5e 2024 (no servidor, `hp.js`; `ux\10` §3):**
+  - `temp`: `hp.temp = amount` (não empilha; 5e: substitui, não soma) — sem mudar `current`.
+  - `damage`: `absorb = min(hp.temp, amount)`; `hp.temp -= absorb`; `dano = amount - absorb`; `before = hp.current`; `hp.current = max(0, before - dano)`; se `before > 0` e `hp.current === 0` → estado `dying` (contadores intactos, 0/0 no primeiro evento); se `before === 0` e `dano > 0` → **falha** = `1` (ou `2` se `critical`), exceto se **excedente** `dano >= hp.max` (PV máximo efetivo) → **morte imediata**: `failures = 3`, `deathState='dead'`, sem contar falhas intermediárias; se `3` falhas → `dead`.
+  - `heal`: `hp.current = min(hp.max, hp.current + amount)`; se `hp.current > 0` → `successes = 0`, `failures = 0`, `deathState='conscious'` («Volta consciente · contadores zerados»); cura > 0 em estável também volta consciente e zera.
+  - `amount = 0` → `400 invalid_input`.
+- **Transação:** atualiza `characters.sheet_json` (`hp`), atualiza `updated_at` (ETag muda), grava **evento `hp` público** (`type:'hp'`, payload §4.1, `cause` conforme a operação; `note`, se enviada, vai no payload). A marcação de dano é `hp` (o cliente lê `deathState`/`deathSaves` do payload).
+- **Resposta `200`:** `{ character, sheet, derived, event }` (`event` = o `hp` gravado). Retry com mesmo `requestId` → `200` com o mesmo `event` e sem reaplicar.
+- **Erros:** `400 invalid_input` · `403 forbidden` · `404 not_found` (ficha fora da campanha ou usuário não pode gerenciar) · `429`.
+- **Concorrência:** a rota aplica a operação sobre o estado lido **dentro da transação imediata** (não usa ETag); para edição concorrente de ficha o fluxo é `PUT /sheet` com `expectedUpdatedAt`.
+- **Observação de compat:** `PUT /api/characters/:id/sheet` continua existindo e, se `hp.current` mudar por lá, emite `hp` como antes (`sheets.route.js:96-123`); ele **não** aplica as regras de excedente/falha (o cliente que optar por `PUT` assume a regra no cliente). A UI do app usa `/hp` para tudo que é dano/cura ao vivo.
+
+### 3.3 `POST /api/campaigns/:campaignId/characters/:characterId/death-save` — rolar teste de morte (ADR-0013)
+
+- **Auth:** dono da ficha **ou** GM (o GM «rola por \<nome\>»); `Origin`; 120/min sensível (família escrita sensível).
+- **Pedido (Zod estrito):** `{ requestId?: string, combatantId?: uuid }` — `combatantId` opcional só para rastrear o vínculo no payload do evento (deve pertencer ao combate ativo, se enviado).
+- **Pré-condições:** ficha da campanha; `sheet.hp.current === 0` e `derived.hp.deathState === 'dying'` (i.e. `successes < 3` e `failures < 3`, exaustão < 6) → senão `409 not_dying`. **Fora de combate é permitido** (botão explícito da Ficha em PV 0); dentro do combate o cliente mostra o botão só no turno do caído.
+- **Regra (atômica, `death.js`):** `d20 = crypto.randomInt(1, 21)`;
+  - `d20 === 20` → **sucesso crítico**: `hp.current = 1`, `successes = 0`, `failures = 0`, `deathState = 'conscious'` (volta com 1 PV);
+  - `d20 === 1` → `failures = min(3, failures + 2)`;
+  - `10 ≤ d20 ≤ 19` → `successes = min(3, successes + 1)`;
+  - `2 ≤ d20 ≤ 9` → `failures = min(3, failures + 1)`;
+  - pós-contagem: `failures === 3` → `dead`; senão `successes === 3` → `stable`; senão `dying`.
+- **Persistência (mantida na mesma transação):** `characters.sheet_json` (hp/deathSaves) + `updated_at`; linha em `rolls` (`expression:'1d20'`, `result_json` do d20 com `kept:true`, `visibility:'public'`, `request_id`, `event_id` = evento abaixo) para auditoria/histórico; **evento `death_save`** público; **evento `hp`** adicional **somente** se `hp.current` mudou (nat 20 → 0 → 1).
+- **Resposta `201`:** `{ character, sheet, derived, roll, event, hpEvent? }` — `roll` = `{ id, expression:'1d20', result, dc:10 }`; `event` = DTO do `death_save`; `hpEvent` = DTO do `hp` (ou `null`). Retry idempotente → `200` com o mesmo `{ roll, event, hpEvent? }` (via `events.request_id`, índice 013).
+- **Payload do evento `death_save`:** `{ characterId, characterName, combatantId?, rollId, d20, outcome: 'success'|'failure'|'critical_success'|'critical_failure'|'stable'|'dead', successes, failures, deathState, manual: false, requestId? }` — **visível a todos** (`ux\10` §4.6).
+- **Erros:** `400 invalid_input` · `403 forbidden` · `404 not_found` · `409 not_dying` · `429`.
+
+### 3.4 `POST /api/campaigns/:campaignId/characters/:characterId/death-state` — marcação manual do GM (ADR-0013)
+
+- **Auth:** **GM** apenas (`requireGm`). `Origin`; idempotente por `requestId`.
+- **Pedido (Zod estrito):**
+
+```js
+z.object({
+  mark: z.enum(['success', 'failure', 'stable', 'dead', 'dying']),
+  reason: z.string().trim().max(200).optional(),
+  requestId: z.string().regex(/^[A-Za-z0-9._-]{1,64}$/).optional(),
+}).strict()
+```
+
+- **Efeitos:** `success` → `successes+1` (máx 3; 3 → `stable`); `failure` → `failures+1` (máx 3; 3 → `dead`); `stable` → `successes=3` (e `hp.current` permanece 0); `dead` → `failures=3`; `dying` → volta a **Caída** (`successes=0`, `failures=0`, `hp.current` inalterado; usado para reverter «Morta» à mão). `hp.current = 0` é premissa para `success`/`failure`/`stable`/`dying` → se `hp.current > 0` → `409 not_dying`.
+- **Persistência:** `sheet_json` + `updated_at` + evento `death_save` público com `{ characterId, characterName, combatantId?, rollId: null, d20: null, outcome: 'manual', mark, successes, failures, deathState, manual: true, byUserId, requestId? }`. Em `dead`/`stable` não grava linha em `rolls`.
+- **Resposta `200`:** `{ character, sheet, derived, event }`; retry → `200` com o mesmo `event`.
+- **Erros:** `400`, `403`, `404 not_found`, `409 not_dying`, `429`.
+
+### 3.5 `POST /api/campaigns/:campaignId/combat/skip-turn` — pular turno (ADR-0013)
+
+- **Auth:** GM. `Origin`; `requestId` opcional.
+- **Pedido (Zod estrito):** `{ requestId?: string }` (vazio aceito).
+- **Efeito:** equivale a `advance` `next` (mesma aritmética de `advanceTurn`: último turno → rodada+1 e volta ao 0) **sem** cobrar o teste de morte — a escapatória do GM no turno do caído (`ux\10` §4.3 passo 5). Emite evento `combat` público com `action:'turn_skipped'`, payload `{ combatId, skippedCombatantId, skippedName, round, currentTurn, currentCombatantId }`.
+- **Resposta `200`:** `{ combat, event }`. Sem combatentes → `409 no_combatants`; sem combate ativo → `404 combat_not_found`. Retry idempotente → `200` com o mesmo `event` (`request_id` no evento `combat`? — ver nota abaixo).
+- **Nota de idempotência:** `combat` é um tipo sem índice único de `request_id` nas migrações 010/011; a rota grava `events.request_id` e a 013 adiciona **índice único parcial para `combat` com `request_id`** (`payload_json.action='turn_skipped'` não é indexável em índice parcial sem expressão) — **solução da Fase B:** índice único parcial por `(campaign_id, actor_user_id, request_id)` para `type='combat'` só cobre `turn_skipped` se o `requestId` for usado **apenas** nessa ação; para não colidir com `requestId` de `advance`/outras ações de combate, o `requestId` desta rota usa prefixo obrigatório `skip-` (validado na rota: `/^skip-[A-Za-z0-9._-]{1,58}$/`) e o índice parcial é `WHERE type='combat' AND request_id LIKE 'skip-%'`. Sem `requestId` → sem idempotência (comportamento igual ao `advance`). Ver `modelo-dados.md` §4 (SQL exato).
+
+### 3.6 `DELETE /api/campaigns/:campaignId/characters/:characterId/portrait` — remover retrato (A11/R-03)
+
+- **Auth:** dono da ficha ou GM (membro); `Origin`.
+- **Pedido:** sem corpo.
+- **Efeito (transação):** se havia `portrait_upload_id`: zera `characters.portrait_upload_id` e `updated_at`; apaga a linha de `uploads` correspondente; apaga o arquivo do disco **após** o commit (padrão do `DELETE /characters` — `characters.route.js:144-153`, `uploads.js:129-155`). Sem retrato → `204` idempotente.
+- **Resposta:** `204`.
+- **Erros:** `401`, `403`, `404 not_found`, `429`.
+- **UX:** o botão «Remover retrato» (editor → Retrato) só aparece se há retrato; avatar volta às iniciais (`ux\03:222`; AC-105). Offline: «Trocar/Remover retrato precisa de conexão» (não enfileira).
+
+---
+
+## 4 · Regras novas e extensões de payload (compatíveis)
+
+### 4.1 Evento `hp` estendido (aditivo, sem migração)
+
+Payload passa a ser: `{ action: 'hp_changed', characterId, characterName, before, after, max, deathState, deathSaves: { successes, failures }, cause: 'damage'|'heal'|'temp'|'death_save'|'manual'|'sheet_save', requestId? }`. Campos antigos (`action`, `characterId`, `characterName`, `before`, `after`, `max`, `deathState`) preservados (`sheets.route.js:96-123`). O card `hp` no feed mostra «Caída · 2✓ 1✗» quando `deathState !== 'conscious'` (`ux\10` §4.6).
+
+### 4.2 Novo tipo de evento `death_save` (`events.type`)
+
+`CHECK (type IN ('message','roll','note','session','combat','whisper','handout','hp','death_save'))`, `visibility` sempre `public` (teste visível a todos — `ux\10` pergunta 4 recomendada). Migração 013 (§ `modelo-dados.md`). A entrega WS é `{ type:'event', event }` (frame `event`) com o payload de §3.3/§3.4; não há novo frame. O cliente atualiza o contador 3×3 na linha do combatente, na folha e no cartão do feed; `aria-live` no cartão (1 anúncio por rolagem).
+
+### 4.3 DTO do combate com `deathState` (ADR-0013)
+
+`GET /combat` e todas as respostas de mutação de combate passam a devolver, para cada combatente:
+
+```jsonc
+{
+  "id": "…", "name": "Lira", "initiative": 16, "position": 0, "characterId": "…",
+  "conditions": [ … ],                    // condições do tracker (inalterado)
+  "linked": {                              // null para combatente avulso
+    "characterId": "…", "campaignId": "…", "ownerUserId": "…", "characterName": "Lira",
+    "ac": 15,
+    "hp": { "current": 0, "max": 12, "temp": 0 },
+    "deathState": "dying",                // 'conscious' | 'dying' | 'stable' | 'dead'
+    "deathSaves": { "successes": 2, "failures": 1 },
+    "conditions": [ { "id": "poisoned", "label": "Envenenado" } ]   // condições da ficha (inalterado)
+  },
+  "deathState": "dying"                   // [NOVO] atalho derivado: igual a linked.deathState; null para avulso
+}
+```
+
+- Fonte: `linkedSheetSummary` (`combat.js:40-76`) passa a ler `derived.hp.deathState`/`derived.hp.deathSaves` (`sheet-calc-combat.js:71-115`). **Nada é copiado para `combatants`** (a ficha é a fonte; `007-combat-character-link.sql:1-10`).
+- Combatente avulso **não** tem PV nem morte no modelo (corte 7; AC-084 retificado no A11/R-02) → `deathState: null`, `linked: null`.
+- «Turno do caído»: o cliente deriva de `combat.currentCombatantId` + `combatants[i].deathState === 'dying'` → banner «Turno de \<nome\> — Teste de morte» e ação primária; o servidor **não** cobra nem bloqueia o avanço (o GM decide; escapatórias em §3.5, §3.2, §3.4, `/combat/end`).
+
+### 4.4 Vantagem/desvantagem — expressão (ADR-0014, ratifica ADR-0008)
+
+- Sem campo novo: `POST /rolls { expression: '2d20kh1' | '2d20kl1' }`; `dice.js:8-9, :120-156` já marca `kept` e devolve os dois d20.
+- O cliente deriva o selo: `groups[0].keep === 'kh'` → **Vantagem**; `'kl'` → **Desvantagem**; `1d20` → neutro. Cancelamento = `1d20` (sem rastro extra; nota textual no cartão).
+- Proibido: `mode`, `advantage`, `disadvantage` no corpo (`400 invalid_input` por `.strict()` — `rolls.route.js:12-22`).
+
+### 4.5 Tema claro — dispositivo (ADR-0009)
+
+Nenhuma rota, nenhum campo, nenhum dado no servidor. `localStorage.mestral.tema` = `"claro" | "escuro"`; `html[data-tema="claro"]` antes do paint; controle em Ajuda → Este dispositivo → Aparência. O export/import **não** leva tema.
+
+### 4.6 Retrato — o que o A11 desenhou/cortou
+
+- **Desenhado (A11/R-03):** avatar (foto ou inicial) na lista e na folha; em Editar → **Retrato**, «Trocar retrato» (PNG/JPEG/WebP ≤ 2 MiB, erros em PT-BR) e «Remover retrato»; AC-105; offline bloqueia. Rotas: `POST …/portrait` (reuso), `GET /api/uploads/:id` (reuso), **`DELETE …/portrait`** (novo §3.6); `DELETE /api/characters/:id` apaga arquivos (reuso `characters.route.js:144-153`).
+- **Cortado / não desenhado:** upload de arquivos além do retrato (declarado fora — `ux\07-prototipo\README.md:166`); mockups não ganharam tela própria de retrato (a cobertura ficou no editor + protótipo + AC-105); retrato em outros lugares (capa de campanha, NPC) não existe. Nada mais.
+
+### 4.7 Outras regras normativas do escopo
+
+- **Sessão/CSRF:** cookie e `Origin` como §1/§7 do `arquitetura.md`; `POST /api/auth/logout` é idempotente (204 mesmo sem sessão).
+- **Erros de UI → códigos:** `401` → «Sua sessão expirou. Entre de novo.» (`/entrar?motivo=sessao`); `403 forbidden` (papel) nunca deve ocorrer por botão visível (regra «nenhum botão que o servidor recusaria» — `ux\03:311`); `404 campaign_not_found`/`not_found` → mensagem honesta; `409 conflict` → «Recarregar»; `409` de morte (`not_dying`) → recarregar estado; `404 invite_invalid` → tela de convite inválido; `429` → espera com `Retry-After`; `503 catalog_unavailable` → «Não consegui carregar … agora» + «Tentar de novo».
+- **Offline:** enfileira só `POST /messages`, `/whispers` e `/rolls` (mesmo `requestId`; teto 50). `/hp`, `/death-save`, `/death-state`, `/join`, `PUT /sheet`, portra, notas, sessões, convites, export, import **exigem rede** e dizem «precisa de conexão» (não enfileiram) — o teste de morte «não enfileira» (`ux\10` §4.5).
+
+---
+
+## 5 · WebSocket (`/ws`)
+
+### 5.1 Conexão
+
+| Item | Contrato | Evidência |
+|---|---|---|
+| URL | `wss://<host>/ws` (mesmo servidor; `ws://localhost:3000/ws` em dev) | `ws.js:351`; `ux\00:274` |
+| Autenticação | cookie `mestral_sid` enviado no handshake; sem sessão válida → fecha **4401** (`unauthorized`) | `ws.js:353-384` |
+| Origem | `Origin` de outro host → fecha **4403** (`forbidden_origin`) | idem |
+| Limites | payload ≤ 64 KiB; token bucket **30 msg/s** → fecha **1008** (`rate_limited`); ping/pong do servidor a cada 30 s (sem pong → encerra); backpressure: fila > 1 MiB descarta frame; 5 quedas consecutivas (ou > 4 MiB) → fecha **1013** (`backpressure`) | `ws.js:5-15`, `:106-128`, `:314-335`, `:401-421` |
+
+### 5.2 Frames cliente → servidor (3)
+
+| Frame | Efeito | Resposta / erros |
+|---|---|---|
+| `{ "type": "subscribe", "campaignId": "<uuid>" }` | Exige membership no papel existente; entra na sala; fica presente; envia snapshot `presence` a quem entrou e broadcast `presence` à sala se o usuário ficou online (primeiro socket). | `{ type:'subscribed', campaignId }` + `{ type:'presence', … }`; sem membership → `{ type:'error', code:'forbidden' }` (`ws.js:251-272`) |
+| `{ "type": "unsubscribe", "campaignId": "<uuid>" }` | Sai da sala; se foi o último socket do usuário, broadcast `presence`. | — (`:274-281`) |
+| `{ "type": "ping" }` | — | `{ type:'pong' }` (`:283-286`) |
+| qualquer outro | — | `{ type:'error', code:'invalid_message' }` (`:242-249`, `:288`) |
+
+### 5.3 Frames servidor → cliente (5)
+
+| Frame | Quando | Evidência |
+|---|---|---|
+| `{ "type": "subscribed", "campaignId" }` | subscribe aceito | `ws.js:263` |
+| `{ "type": "presence", "campaignId", "userId", "online": [{ "userId", "role" }] }` | ao entrar (snapshot), ao entrar/sair qualquer membro, ao encerrar o hub (`userId:''`, lista vazia) | `ws.js:177-204`, `:264-270`, `:278`, `:310`, `:521-523` |
+| `{ "type": "event", "event": <DTO> }` | evento do feed entregue à sala, **filtrado por audiência e redigido por papel** | `ws.js:430-513` |
+| `{ "type": "pong" }` | resposta ao ping | `ws.js:284` |
+| `{ "type": "error", "code": "invalid_message" \| "forbidden" }` | frame inválido / subscribe sem membership | `ws.js:243-254`, `:288` |
+
+### 5.4 Feed cronológico único e retomada por sequência
+
+- `event.id` = `AUTOINCREMENT` global de `events`; o cliente guarda `lastSeq` e, ao (re)conectar, chama `GET /api/campaigns/:id/events?after=<lastSeq>` (modo histórico: `id > after`; `lastSeq` = último id visível, ou o `after` se vazio). Abertura inicial: `GET …?tail=1&limit=100` (últimos 100 visíveis em ordem cronológica + `lastSeq` + `hasMore`; «Carregar eventos anteriores» usa `after`/`limit`).
+- Publicação WS **somente após o commit** (`events.route.js:145-146`; `combat.route.js:232`; `rolls.route.js:139-140`).
+- Dedupe no cliente por `event.id` e por `requestId` (fila offline); `Lookup` idempotente devolve o evento original.
+- **Risco aceito (SEC B-05):** `id`/`lastSeq` são globais crescentes; um membro pode inferir existência/timing de eventos invisíveis (nunca conteúdo/participantes) — `events.js:94-104`.
+
+### 5.5 Presença
+
+Derivada dos sockets vivos (zero persistência); múltiplos sockets do mesmo usuário contam 1; broadcast só na transição online↔offline; `online` ordenado por `userId`; só `{ userId, role }` (`ws.js:177-236`, `ux\00:317`). Com o auto-stop do Fly os sockets caem → o cliente reconecta e refaz `subscribe` + replay.
+
+### 5.6 Regras de audiência (servidor, em HTTP e WS)
+
+| Conteúdo | Quem recebe | Quem não recebe | Evidência |
+|---|---|---|---|
+| `visibility:'public'` | todos os membros | — | `events.js:141-143` |
+| `visibility:'gm'` (rolagem privada) | GM | jogador | `events.js:141-143`; `ws.js:498`; `rolls.route.js:84-86` |
+| `whisper` | par ator ↔ `recipientUserId` (GM↔jogador) | terceiros, inclusive outro GM | `events.js:105-114`, `:148-150`; `ws.js:499-503` |
+| `gm_only` (nota) | GM | jogador: nem lista, nem leitura (404), nem evento | `notes.js:38-56`; `notes.route.js:90`, `:100` |
+| handout | todos (cartão) — `gm_only`: `excerpt:''` para não-GM | texto/corpo completo | `handout.js:12-43`; `ws.js:504-511` |
+| `privateNotes` de NPC | dono do NPC | ninguém mais (nunca em `SHAREABLE_FIELDS`, nunca projetado) | `statblock-schema.js:6-25`, `:281-295`; `statblocks.js:141-165` |
+| retrato | membro da campanha | não-membro: 404 | `uploads.route.js:83-106` |
+| export | GM | sussurros nunca entram; `password_hash`/tokens/convites/sessões/storage_path fora | `transfer/export.js:232-271`; `docs/exportacao.md` |
+| `death_save` | todos os membros | — | §4.2 |
+| presença | membros da sala | — | `ws.js:177-204` |
+
+**Revalidação contínua:** cada `publish` faz um sweep de acesso (membership + sessão válida) sobre os sockets da sala; sessão revogada → fecha 4401; quem perdeu papel é cortado; sem cache entre eventos (`ws.js:430-513`, `:466-512`).
+
+### 5.7 Tipos de evento ao vivo (9)
+
+`message` · `whisper` · `roll` · `note` · `session` · `combat` · `handout` · `hp` · **`death_save`** (novo). Payloads: `ux\00` §3 (linhas 300-311); `death_save` e `hp` em §4.1/§4.2; `combat` ganha `action:'turn_skipped'` (§3.5). `combat` actions existentes: `created`, `combatant_added`, `combatant_updated`, `combatant_removed`, `condition_added`, `condition_removed`, `turn_advanced`, `turn_retreated`, `ended` (`combat.route.js:209-890`).
+
+---
+
+## 6 · Catálogo de erros
+
+| HTTP | `error` | Quando | Ação do cliente |
+|---|---|---|---|
+| 400 | `invalid_input` | Zod falhou / valor inválido (pode incluir `issues[]`) | mostrar no campo; foco no primeiro |
+| 400 | `invalid_notation` | expressão de dado inválida (`rolls.route.js:96-104`) | cartão «rejeitada» com exemplos (`ux\08` AC-066) |
+| 401 | `unauthorized` | sem sessão / sessão expirada/revogada | `/entrar?motivo=sessao` |
+| 403 | `forbidden` | papel insuficiente, Origin inválido, sussurro proibido, `visibility:'gm'` por jogador | não oferecer a ação (regra da UI); se veio por rota digitada → voltar com mensagem |
+| 404 | `campaign_not_found` | não-membro em rota de campanha | «Campanha não encontrada» → `/campanhas` |
+| 404 | `not_found` | recurso inexistente ou fora do seu alcance (ficha, upload, nota `gm_only`, NPC de outro GM) | mensagem honesta + saída |
+| 404 | `invite_invalid` | convite inválido/revogado/usado/expirado | tela de convite inválido (`ux\03:404`) |
+| 404 | `reset_invalid` | código de reset inválido/expirado/usado | recomeçar o fluxo |
+| 404 | `character_not_found` | vínculo/combate com personagem inexistente/outra campanha | recarregar lista |
+| 404 | `combat_not_found` / `no active combat` | sem combate ativo | estado vazio da aba |
+| 404 | `condition_not_found` | condição não aplicada | atualizar tracker |
+| 409 | `setup_closed` | setup com usuários existentes | `/entrar` |
+| 409 | `email_taken` | aceite com e-mail existente | dica + «Entrar» e, com sessão, «Entrar nesta mesa» (`/join`) |
+| 409 | `combat_active` | já há combate ativo | abrir o ativo |
+| 409 | `no_characters` / `no_combatants` / `no_linked_combatants` | pré-condição de combate | mensagem + próximo passo |
+| 409 | `conflict` | versão divergente (`expectedUpdatedAt`/`If-Match`) | «Recarregar» (nunca sobrescrever) |
+| 409 | `not_dying` | teste de morte / marcação em ficha que não está em PV 0 `dying` | recarregar ficha/combate |
+| 413 | `payload_too_large` / `export_too_large` | corpo/arquivo/export acima do limite | aviso de tamanho |
+| 429 | `too_many_requests` | limite (login, escrita, import, reset) | esperar `Retry-After` |
+| 4401 (WS) | `unauthorized` | sessão inválida/revogada | `/entrar?motivo=sessao` |
+| 4403 (WS) | `forbidden_origin` | Origin divergente | — |
+| 1008 (WS) | `rate_limited` | > 30 msg/s | reconectar com backoff |
+| 1013 (WS) | `backpressure` | socket lento | reconectar |
+| 500 | `internal_error` | erro inesperado (log com `request_id`, sem detalhe ao cliente) | «Tentar de novo» + `request_id` para suporte |
+| 503 | `catalog_unavailable` | snapshot/manifesto ausente/corrompido | «Não consegui carregar … agora» + «Tentar de novo» |
+
+---
+
+## 7 · CSRF e cabeçalhos (implementação contratual)
+
+1. **Cookie** `HttpOnly; SameSite=Lax; Secure (prod); Path=/` (`auth.js:165-173`).
+2. **Hook global `onRequest`** (novo, `app.js`): para `POST|PUT|PATCH|DELETE` em `/api/*`:
+   - se `Origin` presente e ≠ `Host` → `403 forbidden`;
+   - em `NODE_ENV=production`, `Origin` ausente → `403 forbidden` (exceção: rotas chamadas por ferramenta de smoke usam `Origin: https://<host>`; `GET`/`HEAD` isentos);
+   - rotas públicas sensíveis mantêm também o `isOriginAllowed` existente (`auth.js:11-23`).
+3. **Sem CORS** (`Access-Control-Allow-Origin` nunca emitido; sem preflight).
+4. **WS:** `Origin` do handshake = `Host` (4403 se não) — `ws.js:353-384`.
+5. **Headers de resposta:** `X-Content-Type-Options: nosniff` (já no upload; estender a todo `/api`), `Referrer-Policy: same-origin`, `X-Frame-Options: DENY`, `Content-Security-Policy` sem `unsafe-eval` e com `default-src 'self'` (css `'self'`; sem inline script, exceto o script de tema/splash no `<head>` do HTML estático, que pode ser externo `tema.js` — decisão do card B3; se inline, usar hash SHA-256 na CSP), `Strict-Transport-Security` (Fly já força HTTPS; emitir `max-age=31536000`). [D] — ver card B5 (revisão de segurança).
+6. **Logs** nunca incluem token de sessão, senha, `token` de convite/reset, `privateNotes`, corpo de sussurro.
+
+---
+
+## 8 · Matriz resumida de autorização (rota → papéis)
+
+| Grupo | Pública | auth (qualquer) | membro | dono ou GM | GM da campanha | GM (usuário, alguma campanha) |
+|---|---|---|---|---|---|---|
+| `/api/health`, `/api/metrics`, `/api/catalog/license` | ✔ | | | | | |
+| `/api/auth/status`, `/setup`, `/login`, `/logout`, `/password-reset` | ✔ | | | | | |
+| `/api/invites/:token` (GET), `/accept`, **`/join`** (auth) | prévia/aceite | `/join` | | | | |
+| `/api/catalog/search`, `/types`, `/entries/…` | | ✔ | | | | |
+| `/api/auth/me`, `/api/campaigns` (POST/GET), `/api/campaigns/import` | | ✔ | | | | |
+| `GET /api/campaigns/:id`, members, notes list/read, sessions, events, rolls (public), messages, whispers, characters list, sheet GET, combat GET, statblocks list, uploads GET | | | ✔ | | | |
+| `PATCH`, `DELETE /api/characters/:id`, `PUT /sheet`, **`/hp`**, **`/death-save`**, portrait POST/**DELETE** | | | | ✔ | | |
+| `PATCH`/`DELETE` campanha, invites, members, notes, sessions, handout, combat (todas as mutações), export, password-reset (gerar), share de NPC | | | | | ✔ (+ dono do NPC no share) | |
+| `/api/statblocks*` (biblioteca) | | | | | | ✔ |
+| **`/death-state`** (marcação manual) | | | | | ✔ (GM da campanha) | |
+
+---
+
+## 9 · Desvios/ambiguidades registrados (para B2/B3/B4/B5)
+
+1. **Idempotência de `combat` (`advance`/`skip-turn`)** — não havia índice para `combat`; a solução está em §3.5 e na migração 013 (`LIKE 'skip-%'`). Se o backend preferir outra chave (`payload_json` `action`), resolver **sem** colidir com `advance` (`advance` continua sem idempotência, como no original).
+2. **`PUT /sheet` vs `/hp`** — os dois coexistem; `/hp` é o caminho das regras (excedente, falha em 0 PV, reset na cura); `PUT /sheet` aplica o que o cliente mandou e só recalcula derivados (compatibilidade com o original).
+3. **`death_save` e `rolls`** — o original não tinha rota de morte nem tipo `death_save`; o d20 fica auditável em `rolls` (mesma transação) com `event_id` apontando o evento `death_save`. `GET /events` entrega o `death_save` (não entrega um `roll` separado).
+4. **`privateNotes` de NPC** — não há rota que o exponha a membros; continua só nas rotas de biblioteca do GM (§2.14).
+5. **`POST /api/invites/:token/accept`** continua recusando e-mail existente com `409 email_taken` (comportamento original preservado); o caminho para conta existente é `/join` (ADR-0012). A UI com sessão ativa oferece `/join`; sem sessão, «Já tenho conta — entrar» → `/entrar` → volta ao convite.
+6. **`[NV]`** — os docs `docs/operacao.md` e `docs/observabilidade.md` do original não estão na lista permitida e não foram lidos; os números de operação aqui vêm do `README.md`, `fly.toml`, `Dockerfile`, `litestream.yml` e workflows.
+
+---
+
+## SOURCES (navegação)
+
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\arquitetura.md` — visão, containers, sessão/CSRF, limites, PWA, build.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\modelo-dados.md` — schema, migração 013, índices.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\plano-implementacao.md` — quem implementa cada parte, ordem e critérios de pronto.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\00-inventario-funcional.md` §2 (70 rotas), §3 (WS, 8 eventos), §5 (regras) — base verificada das rotas herdadas.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\10-testes-de-morte.md` §3–§4 — regra 5e 2024 e fluxo de UX da morte.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\11-vantagem-desvantagem.md` §3–§4 — V/D via expressão e cancelamento.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0012-aceite-convite-conta-existente.md` · `ADR-0013-testes-de-morte-fase-b.md` · `ADR-0014-vantagem-desvantagem-expressao.md` · `ADR-0011-sessao-auth.md` — contexto e alternativas das rotas novas.
+- `C:\Users\jonna\Documents\mestral-rpg-app\server\src\routes\` (17 arquivos) — `arquivo:linha` de cada rota herdada (coluna Origem).
+- `C:\Users\jonna\Documents\mestral-rpg-app\server\migrations\` — 001–012 (`[V]`) e a nova `013`.

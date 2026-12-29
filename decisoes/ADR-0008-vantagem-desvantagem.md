@@ -1,6 +1,7 @@
 # ADR-0008 — Vantagem e desvantagem: controle simétrico (Normal · Vantagem · Desvantagem), cancelamento visível e os dois d20 no feed
 
-- **Status:** **adotada (Fase A / UX)** — decisão de desenho deste card, pendente de ratificação do dono; implementação na Fase B (a maior parte já é suportada pela expressão `kh/kl` do servidor).
+- **Status:** **ratificada** — decisão de desenho do card D, ratificada pelo dono no Gate 0; implementação na Fase B (a maior parte já é suportada pela expressão `kh/kl` do servidor).
+- **Emenda (ratificação):** Ratificada pelo dono na aprovação do Gate 0 (29/12/2026). Implementação na Fase B: `ADR-0014-vantagem-desvantagem-expressao.md`.
 - **Data:** 2026-12-29
 - **Decisores:** frontend-engineer (Fase A / UX), a pedido do dono (extensão do card D)
 - **Contexto de origem:** card D (`t_dbfcf736`), comentário do orchestrator de 2026-12-29 (extensão «vantagem e desvantagem»); `ux\11-vantagem-desvantagem.md`; `ux\04-wireframes\index.html` (M4 atualizada, M10, M11, F8, P1, P2).

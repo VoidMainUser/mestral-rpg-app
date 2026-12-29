@@ -1,6 +1,7 @@
 # ADR-0009 — Tema claro opcional: escuro continua o padrão, claro por sobrescrita de tokens e controle em Ajuda → Este dispositivo
 
-- **Status:** **adotada (Fase A / UX)** — decisão do card T, a pedido do dono (lacuna apontada após o A5); revisa o limite «um tema só» do ADR-0006 **sem** trocar a direção «Vela e tinta» nem o padrão escuro.
+- **Status:** **ratificada** — decisão do card T, a pedido do dono (lacuna apontada após o A5); revisa o limite «um tema só» do ADR-0006 **sem** trocar a direção «Vela e tinta» nem o padrão escuro. Em implementação na Fase B (tema do dispositivo, nunca no servidor).
+- **Emenda (ratificação):** Ratificada pelo dono na aprovação do Gate 0 (29/12/2026). Implementação na Fase B: `ADR-0010-arquitetura-fase-b.md` e `ADR-0011-sessao-auth.md` (o tema não vai ao servidor).
 - **Data:** 2026-12-29
 - **Decisores:** frontend-engineer (Fase A / UX), a pedido do dono
 - **Contexto de origem:** card T (`t_a8eb7aa3`): «o dono aprovou a direção «Vela e tinta» e apontou uma lacuna: falta a função de modo claro — tanto nos wireframes (A4) quanto no design system (A5). Tema escuro continua sendo o padrão; o claro é uma opção que o usuário liga (e persiste no dispositivo)». Base: `ux\03-arquitetura-informacao.md` §6.4, `ux\05-design-system\index.html` (temas, C22, contraste nos dois temas), `ux\04-wireframes\index.html` (A1), `decisoes\ADR-0006-direcao-visual.md`.

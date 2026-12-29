@@ -1,8 +1,7 @@
-# Mestral RPG — reconstrução UI-driven (Fase A · UX)
+# Mestral RPG — reconstrução UI-driven (Fase A · UX concluída + Fase B · em andamento)
 
-**Estado atual:** **Fase A (UX) concluída — Gate 0 aprovado pelo dono; ajustes do card S (splash da marca) incorporados.** A Fase B (código de
-produção) **não foi iniciada**: não existe `app\`, não há build, servidor nem dependências neste
-repositório. O relatório do Gate 0 está em
+**Estado atual:** **Fase B em andamento** — Gate 0 aprovado pelo dono (29/12/2026) e Fase A (UX) concluída, com o ajuste do card S (splash da marca) incorporado. A arquitetura da Fase B está fechada em
+[`app\docs\fase-b\`](C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b) (`arquitetura.md`, `contrato-api.md`, `modelo-dados.md`, `plano-implementacao.md`, `deploy-fly.md`, `paridade-escopo.md`) e as decisões novas em `decisoes\ADR-0010…ADR-0015`. O código de produção nasce em `app\` (`app\server` + `app\web`) pelos cards B2–B6; o relatório do Gate 0 está em
 [`gate-0\relatorio.md`](C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-0\relatorio.md).
 
 - **O que é:** pacote de UX para reconstruir, do zero e a partir da interface, a mesa online de
@@ -10,7 +9,7 @@ repositório. O relatório do Gate 0 está em
 - **Regra da reconstrução:** o app original (`C:\Users\jonna\Documents\mestral-rpg-app`) foi lido
   **somente** no servidor / docs permitidos (inventário em `ux\00`), **somente leitura**; a interface
   atual do original (`web\`), designs anteriores e relatórios de terceiros **não** foram consultados.
-- **Sem código de produção nesta fase:** HTMLs autocontidos, offline, sem CDN, sem fontes externas.
+- **Fase A sem código de produção:** HTMLs autocontidos, offline, sem CDN, sem fontes externas. A Fase B (em andamento) cria o app em `app\` — ver `app\docs\fase-b\`.
 - **Remoto:** nenhum. Repositório git local em `main` (ver `CONTRIBUTING.md`).
 
 ---
@@ -116,13 +115,23 @@ python3 -m http.server 8106 --directory C:/Users/jonna/Documents/mestral-rpg-ui-
 | Revalidação A11 — medições, roteiro P-05…P-13 e 11 prints | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-revisao\notas.md` · `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-revisao\` |
 | Revalidação do card S — splash nos 2 viewports e 2 temas (11 prints + medições) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-splash.md` · `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-splash\` |
 
-### O que ficou fora desta fase
+### Fase B — produção (`app\docs\fase-b\`)
 
-- **Fase B (produção):** não iniciada por decisão do Gate 0. Não há `app\`, `package.json`, build,
-  servidor nem service worker neste repositório.
-- **Fora de escopo do produto (ADR-0005):** mapa tático/tabuleiro, áudio/voz/vídeo, dado 3D, push,
-  e-mail/SMTP, multissistema. Nada disso entrou no protótipo.
-- **Propostas e decisões pendentes do dono:** listadas em `gate-0\relatorio.md` §3 e §4.
+| Artefato | Caminho absoluto |
+|---|---|
+| Arquitetura (C4, componentes, execução, sessão/auth, PWA, backup, health, limites) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\arquitetura.md` |
+| Contrato de API (76 rotas = 70 herdadas + 6 novas, payloads Zod, erros, WS, audiência) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\contrato-api.md` |
+| Modelo de dados (001–012 + migração 013, índices) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\modelo-dados.md` |
+| Plano de implementação (B2–B6/BF/BG/BFly/BFin, critérios de pronto, mapa 36 rotas + 404) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\plano-implementacao.md` |
+| Deploy Fly + GitHub (fatos lidos do original, sem segredos) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\deploy-fly.md` |
+| Paridade de escopo (matriz inicial escopo herdado → tela → rota → teste) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\paridade-escopo.md` |
+| ADRs da Fase B (0010 arquitetura · 0011 sessão/auth · 0012 convite logado · 0013 morte · 0014 V/D · 0015 deploy) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0010-arquitetura-fase-b.md` … `ADR-0015-deploy-github-fly.md` |
+
+### O que ficou para a Fase B (em andamento)
+
+- **Código de produção em `app\`:** `app\server` (B2, Fastify 5 + SQLite WAL, reuso do servidor original + rotas novas) e `app\web` (B3, React 19 + Vite 8 + PWA sem biblioteca, a partir do protótipo aprovado), seguidos de QA (B4), segurança (B5), gate final (B6), correções (BF), GitHub/Fly (BG/BFly) e relatório final (BFin) — ver `app\docs\fase-b\plano-implementacao.md`.
+- **Fora de escopo do produto (ADR-0005):** mapa tático/tabuleiro, áudio/voz/vídeo, dado 3D, push, e-mail/SMTP, multissistema — ver «Propostas futuras» abaixo.
+- **Decisões do Gate 0:** registradas em `gate-0\relatorio.md` §3 (ratificações de ADR-0007/0008/0009 e inclusão do aceite de convite com conta existente — ADR-0012).
 
 ---
 
@@ -134,18 +143,55 @@ python3 -m http.server 8106 --directory C:/Users/jonna/Documents/mestral-rpg-ui-
 | Telas no protótipo | 36 rotas + 404 |
 | Telas nos wireframes | 58 (× 2 viewports = 116 quadros) |
 | Telas nos mockups | 25 (× 2 = 50 quadros) |
-| ADRs | 9 (ADR-0001…ADR-0009) |
+| ADRs | 15 (ADR-0001…ADR-0009 Fase A + ADR-0010…ADR-0015 Fase B) |
 | Critérios de aceite | 106 (AC-001…AC-106) |
+| Rotas da API na Fase B | 76 HTTP (70 herdadas + 6 novas) + 1 WS (`/ws`) |
 | Achados da revisão A10 | 19 (4 Bloqueador · 9 Atrito · 6 Polimento) — 18 corrigidos, 1 justificado (R-11) |
 | Screenshots em `evidencia\` | 80 PNG (58 em `screenshots\` + 11 em `pos-revisao\` + 11 em `pos-splash\`) |
 | Itens do briefing | 13 → 4 OK · 9 PARCIAL · 0 FALTA (detalhe no relatório do Gate 0) |
 
-**Gate 0:** **aprovado pelo dono.** O ajuste pedido na aprovação — o **splashscreen** com o símbolo da marca (web e mobile) — está em `ux\12-splashscreen.md`, no DS (C23), nos wireframes (S0), nos mockups (S0/S0C), no protótipo (`#splash`) e em AC-106. **A Fase B (código de produção) ainda não foi iniciada.**
+**Gate 0:** **aprovado pelo dono.** O ajuste pedido na aprovação — o **splashscreen** com o símbolo da marca (web e mobile) — está em `ux\12-splashscreen.md`, no DS (C23), nos wireframes (S0), nos mockups (S0/S0C), no protótipo (`#splash`) e em AC-106. **Fase B em andamento:** arquitetura, contrato de API, modelo de dados e plano em `app\docs\fase-b\`; ADRs 0010–0015 em `decisoes\`; código de produção em `app\` (pelos cards B2–B6).
+
+---
+
+## Propostas futuras (fora do escopo, não implementadas)
+
+> Ideias registradas para o dono decidir um dia; **nada** abaixo está no protótipo, no contrato da Fase B nem nos ADRs implementados. Fonte: `gate-0\relatorio.md` §4 e lacunas declaradas em `ux\11`/`ux\00`.
+
+| Proposta | Por que (uma linha) |
+|---|---|
+| Mapa tático / tabuleiro | exigiria grade, tokens e movimento sincronizado — outro produto; a mesa hoje resolve na narração + Combate (ADR-0005). |
+| Áudio / voz / vídeo | chamada de voz/vídeo exige infraestrutura de mídia (SFU/TURN) e moderação; a mesa usa o áudio da call externa. |
+| Dado 3D | rolagem é 2D determinística no servidor (ADR-0015 do original); o 3D era decorativo e foi removido. |
+| Push notifications (Web Push) | exige VAPID/serviço de push e consentimento; sem isso o feed/WS + badge já avisam quem está no app. |
+| E-mail / SMTP | recuperação de senha e convites por e-mail exigem provedor, domínio e tratamento de bounces; hoje o reset é por código do mestre. |
+| Multissistema (além de D&D 5e 2024) | dobra catálogo, ficha, regras e QA; o ADR-0014 do original mantém a costura `rulesets/` para o futuro. |
+| Rótulo da rolagem («Furtividade») viajar para todos no evento | o evento `roll` não carrega `label`; exigiria campo novo (e migração) para um ganho cosmético no feed. |
+| PV próprio para combatente avulso | o modelo não guarda PV em `combatants` (corte 7); o desenho manda vincular a uma ficha. |
+| Sair da campanha pelo jogador | só o GM remove membro hoje; permitir saída exige decisão de posse de personagens e de histórico. |
+| Redefinição da própria senha pelo GM (fluxo autenticado) | o reset só tem alvo `player`; trocar a própria senha exigiria rota/validação de senha atual. |
+| Crônica montada no servidor | hoje é a tela lendo sessões + notas vinculadas; uma rota própria exigiria modelar texto/filtros. |
+| Tema claro por usuário no servidor | o tema é preferência do dispositivo (ADR-0009); sincronizar exigiria rota e migração para um gosto local. |
+| Impressão / PDF da ficha | não há botão no protótipo; gerar PDF exigiria biblioteca/serviço no servidor. |
+| Compartilhar ficha por link | criaria token público de leitura de ficha (privacidade) e rota nova; declarado fora. |
+| Upload além do retrato | anexos/imagens exigiriam storage, antivírus, limites e moderação; só o retrato (≤ 2 MiB) foi aprovado. |
+| «Última linha usada» fixa no topo da ficha | só o resumo PV/CA/Iniciativa é sticky (A11/R-09); fixar mais linhas reduz a área útil em 360×800. |
+| V/D automático por condição (ficha/tracker) | o servidor não cruza condição × rolagem; hoje as condições são pista textual e o controle é manual (ADR-0008/0014). |
+| Campo `mode` explícito de vantagem/desvantagem | desnecessário para o resultado (os dois d20 e `kept` já são gravados); mudaria o contrato de `POST /rolls` (ADR-0014). |
+| Veredito por CA no servidor (acerto/erro de ataque) | o servidor guarda só o total e o CD; veredito por CA é do cliente — exigiria alvo no payload e regra de ataque. |
+| Exportar os binários dos retratos no JSON de campanha | o export v2 leva só a referência (`mime/size/sha256`); embutir arquivos mudaria o formato e o limite de 8 MiB. |
+| Migrar os dados do volume Fly antigo (`/data/mestral.db`) para o banco novo | o deploy usa `/data/fase-b/` sem tocar no antigo; migrar exige decisão do dono e script próprio. |
+| Gerenciar sessões ativas / dispositivos por usuário | não há tela nem rota; hoje a saída revoga a sessão e o reset derruba as antigas. |
+| Splash nativo do SO no PWA instalado | o splash in-app (`ux\12`) é o aprovado; o nativo depende de manifest/ícones e do comportamento de cada SO (NV). |
 
 ---
 
 ## SOURCES (navegação)
 
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\arquitetura.md` · `contrato-api.md` · `modelo-dados.md` · `plano-implementacao.md` · `deploy-fly.md` · `paridade-escopo.md`
+  → arquitetura, contrato de API (76 rotas), modelo de dados (migração 013), plano (B2–BFin), deploy Fly/GitHub e matriz de paridade da Fase B.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0010-arquitetura-fase-b.md` … `ADR-0015-deploy-github-fly.md`
+  → decisões da Fase B; ADR-0007/0008/0009 emendados com a ratificação do Gate 0 (29/12/2026).
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-0\relatorio.md`
   → relatório de fechamento do Gate 0: entregas A1–A11, abertos, decisões do dono, fora de escopo, completude dos 13 itens, contagens e higiene.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\07-prototipo\README.md`

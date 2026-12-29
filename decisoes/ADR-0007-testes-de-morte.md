@@ -1,6 +1,7 @@
 # ADR-0007 — Testes de morte (PV = 0): regra 5e 2024, cobrança no turno do caído e mesma área de PV
 
-- **Status:** **adotada (Fase A / UX)** — decisão de desenho deste card, **pendente de ratificação do dono** e de implementação na Fase B (é aumento de escopo; ver Consequências).
+- **Status:** **ratificada** — decisão de desenho do card D, ratificada pelo dono no Gate 0 e em implementação na Fase B (ADR-0013).
+- **Emenda (ratificação):** Ratificada pelo dono na aprovação do Gate 0 (29/12/2026). Implementação na Fase B: `ADR-0013-testes-de-morte-fase-b.md`.
 - **Data:** 2026-12-29
 - **Decisores:** frontend-engineer (Fase A / UX), a pedido do dono (dúvida levantada nos wireframes)
 - **Contexto de origem:** card D (`t_dbfcf736`); `ux\10-testes-de-morte.md`; `ux\00-inventario-funcional.md`; `ux\03-arquitetura-informacao.md`; `ux\04-wireframes\index.html` (telas C7–C11, F7).
