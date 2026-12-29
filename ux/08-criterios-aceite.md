@@ -52,7 +52,7 @@ no DevTools/consola do navegador, sem tocar no código):
 **Lira**, direto na Mesa) e `Visitante (convite)` (desloga e abre a prévia `#/convite/vale-7k2p`).
 A mesma barra troca **Rede** (Online/Offline), **Estado da tela atual**
 (Normal/Carregando/Erro/Vazio) e **Aparência** (Escuro/Claro — mesma chave `mestral.tema` do app).
-O botão **Roteiro** da barra tem 11 paradas que preparam dados e levam à tela do passo; os passos da
+O botão **Roteiro** da barra tem 12 paradas que preparam dados e levam à tela do passo; os passos da
 Parte 3 citam a parada equivalente quando existir. A barra Demo/Roteiro (56 px) é **cromo do
 protótipo, não faz parte do app** — critérios sobre «nenhum controle visível» referem-se ao app,
 não à barra, e nenhum critério pode ser reprovado pela barra estar presente.
@@ -72,7 +72,7 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 - **Abertura:** cai em `#/campanhas` como **Mestre**, com dados de exemplo (campanha «Crônicas do
   Vale», id `cr`; fichas `lira`, `tomo`, `yara`; notas `n1..n4`; NPCs `npc-maren`, `npc-chefe`,
   `npc-lobo`; convite válido `vale-7k2p`). Barra **Demo** (papel · rede · estado · aparência) +
-  **Roteiro** (11 paradas) no topo de todas as telas.
+  **Roteiro** (12 paradas) no topo de todas as telas.
 - **Mesa (mestre):** cartão «Instale o Mestral neste aparelho» dispensável, apontamento de 1º uso com
   «Entendi», feed com sussurro (→Léo), rolagem **Privada**, handouts (pública com trecho; «Só mestre»
   com título), PV e combate; compositor com **Destinatário**, campo de mensagem, **Expressão:
@@ -173,6 +173,10 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 - **AC-050 — Rota do mestre digitada à mão pelo jogador redireciona com saída.** *Tel.: `#/c/:id/campanha/*`, `#/c/:id/biblioteca/minha*`.* Método: como jogador, colar as URLs do GM. Esperado: redirecionamento/aviso honesto («Só o mestre da mesa faz isso.») **com volta** à Mesa/campanhas — não é beco (AC-038) nem tela em branco. **P0.**
 - **AC-051 — Ficha alheia é leitura para o jogador; dono e GM editam.** *Tel.: Ficha (folha).* Método: como Rafa, abrir ficha própria e ficha de outro (Lira/Tomo/Yara); repetir como mestre. Esperado: jogador edita **só a sua** e vê as outras somente em leitura (sem `Editar`, sem `Cuidar · PV` sobre a alheia); mestre edita todas; na aba Ficha o jogador só tem as suas (`03 §4`). **P0.**
 
+## 1.7 Abertura (splash) — acréscimo do card S
+
+- **AC-106 — Splash de abertura (cold start) com o símbolo da marca.** *Tel.: abertura do app, antes de qualquer rota (`#splash` no protótipo; S0/S0C nos mockups; S0 nos wireframes).* Método: em **aba/sessão nova**, abrir o app em **360×800** e **1280×720**, nos **dois temas**; medir o tempo do splash visível até sumir; repetir dispensando com **toque/clique**, com **Enter** e com **Esc**; recarregar (**F5**) na mesma aba; abrir outra aba; repetir com `prefers-reduced-motion: reduce`; medir o contraste do lockup; conferir overflow. Esperado: aparece **uma vez no cold start** com o símbolo da marca — o hexágono em linha (`#i-dado`) **+ o wordmark «Mestral»**, centralizados sobre o fundo do tema (escuro padrão · claro do dispositivo); **auto-dispensa em ≤ 1,2 s** sem ação; dispensa por **toque/clique/Enter/Esc**; **não bloqueia o app** (a tela seguinte — Entrar/Campanhas/Mesa — já está montada e utilizável; sem armadilha de foco; `role="status"` e texto «Abrindo o Mestral…»); **1× por sessão do app** (`sessionStorage · mestral.splash.visto`; F5 na mesma aba não repete; aba nova repete); **`prefers-reduced-motion`** → sem animação (sem entrada/fade; sai direto); sem flash do tema errado; contraste **AA** nos dois temas (símbolo ≥ 3:1 — 10,10:1 escuro / 5,11:1 claro; wordmark ≥ 4,5:1 — 15,63:1 / 13,78:1); **0 overflow horizontal** em 360 e 1280. **P1.** (Spec: `ux\12-splashscreen.md`; componente C23 do DS.)
+
 ---
 
 # Parte 2 · Critérios por tela/aba
@@ -272,7 +276,7 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 |---|---|---|
 | **P-01** | Servir o protótipo por servidor estático local em porta efêmera: `python3 -m http.server <porta> --directory C:/Users/jonna/Documents/mestral-rpg-ui-driven/ux/07-prototipo`; abrir `index.html` nos **contextos 1280×720 e 360×800** (registrar navegador, versão, DPR e SO de cada contexto). | AC-001, AC-023 |
 | **P-02** | Deixar o banco de exemplo limpo e conhecido: barra **Demo → Reiniciar dados de exemplo**; confirmar «Crônicas do Vale» (id `cr`), 3 fichas, combate ativo «Emboscada na estrada», convite válido `vale-7k2p`. Anotar papel inicial (**Mestre**) e tema inicial (**Escuro**, sem chave salva). | AC-025 |
-| **P-03** | Abrir o **Roteiro** (botão da barra) — as paradas abaixo mapeiam as 11 paradas dele; quando a parada preparar dados, prefira-a a navegar na mão. | — |
+| **P-03** | Abrir o **Roteiro** (botão da barra) — as paradas abaixo mapeiam as 12 paradas dele; quando a parada preparar dados, prefira-a a navegar na mão. | — |
 | **P-04** | **Varredura de layout 360:** em 360×800, aplicar **MED-360** e **MED-ALVO** em cada rota da Parte 2 (36 + 404) e em cada overlay aberto uma vez; repetir em 1280×720. Salvar 1 print por viewport com a tabela de rotas. | AC-001, AC-002, AC-008, AC-009 |
 
 > **Convenções do roteiro.** *Ator*: **M** = mestre, **J** = jogador (Rafa/Lira), **V** = visitante do
@@ -399,7 +403,13 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 | **P-62** | M / ambos | Com rascunho digitado na Mesa e template meio-preenchido, trocar Claro→Escuro→Claro e voltar: nada se perde; ao fim, deixar o tema em **Escuro (padrão)** e registrar o estado final limpo. | AC-032, AC-025 |
 | **P-63** | M / ambos | **Ficha → Editar → Retrato:** enviar PNG ≤ 2 MiB (avatar vira foto na folha e na lista), tentar `.txt` e arquivo > 2 MiB (mensagem, imagem anterior mantida), remover retrato; conferir como jogador (avatar do dono) e como outro jogador (sem a ação). | AC-105 |
 
-## 3.13 Cobertura do roteiro (conferência rápida)
+## 3.13 Abertura (splash — card S)
+
+| Passo | Ator/Vp | Ação | ACs exercitados |
+|---|---|---|---|
+| **P-64** | M+J / 1280+360 | **Abrir o app em aba/sessão nova** e cronometrar o splash (some sozinho em ≤ 1,2 s); repetir **F5** na mesma aba (não repete) e abrir outra aba (repete); dispensar com **toque/clique**, com **Enter** e com **Esc**; repetir no tema **Claro** e com `prefers-reduced-motion: reduce` (sem animação); conferir que a tela seguinte está montada e utilizável (o splash nunca bloqueia) e que o símbolo é o hexágono (`#i-dado`) + «Mestral». Print de cada tema. (Demo → Abertura → Rever splash ou Roteiro, passo 12, reexibe sem recarregar.) | AC-106 |
+
+## 3.14 Cobertura do roteiro (conferência rápida)
 
 | Bloco da noite | Passos | Critérios-centro exercitados |
 |---|---|---|
@@ -415,6 +425,7 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 | Campanha/export/import | P-47–P-50 | AC-097–100, AC-060 |
 | Rede/PWA/estados | P-51–P-54 | AC-037–042 |
 | Tema claro | P-58–P-62 | AC-024–034 |
+| Abertura (splash) | P-64 | AC-106 |
 
 ---
 
@@ -439,7 +450,7 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 |---|---|---|---|---|---|---|
 | AC-001 | 360 sem overflow horizontal | P-04 | OK\|FALHA\|NÃO VERIFICÁVEL | scrollWidth=… innerWidth=… (rotas reprovadas: …) | evidencia\screenshots\360x800\AC-001-lista-rotas.png | |
 | AC-002 | Overlays em 360 | P-04, P-56 | … | … | … | |
-| … (AC-003 … AC-104, todos) … | | | | | | |
+| … (AC-003 … AC-106, todos) … | | | | | | |
 | AC-024…034 (tema) | … | P-58–P-62 | … | MED-TEMA: localStorage.mestral.tema=…; data-tema=…; flash: <sim/não>; contraste mín escuro=… claro=… | AC-029-tema-claro-mesa.png (+ ficha, combate) | |
 
 ## Falhas (detalhe reproduzível)
@@ -467,8 +478,8 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 
 | Viewport | OK | FALHA | NÃO VERIFICÁVEL | Total ACs |
 |---|---|---|---|---|
-| 1280×720 | … | … | … | 104 |
-| 360×800  | … | … | … | 104 |
+| 1280×720 | … | … | … | 106 |
+| 360×800  | … | … | … | 106 |
 
 ## Falhas consolidadas (AC · tela · esperado → obtido · print)
 …(lista; repetir o path do screenshot de cada falha)
@@ -526,3 +537,5 @@ C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0001-abas.md · ADR-
  -> Fundamentos de abas, ajuda, template, compositor/rolagem, cortes, direção visual, testes de morte e V/D
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\07-prototipo\README.md · index.html
  -> Rotas, atores Demo, paradas do Roteiro, simulado × real e conferência do A7 (base do §0 e da Parte 3)
+C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\12-splashscreen.md
+ -> Spec do splash de abertura (card S): símbolo `#i-dado` + «Mestral», 1× por sessão, ≤ 1,2 s, dispensa, reduced-motion, dois temas (AC-106/P-64)

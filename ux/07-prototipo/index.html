@@ -14,6 +14,12 @@
   try{
     if(localStorage.getItem("mestral.tema") === "claro"){ document.documentElement.setAttribute("data-tema","claro"); }
   }catch(e){}
+  /* Splash de abertura (card S): 1× por sessão do app. Decide ANTES do paint:
+     sessão nova → o splash aparece; já visto nesta sessão → .sem-splash esconde no CSS. */
+  try{
+    if(sessionStorage.getItem("mestral.splash.visto") === "1"){ document.documentElement.classList.add("sem-splash"); }
+    else { sessionStorage.setItem("mestral.splash.visto", "1"); }
+  }catch(e){}
 })();
 </script>
 <style>
@@ -138,6 +144,8 @@
   --altura-aba-desktop: 48px;
   --largura-coluna: 880px;
   --largura-dialogo: 520px;
+  --splash-simbolo: 96px;
+  --splash-duracao: 1000ms;
 
   /* ---------- CAMADAS ---------- */
   --z-banner: 10;
@@ -145,6 +153,7 @@
   --z-dock: 30;
   --z-dialogo: 50;
   --z-toast: 60;
+  --z-splash: 70;
 }
 
 /* =====================================================================
@@ -1073,6 +1082,34 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
 }
 
 /* =====================================================================
+   C23 · MARCA «VELA E TINTA» + SPLASH DE ABERTURA (cold start)
+   Cópia do DS; o splash é irmão do app e nunca o bloqueia (card S).
+   ===================================================================== */
+.ms-sr{ position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ms-marca{ display: inline-flex; align-items: center; gap: var(--esp-3); color: var(--cor-texto); }
+.ms-marca__simbolo{
+  width: var(--splash-simbolo); height: var(--splash-simbolo); flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-marca__nome{
+  font-family: var(--fonte-titulo); font-size: var(--t-3xl); line-height: 1; font-weight: var(--peso-maximo);
+  letter-spacing: -.01em; color: var(--cor-texto); white-space: nowrap;
+}
+.ms-splash{
+  position: fixed; inset: 0; z-index: var(--z-splash);
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(var(--esp-6) + env(safe-area-inset-top, 0px)) var(--esp-5) calc(var(--esp-6) + env(safe-area-inset-bottom, 0px));
+  background: var(--cor-fundo); color: var(--cor-texto);
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.ms-splash[hidden]{ display: none; }
+.sem-splash .ms-splash{ display: none; }
+.ms-splash .ms-marca{ animation: ms-splash-marca var(--dur-lenta) var(--ease-saida) both; }
+.ms-splash.is-saindo{ animation: ms-splash-saida var(--dur-media) var(--ease-entrada) both; }
+@keyframes ms-splash-marca{ from{ opacity: 0; transform: scale(.96); } to{ opacity: 1; transform: scale(1); } }
+@keyframes ms-splash-saida{ from{ opacity: 1; } to{ opacity: 0; } }
+
+/* =====================================================================
    MOVIMENTO REDUZIDO — regra global (vale para todo o sistema)
    ===================================================================== */
 @media (prefers-reduced-motion: reduce){
@@ -1083,6 +1120,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
   }
   .ms-girando{ animation: none; border-right-color: currentColor; opacity: .8; }
   .ms-esqueleto{ animation: none; }
+  .ms-splash, .ms-splash .ms-marca, .ms-splash.is-saindo{ animation: none; }
 }
 
 
@@ -1554,6 +1592,15 @@ html.tema-trocando *, html.tema-trocando *::before, html.tema-trocando *::after{
   <symbol id="i-coracao" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z"/></symbol>
   <symbol id="i-pontos" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></symbol>
 </svg>
+
+<!-- Splash de abertura (C23 · card S): irmão do app; some sozinho em ~1 s ou com toque/clique/Enter/Esc -->
+<div id="splash" class="ms-splash" role="status" aria-label="Mestral — abrindo">
+  <span class="ms-marca" aria-hidden="true">
+    <svg class="ms-marca__simbolo" viewBox="0 0 24 24" focusable="false"><use href="#i-dado"></use></svg>
+    <span class="ms-marca__nome">Mestral</span>
+  </span>
+  <span class="ms-sr">Abrindo o Mestral…</span>
+</div>
 <script>
 /* =========================================================================
    Mestral RPG — Protótipo navegável (Card A7) · 00 · Dados de exemplo
@@ -2778,7 +2825,8 @@ var ROTEIRO = [
   { n: 8, t: 'Notas, sessão e crônica', d: 'Como Mestre: Caderno → Nova nota (Só mestre × Pública; Publicar handout), Sessões → Registrar sessão → abrir a crônica. Como jogador: só as públicas.', acao: 'rot-notas' },
   { n: 9, t: 'Exportar e importar', d: 'Como Mestre: Campanha → Ajustes → Exportar dados (baixa JSON, sem sussurros). Depois Campanhas → Importar campanha com o arquivo baixado (ou o exemplo).', acao: 'rot-export' },
   { n: 10, t: 'Queda de rede, leitura offline, reconexão e PWA', d: 'Na Mesa: abra a Demo e mude a rede para Offline. Envie mensagem e role: ficam «guardadas · aguardando conexão». Volte para Online: reconecta, sincroniza e mostra «Conexão restabelecida.». Instalação: cartão no topo da Mesa.', acao: 'rot-rede' },
-  { n: 11, t: 'Ajuda de primeiro uso, dispensar, reabrir e tema', d: 'Apontamentos por aba na 1ª visita («Entendi»); «?» reabre; «Próximo passo» na mesa nova. Em Ajuda → Este dispositivo → Aparência: Escuro (padrão) | Claro, persistido antes do paint.', acao: 'rot-ajuda' }
+  { n: 11, t: 'Ajuda de primeiro uso, dispensar, reabrir e tema', d: 'Apontamentos por aba na 1ª visita («Entendi»); «?» reabre; «Próximo passo» na mesa nova. Em Ajuda → Este dispositivo → Aparência: Escuro (padrão) | Claro, persistido antes do paint.', acao: 'rot-ajuda' },
+  { n: 12, t: 'Splash de abertura (cold start)', d: 'Aparece ao abrir o app (1× por sessão; o botão abaixo revê sem recarregar): símbolo + «Mestral» ao centro, some sozinho em ~1 s ou com toque/clique/Enter/Esc — nunca bloqueia o app. Confira nos dois temas e com prefers-reduced-motion (sem animação).', acao: 'rot-splash' }
 ];
 
 function abrirDemoDialog() {
@@ -2802,6 +2850,9 @@ function abrirDemoDialog() {
       '<button type="button" class="ms-tema__opcao" data-tema-opcao="escuro" aria-pressed="' + (temaAtual() === 'escuro') + '" data-act="tema-set" data-v="escuro">' + ic('lua', 18) + 'Escuro</button>' +
       '<button type="button" class="ms-tema__opcao" data-tema-opcao="claro" aria-pressed="' + (temaAtual() === 'claro') + '" data-act="tema-set" data-v="claro">' + ic('sol', 18) + 'Claro</button></div>' +
       '<p class="dp-nota">Mesma chave do app (<code>localStorage · mestral.tema</code>) e do design system, aplicada antes do paint — vale para os 3 papéis.</p></section>' +
+    '<section class="demo-sec"><h3 class="ap-h3">Abertura (splash)</h3><div class="demo-chips">' +
+      '<button type="button" class="ms-btn ms-btn--secundario" data-act="ver-splash">' + ic('dado', 18) + 'Rever splash (cold start)</button>' +
+      '</div><p class="dp-nota">O splash real aparece ao abrir o app e <b>1× por sessão</b> (<code>sessionStorage · mestral.splash.visto</code>); some em ~1 s ou com toque/clique/Enter/Esc. Aqui você revê sem recarregar.</p></section>' +
     '<section class="demo-sec"><h3 class="ap-h3">Eventos e dados</h3><div class="demo-chips">' +
       '<button type="button" class="ms-chip" data-act="demo-nova-versao">' + ic('atualizar', 16) + 'Simular «nova versão»</button>' +
       '<button type="button" class="ms-chip" data-act="demo-atividade">' + ic('mesa', 16) + 'Simular fala de outro jogador</button>' +
@@ -2814,7 +2865,7 @@ function abrirDemoDialog() {
   abrirDialogo({ titulo: 'Demonstração do protótipo', corpo: corpo });
 }
 function abrirRoteiroDialog() {
-  var corpo = '<p class="ms-dialogo__texto">O roteiro da noite de jogo inteiro, em 11 paradas. Cada botão prepara os dados de exemplo (quando precisa) e leva à tela do passo. Use a barra <b>Demo</b> para trocar papel, rede e estado.</p>' +
+  var corpo = '<p class="ms-dialogo__texto">O roteiro da noite de jogo inteiro, em 12 paradas. Cada botão prepara os dados de exemplo (quando precisa) e leva à tela do passo. Use a barra <b>Demo</b> para trocar papel, rede e estado.</p>' +
     '<ol class="roteiro-lista">' + ROTEIRO.map(function (p) {
       return '<li class="roteiro-item"><div class="roteiro-item__cab"><span class="roteiro-num">' + p.n + '</span><b>' + esc(p.t) + '</b></div>' +
         '<p class="dp-nota">' + p.d + '</p>' +
@@ -6566,6 +6617,7 @@ H['tema-set'] = function (el) { definirTema(el.dataset.v); };
 H['fechar-toast'] = function (el) { var t = el.closest('.ms-toast'); if (t && t.parentNode) t.parentNode.removeChild(t); };
 C['iniciar-sel'] = function () { /* a validação de «ao menos uma ficha» acontece no envio */ };
 H['abrir-demo'] = function () { abrirDemoDialog(); };
+H['ver-splash'] = function () { fecharTodosDialogos(); SPLASH.mostrar(); };
 H['abrir-roteiro'] = function () { abrirRoteiroDialog(); };
 H['demo-papel'] = function (el) { fecharTodosDialogos(); trocarPapel(el.dataset.v); };
 H['demo-rede'] = function (el) { definirRede(el.dataset.v); };
@@ -6616,6 +6668,7 @@ H['rot-combate'] = function () { prepararRoteiro('gm', '#/c/cr/combate'); };
 H['rot-npc'] = function () { prepararRoteiro('gm', '#/c/cr/biblioteca/catalogo/monsters/goblin-boss'); };
 H['rot-notas'] = function () { prepararRoteiro('gm', '#/c/cr/caderno'); };
 H['rot-export'] = function () { prepararRoteiro('gm', '#/c/cr/campanha/ajustes'); };
+H['rot-splash'] = function () { fecharTodosDialogos(); SPLASH.mostrar(); };
 H['rot-rede'] = function () {
   garantirCampanhaDemo();
   S.db.demoPapel = 'player'; S.db.usuario = 'u-rafa'; S.db.ativaId = 'cr';
@@ -6630,6 +6683,71 @@ H['rot-ajuda'] = function () {
   toast('Apontamentos religados: a Mesa mostra o de primeiro uso. O «?» abre Ajuda → Aparência (tema).', { tipo: 'info' });
 };
 
+
+/* =========================================================================
+   12b · Splash de abertura (card S) — 1× por sessão, nunca bloqueia o app
+   O app renderiza por baixo; o splash é só uma camada que sai sozinha
+   (--splash-duracao, incluindo o fade de --dur-media) ou via toque/clique/Enter/Esc.
+   ========================================================================= */
+var SPLASH = (function () {
+  var el = null;
+  var timers = [];
+  var ativo = false;
+
+  function reduzMovimento() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function lerMs(nome, padrao) {
+    try {
+      var v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(nome));
+      return v > 0 ? v : padrao;
+    } catch (e) { return padrao; }
+  }
+  function limpar() { timers.forEach(clearTimeout); timers = []; }
+  function duracaoTotal() { return lerMs('--splash-duracao', 1000); }
+  function fadeMs() { return reduzMovimento() ? 0 : lerMs('--dur-media', 180); }
+
+  function dispensar() {
+    if (!el || !ativo) return;
+    ativo = false;
+    limpar();
+    document.removeEventListener('keydown', aoTeclar);
+    el.removeEventListener('pointerdown', dispensar);
+    var fade = fadeMs();
+    if (!fade) { el.hidden = true; el.classList.remove('is-saindo'); return; }
+    el.classList.add('is-saindo');
+    timers.push(setTimeout(function () {
+      el.hidden = true;
+      el.classList.remove('is-saindo');
+    }, fade));
+  }
+  function aoTeclar(ev) {
+    if (ev.key === 'Enter' || ev.key === 'Escape' || ev.key === ' ' || ev.key === 'Spacebar') {
+      if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+        /* o splash não é controle: evita acionar por acidente o primeiro botão do app */
+        ev.preventDefault();
+      }
+      dispensar();
+    }
+  }
+  function mostrar() {
+    if (!el) el = document.getElementById('splash');
+    if (!el) return;
+    if (ativo) return;
+    limpar();
+    document.documentElement.classList.remove('sem-splash');
+    el.hidden = false;
+    el.classList.remove('is-saindo');
+    ativo = true;
+    try { sessionStorage.setItem('mestral.splash.visto', '1'); } catch (e) {}
+    var total = duracaoTotal();
+    var fade = fadeMs();
+    timers.push(setTimeout(dispensar, Math.max(0, total - fade)));
+    el.addEventListener('pointerdown', dispensar);
+    document.addEventListener('keydown', aoTeclar);
+  }
+  return { mostrar: mostrar, dispensar: dispensar, duracaoTotal: duracaoTotal, ativo: function () { return ativo; } };
+})();
 
 /* =========================================================================
    13 · Boot: estado inicial, listeners globais e visualViewport
@@ -6756,6 +6874,14 @@ H['rot-ajuda'] = function () {
     try { history.replaceState(null, '', '#/'); } catch (e) { location.hash = '/'; }
   }
   render();
+
+  /* cold start: o <head> já decidiu (sem-splash quando já visto nesta sessão) */
+  if (document.documentElement.classList.contains('sem-splash')) {
+    var spOculto = document.getElementById('splash');
+    if (spOculto) spOculto.hidden = true;
+  } else {
+    SPLASH.mostrar();
+  }
 })();
 
 </script>

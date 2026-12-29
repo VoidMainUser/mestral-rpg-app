@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <title>Mestral RPG · Design system A5 — direção visual «Vela e tinta»</title>
-<meta name="description" content="Design system da reconstrução UI-driven do Mestral RPG (Card A5 + tema claro do card T): tokens escuro (padrão) e claro, 22 componentes com todos os estados, contraste AA medido nos dois temas e alvos ≥ 44 px.">
+<meta name="description" content="Design system da reconstrução UI-driven do Mestral RPG (Card A5 + tema claro do card T): tokens escuro (padrão) e claro, 23 componentes com todos os estados, contraste AA medido nos dois temas e alvos ≥ 44 px.">
 <link rel="icon" href="data:,">
 <script>
 /* Tema aplicado ANTES do primeiro paint (sem piscar). Padrão = escuro; NADA liga o claro sozinho
@@ -138,6 +138,8 @@
   --altura-aba-desktop: 48px;
   --largura-coluna: 880px;
   --largura-dialogo: 520px;
+  --splash-simbolo: 96px;
+  --splash-duracao: 1000ms;
 
   /* ---------- CAMADAS ---------- */
   --z-banner: 10;
@@ -145,6 +147,7 @@
   --z-dock: 30;
   --z-dialogo: 50;
   --z-toast: 60;
+  --z-splash: 70;
 }
 
 /* =====================================================================
@@ -1046,6 +1049,37 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
 .ds-nav__tema-rot{ font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--cor-texto-3); font-weight: var(--peso-forte); white-space: nowrap; }
 
 /* =====================================================================
+   C23 · MARCA «VELA E TINTA» + SPLASH DE ABERTURA (cold start)
+   Geometria única: o hexágono do sprite (#i-dado) — nada é redesenhado.
+   ===================================================================== */
+.ms-sr{ position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ms-marca{ display: inline-flex; align-items: center; gap: var(--esp-3); color: var(--cor-texto); }
+.ms-marca__simbolo{
+  width: var(--splash-simbolo); height: var(--splash-simbolo); flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-marca__nome{
+  font-family: var(--fonte-titulo); font-size: var(--t-3xl); line-height: 1; font-weight: var(--peso-maximo);
+  letter-spacing: -.01em; color: var(--cor-texto); white-space: nowrap;
+}
+.ms-splash{
+  position: fixed; inset: 0; z-index: var(--z-splash);
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(var(--esp-6) + env(safe-area-inset-top, 0px)) var(--esp-5) calc(var(--esp-6) + env(safe-area-inset-bottom, 0px));
+  background: var(--cor-fundo); color: var(--cor-texto);
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.ms-splash[hidden]{ display: none; }
+.ms-splash .ms-marca{ animation: ms-splash-marca var(--dur-lenta) var(--ease-saida) both; }
+.ms-splash.is-saindo{ animation: ms-splash-saida var(--dur-media) var(--ease-entrada) both; }
+@keyframes ms-splash-marca{ from{ opacity: 0; transform: scale(.96); } to{ opacity: 1; transform: scale(1); } }
+@keyframes ms-splash-saida{ from{ opacity: 1; } to{ opacity: 0; } }
+.ds-splash-palco{ position: relative; width: 100%; max-width: 360px; height: 220px; overflow: hidden; border: 1px solid var(--cor-linha-forte); border-radius: var(--raio-lg); }
+.ds-splash-palco .ms-splash{ position: absolute; cursor: default; }
+.ds-marca-icone{ display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: var(--raio-lg); background: var(--cor-fundo); border: 1px solid var(--cor-linha-forte); }
+.ds-marca-icone svg{ width: 48px; height: 48px; color: var(--cor-primaria); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* =====================================================================
    RESPONSIVO DO DOCUMENTO
    ===================================================================== */
 @media (max-width: 860px){
@@ -1083,6 +1117,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
   }
   .ms-girando{ animation: none; border-right-color: currentColor; opacity: .8; }
   .ms-esqueleto{ animation: none; }
+  .ms-splash, .ms-splash .ms-marca, .ms-splash.is-saindo{ animation: none; }
 }
 
 </style>
@@ -1119,7 +1154,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
 <header class="ds-topo" id="topo">
   <p class="ds-kicker">Mestral RPG · Reconstrução UI-driven · Fase A (UX) · Card A5</p>
   <h1>Direção visual <em>«Vela e tinta»</em> — design system</h1>
-  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. <b>O escuro é o padrão</b>; o <b>tema claro</b> («papel ao sol») é opção do dispositivo e usa <b>os mesmos tokens</b>, sobrescritos em <code>[data-tema="claro"]</code> — ADR-0009. Aqui estão os <b><span data-total-tokens>97</span> tokens</b>, os <b><span data-total-componentes>22</span> componentes com todos os estados</b>, o <b>contraste AA medido nos dois temas</b> e os <b>alvos ≥ 44 px</b> que o frontend e os mockups (A6) vão consumir.</p>
+  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. <b>O escuro é o padrão</b>; o <b>tema claro</b> («papel ao sol») é opção do dispositivo e usa <b>os mesmos tokens</b>, sobrescritos em <code>[data-tema="claro"]</code> — ADR-0009. Aqui estão os <b><span data-total-tokens>100</span> tokens</b>, os <b><span data-total-componentes>23</span> componentes com todos os estados</b>, o <b>contraste AA medido nos dois temas</b> e os <b>alvos ≥ 44 px</b> que o frontend e os mockups (A6) vão consumir.</p>
 
   <div class="ds-nota">
     <div>
@@ -1134,8 +1169,8 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
         <li><a href="#direcao">Direção</a> — a amostra 360×800 da Mesa e a paleta.</li>
         <li><a href="#contraste">Contraste AA</a> — razões <b>medidas no navegador</b>.</li>
         <li><a href="#alvos">Alvos</a> — medidas reais dos componentes (≥ 44 px).</li>
-        <li><a href="#componentes">Componentes</a> — 22 fichas com estados + anatomia (C22 = controle de tema).</li>
-        <li><a href="#tema">Tema claro</a> — tokens em 2.11, contraste nos dois temas em 3 e o C22 em 5.</li>
+        <li><a href="#componentes">Componentes</a> — 23 fichas com estados + anatomia (C22 = controle de tema; C23 = marca e splash).</li>
+        <li><a href="#tema">Tema claro</a> — tokens em 2.11, contraste nos dois temas em 3 e o C22/C23 em 5.</li>
       </ul>
     </div>
     <div>
@@ -1143,7 +1178,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
       <p>Vem de <code>ux/03-arquitetura-informacao.md</code> (abas, ajuda, estados), <code>ux/04-wireframes</code> (P1–P7) e ADR-0001..0005. Folha em branco: nada da interface original foi olhado. Fase A: sem código de produção. A direção está em <code>decisoes/ADR-0006-direcao-visual.md</code> e o tema claro em <code>decisoes/ADR-0009-tema-claro.md</code>.</p>
     </div>
   </div>
-  <p class="ds-base">Data: 2026-12-29 · <span data-total-tokens>97</span> tokens (escuro = <code>:root</code>; claro = sobrescrita de 44 em <code>[data-tema="claro"]</code>) · <span data-total-componentes>22</span> componentes · seções: Direção · Tokens · Contraste AA · Alvos · Componentes · Como consumir · Verificação. · <b>Tema desta página:</b> use o alternador na barra fixa (padrão = escuro).</p>
+  <p class="ds-base">Data: 2026-12-29 · <span data-total-tokens>100</span> tokens (escuro = <code>:root</code>; claro = sobrescrita de 44 em <code>[data-tema="claro"]</code>) · <span data-total-componentes>23</span> componentes · seções: Direção · Tokens · Contraste AA · Alvos · Componentes · Como consumir · Verificação. · <b>Tema desta página:</b> use o alternador na barra fixa (padrão = escuro).</p>
 </header>
 
 <nav class="ds-nav" aria-label="Índice do design system">
@@ -1263,7 +1298,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
           <span class="ms-dock__item"><svg class="ms-icone" aria-hidden="true"><use href="#i-biblioteca"/></svg>Biblioteca</span>
         </div>
       </div>
-      <figcaption class="ds-fig__legenda"><b>Amostra 360×800</b> (1:1; só uma amostra de direção — as telas completas são do card A6). Os componentes usados aqui estão nas fichas C1–C22 (o tema troca a paleta, não o desenho).</figcaption>
+      <figcaption class="ds-fig__legenda"><b>Amostra 360×800</b> (1:1; só uma amostra de direção — as telas completas são do card A6). Os componentes usados aqui estão nas fichas C1–C23 (o tema troca a paleta, não o desenho).</figcaption>
     </figure>
 
     <div>
@@ -1299,8 +1334,8 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
 <!-- ============================================================ 2 · TOKENS -->
 <section id="tokens" class="ds-secao" aria-labelledby="tokens-t">
   <h2 id="tokens-t">2 · Tokens — valores nomeados em CSS custom properties</h2>
-  <p class="ds-p">Todos os valores vivem no <code>:root</code> deste arquivo (<b><span data-total-tokens>97</span> tokens</b>, contados pelo próprio JS). Componentes e mockups consomem <b>só tokens</b> — nenhum hex solto fora do <code>:root</code> (nem no tema claro). Nomes em pt-BR; <code>--esp-*</code> multiplica 4 px; <code>--t-*</code> é a escala tipográfica.</p>
-  <p class="ds-p"><b>Dois temas, os mesmos nomes:</b> o <code>:root</code> é o <b>escuro (padrão)</b>; <code>html[data-tema="claro"]</code> sobrescreve <b>44 dos 97 tokens</b> (cor e sombra — tipografia, espaço, raio, movimento, medidas e camadas são iguais nos dois). As tabelas 2.1–2.5 mostram os valores do <b>escuro</b>; a <a href="#tema-claro">2.11</a> lista a sobrescrita do <b>claro</b> lado a lado. Nenhum componente é duplicado — todo <code>.ms-*</code> lê os mesmos nomes.</p>
+  <p class="ds-p">Todos os valores vivem no <code>:root</code> deste arquivo (<b><span data-total-tokens>100</span> tokens</b>, contados pelo próprio JS). Componentes e mockups consomem <b>só tokens</b> — nenhum hex solto fora do <code>:root</code> (nem no tema claro). Nomes em pt-BR; <code>--esp-*</code> multiplica 4 px; <code>--t-*</code> é a escala tipográfica.</p>
+  <p class="ds-p"><b>Dois temas, os mesmos nomes:</b> o <code>:root</code> é o <b>escuro (padrão)</b>; <code>html[data-tema="claro"]</code> sobrescreve <b>44 dos 100 tokens</b> (cor e sombra — tipografia, espaço, raio, movimento, medidas e camadas são iguais nos dois). As tabelas 2.1–2.5 mostram os valores do <b>escuro</b>; a <a href="#tema-claro">2.11</a> lista a sobrescrita do <b>claro</b> lado a lado. Nenhum componente é duplicado — todo <code>.ms-*</code> lê os mesmos nomes.</p>
 
   <h3 class="ds-sub">2.1 · Cor — superfícies e estrutura</h3>
   <div class="ds-tabela-rolagem">
@@ -1474,6 +1509,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
           <tr><td class="ds-token">--z-dock</td><td class="num">30</td><td class="mut">Abas inferiores</td></tr>
           <tr><td class="ds-token">--z-dialogo</td><td class="num">50</td><td class="mut">Diálogo/folha</td></tr>
           <tr><td class="ds-token">--z-toast</td><td class="num">60</td><td class="mut">Avisos efêmeros acima de tudo</td></tr>
+          <tr><td class="ds-token">--z-splash</td><td class="num">70</td><td class="mut">Splash de abertura (C23) — acima de tudo; some sozinho</td></tr>
         </tbody>
       </table>
     </div>
@@ -1507,16 +1543,18 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
         <tr><td class="ds-token">--altura-aba-desktop</td><td class="num">48px</td><td class="mut">Abas no topo</td></tr>
         <tr><td class="ds-token">--largura-coluna</td><td class="num">880px</td><td class="mut">Coluna de conteúdo no desktop (feed, ficha, caderno)</td></tr>
         <tr><td class="ds-token">--largura-dialogo</td><td class="num">520px</td><td class="mut">Diálogo/folha no desktop (no celular: folha inferior)</td></tr>
+        <tr><td class="ds-token">--splash-simbolo</td><td class="num">96px</td><td class="mut">Lado do hexágono da marca no splash (C23)</td></tr>
+        <tr><td class="ds-token">--splash-duracao</td><td class="num">1000ms</td><td class="mut">Tempo total do splash na tela, incluindo o fade (fade = <code>--dur-media</code>; teto de 1,2 s do AC-106)</td></tr>
       </tbody>
     </table>
   </div>
   <p class="ds-p" style="font-size:var(--t-sm)">Ponto de virada mobile → desktop: <b>768 px</b> (o menor tablet em retrato). É uma <i>media query</i> fixa — CSS não aceita custom property em <code>@media</code> —, não um token.</p>
 
-  <h3 class="ds-sub" id="tema-claro">2.11 · Tema claro — sobrescrita dos mesmos tokens (44 de 97)</h3>
+  <h3 class="ds-sub" id="tema-claro">2.11 · Tema claro — sobrescrita dos mesmos tokens (44 de 100)</h3>
   <p class="ds-p">O tema claro não é um segundo design: é o bloco <code>html[data-tema="claro"]{ … }</code> no topo deste arquivo, com os <b>mesmos nomes</b> do <code>:root</code> (escuro = padrão). Muda só cor e sombra: <b>papel quente</b> no lugar da tinta (fundo <code>#ece3d0</code> → cartão <code>#faf5e9</code> → campo <code>#fffcf4</code> → pressionado <code>#e4d9c1</code>), tinta escura no lugar do pergaminho, <b>âmbar fundo</b> <code>#82540a</code> (o âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel: só 1,73:1) com texto <code>#fffdf7</code>, luar profundo <code>#1f5f99</code> no foco, trio semântico em tons escuros sobre fundos tingidos claros e os 6 participantes em tons profundos. Hover/pressionado do primário escurecem (em vez de clarear) e o destrutivo é o mesmo lacre <code>#b23a31</code>. Aplicação: <code>data-tema="claro"</code> no <code>&lt;html&gt;</code>, antes do paint, só por escolha do dispositivo (C22, ADR-0009).</p>
   <div class="ds-tabela-rolagem">
     <table class="ds-tabela">
-      <caption>Tokens sobrescritos em <code>html[data-tema="claro"]</code> — 44 de 97 (os outros 53 são iguais nos dois temas)</caption>
+      <caption>Tokens sobrescritos em <code>html[data-tema="claro"]</code> — 44 de 100 (os outros 56 são iguais nos dois temas)</caption>
       <thead><tr><th>Token</th><th>Escuro (<code>:root</code>, padrão)</th><th>Claro (<code>[data-tema="claro"]</code>)</th><th>Uso</th></tr></thead>
       <tbody>
         <tr><td class="ds-token">--cor-fundo</td><td class="num">#12100d</td><td class="num">#ece3d0</td><td class="mut">Fundo do app</td></tr>
@@ -1699,7 +1737,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
 
 <!-- ============================================================ 5 · COMPONENTES -->
 <section id="componentes" class="ds-secao" aria-labelledby="componentes-t">
-  <h2 id="componentes-t">5 · Componentes — <span data-total-componentes>21</span> fichas com todos os estados</h2>
+  <h2 id="componentes-t">5 · Componentes — <span data-total-componentes>23</span> fichas com todos os estados</h2>
   <p class="ds-p">Cada ficha traz três coisas: <b>palco de estados</b> (normal · hover · focus-visible · pressionado · desabilitado · carregando · erro · vazio — os que existem para aquele componente), <b>exemplo vivo</b> para testar com mouse e teclado, e <b>anatomia</b> (estrutura, <code>aria</code>, foco, teclado e consumo). O palco usa <code>--cor-fundo</code>, o mesmo fundo do app.</p>
   <p class="ds-p" style="font-size:var(--t-sm)"><b>Convenção de estado:</b> <code>.is-hover</code>, <code>.is-foco</code>, <code>.is-pressionado</code>, <code>.is-desabilitado</code>, <code>.is-carregando</code>, <code>.is-ativa</code> existem <b>só para congelar o estado neste documento</b> — a regra CSS é a mesma dos pseudo-estados reais (<code>:hover</code>, <code>:focus-visible</code>, <code>:active</code>). Em produção o estado vem de pseudo-classe + <code>disabled</code>/<code>aria-*</code>. Nada depende de hover: todo controle abre por clique, toque, Enter ou Espaço.</p>
 
@@ -3382,6 +3420,101 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
   </details>
 </article>
 
+<!-- C23 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c23" aria-labelledby="c23-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C23</p>
+    <h3 id="c23-t">Marca «Vela e tinta» e splash de abertura (cold start)</h3>
+    <p class="ds-comp__desc">A <b>marca</b> é o hexágono em linha do sprite — <code>#i-dado</code>, o mesmo desenho do símbolo de rolagem: contorno hexagonal, hexágono concêntrico e seis nervuras radiais — em <code>--cor-primaria</code> (âmbar de chama), ao lado do wordmark <b>«Mestral»</b> em <code>--fonte-titulo</code>. <b>Não há segundo símbolo</b>: o splash e o ícone do PWA usam exatamente essa geometria. O <b>splash</b> (<code>.ms-splash</code>) abre o app no <b>cold start</b> (web e mobile; no PWA instalado é o mesmo fluxo): fundo <code>--cor-fundo</code> (escuro padrão; claro pela paleta do dispositivo), marca centralizada, <b>dispensa automática em ~1 s</b> (<code>--splash-duracao: 1000ms</code> incluindo o fade de <code>--dur-media</code>; teto de 1,2 s do AC-106) e também a qualquer toque/clique ou <kbd>Enter</kbd>/<kbd>Esc</kbd>/<kbd>Espaço</kbd>. <b>Nunca bloqueia o app</b>: o app já está pintado por baixo e o splash é só uma camada <code>position: fixed</code> em <code>--z-splash</code> que sai e devolve a tela seguinte (sem foco preso). <code>prefers-reduced-motion</code> desliga toda a animação. Wordmark: só «Mestral» — <b>sem subtítulo</b> «RPG» (o título do documento e o rodapé dizem Mestral RPG).</p>
+  </div>
+  <div class="ds-palco" role="group" aria-label="Marca e splash — exemplos">
+    <div class="ds-estado" style="align-items:flex-start;gap:8px;flex-direction:column">
+      <span class="ds-estado__rotulo">Marca no splash (tema atual da página)</span>
+      <span class="ms-marca" role="img" aria-label="Mestral — símbolo do hexágono em linha e o nome Mestral">
+        <svg class="ms-marca__simbolo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg>
+        <span class="ms-marca__nome">Mestral</span>
+      </span>
+    </div>
+    <div class="ds-estado" style="align-items:flex-start;gap:8px;flex-direction:column">
+      <span class="ds-estado__rotulo">Símbolo exportável (ícone PWA / favicon)</span>
+      <span class="ds-marca-icone" role="img" aria-label="Símbolo do Mestral — hexágono âmbar">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg>
+      </span>
+    </div>
+    <div class="ds-estado" style="align-items:flex-start;gap:8px;flex-direction:column">
+      <span class="ds-estado__rotulo">Splash em mini-palco (estático; na abertura ocupa a viewport)</span>
+      <div class="ds-splash-palco">
+        <div class="ms-splash" aria-hidden="true">
+          <span class="ms-marca">
+            <svg class="ms-marca__simbolo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg>
+            <span class="ms-marca__nome">Mestral</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ds-vivo">
+    <p class="ds-vivo__rotulo">Ao vivo — a marca e o splash leem só tokens: alterne «Tema da página: Escuro | Claro» na barra fixa (C22) e veja os dois temas sem duplicar componente</p>
+    <div class="ds-vivo__linha">
+      <span class="ms-marca"><svg class="ms-marca__simbolo" style="width:44px;height:44px" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-marca__nome" style="font-size:var(--t-xl)">Mestral</span></span>
+      <span class="ms-selo ms-selo--neutro">Símbolo = #i-dado · wordmark = «Mestral»</span>
+    </div>
+    <p class="ds-vivo__saida" id="c23-saida" role="status" aria-live="polite">Escuro: âmbar <code>--cor-primaria</code> sobre <code>--cor-fundo</code> (10,10:1); Claro: âmbar fundo sobre papel (5,11:1). O wordmark é <code>--cor-texto</code> (15,63:1 / 13,78:1).</p>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C23 · Marca e splash</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;!-- head: decide 1× por sessão antes do paint (junto do tema) --&gt;
+&lt;script&gt;
+  try{
+    if(sessionStorage.getItem("mestral.splash.visto") === "1")
+      document.documentElement.classList.add("sem-splash");
+    else
+      sessionStorage.setItem("mestral.splash.visto", "1");
+  }catch(e){}
+&lt;/script&gt;
+&lt;style&gt;.sem-splash .ms-splash{ display:none; }&lt;/style&gt;
+
+&lt;!-- splash: irmão do app, nunca dentro dele nem no lugar dele --&gt;
+&lt;div id="splash" class="ms-splash" role="status" aria-label="Mestral — abrindo"&gt;
+  &lt;span class="ms-marca" aria-hidden="true"&gt;
+    &lt;svg class="ms-marca__simbolo" viewBox="0 0 24 24"&gt;&lt;use href="#i-dado"&gt;&lt;/use&gt;&lt;/svg&gt;
+    &lt;span class="ms-marca__nome"&gt;Mestral&lt;/span&gt;
+  &lt;/span&gt;
+  &lt;span class="ms-sr"&gt;Abrindo o Mestral…&lt;/span&gt;
+&lt;/div&gt;
+
+&lt;!-- dispensa: toque/clique + Enter/Esc/Espaço; auto em (--splash-duracao - --dur-media) --&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li><code>role="status"</code> + <code>aria-label="Mestral — abrindo"</code> no contêiner; a marca visual é decorativa (<code>aria-hidden</code>) e há texto visualmente oculto «Abrindo o Mestral…». O splash <b>não é diálogo</b>, não tem <code>aria-modal</code> nem prende foco.</li>
+        <li>Ao dispensar, a camada é escondida (<code>hidden</code>) — a tela seguinte (Mesa, Campanhas ou Entrar) já estava montada e assume sem reanunciar a página.</li>
+        <li>O foco nunca é movido <i>para</i> o splash; ao sair, o foco continua onde o app o colocou (skip-link → conteúdo, AC-016).</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>Nenhum controle focável dentro do splash: a dispensa é global — <kbd>Enter</kbd>, <kbd>Esc</kbd>, <kbd>Espaço</kbd>, toque ou clique em qualquer ponto.</li>
+        <li>Sem armadilha de foco: Tab segue para o app debaixo, que nunca é desabilitado («nunca bloqueia o app»).</li>
+        <li>Com <code>prefers-reduced-motion: reduce</code>: sem escala/fade de entrada e sem fade de saída (a regra global do DS zera as animações; o splash sai direto no tempo).</li>
+      </ul></div>
+      <div><h4>SVG exportável (ícone instalável do PWA)</h4><pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="192" height="192" role="img" aria-label="Mestral"&gt;
+  &lt;rect width="24" height="24" fill="#12100d"/&gt;
+  &lt;g fill="none" stroke="#f0b24a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"&gt;
+    &lt;path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/&gt;
+    &lt;path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/&gt;
+    &lt;path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+        <p style="font-size:var(--t-sm);color:var(--cor-texto-2);margin:6px 0 0">Mesmos três <code>path</code> de <code>#i-dado</code>; fundo tinta e traço âmbar (o par de 10,10:1). O manifest do PWA (Fase B) usa este SVG/nos tamanhos 192 e 512.</p>
+      </div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-splash</code> (+ <code>.is-saindo</code>), <code>.ms-marca</code>, <code>.ms-marca__simbolo</code>, <code>.ms-marca__nome</code>, <code>.ms-sr</code>.</li>
+        <li>Tokens: <code>--cor-fundo</code>, <code>--cor-primaria</code>, <code>--cor-texto</code>, <code>--fonte-titulo</code>, <code>--t-3xl</code>, <code>--splash-simbolo</code>, <code>--splash-duracao</code>, <code>--dur-media</code>, <code>--dur-lenta</code>, <code>--ease-saida</code>, <code>--ease-entrada</code>, <code>--esp-3</code>, <code>--esp-5</code>, <code>--esp-6</code>, <code>--z-splash</code>.</li>
+        <li>Frequência: <b>1× por sessão do app</b> (<code>sessionStorage.mestral.splash.visto = "1"</code>; nova aba/janela abre uma sessão nova e mostra de novo). Só no <b>cold start</b> — nunca em navegação interna nem em recarregar a mesma sessão.</li>
+        <li>Offline: é CPU/CSS puro (sprite inline, fontes do sistema) — aparece igual sem rede; não espera servidor e não bloqueia a leitura guardada no aparelho.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
 </section>
 
 <!-- ============================================================ 6 · CONSUMO -->
@@ -3435,6 +3568,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
         <tr><td>Estados: carregando / erro / offline / vazio / diálogo destrutivo</td><td class="mut"><code>.ms-esqueleto-lista</code> (C17) · <code>.ms-alerta</code> + <code>.ms-banner</code> (C18) · <code>.ms-vazio</code> (C16) · <code>.ms-dialogo</code> (C15) · <code>.ms-toast</code> (C14)</td></tr>
         <tr><td>Ajuda de primeiro uso</td><td class="mut"><code>.ms-proximo-passo</code> + <code>.ms-passos</code> + <code>.ms-apontamento</code> (C19)</td></tr>
         <tr><td>Ajuda → «Este dispositivo» → Aparência (tema claro)</td><td class="mut"><code>.ms-tema</code> + <code>.ms-tema__opcao</code> (C22) num cartão; estado em <code>html[data-tema="claro"]</code> aplicado antes do paint</td></tr>
+        <tr><td>Abertura: splash de cold start (web e mobile)</td><td class="mut"><code>.ms-splash</code> + <code>.ms-marca</code> + <code>.ms-marca__simbolo</code> (<code>#i-dado</code>) + <code>.ms-marca__nome</code> «Mestral» (C23) · <code>--splash-duracao</code> · <code>--splash-simbolo</code> · <code>--z-splash</code> · 1× por sessão (<code>sessionStorage.mestral.splash.visto</code>)</td></tr>
       </tbody>
     </table>
   </div>
@@ -3472,7 +3606,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
   <p class="ds-p"><b>Como este arquivo foi conferido:</b> servido por <code>python3 -m http.server</code> e aberto em <b>Chrome headless 159</b> em três larguras — <b>1440×1000</b> (desktop), <b>390×844</b> e <b>360×800</b> (emulação de dispositivo via CDP, 1×) — com o JS executando e recarga sem cache a cada ajuste. Contraste e alvos são calculados no próprio arquivo (<code>getComputedStyle</code> e <code>getBoundingClientRect</code>), <b>nos dois temas</b>: o JS mede com a página no escuro, repete com <code>data-tema="claro"</code> e devolve o tema escolhido na sequência. Os números foram lidos do navegador para o registro do card (<code>window.__medicao</code>).</p>
   <div class="ds-resumo" aria-label="Resumo da verificação">
     <div><span>Tokens no <code>:root</code></span><b data-total-tokens>97</b></div>
-    <div><span>Componentes (C1–C22)</span><b data-total-componentes>22</b></div>
+    <div><span>Componentes (C1–C23)</span><b data-total-componentes>23</b></div>
     <div><span>Pares de contraste por tema</span><b>53 × 2</b></div>
     <div><span>Alvos medidos por tema</span><b>18 × 2</b></div>
     <div><span>Recursos externos</span><b>0</b></div>
@@ -3486,6 +3620,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
     <li><b>Layout:</b> sem rolagem horizontal no documento em 1440, 390 e 360 px, nos dois temas (barra fixa com o alternador de tema cabe em 360: 62 px de altura, botões 90×44 e 81×44); tabelas e blocos de código rolam dentro do próprio contêiner quando não cabem; o compositor de duas linhas cabe em 360 px sem quebrar (48 + 48).</li>
     <li><b>JS:</b> <code>node --check</code> sem erros; botão carrega e volta; campo valida e limpa o erro; chips anunciam o valor; abas trocam <code>aria-current</code>; sub-abas respondem a ←/→/Home/End; dock troca de aba e o badge «3 novas» limpa; diálogo nativo abre com foco no campo, habilita com o nome exato, fecha e devolve o foco; toast de sucesso some sozinho (~6 s), erro fica com «Tentar de novo»; «Entendi» dispensa o apontamento; «Rolar» mostra «Rolando…» (sem total) e vira o cartão oficial; o controle de tema troca a página e persiste.</li>
     <li><b><code>prefers-reduced-motion</code>:</b> emulada via CDP (<code>Emulation.setEmulatedMedia</code>): giro e pulso do esqueleto param e as transições caem para 0,01 ms.</li>
+    <li><b>C23 · marca e splash:</b> hexágono = <code>#i-dado</code> (mesmos <code>path</code> do sprite) + wordmark «Mestral» em <code>--fonte-titulo</code> <code>--t-3xl</code>; símbolo em <code>--cor-primaria</code> sobre <code>--cor-fundo</code> (10,10:1 escuro · 5,11:1 claro, pares já medidos na tabela 3); canais do símbolo ≥ 3:1 nos dois temas. Splash: <code>--splash-duracao: 1000ms</code>, 1× por sessão, dispensável (toque/clique/Enter/Esc/Espaço), <code>prefers-reduced-motion</code> sem animação — revalidado no protótipo (<code>evidencia/pos-splash.md</code>).</li>
   </ul>
   <h3 class="ds-sub">Não verificado (e por quê)</h3>
   <ul class="ds-lista-solta">
@@ -3494,6 +3629,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
     <li><b>Firefox:</b> renderização de <code>::backdrop</code> do <code>&lt;dialog&gt;</code>, <code>color-mix()</code> na barra fixa e focos em <code>:focus-visible</code> não foram conferidos (há <code>background</code> de fallback opaco antes do <code>color-mix</code>).</li>
     <li><b>Zoom 200% / reflow</b> e <b>alto contraste do Windows</b>: não medidos (o tema claro usa o mesmo layout; nenhum par foi testado em modo de contraste forçado do SO).</li>
     <li><b>Contraste em fotos/retratos</b>: o DS não usa imagem; o avatar é cor + iniciais. O protótipo (A11/R-03) acrescenta o estado com foto (<code>.ms-avatar--foto</code> + <code>.ms-avatar__foto</code>, iniciais de reserva) — contraste de texto <i>sobre</i> foto não é medido aqui.</li>
+    <li><b>Splash em aparelho real / PWA instalado:</b> o tempo de exibição, o toque e o leitor de tela foram conferidos em Chromium headless (protótipo); splash nativo do sistema operacional na abertura de um PWA instalado, <code>safe-area</code> real e leitor de tela ficam para aparelho físico na Fase B.</li>
     <li><b><code>prefers-color-scheme</code>:</b> deliberadamente não usado para trocar o tema (ADR-0009); o comportamento do SO em si não foi medido porque não altera o app.</li>
   </ul>
 </section>

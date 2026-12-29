@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mestral RPG · Wireframes lo-fi anotados (A4) — 1280×720 e 360×800</title>
-<meta name="description" content="Wireframes lo-fi anotados da reconstrução UI-driven do Mestral RPG: 57 telas em 360×800 e 1280×720, com anotações de foco, estados e prioridade.">
+<meta name="description" content="Wireframes lo-fi anotados da reconstrução UI-driven do Mestral RPG: 58 telas em 360×800 e 1280×720, com anotações de foco, estados e prioridade.">
 <style>
 :root{
   --ink:#1b1b1b; --ink2:#3d3d3a; --ink3:#5e5e5a; --ink4:#7c7c77;
@@ -216,6 +216,13 @@ body[data-view="d"] .fw-wrap--m{display:none}
 .wf-sh-h b{font-size:17px;line-height:1.2}
 .wf-sh-h .x{width:44px;height:44px;display:grid;place-items:center;border:1.5px solid #c9c8c4;border-radius:9px;font-size:18px;flex:none}
 .wf-sh-b{display:flex;flex-direction:column;gap:9px;min-height:0;overflow:hidden}
+
+/* splash de abertura (lo-fi cinza; sem cor de marca) */
+.wf.wf-splash{background:#fff}
+.wf-splash__centro{flex:1;display:flex;align-items:center;justify-content:center;gap:14px;min-height:0}
+.wf-splash__simbolo{width:96px;height:96px;flex:none;stroke:#1b1b1b;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wf-splash__nome{font:700 34px/1 Georgia,"Times New Roman",serif;letter-spacing:-.01em}
+.wf-splash__nota{flex:none;margin:0;padding:0 16px 16px;text-align:center;font:600 11px/1.35 var(--mono);color:#555}
 
 /* autenticação / sem shell */
 .wf-authbar{flex:none;height:52px;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1.5px solid #1b1b1b}
@@ -444,7 +451,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
   <h1>Wireframes lo-fi anotados
     <span class="h1-sub">Mestral RPG — mesa online de D&amp;D 5e (2024, SRD 5.2.1) em pt-BR · Mestre e jogadores</span>
   </h1>
-  <p class="lead">Todas as telas dos fluxos da Fase A — <b><span data-total-telas>57</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). <b>Tema claro existe e é opcional</b>: o escuro é o padrão e o controle vive em <b>Ajuda → Este dispositivo → Aparência</b> (A1), com a escolha persistindo no dispositivo — ADR-0009. Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
+  <p class="lead">Todas as telas dos fluxos da Fase A — <b><span data-total-telas>58</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). <b>Tema claro existe e é opcional</b>: o escuro é o padrão e o controle vive em <b>Ajuda → Este dispositivo → Aparência</b> (A1), com a escolha persistindo no dispositivo — ADR-0009. Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
   <div class="howto">
     <div>
       <h2>Como alternar o viewport</h2>
@@ -1037,6 +1044,18 @@ function authFrame(s, v) {
     foot + safeB + sheet + '</div>';
 }
 
+function splashFrame(s, v) {
+  const m = v === 'm';
+  const safeT = m ? '<div class="wf-safe wf-safe--t">safe area</div>' : '';
+  const safeB = m ? '<div class="wf-safe wf-safe--b">safe area</div>' : '';
+  /* marca em cinza: mesma geometria do símbolo do DS (#i-dado) — não é outro símbolo */
+  const simbolo = '<svg class="wf-splash__simbolo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></svg>';
+  return '<div class="wf wf-splash">' + safeT +
+    '<div class="wf-splash__centro">' + simbolo + '<span class="wf-splash__nome">Mestral</span></div>' +
+    '<p class="wf-splash__nota">some sozinho em ~1 s · ' + (m ? 'toque' : 'clique') + ' ou Enter/Esc dispensa · 1× por sessão</p>' +
+    safeB + '</div>';
+}
+
 function plainFrame(s, v) {
   const m = v === 'm';
   const safeT = m ? '<div class="wf-safe wf-safe--t">safe area</div>' : '';
@@ -1053,7 +1072,7 @@ function plainFrame(s, v) {
 function frame(s, v) {
   const lbl = (v === 'm' ? 'Celular 360×800' : 'Desktop 1280×720') + ' — ' + s.c;
   const mode = s.mode || 'shell';
-  const inner = mode === 'auth' ? authFrame(s, v) : mode === 'plain' ? plainFrame(s, v) : shellFrame(s, v);
+  const inner = mode === 'splash' ? splashFrame(s, v) : mode === 'auth' ? authFrame(s, v) : mode === 'plain' ? plainFrame(s, v) : shellFrame(s, v);
   return '<div class="frame frame--' + v + '" role="img" aria-label="' + esc(lbl) + '">' + inner + '</div>';
 }
 
@@ -1236,6 +1255,38 @@ const plainTopVoltar = (title) => (v) =>
   v === 'm'
     ? '<header class="wf-hd"><span class="wf-ico" aria-hidden="true">←</span><div class="wf-t"><b>' + title + '</b><span>Minhas campanhas</span></div></header>'
     : '<header class="wf-hd"><span class="wf-hd-back">← Campanhas</span><span class="wf-hd-title">' + title + '</span><span class="wf-hd-mid">Mestral</span></header>';
+
+/* ---------- S0 · Splashscreen de abertura (cold start) ---------- */
+S({
+  id: 's0', n: 'S0', g: 'Abertura', k: 'tela', mode: 'splash',
+  t: 'Splashscreen — abertura do app (cold start)', c: 'Splash (abertura)',
+  r: 'cold start (antes da rota) · 1× por sessão', w: 'Público (todos os papéis)',
+  why: 'A abertura do app (web e mobile) com o <b>símbolo da marca</b>: o hexágono em linha + o wordmark «Mestral» — a mesma geometria do símbolo do DS (<code>#i-dado</code>), aqui em cinza lo-fi. Aparece só no <b>cold start</b>, 1× por sessão; o app já está montado por baixo e assume a tela quando o splash sai. Spec: <code>ux/12-splashscreen.md</code>; componente C23 do DS; critério AC-106.',
+  five: ['«Mestral» — símbolo (hexágono) + nome, ao centro', 'abertura (cold start) · sem dados · fica ≤ ~1,2 s na tela', 'nenhuma ação obrigatória: some sozinho; toque/clique ou Enter/Esc dispensa antes'],
+  focus: ['Nenhum controle focável no splash — ele não prende foco e não é diálogo.', 'Tab já segue para o app por baixo (skip-link → conteúdo): o splash nunca desabilita o app.', 'Enter, Esc ou Espaço dispensam o splash a qualquer momento.'],
+  beh: [
+    'Aparece só no cold start (abrir o app; recarregar numa sessão nova): <b>1× por sessão do app</b> (<code>sessionStorage · mestral.splash.visto</code>), nunca em navegação interna.',
+    '<b>Auto-dispensa em ≤ ~1,2 s</b> (token <code>--splash-duracao: 1000ms</code>, incluindo o fade de <code>--dur-media</code>); o app renderiza por baixo desde o primeiro paint — o splash <b>nunca bloqueia</b>.',
+    'Dispensa por <b>toque/clique</b> em qualquer ponto e por <b>Enter/Esc/Espaço</b>; ao sair, a camada é removida e o foco continua onde o app o colocou (sem roubo de foco).',
+    '<code>prefers-reduced-motion: reduce</code> → sem entrada animada e sem fade de saída (troca direta). Não pisca: tema do dispositivo lido no <code>&lt;head&gt;</code> antes do paint.',
+    'Offline: é CPU/CSS puro (sprite inline, fontes do sistema) — o mesmo splash aparece e some sem rede; não espera o servidor.',
+    'Tema claro (<code>html[data-tema="claro"]</code>): fundo papel quente e símbolo em <code>--cor-primaria</code> do claro (<code>#82540a</code>) — contraste AA medido nos dois temas (10,10:1 escuro · 5,11:1 claro).'
+  ],
+  second: 'n/a — abertura sem navegação. A tela seguinte é o app (E1/E3/E7 ou a Mesa) que já está montado por baixo.',
+  marks: [
+    ['1', 'Símbolo da marca: hexágono em linha (mesma geometria de <code>#i-dado</code> no DS; cinza no lo-fi)'],
+    ['2', 'Wordmark «Mestral» em serifa — sem subtítulo «RPG»'],
+    ['3', 'Nota de comportamento: some sozinho; toque/clique/Enter/Esc dispensa']
+  ],
+  st: [
+    'n/a — o splash não tem conteúdo para ficar vazio.',
+    'É o próprio estado de carregando do cold start: símbolo ao centro, <code>role="status"</code> «Abrindo o Mestral…».',
+    'n/a — o splash não depende de rede; falha de rede vira o estado offline da tela seguinte.',
+    'Offline: idêntico ao normal (o splash é local); a tela seguinte mostra o que está guardado no aparelho.'
+  ],
+  mob: [A.alvoSemAbas, A.foco, 'Símbolo 96 px + wordmark 34 px (~235 px de largura): cabe em 360 com margem e respeita a safe-area (topo/base).', 'Dispensa = a tela inteira (toque em qualquer ponto ≥ 44); não há botão pequeno.', '<code>prefers-reduced-motion</code> desliga a única animação (entrada do símbolo e fade).'],
+  next: [['e1', 'E1 · Setup do mestre'], ['e3', 'E3 · Entrar'], ['e7', 'E7 · Minhas campanhas']]
+});
 
 /* ---------- E1 ---------- */
 S({

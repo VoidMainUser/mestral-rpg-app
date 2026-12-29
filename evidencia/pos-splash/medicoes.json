@@ -1,0 +1,594 @@
+{
+  "measurements": {
+    "proto-360x800-escuro": {
+      "mid": {
+        "label": "meio",
+        "tema": "escuro",
+        "semSplash": false,
+        "sessionFlag": "1",
+        "hidden": false,
+        "display": "flex",
+        "bg": "rgb(18, 16, 13)",
+        "symbolColor": "rgb(240, 178, 74)",
+        "symbolSize": [
+          95.99007415771484,
+          95.99008178710938
+        ],
+        "useHref": "#i-dado",
+        "wordmark": "Mestral",
+        "wordmarkColor": "rgb(242, 232, 213)",
+        "wordmarkFont": "Georgia, \"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", \"Times New Roman\", serif",
+        "wordmarkSize": "34px",
+        "splashBox": [
+          360,
+          800
+        ],
+        "lockCenterX": 180,
+        "lockWidth": 240,
+        "viewportW": 360,
+        "scrollW": 360,
+        "overflowX": false,
+        "appMontado": true,
+        "appTitulo": "Minhas campanhas · Mestral RPG",
+        "splashRole": "status",
+        "splashAria": "Mestral — abrindo",
+        "srTexto": "Abrindo o Mestral…",
+        "obs": {
+          "firstVisible": 109.5,
+          "hiddenAt": null,
+          "frames": 18
+        },
+        "animationMarca": "ms-splash-marca",
+        "visivel": true
+      },
+      "fim": {
+        "label": "fim",
+        "tema": "escuro",
+        "semSplash": false,
+        "sessionFlag": "1",
+        "hidden": true,
+        "display": "none",
+        "bg": "rgb(18, 16, 13)",
+        "symbolColor": "rgb(240, 178, 74)",
+        "symbolSize": [
+          0,
+          0
+        ],
+        "useHref": "#i-dado",
+        "wordmark": "Mestral",
+        "wordmarkColor": "rgb(242, 232, 213)",
+        "wordmarkFont": "Georgia, \"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", \"Times New Roman\", serif",
+        "wordmarkSize": "34px",
+        "splashBox": [
+          0,
+          0
+        ],
+        "lockCenterX": 0,
+        "lockWidth": 0,
+        "viewportW": 360,
+        "scrollW": 360,
+        "overflowX": false,
+        "appMontado": true,
+        "appTitulo": "Minhas campanhas · Mestral RPG",
+        "splashRole": "status",
+        "splashAria": "Mestral — abrindo",
+        "srTexto": "Abrindo o Mestral…",
+        "obs": {
+          "firstVisible": 109.5,
+          "hiddenAt": 1115.2000000476837,
+          "frames": 63
+        },
+        "animationMarca": "ms-splash-marca",
+        "visivel": false
+      },
+      "visMs": 1006,
+      "entradaTotal": 1115,
+      "errs": []
+    },
+    "proto-360x800-claro": {
+      "mid": {
+        "label": "meio",
+        "tema": "claro",
+        "semSplash": false,
+        "sessionFlag": "1",
+        "hidden": false,
+        "display": "flex",
+        "bg": "rgb(236, 227, 208)",
+        "symbolColor": "rgb(130, 84, 10)",
+        "symbolSize": [
+          95.99813079833984,
+          95.99813842773438
+        ],
+        "useHref": "#i-dado",
+        "wordmark": "Mestral",
+        "wordmarkColor": "rgb(31, 24, 14)",
+        "wordmarkFont": "Georgia, \"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", \"Times New Roman\", serif",
+        "wordmarkSize": "34px",
+        "splashBox": [
+          360,
+          800
+        ],
+        "lockCenterX": 180,
+        "lockWidth": 240,
+        "viewportW": 360,
+        "scrollW": 360,
+        "overflowX": false,
+        "appMontado": true,
+        "appTitulo": "Minhas campanhas · Mestral RPG",
+        "splashRole": "status",
+        "splashAria": "Mestral — abrindo",
+        "srTexto": "Abrindo o Mestral…",
+        "obs": {
+          "firstVisible": 53,
+          "hiddenAt": null,
+          "frames": 18
+        },
+        "animationMarca": "ms-splash-marca",
+        "visivel": true
+      },
+      "fim": {
+        "label": "fim",
+        "tema": "claro",
+        "semSplash": false,
+        "sessionFlag": "1",
+        "hidden": true,
+        "display": "none",
+        "bg": "rgb(236, 227, 208)",
+        "symbolColor": "rgb(130, 84, 10)",
+        "symbolSize": [
+          0,
+          0
+        ],
+        "useHref": "#i-dado",
+        "wordmark": "Mestral",
+        "wordmarkColor": "rgb(31, 24, 14)",
+        "wordmarkFont": "Georgia, \"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", \"Times New Roman\", serif",
+        "wordmarkSize": "34px",
+        "splashBox": [
+          0,
+          0
+        ],
+        "lockCenterX": 0,
+        "lockWidth": 0,
+        "viewportW": 360,
+        "scrollW": 360,
+        "overflowX": false,
+        "appMontado": true,
+        "appTitulo": "Minhas campanhas · Mestral RPG",
+        "splashRole": "status",
+        "splashAria": "Mestral — abrindo",
+        "srTexto": "Abrindo o Mestral…",
+        "obs": {
+          "firstVisible": 53,
+          "hiddenAt": 1050.7999999523163,
+          "frames": 62
+        },
+        "animationMarca": "ms-splash-marca",
+        "visivel": false
+      },
+      "visMs": 998,
+      "entradaTotal": 1051,
+      "errs": []
+    },
+    "proto-1280x720-escuro": {
+      "mid": {
+        "label": "meio",
+        "tema": "escuro",
+        "semSplash": false,
+        "sessionFlag": "1",
+        "hidden": false,
+        "display": "flex",
+        "bg": "rgb(18, 16, 13)",
+        "symbolColor": "rgb(240, 178, 74)",
+        "symbolSize": [
+          95.9901123046875,
+          95.9901123046875
+        ],
+        "useHref": "#i-dado",
+        "wordmark": "Mestral",
+        "wordmarkColor": "rgb(242, 232, 213)",
+        "wordmarkFont": "Georgia, \"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", \"Times New Roman\", serif",
+        "wordmarkSize": "34px",
+        "splashBox": [
+          1280,
+          720
+        ],
+        "lockCenterX": 640,
+        "lockWidth": 240,
+        "viewportW": 1280,
+        "scrollW": 1280,
+        "overflowX": false,
+        "appMontado": true,
+        "appTitulo": "Minhas campanhas · Mestral RPG",
+        "splashRole": "status",
+        "splashAria": "Mestral — abrindo",
+        "srTexto": "Abrindo o Mestral…",
+        "obs": {
+          "firstVisible": 53.800000071525574,
+          "hiddenAt": null,
+          "frames": 18
+        },
+        "animationMarca": "ms-splash-marca",
+        "visivel": true
+      },
+      "fim": {
+        "label": "fim",
+        "tema": "escuro",
+        "semSplash": false,
+        "sessionFlag": "1",
+        "hidden": true,
+        "display": "none",
+        "bg": "rgb(18, 16, 13)",
+        "symbolColor": "rgb(240, 178, 74)",
+        "symbolSize": [
+          0,
+          0
+        ],
+        "useHref": "#i-dado",
+        "wordmark": "Mestral",
+        "wordmarkColor": "rgb(242, 232, 213)",
+        "wordmarkFont": "Georgia, \"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", \"Times New Roman\", serif",
+        "wordmarkSize": "34px",
+        "splashBox": [
+          0,
+          0
+        ],
+        "lockCenterX": 0,
+        "lockWidth": 0,
+        "viewportW": 1280,
+        "scrollW": 1280,
+        "overflowX": false,
+        "appMontado": true,
+        "appTitulo": "Minhas campanhas · Mestral RPG",
+        "splashRole": "status",
+        "splashAria": "Mestral — abrindo",
+        "srTexto": "Abrindo o Mestral…",
+        "obs": {
+          "firstVisible": 53.800000071525574,
+          "hiddenAt": 1059.3999999761581,
+          "frames": 63
+        },
+        "animationMarca": "ms-splash-marca",
+        "visivel": false
+      },
+      "visMs": 1006,
+      "entradaTotal": 1059,
+      "errs": []
+    },
+    "proto-1280x720-claro": {
+      "mid": {
+        "label": "meio",
+        "tema": "claro",
+        "semSplash": false,
+        "sessionFlag": "1",
+        "hidden": false,
+        "display": "flex",
+        "bg": "rgb(236, 227, 208)",
+        "symbolColor": "rgb(130, 84, 10)",
+        "symbolSize": [
+          95.99005126953125,
+          95.99008178710938
+        ],
+        "useHref": "#i-dado",
+        "wordmark": "Mestral",
+        "wordmarkColor": "rgb(31, 24, 14)",
+        "wordmarkFont": "Georgia, \"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", \"Times New Roman\", serif",
+        "wordmarkSize": "34px",
+        "splashBox": [
+          1280,
+          720
+        ],
+        "lockCenterX": 640,
+        "lockWidth": 240,
+        "viewportW": 1280,
+        "scrollW": 1280,
+        "overflowX": false,
+        "appMontado": true,
+        "appTitulo": "Minhas campanhas · Mestral RPG",
+        "splashRole": "status",
+        "splashAria": "Mestral — abrindo",
+        "srTexto": "Abrindo o Mestral…",
+        "obs": {
+          "firstVisible": 58.10000002384186,
+          "hiddenAt": null,
+          "frames": 18
+        },
+        "animationMarca": "ms-splash-marca",
+        "visivel": true
+      },
+      "fim": {
+        "label": "fim",
+        "tema": "claro",
+        "semSplash": false,
+        "sessionFlag": "1",
+        "hidden": true,
+        "display": "none",
+        "bg": "rgb(236, 227, 208)",
+        "symbolColor": "rgb(130, 84, 10)",
+        "symbolSize": [
+          0,
+          0
+        ],
+        "useHref": "#i-dado",
+        "wordmark": "Mestral",
+        "wordmarkColor": "rgb(31, 24, 14)",
+        "wordmarkFont": "Georgia, \"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", \"Times New Roman\", serif",
+        "wordmarkSize": "34px",
+        "splashBox": [
+          0,
+          0
+        ],
+        "lockCenterX": 0,
+        "lockWidth": 0,
+        "viewportW": 1280,
+        "scrollW": 1280,
+        "overflowX": false,
+        "appMontado": true,
+        "appTitulo": "Minhas campanhas · Mestral RPG",
+        "splashRole": "status",
+        "splashAria": "Mestral — abrindo",
+        "srTexto": "Abrindo o Mestral…",
+        "obs": {
+          "firstVisible": 58.10000002384186,
+          "hiddenAt": 1045.3999999761581,
+          "frames": 62
+        },
+        "animationMarca": "ms-splash-marca",
+        "visivel": false
+      },
+      "visMs": 987,
+      "entradaTotal": 1045,
+      "errs": []
+    },
+    "sessao": {
+      "primeiro": {
+        "visMs": 1006,
+        "flag": "1"
+      },
+      "aposF5": {
+        "semSplash": true,
+        "hidden": true,
+        "display": "none",
+        "sessionFlag": "1",
+        "appMontado": true
+      },
+      "abaNova": {
+        "semSplash": false,
+        "hidden": false,
+        "visivel": true,
+        "obs": {
+          "firstVisible": 56.5,
+          "hiddenAt": null,
+          "frames": 15
+        }
+      },
+      "abaNovaFim": {
+        "firstVisible": 56.5,
+        "hiddenAt": 1048.7000000476837,
+        "frames": 62
+      },
+      "errs": []
+    },
+    "dispensa-clique": {
+      "antes": {
+        "hidden": false,
+        "ativo": true
+      },
+      "hiddenAfterMs": 199,
+      "depois": {
+        "hidden": true,
+        "semSaindo": true,
+        "appMontado": true,
+        "hash": "#/campanhas",
+        "foco": "BODY"
+      },
+      "errs": []
+    },
+    "dispensa-Enter": {
+      "antes": {
+        "hidden": false,
+        "ativo": true
+      },
+      "hiddenAfterMs": 199,
+      "depois": {
+        "hidden": true,
+        "semSaindo": true,
+        "appMontado": true,
+        "hash": "#/campanhas",
+        "foco": "H1"
+      },
+      "errs": []
+    },
+    "dispensa-Esc": {
+      "antes": {
+        "hidden": false,
+        "ativo": true
+      },
+      "hiddenAfterMs": 182,
+      "depois": {
+        "hidden": true,
+        "semSaindo": true,
+        "appMontado": true,
+        "hash": "#/campanhas",
+        "foco": "H1"
+      },
+      "errs": []
+    },
+    "reduced-motion": {
+      "meio": {
+        "visivel": true,
+        "animationMarca": "none",
+        "animationSplash": "none",
+        "match": true
+      },
+      "dispensaMs": 44,
+      "depois": {
+        "hidden": true,
+        "semSaindo": true
+      },
+      "errs": []
+    },
+    "reduced-motion-auto": {
+      "visMs": 986,
+      "errs": []
+    },
+    "replay": {
+      "replay": {
+        "hidden": false,
+        "visivel": true,
+        "pos": "fixed",
+        "z": "70",
+        "ativo": true
+      },
+      "depois": true,
+      "rot": {
+        "passos": 12
+      },
+      "errs": []
+    },
+    "mockups": {
+      "mk": {
+        "telas": "25",
+        "quadros": "50",
+        "idx": "25",
+        "idxLinks": 100,
+        "frCount": 50,
+        "fr360": 25,
+        "fr1280": 25,
+        "framesExatos": true,
+        "s0": {
+          "w": 360,
+          "h": 800,
+          "bg": "rgb(18, 16, 13)",
+          "symbol": "rgb(240, 178, 74)",
+          "symbolUse": "#i-dado",
+          "word": "Mestral",
+          "wordColor": "rgb(242, 232, 213)",
+          "lockCenter": 180,
+          "splashPos": "absolute",
+          "animation": "none"
+        },
+        "s0d": {
+          "w": 1280,
+          "h": 720,
+          "bg": "rgb(18, 16, 13)",
+          "symbol": "rgb(240, 178, 74)",
+          "symbolUse": "#i-dado",
+          "word": "Mestral",
+          "wordColor": "rgb(242, 232, 213)",
+          "lockCenter": 640,
+          "splashPos": "absolute",
+          "animation": "none"
+        },
+        "s0c": {
+          "w": 360,
+          "h": 800,
+          "bg": "rgb(236, 227, 208)",
+          "symbol": "rgb(130, 84, 10)",
+          "symbolUse": "#i-dado",
+          "word": "Mestral",
+          "wordColor": "rgb(31, 24, 14)",
+          "lockCenter": 180,
+          "splashPos": "absolute",
+          "animation": "none"
+        },
+        "s0cd": {
+          "w": 1280,
+          "h": 720,
+          "bg": "rgb(236, 227, 208)",
+          "symbol": "rgb(130, 84, 10)",
+          "symbolUse": "#i-dado",
+          "word": "Mestral",
+          "wordColor": "rgb(31, 24, 14)",
+          "lockCenter": 640,
+          "splashPos": "absolute",
+          "animation": "none"
+        },
+        "overflow": false,
+        "scrollW": 1440,
+        "innerW": 1440,
+        "clearCount": 10,
+        "darkCount": 40,
+        "twGroups": 50,
+        "twButtons": 100
+      },
+      "errs": []
+    },
+    "wireframes": {
+      "wf": {
+        "totalSpan": [
+          "58"
+        ],
+        "totalSeccoes": 58,
+        "idxLinks": 58,
+        "s0": true,
+        "s0Titulo": "S0Splashscreen — abertura do app (cold start)",
+        "s0Frames": 2,
+        "s0Simbolo": true,
+        "s0Nome": "Mestral",
+        "s0Anotacoes": 8,
+        "overflow": false,
+        "scrollW": 1440,
+        "innerW": 1440
+      },
+      "errs": []
+    },
+    "ds": {
+      "ds": {
+        "tokens": 100,
+        "componentes": 23,
+        "contraste": [
+          53,
+          53
+        ],
+        "alvos": [
+          18,
+          18
+        ],
+        "c23": true,
+        "c23Titulo": "Marca «Vela e tinta» e splash de abertura (cold start)",
+        "simbolo": {
+          "use": "#i-dado",
+          "color": "rgb(240, 178, 74)",
+          "size": 96
+        },
+        "nome": {
+          "txt": "Mestral",
+          "color": "rgb(242, 232, 213)",
+          "font": "Georgia, \"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", \"Times New Roman\", serif",
+          "size": "34px"
+        },
+        "splashPalco": {
+          "bg": "rgb(18, 16, 13)",
+          "pos": "absolute"
+        },
+        "totalTokensSpan": [
+          "100"
+        ],
+        "overflow": false,
+        "scrollW": 1440,
+        "innerW": 1440
+      },
+      "dsClaro": {
+        "symbol": "rgb(130, 84, 10)",
+        "word": "rgb(31, 24, 14)",
+        "bg": "rgb(236, 227, 208)"
+      },
+      "errs": []
+    }
+  },
+  "shots": [
+    "360x800-splash-escuro.png",
+    "360x800-splash-claro.png",
+    "1280x720-splash-escuro.png",
+    "1280x720-splash-claro.png",
+    "360x800-reduced-motion-apos-dispensa.png",
+    "mockup-S0-escuro-360.png",
+    "mockup-S0-escuro-1280.png",
+    "mockup-S0C-claro-360.png",
+    "mockup-S0C-claro-1280.png",
+    "wireframe-S0-360.png",
+    "ds-C23.png"
+  ],
+  "errors": []
+}

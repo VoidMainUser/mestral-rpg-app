@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <title>Mestral RPG · Mockups hi-fi A6 — telas-chave em 360×800 e 1280×720</title>
-<meta name="description" content="Mockups hi-fi da reconstrução UI-driven do Mestral RPG (card A6): 23 telas-chave em 360×800 e 1280×720, consumindo os tokens e componentes do design system «Vela e tinta» nos dois temas (escuro padrão, claro opcional). Arquivo único offline.">
+<meta name="description" content="Mockups hi-fi da reconstrução UI-driven do Mestral RPG (card A6 + splash do card S): 25 telas-chave em 360×800 e 1280×720, consumindo os tokens e componentes do design system «Vela e tinta» nos dois temas (escuro padrão, claro opcional). Arquivo único offline.">
 <link rel="icon" href="data:,">
 <style>
 /* =====================================================================
@@ -130,6 +130,8 @@
   --altura-aba-desktop: 48px;
   --largura-coluna: 880px;
   --largura-dialogo: 520px;
+  --splash-simbolo: 96px;
+  --splash-duracao: 1000ms;
 
   /* ---------- CAMADAS ---------- */
   --z-banner: 10;
@@ -137,6 +139,7 @@
   --z-dock: 30;
   --z-dialogo: 50;
   --z-toast: 60;
+  --z-splash: 70;
 }
 
 /* ---------- TEMA CLARO — os MESMOS nomes de token (ADR-0009) ----------
@@ -214,7 +217,7 @@ code, kbd, pre, samp{ font-family: var(--fonte-dado); }
 .mk-sr{ position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* =====================================================================
-   COMPONENTES .ms-* — cópia fiel do design system A5/T (C1–C22)
+   COMPONENTES .ms-* — cópia fiel do design system A5/T (C1–C23)
    ===================================================================== */
 
 /* C1 · BOTÃO */
@@ -942,6 +945,35 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
 .fr-m .ap-f6 .ap-sec{ padding-top: 6px; gap: 4px; }
 
 /* =====================================================================
+   C23 · MARCA «VELA E TINTA» + SPLASH (cópia fiel do DS; #i-dado)
+   ===================================================================== */
+.ms-sr{ position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ms-marca{ display: inline-flex; align-items: center; gap: var(--esp-3); color: var(--cor-texto); }
+.ms-marca__simbolo{
+  width: var(--splash-simbolo); height: var(--splash-simbolo); flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-marca__nome{
+  font-family: var(--fonte-titulo); font-size: var(--t-3xl); line-height: 1; font-weight: var(--peso-maximo);
+  letter-spacing: -.01em; color: var(--cor-texto); white-space: nowrap;
+}
+.ms-splash{
+  position: fixed; inset: 0; z-index: var(--z-splash);
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(var(--esp-6) + env(safe-area-inset-top, 0px)) var(--esp-5) calc(var(--esp-6) + env(safe-area-inset-bottom, 0px));
+  background: var(--cor-fundo); color: var(--cor-texto);
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.ms-splash[hidden]{ display: none; }
+.ms-splash .ms-marca{ animation: ms-splash-marca var(--dur-lenta) var(--ease-saida) both; }
+.ms-splash.is-saindo{ animation: ms-splash-saida var(--dur-media) var(--ease-entrada) both; }
+@keyframes ms-splash-marca{ from{ opacity: 0; transform: scale(.96); } to{ opacity: 1; transform: scale(1); } }
+@keyframes ms-splash-saida{ from{ opacity: 1; } to{ opacity: 0; } }
+/* No quadro do mockup o splash é estático: cobre o frame (não a janela) e não anima */
+.fr .ms-splash{ position: absolute; cursor: default; animation: none; }
+.fr .ms-splash .ms-marca{ animation: none; }
+
+/* =====================================================================
    MOVIMENTO REDUZIDO (regra global do DS)
    ===================================================================== */
 @media (prefers-reduced-motion: reduce){
@@ -952,6 +984,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
   }
   .ms-girando{ animation: none; border-right-color: currentColor; opacity: .8; }
   .ms-esqueleto{ animation: none; }
+  .ms-splash, .ms-splash .ms-marca, .ms-splash.is-saindo{ animation: none; }
 }
 @media (max-width: 600px){
   .mk-topo{ padding: 20px 12px 4px; }
@@ -997,7 +1030,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
 <header class="mk-topo" id="topo">
   <p class="mk-kicker">Mestral RPG · Reconstrução UI-driven · Fase A (UX) · Card A6</p>
   <h1>Mockups hi-fi <em>«Vela e tinta»</em> — as telas-chave nos dois viewports</h1>
-  <p class="mk-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada <b>de folha em branco</b> com os tokens e as classes do design system A5/T: <b><span id="mk-n-telas">23</span> telas-chave</b>, cada uma em <b>360×800</b> (celular, desenhado primeiro) e <b>1280×720</b> (desktop), em <b><span id="mk-n-quadros">46</span> quadros</b> com viewport literal. <b>Escuro é o padrão</b>; <b>claro</b> aparece nas telas marcadas (Mesa do jogador e Combate) e pode ser ligado em qualquer quadro pelo controle de revisão. Os dados de exemplo são plausíveis e consistentes entre as telas (campanha «Crônicas do Vale», mestre Você, Léo, Nina e Rafa; Lira, Tomo e Yara).</p>
+  <p class="mk-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada <b>de folha em branco</b> com os tokens e as classes do design system A5/T: <b><span id="mk-n-telas">25</span> telas-chave</b>, cada uma em <b>360×800</b> (celular, desenhado primeiro) e <b>1280×720</b> (desktop), em <b><span id="mk-n-quadros">50</span> quadros</b> com viewport literal. <b>Escuro é o padrão</b>; <b>claro</b> aparece nas telas marcadas (Mesa do jogador e Combate) e pode ser ligado em qualquer quadro pelo controle de revisão. Os dados de exemplo são plausíveis e consistentes entre as telas (campanha «Crônicas do Vale», mestre Você, Léo, Nina e Rafa; Lira, Tomo e Yara).</p>
   <div class="mk-notas">
     <div>
       <h2>Como abrir</h2>
@@ -1011,7 +1044,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
     </div>
     <div>
       <h2>Dois temas, o escuro é o padrão</h2>
-      <p><b>Escuro</b> é o padrão (a noite de jogo); <b>claro</b> («papel ao sol») é opção do dispositivo, com os mesmos tokens sobrescritos em <code class="mk-code">[data-tema="claro"]</code> (ADR-0009) — nenhum componente ou cor é duplicado. A Mesa do jogador (M3) e o Combate (C1, C2, C5) estão no <b>claro</b>; cada quadro tem um alternador de revisão <b>Escuro | Claro</b> que troca só a paleta. No app, o controle de tema (C22) vive em <b>Ajuda → «Este dispositivo» → Aparência</b> — não no cabeçalho (ux/03 §6.4).</p>
+      <p><b>Escuro</b> é o padrão (a noite de jogo); <b>claro</b> («papel ao sol») é opção do dispositivo, com os mesmos tokens sobrescritos em <code class="mk-code">[data-tema="claro"]</code> (ADR-0009) — nenhum componente ou cor é duplicado. A Mesa do jogador (M3), o Combate (C1, C2, C5) e o Splash (S0C) estão no <b>claro</b>; cada quadro tem um alternador de revisão <b>Escuro | Claro</b> que troca só a paleta. No app, o controle de tema (C22) vive em <b>Ajuda → «Este dispositivo» → Aparência</b> — não no cabeçalho (ux/03 §6.4).</p>
     </div>
   </div>
 </header>
@@ -1055,7 +1088,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
   </section>
 
   <section class="mk-sec" id="indice" aria-labelledby="indice-t">
-    <h2 id="indice-t">Índice das telas <small><span id="mk-idx-n">23</span> telas · 2 viewports cada · link direto para 360×800 e 1280×720</small></h2>
+    <h2 id="indice-t">Índice das telas <small><span id="mk-idx-n">25</span> telas · 2 viewports cada · link direto para 360×800 e 1280×720</small></h2>
     <p class="mk-p">Agrupadas por superfície e estado. O código de cada tela é o mesmo dos wireframes (A4) quando a tela correspondo — ex.: M1 Mesa (mestre), F1 Ficha, C1 Combate, K1 Caderno, B1 Biblioteca, A1 Ajuda.</p>
     <ul class="mk-idx" id="mk-indice"></ul>
   </section>
@@ -1064,23 +1097,23 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
 
   <section class="mk-sec" id="conferencia" aria-labelledby="conferencia-t">
     <h2 id="conferencia-t">Conferência <small>o que foi medido no navegador</small></h2>
-    <p class="mk-p">A página foi servida por <code class="mk-code">python3 -m http.server 8106</code> e aberta em <b>Chrome headless</b> (CDP, 1×) em <b>1440×1000</b>, <b>390×844</b> e <b>360×800</b>: <b>23 telas · 46 quadros · 0 recursos externos · 0 rolagem horizontal da página</b>.</p>
+    <p class="mk-p">A página foi servida por <code class="mk-code">python3 -m http.server 8106</code> e aberta em <b>Chrome headless</b> (CDP, 1×) em <b>1440×1000</b>, <b>390×844</b> e <b>360×800</b>: <b>25 telas · 50 quadros · 0 recursos externos · 0 rolagem horizontal da página</b>.</p>
     <ul class="mk-p" style="padding-left:18px">
-      <li><b>Quadros:</b> 46 <code class="mk-code">div.fr</code> medidos com <code class="mk-code">getBoundingClientRect()</code> — 23 com <b>360×800</b> e 23 com <b>1280×720</b> exatos, escala 1:1 (sem transform). Nenhum elemento escapa das laterais do quadro.</li>
+      <li><b>Quadros:</b> 50 <code class="mk-code">div.fr</code> medidos com <code class="mk-code">getBoundingClientRect()</code> — 25 com <b>360×800</b> e 25 com <b>1280×720</b> exatos, escala 1:1 (sem transform). Nenhum elemento escapa das laterais do quadro.</li>
       <li><b>Rolagem horizontal da página:</b> 0 em 1440, 390 e 360 px, nas três opções do harness (Ambos, 360×800, 1280×720). Em janela menor que 1280, o quadro desktop rola dentro do próprio contêiner (<code class="mk-code">.mk-palco</code>).</li>
       <li><b>Recursos externos:</b> 0 — nenhuma requisição fora do próprio arquivo (CSS, JS e sprite SVG inline; fontes do sistema; único <code class="mk-code">data:</code> é o chevron do select, herdado do DS).</li>
       <li><b>Contraste AA (texto):</b> <b>1.302 nós de texto</b> medidos em cada tema (fundo efetivo composto pela cadeia de ancestrais, <code class="mk-code">getComputedStyle</code>) — <b>escuro mínimo 5,44:1</b> (placeholder do compositor sobre S2) e <b>claro mínimo 5,33:1</b> (PV sobre âmbar suave); <b>0 falhas</b> abaixo de 4,5:1. Isentos: 22 nós desabilitados/esqueleto/cartões pendentes do offline e 8 sobre <code class="mk-code">background-image</code> (hachura de cache, chevron).</li>
       <li><b>Alvos ≥ 44 px:</b> <b>749 controles e linhas</b> medidos (botões, ícones 44, chips, abas, sub-abas, dock, caixas de perícia, linhas de lista/perícia/ataque, segmented); <b>menor lado 44 px</b>, <b>0 abaixo</b>. Os controles do harness (viewport, tema por quadro, links do índice) também têm 44 px de altura.</li>
-      <li><b>Temas:</b> 8 quadros nascem no <b>claro</b> (M3 Mesa do jogador e C1/C2/C5 Combate, nos dois viewports) e 38 no <b>escuro</b> (padrão). O alternador de revisão de cada quadro (92 botões, 46 grupos) troca <code class="mk-code">data-tema</code> e <code class="mk-code">aria-pressed</code>; fundo computado do frame <code class="mk-code">rgb(18,16,13)</code> ↔ <code class="mk-code">rgb(236,227,208)</code>. O tema do quadro é só do quadro — não persiste nem muda o harness.</li>
-      <li><b>Harness:</b> viewport (persistido em <code class="mk-code">localStorage</code>, chave <code class="mk-code">mestral.mock.view.v1</code>), índice com <b>23 telas</b> e <b>92 links</b> (tela, 360×800, 1280×720), JS validado com <code class="mk-code">node --check</code>.</li>
-      <li><b>Rolagem interna (de propósito):</b> 11 quadros cortam conteúdo abaixo da dobra — feed da Mesa (M1 e M3, em 360 e 1280), Ajuda (360), Ficha (360), template (360), editor de nota (360), Convites (360, 24 px), Ajustes (360) e o fundo do diálogo (360). Neles o <code class="mk-code">.ap-rolar</code> ganha máscara de 26 px no rodapé para indicar continuação; os demais 35 quadros cabem inteiros.</li>
+      <li><b>Temas:</b> 10 quadros nascem no <b>claro</b> (M3 Mesa do jogador, C1/C2/C5 Combate e S0C Splash, nos dois viewports) e 40 no <b>escuro</b> (padrão). O alternador de revisão de cada quadro (100 botões, 50 grupos) troca <code class="mk-code">data-tema</code> e <code class="mk-code">aria-pressed</code>; fundo computado do frame <code class="mk-code">rgb(18,16,13)</code> ↔ <code class="mk-code">rgb(236,227,208)</code>. O tema do quadro é só do quadro — não persiste nem muda o harness.</li>
+      <li><b>Harness:</b> viewport (persistido em <code class="mk-code">localStorage</code>, chave <code class="mk-code">mestral.mock.view.v1</code>), índice com <b>25 telas</b> e <b>100 links</b> (tela, 360×800, 1280×720), JS validado com <code class="mk-code">node --check</code>.</li>
+      <li><b>Rolagem interna (de propósito):</b> 11 quadros cortam conteúdo abaixo da dobra — feed da Mesa (M1 e M3, em 360 e 1280), Ajuda (360), Ficha (360), template (360), editor de nota (360), Convites (360, 24 px), Ajustes (360) e o fundo do diálogo (360). Neles o <code class="mk-code">.ap-rolar</code> ganha máscara de 26 px no rodapé para indicar continuação; os demais 39 quadros cabem inteiros.</li>
     </ul>
-    <p class="mk-p"><b>Não verificado:</b> leitor de tela real (NVDA/VoiceOver), Safari/iOS (<code class="mk-code">env(safe-area-inset-*)</code>, <code class="mk-code">visualViewport</code> com teclado, zoom de campo), Firefox (<code class="mk-code">color-mix()</code>) e zoom 200% / alto contraste do Windows. O documento é estático: nenhum controle do app é clicável de verdade — o que existe de vivo é o harness (viewport, tema por quadro, índice). O tema claro foi conferido nos dois temas em todos os 46 quadros pela auditoria de contraste e pelos alternadores.</p>
+    <p class="mk-p"><b>Não verificado:</b> leitor de tela real (NVDA/VoiceOver), Safari/iOS (<code class="mk-code">env(safe-area-inset-*)</code>, <code class="mk-code">visualViewport</code> com teclado, zoom de campo), Firefox (<code class="mk-code">color-mix()</code>) e zoom 200% / alto contraste do Windows. O documento é estático: nenhum controle do app é clicável de verdade — o que existe de vivo é o harness (viewport, tema por quadro, índice). O tema claro foi conferido nos dois temas em todos os 50 quadros pela auditoria de contraste e pelos alternadores (o Splash S0C tem quadros estáticos nos dois temas; ver `evidencia/pos-splash.md`).</p>
   </section>
 </main>
 
 <footer class="mk-rodape">
-  <p><b>Mestral RPG — mockups hi-fi (Card A6)</b> · Fase A (UX) · arquivo único offline, fontes do sistema, sem bibliotecas · consome <code class="mk-code">ux/05-design-system</code> (tokens + C1–C22, A5/T) e <code class="mk-code">ux/04-wireframes</code> (57 telas, A4) · direção: <code class="mk-code">decisoes/ADR-0006-direcao-visual.md</code> · tema claro: <code class="mk-code">decisoes/ADR-0009-tema-claro.md</code> · escuro padrão, claro opcional · 360×800 primeiro, 1280×720 com a mesma geografia · desenho folha em branco (nada do <code class="mk-code">web/</code> original foi olhado) · sem código de produção (Fase A).</p>
+  <p><b>Mestral RPG — mockups hi-fi (Card A6 + splash do card S)</b> · Fase A (UX) · arquivo único offline, fontes do sistema, sem bibliotecas · consome <code class="mk-code">ux/05-design-system</code> (tokens + C1–C23, A5/T) e <code class="mk-code">ux/04-wireframes</code> (58 telas, A4) · direção: <code class="mk-code">decisoes/ADR-0006-direcao-visual.md</code> · tema claro: <code class="mk-code">decisoes/ADR-0009-tema-claro.md</code> · escuro padrão, claro opcional · 360×800 primeiro, 1280×720 com a mesma geografia · desenho folha em branco (nada do <code class="mk-code">web/</code> original foi olhado) · sem código de produção (Fase A).</p>
 </footer>
 
 <script>
@@ -1316,6 +1349,30 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
      TELAS — parte 1: Ajuda, entrada/campanhas, Mesa
      ===================================================================== */
   var SCREENS = [];
+
+  /* ---------- S0 · Splash de abertura (cold start) — escuro e claro ---------- */
+  function splashHTML(){
+    return '<div class="ms-splash">' +
+      '<span class="ms-marca" role="img" aria-label="Mestral — símbolo do hexágono em linha e o nome Mestral">' +
+        '<svg class="ms-marca__simbolo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg>' +
+        '<span class="ms-marca__nome">Mestral</span>' +
+      '</span>' +
+    '</div>';
+  }
+  SCREENS.push({
+    id: 's0', n: 'S0', g: 'Abertura', nome: 'Splash de abertura (cold start) — escuro (padrão)',
+    role: 'public', tab: null, plain: true, tema: 'escuro',
+    cinco: ['Splash · abertura (cold start)', 'escuro (padrão) · hexágono âmbar + «Mestral» ao centro', 'nada a fazer: some sozinho em ~1 s · toque/clique/Enter/Esc dispensa'],
+    why: 'A abertura <b>real</b> do app (web e mobile, e no PWA instalado): um só símbolo — o hexágono em linha do <code>#i-dado</code>, o mesmo da marca — em âmbar sobre a tinta, com o wordmark «Mestral» ao lado. O app já está montado por baixo; o splash é uma camada que <b>nunca bloqueia</b> e sai sozinha (≤ 1,2 s) ou ao primeiro toque/clique/tecla (Enter/Esc). 1× por sessão do app. Componente e tokens: DS <code>C23</code>; spec: <code>ux/12-splashscreen.md</code>; critério: <code>AC-106</code>.',
+    body: function(){ return splashHTML(); }
+  });
+  SCREENS.push({
+    id: 's0c', n: 'S0C', g: 'Abertura', nome: 'Splash de abertura (cold start) — claro (opcional)',
+    role: 'public', tab: null, plain: true, tema: 'claro',
+    cinco: ['Splash · abertura (cold start)', 'claro (opção do dispositivo) · mesmo desenho, paleta «papel ao sol»', 'nada a fazer: some sozinho em ~1 s · toque/clique/Enter/Esc dispensa'],
+    why: 'O splash no <b>tema claro</b>: o mesmo componente e os mesmos nomes de token — muda só a paleta (<code>--cor-fundo</code> papel quente, <code>--cor-primaria</code> âmbar fundo <code>#82540a</code>, 5,11:1 sobre o papel; wordmark em tinta, 13,78:1). Sem desenho duplicado: o hexágono continua sendo o <code>#i-dado</code>. O tema é do dispositivo (ADR-0009) e é aplicado antes do paint — o splash nasce já no tema certo.',
+    body: function(){ return splashHTML(); }
+  });
 
   /* ---------- A1 · Ajuda — primeiro uso, apontamentos e Aparência ---------- */
   SCREENS.push({

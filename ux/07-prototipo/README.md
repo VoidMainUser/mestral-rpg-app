@@ -2,7 +2,7 @@
 
 Protótipo **HTML + CSS + JS estáticos** da reconstrução UI-driven do Mestral RPG (mesa online de D&D 5e 2024 / SRD 5.2.1, em pt-BR, GM + jogadores). É o entregável do card **A7** da Fase A (UX): um **arquivo único** [`index.html`](index.html) (~503 KB, HTML + CSS + JS inline) que percorre o roteiro de uma noite de jogo inteira, **offline**, **sem build**, **sem CDN**, **sem fontes externas**, **sem backend e sem login real**.
 
-- Tokens e componentes: o CSS do design system «Vela e tinta» (`ux/05-design-system`) foi copiado inteiro (tokens, `html[data-tema="claro"]`, C1–C22 `.ms-*`), sem edição; o protótipo só acrescenta CSS de layout por cima.
+- Tokens e componentes: o CSS do design system «Vela e tinta» (`ux/05-design-system`) foi copiado inteiro (tokens, `html[data-tema="claro"]`, C1–C23 `.ms-*` — incluindo a marca e o splash do card S), sem edição; o protótipo só acrescenta CSS de layout por cima.
 - O sprite SVG é inline (24 ícones do DS + 10 ícones novos para ações do protótipo).
 - Só existe um `data:` no documento: o favicon vazio. Nenhuma requisição de rede é feita ao abrir.
 - Dados de exemplo plausíveis, persistentes em `localStorage` (chave `mestral.proto.v1`), com **reset** pelo painel Demo.
@@ -37,11 +37,12 @@ No topo de todas as telas há uma faixa de 56 px com dois botões — **Demo** (
 | **Rede** | `Online` · `Offline` | Offline: o cacheado continua legível (Mesa, Ficha, Ajuda); mensagens e rolagens vão para a fila (até 50); PV/CA, catálogo, convites, exportar e importar avisam que precisam de conexão. Voltar a Online mostra «Conexão restabelecida.» e drena a fila. |
 | **Estado da tela atual** | `Normal` · `Carregando` · `Erro` · `Vazio` | Troca o estado da tela aberta (esqueleto, alerta com «Tentar de novo», estado vazio com CTA). Vale para a aba atual; «Recarregar»/«Tentar de novo» voltam ao normal. |
 | **Aparência** | `Escuro` · `Claro` | Mesma chave do app (`localStorage · mestral.tema`), aplicada antes do paint. O controle oficial do app fica em **Ajuda → Este dispositivo → Aparência**. |
+| **Abertura (splash)** | **Rever splash (cold start)** | Reexibe o splash de abertura sem recarregar (o real aparece só ao abrir o app, 1× por sessão — `sessionStorage · mestral.splash.visto`). Some em ~1 s ou com toque/clique/Enter/Esc. |
 | **Eventos e dados** | Simular «nova versão» · Simular fala de outro jogador · Oferta de instalação · Reiniciar dados de exemplo · Zerar (primeiro uso) | Demonstram banner de nova versão, evento de outro membro chegando, banner de instalação do PWA, reset e estado inicial de primeira vez. |
 
-### Roteiro (11 passos)
+### Roteiro (12 passos)
 
-Abre um diálogo com o roteiro da noite em 11 paradas; cada botão prepara os dados (quando precisa) e leva à tela do passo:
+Abre um diálogo com o roteiro da noite em 12 paradas; cada botão prepara os dados (quando precisa) e leva à tela do passo:
 
 1. **Primeiro uso do mestre** — setup (E1) → campanha (E7/E8) → convite (G2) → primeira ficha por template (F6), guiado pelo cartão «Próximo passo» (3 passos com `is-feito`/`is-atual`).
 2. **Jogador entra pelo convite e abre a ficha** — visitante vê a prévia do convite (E4), aceita criando a conta (E5), cai na Mesa e abre Ficha (vazia → «Criar personagem»).
@@ -54,6 +55,7 @@ Abre um diálogo com o roteiro da noite em 11 paradas; cada botão prepara os da
 9. **Exportar e importar JSON** — Ajustes → Exportar campanha (baixa `.json`); Campanhas → Importar campanha (arquivo ou exemplo).
 10. **Queda de rede, leitura offline, reconexão e PWA** — Demo → Offline → enviar/rolar → Online; cartão de instalação no topo da Mesa.
 11. **Ajuda de primeiro uso, dispensar, reabrir e tema** — apontamentos por aba, «?» reabre, «Próximo passo» na mesa nova, Aparência (Escuro padrão · Claro) em Ajuda → Este dispositivo.
+12. **Splash de abertura (cold start)** — rever o splash real: símbolo (hexágono `#i-dado`) + «Mestral» ao centro, fundo do tema do dispositivo, auto-dispensa ≤ ~1,2 s, toque/clique/Enter/Esc dispensam, `prefers-reduced-motion` sem animação; o app continua montado por baixo (nunca bloqueia).
 
 ---
 
@@ -122,6 +124,7 @@ Abrir destino (Para: a mesa / Sussurro para … / Sussurro para o mestre), Dado 
 - **Campanha**: criar só com nome; arquivar/desarquivar; renomear; excluir com confirmação que exige digitar o nome; convites com validade de 1 h / 24 h / 72 h / 7 dias, prévia, revogar (histórico) e copiar link (com fallback que seleciona o campo se o clipboard falhar); código de redefinição de 6 caracteres válido por 30 min; remover membro; exportar JSON (sem sussurros, como no app) e importar (validação de formato, dedupe por `exportadoEm|nome`, abre a campanha existente).
 - **Ajuda e primeiro uso**: apontamentos por aba na 1ª visita com «Entendi» (persistidos em `localStorage · mestral.ajuda.v1.<...>`), «Rever apontamento da aba …» na Ajuda, glossário da mesa; cartão «Próximo passo» da mesa nova com 3 passos que se marcam sozinhos (convite → ficha → rolagem) e some ao completar; PWA: cartão «Instale o app» dispensável, banner de oferta, banner «Nova versão disponível» com «Atualizar» (bloqueado se houver fila offline).
 - **Queda de rede**: mensagens e rolagens enfileiram (até 50; cheia → aviso), fila visível no compositor; ao voltar Online, `idempotência` por `requestId`, planta a fila, banner «Conexão restabelecida.» e toast de quantos subiram; em offline: leitura **guardada no aparelho** (selo «guardado no aparelho · HH:mm») do feed/ficha/notas, avisos explícitos para o que precisa de servidor (PV/CA, catálogo, convites, exportar, importar, sessão/nota/NPC).
+- **Splash de abertura** (card S): o splash **real** no carregamento (cold start, web e mobile) — `#splash.ms-splash` é irmão do `#app`, com o símbolo da marca (`#i-dado`, o hexágono) + wordmark «Mestral» em `--fonte-titulo`, nos dois temas. Aparece **1× por sessão do app** (`sessionStorage · mestral.splash.visto`; decidido no `<head>` antes do paint → não pisca), **auto-dispensa em ~1 s** (`--splash-duracao: 1000ms`, incluindo o fade de `--dur-media`; teto de 1,2 s do AC-106) e também a qualquer **toque/clique** ou **Enter/Esc/Espaço**. `prefers-reduced-motion: reduce` desliga a animação (sem fade, saída direta). Não bloqueia: o app é renderizado por baixo e assume; o splash não tem controle focável nem armadilha de foco. Spec: `ux/12-splashscreen.md`; componente C23 do DS; critério AC-106. Revalidado em `evidencia/pos-splash.md`.
 - **Tema claro** (ADR-0009): escuro é o padrão; claro só por escolha neste dispositivo em **Ajuda → Este dispositivo → Aparência** (48 px, `aria-pressed`, persistido em `localStorage · mestral.tema`, aplicado antes do primeiro paint por script no `<head>`); o app nunca liga o claro por `prefers-color-scheme`; o alternador do painel Demo usa a mesma chave; na troca as transições de cor são desligadas por 320 ms (`html.tema-trocando`) para não piscar meio-termo.
 - **Acessibilidade**: `lang="pt-BR"`, skip-link «Pular para o conteúdo», `<main id="conteudo">`, `aria-current="page"` no item ativo (abas no desktop, dock no celular), sub-abas `role=tablist` com setas/Home/End, foco no `h1` ao trocar de rota/aba, foco visível 2 px, `aria-live`/`role=status`/`role=alert` nos avisos, `aria-invalid` + resumo de erros com foco no primeiro campo inválido, `aria-pressed` nos toggles, Esc/backdrop fecham diálogos e devolvem o foco ao gatilho, `prefers-reduced-motion` herdado do DS, nada depende de hover, alvos ≥ 44 px.
 - **Mobile (360×800 primeiro)**: abas viram dock inferior de 5 itens; sub-abas viram tira horizontal; `env(safe-area-inset-*)` respeitada; `#app` ocupa a altura da `dvh` (com ajuste por `visualViewport`); o campo do compositor usa 16 px (sem zoom no iOS); 0 rolagem horizontal.
@@ -157,6 +160,7 @@ Abrir destino (Para: a mesa / Sussurro para … / Sussurro para o mestre), Dado 
 | Catálogo SRD | **Amostra local** de 167 registros cobrindo os 14 tipos; contadores mostram os totais reais (1.326) | Catálogo completo (14 tipos · 1.326 registros) |
 | Copiar link | `navigator.clipboard` com fallback que seleciona o campo e avisa | Idem |
 | Tema | **Real** e persistido; o valor também vai em `db.tema` só como espelho | Preferência do dispositivo, nunca no servidor |
+| Splash de abertura | **Real**: camada `#splash` (C23) com o símbolo da marca + «Mestral», 1× por sessão (`sessionStorage`), auto-dispensa em ~1 s e dispensa por toque/clique/Enter/Esc, `prefers-reduced-motion` respeitado | Mesmo componente; no PWA instalado, o mesmo símbolo vira o ícone do manifest |
 | Impressão/PDF da ficha | **Fora do protótipo** (não há botão) | PDF/impressão do servidor |
 
 Fora de escopo do produto (não existem aqui, por decisão do dono — ADR-0005): mapa tático/tabuleiro, áudio/voz/vídeo, dado 3D, push, e-mail/SMTP, multissistema. Também **não** há: compartilhamento de ficha por link, upload de arquivos **além do retrato do personagem** (R-03: PNG/JPEG/WebP ≤ 2 MiB; no protótipo vira data URL no `localStorage`, no app real é upload no servidor) e qualquer código de produção (`app/` não foi criada — Fase A).
@@ -192,7 +196,7 @@ Ferramentas: `node --check` no JS extraído e Chrome/Chromium headless via CDP (
 
 - `ux/07-prototipo/index.html` — o protótipo inteiro (HTML + CSS do DS + CSS de layout + sprite + JS).
 - `ux/07-prototipo/README.md` — este arquivo.
-- Chaves em `localStorage`: `mestral.proto.v1` (banco de demonstração: campanhas, fichas, eventos, notas, sessões, NPCs, convites, fila, importados, usuários, preferências do painel), `mestral.tema` (`escuro`|`claro`), `mestral.ajuda.v1.<apontamento>` (apontamentos dispensados). Para limpar tudo: DevTools → Application → Local Storage, ou o próprio painel Demo → Reiniciar.
+- Chaves em `localStorage`: `mestral.proto.v1` (banco de demonstração: campanhas, fichas, eventos, notas, sessões, NPCs, convites, fila, importados, usuários, preferências do painel), `mestral.tema` (`escuro`|`claro`), `mestral.ajuda.v1.<apontamento>` (apontamentos dispensados). Em `sessionStorage`: `mestral.splash.visto` (splash já visto nesta sessão do app). Para limpar tudo: DevTools → Application → Local Storage, ou o próprio painel Demo → Reiniciar.
 - O DOM é remontado a cada rota (`#app`), o estado vive em `S.db` (persistido) e `UI` (efêmero: diálogos, filtro, aba de origem do Ajuda, dado da ficha, scroll do feed). Rota atual = `location.hash`.
 - Sem dependências, sem etapa de build. Se quiser editar: o JS está em um único `<script>` no fim do arquivo, precedido do CSS (`<style>`), com o script de tema no `<head>`.
 
@@ -219,3 +223,13 @@ Mudanças aplicadas neste arquivo a partir de `ux/09-revisao-critica.md` (detalh
 - **R-14**: o botão de enviar é secundário (ícone, 44 px) — «Rolar» é a única ação primária amarela do compositor.
 - **R-15**: «Carregar eventos anteriores» sem contagem.
 - **R-05 / R-18**: export v2 no README (o código já exportava v2); ordem do compositor documentada (mensagem em cima, rolagem embaixo).
+
+
+## Splash de abertura — como validar em 1 minuto (card S)
+
+1. Abra `index.html` em uma **aba/janela nova** (sessão nova) e observe: o splash aparece com o hexágono âmbar + «Mestral» ao centro sobre a tinta; o app (`#/campanhas`) já está montado por baixo.
+2. Espere: ele **some sozinho em ~1 s** (é `--splash-duracao: 1000ms` incluindo o fade de `--dur-media`; teto de 1,2 s do AC-106).
+3. **Recarregue (F5)** na mesma aba: o splash **não** aparece de novo (1× por sessão — `sessionStorage · mestral.splash.visto`).
+4. Em outra aba nova, dispense com **toque/clique**, **Enter** ou **Esc**: a camada sai (fade de 180 ms ou direta com `prefers-reduced-motion`) e o app continua utilizável.
+5. Troque o tema em **Ajuda → Este dispositivo → Aparência → Claro**, abra uma aba nova: o splash nasce no claro (papel quente + âmbar fundo `#82540a`), sem flash do tema errado.
+6. **Demo → Abertura (splash) → Rever splash** (ou Roteiro, passo 12) reexibe sem recarregar. `prefers-reduced-motion: reduce` no SO/DevTools: o splash aparece sem animação e sai direto.

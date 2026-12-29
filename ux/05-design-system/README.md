@@ -21,10 +21,10 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/05-design-system/index
 ## O que revisar em 1 minuto
 
 - **1 · Direção** — a amostra 360×800 da Mesa, a paleta (com os dois hex por cor) e o que a direção recusa.
-- **2 · Tokens** — **97 custom properties** no `:root` (escuro); **2.11** lista os **44 tokens sobrescritos** no claro (superfícies, texto, ação, foco, semântica, participantes, sombras).
+- **2 · Tokens** — **100 custom properties** no `:root` (escuro); **2.11** lista os **44 tokens sobrescritos** no claro (superfícies, texto, ação, foco, semântica, participantes, sombras).
 - **3 · Contraste AA** — **53 pares medidos no navegador em cada tema**: escuro mínimo de texto **4,68:1** e de UI **3,19:1**; claro mínimo de texto **4,92:1** e de UI **3,56:1**; **0 falhas** nos dois.
 - **4 · Alvos ≥ 44 px** — **18 componentes medidos** com `getBoundingClientRect()` nos dois temas; menor lado **44 px**, 0 abaixo.
-- **5 · Componentes (C1–C22)** — palco de estados (normal · hover · focus-visible · pressionado · desabilitado · carregando · erro · vazio), exemplos vivos e anatomia (`<details>`: estrutura, `aria`, foco, teclado, consumo). **C22 = controle de tema** (Escuro | Claro).
+- **5 · Componentes (C1–C23)** — palco de estados (normal · hover · focus-visible · pressionado · desabilitado · carregando · erro · vazio), exemplos vivos e anatomia (`<details>`: estrutura, `aria`, foco, teclado, consumo). **C22 = controle de tema** (Escuro | Claro); **C23 = marca «Vela e tinta» + splash de abertura** (o hexágono do `#i-dado` + «Mestral», cold start, 1× por sessão, dispensa ≤ ~1 s / toque / Enter / Esc, `prefers-reduced-motion`, SVG exportável do ícone PWA).
 - **6 · Como consumir** — prefixos, 10 regras, mapa de composição para os mockups (A6), onde cada estado nasce e **6.5** a receita do tema claro (copiar os dois blocos de token + script antes do paint + C22 em Ajuda).
 - **7 · Verificação** — o que foi medido (nos dois temas) em Chrome headless e o que ficou «Não verificado».
 
@@ -43,6 +43,7 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/05-design-system/index
 | C9 | Feed — mensagem | C20 | Participante (fio, nome, avatar, presença) |
 | C10 | Feed — sussurro | C21 | Compositor da Mesa (composição de 2 linhas) |
 | C11 | Feed — rolagem (sem CD, CD, privada, pendente, fila, erro) | C22 | Controle de tema (Escuro \| Claro) |
+| C12 | Feed — handout, nota, sessão, combate, PV | **C23** | **Marca e splash de abertura** (cold start) — spec em `ux/12-splashscreen.md` |
 
 ## Base, escopo e limites
 
