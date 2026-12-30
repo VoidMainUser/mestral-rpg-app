@@ -31,14 +31,14 @@
 | C. Landing como tela separada só para campanha paga/anúncio (`/?landing=1`) | — | **Não.** Porta dos fundos; o visitante comum de `mestral-rpg.com.br` continuaria caindo no login. |
 | D. Sem landing; melhorar `/entrar` com texto de venda | — | **Não.** `/entrar` é uma tela de 2 campos e 1 ação; enfiar 4 blocos ali quebra o propósito único (`03` §1) e não tem lugar para prova visual nem rodapé legal. |
 
-**Decisão `[D]`:** `/` deslogado renderiza a **landing (L-01)** para qualquer `setupRequired` (0 contas ou não). `/` com sessão **redireciona** (§3). `/entrar` e `/criar-conta` continuam sendo as telas do Auth v2 (AV-01/AV-02), com a marca do topo apontando para `/` (`Shells.jsx:34` — `to={auth.user ? '/campanhas' : '/'}`).
+**Decisão `[D]`:** `/` deslogado renderiza a **landing (L-01)** para qualquer `setupRequired` (0 contas ou não). `/` com sessão **redireciona** (§3). `/entrar` e `/criar-conta` continuam sendo as telas do Auth v2 (AV-01/AV-02), com a marca do topo apontando **sempre** para `/` (`to="/"`; delta em `Shells.jsx:39`, §5 — hoje é `to={auth.user ? '/campanhas' : '/'}`). Logado, clicar na marca leva a `/`, e a regra do H1 (§3) decide o destino: 1 campanha ativa → `/c/:id/mesa`; 0/≥ 2 ativas (ou só arquivadas) → `/campanhas` (REV3-02).
 
 ## 3 · Rotas e redirects (estado depois do H1)
 
 | Rota | Quem chega | Depois do H1 | Observação |
 |---|---|---|---|
 | `/` | **deslogado** (0 contas ou não) | **L-01 landing**; `title` da landing; `authorized`? não; `setupRequired` não muda nada | nunca chama `POST /api/auth/setup`; o boot de sessão (`/api/auth/me` + `/api/auth/status`) decide logado × deslogado |
-| `/` | **logado** | 0 campanhas → `/campanhas`; **1 campanha ativa → `/c/:id/mesa`**; ≥ 2 (ou só arquivadas? ver abaixo) → `/campanhas`; `replace` | nunca renderiza a landing (LA-11/LA-12). «Ativa» = `status !== 'archived'`; se a única campanha estiver arquivada → `/campanhas` |
+| `/` | **logado** | **exatamente 1 campanha ativa → `/c/<idDaAtiva>/mesa`**; 0 ou ≥ 2 ativas → `/campanhas`; `replace` | nunca renderiza a landing (LA-11/LA-12). «Ativa» = `status !== 'archived'`; conta-se o **nº de ativas** (0 ativas → `/campanhas`: 0 campanhas ou só arquivadas; 1 ativa, mesmo com arquivadas ao lado → Mesa da ativa; ≥ 2 ativas → `/campanhas`). Offline com sessão guardada, a regra vale com as `campanhas` do cache (F-07 ramo (a)) |
 | `/criar-conta` (+ `/enviado`, `/confirmar-email`) | deslogado | **AV-02/AV-03/AV-06** (Auth v2, sem mudança) | destino de [Criar conta] na landing e da linha «Criar conta» do login |
 | `/entrar` | deslogado | **AV-01** (Auth v2); ganha só o retorno natural pela marca → `/` | `?motivo=configurada` **deixa de existir** (nenhum produtor); demais `motivo`/`erro`/`voltar` intactos |
 | `/setup` *(aposentada)* | qualquer | **0 contas → `/criar-conta`**; **≥ 1 conta → `/entrar`**; `replace` | sem tela, sem formulário, sem query preservada; nunca chama `/api/auth/setup` |
@@ -49,21 +49,23 @@
 | `/esqueci-senha`, `/esqueci-senha/enviado`, `/redefinir-senha`, `/trocar-senha` | deslogado/logado | sem mudança (Auth v2/E1) | com `setupRequired=true` **não** redirecionam mais para setup (LA-33) |
 | demais (`/c/:id/*`) | logado | sem mudança | não é escopo deste card |
 
+**Contrato de `checarAcesso` (REV3-01) `[D]`:** o `checarAcesso` recebe **`campanhas: [{id, role, status}]`** — `App.jsx:136` hoje projeta só `{id, role}` e `router.js:83-84` documenta `{id, role}`. Delta obrigatório do U5: `App.jsx:136` → `.map((c) => ({ id: c.id, role: c.role, status: c.status }))` (`GET /api/campaigns` já devolve `status` — `campaigns.route.js:110,122`) e o comentário de contrato de `router.js:83-84` passa a `{id, role, status}`. «Ativa» = `status !== 'archived'`; a contagem é feita no `checarAcesso` (regra `raiz` logado), nunca no componente.
+
 **Regra do roteador que muda `[D]`:** `checarAcesso` (`router.js:85-116`) hoje: `raiz` → setup/entrar/campanhas; `primeiro-acesso` → setup/`?motivo=configurada`. Passa a:
 
 ```
 raiz:
   se auth.carregando → nada (esqueleto de boot)
   se sem sessão       → L-01 (landing) — fica em '/'
-  se sessão           → 0 ou ≥2 campanhas → /campanhas
-                        1 campanha ativa    → /c/:id/mesa
+  se sessão           → 0 ou ≥2 campanhas ativas (status !== 'archived') → /campanhas
+                        exatamente 1 ativa     → /c/<idDaAtiva>/mesa
 primeiro-acesso | setup:
   setupRequired=true  → /criar-conta   (replace)
   setupRequired=false → /entrar        (replace)
 setupRequired deixa de gatear: /entrar, /criar-conta, /esqueci-senha, /redefinir-senha, /confirmar-email, Google start
 ```
 
-Com sessão, `/entrar`, `/criar-conta`, `/esqueci-senha` etc. continuam indo para `/campanhas` (regra Auth v2, mantida; `/campanhas` vazia hoje já é o destino de quem confirmou o e-mail).
+Com sessão, `/entrar`, `/criar-conta`, `/esqueci-senha` etc. continuam indo para `/campanhas` (regra Auth v2, mantida; `/campanhas` vazia hoje já é o destino de quem confirmou o e-mail). A **marca do topo** (`PublicShell`, `Shells.jsx:39`) aponta para `/` sempre (`to="/"`) — logado, o destino efetivo é o da regra `raiz` acima (1 ativa → Mesa; senão `/campanhas`), aplicado pelo `checarAcesso` com `replace` (REV3-02(1)).
 
 ## 4 · Telas e estados (L-01…L-05)
 
@@ -90,7 +92,10 @@ Com sessão, `/entrar`, `/criar-conta`, `/esqueci-senha` etc. continuam indo par
 | Onde | Hoje `[V]` | Delta `[D]` | Por quê |
 |---|---|---|---|
 | `router.js` `checarAcesso` `/` | `setupRequired` → `/primeiro-acesso`; sem sessão → `/entrar`; sessão → `/campanhas` (`router.js:88-92`) | landing em `/` (sem sessão); redirect logado por contagem de campanhas; `setup`/`primeiro-acesso` aposentadas | §3 |
-| `App.jsx` rota `raiz` | `NaoEncontrada` (alcançada só se `red` não atuar); `auth.erro && raiz` → `PrimeiroAcesso` (`App.jsx:180-182`) | `Landing` (deslogado) e boot/esqueleto; `auth.erro` não troca a landing pelo setup | §4/LA-14 |
+| `App.jsx` rota `raiz` | `NaoEncontrada` (alcançada só se `red` não atuar); `auth.erro && raiz` → `PrimeiroAcesso` (`App.jsx:180-182`) | `Landing` (deslogado) e boot/esqueleto; **remover** `auth.erro && raiz → <PrimeiroAcesso/>` (`App.jsx:180-182`) — com 500/offline sem sessão guardada a raiz mostra a landing + faixa de erro (LA-14); com sessão guardada e offline o boot reabre o app em cache (F-07 ramo (a)) | §4/LA-14 (REV3-03 — promovido ao handoff U5) |
+| `App.jsx` projeção para `checarAcesso` (`:136`) | `.map((c) => ({ id: c.id, role: c.role }))` | **`{ id, role, status }`** (`status` já vem de `GET /api/campaigns`) | REV3-01: a regra «1 ativa → Mesa» conta `status !== 'archived'` |
+| `Shells.jsx` marca do topo (`:39`) | `to={auth.user ? '/campanhas' : '/'}` | **`to="/"` sempre** — logado, `/` aplica a regra do H1 (1 ativa → Mesa; senão `/campanhas`) | REV3-02(1): a marca é «início» (= `/`), não «Minhas campanhas»; deixa LA-34 literal |
+| `AuthContext.jsx` boot (`:45-76`) | sem timeout: `carregando` só sai quando `/api/auth/status`, `/api/auth/me` e `/api/campaigns` respondem | **teto de 10 s no `iniciar`** (aborta a cadeia e vira `erro` → LA-14/LA-15); `Campanhas.carregar` (`Publicas.jsx:504-508`) com o mesmo teto → `BlocoErro` (LA-25) | REV3-02(2) — dono do teto: `AuthContext.iniciar` (e `Campanhas.carregar` na lista) |
 | `Publicas.jsx` `PrimeiroAcesso` | tela «Sua mesa começa aqui» / «Criar conta de mestre» (`Publicas.jsx:32-86`) | **removida** (nenhuma rota a aponta) | setup aposentado |
 | `Publicas.jsx` `Campanhas` vazia | «Sua mesa ainda não tem campanhas» + «Crie a primeira campanha — … você como mestre.» + [Criar campanha] + [Importar campanha] (`Publicas.jsx:540-551`) | L-02: «Nenhuma campanha ainda» + «Peça um convite ao seu mestre ou crie a sua.» + dois caminhos + terciário importar | onboarding pós-cadastro |
 | `Publicas.jsx` diálogo «Criar campanha» | texto «…com você como **mestre**.» (`Publicas.jsx:596`) | «…com você como mestre **dela**.» (per-campanha) | regra de copy §1 |
@@ -106,8 +111,9 @@ Com sessão, `/entrar`, `/criar-conta`, `/esqueci-senha` etc. continuam indo par
 
 | Comportamento | Hoje / especificado | O que a UX assume |
 |---|---|---|
-| `GET /api/auth/status` + `GET /api/auth/me` | existem (`referencia.md:29`; `Publicas.jsx` usa `auth`) | continuam decidindo sessão/`setupRequired`; a landing **não** depende deles para renderizar conteúdo |
-| `GET /api/campaigns` | devolve campanhas com `role` por campanha | o cliente deriva 0/1/≥2 e só-jogadora/mista (§4); se 1 campanha ativa → redirect direto para `/c/:id/mesa` |
+| `GET /api/auth/status` + `GET /api/auth/me` | existem (`referencia.md:29`; `Publicas.jsx` usa `auth`) | continuam decidindo sessão/`setupRequired`; a landing **não** depende deles para renderizar conteúdo; entram no teto de **10 s** do boot (`AuthContext.iniciar`, §5) |
+| `GET /api/campaigns` | devolve campanhas com `role` e `status` por campanha (`campaigns.route.js:110,122`) | o cliente deriva 0/1/≥2 **ativas** (`status !== 'archived'`) e só-jogadora/mista (§4); a projeção para `checarAcesso` inclui `status` (`{id, role, status}`); exatamente 1 ativa → redirect direto para `/c/<idDaAtiva>/mesa` |
+| Boot de sessão (`AuthContext.iniciar`) | `/status` → `/me` → `/campaigns`; sem timeout (`AuthContext.jsx:45-76`) | **dono do teto de 10 s**: ao estourar, aborta e vira `erro` (`carregando:false`) → `/` mostra a landing + faixa de erro com [Tentar de novo] (LA-14/LA-15), sem spinner infinito. Com `err.offline` e sessão guardada, mantém o reopen em cache (F-07 ramo (a), `AuthContext.jsx:63-72`). `App` não dispara timeout próprio |
 | `POST /api/campaigns` | cria campanha e grava o criador como `gm` | segue igual; é o único ato que «faz alguém mestre» (de uma campanha) |
 | `POST /api/auth/setup` | existe; só com 0 usuários; `409 setup_closed` (`referencia.md:29`) | **o cliente nunca chama** (LA-29/LA-31); U4 decide retirar ou manter como bootstrap interno (DL-03) |
 | `GET /api/invites/:token` (prévia) | existe; 404 único | o campo de colar link só **navega** para `/convite/<token>` — quem valida é a prévia (IV-06) |

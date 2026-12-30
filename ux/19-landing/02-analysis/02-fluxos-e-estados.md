@@ -13,16 +13,20 @@
 5. **O link do convite é a única porta do jogador.** Nenhum campo/atalho de «convite» na landing; o campo de colar link vive na `/campanhas` vazia (`L-03`).
 6. **O cliente nunca chama `POST /api/auth/setup`.**
 7. **Estados ruins têm saída** (`Tentar de novo`, voltar, `Ir para …`) — como o resto do app (`AC-038`).
+8. **O splash (C23) é irmão do app, não passo da landing.** No cold start ele aparece 1×/sessão, ≤ 1,2 s, sobre o app já montado (`ux\12`; `index.html:62-68`), dispensável por toque/Enter/Esc sem prender foco. A landing (ou o destino do logado) monta por baixo; o splash **não** é estado de boot, **não** é «frame da landing» no MED-BOOT (LA-12) e **não** precede o `h1` focado (LA-35).
+9. **Offline na raiz tem 2 ramos** (F-07 ⟲): com sessão guardada válida neste aparelho o app reabre em cache; sem sessão guardada, landing + faixa de estado. Os dois nunca se misturam.
+10. **O boot tem teto de 10 s** (LA-15) e tem dono: **`AuthContext.iniciar`** (e `Campanhas.carregar` na lista). Ao estourar, aborta e vira `erro` → estado de erro de boot (LA-14) com [Tentar de novo]. `App` não dispara timeout próprio.
 
 ## 1 · Fluxos
 
 ### `F-01` · Visitante deslogado → landing → Criar conta → `/campanhas` vazia
-1. Abre `https://mestral-rpg.com.br/` → boot (esqueleto neutro) → sem sessão → **L-01**.
+1. Abre `https://mestral-rpg.com.br/` → boot (esqueleto neutro «Abrindo o Mestral…») → sem sessão → **L-01**. No cold start o **splash** (C23, 1×/sessão, ≤ 1,2 s, `index.html:62-68`) é irmão do app: aparece por cima e sai sozinho (ou por toque/Enter/Esc) sem roubar foco; o `h1`/CTAs da landing já estão por baixo; **não conta no MED-BOOT** (LA-12, §0.8).
 2. Toca **[Criar conta]** (primário) → `/criar-conta` (AV-02).
 3. Preenche Nome · E-mail · Senha (ou **[Continuar com o Google]**) → `202` → `/criar-conta/enviado` (AV-03) com o e-mail em memória.
 4. Abre o link do e-mail → `/confirmar-email?token=…` (AV-06) → sessão aberta → `/campanhas`.
 5. **L-02** (0 campanhas): «Nenhuma campanha ainda» + os dois caminhos.
 `✓` Conta pronta, sem campanha, sem papel. **Sem tela de setup em lugar nenhum.**
+`⟲` boot sem resposta por **10 s** (dono do teto: `AuthContext.iniciar` — §0.10) → erro de boot: a raiz mostra a landing + faixa «Não consegui falar com o servidor agora. Tente de novo em instantes.» + [Tentar de novo] (LA-14/LA-15); nada de spinner infinito.
 
 ### `F-02` · Visitante deslogado → landing → Entrar → app
 1. `/` → **L-01** → **[Entrar]** → `/entrar` (AV-01).
@@ -47,23 +51,26 @@
 `⟲` link vazio/estranho → **não navega** e mostra erro inline (LA-23); token inválido/expirado → IV-06 («Este convite não vale mais» + «Peça a quem te convidou um novo convite pelo e-mail.»); offline na prévia → mensagem de IV-29 + [Tentar de novo].
 
 ### `F-05` · Conta só-jogadora volta ao app
-1. `/` com sessão e ≥ 1 campanha → **regra do logado** (`/campanhas` se ≥ 2; `/c/:id/mesa` se 1 campanha ativa; se a única é a que ela joga → direto na Mesa).
+1. `/` com sessão e ≥ 1 campanha → **regra do logado**: exatamente 1 campanha ativa → `/c/:id/mesa` (se é a que ela joga, cai direto na Mesa); 0 ou ≥ 2 ativas → `/campanhas`.
 2. Em `/campanhas` (**L-04**): lista com as mesas dela, cartão «Jogador» em cada; bloco «Nenhuma campanha sua ainda» + «Peça um convite ao seu mestre ou crie a sua.» + **[Criar campanha]**.
 3. Tocar **[Criar campanha]** → mesmo diálogo de F-03 → `/c/:id/mesa` como mestre da nova. Não quer criar → fecha o app; as mesas dela continuam onde estavam.
 `✓` Nada de papel global; nenhum beco.
 
 ### `F-06` · Conta mista volta ao app
-1. `/` com sessão → `/campanhas` (ou Mesa se só 1 campanha ativa).
+1. `/` com sessão → exatamente 1 campanha ativa → Mesa; 0 ou ≥ 2 ativas → `/campanhas`.
 2. **L-05**: a mesma lista mostra a mesa em que é «Mestre» e em que é «Jogador» (papel em cada cartão; mais recente primeiro); nenhum bloco «Nenhuma campanha sua ainda» (ela tem uma).
 3. Abre a mesa que quiser → `/c/:id/mesa`.
 `✓` As duas aparecem; o papel é lido por cartão.
 
 ### `F-07` · Logado abre `/` (PWA, atalho, digitação) → app direto, sem landing
 1. Abre `/` com cookie válido → boot (esqueleto neutro «Abrindo o Mestral…»).
-2. Resolve sessão + campanhas → 0 ou ≥ 2 → `/campanhas`; 1 campanha ativa → `/c/:id/mesa` (`replace`).
+2. Resolve sessão + campanhas → 0 ou ≥ 2 campanhas ativas (`status !== 'archived'`) → `/campanhas`; exatamente 1 ativa → `/c/<idDaAtiva>/mesa` (`replace`).
 3. Em nenhum frame a landing aparece; **Voltar** sai do app/volta à origem anterior, não à landing.
 `⟲` sessão expirada (401/4401) → sem sessão → rende a **L-01** (não `/entrar`: a raiz é pública). Quem estava no meio de uma rota protegida continua indo para `/entrar?motivo=sessao&voltar=…` (regra existente).
-`⟲` offline sem conseguir confirmar sessão → **L-01** com o aviso de conexão (LA-13/LA-14); se já há cache de campanhas/rota, abrir `/c/:id/mesa` continua funcionando como hoje (leitura em cache); não é a landing que decide isso.
+`⟲` **offline na raiz — 2 ramos explícitos** (quem decide é o boot real, `AuthContext.jsx:63-72`):
+   - **(a) há sessão guardada válida neste aparelho** → o boot **reabre o app em cache** (`user` + `campanhas` restaurados, `offlineBoot=true`): em `/` vale LA-11 **com as `campanhas` do cache** (1 ativa → Mesa; 0/≥ 2 ativas → `/campanhas`); a **landing nunca aparece**; `/c/:id/mesa` em cache e a fila de mensagem/rolagem continuam como hoje.
+   - **(b) não há sessão guardada** (aparelho novo, sessão limpa) → **L-01** + faixa de estado: LA-13 (shell abriu do cache, offline) ou LA-14 («Não consegui falar com o servidor agora.» + [Tentar de novo], se o boot falhou sem cache); `/`, `/setup` e `/primeiro-acesso` nunca mostram o setup antigo.
+   Em ambos os ramos o `App.jsx:180-182` (`auth.erro && raiz` → `<PrimeiroAcesso/>`) **é removido** — o U5 troca pelo ramo (b) + LA-14 (prova).
 
 ### `F-08` · `/setup` ou `/primeiro-acesso` (link antigo, favorito, e-mail) 
 1. Abre `/setup` (ou `/primeiro-acesso`).
@@ -93,14 +100,16 @@
 
 | Estado | Quando | O que aparece | Ação |
 |---|---|---|---|
-| **Boot** | `auth.carregando` (checando sessão/status) | esqueleto neutro centrado: símbolo `#i-dado` + `role="status"` «Abrindo o Mestral…»; `aria-busy="true"`; **não** a landing nem formulário | espera; sem botão |
+| **Boot** | `auth.carregando` (checando sessão/status) | esqueleto neutro centrado: símbolo `#i-dado` + `role="status"` «Abrindo o Mestral…»; `aria-busy="true"`; **não** a landing nem formulário. No cold start o splash (C23, 1×/sessão, ≤ 1,2 s) pode estar por cima — é irmão do app, não é o estado de boot e não conta como frame da landing (LA-12) | espera; sem botão |
 | **Padrão** | boot ok, sem sessão | hero (símbolo, kicker, `h1` «Mestral RPG», 1 frase, [Criar conta] + [Entrar], linha do convite) · prova (se houver captura real) · 4 blocos · fecho (2 CTAs) · rodapé | CTAs, tema, links legais |
 | **Offline** | sem rede, sessão sabida como ausente (ou cache do shell) | landing **inteira** (conteúdo é estático) + faixa `role="status"` sob o cabeçalho: «Você está sem conexão. Esta página abre offline; criar conta e entrar precisam de internet.» | CTAs continuam; clicar leva a `/entrar` ou `/criar-conta`, que dizem «precisa de conexão» (Auth v2) |
 | **Erro de boot** | `/api/auth/me` ou `/api/auth/status` falham (5xx) ou sem rede sem cache de sessão | landing inteira + faixa com «Não consegui falar com o servidor agora. Tente de novo em instantes.» + **[Tentar de novo]** (recheca o boot) | tentar de novo |
-| **Carregando longo** | boot > 10 s | vira **Erro de boot** com [Tentar de novo] (nada de spinner infinito) | tentar de novo |
+| **Carregando longo** | boot > 10 s | vira **Erro de boot** com [Tentar de novo] (nada de spinner infinito). **Dono do teto: `AuthContext.iniciar`** (timer/abort de 10 s sobre `/status` → `/me` → `/campaigns`; `App` não dispara timeout próprio) — LA-15 | tentar de novo |
 | **Tema** | dispositivo claro/escuro | nasce no tema certo (antes do paint, `tema.js`), alternador no cabeçalho | alternar tema persiste |
 
 > A landing **não tem** estado vazio nem formulário próprio: não há campo para validar, nem dado remoto para popular. Os 4 blocos e os CTAs não somem se a rede oscilar.
+
+> **Offline com sessão guardada não é estado da landing:** o boot reabre o app em cache (`AuthContext.jsx:63-72`; F-07 ramo (a)) e a **landing nunca aparece** — vale LA-11 com as `campanhas` do cache.
 
 ### 2.2 L-02 / L-03 `/campanhas` vazia
 
@@ -110,7 +119,7 @@
 | **Vazia (L-02)** | carga ok, 0 campanhas | cartão «Nenhuma campanha ainda» + «Você ainda não está em nenhuma mesa. Peça um convite ao seu mestre ou crie a sua.» + bloco A (**[Criar minha primeira campanha]** + 3 passos + «Você vira mestre da campanha que criar — e continua podendo jogar em outras.») + bloco B (**[Tenho um convite]** + explicação + «O convite chega no seu e-mail, com um link para a mesa. Se você já tem o link, cole aqui.») + terciário [Importar campanha] | criar / colar link / importar |
 | **L-03 aberto** | tocou [Tenho um convite] | `aria-expanded=true`; painel com rótulo «Cole o link do convite», campo `type=url` (ou `text` + `inputmode=url`) `autocomplete=off` `spellcheck=false` `placeholder="https://mestral-rpg.com.br/convite/…"`, ajuda «Pode colar o endereço inteiro ou só a parte que começa em /convite/.», **[Abrir convite]** (≥ 48) + «Ainda não recebeu? Peça a quem te convidou para reenviar o convite.»; foco no campo | colar → Enter/[Abrir convite] |
 | **L-03 erro** | vazio ou link não-convite | erro inline sob o campo (`aria-invalid=true`, `aria-describedby`), foco no campo, **nada navega e nenhuma requisição sai** | corrigir |
-| **L-03 colapsado** | tocou [Tenho um convite] de novo | painel some, `aria-expanded=false`, foco volta ao botão | — |
+| **L-03 colapsado** | tocou [Tenho um convite] de novo **ou pressionou `Esc`** | painel some, `aria-expanded=false`, foco volta ao botão [Tenho um convite] (LA-21) | — |
 | **Erro de carga** | `GET /api/campaigns` falha | bloco de erro existente «Não consegui carregar suas campanhas.» + texto + [Tentar de novo]; **não** mostra L-02 por engano | tentar de novo |
 | **Offline** | sem rede, lista não carregada | estado de erro existente «Sem conexão e sem lista guardada neste aparelho.»; L-02 só aparece com carga válida | tentar de novo |
 | **Offline com lista em cache** | sem rede, há lista guardada | lista em cache com selo (existente); [Criar campanha]/[Importar] dizem que precisam de conexão; o bloco L-03 abre e o link colado leva à prévia, que diz que precisa de conexão | ler / abrir mesa em cache |
@@ -135,19 +144,19 @@
 | boot ok | `true` | `→ /criar-conta` (`replace`; sem aviso/toast) |
 | boot ok | `false` | `→ /entrar` (`replace`; sem `?motivo=configurada`, sem toast) |
 | boot em voo | — | esqueleto neutro (≤ o boot normal); nunca o formulário antigo |
-| boot falhou (offline/5xx) | desconhecido | esqueleto → bloco de erro com [Tentar de novo] (vira o estado erro do boot; nunca o formulário) |
+| boot falhou (offline/5xx) ou estourou o teto de 10 s (LA-15) | desconhecido | esqueleto → bloco de erro com [Tentar de novo] (vira o estado erro do boot; nunca o formulário) |
 
 ## 3 · Regra do campo «Cole o link do convite» (L-03)
 
-**Como interpretar o que foi colado `[D]`:** (a) `trim`; (b) se começa com `http://` ou `https://`, interpretar com `new URL` e usar **só** o `pathname` (o host é ignorado — a navegação é sempre interna, sem open redirect); (c) se começa com `/`, usar como caminho; (d) caso contrário → **inválido**. Um caminho válido é `/convite/<token>` (barra final opcional; sufixo `/aceitar` opcional → usa só o `<token>`), com `<token>` = 1+ caracteres `[A-Za-z0-9_-]` (formato atual: 43 caracteres base64url — `invites.route.js:90`), `decodeURIComponent` antes de navegar para `/convite/<token>`.
+**Como interpretar o que foi colado `[D]`:** (a) `trim`; (b) se começa com `http://` ou `https://`, interpretar com `new URL`; a navegação usa **só** o `pathname` (nunca sai para outro origin — sem open redirect) e o **host precisa ser o do Mestral** (`mestral-rpg.com.br` ou `www.mestral-rpg.com.br`); **em dev** (página servida de `localhost`/`127.0.0.1`) `localhost`/`127.0.0.1` com qualquer porta também é aceito — **`localhost` não vale em produção** (REV3-06); (c) se começa com `/`, usar como caminho (relativo, vale em qualquer host); (d) caso contrário → **inválido**. Um caminho válido é `/convite/<token>` (barra final opcional; sufixo `/aceitar` opcional → usa só o `<token>`), com `<token>` = 1+ caracteres `[A-Za-z0-9_-]` (formato atual: 43 caracteres base64url — `invites.route.js:90`), `decodeURIComponent` antes de navegar para `/convite/<token>`.
 
 **O que NÃO se faz aqui:** não se chama `GET /api/invites/:token`; não se valida a existência; não se mostra nome de mesa; não se aceita outro caminho (ex.: `/c/1/mesa`). Quem diz se o convite vale é a **prévia** (IV-03/IV-06).
 
 | Entrada colada | Mensagem inline | Navega? |
 |---|---|---|
 | vazio / só espaços | «Cole o link que veio no seu e-mail.» | não |
-| `abc`, `https://mestral-rpg.com.br/`, `https://mestral-rpg.com.br/convite/`, `/convite/`, `/c/1/mesa`, `https://x.com/convite/<token>` com path errado | «Esse link não parece um convite. Ele deve terminar em /convite/ seguido do código.» | não |
-| `https://mestral-rpg.com.br/convite/AbC_123-xyz` · `http://localhost:3000/convite/AbC_123-xyz` · `/convite/AbC_123-xyz` · `/convite/AbC_123-xyz/` · `/convite/AbC_123-xyz/aceitar` | — | sim, `/convite/AbC_123-xyz` |
+| `abc`, `https://mestral-rpg.com.br/`, `https://mestral-rpg.com.br/convite/`, `/convite/`, `/c/1/mesa`, `https://x.com/convite/<token>` (host não é o do Mestral), `http://localhost:3000/convite/<token>` **em produção** | «Esse link não parece um convite. Ele deve terminar em /convite/ seguido do código.» | não |
+| `https://mestral-rpg.com.br/convite/AbC_123-xyz` · `https://www.mestral-rpg.com.br/convite/AbC_123-xyz` · `/convite/AbC_123-xyz` · `/convite/AbC_123-xyz/` · `/convite/AbC_123-xyz/aceitar` · (**em dev**, `http://localhost:3000/convite/AbC_123-xyz`) | — | sim, `/convite/AbC_123-xyz` |
 
 `Enter` no campo com valor inválido → erro inline (não navega); com valor válido → navega.
 
@@ -155,7 +164,7 @@
 
 1. `auth.carregando` → esqueleto de boot (nenhum redirect ainda).
 2. `usuario` presente:
-   - rota `raiz` → 1 campanha ativa (`status !== 'archived'`) → `/c/:id/mesa`; senão `/campanhas`.
+   - rota `raiz` → **exatamente 1 campanha ativa** (`status !== 'archived'`; `checarAcesso` recebe `{id, role, status}`) → `/c/<idDaAtiva>/mesa`; 0 ou ≥ 2 ativas → `/campanhas` (vale igual com as `campanhas` do cache no offline — F-07 ramo (a)).
    - rotas públicas de auth (`entrar`, `criar-conta*`, `esqueci-senha*`, `redefinir-senha`, `confirmar-email`) → `/campanhas` (regra Auth v2; exceto `/convite/:token` com sessão, que continua mostrando a prévia).
    - `/setup`, `/primeiro-acesso` → `/entrar` (regra do aposentado, antes de qualquer outra).
 3. Sem usuário:
@@ -171,7 +180,7 @@
 - `/entrar?voltar=` interno (`/…`, nunca `//`); `/entrar?motivo=sessao|senha|saiu`; `/entrar?erro=google_*`.
 - `/campanhas` com ≥ 1 campanha: lista, ordem, selo «Arquivada», cartão da conta e [Sair].
 - `/campanhas/importar` e o atalho [Importar campanha].
-- Splash (cold start, 1× por sessão, ≤ 1,2 s) — a landing aparece **depois** do splash; o splash não muda (`ux\12`).
+- Splash (cold start, 1× por sessão, ≤ 1,2 s, `index.html:62-68`) — é **irmão do app** (por cima; a landing ou o destino do logado monta por baixo); não muda (`ux\12`) e **não conta** como frame da landing no MED-BOOT (LA-12) nem precede o `h1` focado.
 - PWA: `start_url: /`; offline do shell; fila de mensagem/sussurro/rolagem.
 - `/licenca`, `/privacidade`, `/termos`, `/documentos`.
 

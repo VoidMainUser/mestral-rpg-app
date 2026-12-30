@@ -11,7 +11,11 @@
 | `app\web\src\router.js` | `:41` | `!seg.length` → `nome='raiz'`, `path='/'` |
 | `app\web\src\router.js` | `:54` | `/primeiro-acesso` → `nome='primeiro-acesso'` (rota do protótipo) |
 | `app\web\src\router.js` | `:83-98` | `checarAcesso`: `raiz` → `setupRequired ? '/primeiro-acesso' : (!user ? '/entrar' : '/campanhas')`; `primeiro-acesso` sem setup → `/entrar?motivo=configurada`; lista `publicas` |
-| `app\web\src\App.jsx` | `:132-138` | `checarAcesso` chamado com `{setupRequired, user, campanhas}`; `auth.carregando` → `null` |
+| `app\web\src\App.jsx` | `:132-138` | `checarAcesso` chamado com `{setupRequired, user, campanhas}`; `auth.carregando` → `null`; `:136` projeta `(auth.campanhas \|\| []).map((c) => ({ id: c.id, role: c.role }))` — **sem `status`** (delta REV3-01) |
+| `app\web\src\router.js` | `:83-84` | comentário do contrato: `campanhas: [{id, role}]` (sem `status`) — delta REV3-01 |
+| `app\web\src\context\AuthContext.jsx` | `:45-76` | `iniciar`: `/api/auth/status` → `/api/auth/me` → `/api/campaigns`; **sem timeout**; erro offline com `lerSessaoLocal()` reabre sessão em cache (`:63-72`) — base de REV3-02(2) e REV3-03 |
+| `app\web\src\screens\Publicas.jsx` | `:504-508` | `Campanhas.carregar()` → `auth.carregarCampanhas()` sem timeout (`carregando`/`erro`) — teto de 10 s (LA-15) |
+| `app\server\src\routes\campaigns.route.js` | `:110, :122` | `GET /api/campaigns` devolve `role` e `status` por campanha — base de REV3-01 |
 | `app\web\src\App.jsx` | `:154-162` | mapa de títulos: `raiz: ''` → `document.title = 'Mestral RPG'` |
 | `app\web\src\App.jsx` | `:172-179` | boot: `<div className="app app--publica" aria-busy="true">` com esqueleto «Carregando o Mestral» |
 | `app\web\src\App.jsx` | `:180-182` | `auth.erro && rota.nome === 'raiz'` → renderiza `<PrimeiroAcesso />` (o que LA-14 proíbe) |
@@ -22,7 +26,8 @@
 | `app\web\src\screens\Publicas.jsx` | `:492-611` | `Campanhas` — estado vazio atual (`:540-551`): `<Vazio titulo="Sua mesa ainda não tem campanhas" texto="Crie a primeira campanha — só o nome basta. O resto já vem posto: D&D 5e 2024, ativo, você como mestre.">` + [Criar campanha] + [Importar campanha] (`:545-547`); lista com `role === 'gm' ? 'Mestre' : 'Jogador'` por cartão (`:571`); diálogo «Criar campanha» com «…com você como **mestre**.» (`:596`) e campo Nome `maxLength=120` (`:600-602`); conta/cartão de sair (`:581-589`) |
 | `app\web\src\components\Shells.jsx` | `:17-31` | `BotaoTema` (44 px, `aria-label` «Mudar para o tema claro/escuro») |
 | `app\web\src\components\Shells.jsx` | `:33-51` | `PublicShell` — skip-link (`:37`), marca → `auth.user ? '/campanhas' : '/'` com `aria-label="Mestral — início"` (`:39`), `BotaoTema`, `<main id="conteudo">` |
-| `app\web\index.html` | `:1-22` | `lang="pt-BR"` (`:2`), `theme-color #12100d` (`:7`), `<title>Mestral RPG</title>` (`:8`), description (`:9`), manifest (`:10`), `tema.js` no head (`:20`), sem fonte externa |
+| `app\web\index.html` | `:1-22` | `lang="pt-BR"` (`:2`), `color-scheme: dark light` (`:6`), `theme-color #12100d` (`:7`), `<title>Mestral RPG</title>` (`:8`), description (`:9`), manifest (`:10`), `tema.js` no head (`:20`), sem fonte externa |
+| `app\web\index.html` | `:62-68` | `#splash` C23 (irmão do app, `role="status"`, «Abrindo o Mestral…») — citado por F-01/MED-BOOT (REV3-02(3)) |
 | `app\web\public\manifest.webmanifest` | `:2-8` | `name: "Mestral RPG"`, `short_name: "Mestral"`, `start_url: "/"` |
 | `app\web\src\screens\Legais.jsx` | `:28` | link [Licença e créditos] |
 | `app\web\src\screens\Legais.jsx` | `:149-150` | Termos §4 — SRD 5.2.1, © Wizards, CC BY 4.0; «O Mestral **não é afiliado, patrocinado nem endossado pela Wizards of the Coast**»; marcas |

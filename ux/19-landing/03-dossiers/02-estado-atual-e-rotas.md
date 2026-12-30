@@ -33,7 +33,7 @@ export function checarAcesso(r, ctx) {
 
 ## 2 · `App.jsx` — onde a raiz é resolvida `[V]`
 
-- `:132-138`: `if (auth.carregando) return null` no `useMemo` do redirect; `checarAcesso(rota, { setupRequired, user, campanhas })`.
+- `:132-138`: `if (auth.carregando) return null` no `useMemo` do redirect; `checarAcesso(rota, { setupRequired, user, campanhas })` — a projeção em `:136` é `(auth.campanhas || []).map((c) => ({ id: c.id, role: c.role }))`, **sem `status`** (delta REV3-01: passa a `{ id, role, status }`).
 - `:154-162`: `titulos` tem `raiz: ''`; `document.title = (t ? t + ' · ' : '') + 'Mestral RPG'` → na raiz hoje o título fica só «Mestral RPG».
 - `:172-179`: em `auth.carregando` o app devolve `<div className="app app--publica" aria-busy="true">` com o esqueleto «Carregando o Mestral» (já existe esqueleto de boot).
 - `:180-182`: `if (auth.erro && rota.nome === 'raiz') return <PrimeiroAcesso />` — **é o que hoje mostra o setup quando o boot falha na raiz**; o H1 proíbe (LA-14).
@@ -91,7 +91,7 @@ else if (!minhas.length) {
 ### 3.4 `PublicShell` e `BotaoTema` (`Shells.jsx:17-51`) — reuso
 
 - `:37` `<a className="ms-skip-link" href="#conteudo">Pular para o conteúdo</a>`.
-- `:39` `<Link className="pub-marca" to={auth.user ? '/campanhas' : '/'} aria-label="Mestral — início">` — já aponta para `/` quando deslogado (o destino agora é a landing).
+- `:39` `<Link className="pub-marca" to={auth.user ? '/campanhas' : '/'} aria-label="Mestral — início">` — já aponta para `/` quando deslogado (o destino agora é a landing). Delta REV3-02(1): passa a `to="/"` **sempre** (logado também); o destino efetivo sai da regra do `raiz` (1 ativa → Mesa; senão `/campanhas` — LA-11/LA-34).
 - `:17-31` `BotaoTema` — botão 44 px, `aria-label` «Mudar para o tema claro/escuro».
 - `:33-51` `<main className="pub-corpo" id="conteudo">` com `pub-col`/`pub-col--largo`.
 

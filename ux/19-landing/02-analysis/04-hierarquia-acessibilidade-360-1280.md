@@ -8,7 +8,7 @@
 
 | Tela | `h1` | O que a pessoa deve saber em ~5 s | 1ª ação (primária) | Campos |
 |---|---|---|---|---|
-| **L-01** Landing | **Mestral RPG** | «é uma mesa de D&D 5e 2024 ao vivo, no celular — e posso criar conta ou entrar» | **[Criar conta]** (topo < 400 px no 360) | 0 |
+| **L-01** Landing | **Mestral RPG** | «é uma mesa de D&D 5e 2024 ao vivo, no celular — e posso criar conta ou entrar» | **[Criar conta]** (topo < 400 px no 360 **sem faixa de estado**; < 520 px **com faixa** — LA-02) | 0 |
 | **L-02** `/campanhas` vazia | **Minhas campanhas** | «não estou em nenhuma mesa: criar a minha (e virar mestre dela) ou colar o link do convite» | **[Criar minha primeira campanha]** | 0 (campo só depois de expandir «Tenho um convite») |
 | **L-03** convite colado | **Minhas campanhas** | «cole aqui o link do e-mail; a próxima tela mostra a mesa» | **[Abrir convite]** | 1 («Cole o link do convite») |
 | **L-04** só-jogadora | **Minhas campanhas** | «estou nas minhas mesas; a minha ainda não existe — criar ou pedir convite» | abrir mesa (cartão) / [Criar campanha] no bloco | 0 |
@@ -30,12 +30,12 @@
 │              ◈ (símbolo)              │     ← 48–64 px, decorativo
 │  D&D 5e 2024 · SRD 5.2.1              │     ← kicker
 │  Mestral RPG                          │     ← h1 (tabindex=-1)
-│  A mesa do seu grupo de D&D 5e 2024,  │     ← 1 frase (2–3 linhas)
-│  ao vivo no celular: chat e rolagem   │
-│  em tempo real, fichas que se         │
-│  calculam sozinhas.                   │
+│  A mesa do seu grupo de D&D 5e 2024,  │     ← 1 frase (2–3 linhas; sem «ao vivo»)
+│  no celular: chat e rolagem em tempo  │
+│  real, fichas que se calculam         │
+│  sozinhas.                            │
 │  ┌─────────────────────────────────┐  │
-│  │          Criar conta            │  │     ← primário ≥ 48; topo < 400 px
+│  │          Criar conta            │  │     ← primário ≥ 48; topo < 400 px sem faixa / < 520 px com faixa
 │  └─────────────────────────────────┘  │
 │  ┌─────────────────────────────────┐  │
 │  │             Entrar              │  │     ← secundário ≥ 48
@@ -79,9 +79,9 @@
 │  D&D 5e 2024 · SRD 5.2.1          │                                      │
 │  Mestral RPG                      │      ◈                               │
 │  A mesa do seu grupo de D&D 5e    │   (símbolo grande, decorativo)       │
-│  2024, ao vivo no celular: chat   │   ou captura real da Mesa (se houver)│
-│  e rolagem em tempo real,         │                                      │
-│  fichas que se calculam sozinhas. │                                      │
+│  2024, no celular: chat e rolagem │   ou captura real da Mesa (se houver)│
+│  em tempo real, fichas que se     │                                      │
+│  calculam sozinhas.               │                                      │
 │  [ Criar conta ]   [ Entrar ]     │                                      │
 │  Recebeu um convite? Abra o link… │                                      │
 ├───────────────────────────────────────────────────────────────────────────┤
@@ -92,7 +92,7 @@
 └───────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Contrato da dobra (L-01):** 360×800 → cabeçalho + hero inteiro (símbolo, kicker, `h1`, frase, **[Criar conta]**, **[Entrar]**, linha do convite) **acima de 800 px**, com o **topo de [Criar conta] < 400 px** e o topo de [Entrar] < 560 px; 1280×720 → o hero inteiro (texto + CTAs) e a prova (se existir) visíveis **sem rolagem**; `scrollWidth <= innerWidth` nos dois. A prova (capturas) aparece **depois** dos CTAs no fluxo do 360 (não empurra a ação para baixo da dobra); no 1280 pode ocupar a coluna direita do hero **ou** a seção seguinte (H2 decide e registra — a regra é: CTA primário sempre visível sem rolagem).
+**Contrato da dobra (L-01):** 360×800 → cabeçalho + hero inteiro (símbolo, kicker, `h1`, frase, **[Criar conta]**, **[Entrar]**, linha do convite) **acima de 800 px**, com o **topo de [Criar conta] < 400 px sem faixa de estado** e **< 520 px com faixa de estado** (offline de LA-13 ou erro de boot de LA-14), com [Criar conta] ainda na dobra; o topo de [Entrar] < 560 px sem faixa; 1280×720 → o hero inteiro (texto + CTAs) e a prova (se existir) visíveis **sem rolagem**; `scrollWidth <= innerWidth` nos dois. A prova (capturas) aparece **depois** dos CTAs no fluxo do 360 (não empurra a ação para baixo da dobra); no 1280 pode ocupar a coluna direita do hero **ou** a seção seguinte (H2 decide e registra — a regra é: CTA primário sempre visível sem rolagem).
 
 ### 2.3 L-02 `/campanhas` vazia — 360×800 e 1280×720
 
@@ -164,7 +164,7 @@
 1. Skip-link → 2. Marca «Mestral — início» (→ `/campanhas`) · avatar/conta (se presente) · botão de tema (ordem do `PublicShell`) → 3. **[Criar minha primeira campanha]** → 4. **[Tenho um convite]** → 5. (se L-03 aberto) campo «Cole o link do convite» → **[Abrir convite]** → 6. [Importar campanha] → 7. cartão da conta → [Sair] → 8. links do rodapé.
 
 - **Ao abrir a rota:** foco no `h1` (`tabindex="-1"`) — padrão do app.
-- **Ao expandir «Tenho um convite»:** `aria-expanded="true"`; o foco vai **para o campo**; Enter no campo = [Abrir convite]; Esc **não** é obrigatório, mas se implementado deve fechar o painel devolvendo o foco ao botão (H2 decide; se usar, registrar). Colapsar pelo botão devolve o foco ao botão.
+- **Ao expandir «Tenho um convite»:** `aria-expanded="true"`; o foco vai **para o campo**; Enter no campo = [Abrir convite]; **`Esc` fecha o painel e devolve o foco ao botão [Tenho um convite]** (decisão do H1 — não adiada ao H2; LA-21). Colapsar pelo botão continua devolvendo o foco ao botão. Não há handler global de Esc na `/campanhas` (só o painel e o diálogo «Criar campanha» usam Esc).
 - **Erro inline:** foco no campo; `aria-invalid="true"`; `aria-describedby` = ajuda + erro; nada de foco roubado em outro lugar.
 - **Botões/links:** todos `<button type="button">` (expandir, abrir convite) ou `<a href>` (navegar). Nunca `<div onClick>`.
 
@@ -201,7 +201,7 @@
 
 - **Nada de hex novo** (`ADR-0006`; DS `05` §1). A landing usa os tokens existentes: fundo `--cor-fundo`, superfície de cartão `--cor-superficie-1`, texto `--cor-texto`/`--cor-texto-2`/`--cor-texto-3`, ação `--cor-primaria` com `--cor-texto-sobre-primaria`, foco `--cor-foco`, linhas `--cor-linha`, erro/aviso/info com os pares do DS. Se H2 precisar de uma medida de seção (largura de coluna da landing, altura do símbolo do hero), cria **token nomeado** no DS e registra (não um valor solto repetido).
 - **Contrastes já medidos no DS** (pares que a landing herda): `--cor-texto`/fundo **15,63:1** (escuro) e **13,78:1** (claro); `--cor-texto-2`/fundo 9,60:1 / 8,34:1; `--cor-primaria`/fundo **10,10:1** / **5,11:1**; texto sobre botão primário 9,72:1 / 6,41:1; `--cor-foco`/fundo 11,99:1 / 5,22:1 (§3 do DS). O par mais apertado do DS para texto é `--cor-texto-3` sobre S1 = 5,44:1 (escuro) / 5,11:1 (claro) — a linha de crédito do rodapé usa esse par no máximo.
-- **Tema antes do paint:** `tema.js` já está no `<head>` (`index.html:20`) e aplica `data-tema` antes do primeiro paint — a landing nasce no tema certo, sem flash (LA-16). O splash também.
+- **Tema antes do paint:** `tema.js` já está no `<head>` (`index.html:20`) e aplica `data-tema` antes do primeiro paint — a landing nasce no tema certo, sem flash (LA-16). O splash também. O mesmo `tema.js` troca o `meta[name=theme-color]` junto: `#12100d` no escuro → `#ece3d0` no claro, **antes do paint** (obrigatório — LA-16; nada de «opcional»).
 - **Alternar** o tema persiste no dispositivo (localStorage existente) e vale para landing e app; o botão está no cabeçalho (herdado).
 - **Hover não é requisito:** nenhum conteúdo/ação só em `:hover`; `:focus-visible` com anel 2 px; `:active`/pressed com token de pressionado.
 
@@ -215,7 +215,7 @@
 
 ## 8 · O que fica para H2/H3 medir (não medido aqui)
 
-- Topo (px) de `h1` e de **[Criar conta]** em 360×800 e 1280×720 (dobra < 400 px no 360; tudo sem rolagem no 1280).
+- Topo (px) de `h1` e de **[Criar conta]** em 360×800 e 1280×720 (dobra < 400 px no 360 **sem faixa de estado**; < 520 px **com faixa** — LA-02; tudo sem rolagem no 1280).
 - Varredura de contraste de nós de texto e controles em L-01…L-05 nos dois temas; alvos < 44 px (esperado 0); ações < 48 px (esperado 0); overflow horizontal (esperado 0).
 - Teste de 5 s com pessoas (`LA-09`, `[NV]`).
 - Leitor de tela real (NVDA/VoiceOver/TalkBack) e Safari/iOS (`[NV]`).

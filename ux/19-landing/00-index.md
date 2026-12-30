@@ -1,6 +1,6 @@
 # 19 · Landing `/` (Entrar/Criar conta), modelo de papéis por campanha e onboarding pós-cadastro — índice da pirâmide
 
-- **Card:** H1 · UX da landing e do modelo de papéis · **Data:** 2026-12-30
+- **Card:** H1 · UX da landing e do modelo de papéis · **Data:** 2026-12-30 · **FIX2:** ajustes da revisão R2 (`REV3-01…09`) aplicados em 2026-12-30 (`ux\23-revisoes\R2-H1-landing.md` → evidência `evidencia\pos-fase-b\fix2-r2.md`)
 - **Cadeia:** H1 (este) → H2 (UI, `ux\20-landing-ui`) → H3 (artefatos + `ux\08`) → U4 (spec técnica) → U5/U6 (implementação/e2e).
 - **Escopo:** a **landing pública em `/`** (deslogado: hero, 4 blocos, prova visual, CTAs **Criar conta** / **Entrar**, rodapé legal, estados, meta, metas de ~5 s); a **decisão do logado em `/`**; o **modelo de papéis** (conta = identidade; papel **por campanha**); o **onboarding pós-cadastro** em `/campanhas` vazia (dois caminhos: criar a 1ª campanha ou colar o link do convite — mais as contas só-jogadora e mista); o **setup aposentado** (`/setup` e `/primeiro-acesso` viram redirecionamento); acessibilidade, 2 temas e **critérios `LA-01…LA-40`**. **Fora:** implementação, CSS/UI (H2), alterar `ux\04…08`, preços/assinatura, blog, formulário de contato, textos legais (só link), backend.
 - **Fronteira:** só `ux\19-landing\`. Não altera `ux\04…08`, `ux\13\`, `ux\17\`, `decisoes\`, `app\`, `docs\`. Sem `kanban_create`. Sem `web\` do original.
@@ -11,6 +11,7 @@
 ```
 ux\19-landing\
 ├── 00-index.md                                   ← este arquivo (navegação + proveniência)
+├── deltas-para-U4-U5-U6.md                       ← delta curto e operacional: `{id, role, status}`, rotas/destinos do `/` logado, teto de boot, offline em 2 ramos, splash
 ├── 01-summary\resumo-ux.md                       ← L1: veredito, decisões que definem o desenho, o que muda p/ H2/H3/U4
 ├── 02-analysis\                                  ← L2: por dimensão (comece pelo que a sua pergunta pede)
 │   ├── 01-mapa-telas-rotas-e-cortes.md           ← modelo de papéis (ratificado), 5 telas/estados (L-01…L-05), rotas e redirects, deltas, cortes
@@ -34,8 +35,9 @@ ux\19-landing\
 | Dono / orquestrador | `01-summary\resumo-ux.md` | `02-analysis\07-decisoes-abertas.md` · `01-mapa-telas-rotas-e-cortes.md` §1–3 |
 | UI Designer (H2) | `03-copy-pt-br.md` · `04-hierarquia-acessibilidade-360-1280.md` | `01-mapa-telas-rotas-e-cortes.md` §4 · `02-fluxos-e-estados.md` |
 | H3 (artefatos + `ux\08`) | `06-criterios-aceite-la.md` · `02-fluxos-e-estados.md` | `03-copy…` · `04-hierarquia…` · `01-mapa…` §6 · `08-handoff…` |
-| U4 (spec técnica) | `01-mapa…` §1–3, §6 · `02-fluxos…` §0–1, §4–6 · `03-copy…` §6 | `06-criterios…` · `03-dossiers\02-estado-atual-e-rotas.md` · `08-handoff…` §3 |
-| U6 (e2e) | `06-criterios-aceite-la.md` | `02-fluxos…` §1–4 · `03-copy…` |
+| U4 (spec técnica) | **`deltas-para-U4-U5-U6.md`** · `01-mapa…` §1–3, §6 · `02-fluxos…` §0–1, §4–6 · `03-copy…` §6 | `06-criterios…` · `03-dossiers\02-estado-atual-e-rotas.md` · `08-handoff…` §3 |
+| U5 (app/e2e) | **`deltas-para-U4-U5-U6.md`** · `08-handoff…` §4 | `02-fluxos…` §1–4 · `06-criterios…` · `03-dossiers\02-estado-atual-e-rotas.md` |
+| U6 (e2e) | `06-criterios-aceite-la.md` · **`deltas-para-U4-U5-U6.md`** | `02-fluxos…` §1–4 · `03-copy…` |
 | Quem audita | `03-dossiers\01-fontes-lidas.md` | qualquer camada L2 → L3 |
 
 ## Proveniência e limites (o que esta pirâmide é e o que não é)
@@ -47,6 +49,7 @@ ux\19-landing\
 - **O que esta pirâmide pressupõe de U4/U5 e ainda não existe:** as rotas do Auth v2 (`/criar-conta`, `/criar-conta/enviado`, `/confirmar-email`, `/esqueci-senha`, `/convite/:token` com os estados IV-03…IV-06) e o envio de e-mail (Resend). A landing não promete nada além do que o produto faz **hoje** ou do que o Auth v2 + G1 já especificaram.
 - **Textos legais:** esta pirâmide **não** altera `Legais.jsx`; o rodapé da landing só aponta para `/licenca`, `/privacidade` e `/termos`.
 - **Domínio canônico:** toda URL citada aqui é `https://mestral-rpg.com.br` (o alias técnico do Fly não aparece em copy nem em artefato).
+- **Revisão R2 e FIX2:** a revisão paralela `ux\23-revisoes\R2-H1-landing.md` (commit `7a0dfe4`) deu AJUSTES a este H1 (3 Bloqueador / 4 Atrito / 2 Polimento: `REV3-01…09`); os ajustes foram aplicados neste diretório em 2026-12-30 — o que não se reabre (modelo de papéis, hero/CTAs/blocos, pós-cadastro, setup aposentado, AV/IV, `LA-01…LA-40` na forma) ficou como estava. Evidência: `evidencia\pos-fase-b\fix2-r2.md`.
 
 ## SOURCES (NAVEGAÇÃO — ENTRADA)
 

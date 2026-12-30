@@ -32,8 +32,8 @@
 | `<link rel="canonical">` | `https://mestral-rpg.com.br/` |
 | Open Graph | `og:type=website` · `og:site_name=Mestral RPG` · `og:locale=pt_BR` · `og:title` = o título acima · `og:description` = a descrição acima · `og:url=https://mestral-rpg.com.br/` · `og:image` **só** se existir captura real da Mesa (1200×630, caminho próprio; nunca imagem ilustrativa) |
 | Twitter | `twitter:card=summary` (só se houver `og:image`) |
-| `theme-color` | escuro `#12100d` (padrão; já em `index.html:7`); quando o tema claro estiver ativo, trocar para `#ece3d0` (opcional) |
-| `robots` | `index,follow` na raiz; `noindex` não se aplica (o app autenticado não é indexável na prática) |
+| `theme-color` | escuro `#12100d` (padrão; já em `index.html:7`); com o tema claro ativo, **obrigatório** trocar para `#ece3d0` **antes do paint** — o `tema.js` do `<head>` (`index.html:20`) aplica `data-tema` e o `meta[name=theme-color]` juntos (LA-16; não é «opcional») |
+| `robots` | `index,follow` na raiz. **Sem LA próprio:** o app autenticado não é indexável na prática e o crawler que executa JS vê a landing, que é o público — a tag fica como sinal, não como critério (nota em LA-08; REV3-09) |
 
 ### 1.2 Cabeçalho, hero e prova
 
@@ -43,7 +43,7 @@
 | Símbolo do hero | `#i-dado` (mesmo SVG da marca, `aria-hidden="true"`, decorativo) ao lado do `h1`/acima dele em 360 — **nenhum símbolo novo** (`ux\12`: «o símbolo é o existente») |
 | Kicker | «D&D 5e 2024 · SRD 5.2.1» |
 | `h1` | **Mestral RPG** |
-| Frase de apoio (1 frase) | «A mesa do seu grupo de D&D 5e 2024, ao vivo no celular: chat e rolagem em tempo real, fichas que se calculam sozinhas.» |
+| Frase de apoio (1 frase) | «A mesa do seu grupo de D&D 5e 2024, no celular: chat e rolagem em tempo real, fichas que se calculam sozinhas.» — **sem** «ao vivo» (diz uma vez só; o par «ao vivo / em tempo real» não se repete) |
 | Ação primária | **[Criar conta]** → `/criar-conta` |
 | Ação secundária | **[Entrar]** → `/entrar` |
 | Linha do convite (texto, sem link) | «Recebeu um convite? Abra o link que chegou no seu e-mail.» |
@@ -54,8 +54,8 @@
 | `h3` | Texto (final) |
 |---|---|
 | **Mesa ao vivo** | «Chat e rolagem em tempo real. Você rola em 1 toque e todo mundo vê a mesma expressão, os dados e o total — na hora, e fica registrado no feed.» |
-| **Ficha que faz as contas** | «Fichas de D&D 5e 2024: CA, PV, iniciativa e perícias saem calculados. Comece por um modelo de personagem e role a perícia direto da ficha.» |
-| **Regra à mão e NPCs da mesa** | «Magias, monstros, itens mágicos, equipamentos, classes e mais: 1.326 registros do SRD 5.2.1 no catálogo. NPCs da mesa com o que o mestre publicou — e as notas privadas só dele.» |
+| **Ficha que faz as contas** | «Fichas de D&D 5e 2024: CA, PV, iniciativa e perícias saem calculados. Comece por um modelo de personagem e role a perícia em 1 toque direto da ficha.» |
+| **Regra à mão e NPCs da mesa** | «Magias, monstros, itens mágicos, equipamentos, classes e mais: 1.326 registros do SRD 5.2.1 no catálogo. NPCs da mesa com o que o mestre publicou; as notas dele ficam só com ele.» |
 | **Sem sinal, a mesa continua** | «Instale na tela inicial. O que já carregou continua legível sem conexão; mensagens e rolagens esperam o sinal e sobem quando a internet voltar.» |
 
 **Regra de verdade:** nenhuma promessa fora desta lista (sem mapa/grade, voz/vídeo, dado 3D, push, app nativo, PDF, level-up assistido, multissistema, tradução do SRD, «em breve»). Os números (1.326 registros; 14 tipos) vêm do SRD 5.2.1 em `00-inventario-funcional.md:26-46` e são texto estático.
@@ -113,9 +113,9 @@
 | Ação | **[Abrir convite]** (primário, ≥ 48) — e Enter no campo |
 | Lembrete | «Ainda não recebeu? Peça a quem te convidou para reenviar o convite.» |
 | Erro 1 (vazio) | «Cole o link que veio no seu e-mail.» |
-| Erro 2 (formato) | «Esse link não parece um convite. Ele deve terminar em /convite/ seguido do código.» |
+| Erro 2 (formato ou host) | «Esse link não parece um convite. Ele deve terminar em /convite/ seguido do código.» — formato inválido **ou**, em produção, URL absoluta com host diferente de `mestral-rpg.com.br`/`www.mestral-rpg.com.br` (`localhost` só vale em dev — `02` §3) |
 | Sucesso | navega para `/convite/<token>` (a prévia IV-03/IV-06 diz se o convite vale) |
-| Fechar | toca [Tenho um convite] de novo → painel some, `aria-expanded="false"`, foco volta ao botão |
+| Fechar | toca [Tenho um convite] de novo **ou pressiona `Esc`** (decisão do H1) → painel some, `aria-expanded="false"`, foco volta ao botão [Tenho um convite] (LA-21) |
 | `aria` do erro | campo com `aria-invalid="true"` + `aria-describedby` apontando ajuda+erro; erro anunciado por `role="alert"` (ou o erro de campo já anunciado pelo padrão do DS) |
 
 ## 4 · L-04 e L-05 · `/campanhas` com mesas
