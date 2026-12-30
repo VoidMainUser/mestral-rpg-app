@@ -39,12 +39,19 @@ export async function aplicarAtualizacao() {
   return true
 }
 
-export function informarEscopo(userId) {
+let ultimoEscopo = null
+
+function enviarEscopo() {
   try {
-    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-      navigator.serviceWorker.controller.postMessage({ type: 'SET_SCOPE', userId: userId || '' })
+    if (navigator.serviceWorker && navigator.serviceWorker.controller && ultimoEscopo !== null) {
+      navigator.serviceWorker.controller.postMessage({ type: 'SET_SCOPE', userId: ultimoEscopo || '' })
     }
   } catch { /* ignora */ }
+}
+
+export function informarEscopo(userId) {
+  ultimoEscopo = userId || ''
+  enviarEscopo()
 }
 
 export function limparCachesSW() {
@@ -83,6 +90,7 @@ export function registrarPWA() {
     }).catch((err) => { estado.registrarErro = err; mudar({}) })
   })
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    enviarEscopo()
     if (estado.atualizando) window.location.reload()
   })
 }

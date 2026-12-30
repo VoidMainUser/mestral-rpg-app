@@ -1,0 +1,446 @@
+{
+  "vp": "360x800",
+  "checks": [
+    {
+      "ac": "AC-106",
+      "name": "splash aparece no cold start e some sozinho (360x800)",
+      "ok": "OK",
+      "evidence": "splash=hidden=true visto=1"
+    },
+    {
+      "ac": "AC-053",
+      "name": "login pela UI cai em /campanhas",
+      "ok": "OK",
+      "evidence": "http://127.0.0.1:3241/campanhas"
+    },
+    {
+      "ac": "AC-001/008/019",
+      "name": "campanhas: overflow/alvos/contraste",
+      "ok": "OK",
+      "evidence": "sw=360 iw=360 over=0 peq=0 cmin=7.99 (Bem-vindo, Mestre Lira B4!) fails=[]"
+    },
+    {
+      "ac": "AC-004/005",
+      "name": "abre a Mesa da campanha",
+      "ok": "OK",
+      "evidence": "http://127.0.0.1:3241/c/74ab1d6d-41a4-499f-9f83-9230069a697c/mesa"
+    },
+    {
+      "ac": "AC-064",
+      "name": "mensagem pública aparece no feed",
+      "ok": "OK",
+      "evidence": ""
+    },
+    {
+      "ac": "AC-006/069",
+      "name": "Rolar 1 gesto gera cartão com Total",
+      "ok": "OK",
+      "evidence": "Total 11 Para: a "
+    },
+    {
+      "ac": "AC-065",
+      "name": "CD 15 gera veredito Passou/Falhou",
+      "ok": "OK",
+      "evidence": "Falhou · CD 15 Para: a mes"
+    },
+    {
+      "ac": "AC-049",
+      "name": "rolagem privada do GM marcada «Privada» no feed",
+      "ok": "OK",
+      "evidence": ""
+    },
+    {
+      "ac": "AC-099",
+      "name": "convite gerado exibe token uma vez",
+      "ok": "OK",
+      "evidence": "http://127.0.0.1:3241/convite/pxmn9i9ZJOHdOuos2tNaLinT8LTS1mi1PawGD5U5dvQ"
+    },
+    {
+      "ac": "AC-055/044",
+      "name": "prévia do convite: mesa/papel sem conteúdo interno",
+      "ok": "OK",
+      "evidence": "Pular para o conteúdo Mestral CONVITE · PRÉVIA PÚBLICA Você foi convidado para «Crônicas do Vale» Esta prévia não pede cadastro: veja a mesa, o papel e a validade antes de aceitar. MESA Crônicas do Va"
+    },
+    {
+      "ac": "AC-056",
+      "name": "aceite cai direto na Mesa como jogador",
+      "ok": "OK",
+      "evidence": "http://127.0.0.1:3241/c/74ab1d6d-41a4-499f-9f83-9230069a697c/mesa"
+    },
+    {
+      "ac": "AC-063",
+      "name": "destinatário sussurro anuncia quem vê",
+      "ok": "OK",
+      "evidence": "placeholder=Sussurro para Jogador UI FF — só vocês dois veem"
+    },
+    {
+      "ac": "AC-045",
+      "name": "sussurro GM->J1 visível ao mestre com direção",
+      "ok": "OK",
+      "evidence": ""
+    },
+    {
+      "ac": "AC-087",
+      "name": "seletor «Quem vê» aplica Pública antes de salvar",
+      "ok": "OK",
+      "evidence": "valor=1"
+    },
+    {
+      "ac": "AC-087/088",
+      "name": "nota salva como public no servidor (API conferida)",
+      "ok": "OK",
+      "evidence": "visibility=public nid=2637963b-2a55-4007-bc39-f6b463d77148"
+    },
+    {
+      "ac": "AC-088",
+      "name": "nota nova nasce Só mestre (gm_only no servidor)",
+      "ok": "OK",
+      "evidence": "visibility=gm_only"
+    },
+    {
+      "ac": "AC-089",
+      "name": "handout público aparece no feed do GM com trecho e «Abrir nota»",
+      "ok": "OK",
+      "evidence": "Pular para o conteúdo Crônicas do Vale Mestre 2 na mesa · ao vivo Filtrar PRÓXIMO PASSO · 2 DE 3 Dispensar Convide seus jogadores Crie a primeira ficha Role o primeiro d20 Crie a primeira ficha Nome, classe, espécie e antecedente — o resto vem preenchido e edi"
+    },
+    {
+      "ac": "AC-096",
+      "name": "compartilhar com 0 campos: botão desabilitado",
+      "ok": "OK",
+      "evidence": "disabled=True"
+    },
+    {
+      "ac": "AC-096",
+      "name": "clicar no <label> marca o campo (estado React)",
+      "ok": "OK",
+      "evidence": "status=1 de 18 campos marcados"
+    },
+    {
+      "ac": "AC-096",
+      "name": "NPC compartilhado na mesa",
+      "ok": "OK",
+      "evidence": "Pular para o conteúdo Crônicas do Vale Mestre Catálogo NPCs da mesa Minha biblioteca SÓ MESTRE Minha biblioteca 1 NPC · "
+    },
+    {
+      "ac": "AC-072/073",
+      "name": "template 5 escolhas salva e abre a folha jogável",
+      "ok": "OK",
+      "evidence": "http://127.0.0.1:3241/c/74ab1d6d-41a4-499f-9f83-9230069a697c/ficha/25c5824f-bc19-4db9-88e1-941c6a8dfeb7"
+    },
+    {
+      "ac": "AC-074",
+      "name": "folha mostra derivados e selo Calculado",
+      "ok": "OK",
+      "evidence": "PV=10/None"
+    },
+    {
+      "ac": "AC-001/008",
+      "name": "folha 360x800: overflow/alvos",
+      "ok": "OK",
+      "evidence": "sw=360 iw=360 over=0 peq=0 []"
+    },
+    {
+      "ac": "AC-077",
+      "name": "dano = PV atual leva a Caída (dying) — estado confirmado por API e UI",
+      "ok": "OK",
+      "evidence": "deathState=dying PV=0/10 :: Pular para o conteúdo Crônicas do Vale Mestre Fichas da mesa Toque em qualquer perícia, salvaguarda ou ataque para rolar no feed da Mesa. Ed"
+    },
+    {
+      "ac": "AC-080/082",
+      "name": "combate inicia das fichas com ordem/rodada",
+      "ok": "OK",
+      "evidence": "Pular para o conteúdo Crônicas do Vale Mestre É a ordem e de quem é a vez. O mestre avança o turno; todos veem igual. O PV vem da ficha do combatente vinculado. Entendi COMBATE ATIVO Combate de hoje R"
+    },
+    {
+      "ac": "AC-085",
+      "name": "R2-10: turno do caído determinístico — banner «Turno de … — Teste de morte» + Rolar por + Pular",
+      "ok": "OK",
+      "evidence": "banner=True rolar=1 pular=1 :: Pular para o conteúdo Crônicas do Vale Mestre É a ordem e de quem é a vez. O mestre avança o turno; todos veem igual. O PV vem da ficha do combatente vinculado. Entendi COMBATE ATI"
+    },
+    {
+      "ac": "AC-085",
+      "name": "R2-10: «Pular turno do caído» responde e mantém o caído (1 combatente)",
+      "ok": "OK",
+      "evidence": "Pular para o conteúdo Crônicas do Vale Mestre É a ordem e de quem é a vez. O mestre avança o turno; todos veem igual. O PV vem da ficha do c"
+    },
+    {
+      "ac": "AC-086",
+      "name": "encerrar combate volta ao vazio do papel",
+      "ok": "OK",
+      "evidence": "Pular para o conteúdo Crônicas do Vale Mestre COMBATE Combate É a ordem e de quem é a vez. O mestre avança o turno; todo"
+    },
+    {
+      "ac": "AC-077",
+      "name": "cura > 0 volta consciente",
+      "ok": "OK",
+      "evidence": "Pular para o conteúdo Crônicas do Vale Mestre Fichas da mesa Toque em qualquer perícia, salvaguarda ou ataque para rolar no feed da Mesa. Editar aparece só para"
+    },
+    {
+      "ac": "R2-15",
+      "name": "Mesa escura 360x800: contraste do autor no feed (inclui cartão de morte)",
+      "ok": "OK",
+      "evidence": "autores=[{'txt': 'Você', 'cor': 'rgb(130, 201, 240)', 'ratio': 9.64}, {'txt': 'Você', 'cor': 'rgb(130, 201, 240)', 'ratio': 9.64}, {'txt': 'Você', 'cor': 'rgb(130, 201, 240)', 'ratio': 9.64}, {'txt': 'Você', 'cor': 'rgb(130, 201, 240)', 'ratio': 8.71}, {'txt': 'Você → Jogador UI FF', 'cor': 'rgb(155, 212, 255)', 'ratio': 10.21}, {'txt': 'Mestre Lira B4', 'cor': 'rgb(196, 183, 158)', 'ratio': 8.85}] cmin=5.44 (21:41) fails=[]"
+    },
+    {
+      "ac": "AC-001/008",
+      "name": "Mesa escura 360x800: overflow/alvos",
+      "ok": "OK",
+      "evidence": "sw=360 iw=360 over=0 peq=0 []"
+    },
+    {
+      "ac": "AC-100",
+      "name": "export baixa JSON",
+      "ok": "OK",
+      "evidence": "mestral-campanha-cronicas-do-vale-20261230T004256Z.json"
+    },
+    {
+      "ac": "AC-045 / R2-03",
+      "name": "J1 vê o sussurro do GM endereçado a ele (direção «→ você»)",
+      "ok": "OK",
+      "evidence": "Pular para o conteúdo Crônicas do Vale Jogador 2 na mesa · ao vivo Filtrar Rolar e conversar ficam aqui embaixo: um toque em Rolar já rola 1d20; para outro dado, toque em 1d20 antes. Entendi Mestre Lira B4 21:41 Boa noite, mesa FF! Mestre Lira B4 21:41 1d20 11 = 11 Sem CD · Total 11 Mestre Lira B4 2"
+    },
+    {
+      "ac": "AC-049",
+      "name": "J1 NÃO vê a rolagem privada do GM",
+      "ok": "OK",
+      "evidence": ""
+    },
+    {
+      "ac": "AC-047 / R2-03",
+      "name": "J1 vê o handout público com trecho e sem vazar gm_only",
+      "ok": "OK",
+      "evidence": ""
+    },
+    {
+      "ac": "AC-043",
+      "name": "J1 não tem chip «Privada» nem ação de Campanha no DOM",
+      "ok": "OK",
+      "evidence": ""
+    },
+    {
+      "ac": "AC-001/008/019",
+      "name": "Mesa do jogador 360x800: overflow/alvos/contraste",
+      "ok": "OK",
+      "evidence": "sw=360 iw=360 over=0 peq=0 cmin=5.56 fails=[]"
+    },
+    {
+      "ac": "AC-046/087 / R2-03",
+      "name": "Caderno do jogador lista a nota pública e não lista a Só mestre",
+      "ok": "OK",
+      "evidence": "Pular para o conteúdo Crônicas do Vale Jogador Notas Sessões Só mestre fica em segredo; Pública aparece no feed — só o título, nunca o texto. Publicar como handout manda o trecho para a mesa. Entendi CADERNO Notas 1 nota"
+    },
+    {
+      "ac": "AC-046",
+      "name": "leitor da nota pública abre e mostra título/texto",
+      "ok": "OK",
+      "evidence": "Pular para o conteúdo Crônicas do Vale Jogador Caderno · Notas CADERNO · NOTA PÚBLICA Convite público FF Texto público da nota FF para a mesa ler no Caderno. No"
+    },
+    {
+      "ac": "AC-094 / R2-03",
+      "name": "NPCs da mesa lista o NPC compartilhado com a contagem de campos",
+      "ok": "OK",
+      "evidence": "Pular para o conteúdo Crônicas do Vale Jogador Catálogo NPCs da mesa Catálogo é a regra (em inglês). Minha biblioteca são os seus NPCs. Os jogadores veem só os campos que você marcar — Anotações privadas nunca. Entendi BIBLIOTECA NPCs da me"
+    },
+    {
+      "ac": "AC-048",
+      "name": "leitor do NPC projetado (jogador) abre e a API só devolve os campos compartilhados (sem privateNotes)",
+      "ok": "OK",
+      "evidence": "api={\"statblocks\": [{\"id\": \"c440a450-9fe7-42e5-a31e-c2a06615214d\", \"fields\": [\"name\"], \"statblock\": {\"name\": \"Goblin Boss\"}, \"updatedAt\": \"2026-12-30T00:42:24.332Z\" leitor=Pular para o conteúdo Crônicas do Vale Jogador NPCs da mesa Catálogo NPCs da mesa NPC DA MESA Goblin Boss Os jogadores v"
+    },
+    {
+      "ac": "AC-050/097",
+      "name": "rota GM digitada pelo jogador redireciona com aviso",
+      "ok": "OK",
+      "evidence": "http://127.0.0.1:3241/c/74ab1d6d-41a4-499f-9f83-9230069a697c/mesa"
+    },
+    {
+      "ac": "AC-072/073",
+      "name": "jogador cria ficha jogável pelo template",
+      "ok": "OK",
+      "evidence": "http://127.0.0.1:3241/c/74ab1d6d-41a4-499f-9f83-9230069a697c/ficha/5724a18d-1401-4cf5-9755-7e3fb35c2c83"
+    },
+    {
+      "ac": "AC-051",
+      "name": "ficha alheia em leitura: sem «Cuidar · PV»",
+      "ok": "OK",
+      "evidence": ""
+    },
+    {
+      "ac": "linha 16/AC-105",
+      "name": "retrato: upload PNG pelo seletor de arquivo mostra a foto e confirma",
+      "ok": "OK",
+      "evidence": "img=True toast=True"
+    },
+    {
+      "ac": "linha 16/AC-105",
+      "name": "retrato: remover apaga a foto e volta à inicial",
+      "ok": "OK",
+      "evidence": "Pular para o conteúdo Crônicas do Vale Jogador Ficha de J1 Ladina FF EDITAR FICHA · DONO E MESTRE Editar J1 Ladina FF RETRATO J Trocar retra"
+    },
+    {
+      "ac": "S-01/FF",
+      "name": "anônimo em /redefinir-senha: explica que precisa entrar (sem código do mestre)",
+      "ok": "OK",
+      "evidence": "Pular para o conteúdo Mestral SUA CONTA Trocar senha Entre com a sua conta para trocar a senha. Por segurança, a senha só é trocada pelo próprio usuário conectado — o mestre não gera código nem redefi"
+    },
+    {
+      "ac": "S-01/FF",
+      "name": "conectado em /redefinir-senha: pede senha atual e nova (sem campo Código)",
+      "ok": "OK",
+      "evidence": ""
+    },
+    {
+      "ac": "S-01/FF",
+      "name": "senha atual errada → «Senha atual incorreta.» e sessão continua (não desloga)",
+      "ok": "OK",
+      "evidence": "Pular para o conteúdo Mestral SUA CONTA · JOGADOR UI FF Trocar senha Confirme a senha atual e escolha a nova. Ao salvar, as outras sessões desta conta são encerradas. Não foi possí"
+    },
+    {
+      "ac": "S-01/FF",
+      "name": "troca autenticada grava a nova senha e leva a /campanhas",
+      "ok": "OK",
+      "evidence": "http://127.0.0.1:3241/campanhas"
+    },
+    {
+      "ac": "S-01/FF",
+      "name": "Membros não oferece mais «Código de redefinição» (só Remover)",
+      "ok": "OK",
+      "evidence": "Pular para o conteúdo Crônicas do Vale Mestre Membros Convites Ajustes CAMPANHA · SÓ MESTRE Membros 2 membros · 1 mestre · 1 jogador Ir para Convites M Mestre Lira B4 (você) Mestre · desde 30/12/2026 · Mestre Lira B4 Mes"
+    },
+    {
+      "ac": "AC-016",
+      "name": "skip-link é o 1º Tab",
+      "ok": "OK",
+      "evidence": "foco=Pular para o conteúdo"
+    },
+    {
+      "ac": "AC-024/026",
+      "name": "tema claro persiste (data-tema + localStorage)",
+      "ok": "OK",
+      "evidence": "{'dt': 'claro', 'ls': 'claro'}"
+    },
+    {
+      "ac": "AC-028/029",
+      "name": "Ajuda no claro: contraste/alvos/overflow",
+      "ok": "OK",
+      "evidence": "cmin=5.11 (AJUDA · MESTRE) fails=[] peq=0 over=0"
+    },
+    {
+      "ac": "AC-026/027",
+      "name": "após reload o claro é aplicado antes do paint",
+      "ok": "OK",
+      "evidence": ""
+    },
+    {
+      "ac": "AC-014 / R2-09",
+      "name": "Esc fecha o diálogo e devolve o foco ao gatilho",
+      "ok": "OK",
+      "evidence": "dlg=1 foco=Destinatário: a mesa"
+    },
+    {
+      "ac": "R2-15",
+      "name": "Mesa clara 360x800: contraste do autor no feed",
+      "ok": "OK",
+      "evidence": "autores=[{'txt': 'Você', 'cor': 'rgb(21, 95, 134)', 'ratio': 6.41}, {'txt': 'Você', 'cor': 'rgb(21, 95, 134)', 'ratio': 6.41}, {'txt': 'Você', 'cor': 'rgb(21, 95, 134)', 'ratio': 6.41}, {'txt': 'Você', 'cor': 'rgb(21, 95, 134)', 'ratio': 6.8}, {'txt': 'Você → Jogador UI FF', 'cor': 'rgb(27, 90, 134)', 'ratio': 6.25}, {'txt': 'Mestre Lira B4', 'cor': 'rgb(71, 61, 46)', 'ratio': 9.77}] cmin=5.61 (PV) fails=[]"
+    },
+    {
+      "ac": "AC-031",
+      "name": "Mesa no claro sem overflow novo",
+      "ok": "OK",
+      "evidence": "sw=360 iw=360 over=0"
+    },
+    {
+      "ac": "AC-001",
+      "name": "varredura 16 rotas sem overflow horizontal (360x800)",
+      "ok": "OK",
+      "evidence": "todas ok"
+    },
+    {
+      "ac": "R2-14/S-07",
+      "name": "SW controla a página e o cache de leitura usa o escopo do usuário logado",
+      "ok": "OK",
+      "evidence": "controller=True caches=['mestral-shell-02c48d3473d3', 'mestral-meta', 'mestral-api-92749fec-f55b-45db-b866-a7752acda719-02c48d3473d3']"
+    },
+    {
+      "ac": "R2-14/S-07",
+      "name": "escopo persistido no Cache Storage (sobrevive ao reinício do SW)",
+      "ok": "OK",
+      "evidence": "meta=92749fec-f55b-45db-b866-a7752acda719 gm=92749fec-f55b-45db-b866-a7752acda719"
+    },
+    {
+      "ac": "AC-041",
+      "name": "offline: mensagem enfileira com cartão «guardada»",
+      "ok": "OK",
+      "evidence": "u. PV 21:42 Mestre Lira B4: 0 → 5 de 10 guardada · aguardando conexão 21:43 OFFLINE-FF "
+    },
+    {
+      "ac": "R2-06/S-02",
+      "name": "fila offline fica na chave mestral:outbox:v1.<userId> com autorId do dono (sem chave global)",
+      "ok": "OK",
+      "evidence": "keys=['mestral:outbox:v1.92749fec-f55b-45db-b866-a7752acda719'] item=[{'id': '9d2b4e41-55d8-4556-9911-1d169febc918', 'campaignId': '74ab1d6d-41a4-499f-9f83-9230069a697c', 'tipo': 'mensagem', 'payload': {'body': 'OFFLINE-FF mensagem em fila'}, 'autorId': '92749fec-f55b-45db-b866-a7752acda719', 'autorNome': 'Mestre Lira B4', 'hora': '21:43', 'criadoEm': '2026-12-30T00:43:57.407Z'}]"
+    },
+    {
+      "ac": "R2-14/S-07",
+      "name": "offline após parar o SW: Caderno é lido do cache de leitura escopado (escopo persistido)",
+      "ok": "OK",
+      "evidence": "Pular para o conteúdo Crônicas do Vale Mestre Sem conexão. Você continua vendo o que já carregou; mensagens, sussurros e rolagens ficam na fila. Notas Sessões Sem conexão: lista guardada no aparelho. Editar e publicar precisam de conexão. Só mestre fica em seg"
+    },
+    {
+      "ac": "AC-041/042",
+      "name": "reconexão drena a fila da conta sem duplicar (1 ocorrência após reload)",
+      "ok": "OK",
+      "evidence": "ocorrencias=1"
+    },
+    {
+      "ac": "R2-06/S-02",
+      "name": "fila da conta esvaziada no localStorage",
+      "ok": "OK",
+      "evidence": ""
+    },
+    {
+      "ac": "R2-14/S-07 + R2-06",
+      "name": "401 em sessão ativa: volta a /entrar?motivo=sessao e limpa cache local, fila (conta+legada) e caches de API do SW",
+      "ok": "OK",
+      "evidence": "url=http://127.0.0.1:3241/entrar?motivo=sessao&voltar=%2Fc%2F74ab1d6d-41a4-499f-9f83-9230069a697c%2Fmesa cache=None fila=None legado=None api_keys=[] meta=anon (msg_antes=200)"
+    }
+  ],
+  "shots": [
+    "360x800-01-splash-ou-entrar.png",
+    "360x800-02-campanhas-mestre.png",
+    "360x800-03-mesa-mestre.png",
+    "360x800-04-convites-gerado.png",
+    "360x800-05-convite-previa.png",
+    "360x800-06-mesa-jogador-inicial.png",
+    "360x800-07-nota-publica-editor.png",
+    "360x800-08-mesa-handout.png",
+    "360x800-09-npc-compartilhar.png",
+    "360x800-10-folha-mestre.png",
+    "360x800-11-ficha-caida.png",
+    "360x800-12-combate-turno-caido.png",
+    "360x800-13-mesa-mestre-feed.png",
+    "360x800-14-mesa-jogador.png",
+    "360x800-15-caderno-jogador.png",
+    "360x800-16-npc-mesa-leitor.png",
+    "360x800-17-ficha-retrato.png",
+    "360x800-18-trocar-senha-anonimo.png",
+    "360x800-19-trocar-senha-ok.png",
+    "360x800-20-campanha-membros.png",
+    "360x800-21-mesa-tema-claro.png",
+    "360x800-22-mesa-offline-fila.png",
+    "360x800-23-offline-caderno-cache-sw.png",
+    "360x800-24-entrar-sessao-expirada.png"
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "pageErrors": [],
+  "state": {
+    "cid": "74ab1d6d-41a4-499f-9f83-9230069a697c",
+    "tokenJ1": "pxmn9i9ZJOHdOuos2tNaLinT8LTS1mi1PawGD5U5dvQ",
+    "nidPub": "2637963b-2a55-4007-bc39-f6b463d77148",
+    "fidMestre": "25c5824f-bc19-4db9-88e1-941c6a8dfeb7",
+    "fidJ1": "5724a18d-1401-4cf5-9755-7e3fb35c2c83",
+    "gmId": "92749fec-f55b-45db-b866-a7752acda719"
+  },
+  "consoleErrorsInesperados": []
+}

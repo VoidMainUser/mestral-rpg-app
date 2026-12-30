@@ -29,7 +29,6 @@ const MENSAGENS = {
   campaign_not_found: 'Campanha não encontrada.',
   not_found: 'Não encontrado.',
   invite_invalid: 'Este convite não vale mais.',
-  reset_invalid: 'Código inválido ou expirado.',
   character_not_found: 'Ficha não encontrada.',
   combat_not_found: 'Nenhum combate ativo.',
   condition_not_found: 'Condição não encontrada.',

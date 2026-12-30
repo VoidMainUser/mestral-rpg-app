@@ -1,18 +1,56 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { casarRota, checarAcesso, navegar, rotaAtualPath } from './router.js'
 import { useAuth } from './context/AuthContext.jsx'
 import { CampaignProvider, useCampanha } from './context/CampaignContext.jsx'
 import { useToast } from './components/ui.jsx'
-import { Mesa } from './screens/Mesa.jsx'
-import { FichaLista, FichaFolha } from './screens/Ficha.jsx'
-import { FichaNovo, FichaEditar } from './screens/FichaForm.jsx'
-import { Combate, CombateIniciar } from './screens/Combate.jsx'
-import { NotasLista, NotaEditor, NotaLeitura, SessoesLista, SessaoForm, SessaoDetalhe } from './screens/Caderno.jsx'
-import { Catalogo, RegistroCatalogo, NpcsDaMesa, NpcMesaLeitor, MinhaBiblioteca, NpcDetalhe, NpcEditor } from './screens/Biblioteca.jsx'
-import { Membros, Convites, Ajustes } from './screens/Campanha.jsx'
-import { Ajuda } from './screens/Ajuda.jsx'
-import { PrimeiroAcesso, Entrar, RedefinirSenha, Convite, ConviteAceitar, Licenca, Campanhas, Importar, NaoEncontrada } from './screens/Publicas.jsx'
 import { informarEscopo } from './pwa.js'
+
+/* R2-17: code-splitting por tela (dynamic import) — o chunk inicial fica abaixo de 500 kB;
+   o service worker precacheia todos os chunks do dist (funciona offline). */
+const lazyNamed = (loader, nome) => lazy(() => loader().then((m) => ({ default: m[nome] })))
+const Mesa = lazyNamed(() => import('./screens/Mesa.jsx'), 'Mesa')
+const FichaLista = lazyNamed(() => import('./screens/Ficha.jsx'), 'FichaLista')
+const FichaFolha = lazyNamed(() => import('./screens/Ficha.jsx'), 'FichaFolha')
+const FichaNovo = lazyNamed(() => import('./screens/FichaForm.jsx'), 'FichaNovo')
+const FichaEditar = lazyNamed(() => import('./screens/FichaForm.jsx'), 'FichaEditar')
+const Combate = lazyNamed(() => import('./screens/Combate.jsx'), 'Combate')
+const CombateIniciar = lazyNamed(() => import('./screens/Combate.jsx'), 'CombateIniciar')
+const NotasLista = lazyNamed(() => import('./screens/Caderno.jsx'), 'NotasLista')
+const NotaEditor = lazyNamed(() => import('./screens/Caderno.jsx'), 'NotaEditor')
+const NotaLeitura = lazyNamed(() => import('./screens/Caderno.jsx'), 'NotaLeitura')
+const SessoesLista = lazyNamed(() => import('./screens/Caderno.jsx'), 'SessoesLista')
+const SessaoForm = lazyNamed(() => import('./screens/Caderno.jsx'), 'SessaoForm')
+const SessaoDetalhe = lazyNamed(() => import('./screens/Caderno.jsx'), 'SessaoDetalhe')
+const Catalogo = lazyNamed(() => import('./screens/Biblioteca.jsx'), 'Catalogo')
+const RegistroCatalogo = lazyNamed(() => import('./screens/Biblioteca.jsx'), 'RegistroCatalogo')
+const NpcsDaMesa = lazyNamed(() => import('./screens/Biblioteca.jsx'), 'NpcsDaMesa')
+const NpcMesaLeitor = lazyNamed(() => import('./screens/Biblioteca.jsx'), 'NpcMesaLeitor')
+const MinhaBiblioteca = lazyNamed(() => import('./screens/Biblioteca.jsx'), 'MinhaBiblioteca')
+const NpcDetalhe = lazyNamed(() => import('./screens/Biblioteca.jsx'), 'NpcDetalhe')
+const NpcEditor = lazyNamed(() => import('./screens/Biblioteca.jsx'), 'NpcEditor')
+const Membros = lazyNamed(() => import('./screens/Campanha.jsx'), 'Membros')
+const Convites = lazyNamed(() => import('./screens/Campanha.jsx'), 'Convites')
+const Ajustes = lazyNamed(() => import('./screens/Campanha.jsx'), 'Ajustes')
+const Ajuda = lazyNamed(() => import('./screens/Ajuda.jsx'), 'Ajuda')
+const PrimeiroAcesso = lazyNamed(() => import('./screens/Publicas.jsx'), 'PrimeiroAcesso')
+const Entrar = lazyNamed(() => import('./screens/Publicas.jsx'), 'Entrar')
+const TrocarSenha = lazyNamed(() => import('./screens/Publicas.jsx'), 'TrocarSenha')
+const Convite = lazyNamed(() => import('./screens/Publicas.jsx'), 'Convite')
+const ConviteAceitar = lazyNamed(() => import('./screens/Publicas.jsx'), 'ConviteAceitar')
+const Licenca = lazyNamed(() => import('./screens/Publicas.jsx'), 'Licenca')
+const Campanhas = lazyNamed(() => import('./screens/Publicas.jsx'), 'Campanhas')
+const Importar = lazyNamed(() => import('./screens/Publicas.jsx'), 'Importar')
+const NaoEncontrada = lazyNamed(() => import('./screens/Publicas.jsx'), 'NaoEncontrada')
+
+function CarregandoTela() {
+  return (
+    <div className="pub-col">
+      <div className="ms-esqueleto-lista" role="status" aria-label="Carregando a tela">
+        <div className="ms-esqueleto-lista__linha"><div><span className="ms-esqueleto ms-esqueleto--titulo"></span><span className="ms-esqueleto ms-esqueleto--texto"></span></div></div>
+      </div>
+    </div>
+  )
+}
 
 function TelaCampanha({ rota }) {
   const { aba, sub, sub2, sub3 } = rota
@@ -110,7 +148,7 @@ export function App() {
     const feed = document.getElementById('feed-mesa')
     if (feed) feed.scrollTop = feed.scrollHeight
     const titulos = {
-      raiz: '', 'primeiro-acesso': 'Primeiro acesso', entrar: 'Entrar', 'redefinir-senha': 'Redefinir senha',
+      raiz: '', 'primeiro-acesso': 'Primeiro acesso', entrar: 'Entrar', 'redefinir-senha': 'Trocar senha',
       convite: 'Convite', 'convite-aceitar': 'Aceitar convite', licenca: 'Licença e créditos',
       campanhas: 'Minhas campanhas', importar: 'Importar campanha', 'nao-encontrada': 'Não encontrada',
       'campanha-shell': (rota.aba || '') + (rota.sub ? ' · ' + rota.sub : ''),
@@ -126,17 +164,6 @@ export function App() {
     informarEscopo(auth.user?.id || '')
   }, [auth.user?.id])
 
-  useEffect(() => {
-    function naoAutorizado() {
-      if (!auth.user) return
-      auth.definirUsuario(null)
-      toast('Sua sessão expirou.', { titulo: 'Sua sessão expirou.', tipo: 'info' })
-      navegar('/entrar?motivo=sessao', { substituir: true })
-    }
-    window.addEventListener('mestral:nao-autorizado', naoAutorizado)
-    return () => window.removeEventListener('mestral:nao-autorizado', naoAutorizado)
-  }, [auth, toast])
-
   if (auth.carregando) {
     return (
       <div className="app app--publica" aria-busy="true">
@@ -146,25 +173,28 @@ export function App() {
   }
   if (red) return null
   if (auth.erro && rota.nome === 'raiz') {
-    return <PrimeiroAcesso />
+    return <Suspense fallback={<CarregandoTela />}><PrimeiroAcesso /></Suspense>
   }
 
-  switch (rota.nome) {
-    case 'raiz': return <NaoEncontrada />
-    case 'primeiro-acesso': return <PrimeiroAcesso />
-    case 'entrar': return <Entrar query={rota.query} />
-    case 'redefinir-senha': return <RedefinirSenha query={rota.query} />
-    case 'convite': return <Convite token={rota.params.token} />
-    case 'convite-aceitar': return <ConviteAceitar token={rota.params.token} />
-    case 'licenca': return <Licenca />
-    case 'campanhas': return <Campanhas />
-    case 'importar': return <Importar />
-    case 'campanha-shell':
-      return (
-        <CampaignProvider key={rota.cid} cid={rota.cid}>
-          <TelaCampanha rota={rota} />
-        </CampaignProvider>
-      )
-    default: return <NaoEncontrada />
-  }
+  const conteudo = (() => {
+    switch (rota.nome) {
+      case 'raiz': return <NaoEncontrada />
+      case 'primeiro-acesso': return <PrimeiroAcesso />
+      case 'entrar': return <Entrar query={rota.query} />
+      case 'redefinir-senha': return <TrocarSenha />
+      case 'convite': return <Convite token={rota.params.token} />
+      case 'convite-aceitar': return <ConviteAceitar token={rota.params.token} />
+      case 'licenca': return <Licenca />
+      case 'campanhas': return <Campanhas />
+      case 'importar': return <Importar />
+      case 'campanha-shell':
+        return (
+          <CampaignProvider key={rota.cid} cid={rota.cid}>
+            <TelaCampanha rota={rota} />
+          </CampaignProvider>
+        )
+      default: return <NaoEncontrada />
+    }
+  })()
+  return <Suspense fallback={<CarregandoTela />}>{conteudo}</Suspense>
 }

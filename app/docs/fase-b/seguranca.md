@@ -293,19 +293,19 @@ O **Bloqueador S-01** (reset delegado ao GM ⇒ tomada de conta global entre cam
 
 ---
 
-## 8 · Correções do BF (pós-gate) — status por achado
+## 8 · Correções pós-gate (BF e FF) — status por achado
 
-> O corpo acima é o **snapshot do B5 (pré-correções)**: cita 76 rotas e os arquivos `password-reset.route.js`/`password-reset.js`, removidos no BF. Status após as correções (evidência completa em `evidencia\fase-b\correcoes-backend.md`):
+> O corpo acima é o **snapshot do B5 (pré-correções)**: cita 76 rotas e os arquivos `password-reset.route.js`/`password-reset.js`, removidos no BF. Status após as correções (evidência completa em `evidencia\fase-b\correcoes-backend.md` e `evidencia\fase-b\correcoes-frontend.md`):
 
 | Achado | Classe B5 | Status pós-BF | Evidência |
 |---|---|---|---|
-| S-01 | Bloqueador | **Corrigido** (BF) | Reset delegado removido (2 rotas + `password-reset.js`); `POST /api/auth/change-password` autenticado com senha atual, revoga todas as sessões, Zod estrito, 120/min. Testes `routes-coverage.test.js` (troca de senha), `contrato-rotas.test.js` (75 rotas). |
-| S-02 | Atrito | Pendente no FF (frontend/outbox) | fora do `app/server`; ver card FF. |
+| S-01 | Bloqueador | **Corrigido** (BF + FF) | Reset delegado removido (2 rotas + `password-reset.js`); `POST /api/auth/change-password` autenticado com senha atual, revoga todas as sessões, Zod estrito, 120/min. Testes `routes-coverage.test.js` (troca de senha), `contrato-rotas.test.js` (75 rotas). **FF:** `/redefinir-senha` virou «Trocar senha» autenticado (senha atual + nova; `noAuthRedirect` no 401 de senha errada), link de código do mestre saiu de Entrar e o botão/diálogo «Código de redefinição» saiu de Membros; e2e nos dois viewports. |
+| S-02 | Atrito | **Corrigido** (FF) | `app/web/src/outbox.js`: chave `mestral:outbox:v1.<userId>`, filtro/descarte por `autorId` em `lerFila`/`salvarFila`/`enfileirar`/`drenarFila`, `limparFilaLegada` para a chave global antiga; `CampaignContext.jsx` lê e drena só a fila do `uid`; testes `outbox.test.js` (S-02/B6) + `auth-401.test.jsx`; e2e offline/401 nos dois viewports. |
 | S-03 | Atrito | **Corrigido** (BF) | `campaigns.route.js` + `transfer.route.js`: chave de idempotência escopada por dono (`campaign-<userId>-<requestId>`) + JOIN em `memberships`; `findImportedCampaign(..., userId)`. Teste em `routes-coverage.test.js` (S-03). |
 | S-04 | Atrito | **Corrigido** (BF) | `transfer/import.js`: import não cria memberships; `summary.members = 0`, `membersIgnored` sem distinguir existência; importador assume personagens. Teste em `export-import.test.js`. |
 | S-05 | Atrito | **Corrigido** (BF) | `health.route.js` cache 5 s (`HEALTH_CACHE_MS`); `write-limit.js`/`config.js` 120/min por IP para health/metrics. Teste `correcoes-seguranca.test.js`. |
 | S-06 | Atrito | **Corrigido** (BF) | `ws.js`: 5 sockets/usuário e 50/IP; excedente fecha 4408. Teste `ws.test.js` (S-06). |
-| S-07 | Polimento | Pendente no FF (cache/SW) | fora do `app/server`; ver card FF. |
+| S-07 | Polimento | **Corrigido** (FF) | `AuthContext.jsx`: handler único de 401 faz a limpeza do logout (cache local, fila da conta + legada, ajuda, `CLEAR_CACHES` do SW); handler duplicado de `App.jsx` removido; `sw/sw-template.js`: escopo persistido em `mestral-meta` (`/__escopo__`) e **nada** de `/api` é lido/gravado enquanto `anon`; `pwa.js` reenvia o escopo no `controllerchange`; testes `pwa.test.js` (S-07/B6) + `auth-401.test.jsx`; e2e offline com SW parado + 401 em sessão ativa. |
 | S-08 | Polimento | **Corrigido** (BF docs) | Contrato/arquitetura/ADR-0011 atualizados; o token de reset deixou de existir junto com o fluxo delegado (S-01). |
 | S-09 | Polimento | **Corrigido** (BF) | `z.strictObject` em auth, campaigns, characters, events, invites, password-change; chave extra → 400. Teste `correcoes-seguranca.test.js` (S-09). |
 | S-10 | Polimento | **Corrigido** (BF) | `transfer/import.js`: retrato resolve só upload criado pelo importador ou de campanha em que é GM. Teste `export-import.test.js` (S-10). |

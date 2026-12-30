@@ -132,57 +132,71 @@ export function Entrar({ query }) {
         <button type="submit" className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" disabled={ocupado}>{ocupado ? 'Entrando…' : 'Entrar'}</button>
       </form>
       <div className="entrar-links">
-        <Link to="/redefinir-senha">Esqueci — preciso de um código do mestre</Link>
+        <Link to="/redefinir-senha">Trocar senha</Link>
         {voltar && voltar.includes('convite') ? <Link to={voltar}>Voltar ao convite</Link> : null}
         <Link to="/licenca">Licença e créditos</Link>
       </div>
+      <p className="ap-nota">A senha só é trocada pelo próprio usuário conectado (em «Trocar senha»). O Mestral não envia e-mail nem gera código de redefinição pelo mestre.</p>
       {auth.setupRequired ? <p className="ap-meta">A mesa ainda não foi configurada. <Link to="/primeiro-acesso">Criar a conta de mestre</Link>.</p> : null}
     </PublicShell>
   )
 }
 
-export function RedefinirSenha({ query }) {
+/* FF/S-01: o reset delegado (código gerado pelo mestre) foi removido no BF. A senha só é
+   trocada pelo próprio usuário autenticado, informando a senha atual (POST /api/auth/change-password). */
+export function TrocarSenha() {
   const auth = useAuth()
   const toast = useToast()
-  const [codigo, setCodigo] = useState(query?.token || '')
-  const [senha, setSenha] = useState('')
+  const [atual, setAtual] = useState('')
+  const [nova, setNova] = useState('')
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
-  const temCodigo = !!(query?.token || codigo)
 
   async function enviar(ev) {
     ev.preventDefault()
     setErro('')
-    if (!codigo.trim()) { setErro('Informe o código de 6 caracteres que o mestre mandou.'); return }
-    if (senha.length < 10) { setErro('A nova senha precisa de pelo menos 10 caracteres.'); return }
+    if (!atual) { setErro('Informe a senha atual.'); return }
+    if (nova.length < 10) { setErro('A nova senha precisa de pelo menos 10 caracteres.'); return }
     setOcupado(true)
     try {
-      const r = await post('/api/auth/password-reset', { token: codigo.trim(), password: senha }, { noAuthRedirect: true })
-      await auth.entrar(r.user)
-      toast('Senha alterada — você já entrou com a nova senha.', { tipo: 'sucesso' })
+      // noAuthRedirect: senha atual errada devolve 401 invalid_credentials e não deve derrubar a sessão
+      await post('/api/auth/change-password', { currentPassword: atual, newPassword: nova }, { noAuthRedirect: true })
+      setAtual(''); setNova('')
+      toast('Senha alterada. As outras sessões desta conta foram encerradas.', { tipo: 'sucesso' })
       navegar('/campanhas')
     } catch (err) {
-      if (err.code === 'reset_invalid') setErro('Código inválido, expirado ou já usado. Peça um novo código ao mestre.')
+      if (err.code === 'invalid_credentials') setErro('Senha atual incorreta.')
       else if (err.code === 'too_many_requests') setErro('Muitas tentativas. Espere ' + (err.retryAfter || 60) + ' s.')
       else setErro(mensagemErro(err))
     } finally { setOcupado(false) }
   }
 
+  if (!auth.user) {
+    return (
+      <PublicShell>
+        <p className="ap-kicker">Sua conta</p>
+        <h1 className="ap-h1" tabIndex={-1}>Trocar senha</h1>
+        <p className="ap-meta">Entre com a sua conta para trocar a senha. Por segurança, a senha só é trocada pelo próprio usuário conectado — o mestre não gera código nem redefine a senha de ninguém.</p>
+        <Link className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" to="/entrar?voltar=%2Fredefinir-senha">Entrar para trocar a senha</Link>
+      </PublicShell>
+    )
+  }
+
   return (
     <PublicShell>
-      <p className="ap-kicker">Sem e-mail</p>
-      <h1 className="ap-h1" tabIndex={-1}>Redefinir senha</h1>
-      <p className="ap-meta">{temCodigo ? 'Código recebido do mestre. Escolha a nova senha.' : 'Peça ao mestre o código (em Campanha → Membros) e abra o link que ele mandar. Sem código não há como redefinir: o Mestral não envia e-mail.'}</p>
+      <p className="ap-kicker">Sua conta · {auth.user.name}</p>
+      <h1 className="ap-h1" tabIndex={-1}>Trocar senha</h1>
+      <p className="ap-meta">Confirme a senha atual e escolha a nova. Ao salvar, as outras sessões desta conta são encerradas.</p>
       <form className="form-col" onSubmit={enviar} noValidate>
-        {erro ? <div className="ms-alerta" role="alert"><Icon n="alerta" s={20} /><div className="ms-alerta__corpo"><p className="ms-alerta__titulo">Não foi possível redefinir</p><p className="ms-alerta__texto">{erro}</p></div></div> : null}
-        <Campo rotulo="Código">
-          <input className="ms-campo__entrada codigo-campo" name="codigo" autoComplete="one-time-code" placeholder="ABC123" maxLength={12} value={codigo} onChange={(e) => setCodigo(e.target.value)} required autoFocus={!temCodigo} />
+        {erro ? <div className="ms-alerta" role="alert"><Icon n="alerta" s={20} /><div className="ms-alerta__corpo"><p className="ms-alerta__titulo">Não foi possível trocar a senha</p><p className="ms-alerta__texto">{erro}</p></div></div> : null}
+        <Campo rotulo="Senha atual">
+          <input className="ms-campo__entrada" name="senhaAtual" type="password" autoComplete="current-password" required value={atual} onChange={(e) => setAtual(e.target.value)} autoFocus />
         </Campo>
         <Campo rotulo="Nova senha" dica="Pelo menos 10 caracteres.">
-          <input className="ms-campo__entrada" name="senha" type="password" autoComplete="new-password" minLength={10} required value={senha} onChange={(e) => setSenha(e.target.value)} autoFocus={temCodigo} />
+          <input className="ms-campo__entrada" name="novaSenha" type="password" autoComplete="new-password" minLength={10} required value={nova} onChange={(e) => setNova(e.target.value)} />
         </Campo>
-        <button type="submit" className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" disabled={ocupado}>{ocupado ? 'Salvando…' : 'Redefinir senha'}</button>
-        <p className="ap-nota"><Link to="/entrar">Voltar para Entrar</Link></p>
+        <button type="submit" className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" disabled={ocupado}>{ocupado ? 'Salvando…' : 'Trocar senha'}</button>
+        <p className="ap-nota"><Link to="/campanhas">Voltar para Minhas campanhas</Link></p>
       </form>
     </PublicShell>
   )

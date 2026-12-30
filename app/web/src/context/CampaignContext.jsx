@@ -39,7 +39,7 @@ export function CampaignProvider({ cid, children }) {
   const [estado, setEstado] = useState({
     carregando: true, erro: null, campanha: null, membros: [], personagens: [], combate: null,
     eventos: [], lastSeq: 0, hasMore: false, presenca: [], ws: 'conectando', cachedAt: null,
-    fila: lerFila(), reconectadoAte: 0, carregandoAnteriores: false,
+    fila: lerFila(uid), reconectadoAte: 0, carregandoAnteriores: false,
   })
   const ref = useRef(estado)
   ref.current = estado
@@ -205,14 +205,15 @@ export function CampaignProvider({ cid, children }) {
 
   const onlineParaEscrita = estado.ws === 'online' || (typeof navigator !== 'undefined' && navigator.onLine && estado.ws === 'conectando')
 
-  /* drenar fila quando a conexão volta */
+  /* drenar fila quando a conexão volta — só a fila da conta conectada (S-02/B6) */
   const drenar = useCallback(async () => {
     if (drenandoRef.current) return
-    if (lerFila().length === 0) return
+    if (!uid || lerFila(uid).length === 0) return
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return
     drenandoRef.current = true
     try {
       const res = await drenarFila(async (item) => {
+        if (item.autorId !== uid) throw new ApiError(0, 'offline', 'outra conta')
         if (item.campaignId !== cid) throw new ApiError(0, 'offline', 'outra campanha')
         if (item.tipo === 'mensagem') {
           const r = await post('/api/campaigns/' + cid + '/messages', { body: item.payload.body, requestId: item.id })
@@ -227,8 +228,8 @@ export function CampaignProvider({ cid, children }) {
           anexarEvento(r.event); return r
         }
         return null
-      })
-      setEstado((s) => ({ ...s, fila: lerFila() }))
+      }, uid)
+      setEstado((s) => ({ ...s, fila: lerFila(uid) }))
       if (res.enviados.length) {
         toast(res.enviados.length + (res.enviados.length === 1 ? ' item da fila subiu.' : ' itens da fila subiram.'), { tipo: 'sucesso', titulo: 'Conexão restabelecida.' })
       }
@@ -238,7 +239,7 @@ export function CampaignProvider({ cid, children }) {
     } finally {
       drenandoRef.current = false
     }
-  }, [cid, anexarEvento, toast])
+  }, [cid, uid, anexarEvento, toast])
 
   useEffect(() => {
     if (estado.ws === 'online' && estado.fila.length > 0) drenar()
@@ -252,14 +253,14 @@ export function CampaignProvider({ cid, children }) {
   }, [drenar])
 
   const enfileirarItem = useCallback((item) => {
-    const r = enfileirar(item)
+    const r = enfileirar({ ...item, autorId: item.autorId || uid })
     if (!r.ok && r.cheia) {
       toast('A fila offline está cheia (50). Conecte-se para esvaziar.', { tipo: 'erro' })
       return { ok: false }
     }
     setEstado((s) => ({ ...s, fila: r.fila }))
     return { ok: true, item: r.item }
-  }, [toast])
+  }, [toast, uid])
 
   const enviarMensagem = useCallback(async (body, destino) => {
     const texto = String(body || '').trim()

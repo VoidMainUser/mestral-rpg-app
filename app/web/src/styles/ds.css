@@ -607,7 +607,14 @@ a.ms-cartao:active, .ms-cartao--clicavel:active, .ms-cartao--clicavel.is-pressio
 .ms-evento--p5{ --cor-participante: var(--cor-participante-5); }
 .ms-evento--p6{ --cor-participante: var(--cor-participante-6); }
 .ms-evento__cabecalho{ display: flex; align-items: center; flex-wrap: wrap; gap: var(--esp-2); margin-bottom: 4px; font-size: var(--t-sm); color: var(--cor-texto-2); }
-.ms-evento__autor{ font-size: var(--t-md); font-weight: var(--peso-forte); color: var(--cor-participante); }
+/* FF/R2-15: autor sem classe de participante (ex.: cartão de morte) usa texto AA (era --cor-linha-forte: 3,57:1) */
+.ms-evento__autor{ font-size: var(--t-md); font-weight: var(--peso-forte); color: var(--cor-texto-2); }
+.ms-evento--p1 .ms-evento__autor{ color: var(--cor-participante-1); }
+.ms-evento--p2 .ms-evento__autor{ color: var(--cor-participante-2); }
+.ms-evento--p3 .ms-evento__autor{ color: var(--cor-participante-3); }
+.ms-evento--p4 .ms-evento__autor{ color: var(--cor-participante-4); }
+.ms-evento--p5 .ms-evento__autor{ color: var(--cor-participante-5); }
+.ms-evento--p6 .ms-evento__autor{ color: var(--cor-participante-6); }
 .ms-evento__hora{ font-family: var(--fonte-dado); font-size: 12px; color: var(--cor-texto-3); }
 .ms-evento__corpo{ margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ms-evento__nota{ margin: var(--esp-1) 0 0; font-size: var(--t-sm); color: var(--cor-texto-2); }

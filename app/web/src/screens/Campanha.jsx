@@ -39,22 +39,12 @@ function statusConvite(inv) {
 export function Membros() {
   const camp = useCampanha()
   const toast = useToast()
-  const [codigo, setCodigo] = useState(null)
   const [remover, setRemover] = useState(null)
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
   const players = camp.membros.filter((m) => m.role === 'player')
   const c = camp.campanha
 
-  async function gerarCodigo(m) {
-    setErro('')
-    if (!camp.onlineParaEscrita) { toast('Gerar código precisa de conexão.', { tipo: 'erro' }); return }
-    setOcupado(true)
-    try {
-      const r = await post('/api/campaigns/' + camp.cid + '/members/' + m.userId + '/password-reset', { expiresInMinutes: 30, requestId: novoRequestId() })
-      setCodigo({ ...r.passwordReset, nome: m.name })
-    } catch (err) { setErro(mensagemErro(err)) } finally { setOcupado(false) }
-  }
   async function confirmarRemover() {
     if (!remover) return
     if (!camp.onlineParaEscrita) { toast('Remover membro precisa de conexão.', { tipo: 'erro' }); return }
@@ -65,12 +55,6 @@ export function Membros() {
       setRemover(null)
       await camp.recarregarCampanha()
     } catch (err) { setErro(mensagemErro(err)); setRemover(null) } finally { setOcupado(false) }
-  }
-  function copiar(texto) {
-    try {
-      if (navigator.clipboard?.writeText) { navigator.clipboard.writeText(texto).then(() => toast('Copiado.', { tipo: 'sucesso' }), () => toast('Não consegui copiar sozinho. Selecione o texto e copie à mão (Ctrl+C).', { tipo: 'erro' })) ; return }
-    } catch { /* ignora */ }
-    toast('Não consegui copiar sozinho. Selecione o texto e copie à mão (Ctrl+C).', { tipo: 'erro' })
   }
 
   if (camp.carregando && !c) return <CampaignShell aba="campanha"><SubCampanha ativo="membros" /><h1 className="ap-h1">Campanha · Membros</h1><EsqueletoLinhas n={5} rotulo="Carregando os membros" /></CampaignShell>
@@ -86,7 +70,7 @@ export function Membros() {
         </div>
         <Link className="ms-btn ms-btn--secundario ms-btn--48" to={'/c/' + camp.cid + '/campanha/convites'}>Ir para Convites</Link>
       </div>
-      {!camp.onlineParaEscrita ? <p className="ap-nota off-nota"><Icon n="info" s={14} /> Sem conexão: membros guardados no aparelho. Gerar código e remover precisam de conexão.</p> : null}
+      {!camp.onlineParaEscrita ? <p className="ap-nota off-nota"><Icon n="info" s={14} /> Sem conexão: membros guardados no aparelho. Remover precisa de conexão.</p> : null}
       {erro ? <div className="ms-alerta" role="alert"><Icon n="alerta" s={20} /><div className="ms-alerta__corpo"><p className="ms-alerta__titulo">Não foi possível</p><p className="ms-alerta__texto">{erro}</p></div></div> : null}
       {!players.length ? (
         <div className="ms-cartao">
@@ -109,36 +93,14 @@ export function Membros() {
               </span>
               <span className="ms-lista__fim membro-acoes">
                 {!ehgm ? (
-                  <>
-                    <button type="button" className="ms-btn ms-btn--secundario" onClick={() => gerarCodigo(m)} disabled={ocupado}><Icon n="chave" s={18} />Código de redefinição</button>
-                    <button type="button" className="ms-btn ms-btn--destrutivo" onClick={() => setRemover(m)} disabled={ocupado}>Remover</button>
-                  </>
+                  <button type="button" className="ms-btn ms-btn--destrutivo" onClick={() => setRemover(m)} disabled={ocupado}>Remover</button>
                 ) : <Selo tipo="ms-selo--neutro">Mestre</Selo>}
               </span>
             </li>
           )
         })}
       </ul>
-      <p className="ap-nota">Remover um jogador: «O personagem dele fica na campanha; ele perde o acesso». O mestre não aparece com «Remover» para si mesmo. O código de redefinição vale 30 min, aparece uma só vez e só para jogadores.</p>
-
-      <Dialogo aberto={!!codigo} titulo="Código de redefinição" onFechar={() => setCodigo(null)} folha>
-        {codigo ? (
-          <>
-            <p className="ms-dialogo__texto">Código de <b>{codigo.nome}</b>: aparece <b>uma só vez</b> e vale até {dataHoraBR(codigo.expiresAt)} (30 min). Mande para o jogador com o link.</p>
-            <Campo rotulo="Código (6 caracteres)">
-              <input className="ms-campo__entrada codigo-campo" readOnly value={codigo.token} onFocus={(e) => e.target.select()} />
-            </Campo>
-            <Campo rotulo="Link para o jogador abrir">
-              <input className="ms-campo__entrada" readOnly value={window.location.origin + '/redefinir-senha?token=' + encodeURIComponent(codigo.token)} onFocus={(e) => e.target.select()} />
-            </Campo>
-            <div className="ms-dialogo__acoes">
-              <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={() => copiar(window.location.origin + '/redefinir-senha?token=' + encodeURIComponent(codigo.token))}><Icon n="copiar" s={18} />Copiar link</button>
-              <button type="button" className="ms-btn ms-btn--primario ms-btn--48" onClick={() => setCodigo(null)}>Fechar</button>
-            </div>
-            <p className="ap-nota">O Mestral não envia e-mail: o código é a única via. Sem código não há como redefinir.</p>
-          </>
-        ) : null}
-      </Dialogo>
+      <p className="ap-nota">Remover um jogador: «O personagem dele fica na campanha; ele perde o acesso». O mestre não aparece com «Remover» para si mesmo. A senha do jogador só é trocada por ele mesmo, conectado, em «Trocar senha» — o mestre não gera nem redefine senha.</p>
 
       <Dialogo aberto={!!remover} titulo={'Remover ' + (remover?.name || 'jogador') + '?'} onFechar={() => setRemover(null)} folha>
         <p className="ms-dialogo__texto">O jogador <b>{remover?.name}</b> perde o acesso a esta campanha.</p>

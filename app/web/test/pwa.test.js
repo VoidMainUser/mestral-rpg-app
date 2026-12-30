@@ -65,6 +65,16 @@ describe('service worker próprio (template + pwa-build)', () => {
     expect(sw).toContain("pathname.includes('/catalog')")
     expect(sw).toContain("pathname.includes('/statblocks')")
   })
+  it('S-07/B6: escopo persistido (sobrevive ao reinício do worker) e nada de /api em cache enquanto anon', () => {
+    expect(sw).toContain("const META_CACHE = 'mestral-meta'")
+    expect(sw).toContain('function garantirEscopo()')
+    expect(sw).toContain("if (esc === 'anon') return fetch(req)")
+    expect(sw).toContain('await garantirEscopo()')
+    expect(sw).toContain('await definirEscopo(novo)')
+    expect(sw).toContain('k !== META_CACHE')
+    const blocoRede = sw.slice(sw.indexOf('async function redeApi'), sw.indexOf('async function navegacao'))
+    expect(blocoRede.indexOf("if (esc === 'anon') return fetch(req)")).toBeLessThan(blocoRede.indexOf('caches.open(cacheApiAtual)'))
+  })
   it('navegação network-first com fallback index.html; non-GET e /ws passam direto', () => {
     expect(sw).toContain("if (req.method !== 'GET') return")
     expect(sw).toContain("url.pathname === '/ws'")

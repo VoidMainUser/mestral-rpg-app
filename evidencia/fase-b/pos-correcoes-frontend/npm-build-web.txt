@@ -1,0 +1,31 @@
+
+> @mestral/web@0.1.0 build
+> node scripts/make-icons.mjs && vite build && node scripts/pwa-build.mjs
+
+ícone icon-192.png 192x192
+ícone icon-512.png 512x512
+ícone maskable-512.png 512x512
+ícone apple-touch-icon.png 180x180
+[36mvite v8.4.6 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 43 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                       5.70 kB │ gzip:  1.90 kB
+dist/assets/index-CppFH9gK.css       88.24 kB │ gzip: 15.35 kB
+dist/assets/api-C9cIW2qd.js           0.43 kB │ gzip:  0.27 kB
+dist/assets/Ajuda-C-ftKtrh.js         4.99 kB │ gzip:  1.83 kB
+dist/assets/Shells-eit6kQ8U.js        5.81 kB │ gzip:  1.93 kB
+dist/assets/dados-HwvI-Iy9.js        13.72 kB │ gzip:  4.68 kB
+dist/assets/Campanha-DqER8UUh.js     17.09 kB │ gzip:  5.01 kB
+dist/assets/Combate-BIzx2T79.js      25.84 kB │ gzip:  7.19 kB
+dist/assets/Ficha-D6dLqP7g.js        26.45 kB │ gzip:  7.06 kB
+dist/assets/Caderno-BRA8EI29.js      26.66 kB │ gzip:  6.24 kB
+dist/assets/Mesa-yYMv9CWx.js         28.77 kB │ gzip:  8.08 kB
+dist/assets/FichaForm-C0Pv1_UT.js    29.08 kB │ gzip:  7.82 kB
+dist/assets/Publicas-BNX2sGC7.js     32.49 kB │ gzip:  7.83 kB
+dist/assets/Biblioteca-DH0WSE9A.js   35.07 kB │ gzip:  8.82 kB
+dist/assets/index-CNaX_1TI.js       263.06 kB │ gzip: 82.79 kB
+
+[32m✓ built in 278ms[39m
+pwa-build: sw.js versão 02c48d3473d3 · 22 arquivos no precache

@@ -247,16 +247,25 @@ function normalizarErros(e) {
   return Object.entries(e || {}).map(([campo, msg]) => ({ campo, msg: String(msg) }))
 }
 
-/* Diálogo modal nativo (<dialog>): Esc, backdrop e × fecham; foco volta ao gatilho. */
+/* Diálogo modal nativo (<dialog>): Esc, backdrop e × fecham; foco volta ao gatilho (R2-09/F6). */
 export function Dialogo({ aberto, titulo, onFechar, children, folha, largo }) {
   const ref = useRef(null)
+  const gatilhoRef = useRef(null)
   useEffect(() => {
     const dlg = ref.current
-    if (!dlg) return
+    if (!dlg) return undefined
     if (aberto && !dlg.open) {
+      gatilhoRef.current = typeof document !== 'undefined' ? document.activeElement : null
       try { dlg.showModal() } catch { dlg.setAttribute('open', '') }
     }
-    if (!aberto && dlg.open) { try { dlg.close() } catch { dlg.removeAttribute('open') } }
+    return () => {
+      if (dlg.open) { try { dlg.close() } catch { dlg.removeAttribute('open') } }
+      const gatilho = gatilhoRef.current
+      gatilhoRef.current = null
+      if (gatilho && gatilho.isConnected && typeof gatilho.focus === 'function') {
+        try { gatilho.focus({ preventScroll: true }) } catch { try { gatilho.focus() } catch { /* ignora */ } }
+      }
+    }
   }, [aberto])
   if (!aberto) return null
   const cls = 'ms-dialogo' + (folha ? ' ms-dialogo--folha' : '') + (largo ? ' ms-dialogo--largo' : '')

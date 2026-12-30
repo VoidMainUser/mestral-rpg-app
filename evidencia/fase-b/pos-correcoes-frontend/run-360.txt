@@ -1,0 +1,71 @@
+PREP ok cid=74ab1d6d-41a4-499f-9f83-9230069a697c
+OK    AC-106 splash aparece no cold start e some sozinho (360x800) :: splash=hidden=true visto=1
+OK    AC-053 login pela UI cai em /campanhas :: http://127.0.0.1:3241/campanhas
+OK    AC-001/008/019 campanhas: overflow/alvos/contraste :: sw=360 iw=360 over=0 peq=0 cmin=7.99 (Bem-vindo, Mestre Lira B4!) fails=[]
+OK    AC-004/005 abre a Mesa da campanha :: http://127.0.0.1:3241/c/74ab1d6d-41a4-499f-9f83-9230069a697c/mesa
+OK    AC-064 mensagem pública aparece no feed :: 
+OK    AC-006/069 Rolar 1 gesto gera cartão com Total :: Total 11 Para: a 
+OK    AC-065 CD 15 gera veredito Passou/Falhou :: Falhou · CD 15 Para: a mes
+OK    AC-049 rolagem privada do GM marcada «Privada» no feed :: 
+OK    AC-099 convite gerado exibe token uma vez :: http://127.0.0.1:3241/convite/pxmn9i9ZJOHdOuos2tNaLinT8LTS1mi1PawGD5U5dvQ
+OK    AC-055/044 prévia do convite: mesa/papel sem conteúdo interno :: Pular para o conteúdo Mestral CONVITE · PRÉVIA PÚBLICA Você foi convidado para «Crônicas do Vale» Esta prévia não pede cadastro: veja a mesa, o papel e a validade antes de aceitar.
+OK    AC-056 aceite cai direto na Mesa como jogador :: http://127.0.0.1:3241/c/74ab1d6d-41a4-499f-9f83-9230069a697c/mesa
+OK    AC-063 destinatário sussurro anuncia quem vê :: placeholder=Sussurro para Jogador UI FF — só vocês dois veem
+OK    AC-045 sussurro GM->J1 visível ao mestre com direção :: 
+OK    AC-087 seletor «Quem vê» aplica Pública antes de salvar :: valor=1
+OK    AC-087/088 nota salva como public no servidor (API conferida) :: visibility=public nid=2637963b-2a55-4007-bc39-f6b463d77148
+OK    AC-088 nota nova nasce Só mestre (gm_only no servidor) :: visibility=gm_only
+OK    AC-089 handout público aparece no feed do GM com trecho e «Abrir nota» :: Pular para o conteúdo Crônicas do Vale Mestre 2 na mesa · ao vivo Filtrar PRÓXIMO PASSO · 2 DE 3 Dispensar Convide seus jogadores Crie a primeira ficha Role o primeiro d20 Crie a p
+OK    AC-096 compartilhar com 0 campos: botão desabilitado :: disabled=True
+OK    AC-096 clicar no <label> marca o campo (estado React) :: status=1 de 18 campos marcados
+OK    AC-096 NPC compartilhado na mesa :: Pular para o conteúdo Crônicas do Vale Mestre Catálogo NPCs da mesa Minha biblioteca SÓ MESTRE Minha biblioteca 1 NPC · 
+OK    AC-072/073 template 5 escolhas salva e abre a folha jogável :: http://127.0.0.1:3241/c/74ab1d6d-41a4-499f-9f83-9230069a697c/ficha/25c5824f-bc19-4db9-88e1-941c6a8dfeb7
+OK    AC-074 folha mostra derivados e selo Calculado :: PV=10/None
+OK    AC-001/008 folha 360x800: overflow/alvos :: sw=360 iw=360 over=0 peq=0 []
+OK    AC-077 dano = PV atual leva a Caída (dying) — estado confirmado por API e UI :: deathState=dying PV=0/10 :: Pular para o conteúdo Crônicas do Vale Mestre Fichas da mesa Toque em qualquer perícia, salvaguarda ou ataque para rolar no feed da Mesa. Ed
+OK    AC-080/082 combate inicia das fichas com ordem/rodada :: Pular para o conteúdo Crônicas do Vale Mestre É a ordem e de quem é a vez. O mestre avança o turno; todos veem igual. O PV vem da ficha do combatente vinculado. Entendi COMBATE ATI
+OK    AC-085 R2-10: turno do caído determinístico — banner «Turno de … — Teste de morte» + Rolar por + Pular :: banner=True rolar=1 pular=1 :: Pular para o conteúdo Crônicas do Vale Mestre É a ordem e de quem é a vez. O mestre avança o turno; todos veem igual. O PV vem da ficha do combatente
+OK    AC-085 R2-10: «Pular turno do caído» responde e mantém o caído (1 combatente) :: Pular para o conteúdo Crônicas do Vale Mestre É a ordem e de quem é a vez. O mestre avança o turno; todos veem igual. O PV vem da ficha do c
+OK    AC-086 encerrar combate volta ao vazio do papel :: Pular para o conteúdo Crônicas do Vale Mestre COMBATE Combate É a ordem e de quem é a vez. O mestre avança o turno; todo
+OK    AC-077 cura > 0 volta consciente :: Pular para o conteúdo Crônicas do Vale Mestre Fichas da mesa Toque em qualquer perícia, salvaguarda ou ataque para rolar no feed da Mesa. Editar aparece só para
+OK    R2-15 Mesa escura 360x800: contraste do autor no feed (inclui cartão de morte) :: autores=[{'txt': 'Você', 'cor': 'rgb(130, 201, 240)', 'ratio': 9.64}, {'txt': 'Você', 'cor': 'rgb(130, 201, 240)', 'ratio': 9.64}, {'txt': 'Você', 'cor': 'rgb(130, 201, 240)', 'rat
+OK    AC-001/008 Mesa escura 360x800: overflow/alvos :: sw=360 iw=360 over=0 peq=0 []
+OK    AC-100 export baixa JSON :: mestral-campanha-cronicas-do-vale-20261230T004256Z.json
+OK    AC-045 / R2-03 J1 vê o sussurro do GM endereçado a ele (direção «→ você») :: Pular para o conteúdo Crônicas do Vale Jogador 2 na mesa · ao vivo Filtrar Rolar e conversar ficam aqui embaixo: um toque em Rolar já rola 1d20; para outro dado, toque em 1d20 ante
+OK    AC-049 J1 NÃO vê a rolagem privada do GM :: 
+OK    AC-047 / R2-03 J1 vê o handout público com trecho e sem vazar gm_only :: 
+OK    AC-043 J1 não tem chip «Privada» nem ação de Campanha no DOM :: 
+OK    AC-001/008/019 Mesa do jogador 360x800: overflow/alvos/contraste :: sw=360 iw=360 over=0 peq=0 cmin=5.56 fails=[]
+OK    AC-046/087 / R2-03 Caderno do jogador lista a nota pública e não lista a Só mestre :: Pular para o conteúdo Crônicas do Vale Jogador Notas Sessões Só mestre fica em segredo; Pública aparece no feed — só o título, nunca o texto. Publicar como handout manda o trecho p
+OK    AC-046 leitor da nota pública abre e mostra título/texto :: Pular para o conteúdo Crônicas do Vale Jogador Caderno · Notas CADERNO · NOTA PÚBLICA Convite público FF Texto público da nota FF para a mesa ler no Caderno. No
+OK    AC-094 / R2-03 NPCs da mesa lista o NPC compartilhado com a contagem de campos :: Pular para o conteúdo Crônicas do Vale Jogador Catálogo NPCs da mesa Catálogo é a regra (em inglês). Minha biblioteca são os seus NPCs. Os jogadores veem só os campos que você marc
+OK    AC-048 leitor do NPC projetado (jogador) abre e a API só devolve os campos compartilhados (sem privateNotes) :: api={"statblocks": [{"id": "c440a450-9fe7-42e5-a31e-c2a06615214d", "fields": ["name"], "statblock": {"name": "Goblin Boss"}, "updatedAt": "2026-12-30T00:42:24.332Z" leitor=Pular pa
+OK    AC-050/097 rota GM digitada pelo jogador redireciona com aviso :: http://127.0.0.1:3241/c/74ab1d6d-41a4-499f-9f83-9230069a697c/mesa
+OK    AC-072/073 jogador cria ficha jogável pelo template :: http://127.0.0.1:3241/c/74ab1d6d-41a4-499f-9f83-9230069a697c/ficha/5724a18d-1401-4cf5-9755-7e3fb35c2c83
+OK    AC-051 ficha alheia em leitura: sem «Cuidar · PV» :: 
+OK    linha 16/AC-105 retrato: upload PNG pelo seletor de arquivo mostra a foto e confirma :: img=True toast=True
+OK    linha 16/AC-105 retrato: remover apaga a foto e volta à inicial :: Pular para o conteúdo Crônicas do Vale Jogador Ficha de J1 Ladina FF EDITAR FICHA · DONO E MESTRE Editar J1 Ladina FF RETRATO J Trocar retra
+OK    S-01/FF anônimo em /redefinir-senha: explica que precisa entrar (sem código do mestre) :: Pular para o conteúdo Mestral SUA CONTA Trocar senha Entre com a sua conta para trocar a senha. Por segurança, a senha só é trocada pelo próprio usuário conectado — o mestre não ge
+OK    S-01/FF conectado em /redefinir-senha: pede senha atual e nova (sem campo Código) :: 
+OK    S-01/FF senha atual errada → «Senha atual incorreta.» e sessão continua (não desloga) :: Pular para o conteúdo Mestral SUA CONTA · JOGADOR UI FF Trocar senha Confirme a senha atual e escolha a nova. Ao salvar, as outras sessões desta conta são encerradas. Não foi possí
+OK    S-01/FF troca autenticada grava a nova senha e leva a /campanhas :: http://127.0.0.1:3241/campanhas
+OK    S-01/FF Membros não oferece mais «Código de redefinição» (só Remover) :: Pular para o conteúdo Crônicas do Vale Mestre Membros Convites Ajustes CAMPANHA · SÓ MESTRE Membros 2 membros · 1 mestre · 1 jogador Ir para Convites M Mestre Lira B4 (você) Mestre
+OK    AC-016 skip-link é o 1º Tab :: foco=Pular para o conteúdo
+OK    AC-024/026 tema claro persiste (data-tema + localStorage) :: {'dt': 'claro', 'ls': 'claro'}
+OK    AC-028/029 Ajuda no claro: contraste/alvos/overflow :: cmin=5.11 (AJUDA · MESTRE) fails=[] peq=0 over=0
+OK    AC-026/027 após reload o claro é aplicado antes do paint :: 
+OK    AC-014 / R2-09 Esc fecha o diálogo e devolve o foco ao gatilho :: dlg=1 foco=Destinatário: a mesa
+OK    R2-15 Mesa clara 360x800: contraste do autor no feed :: autores=[{'txt': 'Você', 'cor': 'rgb(21, 95, 134)', 'ratio': 6.41}, {'txt': 'Você', 'cor': 'rgb(21, 95, 134)', 'ratio': 6.41}, {'txt': 'Você', 'cor': 'rgb(21, 95, 134)', 'ratio': 6
+OK    AC-031 Mesa no claro sem overflow novo :: sw=360 iw=360 over=0
+OK    AC-001 varredura 16 rotas sem overflow horizontal (360x800) :: todas ok
+OK    R2-14/S-07 SW controla a página e o cache de leitura usa o escopo do usuário logado :: controller=True caches=['mestral-shell-02c48d3473d3', 'mestral-meta', 'mestral-api-92749fec-f55b-45db-b866-a7752acda719-02c48d3473d3']
+OK    R2-14/S-07 escopo persistido no Cache Storage (sobrevive ao reinício do SW) :: meta=92749fec-f55b-45db-b866-a7752acda719 gm=92749fec-f55b-45db-b866-a7752acda719
+OK    AC-041 offline: mensagem enfileira com cartão «guardada» :: u. PV 21:42 Mestre Lira B4: 0 → 5 de 10 guardada · aguardando conexão 21:43 OFFLINE-FF 
+OK    R2-06/S-02 fila offline fica na chave mestral:outbox:v1.<userId> com autorId do dono (sem chave global) :: keys=['mestral:outbox:v1.92749fec-f55b-45db-b866-a7752acda719'] item=[{'id': '9d2b4e41-55d8-4556-9911-1d169febc918', 'campaignId': '74ab1d6d-41a4-499f-9f83-9230069a697c', 'tipo': '
+OK    R2-14/S-07 offline após parar o SW: Caderno é lido do cache de leitura escopado (escopo persistido) :: Pular para o conteúdo Crônicas do Vale Mestre Sem conexão. Você continua vendo o que já carregou; mensagens, sussurros e rolagens ficam na fila. Notas Sessões Sem conexão: lista gu
+OK    AC-041/042 reconexão drena a fila da conta sem duplicar (1 ocorrência após reload) :: ocorrencias=1
+OK    R2-06/S-02 fila da conta esvaziada no localStorage :: 
+OK    R2-14/S-07 + R2-06 401 em sessão ativa: volta a /entrar?motivo=sessao e limpa cache local, fila (conta+legada) e caches de API do SW :: url=http://127.0.0.1:3241/entrar?motivo=sessao&voltar=%2Fc%2F74ab1d6d-41a4-499f-9f83-9230069a697c%2Fmesa cache=None fila=None legado=None api_keys=[] meta=anon (msg_antes=200)
+
+SUMMARY 360x800 checks=67 OK=67 FALHA=0 NV=0 consoleErrors=1 inesperados=0 pageErrors=0
+consoleErrors=["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

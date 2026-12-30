@@ -12,7 +12,7 @@ npm install                        # workspace web: react 19, vite 8, vitest 5, 
 npm run dev -w web                 # Vite em :5173 com proxy /api e /ws → :3000
 npm run build -w web               # ícones (make-icons) → vite build → service worker (pwa-build) → web/dist
 npm run build                      # raiz: delega para `npm run build -w web`
-npm test -w web                    # vitest run (jsdom) — 8 arquivos, 88 testes
+npm test -w web                    # vitest run (jsdom) — 10 arquivos, 97 testes (pós-FF; era 8/88)
 npm start -w server                # serve web/dist no / e faz fallback SPA (NODE_ENV=production aplica CSP)
 ```
 
@@ -27,7 +27,7 @@ Roteador: `src/router.js` — 36 rotas + 404 (`ROTAS`, `casarRota`, `checarAcess
 | `/` | redireciona (setup/entrar/campanhas) | `App.jsx` + `checarAcesso` |
 | `/primeiro-acesso` | Primeiro acesso | `screens/Publicas.jsx` · `PrimeiroAcesso` |
 | `/entrar` | Entrar (com `motivo` e `voltar`) | `Publicas.jsx` · `Entrar` |
-| `/redefinir-senha` | Redefinir senha (código) | `Publicas.jsx` · `RedefinirSenha` |
+| `/redefinir-senha` | Trocar senha (conta conectada: senha atual + nova) | `Publicas.jsx` · `TrocarSenha` |
 | `/convite/:token` · `/convite/:token/aceitar` | Convite (prévia) e aceite | `Publicas.jsx` · `Convite`, `ConviteAceitar` |
 | `/licenca` | Licença e créditos (SRD 5.2.1) | `Publicas.jsx` · `Licenca` |
 | `/campanhas` · `/campanhas/importar` | Minhas campanhas · Importar | `Publicas.jsx` · `Campanhas`, `Importar` |
@@ -47,12 +47,13 @@ Dados e regras de cliente: `ficha/dados.js` (catálogos SRD, template 5 escolhas
 ## PWA e offline
 
 - `public/manifest.webmanifest` (nome «Mestral RPG», `lang pt-BR`, `display standalone`, `theme/background #12100d`, ícones 192/512 e maskable gerados por `scripts/make-icons.mjs` sem dependências a partir do símbolo `#i-dado`, fundo tinta + âmbar).
-- `sw/sw-template.js` + `scripts/pwa-build.mjs` (preenche `VERSION` com sha256 do conteúdo e `PRECACHE` com os arquivos de `dist/` exceto `sw.js` e `.map`).
+- `sw/sw-template.js` + `scripts/pwa-build.mjs` (preenche `VERSION` com sha256 do conteúdo e `PRECACHE` com os arquivos de `dist/` exceto `sw.js` e `.map` — inclusive todos os chunks do code-splitting).
   - instala o precache do shell; **não** faz `skipWaiting` — a nova versão fica em waiting e a UI mostra «Nova versão disponível» com «Atualizar» (postMessage `SKIP_WAITING`) e «Agora não»; se houver fila, avisa e bloqueia o «Atualizar» até sincronizar.
-  - navegação: network-first → `index.html` (fallback SPA offline); estáticos: cache-first; **GET de leitura** de `/api` (exceto invites, export, password-reset, catalog, statblocks, auth): network-first com cache por usuário+versão (`mestral-api-<escopo>-<VERSION>`) e resposta marcada `x-mestral-cached: 1`; só 2xx vão para o cache.
+  - navegação: network-first → `index.html` (fallback SPA offline); estáticos: cache-first; **GET de leitura** de `/api` (exceto invites, export, password-reset, catalog, statblocks, auth): network-first com cache por usuário+versão (`mestral-api-<escopo>-<VERSION>`) e resposta marcada `x-mestral-cached: 1`; só 2xx vão para o cache. **Pós-FF (S-07):** o escopo é persistido no Cache Storage (`mestral-meta` · `/__escopo__`) para sobreviver ao reinício do worker, e enquanto o escopo for `anon` (desconhecido/sem login) `redeApi` passa direto sem ler nem gravar cache; `pwa.js` reenvia o escopo no `controllerchange`.
   - `/ws`, qualquer non-GET, e cross-origin passam direto — **nunca** se cacheia escrita.
-- Fila offline (`outbox.js`, `localStorage mestral:outbox:v1`, teto 50): só `mensagem`, `sussurro` e `rolagem`; o mesmo `requestId` é reutilizado no replay (o servidor deduplica); 4xx descarta e mostra «rejeitada», 429/erro de rede param e mantêm a fila. Cartões «guardada · aguardando conexão» no feed até subir.
+- Fila offline (`outbox.js`, `localStorage mestral:outbox:v1.<userId>`, teto 50): só `mensagem`, `sussurro` e `rolagem`; o mesmo `requestId` é reutilizado no replay (o servidor deduplica); 4xx descarta e mostra «rejeitada», 429/erro de rede param e mantêm a fila. **Pós-FF (S-02):** a chave é por conta e todo item carrega `autorId`; `lerFila`/`salvarFila`/`enfileirar`/`drenarFila` filtram pelo dono (item de outra conta é descartado sem envio) e a chave global antiga (`mestral:outbox:v1`) é descartada em `limparFilaLegada`. Cartões «guardada · aguardando conexão» no feed até subir.
 - Tema: escuro padrão; claro só por escolha do dispositivo (`localStorage mestral.tema`, ADR-0009), aplicado antes do paint por `public/tema.js` no `<head>`; splash `--splash-duracao: 1000ms`, teto 1,2 s, 1× por sessão (`sessionStorage mestral.splash.visto`), dispensa por clique/toque/Enter/Esc, `prefers-reduced-motion` respeitado (`html.sem-splash` / `.ms-splash[hidden]`).
+- Sessão: o handler de 401 (`AuthContext.jsx`) é o único e faz a mesma limpeza do logout — `limparCacheLocal`, `limparFila(uid)` + `limparFilaLegada`, `limparAjudaLocal`, `CLEAR_CACHES` no SW — antes de voltar para `/entrar?motivo=sessao&voltar=…` (S-07/R2-14).
 - Ajuda: apontamentos de 1º uso por aba em `localStorage mestral.ajuda.v1.<userId>`, glossário, rearmar apontamento e «próximo passo»; a aba de origem fica em `sessionStorage mestral.ajuda.origem` para «Voltar para …» e rearmar.
 
 ## Diferenças em relação ao protótipo (justificadas)
@@ -65,11 +66,12 @@ Dados e regras de cliente: `ficha/dados.js` (catálogos SRD, template 5 escolhas
 6. **`build.mjs` da raiz** — `spawnSync('npm.cmd')` falhava com EINVAL no Node 22/Windows (sem shell). Corrigido com `shell: true` no Windows; é o único arquivo fora de `app/web` alterado (fora de `app/server`).
 7. **Acréscimos de CSS** — só o bloco final «B3 · acréscimos» em `app.css` (sprite oculto, chip «N novas ↓» sticky, foco dos chips de condição, `padding-bottom` do dock com `safe-area`); nenhuma regra existente do DS/layout foi editada.
 8. **LimiteError** em `main.jsx` — boundary com alerta em pt-BR (o protótipo não tinha; evita tela em branco em erro de render).
+9. **Pós-FF (correções B4/B5/B6):** `/redefinir-senha` deixou de ser o reset por código (removido no BF/S-01) e virou «Trocar senha» autenticado (senha atual + nova, `POST /api/auth/change-password`, `noAuthRedirect` para o 401 de senha errada não deslogar); o link «Esqueci — preciso de um código do mestre» saiu de Entrar e o botão/diálogo «Código de redefinição» saiu de Membros. `App.jsx` faz **code-splitting por tela** (`React.lazy` + `Suspense`, R2-17) — chunk inicial 263 kB em vez de 501 kB, 22 arquivos no precache do SW. `ds.css`: `.ms-evento__autor` sem classe de participante usa `--cor-texto-2` (8,85:1 no escuro; era `--cor-linha-forte` 3,57:1, R2-15). `ui.jsx`: `Dialogo` guarda o gatilho ao abrir e devolve o foco ao fechar (R2-09/F6).
 
 ## Verificação (executada de verdade)
 
-- **Build**: `npm run build -w web` e `npm run build` (raiz) → ok. `dist/`: `index.html`, `assets/index-*.js` (~497 kB · 134 kB gzip — aviso de chunk > 500 kB do Vite; sem code-split), `assets/index-*.css` (~87 kB), `sw.js` (versão sha256, 10 arquivos no precache), `manifest.webmanifest`, `tema.js`, `icons/*.png`.
-- **Testes**: `npm test -w web` → **8 arquivos, 88 testes, 88 passam, 0 falham** (`router`, `outbox`, `feed`, `compositor`, `ficha`, `tema`, `api`, `pwa`).
+- **Build** (pós-FF): `npm run build -w web` → ok. `dist/`: `index.html`, `assets/index-*.js` (263,06 kB · 82,79 kB gzip — sem o aviso de chunk > 500 kB após o code-splitting, R2-17) + 13 chunks por tela (4,99–35,07 kB), `assets/index-*.css` (88,24 kB), `sw.js` (versão sha256 `02c48d3473d3`, **22 arquivos** no precache), `manifest.webmanifest`, `tema.js`, `icons/*.png`. (Pré-FF: 500,98 kB · 135,85 kB gzip num chunk único, 10 arquivos no precache.)
+- **Testes** (pós-FF): `npm test -w web` → **10 arquivos, 97 testes, 97 passam, 0 falham** (`router`, `outbox`, `feed`, `compositor`, `ficha`, `tema`, `api`, `pwa`, `dialogo`, `auth-401`). (Pré-FF: 8 arquivos, 88 testes.) Revalidação e2e pós-FF nos dois viewports: **65/65 checagens OK em cada**, 0 `pageerror`, 0 overflow horizontal, 0 contraste < AA — ver `evidencia\fase-b\correcoes-frontend.md` e `evidencia\fase-b\pos-correcoes-frontend\`.
 - **Navegador real** (Chromium headless via CDP, servidor `NODE_ENV=production` em :3199 servindo `dist`): fluxo mestre completo (setup → campanha → mesa → ficha por template → dano até 0 → teste de morte → combate com avulso, condição, pulo do caído, próximo turno → nota, handout, sessão → catálogo/NPC compartilhado → convite → ajustes/exportar); fluxo visitante (convite → aceite → mesa, sem nenhum controle de GM no DOM, rota do GM digitada redireciona com aviso, nota secreta não aparece no caderno e URL direta mostra «não está aqui», NPC da mesa só com campos compartilhados, ficha própria criada por template e editável); offline (CDP offline: banner, mensagem+rolagem na fila com cartões «guardada», caderno e ficha lidos do cache do SW offline, reconexão → «Conexão restabelecida. 2 itens da fila subiram.» e eventos no feed); PWA (banner «Nova versão disponível» com SW em waiting → «Atualizar» → reload e nova versão ativa); tema claro (alternado em Ajuda, persiste antes do paint após reload, `data-tema="claro"`); splash (aparece, some ≤ 1 s, 1× por sessão); login com `voltar` retorna à rota protegida; 404, licença e importar renderizam; sessão expirada volta para `/entrar?motivo=sessao&voltar=…` ao logar.
 - **360×800**: sem rolagem horizontal em 16 rotas do mestre e nas principais do jogador (`scrollWidth === innerWidth`); nenhum `a/button/input/select/textarea/[role=button]/summary` visível abaixo de 44 px em ambas as dimensões nas 6 telas medidas; capturas em `evidencia/b3/` (360×800 e 1280×720, tema escuro e claro).
 - **Zero erros de console** (window.onerror / unhandledrejection / console.error) nos fluxos acima após as correções.
@@ -81,7 +83,7 @@ Dados e regras de cliente: `ficha/dados.js` (catálogos SRD, template 5 escolhas
 ## Não verificado
 
 - Upload de arquivo na UI de Importar e de retrato (o `input[type=file]` renderiza com `accept` correto; os fluxos de API foram exercitados por fetch, não por escolha de arquivo no SO).
-- Redefinir senha e exclusão/arquivamento pela UI (renderizam e chamam o contrato; não percorridos até o fim no navegador).
+- Troca de senha agora é percorrida no e2e (anônimo, senha errada, sucesso); exclusão/arquivamento pela UI e o reimport do export pela UI continuam cobertos só pelo servidor/testes de API (renderizam e chamam o contrato).
 - Instalação real do PWA (prompt `beforeinstallprompt`/instalado no SO) e comportamento em navegador sem service worker (Safari/Firefox), iOS/Android físicos e leitor de tela real (foco/aria verificados por DOM e teclado, não com NVDA/VoiceOver).
-- Contraste medido por ferramenta: tokens do DS mantidos sem edição; não rodei auditoria automática de contraste nem Lighthouse.
+- Contraste: medição própria por cor computada (WCAG) no e2e pós-FF em Mesa/Ajuda nos dois temas (mín. 5,44 escuro · 5,61 claro na Mesa; autor sem classe de participante 8,85/9,77) — não rodei auditoria automática (axe/Lighthouse).
 - Os 3 tamanhos de arte do ícone foram conferidos por assinatura PNG/tamanho; não a olho em todas as densidades.
