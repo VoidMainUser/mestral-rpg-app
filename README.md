@@ -103,6 +103,18 @@ Os artefatos da Fase A estão publicados no GitHub Pages (branch `main`, pasta r
 
 ---
 
+## Documentação
+
+| Documento | Para quem / o quê |
+|---|---|
+| [`docs/operacao/runbook.md`](./docs/operacao/runbook.md) | Operar em produção (Fly): deploy, rollback por imagem, volume/SQLite WAL, backup/restore, segredos (só nomes), logs/health, escala e incidente — tudo com `arquivo:linha` |
+| [`docs/api/referencia.md`](./docs/api/referencia.md) | Referência de API do código real: 75 rotas HTTP + WS `/ws` (método, auth/papel, payload, resposta, erros) e divergências × `contrato-api.md` |
+| [`app/README.md`](./app/README.md) | Guia de desenvolvimento: instalar, rodar server+web, variáveis, testes, e2e e build |
+| [`docs/operacao/ci.md`](./docs/operacao/ci.md) | CI do GitHub Actions (jobs, reprodução local) e como ativar o deploy desligado |
+| [`docs/auditoria-drift.md`](./docs/auditoria-drift.md) | Auditoria docs ↔ código (30/12/2026): drifts D1–D13 com evidência dos dois lados |
+
+---
+
 ## O que revisar primeiro (ordem recomendada para o dono)
 
 1. **Relatório final da Fase B** — `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\relatorio.md` (entregas e commits, deploy, paridade/qualidade, testes reais, aberto/não verificado, decisões pendentes, tabela dos 13 itens + novos).
