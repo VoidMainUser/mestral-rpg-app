@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mestral RPG — artefatos de design (Fase A)</title>
+<style>
+  :root{
+    --cor-fundo:#ece3d0;
+    --cor-superficie-1:#faf5e9;
+    --cor-superficie-2:#fffcf4;
+    --cor-superficie-3:#e4d9c1;
+    --cor-linha:#d6c9ae;
+    --cor-linha-forte:#8a7a5f;
+    --cor-texto:#1f180e;
+    --cor-texto-2:#473d2e;
+    --cor-texto-3:#615642;
+    --cor-primaria:#82540a;
+    --cor-primaria-hover:#6c4505;
+    --cor-primaria-suave:#f7e7c2;
+    --cor-foco:#1f5f99;
+    --fonte-titulo: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+    --fonte-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --fonte-dado: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", "Courier New", monospace;
+  }
+  *{ box-sizing:border-box; }
+  html{ background:var(--cor-fundo); }
+  body{
+    margin:0;
+    padding:32px 20px 48px;
+    background:var(--cor-fundo);
+    color:var(--cor-texto);
+    font-family:var(--fonte-ui);
+    font-size:16px;
+    line-height:1.5;
+  }
+  .envelope{ max-width:860px; margin:0 auto; }
+  header{ margin-bottom:24px; }
+  .sobre-titulo{
+    margin:0 0 4px;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--cor-texto-3);
+    font-family:var(--fonte-dado);
+  }
+  h1{
+    margin:0 0 8px;
+    font-family:var(--fonte-titulo);
+    font-size:clamp(24px,5vw,34px);
+    line-height:1.15;
+    color:var(--cor-texto);
+  }
+  .subtitulo{ margin:0; color:var(--cor-texto-2); max-width:62ch; }
+  .cartoes{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:14px;
+    margin:24px 0;
+    padding:0;
+    list-style:none;
+  }
+  .cartao{
+    display:block;
+    height:100%;
+    padding:16px 18px;
+    background:var(--cor-superficie-1);
+    border:1px solid var(--cor-linha);
+    border-left:4px solid var(--cor-primaria);
+    border-radius:8px;
+    color:var(--cor-texto);
+    text-decoration:none;
+  }
+  .cartao:hover, .cartao:focus{
+    background:var(--cor-superficie-2);
+    border-color:var(--cor-linha-forte);
+    border-left-color:var(--cor-primaria-hover);
+  }
+  .cartao:focus-visible{ outline:3px solid var(--cor-foco); outline-offset:2px; }
+  .cartao .nome{
+    display:block;
+    font-family:var(--fonte-titulo);
+    font-size:19px;
+    line-height:1.25;
+    margin-bottom:4px;
+    color:var(--cor-texto);
+  }
+  .cartao .descricao{ display:block; font-size:14px; color:var(--cor-texto-2); }
+  .cartao .caminho{
+    display:block;
+    margin-top:10px;
+    font-family:var(--fonte-dado);
+    font-size:12px;
+    color:var(--cor-texto-3);
+  }
+  .nota{
+    margin:0;
+    padding:12px 14px;
+    background:var(--cor-primaria-suave);
+    border:1px solid var(--cor-linha);
+    border-radius:8px;
+    font-size:14px;
+    color:var(--cor-texto);
+  }
+  .nota a{ color:var(--cor-primaria); text-decoration:underline; text-underline-offset:2px; }
+  .nota a:hover{ color:var(--cor-primaria-hover); }
+  .nota a:focus-visible{ outline:3px solid var(--cor-foco); outline-offset:2px; }
+  footer{
+    margin-top:20px;
+    font-size:13px;
+    color:var(--cor-texto-3);
+  }
+  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<div class="envelope">
+  <header>
+    <p class="sobre-titulo">Mestral RPG · Fase A</p>
+    <h1>Mestral RPG — artefatos de design (Fase A)</h1>
+    <p class="subtitulo">Documentos de interface gerados na Fase A, em arquivos únicos e sem build. Abra cada um no navegador.</p>
+  </header>
+
+  <ul class="cartoes">
+    <li>
+      <a class="cartao" href="ux/04-wireframes/">
+        <span class="nome">Wireframes</span>
+        <span class="descricao">Telas lo-fi anotadas em 360×800 e 1280×720, com as decisões de cada tela.</span>
+        <span class="caminho">ux/04-wireframes/</span>
+      </a>
+    </li>
+    <li>
+      <a class="cartao" href="ux/05-design-system/">
+        <span class="nome">Design system</span>
+        <span class="descricao">Direção visual «Vela e tinta»: tokens, tipografia, componentes e estados.</span>
+        <span class="caminho">ux/05-design-system/</span>
+      </a>
+    </li>
+    <li>
+      <a class="cartao" href="ux/06-mockups/">
+        <span class="nome">Mockups hi-fi</span>
+        <span class="descricao">Telas-chave em alta fidelidade, nos dois tamanhos alvo (celular e desktop).</span>
+        <span class="caminho">ux/06-mockups/</span>
+      </a>
+    </li>
+    <li>
+      <a class="cartao" href="ux/07-prototipo/">
+        <span class="nome">Protótipo navegável</span>
+        <span class="descricao">Fluxo clicável que guarda o estado no próprio navegador (localStorage).</span>
+        <span class="caminho">ux/07-prototipo/</span>
+      </a>
+    </li>
+  </ul>
+
+  <p class="nota">Fase A aprovada no Gate 0; o app real está em <a href="https://mestral-rpg.fly.dev">https://mestral-rpg.fly.dev</a>.</p>
+
+  <footer>Repositório: <span>VoidMainUser/mestral-rpg-app</span> · publicado pelo GitHub Pages a partir da branch <code>main</code>.</footer>
+</div>
+</body>
+</html>
