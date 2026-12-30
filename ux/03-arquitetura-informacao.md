@@ -312,8 +312,56 @@ BANNERS TRANSVERSAIS (abaixo do cabeçalho, acima do conteúdo; nunca bloqueiam)
 ### 3.6 Segundo nível pelo cabeçalho
 
 **⚙ Campanha** — `/c/:id/campanha` (só Mestre; o botão não existe para jogador) — sub-abas:
-- **Membros:** lista `{nome, papel, desde}`; **Remover** (confirmação: «O personagem dele fica na campanha; ele perde o acesso» [V]). **Sem código de redefinição** (auth v2 aposentou o código do mestre — AC-054 substituído por AC-134…AC-136: a senha se recupera só pelo link do e-mail em «Esqueci minha senha»; FIX0/REV-03). (validade padrão 30 min, 5–1440; código mostrado **uma vez** com **Copiar**; alvo precisa ser `player` [V 00 §2.17]); o mestre não vê «Remover» para si [V]. **Vazio** (só você): «Convide seus jogadores pelo e-mail para a mesa.» + **[Ir para Convites]**.
+- **Membros:** lista `{nome, papel, desde}`; **Remover** (confirmação: «O personagem dele fica na campanha; ele perde o acesso» [V]). **Sem código de redefinição** (auth v2 aposentou o código do mestre — AC-054 substituído por AC-134…AC-136: a senha se recupera só pelo link do e-mail em «Esqueci minha senha»; FIX0/REV-03; FIX1/REV2-01 tirou o resquício «validade 30 min · código mostrado uma vez com Copiar»); o mestre não vê «Remover» para si [V]. **Vazio** (só você): «Convide seus jogadores pelo e-mail para a mesa.» + **[Ir para Convites]**.
 - **Convites — convite por e-mail (G1/G2/G3):** a rota continua `/c/:id/campanha/convites`, sem aba nova e **sem «Gerar link»/«Copiar link»/token na tela do GM** — o convite chega por **e-mail**. **Convidar por e-mail:** *E-mail do jogador* (`type=email`, `autocomplete=off`, `inputmode=email`, `maxlength=254`, ajuda «É para este endereço que o convite vai.»), *Nome ou apelido (opcional)* (`maxlength=40`, só visível ao mestre), `▸ Mais opções` com **Validade do convite** (1/3/7 dias, padrão **7**) e **uma** ação primária **[Enviar convite]** (48) — nota «O convite vai só para o e-mail acima — não aparece nenhum link aqui para copiar.». O e-mail transacional (G1 `03` §5; Resend/U4) tem um só CTA `[Aceitar convite]` e o link canônico `https://mestral-rpg.com.br/convite/<token>`, com texto puro alternative, data absoluta em `America/Sao_Paulo` e rodapé Privacidade/Termos; **sem pixel/UTM/imagem remota**; **mesmo texto** para e-mail com ou sem conta. **Estado de sucesso uniforme** (mesmo texto e tamanho para A/B/C): «Convite enviado para {email}. A pessoa recebe um e-mail com o link para entrar na mesa. O convite vale até {data}.» + **[Enviar outro convite]** (devolve o foco ao campo E-mail); campos limpos; a linha **Pendente** entra no topo da lista. **Lista de convites:** e-mail em destaque (quebra `overflow-wrap:anywhere`), `{apelido}` só quando houver, selo em **palavra** e meta `dd/mm, hh:mm`; mais recente primeiro; histórico nunca some. Status e ações: `Pendente` (selo tracejado/neutro; **[Reenviar]** ≥ 44 e **[Revogar]** em contorno destrutivo ≥ 44); `Pendente · e-mail não saiu` (aviso «o e-mail não saiu — toque em Reenviar» e [Reenviar] sem cooldown); `Aceito` (sucesso; **nenhuma ação**); `Revogado` (erro) e `Expirado` (aviso) → **só [Convidar de novo]** (pré-preenche e foca o campo E-mail; o antigo permanece no histórico); `convite por link (anterior)` (linha legada `email NULL`) → só [Revogar]; nomes acessíveis completos (`Reenviar convite para {email}`, `Revogar convite para {email}`, `Convidar de novo {email}`). **[Atualizar]** + refetch ao voltar o foco/visibilidade (sem polling); vazio «Nenhum convite ainda» + «Convide um jogador pelo e-mail no formulário acima. O convite vale 7 dias e ele entra como Jogador.»; erro de refetch não apaga a lista atual; offline da lista mostra a última guardada com selo `--cache` e ações `disabled`. **Reenviar:** cooldown de **60 s** (`Reenviar em m:ss`, `disabled`, contagem **sem** `aria-live` por segundo; F5 mantém pelo `resendAvailableAt`; ao zerar, um `role=status` «Pode reenviar para {email} de novo.»); `429` → «Muitos reenvios seguidos. Aguarde N s e tente de novo.»; a validade do convite não muda. **Revogar:** **confirmação inline** na própria linha (`role=group` «Confirmar revogação»): «Revogar este convite? O link enviado por e-mail deixa de funcionar.» + **[Revogar convite]** (destrutivo, 48) + **[Cancelar]** (44) com **foco inicial em [Cancelar]**; Esc cancela e devolve o foco ao [Revogar]; **sem modal/diálogo** (E1 ED-26); confirmar → linha `Revogado` no histórico, foco no e-mail da linha (`h3 tabindex=-1`). **Duplicado** (mesmo e-mail já pendente) não cria segundo convite → `role=status` «Este e-mail já tem um convite pendente — ele está na lista abaixo.» + foco em [Reenviar]. **Provedor falhou** → `201 {emailSent:false}` + `role=alert` «Convite criado, mas o e-mail não saiu» + «O convite está na lista. Toque em «Reenviar» para tentar de novo.». **Offline/429/5xx:** mensagens próprias, sem fila e sem convite pela metade. Tudo isso é coberto por **IV-01…IV-34** (`ux/17-invite-email`) → **AC-179…AC-212** (`ux/08`). No `ux/04` está o grupo **Convite** (IV-01…IV-06), no `ux/05` os componentes **C42–C50** + token `--largura-convite-cartao`, no `ux/06` os quadros 1:1 e no `ux/07` o fluxo simulado (`#/c/:id/campanha/convites`, `#/convite/:token`, `#/convite/:token/aceitar`).
+
+**IV-E1 · o e-mail que o jogador recebe (não renderizado) — bloco de copy do G1 `ux/17-invite-email/02-analysis/03-copy-pt-br-e-email.md` §5 e layout do G2 `ux/18-invite-email-ui/02-analysis/05-handoff-g3-u6.md` §5 (FIX1/REV2-05):**
+
+| Campo | Valor |
+|---|---|
+| De | `Mestral <nao-responda@mestral-rpg.com.br>` — **sem** `Reply-To` (U1 D-02) |
+| Para | o e-mail convidado (sem nome do destinatário — não sabemos; nada de «Olá {nome}») |
+| Assunto | `{Mestre} convidou você para a mesa «{mesa}»` · sem `{Mestre}`: `Você foi convidado para a mesa «{mesa}»` |
+| Pré-cabeçalho (oculto no corpo) | `Entre como Jogador — o convite vale até {dd/mm, hh:mm}.` |
+| Link (único destino) | `https://mestral-rpg.com.br/convite/{token}` |
+| Rastreio | **nenhum** (sem pixel, sem UTM, sem imagem remota, sem script) |
+| Tipos | `multipart/alternative` — texto puro **e** HTML, com o mesmo assunto e o mesmo link |
+
+**Corpo — versão texto puro (literal):**
+
+```
+{ Mestre } convidou você para a mesa «{mesa}», como Jogador.
+
+Aceite o convite aqui:
+https://mestral-rpg.com.br/convite/{token}
+
+Se você já tem conta no Mestral, entre com ela e toque em «Entrar nesta mesa».
+Se ainda não tem, o link cria a sua conta.
+
+O convite vale até {dd/mm/aaaa, hh:mm} (horário de Brasília).
+Não esperava este e-mail? Ignore — o convite expira sozinho.
+
+Mestral
+Você recebeu este e-mail porque {Mestre} convidou este endereço.
+Privacidade: https://mestral-rpg.com.br/privacidade
+Termos: https://mestral-rpg.com.br/termos
+```
+
+**Corpo — versão HTML (blocos, na ordem; coluna única de ~600 px, sem o tema do app):**
+
+| # | Bloco | Texto/conteúdo |
+|---|---|---|
+| 1 | Título | `{Mestre} convidou você para a mesa «{mesa}»` |
+| 2 | Linha de papel | `Você entra como Jogador.` |
+| 3 | **Botão (CTA único)** | `[Aceitar convite]` → `https://mestral-rpg.com.br/convite/{token}` (≥ 44 de altura) |
+| 4 | Link em texto | `Se o botão não abrir, copie e cole este endereço no navegador: https://mestral-rpg.com.br/convite/{token}` |
+| 5 | Conta existente | `Se você já tem conta no Mestral, entre com ela e toque em «Entrar nesta mesa». Se ainda não tem, o link cria a sua conta.` |
+| 6 | Validade | `O convite vale até {dd/mm/aaaa, hh:mm} (horário de Brasília).` |
+| 7 | Não esperava | `Não esperava este e-mail? Ignore — o convite expira sozinho.` |
+| 8 | Rodapé | `Mestral · você recebeu este e-mail porque {Mestre} convidou este endereço.` · `Privacidade` · `Termos` |
+
+Regras: o CTA diz **`Aceitar convite`** (o mesmo texto do botão da prévia, IV-03; «Entrar na mesa» só aparece depois, com sessão, IV-05); o texto **não muda** conforme o endereço tenha ou não conta; **reenvio** = mesma mensagem (mesmo assunto, mesmo link, mesma validade); `{mesa}` e `{Mestre}` entram escapados no HTML; data sempre em `America/Sao_Paulo`; o servidor registra falha de envio **sem** gravar o token nem o e-mail completo. Critérios: **AC-209** (copy) e **AC-212** (MED-EMAIL). *(`ux/04` e `ux/06` não têm tela para o e-mail — ele não é renderizado; o desenho vivo das telas do fluxo está em IV-01…IV-06.)*
+
 - **Ajustes:** Nome (renomear); Arquivar/Reabrir (a campanha continua na lista com selo «Arquivada» [V]); **Exportar dados (JSON)** com o aviso do que vai e do que não vai («Não vai: sussurros»; «contém notas privadas» [V 00 §5.7]); **Excluir campanha** (confirmação forte com o nome: «apaga a campanha inteira… Não tem volta» [V]).
 
 **? Ajuda** — `/c/:id/ajuda` (todos): **Este dispositivo** (Aparência: **Escuro | Claro** — §6.4; e «Rever apontamentos») · Como usar · **Rever apontamentos** (desta aba; mestre também «Primeiros passos da mesa») · Glossário de mesa (PV, CA, CD, iniciativa, rodada/turno, sussurro, handout, `Só mestre`, privada, guardado no aparelho, aguardando conexão, Calculado/Manual) · **Sua conta** — identidade, **[Sua conta] → `/conta`** (a casa global, fora do shell) e [Trocar senha] · **Licença e créditos** → `/licenca`. Funciona offline (conteúdo local); só o link de licença busca a rota pública. A Ajuda **não** tem controle de exclusão (E1/ED-01): a exclusão vive em `/conta`.
@@ -353,10 +401,10 @@ BANNERS TRANSVERSAIS (abaixo do cabeçalho, acima do conteúdo; nunca bloqueiam)
 | **Combate** | todos os controles; vazio com **Iniciar combate** | leitura (ordem, turno, condições, PV/CA dos vinculados, «Sua vez»); vazio sem ação: «Quando o mestre iniciar, a ordem aparece aqui» |
 | **Caderno** | todas as notas; Nova/editar/excluir; publicar handout; registrar/editar/excluir sessão | notas públicas e sessões (com resumo e notas públicas vinculadas); somente leitura |
 | **Biblioteca** | Catálogo · NPCs da mesa · Minha biblioteca (criar, copiar, duplicar, editar, compartilhar por campos, remover) | Catálogo · NPCs da mesa (leitura); sem Minha biblioteca |
-| **⚙ Campanha** | Membros · Convites · Ajustes (exportar, arquivar, excluir, código de reset) | não existe |
+| **⚙ Campanha** | Membros · Convites · Ajustes (exportar, arquivar, excluir) | não existe |
 | **? Ajuda** | Este dispositivo (Aparência: Escuro padrão / Claro) · Como usar · Rever apontamentos · **Primeiros passos da mesa** · Glossário · Licença | Este dispositivo (Aparência: Escuro padrão / Claro) · Como usar · Rever apontamentos · Glossário · Licença |
 
-Regra de honestidade da UI: **nenhum botão que o servidor recusaria**. Tudo o que é `requireGm`/`403` (mutações de combate, notas, sessões, handout, convites, export, biblioteca, código de reset) simplesmente **não é renderizado** para o jogador — a matriz acima é a regra.
+Regra de honestidade da UI: **nenhum botão que o servidor recusaria**. Tudo o que é `requireGm`/`403` (mutações de combate, notas, sessões, handout, convites, export, biblioteca) simplesmente **não é renderizado** para o jogador — a matriz acima é a regra.
 
 ---
 

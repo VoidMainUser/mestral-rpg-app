@@ -6809,6 +6809,53 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
       </ul></div>
     </div>
   </details>
+  <details class="ds-anatomia" id="c50-iv-e1">
+    <summary>IV-E1 · o e-mail que o jogador recebe (não renderizado) — bloco literal do G1 (FIX1/REV2-05)</summary>
+    <div class="ds-anatomia__corpo">
+      <div style="grid-column:1/-1">
+        <h4>Metadados (G1 <code>ux/17-invite-email/02-analysis/03-copy-pt-br-e-email.md</code> §5 · layout do G2 <code>ux/18-invite-email-ui/02-analysis/05-handoff-g3-u6.md</code> §5)</h4>
+        <ul>
+          <li><b>De:</b> <code>Mestral &lt;nao-responda@mestral-rpg.com.br&gt;</code> — <b>sem</b> <code>Reply-To</code> (U1 D-02). <b>Para:</b> o e-mail convidado (sem «Olá {nome}»).</li>
+          <li><b>Assunto:</b> <code>{Mestre} convidou você para a mesa «{mesa}»</code> · sem <code>{Mestre}</code>: <code>Você foi convidado para a mesa «{mesa}»</code>. <b>Pré-cabeçalho:</b> <code>Entre como Jogador — o convite vale até {dd/mm, hh:mm}.</code></li>
+          <li><b>Link único:</b> <code>https://mestral-rpg.com.br/convite/{token}</code> · <b>sem</b> pixel/UTM/imagem remota/script · <code>multipart/alternative</code> (texto puro + HTML, mesmo assunto e mesmo link).</li>
+        </ul>
+        <h4>Corpo — texto puro (literal)</h4>
+        <pre><code>{ Mestre } convidou você para a mesa «{mesa}», como Jogador.
+
+Aceite o convite aqui:
+https://mestral-rpg.com.br/convite/{token}
+
+Se você já tem conta no Mestral, entre com ela e toque em «Entrar nesta mesa».
+Se ainda não tem, o link cria a sua conta.
+
+O convite vale até {dd/mm/aaaa, hh:mm} (horário de Brasília).
+Não esperava este e-mail? Ignore — o convite expira sozinho.
+
+Mestral
+Você recebeu este e-mail porque {Mestre} convidou este endereço.
+Privacidade: https://mestral-rpg.com.br/privacidade
+Termos: https://mestral-rpg.com.br/termos</code></pre>
+        <h4>Corpo — HTML (blocos, na ordem; coluna única de ~600 px, sem o tema do app)</h4>
+        <ol>
+          <li>Título: <code>{Mestre} convidou você para a mesa «{mesa}»</code></li>
+          <li>Linha de papel: <code>Você entra como Jogador.</code></li>
+          <li><b>Botão (CTA único):</b> <code>[Aceitar convite]</code> → <code>https://mestral-rpg.com.br/convite/{token}</code> (≥ 44 de altura)</li>
+          <li>Link em texto: <code>Se o botão não abrir, copie e cole este endereço no navegador: https://mestral-rpg.com.br/convite/{token}</code></li>
+          <li>Conta existente: <code>Se você já tem conta no Mestral, entre com ela e toque em «Entrar nesta mesa». Se ainda não tem, o link cria a sua conta.</code></li>
+          <li>Validade: <code>O convite vale até {dd/mm/aaaa, hh:mm} (horário de Brasília).</code></li>
+          <li>Não esperava: <code>Não esperava este e-mail? Ignore — o convite expira sozinho.</code></li>
+          <li>Rodapé: <code>Mestral · você recebeu este e-mail porque {Mestre} convidou este endereço.</code> · Privacidade · Termos</li>
+        </ol>
+        <h4>Regras</h4>
+        <ul>
+          <li>O CTA diz <code>Aceitar convite</code> — o mesmo texto do botão da prévia (IV-03); «Entrar na mesa» só aparece depois, com sessão (IV-05).</li>
+          <li>O texto <b>não muda</b> conforme o endereço tenha ou não conta; <b>reenvio</b> = mesma mensagem (mesmo assunto, mesmo link, mesma validade).</li>
+          <li><code>{mesa}</code> e <code>{Mestre}</code> entram escapados no HTML; data sempre em <code>America/Sao_Paulo</code>; falha do provedor grava log <b>sem</b> token nem e-mail completo.</li>
+          <li>Critérios: <b>AC-209</b> (copy) e <b>AC-212</b> (MED-EMAIL); texto literal completo também em <code>ux/03-arquitetura-informacao.md</code> §3.6 (bloco «IV-E1»).</li>
+        </ul>
+      </div>
+    </div>
+  </details>
 </article>
 
 </section>

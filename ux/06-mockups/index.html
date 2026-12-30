@@ -2051,26 +2051,18 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     }
   });
 
-  /* ---------- E4 · Convite por e-mail — prévia pública ---------- */
+  /* ---------- E4 · Convite — prévia pública (ponteiro para IV-03 — FIX1/REV2-04) ---------- */
   SCREENS.push({
-    id: 'e4', n: 'E4', g: 'Entrada · campanhas', nome: 'Convite por e-mail — prévia pública (quem convidou, «Para» mascarado e validade antes de criar conta)',
+    id: 'e4', n: 'E4', g: 'Entrada · campanhas', nome: 'Convite por e-mail — prévia pública (desenho único em IV-03)',
     role: 'pl', plain: true, auth: true, tema: 'escuro',
     cinco: ['Você foi convidado para «Crônicas do Vale»', 'Léo convidou você · Para a•••@exemplo.com · até 06/01/2027, 20:00', 'Aceitar convite (48) · Já tenho conta — entrar'],
-    why: 'A prévia do <b>convite por e-mail</b> (G1 IV-03 / G2 C48) é pública e não pede nada antes do valor: mostra <b>quem convidou</b> («Léo convidou você pelo e-mail»), a mesa, o papel Jogador, o endereço <b>mascarado</b> (a•••@exemplo.com — texto simples, sem <code>title</code> com o completo) e a validade em data absoluta. Duas saídas de 48 px: [Aceitar convite] (cria a conta e cai na Mesa) e [Já tenho conta — entrar] (<code>/entrar?voltar=</code>). O convite morto é um <b>404 único</b> — expirado, revogado ou usado — e diz «Este convite não vale mais» com a frase-chave <b>«Peça a quem te convidou um novo convite pelo e-mail.»</b>; nenhum link de convite existe para copiar (DI-01).',
+    why: 'A prévia do <b>convite por e-mail</b> (rota <code>/convite/:token</code>) tem <b>um desenho canônico</b> neste artefato: <a href="#t-iv03"><b>IV-03</b></a> (e IV-03C no tema claro), com o 404 único em IV-06/IV-06L. Este cartão só aponta para lá (FIX1/REV2-04: um corpo por rota, sem duplicar) — mesa, papel Jogador, «Para» mascarado (a•••@exemplo.com), validade, [Aceitar convite] e [Já tenho conta — entrar] estão em IV-03.',
     body: function(vp){
-      var invalido = '<p class="ms-conv-nota" style="margin-top:4px">Se o link não valer mais (expirado, revogado ou usado), a mesma página diz:</p>' +
-        '<div class="ms-cartao">' +
-          '<p class="ms-cartao__titulo">Convite inválido</p>' +
-          '<p class="ms-auth__apoio">Ele pode ter expirado, sido revogado pelo mestre ou já ter sido usado.</p>' +
-        '</div>' +
-        '<p class="ms-conv-final__proximo">Peça a quem te convidou um novo convite pelo e-mail.</p>';
-      return vTela({ tela: 'IV-03', kicker: 'Convite', titulo: 'Você foi convidado para «Crônicas do Vale»',
-        apoio: 'Léo convidou você pelo e-mail. Veja a mesa e o seu papel antes de aceitar.',
-        corpo: vDados() + vAcoes(
-            '<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="/convite/9f3a/aceitar">Aceitar convite</a>' +
-            '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="/entrar?voltar=%2Fconvite%2F9f3a">Já tenho conta — entrar</a>') +
-          '<p class="ms-auth__apoio ms-conv-nota">O convite cria sua conta e leva você direto para a Mesa. Se o seu e-mail já tem conta no Mestral, use «Já tenho conta» — o convite é aceito com a sua conta.</p>' +
-          invalido });
+      return vTela({ tela: 'E4', kicker: 'Convite', titulo: 'Convite — prévia pública',
+        apoio: 'Desenho único em IV-03 (mesma rota /convite/:token).',
+        corpo: '<div class="ms-cartao"><p class="ms-cartao__titulo">O desenho desta tela está em IV-03</p>' +
+            '<p class="ms-auth__apoio">Mesa, papel Jogador, «Para» mascarado, validade, [Aceitar convite] e [Já tenho conta — entrar] estão em IV-03. O inválido/expirado/revogado (404 único) está em IV-06.</p></div>' +
+          vAcoes('<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="#t-iv03">Abrir IV-03 · prévia do convite</a>') });
     }
   });
 
