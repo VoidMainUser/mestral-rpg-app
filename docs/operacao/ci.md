@@ -145,6 +145,7 @@ deploy/backup). Nada para o `ci.yml` — ele não usa segredo algum.
   Artefato de falha publicado: `e2e-artefatos-falha-1` (~5,76 MB, 7 dias).
 - **Workflow:** **não** precisou de correção (`ci.yml` inalterado,
   `workflow_fixed = false`). A falha é de teste/tempo → fica para Q1/Q2.
+- **Segunda run (verde):** [`52706022389`](https://github.com/VoidMainUser/mestral-rpg-app/actions/runs/52706022389), sha `75d065d` (`docs(ci): primeira execucao do CI`), 30/12/2026 07:48→07:52 UTC — `test-server`, `test-web` e `e2e` **success**; o `05-combate.spec.mjs:8` (desktop) passou, confirmando flakiness na 1ª run. Mesmo `ci.yml`.
 - **Evidência detalhada:** `evidencia\pos-fase-b\ci-primeira-execucao.md`.
 
 ## Fontes (navegação)

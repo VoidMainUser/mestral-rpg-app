@@ -46,6 +46,20 @@ Steps do `e2e`: checkout, Node 22 + cache dos dois lockfiles, `npm ci` em `app/`
 - Diagnóstico: o workflow funcionou ponta a ponta no Ubuntu (install, browsers, build, servidor efêmero, seed, 70 execuções, teardown, artefato). A queda é de **teste/tempo** (a prova consome o orçamento de 60 s no projeto desktop; no mobile passa) — **não** é problema de `ci.yml`.
 - Ação tomada: **nenhuma correção de teste/código neste card** (regra do card; Q1/Q2 cobrem). `workflow_fixed = false` — nenhuma alteração em `.github/workflows/ci.yml`.
 
+## Segunda run (disparada pelo commit de docs deste card) — verde
+
+- Commit/sha: `75d065d` (`docs(ci): primeira execucao do CI`) · push `46330d3..75d065d`
+- Run id: **`52706022389`** — https://github.com/VoidMainUser/mestral-rpg-app/actions/runs/52706022389
+- Início 07:48:11Z → fim 07:52:06Z (~4 min) · conclusão **`success`**
+
+| Job | Conclusão | Início → fim (UTC) |
+|---|---|---|
+| `test-server` | success | 07:48:18 → 07:48:34 |
+| `test-web` | success | 07:48:17 → 07:48:30 |
+| `e2e` | success | 07:48:19 → 07:52:05 |
+
+- O teste que falhou na 1ª run (`05-combate.spec.mjs:8`, `desktop-1280x720`) **passou** aqui, com o mesmo workflow (`ci.yml` inalterado). Confirma que a falha da 1ª run foi **flaky/tempo do teste**, não do workflow nem do ambiente Linux.
+
 ## Registro em documento
 
 - `docs/operacao/ci.md`: status atualizado com a primeira execução (data, run id, sha, resultado por job).
