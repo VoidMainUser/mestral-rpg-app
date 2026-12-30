@@ -146,6 +146,7 @@ deploy/backup). Nada para o `ci.yml` — ele não usa segredo algum.
 - **Workflow:** **não** precisou de correção (`ci.yml` inalterado,
   `workflow_fixed = false`). A falha é de teste/tempo → fica para Q1/Q2.
 - **Segunda run (verde):** [`52706022389`](https://github.com/VoidMainUser/mestral-rpg-app/actions/runs/52706022389), sha `75d065d` (`docs(ci): primeira execucao do CI`), 30/12/2026 07:48→07:52 UTC — `test-server`, `test-web` e `e2e` **success**; o `05-combate.spec.mjs:8` (desktop) passou, confirmando flakiness na 1ª run. Mesmo `ci.yml`.
+- **Terceira run (failure):** [`52706641750`](https://github.com/VoidMainUser/mestral-rpg-app/actions/runs/52706641750), sha `9cc9a58` (inclui `9db5a79` de outro card), 30/12/2026 07:52→07:59 UTC — `test-server`/`test-web` **success**, `e2e` **failure** (68 passed, 2 failed): o mesmo `05-combate.spec.mjs:8` agora nos dois projetos. Confirma flakiness do teste; workflow ok.
 - **Evidência detalhada:** `evidencia\pos-fase-b\ci-primeira-execucao.md`.
 
 ## Fontes (navegação)

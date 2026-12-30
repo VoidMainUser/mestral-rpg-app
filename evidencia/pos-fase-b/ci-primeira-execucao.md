@@ -60,6 +60,14 @@ Steps do `e2e`: checkout, Node 22 + cache dos dois lockfiles, `npm ci` em `app/`
 
 - O teste que falhou na 1ª run (`05-combate.spec.mjs:8`, `desktop-1280x720`) **passou** aqui, com o mesmo workflow (`ci.yml` inalterado). Confirma que a falha da 1ª run foi **flaky/tempo do teste**, não do workflow nem do ambiente Linux.
 
+## Terceira run (commit de registro da 2ª + `9db5a79` de outro card carregado junto) — failure
+
+- SHA empurrado: `9cc9a5850619c6436c63f8e8ef07da74450699cb` (push `75d065d..9cc9a58`, inclui `9db5a79` `fix(server): correcoes dos achados do beta` de outro card que entrou na `main` local durante o trabalho — **não** foi commit meu; meu commit é `9cc9a58`).
+- Run id: **`52706641750`** — https://github.com/VoidMainUser/mestral-rpg-app/actions/runs/52706641750 · 07:52:32Z → 07:59:38Z (~7 min) · conclusão **`failure`**
+- `test-server` **success** · `test-web` **success** · `e2e` **failure** — **68 passed, 2 failed**.
+- Falha: **o mesmo teste** `app/e2e/tests/05-combate.spec.mjs:8` agora nos **dois** projetos (`desktop-1280x720` e `mobile-360x800`), mesmo sintoma (`Test timeout of 60000ms exceeded` na espera do banner/botão «Pular turno do caído»; `:46`, `:53`).
+- Leitura: confirma que `05-combate.spec.mjs:8` é **instável** (passou na 2ª run, falhou na 1ª e na 3ª, alternando o projeto). Não é o workflow; segue para Q1/Q2. O `9db5a79` (limites de socket WS/config, outro card) entrou junto nessa run — não parece relacionado ao laço de turno, mas fica anotado.
+
 ## Registro em documento
 
 - `docs/operacao/ci.md`: status atualizado com a primeira execução (data, run id, sha, resultado por job).
@@ -69,8 +77,8 @@ Steps do `e2e`: checkout, Node 22 + cache dos dois lockfiles, `npm ci` em `app/`
 - Não rodei a suíte localmente para reproduzir a falha do `05-combate` desktop (fora do escopo — Q1/Q2).
 - Não baixei/inspecionei os traces (`trace.zip`, screenshots) do artefato `e2e-artefatos-falha-1`.
 - `deploy.yml` continua **não** exercitado (segue desligado, sem `FLY_API_TOKEN`).
-- Não verifiquei proteção de branch/required checks na `main` nem flakiness em runs subsequentes (uma única run observada).
-- Run disparada pelo commit de docs deste card não é analisada aqui.
+- Não verifiquei proteção de branch/required checks na `main`; só 3 runs observadas.
+- Não baixei/inspecionei traces das runs 1 e 3.
 
 ## Fontes (navegação)
 
