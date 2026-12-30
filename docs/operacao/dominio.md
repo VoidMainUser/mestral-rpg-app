@@ -12,10 +12,10 @@
 | Domínio canônico | **`https://mestral-rpg.com.br`** (apex) |
 | Alias mantido | `https://mestral-rpg.fly.dev` (continua servindo; PWAs instalados, smoke e e2e apontam para ele) |
 | `www` | `https://www.mestral-rpg.com.br` → **301** para o apex (GET/HEAD; ver §4) |
-| Certificados TLS | `mestral-rpg.com.br` e `www.mestral-rpg.com.br` **criados no Fly** (`flyctl certs add`), status `Not verified` até os registros DNS existirem |
-| Zona DNS (registro.br) | vazia — os registros da §2 serão digitados manualmente pelo dono |
+| Certificados TLS | `mestral-rpg.com.br` e `www.mestral-rpg.com.br` — **emitidos** em 30/12/2026 (Let's Encrypt, via Fly; ver §5.1 «Verificação») |
+| Zona DNS (registro.br) | 5 registros salvos pelo dono em 30/12/2026 (A/AAAA apex, CNAME `www`, CNAME `_acme-challenge`, CNAME `_acme-challenge.www`) — propagados e verificados (§5.1) |
 
-Certificados criados (saída de `flyctl certs list -a mestral-rpg`):
+Certificados criados no D1 (saída de `flyctl certs list -a mestral-rpg` — estado naquele momento; emitidos depois, ver §5.1):
 
 ```
 HOSTNAME                       SOURCE     STATUS
@@ -94,7 +94,30 @@ curl -sS https://mestral-rpg.com.br/api/health            # {"status":"ok",...}
 curl -Is https://mestral-rpg.fly.dev | head -5            # 200 (alias continua)
 ```
 
-> Pela decisão do card D1, a emissão do certificado **não** é verificada agora: o dono adiciona os registros depois e a conferência fica para o card de deploy do auth.
+> No card D1 a emissão não foi verificada (os registros ainda não existiam). Ela foi conferida depois no card V — resultado na §5.
+
+## 5.1 · Verificação (card V · 30/12/2026 16:19–16:25 BRT) — **OK**
+
+Resultado da conferência após o dono salvar os registros no registro.br. Saídas completas em `evidencia/pos-fase-b/dominio-verificacao.md`.
+
+| Item | Resultado |
+|---|---|
+| `A` apex @8.8.8.8 / 1.1.1.1 | `66.241.124.142` ✅ |
+| `AAAA` apex @8.8.8.8 / 1.1.1.1 | `2a09:8280:1::272:b3c9:0` ✅ |
+| `www` CNAME | `gndlrlk.mestral-rpg.fly.dev` → `66.241.124.142` / `2a09:8280:1::272:b3c9:0` ✅ |
+| `_acme-challenge` / `_acme-challenge.www` | CNAMEs `…flydns.net` presentes ✅ |
+| Cert apex (`flyctl certs check`) | `Issued` — Let's Encrypt, `rsa-2048,ecdsa-p384` ✅ (~3 min após a propagação) |
+| Cert www (`flyctl certs check`) | `Issued` — Let's Encrypt, `rsa-2048,ecdsa-p384` ✅ |
+| `https://mestral-rpg.com.br/` | **200** (serve o app; HTML 6044 bytes) ✅ |
+| `https://www.mestral-rpg.com.br/` | **301** → `https://mestral-rpg.com.br/` (caminho/query preservados) ✅ |
+| `https://mestral-rpg.com.br/api/health` | **200** `{"status":"ok",...}` ✅ |
+| `https://www.mestral-rpg.com.br/api/health` | **200** (API não redireciona) ✅ |
+| `https://mestral-rpg.fly.dev/` | **200** (alias mantido) ✅ |
+| Cabeçalhos | `strict-transport-security: max-age=31536000; includeSubDomains` · CSP `default-src 'self' …; frame-ancestors 'none'` · `x-frame-options: DENY` ✅ |
+
+Notas: o TTL 3600 do registro.br fez o `8.8.8.8`/`1.1.1.1` divergirem por alguns minutos no início (16:19 BRT); às 16:24 BRT tudo resolvia em ambos. `dig` não está instalado no host — consultas feitas com `nslookup` contra 8.8.8.8 e 1.1.1.1.
+
+**Status: OK — sem pendências de DNS, certificado ou HTTPS.**
 
 ## 6 · Observações operacionais
 
@@ -103,7 +126,8 @@ curl -Is https://mestral-rpg.fly.dev | head -5            # 200 (alias continua)
 - **Novo domínio futuro:** basta `flyctl certs add <fqdn> -a mestral-rpg`, adicionar DNS e, se quiser, apontar `CANONICAL_ORIGIN`; a validação de origem já aceita qualquer host servido pelo app.
 
 SOURCES
-- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-fase-b\dominio-dns.md` — registro da execução (comandos e saídas reais de IPs, certs, deploy v7, testes)
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-fase-b\dominio-verificacao.md` — verificação do card V (propagação DNS, certs `Issued`, HTTPS apex/www/.fly.dev, saídas reais)
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-fase-b\dominio-dns.md` — registro da execução do card D1 (comandos e saídas reais de IPs, certs, deploy v7, testes)
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\docs\operacao\runbook.md` — operação geral do app no Fly
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\fly.toml` — config do app (`CANONICAL_ORIGIN`, volume, healthcheck)
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server\src\app.js` — redirect www→apex e checagem de Origin
