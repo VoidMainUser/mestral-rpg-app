@@ -163,6 +163,9 @@
 
   /* ---------- EXCLUSÃO DE CONTA (E2) — 1 token novo (C33) ---------- */
   --largura-conta-cartao: 600px;
+
+  /* ---------- CONVITE POR E-MAIL (G2) — 1 token novo (C48/C50) ---------- */
+  --largura-convite-cartao: 560px;
 }
 
 /* =====================================================================
@@ -171,7 +174,7 @@
    nenhum componente é duplicado — todo .ms-* lê os mesmos nomes de token.
    "Papel ao sol": mesa de dia, luz do dia — não compete com «Vela e tinta».
    ===================================================================== */
-html[data-tema="claro"]{
+html[data-tema="claro"], [data-tema="claro"]{
   /* superfícies — papel quente: fundo < cartão < campo; pressionado desce */
   --cor-fundo: #ece3d0;
   --cor-superficie-1: #faf5e9;
@@ -241,7 +244,7 @@ html[data-tema="claro"]{
    ===================================================================== */
 *, *::before, *::after{ box-sizing: border-box; }
 html{ color-scheme: dark; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-html[data-tema="claro"]{ color-scheme: light; }
+html[data-tema="claro"], [data-tema="claro"]{ color-scheme: light; }
 body{
   margin: 0; background: var(--cor-fundo); color: var(--cor-texto);
   font-family: var(--fonte-ui); font-size: var(--t-md); line-height: var(--lh-corpo);
@@ -1597,6 +1600,278 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   .ms-fim__acoes .ms-btn{ width: auto; min-width: 220px; }
 }
 
+/* =====================================================================
+   CONVITE POR E-MAIL (G2/G3) — extensões do DS «Vela e tinta» (C42…C50)
+   Origem: ux/18-invite-email-ui/css/extensoes-convite.css (copiado/adaptado).
+   O DS já traz C1 destrutivo, C3 seleção, C5 sub-abas, C7 cartão, C13 selo
+   (--pendente/--cache), C16 vazio, C17 lista de esqueleto e o ajuste do
+   campo :disabled; aqui entram o chevron claro do select, .ms-btn--perigo
+   (contorno destrutivo, variante de C1), .ms-btn.is-foco e os 9 componentes
+   novos do convite (C42…C50). O token novo --largura-convite-cartao vive no
+   :root acima. Zero hex fora dos blocos de token; claro = sobrescrita dos
+   mesmos tokens em [data-tema="claro"].
+   ===================================================================== */
+
+/* =========================================================================
+   C3 · SELEÇÃO — chevron legível no claro  [ajuste sobre C3]
+   -------------------------------------------------------------------------
+   O data: do DS usa %23c4b79e (texto-2 do escuro). No claro, o mesmo
+   chevron usa %2375664c = --cor-borda-campo do claro (só decoração).
+   ========================================================================= */
+html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2375664c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* =========================================================================
+   C1 · BOTÃO — variante «perigo» (contorno destrutivo)  [NOVO, deriva C1]
+   -------------------------------------------------------------------------
+   O [Revogar] da linha é um botão de contorno na cor destrutiva: chama a
+   atenção sem competir com a ação primária da página (enviar convite). O
+   preenchimento destrutivo cheio fica guardado para [Revogar convite], o
+   segundo toque da confirmação inline. .ms-btn.is-foco congela o anel de
+   foco só nos quadros do catálogo (em produção vale :focus-visible).
+   ========================================================================= */
+.ms-btn--perigo{ background: transparent; border-color: var(--cor-destrutivo-borda); color: var(--cor-destrutivo-borda); }
+.ms-btn--perigo:hover:not(:disabled):not([aria-disabled="true"]), .ms-btn--perigo.is-hover{ background: var(--cor-erro-fundo); border-color: var(--cor-destrutivo-borda); color: var(--cor-destrutivo-borda); }
+.ms-btn--perigo:active:not(:disabled):not([aria-disabled="true"]), .ms-btn--perigo.is-pressionado{ background: var(--cor-erro-fundo); transform: translateY(1px); }
+.ms-btn.is-foco{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+
+/* =========================================================================
+   C42 · MOLDURA DA ABA CONVITES (shell da campanha)  [NOVO — deriva o shell]
+   -------------------------------------------------------------------------
+   Cabeçalho do shell (← Campanhas, nome da mesa, Ajuda), faixa «⚙ Campanha»
+   + sub-abas C5 e a coluna de leitura (--largura-coluna 880 px em ≥ 720).
+   Mesmo DOM nos dois viewports. O h1 real é o da página («Convites»).
+   ========================================================================= */
+.ms-campanha{ display: flex; flex-direction: column; min-height: 100%; background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size; }
+.ms-cab{
+  flex: none; display: flex; align-items: center; gap: var(--esp-1); min-height: var(--altura-cabecalho);
+  padding: 0 var(--esp-1) 0 var(--esp-1); background: var(--cor-superficie-1); border-bottom: 1px solid var(--cor-linha);
+}
+.ms-cab .ms-btn--terciario{ text-decoration: none; }
+.ms-cab__voltar{ flex: none; gap: 2px; padding: 0 var(--esp-2) 0 0; color: var(--cor-texto); }
+.ms-cab__voltar svg{ width: 20px; height: 20px; flex: none; }
+.ms-cab__titulo{ flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 2px 0; }
+.ms-cab__titulo b{ font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: 1.15; font-weight: var(--peso-maximo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms-cab__titulo small{ font-size: var(--t-xs); color: var(--cor-texto-2); line-height: 1.3; }
+.ms-cab__ajuda{ flex: none; }
+.ms-cab__faixa{ flex: none; padding: 0 var(--esp-3); background: var(--cor-superficie-1); border-bottom: 1px solid var(--cor-linha); }
+.ms-cab__secao{ display: flex; align-items: center; gap: 6px; margin: 0; padding: var(--esp-2) 0 0; font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-texto-2); }
+.ms-cab__secao svg{ width: 18px; height: 18px; flex: none; color: var(--cor-primaria); }
+.ms-cab__faixa .ms-subabas{ overflow-x: auto; margin-left: calc(var(--esp-3) * -1); }
+.ms-conteudo{ flex: 1 1 auto; padding: var(--esp-4) var(--esp-4) var(--esp-7); }
+.ms-conteudo__col{ width: 100%; max-width: var(--largura-coluna); margin: 0 auto; display: flex; flex-direction: column; gap: var(--esp-4); }
+.ms-pagina__cabeca{ display: flex; flex-direction: column; gap: 6px; }
+.ms-pagina__kicker{ margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte); letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-primaria); }
+.ms-pagina__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: 1.2; font-weight: var(--peso-maximo);
+  letter-spacing: -.005em; color: var(--cor-texto); overflow-wrap: anywhere; outline: none;
+}
+.ms-pagina__titulo:focus-visible{ outline: none; }
+.ms-pagina__meta{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+
+/* =========================================================================
+   C43 · FORMULÁRIO «CONVIDAR POR E-MAIL»  [NOVO]
+   -------------------------------------------------------------------------
+   Cartão (C7) com o e-mail (C2) e o apelido opcional lado a lado em ≥ 720,
+   «Mais opções» (details/summary nativo, 44 de altura) com a validade (C3)
+   e o [Enviar convite] (C1 primário 48). A nota lembra que não há link para
+   copiar. No 360 tudo empilha; o botão é bloco (polegar).
+   ========================================================================= */
+.ms-conv-form{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conv-form__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-conv-form__form{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conv-form__grade{ display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-3); }
+.ms-conv-mais{ border-top: 1px solid var(--cor-linha); }
+.ms-conv-mais__resumo{
+  display: flex; align-items: center; gap: var(--esp-2); min-height: var(--alvo-min); list-style: none; cursor: pointer;
+  font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-texto-2);
+}
+.ms-conv-mais__resumo::-webkit-details-marker{ display: none; }
+.ms-conv-mais__resumo::before{
+  content: ""; flex: none; width: 8px; height: 8px; margin: 0 5px 2px 3px;
+  border-right: 2px solid var(--cor-texto-2); border-bottom: 2px solid var(--cor-texto-2);
+  transform: rotate(-45deg); transition: transform var(--dur-rapida) var(--ease-padrao);
+}
+.ms-conv-mais[open] .ms-conv-mais__resumo::before{ transform: rotate(45deg); }
+.ms-conv-mais__resumo:hover{ color: var(--cor-texto); }
+.ms-conv-mais__corpo{ display: flex; flex-direction: column; gap: 4px; padding: 2px 0 var(--esp-2); max-width: 300px; }
+.ms-conv-form__acoes{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conv-form__acoes .ms-btn{ width: 100%; }
+.ms-conv-form__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+
+/* =========================================================================
+   C44 · BLOCO «CONVITE ENVIADO» UNIFORME  [NOVO — deriva C28/C29]
+   -------------------------------------------------------------------------
+   role="status" (banner de sucesso do C29): mesmo texto, mesma altura e os
+   mesmos botões para e-mail com ou sem conta. Título com o endereço digitado
+   (quebra com overflow-wrap), corpo com a validade e [Enviar outro convite].
+   ========================================================================= */
+.ms-conv-enviado .ms-alerta__titulo{ font-size: var(--t-md); line-height: var(--lh-titulo); }
+.ms-conv-enviado .ms-alerta__acao{ margin-top: var(--esp-2); }
+.ms-conv-enviado .ms-alerta__acao .ms-btn{ min-height: 48px; }
+
+/* =========================================================================
+   C45 · SEÇÃO «CONVITES DESTA MESA»  [NOVO]
+   -------------------------------------------------------------------------
+   h2 + [Atualizar] (44) e uma lista de linhas-cartão (C46). Estados: lista,
+   vazia (C16 dentro de C7), carregando (C17 + aria-busy), erro, offline
+   (banner C29 + selo --cache + ações desabilitadas).
+   ========================================================================= */
+.ms-conv-secao{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conv-lista-cab{ display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3); flex-wrap: wrap; }
+.ms-conv-lista-cab__t{ display: inline-flex; align-items: center; gap: var(--esp-2); flex-wrap: wrap; min-width: 0; }
+.ms-conv-secao__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-conv-lista-cab .ms-btn{ flex: none; font-size: var(--t-sm); padding: 0 var(--esp-3); }
+.ms-conv-lista{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conv-lista__carregando{ margin: 0 0 var(--esp-2); font-size: var(--t-sm); color: var(--cor-texto-2); }
+
+/* =========================================================================
+   C46 · LINHA DE CONVITE  [NOVO]
+   -------------------------------------------------------------------------
+   Cartão com o e-mail em h3 (tabindex=-1 para receber foco depois de revogar),
+   o selo C13 à direita, a nota do GM (quando há), o aviso «o e-mail não saiu»
+   (--cor-aviso, quando emailSent:false) e a meta em --cor-texto-3. As ações
+   ficam numa fileira própria: [Reenviar] (secundário) e [Revogar] (perigo).
+   Em ≥ 720 o corpo fica à esquerda e as ações à direita.
+   ========================================================================= */
+.ms-conv-linha{
+  display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0;
+  padding: var(--esp-3) var(--esp-4); background: var(--cor-superficie-1);
+  border: 1px solid var(--cor-linha); border-radius: var(--raio-md);
+}
+.ms-conv-linha__corpo{ display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ms-conv-linha__topo{ display: flex; align-items: flex-start; justify-content: space-between; gap: var(--esp-2); flex-wrap: wrap; }
+.ms-conv-linha__email{
+  margin: 0; flex: 1 1 auto; min-width: 0; font-family: var(--fonte-ui); font-size: var(--t-md);
+  font-weight: var(--peso-forte); line-height: 1.35; color: var(--cor-texto); overflow-wrap: anywhere; outline: none;
+}
+.ms-conv-linha__email:focus-visible{ outline: none; }
+.ms-conv-linha__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-conv-linha__meta{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+.ms-conv-linha__aviso{ margin: 0; font-size: var(--t-sm); line-height: 1.45; font-weight: var(--peso-forte); color: var(--cor-aviso); overflow-wrap: anywhere; }
+.ms-conv-linha__acoes{ display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.ms-conv-linha__acoes .ms-btn{ flex: 1 1 120px; font-size: var(--t-sm); padding: 0 var(--esp-3); }
+
+/* =========================================================================
+   C47 · CONFIRMAÇÃO INLINE DE REVOGAR  [NOVO]
+   -------------------------------------------------------------------------
+   Sem modal (ED-26): a linha troca as ações por um bloco role="group"
+   aria-label="Confirmar revogação" — a pergunta em negrito, [Revogar convite]
+   (C1 destrutivo, 48) e [Cancelar] (secundário, 44). O foco vai para
+   [Cancelar]; Esc cancela e devolve o foco ao [Revogar] da linha.
+   ========================================================================= */
+.ms-conv-confirmar{
+  display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3);
+  background: var(--cor-erro-fundo); border: 1px solid var(--cor-erro-borda); border-radius: var(--raio-md);
+}
+.ms-conv-confirmar__texto{ margin: 0; font-size: var(--t-sm); line-height: 1.45; font-weight: var(--peso-forte); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-conv-confirmar__acoes{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conv-confirmar__acoes .ms-btn{ width: 100%; font-size: var(--t-sm); }
+.ms-conv-confirmar__acoes .ms-btn--destrutivo{ min-height: 48px; }
+
+/* =========================================================================
+   C48 · CARTÃO DE DADOS DO CONVITE (prévia)  [NOVO — deriva C7]
+   -------------------------------------------------------------------------
+   <dl> Mesa · Seu papel · Para · Validade. No 360 fica sobre --cor-fundo
+   (--cor-superficie-1); em ≥ 720, dentro do cartão da página (S1), sobe para
+   --cor-superficie-2. Rótulo 80 px + valor que quebra (overflow-wrap).
+   ========================================================================= */
+.ms-conv-dados{
+  margin: 0; display: flex; flex-direction: column; padding: 2px var(--esp-4);
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-md);
+}
+.ms-conv-dados__linha{ display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: var(--esp-3); align-items: baseline; padding: var(--esp-3) 0; border-top: 1px solid var(--cor-linha); }
+.ms-conv-dados__linha:first-child{ border-top: 0; }
+.ms-conv-dados__rot{ margin: 0; font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-texto-2); }
+.ms-conv-dados__val{ margin: 0; min-width: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto); overflow-wrap: anywhere; }
+
+/* =========================================================================
+   C49 · AVISO DE SESSÃO NO CONVITE  [NOVO — deriva C28]
+   -------------------------------------------------------------------------
+   Três leituras: (a) conectado como (--info), (b) convite para outro e-mail
+   (--aviso), (c) já membro (usa h1 + apoio). Título é a frase inteira (o
+   leitor de tela lê o aviso), corpo em --cor-texto.
+   ========================================================================= */
+.ms-conv-sessao{
+  display: flex; flex-direction: column; gap: 4px; padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--cor-info-borda); border-left: 4px solid var(--cor-info); border-radius: var(--raio-md);
+  background: var(--cor-info-fundo);
+}
+.ms-conv-sessao__titulo{ margin: 0; font-size: var(--t-md); font-weight: var(--peso-forte); line-height: var(--lh-titulo); color: var(--cor-info); overflow-wrap: anywhere; }
+.ms-conv-sessao__texto{ margin: 0; font-size: var(--t-sm); line-height: var(--lh-corpo); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-conv-sessao--aviso{ border-color: var(--cor-aviso-borda); border-left-color: var(--cor-aviso); background: var(--cor-aviso-fundo); }
+.ms-conv-sessao--aviso .ms-conv-sessao__titulo{ color: var(--cor-aviso); }
+
+/* =========================================================================
+   C50 · TELA DO CONVITE QUE NÃO VALE MAIS  [NOVO — deriva C33]
+   -------------------------------------------------------------------------
+   h1 «Este convite não vale mais», o cartão do motivo, a frase-chave em
+   destaque (--cor-primaria-suave) e as saídas. Variantes: link incompleto
+   (mesmo esqueleto, outro h1/corpo) e logado (só [Ir para Minhas campanhas]).
+   ========================================================================= */
+.ms-conv-final{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conv-final__proximo{
+  margin: 0; padding: var(--esp-3) var(--esp-4); border-radius: var(--raio-md);
+  background: var(--cor-primaria-suave); border: 1px solid var(--cor-primaria); color: var(--cor-texto);
+  font-size: var(--t-md); line-height: var(--lh-corpo); font-weight: var(--peso-forte); overflow-wrap: anywhere;
+}
+.ms-conv-nota{ font-size: var(--t-sm); color: var(--cor-texto-3); }
+
+/* =========================================================================
+   DELTAS — cartão «Próximo passo» (Mesa) e Membros vazios  [NOVO]
+   ========================================================================= */
+.ms-conv-passo{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conv-passo__kicker{ margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte); letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-primaria); }
+.ms-conv-passo__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-conv-passo__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); }
+.ms-conv-passo__acoes{ margin-top: var(--esp-1); display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.ms-conv-passo__acoes .ms-btn{ flex: 1 1 auto; }
+
+/* =========================================================================
+   >= 720 px — container queries sobre .ms-campanha (GM) e .ms-auth (público)
+   ========================================================================= */
+@container (min-width: 720px){
+  /* GM · shell + coluna */
+  .ms-cab{ padding: 0 var(--esp-4) 0 var(--esp-2); gap: var(--esp-2); }
+  .ms-cab__titulo{ flex-direction: row; align-items: baseline; gap: var(--esp-2); }
+  .ms-cab__faixa{ padding: 0 var(--esp-6); display: flex; align-items: center; gap: var(--esp-5); }
+  .ms-cab__faixa .ms-subabas{ margin-left: 0; flex: 1 1 auto; min-width: 0; }
+  .ms-cab__secao{ padding: 0; white-space: nowrap; }
+  .ms-conteudo{ padding: var(--esp-3) var(--esp-6) var(--esp-7); }
+  .ms-conteudo__col{ gap: var(--esp-4); }
+  .ms-pagina__meta{ max-width: 72ch; }
+  .ms-pagina__titulo{ font-size: var(--t-3xl); line-height: 1.15; }
+  /* C43 */
+  .ms-conv-form{ padding: var(--esp-4) var(--esp-5); }
+  .ms-conv-form__grade{ grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--esp-4); }
+  .ms-conv-form__acoes{ flex-direction: row; align-items: center; gap: var(--esp-4); }
+  .ms-conv-form__acoes .ms-btn{ width: auto; flex: none; min-width: 200px; }
+  .ms-conv-form__nota{ flex: 1 1 220px; }
+  /* C46 · linha horizontal */
+  .ms-conv-linha{ flex-direction: row; align-items: flex-start; gap: var(--esp-4); padding: var(--esp-3) var(--esp-4); }
+  .ms-conv-linha__corpo{ flex: 1 1 0; }
+  .ms-conv-linha__acoes{ flex: none; margin-left: auto; align-self: center; }
+  .ms-conv-linha__acoes .ms-btn{ flex: none; }
+  .ms-conv-linha .ms-conv-confirmar{ flex: 1 1 260px; }
+  .ms-conv-confirmar__acoes{ flex-direction: row; justify-content: flex-start; }
+  .ms-conv-confirmar__acoes .ms-btn{ width: auto; flex: 0 1 auto; }
+  /* delta */
+  .ms-conv-passo__acoes .ms-btn{ flex: none; min-width: 200px; }
+
+  /* Público · cartão de 560 px (C48/C50 usam .ms-conv-cartao) */
+  .ms-conv-publico .ms-auth__principal{ padding: var(--esp-3) var(--esp-5) var(--esp-2); }
+  .ms-conv-publico .ms-auth__cartao.ms-conv-cartao{ max-width: var(--largura-convite-cartao); padding: var(--esp-4) var(--esp-5); }
+  .ms-conv-publico .ms-auth__rodape{ max-width: var(--largura-convite-cartao); }
+  .ms-conv-publico .ms-auth__acoes{ flex-direction: row; align-items: stretch; }
+  .ms-conv-publico .ms-auth__acoes .ms-btn{ flex: 1 1 0; min-width: 0; }
+  .ms-conv-dados{ background: var(--cor-superficie-2); }
+  .ms-conv-cartao .ms-conv-dados__linha{ padding: var(--esp-2) 0; }
+  .ms-conv-cartao .ms-cartao{ background: var(--cor-superficie-2); box-shadow: none; }
+  .ms-conv-cartao .ms-auth__titulo{ font-size: var(--t-2xl); }
+}
+
+
 </style>
 </head>
 <body>
@@ -1632,7 +1907,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
 <header class="ds-topo" id="topo">
   <p class="ds-kicker">Mestral RPG · Reconstrução UI-driven · Fase A (UX) · Card A5</p>
   <h1>Direção visual <em>«Vela e tinta»</em> — design system</h1>
-  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. <b>O escuro é o padrão</b>; o <b>tema claro</b> («papel ao sol») é opção do dispositivo e usa <b>os mesmos tokens</b>, sobrescritos em <code>[data-tema="claro"]</code> — ADR-0009. Aqui estão os <b><span data-total-tokens>111</span> tokens</b>, os <b><span data-total-componentes>41</span> componentes com todos os estados</b>, o <b>contraste AA medido nos dois temas</b>, os <b>alvos ≥ 44 px</b>, os <b>9 componentes do Auth v2</b> (C24–C32: cartão de auth, botão Google, campo de senha com revelar, requisitos, alerta, banner de status, botão-link, «enviando» e divisor) e os <b>9 da exclusão de conta</b> (C33–C41: moldura de conta, zona de perigo, consequências, cartão de mesa, linha «Falta», confirmar, diálogo fora do fluxo, tela final e deltas) que o frontend e os mockups (A6) vão consumir.</p>
+  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. <b>O escuro é o padrão</b>; o <b>tema claro</b> («papel ao sol») é opção do dispositivo e usa <b>os mesmos tokens</b>, sobrescritos em <code>[data-tema="claro"]</code> — ADR-0009. Aqui estão os <b><span data-total-tokens>112</span> tokens</b>, os <b><span data-total-componentes>50</span> componentes com todos os estados</b>, o <b>contraste AA medido nos dois temas</b>, os <b>alvos ≥ 44 px</b>, os <b>9 componentes do Auth v2</b> (C24–C32: cartão de auth, botão Google, campo de senha com revelar, requisitos, alerta, banner de status, botão-link, «enviando» e divisor) os <b>9 da exclusão de conta</b> (C33–C41: moldura de conta, zona de perigo, consequências, cartão de mesa, linha «Falta», confirmar, diálogo fora do fluxo, tela final e deltas) e os <b>9 do convite por e-mail</b> (C42–C50: moldura da aba Convites, formulário de convidar, «Convite enviado» uniforme, seção/lista, linha com status, confirmação inline de revogar, cartão de dados da prévia, aviso de sessão e tela «não vale mais») que o frontend e os mockups (A6) vão consumir.</p>
 
   <div class="ds-nota">
     <div>
@@ -1647,7 +1922,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
         <li><a href="#direcao">Direção</a> — a amostra 360×800 da Mesa e a paleta.</li>
         <li><a href="#contraste">Contraste AA</a> — razões <b>medidas no navegador</b>.</li>
         <li><a href="#alvos">Alvos</a> — medidas reais dos componentes (≥ 44 px).</li>
-        <li><a href="#componentes">Componentes</a> — 41 fichas com estados + anatomia (C22 = controle de tema; C23 = marca e splash; C24–C32 = Auth v2; C33–C41 = exclusão de conta).</li>
+        <li><a href="#componentes">Componentes</a> — 50 fichas com estados + anatomia (C22 = controle de tema; C23 = marca e splash; C24–C32 = Auth v2; C33–C41 = exclusão de conta; C42–C50 = convite por e-mail).</li>
         <li><a href="#tema">Tema claro</a> — tokens em 2.11, contraste nos dois temas em 3 e o C22/C23 em 5.</li>
       </ul>
     </div>
@@ -1656,7 +1931,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
       <p>Vem de <code>ux/03-arquitetura-informacao.md</code> (abas, ajuda, estados), <code>ux/04-wireframes</code> (P1–P7) e ADR-0001..0005. Folha em branco: nada da interface original foi olhado. Fase A: sem código de produção. A direção está em <code>decisoes/ADR-0006-direcao-visual.md</code> e o tema claro em <code>decisoes/ADR-0009-tema-claro.md</code>.</p>
     </div>
   </div>
-  <p class="ds-base">Data: 2026-12-29 (atualizado 2026-12-30 com a exclusão de conta) · <span data-total-tokens>111</span> tokens (escuro = <code>:root</code>; claro = sobrescrita de 49 em <code>[data-tema="claro"]</code>) · <span data-total-componentes>41</span> componentes · seções: Direção · Tokens · Contraste AA · Alvos · Componentes · Como consumir · Verificação. · <b>Tema desta página:</b> use o alternador na barra fixa (padrão = escuro).</p>
+  <p class="ds-base">Data: 2026-12-29 (atualizado 2026-12-30 com a exclusão de conta e o convite por e-mail) · <span data-total-tokens>112</span> tokens (escuro = <code>:root</code>; claro = sobrescrita de 49 em <code>[data-tema="claro"]</code>) · <span data-total-componentes>50</span> componentes · seções: Direção · Tokens · Contraste AA · Alvos · Componentes · Como consumir · Verificação. · <b>Tema desta página:</b> use o alternador na barra fixa (padrão = escuro).</p>
 </header>
 
 <nav class="ds-nav" aria-label="Índice do design system">
@@ -1812,8 +2087,8 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
 <!-- ============================================================ 2 · TOKENS -->
 <section id="tokens" class="ds-secao" aria-labelledby="tokens-t">
   <h2 id="tokens-t">2 · Tokens — valores nomeados em CSS custom properties</h2>
-  <p class="ds-p">Todos os valores vivem no <code>:root</code> deste arquivo (<b><span data-total-tokens>111</span> tokens</b>, contados pelo próprio JS). Componentes e mockups consomem <b>só tokens</b> — nenhum hex solto fora do <code>:root</code> (nem no tema claro). Nomes em pt-BR; <code>--esp-*</code> multiplica 4 px; <code>--t-*</code> é a escala tipográfica.</p>
-  <p class="ds-p"><b>Dois temas, os mesmos nomes:</b> o <code>:root</code> é o <b>escuro (padrão)</b>; <code>html[data-tema="claro"]</code> sobrescreve <b>49 dos 111 tokens</b> (cor e sombra — tipografia, espaço, raio, movimento, medidas e camadas são iguais nos dois). As tabelas 2.1–2.5 mostram os valores do <b>escuro</b>; a <a href="#tema-claro">2.11</a> lista a sobrescrita do <b>claro</b> lado a lado. Nenhum componente é duplicado — todo <code>.ms-*</code> lê os mesmos nomes.</p>
+  <p class="ds-p">Todos os valores vivem no <code>:root</code> deste arquivo (<b><span data-total-tokens>112</span> tokens</b>, contados pelo próprio JS). Componentes e mockups consomem <b>só tokens</b> — nenhum hex solto fora do <code>:root</code> (nem no tema claro). Nomes em pt-BR; <code>--esp-*</code> multiplica 4 px; <code>--t-*</code> é a escala tipográfica.</p>
+  <p class="ds-p"><b>Dois temas, os mesmos nomes:</b> o <code>:root</code> é o <b>escuro (padrão)</b>; <code>html[data-tema="claro"]</code> sobrescreve <b>49 dos 112 tokens</b> (cor e sombra — tipografia, espaço, raio, movimento, medidas e camadas são iguais nos dois). As tabelas 2.1–2.5 mostram os valores do <b>escuro</b>; a <a href="#tema-claro">2.11</a> lista a sobrescrita do <b>claro</b> lado a lado. Nenhum componente é duplicado — todo <code>.ms-*</code> lê os mesmos nomes.</p>
 
   <h3 class="ds-sub">2.1 · Cor — superfícies e estrutura</h3>
   <div class="ds-tabela-rolagem">
@@ -2028,11 +2303,11 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   </div>
   <p class="ds-p" style="font-size:var(--t-sm)">Ponto de virada mobile → desktop: <b>768 px</b> (o menor tablet em retrato). É uma <i>media query</i> fixa — CSS não aceita custom property em <code>@media</code> —, não um token.</p>
 
-  <h3 class="ds-sub" id="tema-claro">2.11 · Tema claro — sobrescrita dos mesmos tokens (49 de 111)</h3>
+  <h3 class="ds-sub" id="tema-claro">2.11 · Tema claro — sobrescrita dos mesmos tokens (49 de 112)</h3>
   <p class="ds-p">O tema claro não é um segundo design: é o bloco <code>html[data-tema="claro"]{ … }</code> no topo deste arquivo, com os <b>mesmos nomes</b> do <code>:root</code> (escuro = padrão). Muda só cor e sombra: <b>papel quente</b> no lugar da tinta (fundo <code>#ece3d0</code> → cartão <code>#faf5e9</code> → campo <code>#fffcf4</code> → pressionado <code>#e4d9c1</code>), tinta escura no lugar do pergaminho, <b>âmbar fundo</b> <code>#82540a</code> (o âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel: só 1,73:1) com texto <code>#fffdf7</code>, luar profundo <code>#1f5f99</code> no foco, trio semântico em tons escuros sobre fundos tingidos claros e os 6 participantes em tons profundos. Hover/pressionado do primário escurecem (em vez de clarear) e o destrutivo é o mesmo lacre <code>#b23a31</code>. Aplicação: <code>data-tema="claro"</code> no <code>&lt;html&gt;</code>, antes do paint, só por escolha do dispositivo (C22, ADR-0009).</p>
   <div class="ds-tabela-rolagem">
     <table class="ds-tabela">
-      <caption>Tokens sobrescritos em <code>html[data-tema="claro"]</code> — 49 de 111 (os outros 62 são iguais nos dois temas)</caption>
+      <caption>Tokens sobrescritos em <code>html[data-tema="claro"]</code> — 49 de 112 (os outros 63 são iguais nos dois temas)</caption>
       <thead><tr><th>Token</th><th>Escuro (<code>:root</code>, padrão)</th><th>Claro (<code>[data-tema="claro"]</code>)</th><th>Uso</th></tr></thead>
       <tbody>
         <tr><td class="ds-token">--cor-fundo</td><td class="num">#12100d</td><td class="num">#ece3d0</td><td class="mut">Fundo do app</td></tr>
@@ -2119,19 +2394,31 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     </table>
   </div>
 
+  <h3 class="ds-sub" id="tokens-convite">2.14 · Token do convite — 1 novo (C48/C50)</h3>
+  <p class="ds-p">O convite por e-mail (G2) acrescentou <b>1 token</b> e <b>nenhum outro</b>: a largura do cartão das telas públicas do convite (<code>--largura-convite-cartao</code>, 560 px — o cartão do Auth v2 é 440 px e o da conta, 600 px; 560 px é o ponto em que o <code>h1</code> «Você foi convidado para «Crônicas do Vale»» fica em uma linha e os dois botões de 48 px cabem lado a lado em ≥ 720). Os <b>tokens anteriores</b> (100 do DS + 10 do Auth v2 + 1 da exclusão de conta) foram <b>herdados</b> sem mudança; o token novo não tem sobrescrita no claro (medida de layout, não de cor). Nenhuma cor nova: o convite reusa <code>--cor-aviso</code>, <code>--cor-destrutivo-borda</code>, <code>--cor-erro-fundo</code>, <code>--cor-info</code> e os 5 selos semânticos que já existiam.</p>
+  <div class="ds-tabela-rolagem">
+    <table class="ds-tabela">
+      <caption>Token novo (1) — os demais continuam idênticos aos do DS + Auth v2 + exclusão de conta</caption>
+      <thead><tr><th>Token</th><th>Escuro (<code>:root</code>)</th><th>Claro (<code>[data-tema="claro"]</code>)</th><th>Uso</th></tr></thead>
+      <tbody>
+        <tr><td><span class="ds-token">--largura-convite-cartao</span></td><td class="num">560px</td><td class="num">560px</td><td class="mut">C48/C50 · largura máxima do cartão das telas públicas do convite (prévia, aceite, sessão, não vale mais) em ≥ 720 px; não muda com o tema</td></tr>
+      </tbody>
+    </table>
+  </div>
+
   <h2 id="contraste-t">3 · Contraste AA — medido, não estimado</h2>
   <p class="ds-p"><b>Como foi medido:</b> cada linha tem uma amostra renderizada com as duas cores reais (<code>color</code> e <code>background-color</code> computados pelo navegador). O JS desta página lê <code>getComputedStyle</code> dessa amostra, aplica a fórmula de luminância relativa da WCAG 2.x (sRGB) e escreve a razão e o veredito na tabela ao abrir. Os valores abaixo já foram conferidos numa medição real (Chrome headless 158, 1440×1000) e são recalculados a cada carregamento. Limites: <b>4,5:1 para texto</b> (3:1 para texto grande ≥ 24 px ou ≥ 19 px negrito) e <b>3:1 para componentes e estados de UI</b> (borda de campo, anel de foco, borda de alerta, indicador de aba).</p>
   <div class="ds-resumo" aria-label="Resumo da medição de contraste">
     <div><span>Escuro · menor razão de texto (AA)</span><b id="resumo-min-texto-escuro">4,68</b></div>
     <div><span>Escuro · menor razão de UI</span><b id="resumo-min-ui-escuro">3,17</b></div>
-    <div><span>Escuro · pares medidos</span><b id="resumo-total-pares-escuro">68</b></div>
+    <div><span>Escuro · pares medidos</span><b id="resumo-total-pares-escuro">75</b></div>
     <div><span>Escuro · falhas</span><b id="resumo-falhas-escuro">0</b></div>
-    <div><span>Claro · menor razão de texto (AA)</span><b id="resumo-min-texto-claro">4,92</b></div>
+    <div><span>Claro · menor razão de texto (AA)</span><b id="resumo-min-texto-claro">4,88</b></div>
     <div><span>Claro · menor razão de UI</span><b id="resumo-min-ui-claro">3,27</b></div>
-    <div><span>Claro · pares medidos</span><b id="resumo-total-pares-claro">68</b></div>
+    <div><span>Claro · pares medidos</span><b id="resumo-total-pares-claro">75</b></div>
     <div><span>Claro · falhas</span><b id="resumo-falhas-claro">0</b></div>
   </div>
-  <p class="ds-p" style="font-size:var(--t-sm)">O JS mede a tabela <b>duas vezes</b> no carregamento: com a página no escuro e com <code>data-tema="claro"</code> (e devolve o tema escolhido pelo usuário em seguida). No <b>escuro</b>, o menor par de texto é <b>texto terciário sobre S3</b> (4,68:1) e o menor de UI é a <b>borda da caixa de consequência sobre fundo de erro</b> e a <b>borda do selo de sucesso sobre fundo de sucesso</b> (3,17:1). No <b>claro</b>, o menor par de texto é <b>texto sobre destrutivo em hover</b> (4,92:1 — o lacre é o mesmo nos dois temas, com texto branco) e o menor de UI é o <b>divisor forte sobre fundo</b> (3,27:1); o texto desabilitado continua isento (3,35:1 sobre S2 e 2,70:1 sobre o fundo do select travado). Os dois temas têm <b>68 pares, 0 falhas</b>: os 60 anteriores + 3 de texto e 5 de UI da exclusão de conta (C33–C41). Os pares que a exclusão reusa — <code>--cor-texto-2/-3</code> sobre S1/S2, <code>--cor-erro</code>/erro-fundo, <code>--cor-sucesso</code>/sucesso-fundo, <code>--cor-borda-campo</code>/S2, <code>--cor-linha-forte</code>/S1, <code>--cor-texto-desabilitado</code>/S2 e o trio do botão destrutivo — já estavam nas linhas acima e não foram duplicados.</p>
+  <p class="ds-p" style="font-size:var(--t-sm)">O JS mede a tabela <b>duas vezes</b> no carregamento: com a página no escuro e com <code>data-tema="claro"</code> (e devolve o tema escolhido pelo usuário em seguida). No <b>escuro</b>, o menor par de texto é <b>texto terciário sobre S3</b> (4,68:1) e o menor de UI é a <b>borda da caixa de consequência sobre fundo de erro</b> e a <b>borda do selo de sucesso sobre fundo de sucesso</b> (3,17:1). No <b>claro</b>, o menor par de texto é o <b>[Revogar] contorno em hover sobre fundo de erro</b> (4,88:1 — <code>--cor-destrutivo-borda</code> sobre <code>--cor-erro-fundo</code>) e o menor de UI continua o <b>divisor forte sobre fundo</b> (3,27:1); o texto desabilitado continua isento (3,35:1 sobre S2 e 2,70:1 sobre o fundo do select travado). Os dois temas têm <b>75 pares, 0 falhas</b>: os 68 anteriores + 5 de texto e 2 de UI do convite por e-mail (C42–C50). Os pares que o convite reusa — <code>--cor-borda-campo</code>/S1 (que já mede a borda tracejada do selo Pendente e a do [Cancelar]), <code>--cor-destrutivo-borda</code>/S1 no limite de UI (borda do [Revogar]), <code>--cor-erro</code>/erro-fundo, <code>--cor-texto</code>/erro-fundo, <code>--cor-aviso</code>/aviso-fundo, <code>--cor-info</code>/info-fundo, <code>--cor-sucesso</code>/sucesso-fundo, <code>--cor-texto</code>/primária-suave e o trio do botão destrutivo — já estavam nas linhas acima e não foram duplicados.</p>
 
   <h3 class="ds-sub">3.1 · Texto (limite 4,5:1)</h3>
   <div class="ds-tabela-rolagem">
@@ -2184,6 +2471,11 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
         <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-2);background:var(--cor-fundo)">Aa</span>Texto secundário sobre fundo — perigo / consequências no 360 (C33/C34/C35)</td><td class="ds-col-token"><code>--cor-texto-2</code> / <code>--cor-fundo</code></td><td class="num" data-razao="escuro">9,60</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">8,34</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
         <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-3);background:var(--cor-fundo)">Aa</span>Nota / rodapé sobre fundo — tela plana no 360 (C33/C34/C35)</td><td class="ds-col-token"><code>--cor-texto-3</code> / <code>--cor-fundo</code></td><td class="num" data-razao="escuro">6,53</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">5,64</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
         <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-primaria);background:var(--cor-primaria-suave)">Aa</span>Inicial do avatar sobre primária suave (C33)</td><td class="ds-col-token"><code>--cor-primaria</code> / <code>--cor-primaria-suave</code></td><td class="num" data-razao="escuro">6,97</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">5,33</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-aviso);background:var(--cor-superficie-1)">Aa</span>Aviso «o e-mail não saiu» sobre a linha de convite (S1) (C46)</td><td class="ds-col-token"><code>--cor-aviso</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">10,95</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">6,36</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-destrutivo-borda);background:var(--cor-superficie-1)">Aa</span>Texto do [Revogar] contorno sobre cartão (S1) — .ms-btn--perigo (C46)</td><td class="ds-col-token"><code>--cor-destrutivo-borda</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">6,68</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">5,45</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-destrutivo-borda);background:var(--cor-erro-fundo)">Aa</span>[Revogar] contorno em hover sobre fundo de erro (C46)</td><td class="ds-col-token"><code>--cor-destrutivo-borda</code> / <code>--cor-erro-fundo</code></td><td class="num" data-razao="escuro">6,50</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">4,88</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-info);background:var(--cor-superficie-1)">Aa</span>Título do aviso de sessão sobre cartão (S1) (C49)</td><td class="ds-col-token"><code>--cor-info</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">11,05</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">6,76</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-erro);background:var(--cor-superficie-1)">Aa</span>Mensagem de erro do campo sobre o cartão do formulário (S1) (C43)</td><td class="ds-col-token"><code>--cor-erro</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">8,68</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">6,95</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
 </tbody>
     </table>
   </div>
@@ -2215,6 +2507,8 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
         <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-erro-borda);background:var(--cor-erro-fundo)">Aa</span>Borda da caixa de consequência sobre fundo de erro (C39)</td><td class="ds-col-token"><code>--cor-erro-borda</code> / <code>--cor-erro-fundo</code></td><td class="num" data-razao="escuro">3,17</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">3,98</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
         <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-sucesso-borda);background:var(--cor-sucesso-fundo)">Aa</span>Borda do selo de sucesso sobre fundo de sucesso (C40)</td><td class="ds-col-token"><code>--cor-sucesso-borda</code> / <code>--cor-sucesso-fundo</code></td><td class="num" data-razao="escuro">3,17</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">3,62</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
         <tr data-contraste data-min="3" data-isento><td><span class="ds-amostra" style="color:var(--cor-texto-desabilitado);background:var(--cor-fundo)">Aa</span>Texto desabilitado sobre fundo — select / controle travado (isento, C36)</td><td class="ds-col-token"><code>--cor-texto-desabilitado</code> / <code>--cor-fundo</code></td><td class="num" data-razao="escuro">4,89</td><td><span class="ds-veredito ok" data-veredito="escuro">isento</span></td><td class="num" data-razao="claro">2,70</td><td><span class="ds-veredito ok" data-veredito="claro">isento</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-borda-campo);background:var(--cor-erro-fundo)">Aa</span>Borda do [Cancelar] secundário sobre fundo de erro — confirmação inline (C47)</td><td class="ds-col-token"><code>--cor-borda-campo</code> / <code>--cor-erro-fundo</code></td><td class="num" data-razao="escuro">4,13</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">4,59</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-borda-campo);background:var(--cor-sucesso-fundo)">Aa</span>Borda do [Enviar outro convite] secundário sobre fundo de sucesso (C44)</td><td class="ds-col-token"><code>--cor-borda-campo</code> / <code>--cor-sucesso-fundo</code></td><td class="num" data-razao="escuro">3,75</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">4,82</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
 </tbody>
     </table>
   </div>
@@ -2224,13 +2518,13 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
 <!-- ============================================================ 4 · ALVOS -->
 <section id="alvos" class="ds-secao" aria-labelledby="alvos-t">
   <h2 id="alvos-t">4 · Alvos ≥ 44 × 44 px — medidos nos componentes reais</h2>
-  <p class="ds-p"><b>Como foi medido:</b> o JS localiza o exemplo vivo de cada componente nesta página (<code>[data-medir]</code>), lê <code>getBoundingClientRect()</code> e escreve largura × altura e o lado menor na tabela. O mínimo é <code>--alvo-min: 44px</code>; no celular, ações primárias, campos e abas usam 48–56 px. Alvos vizinhos ficam a ≥ 8 px (<code>--esp-2</code>). A medição é feita <b>nos dois temas</b> (escuro e claro): os tamanhos não mudam com a paleta e as duas colunas do resumo registram o mesmo mínimo. Medido em 1440×1000; no celular (360) o dock continua com 5 × 72 px e o resto não encolhe abaixo de 44.</p>
+  <p class="ds-p"><b>Como foi medido:</b> o JS localiza o exemplo vivo de cada componente nesta página (<code>[data-medir]</code>), lê <code>getBoundingClientRect()</code> e escreve largura × altura e o lado menor na tabela. O mínimo é <code>--alvo-min: 44px</code>; no celular, ações primárias, campos e abas usam 48–56 px. Alvos vizinhos ficam a ≥ 8 px (<code>--esp-2</code>). A medição é feita <b>nos dois temas</b> (escuro e claro): os tamanhos não mudam com a paleta e as duas colunas do resumo registram o mesmo mínimo. Medido em 1440×1000; no celular (360) o dock continua com 5 × 72 px e o resto não encolhe abaixo de 44. Desde o convite (C42–C50) a tabela tem <b>42 componentes</b>: os 31 anteriores + 11 do convite (C43 campo, «Mais opções» e [Enviar convite]; C45 [Atualizar]; C46 [Reenviar], [Revogar] e [Convidar de novo]; C47 [Revogar convite] e [Cancelar]; C50 ação primária e secundária).</p>
   <div class="ds-resumo" aria-label="Resumo da medição de alvos">
     <div><span>Escuro · menor lado</span><b id="resumo-alvo-min-escuro">44</b></div>
-    <div><span>Escuro · medidos</span><b id="resumo-alvo-total-escuro">31</b></div>
+    <div><span>Escuro · medidos</span><b id="resumo-alvo-total-escuro">42</b></div>
     <div><span>Escuro · abaixo de 44 px</span><b id="resumo-alvo-falhas-escuro">0</b></div>
     <div><span>Claro · menor lado</span><b id="resumo-alvo-min-claro">44</b></div>
-    <div><span>Claro · medidos</span><b id="resumo-alvo-total-claro">31</b></div>
+    <div><span>Claro · medidos</span><b id="resumo-alvo-total-claro">42</b></div>
     <div><span>Claro · abaixo de 44 px</span><b id="resumo-alvo-falhas-claro">0</b></div>
   </div>
   <div class="ds-tabela-rolagem">
@@ -2268,6 +2562,17 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
         <tr data-alvo-linha="c40-entrar"><td>Ação primária da tela final (48)</td><td class="mut">C40 · «Entrar»</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
         <tr data-alvo-linha="c41-sua-conta"><td>Delta /campanhas · «Sua conta» (48)</td><td class="mut">C41 · antes de [Sair]</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
         <tr data-alvo-linha="c41-sair"><td>Delta /campanhas · «Sair» (48)</td><td class="mut">C41 · depois de [Sua conta]</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c43-campo-email"><td>Campo de e-mail do convite (48)</td><td class="mut">C43 · «E-mail do jogador»</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c43-mais"><td>«Mais opções» (summary 44)</td><td class="mut">C43 · details/summary nativo</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c43-enviar"><td>Botão «Enviar convite» (48)</td><td class="mut">C43 · C1 primário 48</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c45-atualizar"><td>Botão «Atualizar» da lista</td><td class="mut">C45 · recarrega os convites</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c46-reenviar"><td>Botão «Reenviar» da linha</td><td class="mut">C46 · secundário 44</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c46-revogar"><td>Botão «Revogar» contorno</td><td class="mut">C46 · .ms-btn--perigo 44</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c46-convidar-de-novo"><td>Botão «Convidar de novo»</td><td class="mut">C46 · linha revogada/expirada</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c47-revogar-convite"><td>Botão «Revogar convite» (48)</td><td class="mut">C47 · destrutivo cheio</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c47-cancelar"><td>Botão «Cancelar» da confirmação</td><td class="mut">C47 · foco inicial</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c50-acao-primaria"><td>Ação pública primária (48)</td><td class="mut">C50 · «Já tenho conta — entrar»</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c50-acao-secundaria"><td>Ação pública secundária (48)</td><td class="mut">C50 · «Ir para o início»</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
 </tbody>
     </table>
   </div>
@@ -2276,7 +2581,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
 
 <!-- ============================================================ 5 · COMPONENTES -->
 <section id="componentes" class="ds-secao" aria-labelledby="componentes-t">
-  <h2 id="componentes-t">5 · Componentes — <span data-total-componentes>41</span> fichas com todos os estados</h2>
+  <h2 id="componentes-t">5 · Componentes — <span data-total-componentes>50</span> fichas com todos os estados</h2>
   <p class="ds-p">Cada ficha traz três coisas: <b>palco de estados</b> (normal · hover · focus-visible · pressionado · desabilitado · carregando · erro · vazio — os que existem para aquele componente), <b>exemplo vivo</b> para testar com mouse e teclado, e <b>anatomia</b> (estrutura, <code>aria</code>, foco, teclado e consumo). O palco usa <code>--cor-fundo</code>, o mesmo fundo do app.</p>
   <p class="ds-p" style="font-size:var(--t-sm)"><b>Convenção de estado:</b> <code>.is-hover</code>, <code>.is-foco</code>, <code>.is-pressionado</code>, <code>.is-desabilitado</code>, <code>.is-carregando</code>, <code>.is-ativa</code> existem <b>só para congelar o estado neste documento</b> — a regra CSS é a mesma dos pseudo-estados reais (<code>:hover</code>, <code>:focus-visible</code>, <code>:active</code>). Em produção o estado vem de pseudo-classe + <code>disabled</code>/<code>aria-*</code>. Nada depende de hover: todo controle abre por clique, toque, Enter ou Espaço.</p>
 
@@ -3624,7 +3929,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   <div class="ds-comp__cab">
     <p class="ds-comp__cod">C19</p>
     <h3 id="c19-t">Ajuda de primeiro uso — checklist «Próximo passo» e apontamento</h3>
-    <p class="ds-comp__desc"><b>Próximo passo</b> (só mestre, mesa nova): um passo por vez, com a ação que resolve — 1 «Convide seus jogadores» → <b>Gerar link de convite</b>; 2 «Crie a primeira ficha» → <b>Criar personagem</b>; 3 «Role o primeiro d20». Feito fica riscado; 3 de 3 → o cartão some e o vazio da mesa assume. <b>Apontamento</b>: <code>role="note"</code>, 1 frase, «Entendi» (44 px) que some e reabre pelo «?». Nunca modal, nunca rouba foco.</p>
+    <p class="ds-comp__desc"><b>Próximo passo</b> (só mestre, mesa nova): um passo por vez, com a ação que resolve — 1 «Convide seus jogadores» → <b>Convidar jogadores</b> (vai a Campanha → Convites com o campo E-mail focado; G1/G3); 2 «Crie a primeira ficha» → <b>Criar personagem</b>; 3 «Role o primeiro d20». Feito fica riscado; 3 de 3 → o cartão some e o vazio da mesa assume. <b>Apontamento</b>: <code>role="note"</code>, 1 frase, «Entendi» (44 px) que some e reabre pelo «?». Nunca modal, nunca rouba foco.</p>
   </div>
   <div class="ds-palco ds-palco--coluna" role="group" aria-label="Estados da ajuda de primeiro uso">
     <div class="ds-grade2" style="width:100%">
@@ -3637,8 +3942,8 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
             <li><svg class="ms-icone" aria-hidden="true"><use href="#i-seta-direita"></use></svg>Crie a primeira ficha</li>
             <li><svg class="ms-icone" aria-hidden="true"><use href="#i-seta-direita"></use></svg>Role o primeiro d20</li>
           </ol>
-          <p class="ms-proximo-passo__texto">Gere um link e mande no grupo. Ele vale por 72 horas e aparece uma só vez.</p>
-          <div class="ms-proximo-passo__acoes"><button type="button" class="ms-btn ms-btn--primario ms-btn--48">Gerar link de convite</button><button type="button" class="ms-btn ms-btn--terciario">Dispensar</button></div>
+          <p class="ms-proximo-passo__texto">Quem você convidar pelo e-mail entra na mesa como Jogador. O convite vale 7 dias.</p>
+          <div class="ms-proximo-passo__acoes"><button type="button" class="ms-btn ms-btn--primario ms-btn--48">Convidar jogadores</button><button type="button" class="ms-btn ms-btn--terciario">Dispensar</button></div>
         </div>
       </div>
       <div class="ds-largura-420">
@@ -3695,7 +4000,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     &lt;li&gt;Crie…&lt;/li&gt;&lt;li&gt;Role…&lt;/li&gt;
   &lt;/ol&gt;
   &lt;button class="ms-btn ms-btn--primario ms-btn--48"&gt;
-    Gerar link de convite&lt;/button&gt;
+    Convidar jogadores&lt;/button&gt;
   &lt;button class="ms-btn ms-btn--terciario"&gt;Dispensar&lt;/button&gt;
 &lt;/section&gt;
 
@@ -5464,6 +5769,1048 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   </details>
 </article>
 
+<!-- C42 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c42" aria-labelledby="c42-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C42</p>
+    <h3 id="c42-t">Moldura da aba Convites (shell da campanha)</h3>
+    <p class="ds-comp__desc">O shell real do app em volta da tela do GM: cabeçalho de 56 px com <b>← Campanhas</b> (link, 44 de altura), nome da mesa em serifa + <i>Mestre</i> e <b>[Ajuda]</b> (ícone 44×44, <code>aria-label="Ajuda"</code>); faixa <code>⚙ Campanha</code> + sub-abas C5 (<code>role="tablist"</code>); e a coluna de leitura <code>--largura-coluna</code> (880 px) com padding 16 (360) / 24 (≥ 720). <b>Mesmo DOM nos dois viewports</b> — a troca é <code>@container (min-width:720px)</code> sobre <code>.ms-campanha</code>: em ≥ 720 o <code>⚙ Campanha</code> e as sub-abas ficam na mesma faixa, o nome da mesa fica em linha com «Mestre» e o <code>h1</code> vai a <code>--t-3xl</code>. Classes novas: <code>.ms-campanha</code>, <code>.ms-cab*</code>, <code>.ms-conteudo*</code>, <code>.ms-pagina__*</code>.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C42 · moldura da aba Convites — escuro">
+    <div style="max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · 360 — cabeçalho + faixa + sub-abas (Convites ativa)</span>
+      <div class="ms-campanha" style="width:360px;max-width:100%;min-height:0;border:1px solid var(--cor-linha);border-radius:var(--raio-md);overflow:hidden;margin-top:6px">
+        <header class="ms-cab">
+          <a class="ms-btn ms-btn--terciario ms-cab__voltar" href="#c42"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"></use></svg>Campanhas</a>
+          <div class="ms-cab__titulo"><b>Crônicas do Vale</b><small>Mestre</small></div>
+          <button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-cab__ajuda" aria-label="Ajuda"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-ajuda"></use></svg></button>
+        </header>
+        <div class="ms-cab__faixa">
+          <p class="ms-cab__secao"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-engrenagem"></use></svg>Campanha</p>
+          <div class="ms-subabas" role="tablist" aria-label="Seções da campanha">
+            <button type="button" role="tab" class="ms-subaba" aria-selected="false" tabindex="-1">Membros</button>
+            <button type="button" role="tab" class="ms-subaba" aria-selected="true">Convites</button>
+            <button type="button" role="tab" class="ms-subaba" aria-selected="false" tabindex="-1">Ajustes</button>
+          </div>
+        </div>
+        <main class="ms-conteudo"><div class="ms-conteudo__col">
+          <div class="ms-pagina__cabeca">
+            <p class="ms-pagina__kicker">Campanha · só mestre</p>
+            <h1 class="ms-pagina__titulo" tabindex="-1">Convites</h1>
+            <p class="ms-pagina__meta">Convide jogadores pelo e-mail. Cada convite vale até 7 dias e pode ser reenviado ou revogado.</p>
+          </div>
+        </div></main>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C42 · moldura da aba Convites — claro">
+    <div style="max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · ≥ 720 — o mesmo DOM: ⚙ e sub-abas na mesma faixa (container query)</span>
+      <div class="ms-campanha" style="width:760px;max-width:100%;min-height:0;border:1px solid var(--cor-linha);border-radius:var(--raio-md);overflow:hidden;margin-top:6px">
+        <header class="ms-cab">
+          <a class="ms-btn ms-btn--terciario ms-cab__voltar" href="#c42"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"></use></svg>Campanhas</a>
+          <div class="ms-cab__titulo"><b>Crônicas do Vale</b><small>Mestre</small></div>
+          <button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-cab__ajuda" aria-label="Ajuda"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-ajuda"></use></svg></button>
+        </header>
+        <div class="ms-cab__faixa">
+          <p class="ms-cab__secao"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-engrenagem"></use></svg>Campanha</p>
+          <div class="ms-subabas" role="tablist" aria-label="Seções da campanha">
+            <button type="button" role="tab" class="ms-subaba" aria-selected="false" tabindex="-1">Membros</button>
+            <button type="button" role="tab" class="ms-subaba" aria-selected="true">Convites</button>
+            <button type="button" role="tab" class="ms-subaba" aria-selected="false" tabindex="-1">Ajustes</button>
+          </div>
+        </div>
+        <main class="ms-conteudo"><div class="ms-conteudo__col">
+          <div class="ms-pagina__cabeca">
+            <p class="ms-pagina__kicker">Campanha · só mestre</p>
+            <h1 class="ms-pagina__titulo" tabindex="-1">Convites</h1>
+            <p class="ms-pagina__meta">Convide jogadores pelo e-mail. Cada convite vale até 7 dias e pode ser reenviado ou revogado.</p>
+          </div>
+        </div></main>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C42 · Moldura da aba Convites</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ms-campanha"&gt;
+  &lt;header class="ms-cab"&gt;
+    &lt;a class="ms-btn ms-btn--terciario ms-cab__voltar"&gt;…Campanhas&lt;/a&gt;
+    &lt;div class="ms-cab__titulo"&gt;&lt;b&gt;Crônicas do Vale&lt;/b&gt;&lt;small&gt;Mestre&lt;/small&gt;&lt;/div&gt;
+    &lt;button class="ms-btn ms-btn--icone ms-btn--terciario ms-cab__ajuda" aria-label="Ajuda"&gt;…&lt;/button&gt;
+  &lt;/header&gt;
+  &lt;div class="ms-cab__faixa"&gt;
+    &lt;p class="ms-cab__secao"&gt;⚙ Campanha&lt;/p&gt;
+    &lt;div class="ms-subabas" role="tablist"&gt;…&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;main class="ms-conteudo"&gt;&lt;div class="ms-conteudo__col"&gt;
+    &lt;div class="ms-pagina__cabeca"&gt;kicker + h1(tabindex=-1) + meta&lt;/div&gt;
+  &lt;/div&gt;&lt;/main&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li>Sub-abas: <code>role="tablist"</code> + <code>role="tab"</code> + <code>aria-selected</code>; a inativa leva <code>tabindex="-1"</code> (roving, C5).</li>
+        <li><code>[Ajuda]</code> tem <code>aria-label="Ajuda"</code>; ícones decorativos com <code>aria-hidden="true"</code>.</li>
+        <li>O <code>h1</code> real é o da página («Convites»), <code>tabindex="-1"</code>, focado na abertura da rota (sem anel: destino de foco).</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>Ordem: <code>h1</code> → ← Campanhas → [Ajuda] → Membros → Convites → Ajustes → formulário → [Atualizar] → ações das linhas.</li>
+        <li>Setas ←/→ e Home/End movem as sub-abas; DOM = visual. Nome da mesa trunca com <code>text-overflow: ellipsis</code>; o <code>h1</code> quebra (<code>overflow-wrap: anywhere</code>).</li>
+        <li>Alvos: ← Campanhas 112×44, [Ajuda] 44×44, sub-abas 44.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-campanha</code>, <code>.ms-cab</code>, <code>.ms-cab__voltar</code>, <code>.ms-cab__titulo</code>, <code>.ms-cab__ajuda</code>, <code>.ms-cab__faixa</code>, <code>.ms-cab__secao</code>, <code>.ms-conteudo</code>, <code>.ms-conteudo__col</code>, <code>.ms-pagina__cabeca</code>, <code>.ms-pagina__kicker</code>, <code>.ms-pagina__titulo</code>, <code>.ms-pagina__meta</code>; C5 <code>.ms-subabas</code>.</li>
+        <li>Tokens: <code>--cor-superficie-1</code> (cabeçalho/faixa), <code>--cor-linha</code>, <code>--cor-texto</code> / <code>-2</code>, <code>--cor-primaria</code> (ícone do ⚙), <code>--altura-cabecalho</code>, <code>--largura-coluna</code>, <code>--esp-*</code>, <code>--fonte-titulo</code>. Container: <code>container-type: inline-size</code> no <code>.ms-campanha</code>.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C43 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c43" aria-labelledby="c43-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C43</p>
+    <h3 id="c43-t">Formulário «Convidar por e-mail»</h3>
+    <p class="ds-comp__desc">Cartão C7 com <code>h2</code> «Convidar por e-mail» e <code>&lt;form novalidate&gt;</code>: <b>E-mail do jogador</b> (C2, <code>type=email</code>, <code>inputmode=email</code>, <code>autocomplete=off</code>, <code>maxlength=254</code>, <code>required</code>) + <b>Nome ou apelido (opcional)</b> (C2, <code>maxlength=40</code>) — lado a lado em ≥ 720 (<code>1.15fr 1fr</code>) —, <code>&lt;details class="ms-conv-mais"&gt;</code> com <code>&lt;summary&gt;</code> «Mais opções · vale por 7 dias» (44 de altura, chevron CSS que gira no <code>open</code>) contendo o <code>&lt;select class="ms-selecao"&gt;</code> de validade (C3: 1 / 3 / 7 dias, padrão 7) e o <b>[Enviar convite]</b> (C1 primário 48, bloco no 360; <code>min-width:200px</code> ao lado da nota em ≥ 720). Estados: padrão · «Mais opções» aberto · erro vazio («Digite o e-mail do jogador.») · erro de formato («Use um e-mail como nome@exemplo.com.») · enviando (<code>aria-busy</code>, campos <code>disabled</code>, botão <code>.is-carregando</code> «Enviando…»). A nota lembra: não há link para copiar.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C43 · formulário convidar — escuro">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · padrão — «Mais opções» fechado</span>
+      <section class="ms-cartao ms-conv-form" aria-labelledby="h-convidar-e1">
+        <h2 class="ms-conv-form__titulo" id="h-convidar-e1">Convidar por e-mail</h2>
+        <form class="ms-conv-form__form" novalidate>
+          <div class="ms-conv-form__grade">
+            <div class="ms-campo">
+              <label class="ms-campo__rotulo" for="f-email-e1">E-mail do jogador</label>
+              <div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-email-e1" name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="send" maxlength="254" placeholder="ana@exemplo.com" value="" required aria-describedby="dica-email-e1" data-medir="c43-campo-email"></div>
+              <p class="ms-campo__dica" id="dica-email-e1">É para este endereço que o convite vai.</p>
+            </div>
+            <div class="ms-campo">
+              <label class="ms-campo__rotulo" for="f-apelido-e1">Nome ou apelido <span class="ms-campo__opc">(opcional)</span></label>
+              <div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-apelido-e1" name="apelido" type="text" autocomplete="off" maxlength="40" enterkeyhint="send" placeholder="Ana" value="" aria-describedby="dica-apelido-e1"></div>
+              <p class="ms-campo__dica" id="dica-apelido-e1">Só você vê na lista — ajuda a lembrar de quem é o e-mail.</p>
+            </div>
+          </div>
+          <details class="ms-conv-mais">
+            <summary class="ms-conv-mais__resumo" data-medir="c43-mais">Mais opções · vale por 7 dias</summary>
+            <div class="ms-conv-mais__corpo">
+              <label class="ms-campo__rotulo" for="f-validade-e1">Validade do convite</label>
+              <select class="ms-selecao" id="f-validade-e1" name="validade" aria-describedby="dica-validade-e1"><option value="1">1 dia</option><option value="3">3 dias</option><option value="7" selected>7 dias (padrão)</option></select>
+              <p class="ms-campo__dica" id="dica-validade-e1">Depois disso o link do e-mail para de funcionar.</p>
+            </div>
+          </details>
+          <div class="ms-conv-form__acoes"><button type="submit" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco ms-conv-form__enviar" data-medir="c43-enviar">Enviar convite</button>
+            <p class="ms-conv-form__nota">O convite vai só para o e-mail acima — não aparece nenhum link aqui para copiar.</p>
+          </div>
+        </form>
+      </section>
+    </div>
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · erro inline (vazio) — aria-invalid + foco no campo</span>
+      <section class="ms-cartao ms-conv-form" aria-labelledby="h-convidar-e2">
+        <h2 class="ms-conv-form__titulo" id="h-convidar-e2">Convidar por e-mail</h2>
+        <form class="ms-conv-form__form" novalidate>
+          <div class="ms-conv-form__grade">
+            <div class="ms-campo ms-campo--erro">
+              <label class="ms-campo__rotulo" for="f-email-e2">E-mail do jogador</label>
+              <div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-email-e2" name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="send" maxlength="254" placeholder="ana@exemplo.com" value="" required aria-invalid="true" aria-describedby="dica-email-e2 erro-email-e2"></div>
+              <p class="ms-campo__dica" id="dica-email-e2">É para este endereço que o convite vai.</p>
+            <p class="ms-campo__erro" id="erro-email-e2"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-alerta"></use></svg><span>Digite o e-mail do jogador.</span></p>
+            </div>
+            <div class="ms-campo">
+              <label class="ms-campo__rotulo" for="f-apelido-e2">Nome ou apelido <span class="ms-campo__opc">(opcional)</span></label>
+              <div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-apelido-e2" name="apelido" type="text" autocomplete="off" maxlength="40" enterkeyhint="send" placeholder="Ana" value="" aria-describedby="dica-apelido-e2"></div>
+              <p class="ms-campo__dica" id="dica-apelido-e2">Só você vê na lista — ajuda a lembrar de quem é o e-mail.</p>
+            </div>
+          </div>
+          <details class="ms-conv-mais">
+            <summary class="ms-conv-mais__resumo">Mais opções · vale por 7 dias</summary>
+            <div class="ms-conv-mais__corpo">
+              <label class="ms-campo__rotulo" for="f-validade-e2">Validade do convite</label>
+              <select class="ms-selecao" id="f-validade-e2" name="validade" aria-describedby="dica-validade-e2"><option value="1">1 dia</option><option value="3">3 dias</option><option value="7" selected>7 dias (padrão)</option></select>
+              <p class="ms-campo__dica" id="dica-validade-e2">Depois disso o link do e-mail para de funcionar.</p>
+            </div>
+          </details>
+          <div class="ms-conv-form__acoes"><button type="submit" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco ms-conv-form__enviar">Enviar convite</button>
+            <p class="ms-conv-form__nota">O convite vai só para o e-mail acima — não aparece nenhum link aqui para copiar.</p>
+          </div>
+        </form>
+      </section>
+    </div>
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · enviando — form aria-busy, campos disabled, botão «Enviando…»</span>
+      <section class="ms-cartao ms-conv-form" aria-labelledby="h-convidar-e3">
+        <h2 class="ms-conv-form__titulo" id="h-convidar-e3">Convidar por e-mail</h2>
+        <form class="ms-conv-form__form" aria-busy="true" novalidate>
+          <div class="ms-conv-form__grade">
+            <div class="ms-campo">
+              <label class="ms-campo__rotulo" for="f-email-e3">E-mail do jogador</label>
+              <div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-email-e3" name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="send" maxlength="254" placeholder="ana@exemplo.com" value="nova@exemplo.com" required aria-describedby="dica-email-e3" disabled></div>
+              <p class="ms-campo__dica" id="dica-email-e3">É para este endereço que o convite vai.</p>
+            </div>
+            <div class="ms-campo">
+              <label class="ms-campo__rotulo" for="f-apelido-e3">Nome ou apelido <span class="ms-campo__opc">(opcional)</span></label>
+              <div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-apelido-e3" name="apelido" type="text" autocomplete="off" maxlength="40" enterkeyhint="send" placeholder="Ana" value="Nova" aria-describedby="dica-apelido-e3" disabled></div>
+              <p class="ms-campo__dica" id="dica-apelido-e3">Só você vê na lista — ajuda a lembrar de quem é o e-mail.</p>
+            </div>
+          </div>
+          <details class="ms-conv-mais">
+            <summary class="ms-conv-mais__resumo">Mais opções · vale por 7 dias</summary>
+            <div class="ms-conv-mais__corpo">
+              <label class="ms-campo__rotulo" for="f-validade-e3">Validade do convite</label>
+              <select class="ms-selecao" id="f-validade-e3" name="validade" aria-describedby="dica-validade-e3" disabled><option value="1">1 dia</option><option value="3">3 dias</option><option value="7" selected>7 dias (padrão)</option></select>
+              <p class="ms-campo__dica" id="dica-validade-e3">Depois disso o link do e-mail para de funcionar.</p>
+            </div>
+          </details>
+          <div class="ms-conv-form__acoes"><button type="submit" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco ms-conv-form__enviar is-carregando" aria-busy="true" disabled><span class="ms-auth__enviando"><span class="ms-girando" aria-hidden="true"></span>Enviando…</span><span class="ms-sr">Enviar convite</span></button>
+            <p class="ms-conv-form__nota">O convite vai só para o e-mail acima — não aparece nenhum link aqui para copiar.</p>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C43 · formulário convidar — claro">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · «Mais opções» aberto — select C3 + dica</span>
+      <section class="ms-cartao ms-conv-form" aria-labelledby="h-convidar-c1">
+        <h2 class="ms-conv-form__titulo" id="h-convidar-c1">Convidar por e-mail</h2>
+        <form class="ms-conv-form__form" novalidate>
+          <div class="ms-conv-form__grade">
+            <div class="ms-campo">
+              <label class="ms-campo__rotulo" for="f-email-c1">E-mail do jogador</label>
+              <div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-email-c1" name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="send" maxlength="254" placeholder="ana@exemplo.com" value="" required aria-describedby="dica-email-c1"></div>
+              <p class="ms-campo__dica" id="dica-email-c1">É para este endereço que o convite vai.</p>
+            </div>
+            <div class="ms-campo">
+              <label class="ms-campo__rotulo" for="f-apelido-c1">Nome ou apelido <span class="ms-campo__opc">(opcional)</span></label>
+              <div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-apelido-c1" name="apelido" type="text" autocomplete="off" maxlength="40" enterkeyhint="send" placeholder="Ana" value="" aria-describedby="dica-apelido-c1"></div>
+              <p class="ms-campo__dica" id="dica-apelido-c1">Só você vê na lista — ajuda a lembrar de quem é o e-mail.</p>
+            </div>
+          </div>
+          <details class="ms-conv-mais" open>
+            <summary class="ms-conv-mais__resumo">Mais opções · vale por 7 dias</summary>
+            <div class="ms-conv-mais__corpo">
+              <label class="ms-campo__rotulo" for="f-validade-c1">Validade do convite</label>
+              <select class="ms-selecao" id="f-validade-c1" name="validade" aria-describedby="dica-validade-c1"><option value="1">1 dia</option><option value="3">3 dias</option><option value="7" selected>7 dias (padrão)</option></select>
+              <p class="ms-campo__dica" id="dica-validade-c1">Depois disso o link do e-mail para de funcionar.</p>
+            </div>
+          </details>
+          <div class="ms-conv-form__acoes"><button type="submit" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco ms-conv-form__enviar">Enviar convite</button>
+            <p class="ms-conv-form__nota">O convite vai só para o e-mail acima — não aparece nenhum link aqui para copiar.</p>
+          </div>
+        </form>
+      </section>
+    </div>
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · erro inline (formato)</span>
+      <section class="ms-cartao ms-conv-form" aria-labelledby="h-convidar-c2">
+        <h2 class="ms-conv-form__titulo" id="h-convidar-c2">Convidar por e-mail</h2>
+        <form class="ms-conv-form__form" novalidate>
+          <div class="ms-conv-form__grade">
+            <div class="ms-campo ms-campo--erro">
+              <label class="ms-campo__rotulo" for="f-email-c2">E-mail do jogador</label>
+              <div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-email-c2" name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="send" maxlength="254" placeholder="ana@exemplo.com" value="ana@exemplo" required aria-invalid="true" aria-describedby="dica-email-c2 erro-email-c2"></div>
+              <p class="ms-campo__dica" id="dica-email-c2">É para este endereço que o convite vai.</p>
+            <p class="ms-campo__erro" id="erro-email-c2"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-alerta"></use></svg><span>Use um e-mail como nome@exemplo.com.</span></p>
+            </div>
+            <div class="ms-campo">
+              <label class="ms-campo__rotulo" for="f-apelido-c2">Nome ou apelido <span class="ms-campo__opc">(opcional)</span></label>
+              <div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-apelido-c2" name="apelido" type="text" autocomplete="off" maxlength="40" enterkeyhint="send" placeholder="Ana" value="" aria-describedby="dica-apelido-c2"></div>
+              <p class="ms-campo__dica" id="dica-apelido-c2">Só você vê na lista — ajuda a lembrar de quem é o e-mail.</p>
+            </div>
+          </div>
+          <details class="ms-conv-mais">
+            <summary class="ms-conv-mais__resumo">Mais opções · vale por 7 dias</summary>
+            <div class="ms-conv-mais__corpo">
+              <label class="ms-campo__rotulo" for="f-validade-c2">Validade do convite</label>
+              <select class="ms-selecao" id="f-validade-c2" name="validade" aria-describedby="dica-validade-c2"><option value="1">1 dia</option><option value="3">3 dias</option><option value="7" selected>7 dias (padrão)</option></select>
+              <p class="ms-campo__dica" id="dica-validade-c2">Depois disso o link do e-mail para de funcionar.</p>
+            </div>
+          </details>
+          <div class="ms-conv-form__acoes"><button type="submit" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco ms-conv-form__enviar">Enviar convite</button>
+            <p class="ms-conv-form__nota">O convite vai só para o e-mail acima — não aparece nenhum link aqui para copiar.</p>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C43 · Formulário «Convidar por e-mail»</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;section class="ms-cartao ms-conv-form"&gt;
+  &lt;h2 class="ms-conv-form__titulo"&gt;Convidar por e-mail&lt;/h2&gt;
+  &lt;form class="ms-conv-form__form" novalidate&gt;
+    &lt;div class="ms-conv-form__grade"&gt;
+      &lt;div class="ms-campo"&gt;label + input#f-email(type=email, maxlength=254) + dica&lt;/div&gt;
+      &lt;div class="ms-campo"&gt;label + input#f-apelido(maxlength=40) + dica&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;details class="ms-conv-mais"&gt;&lt;summary class="ms-conv-mais__resumo"&gt;…&lt;/summary&gt;
+      &lt;div class="ms-conv-mais__corpo"&gt;select.ms-selecao#f-validade + dica&lt;/div&gt;
+    &lt;/details&gt;
+    &lt;div class="ms-conv-form__acoes"&gt;
+      &lt;button type="submit" class="ms-btn ms-btn--primario ms-btn--48 ms-conv-form__enviar"&gt;Enviar convite&lt;/button&gt;
+      &lt;p class="ms-conv-form__nota"&gt;…não aparece nenhum link aqui para copiar.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/form&gt;
+&lt;/section&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li>E-mail: <code>id="f-email" name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="send" maxlength="254" required placeholder="ana@exemplo.com" aria-describedby="dica-email"</code>; em erro, <code>aria-invalid="true"</code> e <code>aria-describedby="dica-email erro-email"</code>.</li>
+        <li>Apelido: <code>id="f-apelido" type="text" autocomplete="off" maxlength="40" aria-describedby="dica-apelido"</code>. Select: <code>id="f-validade" aria-describedby="dica-validade"</code>.</li>
+        <li>Enviando: <code>aria-busy="true"</code> no <code>&lt;form&gt;</code>, campos e select <code>disabled</code>, botão <code>.is-carregando disabled</code> com giro <code>aria-hidden</code> + rótulo de repouso em <code>.ms-sr</code>.</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li><kbd>Enter</kbd> envia; erro local não sai do formulário e foca o campo; <code>summary</code> abre com <kbd>Enter</kbd>/<kbd>Espaço</kbd>; <code>select</code> por setas/Home/End.</li>
+        <li>Ordem: <code>#f-email</code> → <code>#f-apelido</code> → summary → <code>#f-validade</code> → [Enviar convite]. O summary mede 44 de altura; o botão, 48.</li>
+        <li>Depois do 201 o campo é limpo e o foco vai para [Enviar outro convite] (C44).</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-conv-form</code>, <code>__titulo</code>, <code>__form</code>, <code>__grade</code>, <code>__acoes</code>, <code>__enviar</code>, <code>__nota</code>, <code>.ms-conv-mais</code>, <code>__resumo</code>, <code>__corpo</code> + C2 <code>.ms-campo</code> e C3 <code>.ms-selecao</code>.</li>
+        <li>Tokens: C2/C3/C7 · <code>--cor-texto-3</code> (dica/nota), <code>--cor-erro</code> (erro), <code>--cor-linha</code> (divisor do «Mais opções»), <code>--alvo-min</code> 44, <code>--alvo-campo</code> 48. Chevron claro do select em <code>%2375664c</code> = <code>--cor-borda-campo</code> do claro.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C44 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c44" aria-labelledby="c44-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C44</p>
+    <h3 id="c44-t">Bloco «Convite enviado» uniforme</h3>
+    <p class="ds-comp__desc">O banner de status C29 (<code>role="status"</code>, nunca recebe foco) com o título grande: <b>[✓] Convite enviado para {email}</b> + corpo «A pessoa recebe um e-mail com o link para entrar na mesa. O convite vale até {data absoluta}.» + <b>[Enviar outro convite]</b> (secundário 48). <b>Igual</b> para e-mail com ou sem conta (uniformidade); variante sem ação para o <code>200 duplicate</code> («Este e-mail já tem um convite pendente — ele está na lista abaixo.»). O título usa <code>overflow-wrap: anywhere</code> (e-mail de 253 chars). O bloco some ao começar o próximo envio; depois do 201 o foco vai para [Enviar outro convite].</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C44 · convite enviado — escuro">
+    <div style="width:480px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · enviado (uniforme para e-mail com ou sem conta)</span>
+      <div class="ms-alerta ms-alerta--sucesso ms-alerta--auth ms-alerta--status ms-conv-enviado" role="status" style="margin-top:6px">
+        <svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>
+        <div class="ms-alerta__corpo">
+          <p class="ms-alerta__titulo">Convite enviado para nova@exemplo.com</p>
+          <p class="ms-alerta__texto">A pessoa recebe um e-mail com o link para entrar na mesa. O convite vale até 06/01/2027, 20:00.</p>
+          <div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario">Enviar outro convite</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C44 · convite enviado — claro">
+    <div style="width:480px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · duplicado (200) — mesmo bloco sem ação</span>
+      <div class="ms-alerta ms-alerta--sucesso ms-alerta--auth ms-alerta--status ms-conv-enviado" role="status" style="margin-top:6px">
+        <svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>
+        <div class="ms-alerta__corpo">
+          <p class="ms-alerta__titulo">Este e-mail já tem um convite pendente</p>
+          <p class="ms-alerta__texto">Ele está na lista abaixo. Reenvie ou revogue por lá.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C44 · Bloco «Convite enviado» uniforme</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ms-alerta ms-alerta--sucesso ms-alerta--auth ms-alerta--status ms-conv-enviado" role="status"&gt;
+  &lt;svg class="ms-icone ms-alerta__icone" aria-hidden="true"&gt;✓&lt;/svg&gt;
+  &lt;div class="ms-alerta__corpo"&gt;
+    &lt;p class="ms-alerta__titulo"&gt;Convite enviado para {email}&lt;/p&gt;
+    &lt;p class="ms-alerta__texto"&gt;…vale até {data absoluta}.&lt;/p&gt;
+    &lt;div class="ms-alerta__acao"&gt;
+      &lt;button class="ms-btn ms-btn--secundario"&gt;Enviar outro convite&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li><code>role="status"</code> (anúncio educado); <b>não</b> recebe foco (<code>tabindex</code> ausente).</li>
+        <li>No <code>200 duplicate</code>, o mesmo bloco sem <code>.ms-alerta__acao</code>: «Este e-mail já tem um convite pendente — ele está na lista abaixo.»</li>
+        <li>Ícone ✓ decorativo (<code>aria-hidden</code>); o estado é a palavra + o título.</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>Depois do 201 o foco vai para [Enviar outro convite] (48 de altura); o campo de e-mail já foi limpo.</li>
+        <li>O bloco some quando o próximo envio começa; nada de auto-dismiss que roube o aviso.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: C18/C29 <code>.ms-alerta.ms-alerta--sucesso.ms-alerta--auth.ms-alerta--status</code> + <code>.ms-conv-enviado</code>; C1 <code>.ms-btn--secundario</code>.</li>
+        <li>Tokens: <code>--cor-sucesso-fundo</code>, <code>--cor-sucesso-borda</code>, <code>--cor-sucesso</code> (título/ícone), <code>--cor-texto</code> (corpo). Contraste medido: corpo/sucesso-fundo 12,73:1 (escuro) · 15,16:1 (claro); título/sucesso-fundo 8,95:1 · 5,61:1.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C45 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c45" aria-labelledby="c45-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C45</p>
+    <h3 id="c45-t">Seção «Convites desta mesa»</h3>
+    <p class="ds-comp__desc"><code>h2</code> «Convites desta mesa» + <b>[Atualizar]</b> (secundário, 44) e uma <code>&lt;ul class="ms-conv-lista"&gt;</code> de linhas-cartão (C46) com 8 px entre si. Em ≥ 720 o botão fica à direita do <code>h2</code>. Estados: <b>lista</b> · <b>vazia</b> (C16 dentro de cartão C7: ícone, «Nenhum convite ainda» e o texto) · <b>carregando</b> (<code>role="status" aria-busy="true"</code> + texto visível «Carregando os convites» + linhas de esqueleto <code>aria-hidden</code>, C17) · <b>erro</b> (C7 + C16 com ícone de alerta, «Não consegui carregar os convites», «Tente de novo em instantes.» e [Tentar de novo] 48) · <b>offline</b> (banner C29 <code>--aviso</code> + selo C13 <code>--cache</code> «guardado no aparelho» e ações das linhas <code>disabled</code>). <code>h2</code> com <code>id="h-lista"</code> e <code>&lt;section aria-labelledby="h-lista"&gt;</code>; a lista é <code>ul/li</code> (não é tabela).</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C45 · seção e lista de convites — escuro">
+    <div style="width:420px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · lista — cabeçalho + [Atualizar] (44) + linha C46</span>
+      <section class="ms-conv-secao" aria-labelledby="c45-h1" style="margin-top:6px">
+        <div class="ms-conv-lista-cab">
+          <div class="ms-conv-lista-cab__t"><h2 class="ms-conv-secao__titulo" id="c45-h1">Convites desta mesa</h2></div>
+          <button type="button" class="ms-btn ms-btn--secundario" data-medir="c45-atualizar">Atualizar</button>
+        </div>
+        <ul class="ms-conv-lista">
+        <li class="ms-conv-linha">
+          <div class="ms-conv-linha__corpo">
+            <div class="ms-conv-linha__topo">
+              <h3 class="ms-conv-linha__email" tabindex="-1">ana@exemplo.com</h3>
+              <span class="ms-selo ms-selo--pendente">Pendente</span>
+            </div>
+            <p class="ms-conv-linha__nota">«Ana»</p>
+            <p class="ms-conv-linha__meta">enviado 30/12, 18:20 · vale até 06/01, 18:20</p>
+          </div>
+          <div class="ms-conv-linha__acoes"><button type="button" class="ms-btn ms-btn--secundario" aria-label="Reenviar convite para ana@exemplo.com">Reenviar</button><button type="button" class="ms-btn ms-btn--perigo" aria-label="Revogar convite para ana@exemplo.com">Revogar</button></div>
+        </li>
+        </ul>
+      </section>
+    </div>
+    <div style="width:420px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · vazia — C16 dentro de C7</span>
+      <section class="ms-cartao" style="margin-top:6px">
+        <div class="ms-vazio ms-vazio--compacto">
+          <span class="ms-vazio__icone"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-handout"></use></svg></span>
+          <h3 class="ms-vazio__titulo">Nenhum convite ainda</h3>
+          <p class="ms-vazio__texto">Convide jogadores pelo e-mail. O convite chega como link para entrar na mesa.</p>
+        </div>
+      </section>
+    </div>
+    <div style="width:420px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · carregando — role=status, aria-busy, texto visível</span>
+      <div class="ms-esqueleto-lista" role="status" aria-busy="true" style="margin-top:6px">
+        <p class="ms-conv-lista__carregando">Carregando os convites</p>
+        <div class="ms-esqueleto-lista__linha" aria-hidden="true"><div><span class="ms-esqueleto ms-esqueleto--titulo"></span><span class="ms-esqueleto ms-esqueleto--texto-2"></span></div></div>
+        <div class="ms-esqueleto-lista__linha" aria-hidden="true"><div><span class="ms-esqueleto ms-esqueleto--titulo"></span><span class="ms-esqueleto ms-esqueleto--texto-2"></span></div></div>
+        <div class="ms-esqueleto-lista__linha" aria-hidden="true"><div><span class="ms-esqueleto ms-esqueleto--titulo"></span><span class="ms-esqueleto ms-esqueleto--texto-2"></span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C45 · seção e lista de convites — claro">
+    <div style="width:420px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · erro — C7 + C16 (ícone de alerta) + [Tentar de novo] (48)</span>
+      <section class="ms-cartao" style="margin-top:6px">
+        <div class="ms-vazio ms-vazio--compacto">
+          <span class="ms-vazio__icone"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-alerta"></use></svg></span>
+          <h3 class="ms-vazio__titulo">Não consegui carregar os convites</h3>
+          <p class="ms-vazio__texto">Tente de novo em instantes.</p>
+          <a class="ms-btn ms-btn--48 ms-btn--secundario ms-btn--bloco" href="#c45">Tentar de novo</a>
+        </div>
+      </section>
+    </div>
+    <div style="width:420px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · offline — banner role=status (--aviso) + selo --cache + ações disabled</span>
+      <div class="ms-alerta ms-alerta--aviso ms-alerta--status ms-alerta--compacto" role="status" style="margin-top:6px">
+        <svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-alerta"></use></svg>
+        <div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico"><b>Sem conexão.</b> Mostrando os convites guardados neste aparelho.</p></div>
+      </div>
+      <section class="ms-conv-secao" aria-labelledby="c45-h2" style="margin-top:8px">
+        <div class="ms-conv-lista-cab">
+          <div class="ms-conv-lista-cab__t"><h2 class="ms-conv-secao__titulo" id="c45-h2">Convites desta mesa</h2><span class="ms-selo ms-selo--cache">guardado no aparelho</span></div>
+          <button type="button" class="ms-btn ms-btn--secundario" disabled aria-describedby="c45-off-2">Atualizar</button>
+        </div>
+        <p class="ms-nota" id="c45-off-2">Reconecte para atualizar ou agir nos convites.</p>
+        <ul class="ms-conv-lista">
+        <li class="ms-conv-linha">
+          <div class="ms-conv-linha__corpo">
+            <div class="ms-conv-linha__topo">
+              <h3 class="ms-conv-linha__email" tabindex="-1">ana@exemplo.com</h3>
+              <span class="ms-selo ms-selo--pendente">Pendente</span>
+            </div>
+            <p class="ms-conv-linha__nota">«Ana»</p>
+            <p class="ms-conv-linha__meta">enviado 30/12, 18:20 · vale até 06/01, 18:20</p>
+          </div>
+          <div class="ms-conv-linha__acoes"><button type="button" class="ms-btn ms-btn--secundario" aria-label="Reenviar convite para ana@exemplo.com" disabled>Reenviar</button><button type="button" class="ms-btn ms-btn--perigo" aria-label="Revogar convite para ana@exemplo.com" disabled>Revogar</button></div>
+        </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C45 · Seção «Convites desta mesa»</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;section class="ms-conv-secao" aria-labelledby="h-lista"&gt;
+  &lt;div class="ms-conv-lista-cab"&gt;
+    &lt;div class="ms-conv-lista-cab__t"&gt;
+      &lt;h2 class="ms-conv-secao__titulo" id="h-lista"&gt;Convites desta mesa&lt;/h2&gt;
+      &lt;!-- offline: &lt;span class="ms-selo ms-selo--cache"&gt;guardado no aparelho&lt;/span&gt; --&gt;
+    &lt;/div&gt;
+    &lt;button class="ms-btn ms-btn--secundario"&gt;Atualizar&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;ul class="ms-conv-lista"&gt;…li.ms-conv-linha (C46)…&lt;/ul&gt;
+&lt;/section&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li>Lista comum <code>ul/li</code> (não é tabela); <code>h2</code> com <code>id</code> e <code>section aria-labelledby</code>.</li>
+        <li>Carregando: <code>role="status" aria-busy="true"</code> com texto visível «Carregando os convites» + esqueletos <code>aria-hidden="true"</code> (nunca só blocos cinza).</li>
+        <li>Offline: banner <code>role="status"</code> (não é erro novo) + selo <code>--cache</code> + ações <code>disabled</code>.</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>[Atualizar] refaz o GET sem toast quando nada mudou; a lista também recarrega ao voltar o foco/visibilidade da janela.</li>
+        <li>Em ≥ 720 o botão fica à direita do <code>h2</code> (<code>justify-content: space-between; flex-wrap: wrap</code>).</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-conv-secao</code>, <code>.ms-conv-lista-cab</code>, <code>.ms-conv-lista-cab__t</code>, <code>.ms-conv-secao__titulo</code>, <code>.ms-conv-lista</code>, <code>.ms-conv-lista__carregando</code> + C7, C16, C17, C18/C29, C13 <code>--cache</code>.</li>
+        <li>Tokens: <code>--cor-superficie-1</code>, <code>--cor-linha</code>, <code>--cor-texto</code> / <code>-2</code>, <code>--cor-aviso*</code>, <code>--cor-primaria-suave</code>, <code>--esp-2/3/4</code>.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C46 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c46" aria-labelledby="c46-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C46</p>
+    <h3 id="c46-t">Linha de convite</h3>
+    <p class="ds-comp__desc">Cartão com o <b>e-mail em <code>h3</code></b> (<code>tabindex="-1"</code> para receber foco depois de revogar), o <b>selo C13</b> à direita e a meta em <code>--cor-texto-3</code>; a nota do GM aparece quando há (<code>--cor-texto-2</code>), e o aviso «o e-mail não saiu — toque em Reenviar» usa <code>--cor-aviso</code> (quando <code>emailSent:false</code>). As ações ficam numa fileira própria: <b>[Reenviar]</b> (secundário) e <b>[Revogar]</b> (contorno destrutivo <code>.ms-btn--perigo</code>), com <code>aria-label</code> completo. <b>Selo C13 — nenhuma classe nova:</b> Pendente <code>--pendente</code> (tracejado), Aceito <code>--sucesso</code>, Revogado <code>--erro</code>, Expirado <code>--aviso</code>, legado <code>--pendente</code>; palavra + cor (o texto basta sozinho). Estados do palco: pendente · não saiu · reenviando · cooldown (60 s, <b>sem <code>aria-live</code> por segundo</b>) · confirmando (C47) · revogando · aceito · revogado · expirado · legado. Em ≥ 720 o corpo fica à esquerda e as ações à direita; textos longos quebram (<code>overflow-wrap:anywhere</code>) sem espremer os botões.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C46 · linha de convite — escuro">
+    <div style="width:336px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · pendente — [Reenviar] [Revogar]</span>
+      <ul class="ms-conv-lista" style="margin-top:6px">
+        <li class="ms-conv-linha">
+          <div class="ms-conv-linha__corpo">
+            <div class="ms-conv-linha__topo">
+              <h3 class="ms-conv-linha__email" tabindex="-1">ana@exemplo.com</h3>
+              <span class="ms-selo ms-selo--pendente">Pendente</span>
+            </div>
+            <p class="ms-conv-linha__nota">«Ana»</p>
+            
+            <p class="ms-conv-linha__meta">enviado 30/12, 18:20 · vale até 06/01, 18:20</p>
+          </div>
+          <div class="ms-conv-linha__acoes"><button type="button" class="ms-btn ms-btn--secundario" aria-label="Reenviar convite para ana@exemplo.com" data-medir="c46-reenviar">Reenviar</button><button type="button" class="ms-btn ms-btn--perigo" aria-label="Revogar convite para ana@exemplo.com" data-medir="c46-revogar">Revogar</button></div>
+        </li>
+      </ul>
+    </div>
+    <div style="width:336px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · pendente, e-mail não saiu — aviso em --cor-aviso</span>
+      <ul class="ms-conv-lista" style="margin-top:6px">
+        <li class="ms-conv-linha">
+          <div class="ms-conv-linha__corpo">
+            <div class="ms-conv-linha__topo">
+              <h3 class="ms-conv-linha__email" tabindex="-1">bia@exemplo.com</h3>
+              <span class="ms-selo ms-selo--pendente">Pendente</span>
+            </div>
+            
+            <p class="ms-conv-linha__aviso">o e-mail não saiu — toque em Reenviar</p>
+            <p class="ms-conv-linha__meta">criado em 30/12, 18:20 · vale até 06/01, 18:20</p>
+          </div>
+          <div class="ms-conv-linha__acoes"><button type="button" class="ms-btn ms-btn--secundario" aria-label="Reenviar convite para bia@exemplo.com">Reenviar</button><button type="button" class="ms-btn ms-btn--perigo" aria-label="Revogar convite para bia@exemplo.com">Revogar</button></div>
+        </li>
+      </ul>
+    </div>
+    <div style="width:336px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · reenviando — botão .is-carregando disabled</span>
+      <ul class="ms-conv-lista" style="margin-top:6px">
+        <li class="ms-conv-linha">
+          <div class="ms-conv-linha__corpo">
+            <div class="ms-conv-linha__topo">
+              <h3 class="ms-conv-linha__email" tabindex="-1">ana@exemplo.com</h3>
+              <span class="ms-selo ms-selo--pendente">Pendente</span>
+            </div>
+            
+            
+            <p class="ms-conv-linha__meta">enviado 30/12, 18:20 · vale até 06/01, 18:20</p>
+          </div>
+          <div class="ms-conv-linha__acoes"><button type="button" class="ms-btn ms-btn--secundario is-carregando" aria-busy="true" disabled aria-label="Reenviando convite para ana@exemplo.com"><span class="ms-girando" aria-hidden="true"></span>Reenviando…</button><button type="button" class="ms-btn ms-btn--perigo" aria-label="Revogar convite para ana@exemplo.com" disabled>Revogar</button></div>
+        </li>
+      </ul>
+    </div>
+    <div style="width:336px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · cooldown — «Reenviar em 0:45» disabled + aria-describedby</span>
+      <ul class="ms-conv-lista" style="margin-top:6px">
+        <li class="ms-conv-linha">
+          <div class="ms-conv-linha__corpo">
+            <div class="ms-conv-linha__topo">
+              <h3 class="ms-conv-linha__email" tabindex="-1">nova@exemplo.com</h3>
+              <span class="ms-selo ms-selo--pendente">Pendente</span>
+            </div>
+            
+            
+            <p class="ms-conv-linha__meta" id="c46-meta-cool">criado em 30/12, 20:02 · vale até 06/01, 20:02 · pode reenviar a partir de 20:03</p>
+          </div>
+          <div class="ms-conv-linha__acoes"><button type="button" class="ms-btn ms-btn--secundario" disabled aria-describedby="c46-meta-cool" aria-label="Reenviar convite para nova@exemplo.com — em 0:45">Reenviar em 0:45</button><button type="button" class="ms-btn ms-btn--perigo" aria-label="Revogar convite para nova@exemplo.com">Revogar</button></div>
+        </li>
+      </ul>
+    </div>
+    <div style="width:336px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · confirmando — o bloco C47 ocupa o lugar das ações (sem modal)</span>
+      <ul class="ms-conv-lista" style="margin-top:6px">
+        <li class="ms-conv-linha">
+          <div class="ms-conv-linha__corpo">
+            <div class="ms-conv-linha__topo">
+              <h3 class="ms-conv-linha__email" tabindex="-1">ana@exemplo.com</h3>
+              <span class="ms-selo ms-selo--pendente">Pendente</span>
+            </div>
+            <p class="ms-conv-linha__nota">«Ana»</p>
+            
+            <p class="ms-conv-linha__meta">enviado 30/12, 18:20 · vale até 06/01, 18:20</p>
+          </div>
+          <div class="ms-conv-confirmar" role="group" aria-label="Confirmar revogação"><p class="ms-conv-confirmar__texto">Revogar este convite? O link enviado por e-mail deixa de funcionar.</p><div class="ms-conv-confirmar__acoes"><button type="button" class="ms-btn ms-btn--destrutivo ms-btn--48">Revogar convite</button><button type="button" class="ms-btn ms-btn--secundario">Cancelar</button></div></div>
+        </li>
+      </ul>
+    </div>
+    <div style="width:336px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · revogando — destrutivo .is-carregando disabled</span>
+      <ul class="ms-conv-lista" style="margin-top:6px">
+        <li class="ms-conv-linha">
+          <div class="ms-conv-linha__corpo">
+            <div class="ms-conv-linha__topo">
+              <h3 class="ms-conv-linha__email" tabindex="-1">ana@exemplo.com</h3>
+              <span class="ms-selo ms-selo--pendente">Pendente</span>
+            </div>
+            
+            
+            <p class="ms-conv-linha__meta">enviado 30/12, 18:20 · vale até 06/01, 18:20</p>
+          </div>
+          <div class="ms-conv-linha__acoes"><button type="button" class="ms-btn ms-btn--destrutivo ms-btn--48 is-carregando" aria-busy="true" disabled aria-label="Revogando convite para ana@exemplo.com"><span class="ms-girando" aria-hidden="true"></span>Revogando…</button></div>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C46 · linha de convite — claro">
+    <div style="width:336px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · pendente</span>
+      <ul class="ms-conv-lista" style="margin-top:6px">
+        <li class="ms-conv-linha">
+          <div class="ms-conv-linha__corpo">
+            <div class="ms-conv-linha__topo">
+              <h3 class="ms-conv-linha__email" tabindex="-1">ana@exemplo.com</h3>
+              <span class="ms-selo ms-selo--pendente">Pendente</span>
+            </div>
+            <p class="ms-conv-linha__nota">«Ana»</p>
+            
+            <p class="ms-conv-linha__meta">enviado 30/12, 18:20 · vale até 06/01, 18:20</p>
+          </div>
+          <div class="ms-conv-linha__acoes"><button type="button" class="ms-btn ms-btn--secundario" aria-label="Reenviar convite para ana@exemplo.com">Reenviar</button><button type="button" class="ms-btn ms-btn--perigo" aria-label="Revogar convite para ana@exemplo.com">Revogar</button></div>
+        </li>
+      </ul>
+    </div>
+    <div style="width:336px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · aceito — histórico, sem ações</span>
+      <ul class="ms-conv-lista" style="margin-top:6px">
+        <li class="ms-conv-linha">
+          <div class="ms-conv-linha__corpo">
+            <div class="ms-conv-linha__topo">
+              <h3 class="ms-conv-linha__email" tabindex="-1">bia@exemplo.com</h3>
+              <span class="ms-selo ms-selo--sucesso">Aceito</span>
+            </div>
+            
+            
+            <p class="ms-conv-linha__meta">aceito em 30/12, 19:02 · por Bia</p>
+          </div>
+          
+        </li>
+      </ul>
+    </div>
+    <div style="width:336px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · revogado — [Convidar de novo]</span>
+      <ul class="ms-conv-lista" style="margin-top:6px">
+        <li class="ms-conv-linha">
+          <div class="ms-conv-linha__corpo">
+            <div class="ms-conv-linha__topo">
+              <h3 class="ms-conv-linha__email" tabindex="-1">davi@exemplo.com</h3>
+              <span class="ms-selo ms-selo--erro">Revogado</span>
+            </div>
+            
+            
+            <p class="ms-conv-linha__meta">revogado em 29/12, 16:45</p>
+          </div>
+          <div class="ms-conv-linha__acoes"><button type="button" class="ms-btn ms-btn--secundario" aria-label="Convidar de novo davi@exemplo.com" data-medir="c46-convidar-de-novo">Convidar de novo</button></div>
+        </li>
+      </ul>
+    </div>
+    <div style="width:336px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · expirado — [Convidar de novo]</span>
+      <ul class="ms-conv-lista" style="margin-top:6px">
+        <li class="ms-conv-linha">
+          <div class="ms-conv-linha__corpo">
+            <div class="ms-conv-linha__topo">
+              <h3 class="ms-conv-linha__email" tabindex="-1">caio@exemplo.com</h3>
+              <span class="ms-selo ms-selo--aviso">Expirado</span>
+            </div>
+            
+            
+            <p class="ms-conv-linha__meta">expirou em 28/12, 09:10</p>
+          </div>
+          <div class="ms-conv-linha__acoes"><button type="button" class="ms-btn ms-btn--secundario" aria-label="Convidar de novo caio@exemplo.com">Convidar de novo</button></div>
+        </li>
+      </ul>
+    </div>
+    <div style="width:336px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · legado — «Convite por link (anterior)», só [Revogar]</span>
+      <ul class="ms-conv-lista" style="margin-top:6px">
+        <li class="ms-conv-linha">
+          <div class="ms-conv-linha__corpo">
+            <div class="ms-conv-linha__topo">
+              <h3 class="ms-conv-linha__email" tabindex="-1">Convite por link (anterior)</h3>
+              <span class="ms-selo ms-selo--pendente">Pendente</span>
+            </div>
+            
+            
+            <p class="ms-conv-linha__meta">criado em 29/12, 10:00 · expira em 01/01, 10:00</p>
+          </div>
+          <div class="ms-conv-linha__acoes"><button type="button" class="ms-btn ms-btn--perigo" aria-label="Revogar convite para o convite por link">Revogar</button></div>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C46 · Linha de convite</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;li class="ms-conv-linha"&gt;
+  &lt;div class="ms-conv-linha__corpo"&gt;
+    &lt;div class="ms-conv-linha__topo"&gt;
+      &lt;h3 class="ms-conv-linha__email" tabindex="-1"&gt;ana@exemplo.com&lt;/h3&gt;
+      &lt;span class="ms-selo ms-selo--pendente"&gt;Pendente&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;p class="ms-conv-linha__nota"&gt;«Ana»&lt;/p&gt;
+    &lt;!-- opcional: &lt;p class="ms-conv-linha__aviso"&gt;o e-mail não saiu — toque em Reenviar&lt;/p&gt; --&gt;
+    &lt;p class="ms-conv-linha__meta" id="meta-c1"&gt;enviado 30/12, 18:20 · vale até 06/01, 18:20&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div class="ms-conv-linha__acoes"&gt;
+    &lt;button class="ms-btn ms-btn--secundario" aria-label="Reenviar convite para {email}"&gt;Reenviar&lt;/button&gt;
+    &lt;button class="ms-btn ms-btn--perigo" aria-label="Revogar convite para {email}"&gt;Revogar&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/li&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li>Nomes acessíveis completos: <code>aria-label="Reenviar convite para {email}"</code>, <code>aria-label="Revogar convite para {email}"</code>, <code>aria-label="Convidar de novo {email}"</code>.</li>
+        <li>No cooldown: <code>aria-label="Reenviar convite para {email} — em 0:45"</code>, <code>disabled</code> e <code>aria-describedby</code> → meta; o anúncio é uma vez no início e uma vez no fim («Pode reenviar para {email} de novo.» em <code>role=status</code>) — <b>nunca <code>aria-live</code> por segundo</b>.</li>
+        <li>Depois de revogar: o foco vai para o <code>h3</code> da linha (<code>tabindex="-1"</code>) e «Convite revogado.» é <code>role="status"</code>.</li>
+        <li>Selo: palavra + cor; a cor nunca é o único sinal.</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>Ordem em cada linha: [Reenviar] → [Revogar] (→ no confirmar, [Cancelar] recebe o foco inicial; <kbd>Esc</kbd> cancela e devolve ao [Revogar]).</li>
+        <li>No 360: ações com <code>flex: 1 1 120px</code> (dois botões lado a lado; descem se não couber). Em ≥ 720: corpo à esquerda, ações à direita, botões <code>flex: none</code>.</li>
+        <li>E-mail de 253 chars e apelido de 40 quebram sem estourar; os botões nunca são espremidos.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-conv-linha</code>, <code>__corpo</code>, <code>__topo</code>, <code>__email</code>, <code>__nota</code>, <code>__meta</code>, <code>__aviso</code>, <code>__acoes</code> + C13 <code>.ms-selo--pendente|--sucesso|--erro|--aviso</code> + C1 <code>.ms-btn--perigo</code>.</li>
+        <li>Tokens: <code>--cor-superficie-1</code>, <code>--cor-linha</code>, <code>--cor-texto</code> / <code>-2</code> / <code>-3</code>, <code>--cor-aviso</code>, <code>--cor-destrutivo-borda</code> (texto e borda do [Revogar]; 6,68:1 escuro · 5,45:1 claro), <code>--cor-erro-fundo</code> (hover do [Revogar]; 6,50 / 4,88), <code>--raio-md</code>.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C47 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c47" aria-labelledby="c47-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C47</p>
+    <h3 id="c47-t">Confirmação inline de revogar</h3>
+    <p class="ds-comp__desc"><b>Sem modal (ED-26):</b> a linha troca as ações por um bloco <code>role="group" aria-label="Confirmar revogação"</code> dentro da própria linha, com fundo <code>--cor-erro-fundo</code> e borda <code>--cor-erro-borda</code>: a pergunta em negrito «Revogar este convite? O link enviado por e-mail deixa de funcionar.», <b>[Revogar convite]</b> (C1 destrutivo cheio, 48) e <b>[Cancelar]</b> (secundário, 44). <b>O foco inicial vai para [Cancelar]</b>; <kbd>Esc</kbd> cancela e devolve o foco ao [Revogar] da linha; <kbd>Enter</kbd> em [Revogar convite] confirma. No 360 os botões empilham (largura total; destrutivo 48, Cancelar 44); em ≥ 720 ficam em linha, alinhados à esquerda. Depois de confirmar, o destrutivo vira «Revogando…» <code>disabled</code> <code>.is-carregando</code>; no <code>204</code> o selo vira Revogado, a meta «revogado em 30/12, 20:02», a ação [Convidar de novo] e o foco vai ao <code>h3</code> da linha.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C47 · confirmação inline de revogar — escuro">
+    <div style="width:420px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · confirmando — role=group, foco inicial em [Cancelar]</span>
+      <ul class="ms-conv-lista" style="margin-top:6px">
+        <li class="ms-conv-linha">
+          <div class="ms-conv-linha__corpo">
+            <div class="ms-conv-linha__topo"><h3 class="ms-conv-linha__email" tabindex="-1">ana@exemplo.com</h3><span class="ms-selo ms-selo--pendente">Pendente</span></div>
+            <p class="ms-conv-linha__nota">«Ana»</p>
+            <p class="ms-conv-linha__meta">enviado 30/12, 18:20 · vale até 06/01, 18:20</p>
+          </div>
+          <div class="ms-conv-confirmar" role="group" aria-label="Confirmar revogação">
+            <p class="ms-conv-confirmar__texto">Revogar este convite? O link enviado por e-mail deixa de funcionar.</p>
+            <div class="ms-conv-confirmar__acoes">
+              <button type="button" class="ms-btn ms-btn--destrutivo ms-btn--48" aria-label="Confirmar revogação do convite para ana@exemplo.com" data-medir="c47-revogar-convite">Revogar convite</button>
+              <button type="button" class="ms-btn ms-btn--secundario is-foco" aria-label="Cancelar revogação do convite para ana@exemplo.com" data-medir="c47-cancelar">Cancelar</button>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C47 · confirmação inline de revogar — claro">
+    <div style="width:420px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · confirmando — mesma caixa, sem modal</span>
+      <ul class="ms-conv-lista" style="margin-top:6px">
+        <li class="ms-conv-linha">
+          <div class="ms-conv-linha__corpo">
+            <div class="ms-conv-linha__topo"><h3 class="ms-conv-linha__email" tabindex="-1">ana@exemplo.com</h3><span class="ms-selo ms-selo--pendente">Pendente</span></div>
+            <p class="ms-conv-linha__nota">«Ana»</p>
+            <p class="ms-conv-linha__meta">enviado 30/12, 18:20 · vale até 06/01, 18:20</p>
+          </div>
+          <div class="ms-conv-confirmar" role="group" aria-label="Confirmar revogação">
+            <p class="ms-conv-confirmar__texto">Revogar este convite? O link enviado por e-mail deixa de funcionar.</p>
+            <div class="ms-conv-confirmar__acoes">
+              <button type="button" class="ms-btn ms-btn--destrutivo ms-btn--48" aria-label="Confirmar revogação do convite para ana@exemplo.com">Revogar convite</button>
+              <button type="button" class="ms-btn ms-btn--secundario" aria-label="Cancelar revogação do convite para ana@exemplo.com">Cancelar</button>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div style="width:420px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · revogando — destrutivo .is-carregando disabled</span>
+      <ul class="ms-conv-lista" style="margin-top:6px">
+        <li class="ms-conv-linha">
+          <div class="ms-conv-linha__corpo">
+            <div class="ms-conv-linha__topo"><h3 class="ms-conv-linha__email" tabindex="-1">ana@exemplo.com</h3><span class="ms-selo ms-selo--pendente">Pendente</span></div>
+            <p class="ms-conv-linha__meta">enviado 30/12, 18:20 · vale até 06/01, 18:20</p>
+          </div>
+          <div class="ms-conv-confirmar" role="group" aria-label="Confirmar revogação">
+            <p class="ms-conv-confirmar__texto">Revogar este convite? O link enviado por e-mail deixa de funcionar.</p>
+            <div class="ms-conv-confirmar__acoes">
+              <button type="button" class="ms-btn ms-btn--destrutivo ms-btn--48 is-carregando" aria-busy="true" disabled aria-label="Revogando convite para ana@exemplo.com"><span class="ms-girando" aria-hidden="true"></span>Revogando…</button>
+              <button type="button" class="ms-btn ms-btn--secundario" disabled>Cancelar</button>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C47 · Confirmação inline de revogar</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ms-conv-confirmar" role="group" aria-label="Confirmar revogação"&gt;
+  &lt;p class="ms-conv-confirmar__texto"&gt;Revogar este convite? O link enviado por e-mail deixa de funcionar.&lt;/p&gt;
+  &lt;div class="ms-conv-confirmar__acoes"&gt;
+    &lt;button class="ms-btn ms-btn--destrutivo ms-btn--48"
+      aria-label="Confirmar revogação do convite para ana@exemplo.com"&gt;Revogar convite&lt;/button&gt;
+    &lt;button class="ms-btn ms-btn--secundario"
+      aria-label="Cancelar revogação do convite para ana@exemplo.com"&gt;Cancelar&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li><code>role="group"</code> + <code>aria-label="Confirmar revogação"</code> (o leitor lê o grupo pelo nome); <b>sem <code>aria-live</code></b>.</li>
+        <li>Nenhum <code>dialog</code>/<code>role="dialog"</code> existe no fluxo (ED-26).</li>
+        <li>Erro de revogação usa <code>role="alert"</code> fora do bloco; sucesso usa <code>role="status"</code> («Convite revogado.»).</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li><b>Foco inicial em [Cancelar]</b> (rota segura); <kbd>Esc</kbd> cancela e devolve o foco ao [Revogar] da linha; <kbd>Enter</kbd> em [Revogar convite] confirma.</li>
+        <li>360: botões empilhados (largura total; destrutivo 48, Cancelar 44). ≥ 720: em linha, alinhados à esquerda.</li>
+        <li>Depois do 204: selo Revogado, meta com a data/hora, ação [Convidar de novo], foco no <code>h3</code> da linha.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-conv-confirmar</code>, <code>__texto</code>, <code>__acoes</code> + C1 <code>.ms-btn--destrutivo</code> + <code>--48</code>; C1 <code>.ms-btn--secundario</code> (44).</li>
+        <li>Tokens: <code>--cor-erro-fundo</code>, <code>--cor-erro-borda</code>, <code>--cor-texto</code> (pergunta), <code>--cor-destrutivo</code> / <code>--cor-destrutivo-borda</code> / <code>--cor-texto-sobre-destrutivo</code>, <code>--raio-md</code>, <code>--esp-2/3</code>.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C48 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c48" aria-labelledby="c48-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C48</p>
+    <h3 id="c48-t">Cartão de dados do convite (prévia)</h3>
+    <p class="ds-comp__desc">A <code>&lt;dl class="ms-conv-dados"&gt;</code> da prévia: <b>Mesa</b> · <b>Seu papel</b> (selo C13 <code>--info</code> «Jogador») · <b>Para</b> (e-mail mascarado, texto simples — <b>sem <code>title</code></b> com o endereço completo) · <b>Validade</b> (data absoluta). Rótulo em 80 px (<code>--cor-texto-2</code>, 13 px forte) + valor (<code>--cor-texto</code>, 15 px, <code>overflow-wrap:anywhere</code>). <b>Superfície:</b> <code>--cor-superficie-1</code> no 360 (sobre o fundo) e <b><code>--cor-superficie-2</code> em ≥ 720</b>, dentro do cartão da página (que já é S1). Em ≥ 720 o cartão público tem <code>--largura-convite-cartao</code> (<b>560 px</b>, token novo da 2.14) via <code>.ms-conv-publico .ms-auth__cartao.ms-conv-cartao</code>; no 360 é fluido. Mesa de 120 caracteres quebra sem estourar.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C48 · cartão de dados — escuro">
+    <div style="width:336px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · 360 — S1 sobre o fundo</span>
+      <dl class="ms-conv-dados" style="margin-top:6px">
+        <div class="ms-conv-dados__linha"><dt class="ms-conv-dados__rot">Mesa</dt><dd class="ms-conv-dados__val">Crônicas do Vale</dd></div>
+        <div class="ms-conv-dados__linha"><dt class="ms-conv-dados__rot">Seu papel</dt><dd class="ms-conv-dados__val"><span class="ms-selo ms-selo--info">Jogador</span></dd></div>
+        <div class="ms-conv-dados__linha"><dt class="ms-conv-dados__rot">Para</dt><dd class="ms-conv-dados__val">a•••@exemplo.com</dd></div>
+        <div class="ms-conv-dados__linha"><dt class="ms-conv-dados__rot">Validade</dt><dd class="ms-conv-dados__val">até 06/01/2027, 20:00</dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C48 · cartão de dados — claro">
+    <div style="max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · ≥ 720 — cartão público de 560 px (.ms-conv-cartao), dados em S2</span>
+      <div class="ms-auth ms-conv-publico" style="width:760px;max-width:100%;min-height:0;border:1px solid var(--cor-linha);border-radius:var(--raio-md);overflow:hidden;margin-top:6px">
+        <main class="ms-auth__principal">
+          <div class="ms-auth__cartao ms-conv-cartao">
+            <span class="ms-auth__marca"><svg class="ms-auth__marca-simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth__marca-nome">Mestral</span></span>
+            <div class="ms-auth__cabeca">
+              <p class="ms-auth__kicker">Convite</p>
+              <h1 class="ms-auth__titulo" tabindex="-1">Você foi convidado para «Crônicas do Vale»</h1>
+            </div>
+            <dl class="ms-conv-dados">
+              <div class="ms-conv-dados__linha"><dt class="ms-conv-dados__rot">Mesa</dt><dd class="ms-conv-dados__val">Crônicas do Vale — a mesa que continua depois do último inverno, com o vale inteiro ainda por explorar</dd></div>
+              <div class="ms-conv-dados__linha"><dt class="ms-conv-dados__rot">Seu papel</dt><dd class="ms-conv-dados__val"><span class="ms-selo ms-selo--info">Jogador</span></dd></div>
+              <div class="ms-conv-dados__linha"><dt class="ms-conv-dados__rot">Para</dt><dd class="ms-conv-dados__val">a•••@exemplo.com</dd></div>
+              <div class="ms-conv-dados__linha"><dt class="ms-conv-dados__rot">Validade</dt><dd class="ms-conv-dados__val">até 06/01/2027, 20:00</dd></div>
+            </dl>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C48 · Cartão de dados do convite (prévia)</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;dl class="ms-conv-dados"&gt;
+  &lt;div class="ms-conv-dados__linha"&gt;&lt;dt class="ms-conv-dados__rot"&gt;Mesa&lt;/dt&gt;&lt;dd class="ms-conv-dados__val"&gt;Crônicas do Vale&lt;/dd&gt;&lt;/div&gt;
+  &lt;div class="ms-conv-dados__linha"&gt;&lt;dt&gt;Seu papel&lt;/dt&gt;&lt;dd&gt;&lt;span class="ms-selo ms-selo--info"&gt;Jogador&lt;/span&gt;&lt;/dd&gt;&lt;/div&gt;
+  &lt;div class="ms-conv-dados__linha"&gt;&lt;dt&gt;Para&lt;/dt&gt;&lt;dd&gt;a•••@exemplo.com&lt;/dd&gt;&lt;/div&gt;
+  &lt;div class="ms-conv-dados__linha"&gt;&lt;dt&gt;Validade&lt;/dt&gt;&lt;dd&gt;até 06/01/2027, 20:00&lt;/dd&gt;&lt;/div&gt;
+&lt;/dl&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li>Lista de definição nativa (<code>dl</code>/<code>dt</code>/<code>dd</code>): o leitor anuncia termo e valor em pares.</li>
+        <li>O selo «Jogador» é C13 <code>--info</code> (redundante com a palavra). O e-mail mascarado é texto simples — <b>sem <code>title</code></b> com o completo (não exponha o endereço de quem convida).</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>Sem controles; só texto. O <code>h1</code> da página é o destino de foco (<code>tabindex="-1"</code>), não o <code>dl</code>.</li>
+        <li>Superfície: S1 no 360; S2 em ≥ 720 (dentro do cartão público, que já é S1).</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-conv-dados</code>, <code>__linha</code>, <code>__rot</code>, <code>__val</code>; moldura pública <code>.ms-auth.ms-conv-publico</code> + <code>.ms-auth__cartao.ms-conv-cartao</code> (max-width <code>--largura-convite-cartao</code> 560 px em ≥ 720); C13 <code>--info</code>; C24.</li>
+        <li>Tokens: <code>--largura-convite-cartao</code> (novo), <code>--cor-superficie-1</code> / <code>-2</code>, <code>--cor-linha</code>, <code>--cor-texto</code> / <code>-2</code>, <code>--cor-info*</code>, <code>--raio-md</code>, <code>--esp-3/4</code>.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C49 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c49" aria-labelledby="c49-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C49</p>
+    <h3 id="c49-t">Aviso de sessão no convite</h3>
+    <p class="ds-comp__desc">Três leituras do estado de sessão na tela pública do convite: <b>(a)</b> mesmo e-mail — <code>.ms-conv-sessao</code> em <code>--info</code> (borda esquerda 4 px <code>--cor-info</code>, fundo <code>--cor-info-fundo</code>), título «Você está conectado como Léo (leo@exemplo.com).» e corpo ««Entrar nesta mesa» usa a sua conta atual — sem criar conta nova.»; <b>(b)</b> outro e-mail — variante <code>.ms-conv-sessao--aviso</code> com «Este convite foi enviado para a•••@exemplo.com.» + «Você está conectado como Nina (nina@outro.com). «Entrar nesta mesa» usa a sua conta atual.»; <b>(c)</b> já membro — <b>não usa caixa</b>: o <code>h1</code> é «Você já está nesta mesa» + apoio «Sua conta já participa de «Crônicas do Vale» como Jogador.» + <code>[Ir para a mesa]</code>. Todos são <code>role="status"</code> (lido ao terminar a prévia; <b>não recebe foco</b>), depois do C48 e antes das ações.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C49 · aviso de sessão — escuro">
+    <div style="width:480px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · (a) conectado como — --info</span>
+      <div class="ms-conv-sessao" role="status" style="margin-top:6px">
+        <p class="ms-conv-sessao__titulo">Você está conectado como Léo (leo@exemplo.com).</p>
+        <p class="ms-conv-sessao__texto">«Entrar nesta mesa» usa a sua conta atual — sem criar conta nova.</p>
+      </div>
+    </div>
+    <div style="width:480px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · (b) convite para outro e-mail — --aviso</span>
+      <div class="ms-conv-sessao ms-conv-sessao--aviso" role="status" style="margin-top:6px">
+        <p class="ms-conv-sessao__titulo">Este convite foi enviado para a•••@exemplo.com.</p>
+        <p class="ms-conv-sessao__texto">Você está conectado como Nina (nina@outro.com). «Entrar nesta mesa» usa a sua conta atual.</p>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C49 · aviso de sessão — claro">
+    <div style="width:480px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · (b) aviso — --aviso</span>
+      <div class="ms-conv-sessao ms-conv-sessao--aviso" role="status" style="margin-top:6px">
+        <p class="ms-conv-sessao__titulo">Este convite foi enviado para a•••@exemplo.com.</p>
+        <p class="ms-conv-sessao__texto">Você está conectado como Nina (nina@outro.com). «Entrar nesta mesa» usa a sua conta atual.</p>
+      </div>
+    </div>
+    <div style="width:480px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · (c) já é membro — sem caixa: h1 + apoio + [Ir para a mesa]</span>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:6px">
+        <h1 class="ms-auth__titulo" tabindex="-1">Você já está nesta mesa</h1>
+        <p class="ms-auth__apoio">Sua conta já participa de «Crônicas do Vale» como Jogador.</p>
+        <a class="ms-btn ms-btn--48 ms-btn--primario ms-btn--bloco" href="#c49">Ir para a mesa</a>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C49 · Aviso de sessão no convite</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ms-conv-sessao" role="status"&gt;
+  &lt;p class="ms-conv-sessao__titulo"&gt;Você está conectado como Léo (leo@exemplo.com).&lt;/p&gt;
+  &lt;p class="ms-conv-sessao__texto"&gt;«Entrar nesta mesa» usa a sua conta atual — sem criar conta nova.&lt;/p&gt;
+&lt;/div&gt;
+&lt;!-- (b) --&gt; &lt;div class="ms-conv-sessao ms-conv-sessao--aviso" role="status"&gt;…&lt;/div&gt;
+&lt;!-- (c) --&gt; &lt;h1 class="ms-auth__titulo" tabindex="-1"&gt;Você já está nesta mesa&lt;/h1&gt; + apoio + [Ir para a mesa]</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li><code>role="status"</code> (lido ao terminar a prévia; não recebe foco).</li>
+        <li>O título é a frase inteira — o leitor de tela lê o aviso; o corpo fica em <code>--cor-texto</code>.</li>
+        <li>(c) não usa caixa de alerta: o <code>h1</code> («Você já está nesta mesa») carrega o estado; ação única [Ir para a mesa].</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>Fica depois do C48 e antes das ações da prévia; não é focável e não intercepta Tab.</li>
+        <li>Em (b), a crítica registrada (não aplicada) é a hierarquia: o G1 fixa [Entrar nesta mesa] como primária; trocar de conta é a alternativa ([Sair e usar outra conta]).</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-conv-sessao</code>, <code>__titulo</code>, <code>__texto</code>, <code>--aviso</code> + C24 <code>.ms-auth__titulo</code> / <code>.ms-auth__apoio</code> / C1 primário 48.</li>
+        <li>Tokens: <code>--cor-info</code>, <code>--cor-info-fundo</code>, <code>--cor-info-borda</code> (a); <code>--cor-aviso</code>, <code>--cor-aviso-fundo</code>, <code>--cor-aviso-borda</code> (b); <code>--cor-texto</code>, <code>--raio-md</code>, <code>--esp-3/4</code>. Contraste medido: aviso/sessão sobre fundo tingido 9,61/6,10 (a) e 10,95/6,36 sobre S1 (título em --cor-aviso).</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C50 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c50" aria-labelledby="c50-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C50</p>
+    <h3 id="c50-t">Tela do convite que não vale mais</h3>
+    <p class="ds-comp__desc">Um <b>404 único</b> para expirado / revogado / usado / inválido (ADR-0012): nada da mesa aparece. <code>h1</code> «Este convite não vale mais» (<code>tabindex="-1"</code>, focado ao abrir) → cartão C7 «Convite inválido» + «Ele pode ter expirado, sido revogado pelo mestre ou já ter sido usado.» → <code>&lt;p class="ms-conv-final__proximo"&gt;</code> «Peça a quem te convidou um novo convite pelo e-mail.» (fundo <code>--cor-primaria-suave</code>, borda <code>--cor-primaria</code>, negrito) → saídas: <b>deslogado</b> [Já tenho conta — entrar] (primário 48) + [Ir para o início] (secundário 48); <b>logado</b> só [Ir para Minhas campanhas] (primário 48). Variante <b>link incompleto</b>: <code>h1</code> «Link de convite incompleto» + corpo «Abra o e-mail de novo. Se o botão não funcionar, copie o endereço inteiro do e-mail e cole no navegador.» + a mesma frase-chave e saídas. O cartão público usa <code>--largura-convite-cartao</code> (560 px) em ≥ 720 (C48/C50); a tela cabe em 360 e em 1280×720.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C50 · convite que não vale mais — escuro">
+    <div style="width:336px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · não vale mais (deslogado) — duas saídas 48</span>
+      <div class="ms-conv-final" style="margin-top:6px">
+        <div class="ms-auth__cabeca">
+          <p class="ms-auth__kicker">Mestral</p>
+          <h1 class="ms-auth__titulo" tabindex="-1">Este convite não vale mais</h1>
+        </div>
+        <div class="ms-cartao">
+          <h2 class="ms-cartao__titulo">Convite inválido</h2>
+          <p class="ms-cartao__meta">Ele pode ter expirado, sido revogado pelo mestre ou já ter sido usado.</p>
+        </div>
+        <p class="ms-conv-final__proximo">Peça a quem te convidou um novo convite pelo e-mail.</p>
+        <div class="ms-auth__acoes">
+          <a class="ms-btn ms-btn--48 ms-btn--primario ms-btn--bloco" href="#c50" data-medir="c50-acao-primaria">Já tenho conta — entrar</a>
+          <a class="ms-btn ms-btn--48 ms-btn--secundario ms-btn--bloco" href="#c50" data-medir="c50-acao-secundaria">Ir para o início</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C50 · convite que não vale mais — claro">
+    <div style="width:336px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · link incompleto (deslogado) — mesmo esqueleto</span>
+      <div class="ms-conv-final" style="margin-top:6px">
+        <div class="ms-auth__cabeca">
+          <p class="ms-auth__kicker">Mestral</p>
+          <h1 class="ms-auth__titulo" tabindex="-1">Link de convite incompleto</h1>
+        </div>
+        <div class="ms-cartao">
+          <h2 class="ms-cartao__titulo">O endereço veio incompleto</h2>
+          <p class="ms-cartao__meta">Abra o e-mail de novo. Se o botão não funcionar, copie o endereço inteiro do e-mail e cole no navegador.</p>
+        </div>
+        <p class="ms-conv-final__proximo">Peça a quem te convidou um novo convite pelo e-mail.</p>
+        <div class="ms-auth__acoes">
+          <a class="ms-btn ms-btn--48 ms-btn--primario ms-btn--bloco" href="#c50">Já tenho conta — entrar</a>
+          <a class="ms-btn ms-btn--48 ms-btn--secundario ms-btn--bloco" href="#c50">Ir para o início</a>
+        </div>
+      </div>
+    </div>
+    <div style="width:336px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · logado — só [Ir para Minhas campanhas]</span>
+      <div class="ms-conv-final" style="margin-top:6px">
+        <div class="ms-auth__cabeca">
+          <p class="ms-auth__kicker">Mestral</p>
+          <h1 class="ms-auth__titulo" tabindex="-1">Este convite não vale mais</h1>
+        </div>
+        <div class="ms-cartao">
+          <h2 class="ms-cartao__titulo">Convite inválido</h2>
+          <p class="ms-cartao__meta">Ele pode ter expirado, sido revogado pelo mestre ou já ter sido usado.</p>
+        </div>
+        <p class="ms-conv-final__proximo">Peça a quem te convidou um novo convite pelo e-mail.</p>
+        <div class="ms-auth__acoes">
+          <a class="ms-btn ms-btn--48 ms-btn--primario ms-btn--bloco" href="#c50">Ir para Minhas campanhas</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C50 · Tela do convite que não vale mais</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ms-conv-final"&gt;
+  &lt;div class="ms-auth__cabeca"&gt;
+    &lt;p class="ms-auth__kicker"&gt;Mestral&lt;/p&gt;
+    &lt;h1 class="ms-auth__titulo" tabindex="-1"&gt;Este convite não vale mais&lt;/h1&gt;
+  &lt;/div&gt;
+  &lt;div class="ms-cartao"&gt;&lt;h2 class="ms-cartao__titulo"&gt;Convite inválido&lt;/h2&gt;&lt;p class="ms-cartao__meta"&gt;…&lt;/p&gt;&lt;/div&gt;
+  &lt;p class="ms-conv-final__proximo"&gt;Peça a quem te convidou um novo convite pelo e-mail.&lt;/p&gt;
+  &lt;div class="ms-auth__acoes"&gt;
+    &lt;a class="ms-btn ms-btn--48 ms-btn--primario ms-btn--bloco"&gt;Já tenho conta — entrar&lt;/a&gt;
+    &lt;a class="ms-btn ms-btn--48 ms-btn--secundario ms-btn--bloco"&gt;Ir para o início&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li><code>h1</code> com <code>tabindex="-1"</code>, focado ao abrir a rota (sem anel: destino de foco).</li>
+        <li>Um 404 único para expirado/revogado/usado/inválido (ADR-0012) — nada da mesa aparece; não revelar se o token existiu.</li>
+        <li>Saídas por sessão: deslogado = 2 ações (primário + secundário); logado = 1 ação; link incompleto = mesmo esqueleto com outro h1/corpo.</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>Ordem: <code>h1</code> → saída principal → saída secundária → rodapé (Licença e créditos).</li>
+        <li>Alvos 48 de altura; no 360 em bloco; em ≥ 720 dentro do cartão público de 560 px (<code>.ms-conv-cartao</code>), as ações ficam em linha.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-conv-final</code>, <code>.ms-conv-final__proximo</code>, <code>.ms-conv-nota</code> + C7 <code>.ms-cartao</code> / <code>.ms-cartao__titulo</code> / <code>.ms-cartao__meta</code> + C24 <code>.ms-auth__cabeca</code> / <code>.ms-auth__titulo</code> / <code>.ms-auth__acoes</code> + C1 primário/secundário 48; moldura <code>.ms-auth.ms-conv-publico</code> + <code>.ms-conv-cartao</code>.</li>
+        <li>Tokens: <code>--largura-convite-cartao</code> (560 px em ≥ 720), <code>--cor-primaria-suave</code> e <code>--cor-primaria</code> (frase-chave), <code>--cor-texto</code> / <code>-2</code>, <code>--cor-superficie-1/2</code>, <code>--cor-linha</code>, <code>--cor-primaria</code> (C1), <code>--raio-md</code>. Contraste: frase-chave sobre primária suave 10,78:1 (escuro) · 14,36:1 (claro).</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
 </section>
 
 <!-- ============================================================ 6 · CONSUMO -->
@@ -5518,6 +6865,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
         <tr><td>Ajuda de primeiro uso</td><td class="mut"><code>.ms-proximo-passo</code> + <code>.ms-passos</code> + <code>.ms-apontamento</code> (C19)</td></tr>
         <tr><td>Ajuda → «Este dispositivo» → Aparência (tema claro)</td><td class="mut"><code>.ms-tema</code> + <code>.ms-tema__opcao</code> (C22) num cartão; estado em <code>html[data-tema="claro"]</code> aplicado antes do paint</td></tr>
         <tr><td>Abertura: splash de cold start (web e mobile)</td><td class="mut"><code>.ms-splash</code> + <code>.ms-marca</code> + <code>.ms-marca__simbolo</code> (<code>#i-dado</code>) + <code>.ms-marca__nome</code> «Mestral» (C23) · <code>--splash-duracao</code> · <code>--splash-simbolo</code> · <code>--z-splash</code> · 1× por sessão (<code>sessionStorage.mestral.splash.visto</code>)</td></tr>
+        <tr><td>Convite por e-mail — aba Convites (GM) e telas públicas <code>/convite/:token</code> (C42–C50)</td><td class="mut"><code>.ms-campanha</code> + <code>.ms-cab*</code> + <code>.ms-conteudo*</code> + <code>.ms-pagina__*</code> (C42) · <code>.ms-conv-form</code> + <code>.ms-conv-mais</code> (C43) · <code>.ms-conv-enviado</code> (C44) · <code>.ms-conv-secao</code> + <code>.ms-conv-lista</code> (C45) · <code>.ms-conv-linha*</code> + <code>.ms-btn--perigo</code> (C46) · <code>.ms-conv-confirmar*</code> (C47) · <code>.ms-conv-dados*</code> + <code>.ms-conv-publico</code>/<code>.ms-conv-cartao</code> (C48) · <code>.ms-conv-sessao*</code> (C49) · <code>.ms-conv-final*</code> (C50) — CSS em <code>ux\18-invite-email-ui\css\extensoes-convite.css</code></td></tr>
         <tr><td>Auth v2 — telas públicas de conta (AV-01…AV-10)</td><td class="mut"><code>.ms-auth</code> + cartão (<code>.ms-auth__cartao</code>, C24) · <code>.ms-btn-google</code> (C25) · <code>.ms-campo-senha</code> (C26) · <code>.ms-req-senha</code> (C27) · <code>.ms-alerta--auth</code> (C28/C29) · <code>.ms-btn-link</code> (C30) · <code>.is-carregando</code>/<code>.ms-auth__esqueleto</code> (C31) · <code>.ms-auth-divisor</code> (C32) — CSS em <code>ux\14-auth-ui\css\auth-ui.css</code> (fonte única) e telas em <code>ux\04-wireframes</code> E1–E18, <code>ux\06-mockups</code> AV-01…AV-10 e <code>ux\07-prototipo</code></td></tr>
       </tbody>
     </table>
@@ -5555,16 +6903,16 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   <h2 id="verificacao-t">7 · Verificação — o que foi medido e o que ficou «Não verificado»</h2>
   <p class="ds-p"><b>Como este arquivo foi conferido:</b> servido por <code>python3 -m http.server</code> e aberto em <b>Chrome headless 159</b> em três larguras — <b>1440×1000</b> (desktop), <b>390×844</b> e <b>360×800</b> (emulação de dispositivo via CDP, 1×) — com o JS executando e recarga sem cache a cada ajuste. Contraste e alvos são calculados no próprio arquivo (<code>getComputedStyle</code> e <code>getBoundingClientRect</code>), <b>nos dois temas</b>: o JS mede com a página no escuro, repete com <code>data-tema="claro"</code> e devolve o tema escolhido na sequência. Os números foram lidos do navegador para o registro do card (<code>window.__medicao</code>).</p>
   <div class="ds-resumo" aria-label="Resumo da verificação">
-    <div><span>Tokens no <code>:root</code></span><b data-total-tokens>111</b></div>
-    <div><span>Componentes (C1–C41)</span><b data-total-componentes>41</b></div>
-    <div><span>Pares de contraste por tema</span><b>68 × 2</b></div>
-    <div><span>Alvos medidos por tema</span><b>31 × 2</b></div>
+    <div><span>Tokens no <code>:root</code></span><b data-total-tokens>112</b></div>
+    <div><span>Componentes (C1–C50)</span><b data-total-componentes>50</b></div>
+    <div><span>Pares de contraste por tema</span><b>75 × 2</b></div>
+    <div><span>Alvos medidos por tema</span><b>42 × 2</b></div>
     <div><span>Recursos externos</span><b>0</b></div>
   </div>
   <ul class="ds-lista-solta">
-    <li><b>Contraste — escuro:</b> 68 pares medidos no navegador (53 do DS + 7 do Auth v2 + 8 da exclusão de conta); <b>0 falhas</b>; menor razão de texto <b>4,68:1</b> (texto terciário sobre S3); menor razão de UI <b>3,17:1</b> (borda da caixa de consequência sobre fundo de erro / borda do selo de sucesso sobre fundo de sucesso); desabilitado isento em 4,07:1 (S2) e 4,89:1 (fundo); Google: rótulo 14,47:1 e borda 5,50:1 / 5,97:1.</li>
-    <li><b>Contraste — claro:</b> os mesmos 68 pares com <code>html[data-tema="claro"]</code>; <b>0 falhas</b>; menor razão de texto <b>4,92:1</b> (texto sobre destrutivo em hover; o lacre é o mesmo nos dois temas); menor razão de UI <b>3,27:1</b> (divisor forte sobre fundo); desabilitado isento em 3,35:1 (S2) e 2,70:1 (fundo do select travado). O âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel (1,73:1) — por isso o claro usa âmbar fundo <code>#82540a</code> (5,11:1 no fundo, 6,41:1 de texto claro sobre ele).</li>
-    <li><b>Alvos:</b> 31 elementos medidos com <code>getBoundingClientRect()</code> em cada tema (18 do DS + 5 do Auth v2: tema 44×44, Google 48, [Mostrar] 44×44, ação do alerta 44 e botão-link 44 + 8 da exclusão de conta: botão destrutivo 48, select 48, linha «Falta» 44, ação do diálogo 48, selo 44×44, [Entrar] 48, [Sua conta] 48 e [Sair] 48); menor lado <b>44 px</b>; <b>0 abaixo</b> do mínimo nos dois temas. No dock de 360 px: 5 × 72 × 56.</li>
+    <li><b>Contraste — escuro:</b> 75 pares medidos no navegador (53 do DS + 7 do Auth v2 + 8 da exclusão de conta + 7 do convite por e-mail); <b>0 falhas</b>; menor razão de texto <b>4,68:1</b> (texto terciário sobre S3); menor razão de UI <b>3,17:1</b> (borda da caixa de consequência sobre fundo de erro / borda do selo de sucesso sobre fundo de sucesso); desabilitado isento em 4,07:1 (S2) e 4,89:1 (fundo); Google: rótulo 14,47:1 e borda 5,50:1 / 5,97:1.</li>
+    <li><b>Contraste — claro:</b> os mesmos 75 pares com <code>html[data-tema="claro"]</code>; <b>0 falhas</b>; menor razão de texto <b>4,88:1</b> ([Revogar] contorno em hover sobre fundo de erro; o lacre é o mesmo nos dois temas; 4,92:1 no texto sobre destrutivo em hover); menor razão de UI <b>3,27:1</b> (divisor forte sobre fundo); desabilitado isento em 3,35:1 (S2) e 2,70:1 (fundo do select travado). O âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel (1,73:1) — por isso o claro usa âmbar fundo <code>#82540a</code> (5,11:1 no fundo, 6,41:1 de texto claro sobre ele).</li>
+    <li><b>Alvos:</b> 42 elementos medidos com <code>getBoundingClientRect()</code> em cada tema (18 do DS + 5 do Auth v2: tema 44×44, Google 48, [Mostrar] 44×44, ação do alerta 44 e botão-link 44 + 8 da exclusão de conta: botão destrutivo 48, select 48, linha «Falta» 44, ação do diálogo 48, selo 44×44, [Entrar] 48, [Sua conta] 48 e [Sair] 48 + 11 do convite: campo de e-mail 48, «Mais opções» 44, [Enviar convite] 48, [Atualizar] 44, [Reenviar] 44, [Revogar] 44, [Convidar de novo] 44, [Revogar convite] 48, [Cancelar] 44 e as duas ações públicas 48); menor lado <b>44 px</b>; <b>0 abaixo</b> do mínimo nos dois temas. No dock de 360 px: 5 × 72 × 56.</li>
     <li><b>Tema claro e C22:</b> clicar «Claro» na barra fixa ou no C22 troca <code>data-tema</code> no <code>&lt;html&gt;</code> (fundo computado <code>rgb(236,227,208)</code>), migra <code>aria-pressed</code> nos dois controles e grava <code>localStorage.mestral.tema="claro"</code>; setas ←/→ movem e selecionam; recarregando com o mesmo perfil a página já vem com <code>&lt;html data-tema="claro"&gt;</code> (script do <code>&lt;head&gt;</code>, antes do paint) e os controles sincronizados. Sem escolha salva, o padrão é o escuro. Nada de <code>prefers-color-scheme</code> automático.</li>
     <li><b>Sem recursos externos:</b> nenhuma requisição fora do próprio arquivo; CSS, JS e sprite SVG inline; fontes do sistema; o único <code>data:</code> é o chevron do <code>&lt;select&gt;</code>.</li>
     <li><b>Layout:</b> sem rolagem horizontal no documento em 1440, 390 e 360 px, nos dois temas (barra fixa com o alternador de tema cabe em 360: 62 px de altura, botões 90×44 e 81×44); tabelas e blocos de código rolam dentro do próprio contêiner quando não cabem; o compositor de duas linhas cabe em 360 px sem quebrar (48 + 48).</li>
@@ -5572,6 +6920,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     <li><b><code>prefers-reduced-motion</code>:</b> emulada via CDP (<code>Emulation.setEmulatedMedia</code>): giro e pulso do esqueleto param e as transições caem para 0,01 ms.</li>
     <li><b>C24–C32 · Auth v2 (U2):</b> 9 fichas novas, todas com os estados: cartão de auth (C24), botão «Continuar com o Google» (C25), senha com [Mostrar] (C26), requisitos (C27), alerta inline (C28), banner de status (C29), botão-link (C30), «enviando» (C31) e divisor «ou» (C32). O C26 e o C27 têm demonstração viva no documento; os 10 tokens novos estão em 2.12 e as 5 sobrescritas do claro em 2.11.</li>
     <li><b>C33–C41 · Exclusão de conta (E2):</b> 9 fichas novas (C33 moldura, C34 perigo, C35 consequências, C36 cartão de mesa, C37 linha «Falta», C38 confirmar, C39 diálogo fora do fluxo, C40 tela final, C41 deltas), todas com palco de estados nos dois temas e anatomia; CSS copiado de <code>ux/16-auth-account-delete-ui/css/extensoes-ds.css</code> (+ <code>.ms-btn--quebra</code> e o ajuste do campo <code>:disabled</code>); 1 token novo em 2.13 (<code>--largura-conta-cartao</code>). O C39 tem demonstração viva (<code>showModal()</code>, foco inicial em [Cancelar], <kbd>Esc</kbd>) e fica <b>fora do fluxo</b> — o ED-26 fixa página (SC-01 → SC-02 → SC-03).</li>
+    <li><b>C42–C50 · Convite por e-mail (G2/G3):</b> 9 fichas novas (C42 moldura da aba Convites, C43 formulário convidar, C44 bloco «Convite enviado» uniforme, C45 seção/lista, C46 linha de convite com os 5 status + cooldown, C47 confirmação inline de revogar, C48 cartão de dados da prévia, C49 aviso de sessão (a/b/c) e C50 tela «não vale mais»), todas com palco nos dois temas e anatomia; CSS copiado de <code>ux/18-invite-email-ui/css/extensoes-convite.css</code> (+ <code>.ms-btn--perigo</code>, chevron claro do select e <code>.ms-btn.is-foco</code>); 1 token novo em 2.14 (<code>--largura-convite-cartao</code>: 560px). Os palcos de tema claro usam <code>data-tema="claro"</code> no próprio palco (o bloco de tokens do claro vale para <code>html[data-tema="claro"]</code> e para qualquer <code>[data-tema="claro"]</code>).</li>
     <li><b>C23 · marca e splash:</b> hexágono = <code>#i-dado</code> (mesmos <code>path</code> do sprite) + wordmark «Mestral» em <code>--fonte-titulo</code> <code>--t-3xl</code>; símbolo em <code>--cor-primaria</code> sobre <code>--cor-fundo</code> (10,10:1 escuro · 5,11:1 claro, pares já medidos na tabela 3); canais do símbolo ≥ 3:1 nos dois temas. Splash: <code>--splash-duracao: 1000ms</code>, 1× por sessão, dispensável (toque/clique/Enter/Esc/Espaço), <code>prefers-reduced-motion</code> sem animação — revalidado no protótipo (<code>evidencia/pos-splash.md</code>).</li>
   </ul>
   <h3 class="ds-sub">Não verificado (e por quê)</h3>

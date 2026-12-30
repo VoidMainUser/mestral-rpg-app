@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mestral RPG · Wireframes lo-fi anotados (A4) — 1280×720 e 360×800</title>
-<meta name="description" content="Wireframes lo-fi anotados da reconstrução UI-driven do Mestral RPG: 73 telas em 360×800 e 1280×720, com anotações de foco, estados e prioridade.">
+<meta name="description" content="Wireframes lo-fi anotados da reconstrução UI-driven do Mestral RPG: 79 telas em 360×800 e 1280×720, com anotações de foco, estados e prioridade.">
 <style>
 :root{
   --ink:#1b1b1b; --ink2:#3d3d3a; --ink3:#5e5e5a; --ink4:#7c7c77;
@@ -451,7 +451,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
   <h1>Wireframes lo-fi anotados
     <span class="h1-sub">Mestral RPG — mesa online de D&amp;D 5e (2024, SRD 5.2.1) em pt-BR · Mestre e jogadores</span>
   </h1>
-  <p class="lead">Todas as telas dos fluxos da Fase A — <b><span data-total-telas>73</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). <b>Tema claro existe e é opcional</b>: o escuro é o padrão e o controle vive em <b>Ajuda → Este dispositivo → Aparência</b> (A1), com a escolha persistindo no dispositivo — ADR-0009. Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
+  <p class="lead">Todas as telas dos fluxos da Fase A — <b><span data-total-telas>79</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). <b>Tema claro existe e é opcional</b>: o escuro é o padrão e o controle vive em <b>Ajuda → Este dispositivo → Aparência</b> (A1), com a escolha persistindo no dispositivo — ADR-0009. Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
   <div class="howto">
     <div>
       <h2>Como alternar o viewport</h2>
@@ -473,6 +473,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
     <div>
       <h2>Telas cobertas</h2>
       <p>O <a href="#indice">índice navegável</a> agrupa as telas por superfície: <b>Entrada</b> — o <b>Auth v2</b> (primeiro acesso, entrar com Google + e-mail/senha, criar conta, «verifique seu e-mail» do cadastro e da redefinição, confirmar e-mail, esqueci minha senha, redefinir senha com token, convite — prévia e aceite, trocar senha) com as folhas de estado em <b>E12 · E17 · E18</b>, mais licença, minhas campanhas, criar e importar —, <b>Mesa</b>, <b>Ficha</b> (folha, vazia, fichas da mesa, PV, editor, template), <b>Combate</b>, <b>Caderno</b> (notas, sessões, crônica), <b>Biblioteca</b> (catálogo, registro, NPCs da mesa, minha biblioteca, NPC, editor, compartilhar), <b>Campanha</b> (membros, convites, ajustes) e <b>Ajuda</b>.</p>
+      <p><b>Convite</b> (6 telas, G1/G2) — o convite <b>por e-mail</b> substitui o antigo «link para copiar»: <b>IV-01</b> Convites do GM (<code>/c/:id/campanha/convites</code>: formulário «Convidar por e-mail», estado «Convite enviado» uniforme e lista), <b>IV-02</b> linha e ações (não saiu · cooldown · confirmação inline de revogar · Aceito/Revogado/Expirado/legado), <b>IV-03</b> prévia deslogada (<code>/convite/:token</code>: Para mascarado + quem convidou), <b>IV-04</b> aceite (<code>/convite/:token/aceitar</code>: Google primeiro + 409), <b>IV-05</b> convite com sessão (mesmo e-mail · outro e-mail · já membro) e <b>IV-06</b> «Este convite não vale mais» (404 único) + link incompleto. <b>Deltas:</b> o cartão «Próximo passo» de <b>M2</b> abre no passo 1 «Convide seus jogadores» com [Convidar jogadores] → Convites; o vazio de <b>G1</b> (Membros) diz «Convide seus jogadores pelo e-mail para a mesa.»; <b>E9</b> ganha «Para» mascarado e o novo texto de inválido; <b>G2</b> passa a desenhar o formulário por e-mail + lista (substitui o desenho de «link»).</p>
       <p><b>Conta</b> — a exclusão da própria conta em <b>página</b> (nunca diálogo/modal, ED-26): <b>E19</b> Sua conta (<code>/conta</code>), <b>E20</b> estados da conta, <b>E21</b> Excluir minha conta (<code>/conta/excluir</code>), <b>E22</b> estados de confirmação, <b>E23</b> perfis de conta e de mesas e <b>E24</b> Conta excluída (<code>/conta/excluida</code>) — com 2 deltas: o cartão da conta de <b>E14</b> ganha [Sua conta] antes de [Sair] e o bloco «Sua conta» de <b>A1</b> ganha [Sua conta] → <code>/conta</code> (nenhuma exclusão em <code>/campanhas</code> nem na Ajuda; 5 abas, sem 6ª).</p>
       <p>As peças repetidas estão em <a href="#padroes">Padrões</a>: os 8 cartões do feed, compositor, ajuda de primeiro uso, banners e medidas. As escolhas de desenho desta folha e o que ficou de fora estão em <a href="#decisoes">Decisões A4</a>.</p>
     </div>
@@ -658,13 +659,13 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
     <div class="pat-grid">
       <div class="pat-item"><span class="pl">Camada A · Cartão «Próximo passo» (só mestre, mesa nova)</span>
         <div class="nextstep">
-          <div class="r bet"><span class="tag tag--inv">Próximo passo</span><span class="t12 mut2">2 de 3</span></div>
-          <div class="t13 mut2" style="text-decoration:line-through">✓ Convide seus jogadores</div>
-          <p class="t17 b7">Crie a primeira ficha.</p>
-          <span class="b b--p b--48">Criar personagem</span>
+          <div class="r bet"><span class="tag tag--inv">Próximo passo</span><span class="t12 mut2">1 de 3</span></div>
+          <p class="t17 b7">1 · Convide seus jogadores.</p>
+          <p class="t13 mut2">Quem você convidar pelo e-mail entra na mesa como Jogador.</p>
+          <span class="b b--p b--48">Convidar jogadores</span>
           <span class="b b--g t12" style="align-self:flex-start">Dispensar</span>
         </div>
-        <p class="pat-note">1 passo por vez, com a ação que resolve: 1 «Convide seus jogadores» → Gerar link (G2); 2 «Crie a primeira ficha» → Criar personagem (F6); 3 «Role o primeiro d20» → realce no Rolar. Passo feito fica riscado; 3 feitos → o cartão some e o vazio aparece. É o primeiro item do feed (rola junto).</p>
+        <p class="pat-note">1 passo por vez, com a ação que resolve: 1 «Convide seus jogadores» → Convidar jogadores (IV-01, só mestre — abre Convites com o campo E-mail do jogador focado); 2 «Crie a primeira ficha» → Criar personagem (F6); 3 «Role o primeiro d20» → realce no Rolar. Passo feito fica riscado; 3 feitos → o cartão some e o vazio aparece. É o primeiro item do feed (rola junto).</p>
       </div>
       <div class="pat-item"><span class="pl">Camada B · Apontamento da aba (1ª visita, 1 frase)</span>
         <div class="apont">
@@ -820,7 +821,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
   <ol>
     <li><b>Ordem do compositor:</b> mensagem/sussurro na linha de cima, rolagem embaixo — a linha do polegar é a que rola (ADR-0004 §Decisão 1, «a linha de rolagem fica abaixo da de mensagem»). A numeração «linha 1 / linha 2» de 03 §9.1 descreve os controles, não a ordem vertical.</li>
     <li><b>Ficha no desktop em duas colunas</b> (e uma no celular): identidade e faixa PV/CA/atributos ocupam a largura; depois ataques | perícias, salvaguardas | recursos. A leitura e a tabulação seguem a ordem do DOM (linha a linha), então a ordem visual não contradiz o teclado.</li>
-    <li><b>Barra de ação primária (48 px)</b> no rodapé do celular (acima das abas) e no rodapé da coluna no desktop. É o padrão de toda tela cuja ação principal é criar/registrar/salvar: Nova nota (K1), Registrar sessão (K4, K6), Criar personagem (F3, B5), Novo NPC (B5), Gerar link (G2), Salvar (F5, K3, K6, B7, F6), Próximo turno (C1), Iniciar (C4). Uma ação primária por tela, nunca duas lado a lado.</li>
+    <li><b>Barra de ação primária (48 px)</b> no rodapé do celular (acima das abas) e no rodapé da coluna no desktop. É o padrão de toda tela cuja ação principal é criar/registrar/salvar: Nova nota (K1), Registrar sessão (K4, K6), Criar personagem (F3, B5), Novo NPC (B5), Enviar convite (IV-01), Salvar (F5, K3, K6, B7, F6), Próximo turno (C1), Iniciar (C4). Uma ação primária por tela, nunca duas lado a lado.</li>
     <li><b>Atributos na folha (F1):</b> faixa compacta de 6 atributos + proficiência + dado de vida (contexto para as perícias e salvaguardas). Editar atributos é no editor (F5) — na folha são leitura.</li>
     <li><b>Template (F6) numa página, não em wizard:</b> cinco blocos numerados (Nome, Classe, Espécie → subespécie, Antecedente, Perícias da classe com «escolha exatamente N») e o resumo sem números derivados antes de salvar — só o que o catálogo dá (dado de vida, nº de perícias). ADR-0003.</li>
     <li><b>Cartões do feed sem menu:</b> não há editar/excluir evento. Pendentes (locais) são tracejados e nunca mostram total; viram o cartão oficial no servidor.</li>
@@ -860,7 +861,8 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
     <thead><tr><th>Direção / escopo</th><th>Telas e peças</th></tr></thead>
     <tbody>
       <tr><td>Acesso: setup do mestre, login, reset sem e-mail</td><td>E1 · E2 · E3</td></tr>
-      <tr><td>Campanhas: listar, criar, importar; convite por link (prévia, aceite, revogar)</td><td>E4 · E5 · E7 · E8 · E9 · G2</td></tr>
+      <tr><td>Campanhas: listar, criar, importar; convite por link (prévia, aceite, revogar) — histórico</td><td>E4 · E5 · E7 · E8 · E9 · G2</td></tr>
+      <tr><td>Convite por e-mail: GM convida/reenvia/revoga; jogador vê prévia, aceita, entra com sessão, não vale mais</td><td>IV-01 · IV-02 · IV-03 · IV-04 · IV-05 · IV-06 · deltas M2 · G1 · E9 · G2 (ux/17 e ux/18)</td></tr>
       <tr><td>Mesa ao vivo: feed dos 8 tipos + compositor de 2 linhas; rolar em 1 gesto; resultado para todos</td><td>M1 · M2 · M3 · P1 · P2</td></tr>
       <tr><td>Rolagem com CD e veredito, privada do mestre, fila offline idempotente</td><td>M4 · M5 · M8 · P1 · P2</td></tr>
       <tr><td>Ficha 5e 2024 derivada no servidor; rolagem por linha; PV/CA/iniciativa; dano/cura/descanso; edição por dono e mestre</td><td>F1 · F4 · F5</td></tr>
@@ -1578,42 +1580,43 @@ S({
   next: [['e2', 'E2 · Entrar'], ['e5', 'E5 · Esqueci minha senha'], ['e11', 'E11 · Trocar senha']]
 });
 
-/* ---------- E9 · Convite — prévia pública (sem sessão / com sessão) ---------- */
+/* ---------- E9 · Convite — prévia pública (delta G1: Para mascarado + quem convidou → IV-03) ---------- */
 S({
   id: 'e9', n: 'E9', g: 'Entrada', k: 'tela', mode: 'auth', wide: true,
   t: 'Convite — prévia pública', c: 'Convite · prévia',
   r: '/convite/:token', w: 'Visitante (sem conta) ou conta já ativa',
-  why: 'Mostra a mesa, o papel e a validade antes de pedir qualquer dado. O convite é o único caminho de entrada do jogador. <b>Com sessão ativa</b> avisa «Conectado como {nome} ({e-mail}).» e oferece [Entrar nesta mesa] (ADR-0012).',
+  why: 'Mostra a mesa, o papel, <b>para qual e-mail</b> e a validade antes de pedir qualquer dado. O convite é o único caminho de entrada do jogador. <b>Delta do G1 (ux/17 · ux/18):</b> a prévia ganha «Para» mascarado («a•••@exemplo.com») e quem convidou («Léo convidou você pelo e-mail…»); o inválido passa a «Este convite não vale mais» + «Peça a quem te convidou um novo convite pelo e-mail.» (sem «peça um novo link»). As telas completas são <b>IV-03</b> (deslogado), <b>IV-05</b> (com sessão) e <b>IV-06</b> (não vale mais).',
   body: () =>
     '<p class="up">Convite</p>' +
     '<h1 class="t22">Você foi convidado para «Crônicas do Vale»</h1>' +
-    '<p class="t14 mut">O mestre abre a mesa; você entra como <b>jogador</b>. Nada é pedido antes de você aceitar.</p>' +
+    '<p class="t14 mut">Léo convidou você pelo e-mail. Veja a mesa e o seu papel antes de aceitar.</p>' +
     '<div class="card soft">' +
-      '<div class="kv"><dt>Papel</dt><dd>Jogador</dd></div>' +
-      '<div class="kv"><dt>Convite válido até</dt><dd>31/12, 20:00</dd></div>' +
-      '<div class="kv"><dt>Depois de aceitar</dt><dd>você cai direto na Mesa</dd></div>' +
+      '<div class="kv"><dt>Mesa</dt><dd>Crônicas do Vale</dd></div>' +
+      '<div class="kv"><dt>Seu papel</dt><dd>Jogador</dd></div>' +
+      '<div class="kv"><dt>Para</dt><dd>a•••@exemplo.com</dd></div>' +
+      '<div class="kv"><dt>Validade</dt><dd>até 06/01/2027, 20:00</dd></div>' +
     '</div>' +
     '<span class="b b--p b--48">Aceitar convite</span>' +
     '<span class="b b--s b--48">Já tenho conta — entrar</span>' +
-    '<div class="note t12"><b>Sem sessão:</b> «Já tenho conta — entrar» → <code>/entrar?voltar=%2Fconvite%2Ftoken</code> (AX-32). <b>Com sessão:</b> «Conectado como Léo (leo@exemplo.com).» + [Entrar nesta mesa] → aceite com sessão.</div>',
-  five: ['«Você foi convidado para «Crônicas do Vale»»', '«Válido até 31/12, 20:00» · papel Jogador', 'Aceitar convite (sem sessão) · Entrar nesta mesa (com sessão)'],
-  focus: ['Aceitar convite / Entrar nesta mesa', 'Já tenho conta — entrar (sem sessão)', 'Licença e créditos'],
+    '<div class="note t12"><b>Sem sessão:</b> «Já tenho conta — entrar» → <code>/entrar?voltar=%2Fconvite%2Ftoken</code> (AX-32). <b>Com sessão:</b> cai em IV-05 (aviso «Conectado como…» + [Entrar nesta mesa]). <b>Inválido/expirado/revogado/usado:</b> IV-06 — «Este convite não vale mais» + «Peça a quem te convidou um novo convite pelo e-mail.».</div>',
+  five: ['«Você foi convidado para «Crônicas do Vale»»', '«Léo convidou você pelo e-mail» · cartão com Mesa · Jogador · Para mascarado · até 06/01/2027, 20:00', 'Aceitar convite (sem sessão) · Entrar nesta mesa (com sessão)'],
+  focus: ['h1 ao abrir', 'Aceitar convite / Entrar nesta mesa', 'Já tenho conta — entrar (sem sessão)', 'Licença e créditos'],
   beh: [
-    'A prévia é pública e não pede nada: mesa, papel e validade (data/hora local legível).',
-    '«Aceitar convite» → /convite/:token/aceitar (E10). «Já tenho conta — entrar» → /entrar com <code>voltar</code> ao convite — depois do login (senha ou Google) a pessoa volta à prévia com sessão e toca em [Entrar nesta mesa].',
-    'Com sessão ativa (conta de fora da mesa): «Conectado como {nome} ({e-mail}).» + [Entrar nesta mesa]; a prévia continua sem conteúdo da mesa.',
-    'Link inválido/expirado/revogado: «Este convite não vale mais (expirou, foi usado ou foi revogado). Peça um novo link ao mestre.» + [Já tenho conta — entrar].',
-    'Sem token na URL: «Link de convite incompleto. Peça um novo ao mestre.».'
+    'A prévia é pública e não pede nada: mesa, papel, <b>Para</b> mascarado e validade (data absoluta, dd/mm/aaaa, hh:mm).',
+    '«Aceitar convite» → /convite/:token/aceitar (IV-04). «Já tenho conta — entrar» → /entrar com <code>voltar</code> ao convite — depois do login (senha ou Google) a pessoa volta à prévia com sessão (IV-05) e toca em [Entrar nesta mesa].',
+    'Com sessão ativa (conta de fora da mesa): IV-05(a/b) — «Você está conectado como {nome} ({e-mail}).» + [Entrar nesta mesa].',
+    '<b>Delta G1:</b> link inválido/expirado/revogado/usado → «Este convite não vale mais» + cartão «Convite inválido» + «Ele pode ter expirado, sido revogado pelo mestre ou já ter sido usado.» + «Peça a quem te convidou um novo convite pelo e-mail.» + [Já tenho conta — entrar] (IV-06). Sem «peça um novo link ao mestre».',
+    'Sem token na URL (/convite): «Link de convite incompleto» + «Abra o e-mail de novo. Se o botão não funcionar, copie o endereço inteiro do e-mail e cole no navegador.» (IV-06).'
   ],
-  second: 'Quem convida e revoga é o mestre, em Campanha → Convites (G2). O jogador não vê essa tela.',
+  second: 'Quem convida, reenvia e revoga é o mestre, em Campanha → Convites (IV-01/IV-02). O jogador não vê essa tela.',
   st: [
-    'Sem token → «Link de convite incompleto. Peça um novo ao mestre».',
-    'Esqueleto do cartão (mesa, papel, validade).',
-    '«Este convite não vale mais (expirou, foi usado ou foi revogado). Peça um novo link ao mestre» + «Já tenho conta — entrar».',
+    'Sem token → «Link de convite incompleto» + «Peça a quem te convidou um novo convite pelo e-mail.»',
+    'Esqueleto do cartão + «Conferindo o convite…» (aria-busy).',
+    '«Este convite não vale mais» + «Convite inválido» + «Peça a quem te convidou um novo convite pelo e-mail.» + «Já tenho conta — entrar».',
     '«O convite precisa de conexão para ser conferido» (convite não é guardado no aparelho).'
   ],
-  mob: [A.alvoSemAbas, 'Botões primário e secundário empilhados, 48 de altura, no terço de baixo.', A.foco, 'Título quebra em duas linhas em 360 px sem cortar o nome da mesa.'],
-  next: [['e10', 'E10 · Convite · aceitar'], ['e2', 'E2 · Entrar'], ['g2', 'G2 · Campanha · Convites']]
+  mob: [A.alvoSemAbas, 'Botões primário e secundário empilhados, 48 de altura, no terço de baixo.', A.foco, 'Título quebra em duas linhas em 360 px sem cortar o nome da mesa; e-mail mascarado é texto simples.'],
+  next: [['iv03', 'IV-03 · Convite — prévia (deslogado)'], ['iv06', 'IV-06 · Convite não vale mais'], ['iv04', 'IV-04 · Convite — aceitar']]
 });
 
 /* ---------- E10 · Convite — aceitar e entrar (AV-09) ---------- */
@@ -1640,7 +1643,7 @@ S({
   focus: ['h1 ao abrir', 'Seu nome → E-mail → Senha → [Mostrar]', 'Aceitar convite e entrar', 'Continuar com o Google', 'Já tenho conta? Entrar → Licença e créditos'],
   beh: [
     '201 cria a conta e a sessão → /convite/:token (prévia com sessão) → [Entrar nesta mesa] → Mesa, com «Você entrou na mesa de «Crônicas do Vale»» e os apontamentos de primeiro uso.',
-    '409 (e-mail já tem conta) → alerta «Este e-mail já tem conta no Mestral» + «Seu convite continua valendo — entre com a sua conta e toque em «Entrar nesta mesa».» + [Entrar] → /entrar?voltar=/convite/:token + [Copiar mensagem para o mestre]. O convite <b>não</b> é consumido.',
+    '409 (e-mail já tem conta) → alerta «Este e-mail já tem conta no Mestral» + «Seu convite continua valendo — entre com a sua conta e toque em «Entrar nesta mesa».» + [Entrar] → /entrar?voltar=/convite/:token + [Voltar à prévia do convite]. O convite <b>não</b> é consumido. <b>Delta G1:</b> saiu «Copiar mensagem para o mestre»; o desenho atual é <b>IV-04</b> (Google primeiro).',
     '404 (convite venceu no meio do preenchimento) → mesma mensagem da prévia; o servidor desfaz a conta criada.',
     'Continuar com o Google → callback cria/vincula a conta e volta à prévia com sessão (mesmo fluxo do 409).',
     'Ocupado: «Entrando…»; campos + Google desabilitados; offline → «O aceite precisa de conexão.».'
@@ -1648,7 +1651,7 @@ S({
   second: 'Criar personagem e rolar já são a Mesa/Ficha (o apontamento de primeiro uso aparece depois de entrar).',
   st: ['n/a', '«Entrando…» (campos e Google desabilitados).', '409 e-mail já tem conta (com [Entrar]); 404 convite inválido; 429; validação local no campo.', '«O aceite precisa de conexão.».'],
   mob: [A.alvoSemAbas, A.campo, A.foco, '3 campos + requisito + submit + divisor + Google; submit em ~519 px (dentro dos 800).', A.teclado],
-  next: [['m3', 'M3 · Mesa (jogador)'], ['e9', 'E9 · Convite · prévia'], ['f2', 'F2 · Ficha vazia (jogador)']]
+  next: [['iv04', 'IV-04 · Convite — aceitar (G1)'], ['m3', 'M3 · Mesa (jogador)'], ['e9', 'E9 · Convite · prévia'], ['f2', 'F2 · Ficha vazia (jogador)']]
 });
 
 /* ---------- E11 · Trocar senha (AV-10) ---------- */
@@ -2406,10 +2409,10 @@ S({
   subhead: subPresence('1 na mesa · ao vivo'), composer: 'gm',
   body: () =>
     '<div class="nextstep">' +
-      '<div class="r bet"><span class="tag tag--inv">Próximo passo</span><span class="t12 mut2">2 de 3</span></div>' +
-      '<div class="t13 mut2" style="text-decoration:line-through">✓ Convide seus jogadores</div>' +
-      '<p class="t17 b7">Crie a primeira ficha.</p>' +
-      '<span class="b b--p b--48">Criar personagem</span>' +
+      '<div class="r bet"><span class="tag tag--inv">Próximo passo</span><span class="t12 mut2">1 de 3</span></div>' +
+      '<p class="t17 b7">1 · Convide seus jogadores.</p>' +
+      '<p class="t13 mut">Quem você convidar pelo e-mail entra na mesa como Jogador.</p>' +
+      '<span class="b b--p b--48">Convidar jogadores ' + pin(1) + '</span>' +
       '<span class="b b--g t12" style="align-self:flex-start">Dispensar</span>' +
     '</div>' +
     '<div class="apont">' +
@@ -2417,25 +2420,25 @@ S({
       '<div class="r"><span class="b b--s b--mini">Entendi</span></div>' +
     '</div>' +
     '<p class="t12 mut2" style="padding:0 2px">Sem o cartão, este lugar vira o vazio que ensina: «A mesa ainda está em silêncio — diga oi ou role um d20.»</p>',
-  five: ['«Crônicas do Vale» + Mestre', '«Próximo passo · 2 de 3» + apontamento da aba (primeira visita)', 'Criar personagem (o passo atual)'],
-  marks: [[1, 'Cartão «Próximo passo»: 1 passo por vez, com a ação que resolve; o passo concluído fica riscado.'], [2, 'Apontamento da aba: role=note, não é sticky, não rouba foco; «Entendi» vem depois do conteúdo na tabulação.']],
-  focus: ['← Campanhas → ? Ajuda → ⚙ Campanha', 'cartão Próximo passo: Criar personagem → Dispensar', 'apontamento: Entendi', 'compositor → abas (Mesa atual)'],
+  five: ['«Crônicas do Vale» + Mestre', '«Próximo passo · 1 de 3» + apontamento da aba (primeira visita)', 'Convidar jogadores (o passo atual) → Convites (campo E-mail focado)'],
+  marks: [[1, 'Delta do convite por e-mail: [Convidar jogadores] (48, primário) → /c/:id/campanha/convites (IV-01) com o campo «E-mail do jogador» focado; o passo conclui com ≥ 1 convite criado.'], [2, 'Apontamento da aba: role=note, não é sticky, não rouba foco; «Entendi» vem depois do conteúdo na tabulação.']],
+  focus: ['← Campanhas → ? Ajuda → ⚙ Campanha', 'cartão Próximo passo: Convidar jogadores → Dispensar', 'apontamento: Entendi', 'compositor → abas (Mesa atual)'],
   beh: [
-    'Passo 1 «Convide seus jogadores.» → Gerar link de convite (Campanha → Convites, G2). Passo 2 «Crie a primeira ficha.» → Criar personagem (F6). Passo 3 «Role o primeiro d20.» → realce no Rolar do compositor.',
-    'Passo concluído (convite gerado / há ficha / há rolagem) fica riscado e o próximo aparece; com os 3 concluídos o cartão some e o vazio aparece.',
+    '<b>Delta (G1):</b> passo 1 «Convide seus jogadores.» → [Convidar jogadores] abre /c/:id/campanha/convites (IV-01) com o campo «E-mail do jogador» focado. Passo 2 «Crie a primeira ficha.» → Criar personagem (F6). Passo 3 «Role o primeiro d20.» → realce no Rolar do compositor.',
+    'Passo concluído (≥ 1 convite criado / há ficha / há rolagem) fica riscado e o próximo aparece; com os 3 concluídos o cartão some e o vazio aparece.',
     'Apontamento da aba: 1 frase na primeira visita a cada aba; «Entendi» dispensa e não volta nesse dispositivo; reabre pelo ? → Ajuda → «Rever apontamentos».',
     'Nunca modal, nunca overlay, nunca rouba foco: o cartão é o primeiro item do feed (rola junto); o apontamento é um bloco no topo do conteúdo.',
     'Persistência local por usuário/dispositivo (mestral.ajuda.v1.<userId>); sem rota no servidor — trocar de dispositivo mostra de novo.'
   ],
-  second: '«Rever apontamentos» e «Primeiros passos da mesa» (reabre este cartão) ficam na Ajuda (A1). Dispatch/convites em G2.',
+  second: '«Rever apontamentos» e «Primeiros passos da mesa» (reabre este cartão) ficam na Ajuda (A1). Convites por e-mail em IV-01/IV-02 (G2 mantido como referência).',
   st: [
     'Sem o cartão (3 passos feitos ou dispensado): «A mesa ainda está em silêncio — diga oi ou role um d20.»',
     'O cartão e o apontamento aparecem na hora (são locais); a presença mostra «conectando…».',
-    'Se «Gerar link» ou «Criar personagem» falhar, o cartão fica e o destino mostra o erro com saída (Tentar de novo).',
-    'Cartão e apontamento aparecem offline; gerar convite e criar ficha dizem «precisa de conexão».'
+    'Se «Convidar jogadores» ou «Criar personagem» falhar, o cartão fica e o destino mostra o erro com saída (Tentar de novo).',
+    'Cartão e apontamento aparecem offline; convidar e criar ficha dizem «precisa de conexão».'
   ],
   mob: [A.alvo, '«Dispensar» e «Entendi» com 44 de altura; o cartão rola com o feed (não fica fixo).', A.foco, 'Sem animação que capture atenção; prefers-reduced-motion respeitado.'],
-  next: [['g2', 'G2 · Campanha · Convites'], ['f6', 'F6 · Template de personagem'], ['m1', 'M1 · Mesa (mestre)']]
+  next: [['iv01', 'IV-01 · Convites (formulário por e-mail)'], ['g2', 'G2 · Campanha · Convites'], ['f6', 'F6 · Template de personagem'], ['m1', 'M1 · Mesa (mestre)']]
 });
 
 /* ---------- M3 ---------- */
@@ -4189,7 +4192,7 @@ S({
   ],
   second: 'Convites (G2) e Ajustes (G3) são as outras sub-abas. O código de redefinição aparece num cartão aqui (não é rota própria).',
   st: [
-    'só você: «Convide seus jogadores para a mesa» + «Ir para Convites».',
+    '<b>Delta (G1):</b> só você → «Convide seus jogadores pelo e-mail para a mesa.» (vazio «Só você nesta mesa») + [Ir para Convites] → IV-01.',
     'Esqueleto de linhas.',
     '«Não é possível remover a si mesmo» (o botão não aparece); alvo que não é jogador → «Só é possível gerar código para jogadores»; 429 → espere.',
     'Membros guardados no aparelho com selo; gerar código «precisa de conexão».'
@@ -4201,43 +4204,47 @@ S({
 /* ---------- G2 ---------- */
 S({
   id: 'g2', n: 'G2', g: 'Campanha', k: 'tela', tab: null, role: 'gm', badges: G_BADGES, back: 'Mesa',
-  t: 'Campanha · Convites — o link aparece uma vez', c: 'Campanha · Convites',
+  t: 'Campanha · Convites — convidar por e-mail e lista (desenho novo = IV-01)', c: 'Campanha · Convites',
   r: '/c/:id/campanha/convites', w: 'Mestre',
-  why: 'Gerar, copiar, listar e revogar links de convite. O link completo (o token) só aparece na criação — o aviso é o elemento mais visível.',
-  actionbar: { p: 'Gerar link de convite' },
+  why: '<b>Delta (G1/G2):</b> o desenho antigo (link que aparecia uma só vez) deu lugar ao convite <b>por e-mail</b> — formulário «Convidar por e-mail» + estado «Convite enviado» uniforme + lista com status e ações. O desenho completo (16 estados) é <b>IV-01</b>; a linha e as ações são <b>IV-02</b>. Nenhum código/link aparece na tela do GM: o link só vai no e-mail (DI-01).',
+  more: true,
   body: () =>
-    '<h1 class="t22">Campanha</h1>' +
-    '<p class="t13 mut">Convites · o link aparece uma vez</p>' +
+    '<p class="up">Campanha · só mestre</p>' +
+    '<h1 class="t22">Convites</h1>' +
+    '<p class="t13 mut">Convide um jogador pelo e-mail. Ele recebe um e-mail com o link para entrar na mesa como Jogador.</p>' +
     subCampanha('convites') +
-    '<div class="card card--b">' +
-      '<div class="r bet"><span class="tag tag--inv">Link de convite</span><span class="t12 mut2">expira em 72 h · 31/12</span></div>' +
-      '<p class="t13 b7">Este link aparece uma só vez aqui — copie agora.</p>' +
-      '<div class="codebox">https://mesa.exemplo/c/7/convite/9f3a2c…</div>' +
-      '<div class="r rw" style="gap:6px"><span class="b b--p">Copiar</span><span class="t12 mut2">Um retry não devolve o token: se perder, gere outro.</span></div>' +
+    '<div class="card card--b" style="gap:8px">' +
+      '<h2 class="t17 b7" style="margin:0">Convidar por e-mail</h2>' +
+      wfCampo('E-mail do jogador', 'ana@exemplo.com', { dica: 'É para este endereço que o convite vai.' }) +
+      wfCampo('Nome ou apelido (opcional)', 'Ana', { dica: 'Só você vê na lista — ajuda a lembrar de quem é o e-mail.' }) +
+      '<div class="r" style="min-height:44px"><span class="t13">▸ Mais opções · vale por 7 dias</span></div>' +
+      '<span class="b b--p b--48">Enviar convite</span>' +
+      '<p class="t12 mut2" style="margin:0">O convite vai só para o e-mail acima — não aparece nenhum link aqui para copiar.</p>' +
     '</div>' +
     '<div class="sec">' +
-      '<h3>Convites anteriores</h3>' +
-      '<div class="lrow"><div class="grow"><b>Convidado em 28/12 · 20:10</b><div class="sub">expira em 31/12 · não usado</div></div><span class="b b--s b--mini">Revogar</span></div>' +
-      '<div class="lrow"><div class="grow"><b>Convidado em 20/12 · 19:02</b><div class="sub">usado por Nina · 20/12</div></div><span class="tag tag--dash">Usado</span></div>' +
+      '<h3>Convites desta mesa <span class="b b--s b--mini">Atualizar</span></h3>' +
+      '<div class="card"><div class="r bet"><b class="t14">rafa@exemplo.com</b><span class="tag tag--dash">Pendente</span></div><div class="t12 mut">«Rafa — mesa de quinta»</div><div class="t12 mut2">enviado em 30/12, 20:10 · vale até 06/01, 20:10</div><div class="r rw" style="gap:6px"><span class="b b--s b--mini" aria-label="Reenviar convite para rafa@exemplo.com">Reenviar</span><span class="b b--s b--mini" aria-label="Revogar convite para rafa@exemplo.com">Revogar</span></div></div>' +
+      '<div class="card"><div class="r bet"><b class="t14">nina@exemplo.com</b><span class="tag tag--inv">Aceito</span></div><div class="t12 mut2">aceito em 29/12, 19:02</div></div>' +
+      '<p class="t12 mut2" style="margin:0">Estados completos (não saiu, cooldown, confirmação inline, Expirado, legado) em <b>IV-01</b> e <b>IV-02</b>.</p>' +
     '</div>',
-  five: ['«Campanha · Convites»', '«Este link aparece uma só vez aqui — copie agora.» em destaque', 'Copiar · Gerar link de convite'],
-  focus: ['← Mesa → ?', 'sub-abas: Membros → Convites → Ajustes', 'cartão do link: Copiar', 'lista: Revogar (de cada convite não usado)', 'Gerar link de convite (barra)'],
+  five: ['«Convites» + «Campanha · só mestre»', 'formulário «Convidar por e-mail» + lista com Pendente/Aceito', 'Enviar convite (48, primário)'],
+  focus: ['← Mesa → ?', 'sub-abas: Membros → Convites → Ajustes', 'E-mail do jogador → Nome ou apelido → Mais opções → Enviar convite', 'Atualizar', 'por linha: Reenviar → Revogar'],
   beh: [
-    '«Gerar link de convite» cria com validade padrão de 72 h (1–168 h em «Mudar validade»). O link completo aparece UMA vez com «Copiar» — um retry devolve token nulo; se perder, gere outro.',
-    'A lista mostra criado, expira em, foi usado e «Revogar»; a linha nunca mostra o token.',
-    'Depois de gerar, o cartão do link fica no topo até sair da tela; a linha nova entra na lista sem o token.',
-    'Sem campo de e-mail: convite é link (corte). 429 → «Espere alguns segundos e tente de novo».',
-    'Revogar invalida na hora (o link morto diz «Este convite não vale mais» na prévia, E4).'
+    'O desenho antigo foi substituído: o mestre digita o e-mail e [Enviar convite] cria o convite; o link só vai no e-mail.',
+    'Estado «Convite enviado» uniforme (mesmo texto e altura para e-mail com ou sem conta): «Convite enviado para {email}. A pessoa recebe um e-mail com o link para entrar na mesa. O convite vale até {data}.» + [Enviar outro convite].',
+    'E-mail já tem convite pendente → «Este e-mail já tem um convite pendente — ele está na lista abaixo.» + foco no [Reenviar] da linha; provedor falhou → «Convite criado, mas o e-mail não saiu» + linha com aviso.',
+    'Validade em «Mais opções» (1/3/7 dias; padrão 7); [Reenviar] tem cooldown «Reenviar em 0:45»; [Revogar] confirma inline na linha (foco em [Cancelar], sem modal).',
+    'Estados completos em IV-01 (16) e IV-02 (linha e ações); o vazio de Membros diz «Convide seus jogadores pelo e-mail para a mesa.».'
   ],
-  second: 'O aceite é público (E4/E5). O cartão «Próximo passo · Convide seus jogadores» (M2) leva para cá.',
+  second: 'O aceite é público (IV-03 prévia · IV-04 aceite · IV-05 sessão · IV-06 não vale mais). O cartão «Próximo passo · Convide seus jogadores» (M2) leva para cá com o campo E-mail focado.',
   st: [
-    '«Nenhum convite ainda» + «Gerar link de convite».',
-    '«Gerando…» (botão desabilitado).',
-    '429 → espere; «Gere um novo link se perdeu o anterior» (o token só aparece na criação).',
-    '«Convites precisam de conexão» (rota não cacheada).'
+    '«Nenhum convite ainda» + «Convide um jogador pelo e-mail no formulário acima. O convite vale 7 dias e ele entra como Jogador.».',
+    '«Carregando os convites» (esqueleto de 4 linhas, aria-busy=true) e [Enviar convite] desabilitado até a 1ª carga.',
+    '«Não consegui enviar o convite» (role=alert); 429 «Muitos convites seguidos»; «Não consegui carregar os convites» + [Tentar de novo].',
+    '«Enviar convite precisa de conexão»; lista guardada no aparelho com selo e ações desabilitadas.'
   ],
-  mob: [A.alvo, 'Link em caixa monoespaçada que quebra linha (nunca rola de lado); botão Copiar com 44+ ao lado ou abaixo.', 'Barra «Gerar link de convite» (48) no polegar; o aviso de cópia única é texto forte, não tooltip.', A.foco],
-  next: [['e9', 'E9 · Convite (prévia)'], ['g1', 'G1 · Membros']]
+  mob: [A.alvo, 'Formulário empilhado no 360: e-mail, apelido, ▸ Mais opções, [Enviar convite] (48, largura total) e a nota; linhas com ações 44+ e folga ≥ 8.', 'E-mail com overflow-wrap:anywhere; selos textuais (Pendente, Aceito, Revogado, Expirado); nunca só cor.', A.foco],
+  next: [['iv01', 'IV-01 · Convites (formulário por e-mail)'], ['iv02', 'IV-02 · Linha e ações'], ['g1', 'G1 · Membros']]
 });
 
 /* ---------- G3 ---------- */
@@ -4377,6 +4384,355 @@ S({
   ],
   mob: [A.alvo, 'Cartões de leitura em coluna única; botões de 44+; nada de acordeão escondido.', '«Aparência»: segmented Escuro | Claro com 44 px de altura por opção, largura total do cartão, acima da dobra; estado por aria-pressed + preenchimento escuro + texto (nunca só cor).', '«Glossário» em lista de termos (dt/dd) legível por leitor de tela.', A.foco],
   next: [['e13', 'E13 · Licença e créditos'], ['m2', 'M2 · Mesa nova («Próximo passo»)'], ['m1', 'M1 · Mesa (mestre)']]
+});
+
+/* ============================================================
+   CONVITE POR E-MAIL (G1/G2 · ux/17-invite-email e ux/18-invite-email-ui)
+   IV-01…IV-06 — formulário do GM, linha/ações, prévia, aceite, sessão, não vale mais
+   ============================================================ */
+
+const ivLinha = (o) => {
+  const acoes = o.acoes ? '<div class="r rw" style="gap:6px">' + o.acoes + '</div>' : '';
+  return '<div class="card">' +
+    '<div class="r bet" style="width:100%;gap:6px"><b class="t14" style="overflow-wrap:anywhere">' + o.email + '</b><span class="tag' + (o.seloCls || '') + '">' + o.selo + '</span></div>' +
+    (o.nota ? '<div class="t12 mut">' + o.nota + '</div>' : '') +
+    (o.aviso ? '<div class="t12 b7">' + o.aviso + '</div>' : '') +
+    (o.meta ? '<div class="t12 mut2">' + o.meta + '</div>' : '') +
+    (o.corpo || '') + acoes +
+  '</div>';
+};
+
+const ivBtn = (txt, cls, aria) => '<span class="b ' + (cls || 'b--s') + (aria ? '" aria-label="' + aria : '') + '">' + txt + '</span>';
+
+/* ---------- IV-01 · Campanha → Convites (GM) ---------- */
+S({
+  id: 'iv01', n: 'IV-01', g: 'Convite', k: 'tela', tab: null, role: 'gm', badges: G_BADGES, back: 'Mesa',
+  t: 'Convites — convidar por e-mail, estado «Convite enviado» e lista (IV-01)', c: 'Convites (GM)',
+  r: '/c/:id/campanha/convites', w: 'Mestre (só mestre — 5 abas, sub-abas Membros · Convites · Ajustes)',
+  why: 'O convite é <b>por e-mail</b>: formulário «Convidar por e-mail» + estado «Convite enviado» uniforme (mesmo texto/altura com ou sem conta) + seção «Convites desta mesa» com Pendente · Aceito · Revogado · Expirado · legado. O link só vai no e-mail — <b>nenhum código ou botão de copiar na tela do GM</b> (DI-01). <b>Dobra:</b> no 360 o formulário inteiro (com a nota) cabe acima da dobra de 800; o alvo de 400 px do G1 não é atingível com o shell (cabeçalho 56 + faixa/sub-abas ≈ 137 px — ux/18 06 §1).',
+  more: true,
+  body: () =>
+    '<p class="up">Campanha · só mestre</p>' +
+    '<h1 class="t22">Convites</h1>' +
+    '<p class="t13 mut">Convide um jogador pelo e-mail. Ele recebe um e-mail com o link para entrar na mesa como Jogador.</p>' +
+    subCampanha('convites') +
+    '<div class="card card--b" style="gap:8px">' +
+      '<h2 class="t17 b7" style="margin:0">Convidar por e-mail</h2>' +
+      wfCampo('E-mail do jogador', 'ana@exemplo.com', { dica: 'É para este endereço que o convite vai.' }) +
+      wfCampo('Nome ou apelido (opcional)', 'Ana', { dica: 'Só você vê na lista — ajuda a lembrar de quem é o e-mail.' }) +
+      '<div class="r bet" style="min-height:44px"><span class="t13">▸ Mais opções · vale por 7 dias</span><span class="t12 mut2">details fechado</span></div>' +
+      '<span class="b b--p b--48">Enviar convite</span>' +
+      '<p class="t12 mut2" style="margin:0">O convite vai só para o e-mail acima — não aparece nenhum link aqui para copiar.</p>' +
+    '</div>' +
+    '<div class="note note--solid" style="background:#fff;border-width:2px;border-color:#1b1b1b;display:flex;flex-direction:column;gap:4px">' +
+      '<span class="t11 mut2 b7">CONVITE ENVIADO · role=status</span>' +
+      '<b class="t14" style="overflow-wrap:anywhere">Convite enviado para nova@exemplo.com</b>' +
+      '<p class="t13" style="margin:0">A pessoa recebe um e-mail com o link para entrar na mesa. O convite vale até 06/01/2027, 20:00.</p>' +
+      '<span class="b b--s b--48" style="align-self:flex-start">Enviar outro convite</span>' +
+    '</div>' +
+    '<div class="sec">' +
+      '<div class="r bet"><h3 style="margin:0">Convites desta mesa</h3><span class="b b--s b--mini">Atualizar</span></div>' +
+      ivLinha({ email: 'rafa@exemplo.com', selo: 'Pendente', seloCls: ' tag--dash', nota: '«Rafa — mesa de quinta»', meta: 'enviado em 30/12, 20:10 · vale até 06/01, 20:10',
+        acoes: ivBtn('Reenviar', 'b--s b--mini', 'Reenviar convite para rafa@exemplo.com') + ivBtn('Revogar', 'b--s b--mini', 'Revogar convite para rafa@exemplo.com') }) +
+      ivLinha({ email: 'nina@exemplo.com', selo: 'Aceito', seloCls: ' tag--inv', meta: 'aceito em 29/12, 19:02' }) +
+      ivLinha({ email: 'bento@exemplo.com', selo: 'Revogado', meta: 'revogado em 28/12, 10:15',
+        acoes: ivBtn('Convidar de novo', 'b--s b--mini', 'Convidar de novo bento@exemplo.com') }) +
+      ivLinha({ email: 'duda@exemplo.com', selo: 'Expirado', seloCls: ' tag--dash', meta: 'expirou em 27/12, 18:00',
+        acoes: ivBtn('Convidar de novo', 'b--s b--mini', 'Convidar de novo duda@exemplo.com') }) +
+      ivLinha({ email: 'convite por link (anterior)', selo: 'Pendente', seloCls: ' tag--dash', meta: 'criado em 26/12, 09:00 · expira em 02/01, 09:00',
+        acoes: ivBtn('Revogar', 'b--s b--mini', 'Revogar convite por link (anterior)') }) +
+    '</div>',
+  five: ['«Convites» + kicker «Campanha · só mestre»', 'formulário + estado «Convite enviado» (role=status) + lista com 5 linhas (Pendente · Aceito · Revogado · Expirado · legado)', '[Enviar convite] (48, primário)'],
+  focus: ['h1 (tabindex=-1) ao abrir', 'sub-abas: Membros → Convites → Ajustes (tablist, setas ←/→)', 'E-mail do jogador → Nome ou apelido → ▸ Mais opções (validade) → Enviar convite', 'Atualizar', 'por linha: Reenviar → Revogar (na confirmação: Revogar convite → Cancelar) → Convidar de novo', 'no estado enviado: foco em [Enviar outro convite]'],
+  beh: [
+    'Campo E-mail do jogador: type=email, autocomplete=off, inputmode=email, autocapitalize=none, spellcheck=false, maxlength=254, required; ajuda «É para este endereço que o convite vai.». Apelido: maxlength=40; ajuda «Só você vê na lista — ajuda a lembrar de quem é o e-mail.».',
+    '«Mais opções» (details/summary, 44) tem «Validade do convite»: 1 dia · 3 dias · 7 dias (padrão) e a ajuda «Depois disso o link do e-mail para de funcionar.». Resumo «Mais opções · vale por 7 dias».',
+    '[Enviar convite] (48) → «Enviando…» (form aria-busy, campos e botão desabilitados) → bloco role=status «Convite enviado para {email}. A pessoa recebe um e-mail com o link para entrar na mesa. O convite vale até {data}.» — uniforme para e-mail com ou sem conta; campo limpo; foco em [Enviar outro convite]; lista recarregada com a linha Pendente no topo.',
+    'Validação local: vazio → «Digite o e-mail do jogador.»; formato → «Use um e-mail como nome@exemplo.com.»; apelido > 40 → «O apelido pode ter até 40 caracteres.» (inline, aria-invalid, foco no campo, nada é enviado).',
+    'Duplicado (e-mail já tem convite pendente) → role=status «Este e-mail já tem um convite pendente — ele está na lista abaixo.» + foco no [Reenviar] da linha. E-mail não saiu → role=alert «Convite criado, mas o e-mail não saiu» + «O convite está na lista. Toque em «Reenviar» para tentar de novo.» + linha com aviso «o e-mail não saiu — toque em Reenviar».',
+    '429 → role=alert «Muitos convites seguidos» + «Aguarde N s e tente de novo.»; 5xx → «Não consegui enviar o convite» + «Não foi possível enviar o convite agora. Nenhum convite foi criado — tente de novo em instantes.»; offline → «Enviar convite precisa de conexão» + «Nada foi enviado. Tente de novo quando o sinal voltar.».',
+    'Lista: mais recente primeiro; [Atualizar] refaz o GET (ocupado: «Atualizando…»; sem toast quando nada mudou); recarrega ao voltar o foco à janela; nenhum polling em intervalo. Ações por linha em IV-02.'
+  ],
+  second: 'IV-02 é a linha e as ações (não saiu · cooldown · confirmação inline · Aceito/Revogado/Expirado/legado). IV-03 é a prévia do jogador (/convite/:token); IV-04 o aceite; IV-05 a sessão; IV-06 o convite que não vale mais.',
+  marks: [
+    ['1', 'Formulário «Convidar por e-mail»: E-mail do jogador (type=email) + Nome ou apelido (opcional, max 40) + ▸ Mais opções (validade 1/3/7, padrão 7) + [Enviar convite] (48, primário) + nota «O convite vai só para o e-mail acima — não aparece nenhum link aqui para copiar.»'],
+    ['2', 'Estado «Convite enviado» (role=status, uniforme; não recebe foco — o foco vai para [Enviar outro convite])'],
+    ['3', 'Linha de convite: e-mail em destaque + selo textual + nota/meta + ações com nome acessível completo (Reenviar convite para {email} · Revogar convite para {email} · Convidar de novo {email})']
+  ],
+  st: [
+    'Lista vazia: cartão «Nenhum convite ainda» + «Convide um jogador pelo e-mail no formulário acima. O convite vale 7 dias e ele entra como Jogador.» — o formulário fica no topo.',
+    '«Carregando os convites» (esqueleto de 4 linhas, aria-busy=true) e [Enviar convite] desabilitado até a 1ª carga; envio: «Enviando…».',
+    'Erro de campo inline (vazio/formato/apelido); «Não consegui carregar os convites» + «Tente de novo em instantes.» + [Tentar de novo]; 429 e 5xx no envio (role=alert).',
+    '«Sem conexão: esta é a última lista guardada no aparelho. Ler funciona; convidar, reenviar e revogar precisam de conexão.» + selo «guardado no aparelho»; envio: «Enviar convite precisa de conexão. Nada foi enviado.».'
+  ],
+  mob: [A.alvo, A.campo, A.foco, 'Formulário empilhado em 360 (e-mail, apelido, ▸ Mais opções, [Enviar convite] 48 de largura total, nota); a lista rola abaixo — cada linha com ações 44+ e folga ≥ 8.', 'E-mail de 254 chars e apelido de 40 quebram (overflow-wrap:anywhere) sem empurrar os botões; selos são palavra + borda, nunca só cor.'],
+  next: [['iv02', 'IV-02 · Linha e ações'], ['iv03', 'IV-03 · Convite — prévia (deslogado)'], ['m2', 'M2 · Mesa nova (Próximo passo)'], ['g1', 'G1 · Membros']]
+});
+
+/* ---------- IV-02 · Linha de convite e ações (estados) ---------- */
+S({
+  id: 'iv02', n: 'IV-02', g: 'Convite', k: 'estado', tab: null, role: 'gm', badges: G_BADGES, back: 'Mesa', more: true,
+  t: 'Linha de convite e ações — estados (IV-02)', c: 'Convites · linha e ações',
+  r: 'componente da lista de IV-01 · Pendente · não saiu · cooldown · confirmando · Aceito · Revogado · Expirado · legado', w: 'Mestre',
+  why: 'Cada convite é uma linha com o e-mail em destaque, selo textual, meta dd/mm hh:mm e <b>só as ações que aquele status permite</b>. Confirmação de revogar é <b>inline na linha</b> (role=group, foco em [Cancelar]) — sem modal/dialog (ED-26).',
+  body: () =>
+    '<p class="up">Campanha · só mestre</p>' +
+    '<h1 class="t22">Linha de convite e ações</h1>' +
+    '<p class="t13 mut">Estados da linha de «Convites desta mesa» (IV-01). Nomes acessíveis completos: Reenviar convite para {email} · Revogar convite para {email} · Convidar de novo {email}.</p>' +
+    '<p class="up">A · Pendente</p>' +
+    ivLinha({ email: 'rafa@exemplo.com', selo: 'Pendente', seloCls: ' tag--dash', nota: '«Rafa — mesa de quinta»', meta: 'enviado em 30/12, 20:10 · vale até 06/01, 20:10',
+      acoes: ivBtn('Reenviar', 'b--s b--mini', 'Reenviar convite para rafa@exemplo.com') + ivBtn('Revogar', 'b--s b--mini', 'Revogar convite para rafa@exemplo.com') }) +
+    '<p class="up">B · Pendente · e-mail não saiu</p>' +
+    ivLinha({ email: 'rafa@exemplo.com', selo: 'Pendente', seloCls: ' tag--dash', aviso: 'o e-mail não saiu — toque em Reenviar', meta: 'criado em 30/12, 20:10 · vale até 06/01, 20:10',
+      acoes: ivBtn('Reenviar', 'b--s b--mini', 'Reenviar convite para rafa@exemplo.com') + ivBtn('Revogar', 'b--s b--mini', 'Revogar convite para rafa@exemplo.com') }) +
+    '<p class="up">C · Cooldown (60 s)</p>' +
+    ivLinha({ email: 'rafa@exemplo.com', selo: 'Pendente', seloCls: ' tag--dash', nota: '«Rafa — mesa de quinta»', meta: 'enviado em 30/12, 20:10 · vale até 06/01, 20:10 · pode reenviar a partir de 20:11',
+      acoes: ivBtn('Reenviar em 0:45', 'b--s b--mini b--dis', 'Reenviar convite para rafa@exemplo.com — em 0:45') + ivBtn('Revogar', 'b--s b--mini', 'Revogar convite para rafa@exemplo.com') }) +
+    '<p class="up">D · Confirmando revogação (inline, role=group · foco em [Cancelar])</p>' +
+    ivLinha({ email: 'rafa@exemplo.com', selo: 'Pendente', seloCls: ' tag--dash', nota: '«Rafa — mesa de quinta»', meta: 'enviado em 30/12, 20:10 · vale até 06/01, 20:10',
+      corpo: '<div class="card card--dash" style="background:#f7f6f3;gap:6px"><p class="t13" style="margin:0">Revogar este convite? O link enviado por e-mail deixa de funcionar.</p><div class="r rw" style="gap:6px"><span class="b b--s b--48" style="border-width:2px;border-color:#1b1b1b;font-weight:700;white-space:normal;overflow-wrap:anywhere" aria-label="Confirmar revogação do convite para rafa@exemplo.com">Revogar convite</span><span class="b b--s" style="outline:3px solid #111;outline-offset:2px" aria-label="Cancelar revogação do convite para rafa@exemplo.com">Cancelar</span></div></div>' }) +
+    '<p class="up">E · Aceito (sem ações — histórico)</p>' +
+    ivLinha({ email: 'nina@exemplo.com', selo: 'Aceito', seloCls: ' tag--inv', meta: 'aceito em 29/12, 19:02' }) +
+    '<p class="up">F · Revogado</p>' +
+    ivLinha({ email: 'bento@exemplo.com', selo: 'Revogado', meta: 'revogado em 28/12, 10:15',
+      acoes: ivBtn('Convidar de novo', 'b--s b--mini', 'Convidar de novo bento@exemplo.com') }) +
+    '<p class="up">G · Expirado</p>' +
+    ivLinha({ email: 'duda@exemplo.com', selo: 'Expirado', seloCls: ' tag--dash', meta: 'expirou em 27/12, 18:00',
+      acoes: ivBtn('Convidar de novo', 'b--s b--mini', 'Convidar de novo duda@exemplo.com') }) +
+    '<p class="up">H · Legado — convite por link (anterior)</p>' +
+    ivLinha({ email: 'convite por link (anterior)', selo: 'Pendente', seloCls: ' tag--dash', meta: 'criado em 26/12, 09:00 · expira em 02/01, 09:00',
+      acoes: ivBtn('Revogar', 'b--s b--mini', 'Revogar convite por link (anterior)') }) +
+    '<p class="t12 mut2">Status: Pendente (tracejado) · Aceito (preenchido) · Revogado/Expirado (contorno/tracejado) — sempre com a palavra. Reenvio mantém o mesmo link e a mesma validade; «Aceito» não tem Revogar/Reenviar (remover = Membros → Remover).</p>',
+  five: ['«Linha de convite e ações»', '8 recortes: Pendente · não saiu · cooldown · confirmando · Aceito · Revogado · Expirado · legado', '[Reenviar]/[Revogar] na Pendente; [Convidar de novo] em Revogado/Expirado; [Revogar convite]/[Cancelar] na confirmação inline'],
+  focus: ['por linha: h3/e-mail (tabindex=-1) → Reenviar → Revogar', 'na confirmação: foco em [Cancelar]; Esc cancela e devolve o foco ao [Revogar] da linha; Enter em [Revogar convite] confirma', 'depois de revogar: foco no título da linha (tabindex=-1) e status «Convite revogado.»', 'Aceito: nada focável; Revogado/Expirado: só Convidar de novo; legado: só Revogar'],
+  beh: [
+    'Pendente: [Reenviar] (44) → «Reenviando…» disabled → role=status «Convite reenviado para {email}.» → botão vira «Reenviar em 0:45» disabled, contando até 0, sem aria-live por segundo; ao fim, role=status «Pode reenviar para {email} de novo.» (uma vez). F5 mantém o cooldown (resendAvailableAt). 429 → role=alert «Muitos reenvios seguidos. Aguarde N s e tente de novo.»; 5xx/provedor → «Não consegui reenviar para {email}. Tente de novo.»; offline → «Reenviar precisa de conexão.».',
+    'Pendente · e-mail não saiu: [Reenviar] habilitado, sem cooldown inicial; aviso «o e-mail não saiu — toque em Reenviar» e meta «criado em …, vale até …». O status continua Pendente mesmo quando o provedor falha (nada promete «entregue/aberto»).',
+    'Confirmando revogação: a linha troca as ações por «Revogar este convite? O link enviado por e-mail deixa de funcionar.» + [Revogar convite] (48, destrutivo) + [Cancelar] (44, foco inicial). role=group aria-label «Confirmar revogação»; sem aria-live; Esc e [Cancelar] devolvem ao estado pendente e o foco ao [Revogar]. Confirmar → «Revogando…» → «Convite revogado.» (role=status), selo Revogado, meta «revogado em {dd/mm, hh:mm}», ação [Convidar de novo], foco no título da linha. Offline → «Revogar precisa de conexão. O convite continua valendo.».',
+    'Aceito: sem ações (histórico). Revogado/Expirado: só [Convidar de novo] → preenche o campo E-mail do jogador com o endereço e foca (o mestre revisa; nada é enviado até [Enviar convite]); o convite antigo permanece no histórico.',
+    'Legado (sem e-mail): selo Pendente + «convite por link (anterior)», meta criado/expira, só [Revogar] (não há e-mail para reenviar).',
+    'Nomes acessíveis completos (texto curto): Reenviar convite para {email} · Revogar convite para {email} · Convidar de novo {email}; no cooldown: «Reenviar convite para {email} — em 0:45» + disabled + aria-describedby na meta.'
+  ],
+  second: 'A lista e o formulário são IV-01. O aceite é IV-03/IV-04/IV-05; o convite inválido é IV-06. Nenhuma linha some do histórico após revogar/expirado.',
+  marks: [
+    ['1', 'Selo textual de status (Pendente · Aceito · Revogado · Expirado) + meta dd/mm, hh:mm — estado nunca só por cor'],
+    ['2', 'C · Cooldown: «Reenviar em 0:45» disabled com aria-label «Reenviar convite para {email} — em 0:45» e aria-describedby na meta (sem anúncio por segundo)'],
+    ['3', 'D · Confirmação inline role=group: [Revogar convite] destrutivo 48 + [Cancelar] 44 com foco (anel) — sem modal']
+  ],
+  st: [
+    'Lista sem convites: IV-01 vazia («Nenhum convite ainda» + texto) — esta tela é recorte de linha.',
+    'Reenvio: «Reenviando…» disabled; revogação: «Revogando…» disabled.',
+    'Reenvio 429/5xx («Não consegui reenviar para {email}. Tente de novo.»); revogação falha («Não consegui revogar o convite. Ele continua valendo — tente de novo.»).',
+    '«Reenviar precisa de conexão.» · «Revogar precisa de conexão. O convite continua valendo.» — a linha continua como estava.'
+  ],
+  mob: [A.alvo, 'No 360 a linha empilha: e-mail + selo no topo, nota/aviso/meta, ações com flex 1 1 120px (dois botões de 44 lado a lado, descem se não couber); confirmação com botões empilhados (destrutivo 48, Cancelar 44).', 'E-mail longo quebra com overflow-wrap:anywhere sem espremer botões; alvos vizinhos com ≥ 8 px.', A.foco, A.semcor],
+  next: [['iv01', 'IV-01 · Convites (GM)'], ['iv03', 'IV-03 · Convite — prévia'], ['iv06', 'IV-06 · Convite não vale mais']]
+});
+
+/* ---------- IV-03 · Prévia do convite (deslogado, /convite/:token) ---------- */
+S({
+  id: 'iv03', n: 'IV-03', g: 'Convite', k: 'tela', mode: 'auth', wide: true,
+  t: 'Convite — prévia deslogada (IV-03)', c: 'Convite · prévia (deslogado)',
+  r: '/convite/:token', w: 'Público (deslogado, fora do shell)',
+  why: 'Mostra mesa, papel, <b>Para</b> mascarado e validade antes de pedir qualquer dado — <b>0 campos</b>. Quem convidou aparece na meta («Léo convidou você pelo e-mail…»). Duas saídas: criar conta pelo aceite ou entrar com a conta que já tem.',
+  body: () =>
+    '<p class="up">Convite</p>' +
+    '<h1 class="t22">Você foi convidado para «Crônicas do Vale»</h1>' +
+    '<p class="t14 mut">Léo convidou você pelo e-mail. Veja a mesa e o seu papel antes de aceitar.</p>' +
+    '<div class="card soft">' +
+      '<div class="kv"><dt>Mesa</dt><dd>Crônicas do Vale</dd></div>' +
+      '<div class="kv"><dt>Seu papel</dt><dd><span class="tag">Jogador</span></dd></div>' +
+      '<div class="kv"><dt>Para</dt><dd>r•••@exemplo.com</dd></div>' +
+      '<div class="kv"><dt>Validade</dt><dd>até 06/01/2027, 20:10</dd></div>' +
+    '</div>' +
+    wfBtnBloco('Aceitar convite', 'b--p') +
+    wfBtnBloco('Já tenho conta — entrar') +
+    '<p class="t12 mut2" style="margin:0">O convite cria sua conta e leva você direto para a Mesa. Se o seu e-mail já tem conta no Mestral, use «Já tenho conta» — o convite é aceito com a sua conta.</p>',
+  five: ['«Você foi convidado para «Crônicas do Vale»»', 'meta «Léo convidou você…» + cartão Mesa · Jogador · Para r•••@exemplo.com · até 06/01/2027, 20:10 · 0 campos', '[Aceitar convite] (48, primário) · [Já tenho conta — entrar] (48, secundário)'],
+  focus: ['h1 (tabindex=-1) ao abrir', 'Aceitar convite', 'Já tenho conta — entrar', 'Licença e créditos'],
+  beh: [
+    'Prévia pública: 0 campos e nenhum conteúdo da mesa; o e-mail convidado aparece só mascarado («r•••@exemplo.com»), nunca completo no DOM/title/data-* (IV-18).',
+    '«Aceitar convite» → /convite/:token/aceitar (IV-04). «Já tenho conta — entrar» → /entrar?voltar=%2Fconvite%2Ftoken — depois do login (senha ou Google) volta à prévia com sessão (IV-05).',
+    'Se o e-mail já tem conta e a pessoa tentar criar outra → 409 em IV-04 (o convite continua valendo).',
+    'Não vale mais (expirado/revogado/usado/inválido) → IV-06; sem token (/convite) → «Link de convite incompleto» (IV-06).'
+  ],
+  second: 'IV-04 é o aceite (Google primeiro + 3 campos); IV-05 é a mesma prévia com sessão; IV-06 é o convite que não vale mais. O GM convida em IV-01.',
+  marks: [
+    ['1', 'Cartão de dados: Mesa · Seu papel = Jogador (selo textual) · Para = r•••@exemplo.com (mascarado, texto simples) · Validade = até 06/01/2027, 20:10'],
+    ['2', 'Nota de saída: «Já tenho conta» leva ao login com voltar para o convite — o convite é aceito com a conta existente']
+  ],
+  st: [
+    'n/a — a tela é a própria prévia válida; sem token → IV-06 («Link de convite incompleto»).',
+    'Esqueleto do cartão (Mesa, papel, Para, validade) + «Conferindo o convite…» (aria-busy=true).',
+    '5xx → «Não consegui conferir o convite agora» + «Tente de novo em instantes.» + [Tentar de novo]; inválido → IV-06.',
+    '«O convite precisa de conexão para ser conferido» + «O convite não fica guardado no aparelho. Conecte-se e abra o link de novo.» + [Tentar de novo].'
+  ],
+  mob: [A.alvoSemAbas, 'Botões 48 empilhados, largura total, no terço de baixo; h1 + cartão + 1ª ação acima da dobra em 360×800.', A.foco, 'Nome da mesa de 120 chars e e-mail mascarado quebram (overflow-wrap:anywhere) sem rolagem horizontal.'],
+  next: [['iv04', 'IV-04 · Convite — aceitar'], ['iv05', 'IV-05 · Convite com sessão'], ['iv06', 'IV-06 · Convite não vale mais']]
+});
+
+/* ---------- IV-04 · Aceite do convite (AV-09, /convite/:token/aceitar) ---------- */
+S({
+  id: 'iv04', n: 'IV-04', g: 'Convite', k: 'tela', mode: 'auth', wide: true, more: true,
+  t: 'Convite — aceite (AV-09): Google primeiro, criar conta e 409 (IV-04)', c: 'Convite · aceitar',
+  r: '/convite/:token/aceitar', w: 'Público (deslogado, fora do shell)',
+  why: 'Aceite do convite (AV-09): <b>[Continuar com o Google] é a 1ª ação e o 1º alvo</b>; depois o divisor «ou crie sua conta com e-mail e senha» e 3 campos (Seu nome · E-mail · Senha ≥ 10 com [Mostrar]) → [Aceitar convite e entrar]. O <b>409</b> preserva o convite e devolve [Entrar] (sem «Copiar mensagem para o mestre»).',
+  body: () =>
+    '<p class="up">Passo 2 de 2</p>' +
+    '<h1 class="t22">Entrar em «Crônicas do Vale»</h1>' +
+    '<p class="t14 mut">Você entra como Jogador e cai direto na Mesa. A Ficha vazia ensina a criar o personagem depois.</p>' +
+    wfGoogle('Continuar com o Google') +
+    wfDivisor('ou crie sua conta com e-mail e senha') +
+    '<div class="col g10">' +
+      wfCampo('Seu nome', 'Ex.: Rafa') +
+      wfCampo('E-mail', 'voce@exemplo.com') +
+      wfCampo('Senha', '••••••••••', { senha: true, dica: 'Pelo menos 10 caracteres. Pode ser uma frase.' }) +
+    '</div>' +
+    '<span class="b b--p b--48" style="width:100%">Aceitar convite e entrar</span>' +
+    '<div class="col g4">' +
+      '<span class="b b--g t13" style="align-self:flex-start;min-height:44px">Já tem conta? Entrar</span>' +
+      '<span class="b b--g t13" style="align-self:flex-start;min-height:44px">Voltar à prévia do convite</span>' +
+    '</div>' +
+    '<div class="note note--solid" style="background:#fff;display:flex;flex-direction:column;gap:4px">' +
+      '<span class="t11 mut2 b7">409 · E-MAIL JÁ TEM CONTA (role=alert, tabindex=-1)</span>' +
+      '<b class="t14">Este e-mail já tem conta no Mestral</b>' +
+      '<p class="t13" style="margin:0">Seu convite continua valendo — entre com a sua conta e toque em «Entrar nesta mesa».</p>' +
+      '<span class="b b--p b--48" style="align-self:flex-start">Entrar</span>' +
+      '<p class="t12 mut2" style="margin:0">[Entrar] → /entrar?voltar=%2Fconvite%2Ftoken · o convite <b>não</b> é consumido.</p>' +
+    '</div>',
+  five: ['«Entrar em «Crônicas do Vale»» + «Passo 2 de 2»', '«Você entra como Jogador e cai direto na Mesa.» · Google (1º) + divisor + 3 campos + 409', '[Continuar com o Google] (48, 1º alvo) · [Aceitar convite e entrar] (48, primário)'],
+  focus: ['h1 (tabindex=-1) ao abrir', 'Continuar com o Google (1ª ação)', 'Seu nome → E-mail → Senha → [Mostrar]', 'Aceitar convite e entrar', 'Já tem conta? Entrar', 'Voltar à prévia do convite', 'Licença e créditos'],
+  beh: [
+    '201 cria a conta e a sessão → direto para /c/:id/mesa (sem passar por /campanhas) como Jogador; foco no h1 da Mesa; a linha do GM vira Aceito no próximo refetch.',
+    '409 email_taken → role=alert (tabindex=-1) «Este e-mail já tem conta no Mestral» + «Seu convite continua valendo — entre com a sua conta e toque em «Entrar nesta mesa».» + [Entrar] (48) → /entrar?voltar=/convite/:token + «Voltar à prévia do convite». O convite não é consumido. Sem «Copiar mensagem para o mestre».',
+    'Continuar com o Google → redirect de topo (sem popup) → callback cria/vincula a conta e volta a /convite/:token com sessão → IV-05 («Entrar nesta mesa»).',
+    'Validação local inline com foco no 1º inválido: nome vazio «Digite como você quer aparecer na mesa.» / curto «O nome precisa ter pelo menos 2 letras.»; e-mail «Use um e-mail como nome@exemplo.com.»; senha < 10 «A senha precisa de pelo menos 10 caracteres.» (minlength=10, ajuda «Pelo menos 10 caracteres. Pode ser uma frase.», [Mostrar]/[Ocultar] com aria-pressed).',
+    'Ocupado: «Entrando…» (campos e Google desabilitados); 404 (convite venceu no meio) → IV-06 e a conta criada é desfeita; 429 → «Muitas tentativas. Aguarde N s e tente de novo.»; rede/5xx → «Não consegui aceitar agora» + «Nada foi criado. Tente de novo em instantes.»; offline → «O aceite precisa de conexão. Nada foi criado.» + [Tentar de novo].'
+  ],
+  second: 'IV-03 é a prévia (voltar); IV-05 é o convite com sessão (depois do Google ou do login); IV-06 é o convite que não vale mais. O GM acompanha em IV-01.',
+  marks: [
+    ['1', '[Continuar com o Google] (48) — 1ª ação e 1º alvo de Tab (AV-09; G2 06 §5); o formulário vem depois do divisor «ou crie sua conta com e-mail e senha»'],
+    ['2', 'Campos: Seu nome (maxlength=80, autocomplete=name) · E-mail (type=email, autocomplete=email) · Senha (minlength=10, autocomplete=new-password, [Mostrar] 44)'],
+    ['3', '409: cartão role=alert com [Entrar] (48) → /entrar?voltar=/convite/:token + [Voltar à prévia do convite]; nada de «Copiar mensagem para o mestre»']
+  ],
+  st: [
+    'n/a — o aceite só existe com convite válido; sem token/válido → IV-06.',
+    '«Entrando…» (botão desabilitado, form aria-busy, campos e Google desabilitados); carregando a conferência: «Conferindo o convite…».',
+    '409 (com [Entrar]); 404 → IV-06; erro de campo inline; 429; rede/5xx «Não consegui aceitar agora».',
+    '«O aceite precisa de conexão. Nada foi criado.» + [Tentar de novo] — nada é enfileirado.'
+  ],
+  mob: [A.alvoSemAbas, A.campo, A.foco, 'No 360 o cartão empilha: Google (48), divisor, 3 campos, [Aceitar convite e entrar] (48), links (44) e o cartão do 409 — rola (mais:true); nada de rolagem horizontal.', A.teclado],
+  next: [['iv05', 'IV-05 · Convite com sessão'], ['iv03', 'IV-03 · Convite — prévia'], ['iv06', 'IV-06 · Convite não vale mais']]
+});
+
+/* ---------- IV-05 · Convite com sessão (mesmo e-mail · outro e-mail · já membro) ---------- */
+S({
+  id: 'iv05', n: 'IV-05', g: 'Convite', k: 'estado', mode: 'auth', wide: true, more: true,
+  t: 'Convite com sessão — mesmo e-mail, outro e-mail e já membro (IV-05)', c: 'Convite · com sessão',
+  r: '/convite/:token (com cookie) · mesmo e-mail · outro e-mail · já membro', w: 'Público com sessão',
+  why: 'A mesma prévia (<code>/convite/:token</code>) com conta logada: <b>(a)</b> mesmo e-mail → aviso + [Entrar nesta mesa] (primário); <b>(b)</b> outro e-mail → aviso de e-mail diferente + [Entrar nesta mesa] (secundário) + [Sair e usar outra conta]; <b>(c)</b> já membro → «Você já está nesta mesa» + [Ir para a mesa] (sem consumir o convite).',
+  body: () =>
+    '<p class="up">Convite · com sessão</p>' +
+    '<div class="card soft" style="gap:8px">' +
+      '<span class="t11 mut2 b7">A · MESMO E-MAIL (NÃO MEMBRO)</span>' +
+      '<div class="t18 b7">Você foi convidado para «Crônicas do Vale»</div>' +
+      '<div class="note note--solid" style="background:#fff"><b>Você está conectado como Léo (leo@exemplo.com).</b><div class="t13">«Entrar nesta mesa» usa a sua conta atual — sem criar conta nova.</div></div>' +
+      '<div class="r rw" style="gap:8px"><span class="b b--p b--48">Entrar nesta mesa</span><span class="b b--s b--48">Ir para Minhas campanhas</span></div>' +
+      '<p class="t12 mut2" style="margin:0">Prefere usar outra conta? Saia em Minhas campanhas e abra o link de novo.</p>' +
+    '</div>' +
+    '<div class="card soft" style="gap:8px">' +
+      '<span class="t11 mut2 b7">B · OUTRO E-MAIL LOGADO</span>' +
+      '<div class="t18 b7">Você foi convidado para «Crônicas do Vale»</div>' +
+      '<div class="note note--solid" style="background:#fff"><b>Este convite foi enviado para r•••@exemplo.com.</b><div class="t13">Você está conectado como Nina (nina@outro.com). «Entrar nesta mesa» usa a sua conta atual.</div></div>' +
+      '<div class="r rw" style="gap:8px"><span class="b b--s b--48">Entrar nesta mesa</span><span class="b b--s b--48">Sair e usar outra conta</span></div>' +
+      '<p class="t12 mut2" style="margin:0">Ao sair, você volta para esta mesma página.</p>' +
+    '</div>' +
+    '<div class="card soft" style="gap:8px">' +
+      '<span class="t11 mut2 b7">C · JÁ MEMBRO</span>' +
+      '<h1 class="t22">Você já está nesta mesa</h1>' +
+      '<p class="t14" style="margin:0">Sua conta já participa de «Crônicas do Vale» como Jogador.</p>' +
+      '<span class="b b--p b--48" style="align-self:flex-start">Ir para a mesa</span>' +
+      '<p class="t12 mut2" style="margin:0">Se você abriu o convite por engano, pode fechar esta página.</p>' +
+    '</div>',
+  five: ['«Você foi convidado para «Crônicas do Vale»» (a/b) · «Você já está nesta mesa» (c)', '(a) mesmo e-mail · (b) outro e-mail + conectado como · (c) já membro', '[Entrar nesta mesa] (48) · [Ir para a mesa] (48)'],
+  focus: ['h1 (tabindex=-1) ao abrir', '(a) Entrar nesta mesa → Ir para Minhas campanhas', '(b) Entrar nesta mesa → Sair e usar outra conta', '(c) Ir para a mesa', 'Licença e créditos'],
+  beh: [
+    '(a) mesmo e-mail, não membro: role=status (não recebe foco) «Você está conectado como {nome} ({e-mail}).» + ««Entrar nesta mesa» usa a sua conta atual — sem criar conta nova.» → [Entrar nesta mesa] (primário 48) → POST /join → /c/:id/mesa; [Ir para Minhas campanhas] (48). Nota «Prefere usar outra conta? Saia em Minhas campanhas e abra o link de novo.».',
+    '(b) outro e-mail logado: aviso «Este convite foi enviado para r•••@exemplo.com.» + «Você está conectado como {nome} ({e-mail}). «Entrar nesta mesa» usa a sua conta atual.» → [Entrar nesta mesa] (secundário 48; continua disponível — DI-03 não trava o convite ao e-mail) + [Sair e usar outra conta] (48) → logout → recarrega a prévia deslogada (IV-03) do mesmo convite; nota «Ao sair, você volta para esta mesma página.».',
+    '(c) já membro: h1 «Você já está nesta mesa» + «Sua conta já participa de «Crônicas do Vale» como Jogador.» + [Ir para a mesa] (primário 48) → /c/:id/mesa (sem chamar /join; o convite não é marcado como aceito); nota «Se você abriu o convite por engano, pode fechar esta página.».',
+    'Erros do /join: 404 → IV-06; rede → «Entrar nesta mesa precisa de conexão. O convite continua valendo.» + [Tentar de novo]; 5xx → «Não consegui entrar nesta mesa agora. O convite continua valendo — tente de novo.»; 429 → «Muitas tentativas. Aguarde N s e tente de novo.»; 401 → /entrar?motivo=sessao&voltar=/convite/:token.'
+  ],
+  second: 'IV-03 é a prévia deslogada; IV-04 o aceite; IV-06 o convite que não vale mais. O GM vê a linha virar Aceito em IV-01.',
+  marks: [
+    ['1', 'A · aviso de sessão (role=status): «Você está conectado como {nome} ({e-mail}).» + ««Entrar nesta mesa» usa a sua conta atual — sem criar conta nova.»'],
+    ['2', 'B · aviso de e-mail diferente: «Este convite foi enviado para r•••@exemplo.com.» + conectado como… + [Entrar nesta mesa] (secundário 48) + [Sair e usar outra conta] (48)'],
+    ['3', 'C · já membro: h1 «Você já está nesta mesa» + [Ir para a mesa] (48) — sem aceite e sem consumir o convite']
+  ],
+  st: [
+    'n/a — com sessão sempre há uma das 3 variantes (a/b/c).',
+    'Esqueleto do cartão + «Conferindo o convite…» (aria-busy=true).',
+    'Erro de rede no /join → «Entrar nesta mesa precisa de conexão. O convite continua valendo.» (convite não consumido); 5xx → «Não consegui entrar nesta mesa agora…»; 404 → IV-06.',
+    '«Entrar nesta mesa precisa de conexão. O convite continua valendo.» + [Tentar de novo] — nada é enfileirado.'
+  ],
+  mob: [A.alvoSemAbas, 'Botões 48 de largura total (ou lado a lado quando cabem, com flex-wrap); avisos quebram sem estourar 360.', A.foco, 'E-mail mascarado é texto simples (nunca o completo); nome de mesa de 120 chars quebra.'],
+  next: [['iv06', 'IV-06 · Convite não vale mais'], ['iv03', 'IV-03 · Convite — prévia'], ['iv01', 'IV-01 · Convites (GM)']]
+});
+
+/* ---------- IV-06 · Convite que não vale mais (404 único) + link incompleto ---------- */
+S({
+  id: 'iv06', n: 'IV-06', g: 'Convite', k: 'estado', mode: 'auth', wide: true, more: true,
+  t: 'Convite que não vale mais — 404 único, logado, link incompleto, carregando, offline/5xx (IV-06)', c: 'Convite · não vale mais',
+  r: '/convite/:token (404) · /convite (sem token)', w: 'Público (deslogado ou logado)',
+  why: '<b>Um 404 único</b> para expirado, revogado, usado e inválido — mesmo DOM, mesmos botões, <b>sem nome de mesa, papel ou data</b>. Diz o próximo passo: «Peça a quem te convidou um novo convite pelo e-mail.». Variante sem token: «Link de convite incompleto». Estados: carregando, offline e 5xx com [Tentar de novo].',
+  body: () =>
+    '<p class="up">Convite</p>' +
+    '<h1 class="t22">Este convite não vale mais</h1>' +
+    '<div class="card">' +
+      '<b class="t16">Convite inválido</b>' +
+      '<p class="t14" style="margin:0">Ele pode ter expirado, sido revogado pelo mestre ou já ter sido usado.</p>' +
+    '</div>' +
+    '<div class="note note--solid" style="background:#fff;border-width:2px;border-color:#1b1b1b"><b>Peça a quem te convidou um novo convite pelo e-mail.</b></div>' +
+    '<span class="b b--p b--48" style="width:100%">Já tenho conta — entrar</span>' +
+    '<span class="b b--s" style="width:100%">Ir para o início</span>' +
+    '<p class="t12 mut2" style="margin:0">Deslogado acima: [Já tenho conta — entrar] (48) → /entrar · [Ir para o início] (44) → /. Nenhum nome de mesa, papel ou data aparece neste 404.</p>' +
+    '<p class="up">Logado</p>' +
+    '<div class="card" style="gap:6px"><p class="t14" style="margin:0">Mesmo corpo e mesma frase-chave; só muda a saída:</p><span class="b b--p b--48" style="align-self:flex-start">Ir para Minhas campanhas</span></div>' +
+    '<p class="up">Sem token — /convite</p>' +
+    '<div class="card" style="gap:6px">' +
+      '<b class="t16">Link de convite incompleto</b>' +
+      '<p class="t14" style="margin:0">Abra o e-mail de novo. Se o botão não funcionar, copie o endereço inteiro do e-mail e cole no navegador.</p>' +
+      '<div class="note note--solid" style="background:#fff;border-width:2px;border-color:#1b1b1b"><b>Peça a quem te convidou um novo convite pelo e-mail.</b></div>' +
+      '<div class="r rw" style="gap:8px"><span class="b b--p b--48">Já tenho conta — entrar</span><span class="b b--s">Ir para o início</span></div>' +
+    '</div>' +
+    '<p class="up">Carregando</p>' +
+    '<div class="col g6" aria-busy="true"><div class="card card--dash" style="min-height:44px"><span class="t13 mut2">esqueleto · cartão</span></div><div class="card card--dash" style="min-height:44px"><span class="t13 mut2">esqueleto · saídas</span></div></div>' +
+    '<p class="t12 mut2" style="margin:0">Conferindo o convite…</p>' +
+    '<p class="up">Offline / 5xx</p>' +
+    wfAlerta('O convite precisa de conexão para ser conferido', 'O convite não fica guardado no aparelho. Conecte-se e abra o link de novo.', '<div class="r" style="margin-top:6px"><span class="b b--s b--48">Tentar de novo</span></div>') +
+    wfAlerta('Não consegui conferir o convite agora', 'Tente de novo em instantes.', '<div class="r" style="margin-top:6px"><span class="b b--s b--48">Tentar de novo</span></div>'),
+  five: ['«Este convite não vale mais»', 'cartão «Convite inválido» + motivos + frase-chave (404 único, sem dados da mesa)', '[Já tenho conta — entrar] (48) · logado [Ir para Minhas campanhas] (48)'],
+  focus: ['h1 (tabindex=-1) ao abrir', 'saída principal ([Já tenho conta — entrar] ou [Ir para Minhas campanhas])', 'saída secundária ([Ir para o início], 44)', 'Licença e créditos'],
+  beh: [
+    '404 invite_invalid (expirado, revogado, usado ou inventado) — <b>status 404 único</b> e DOM/texto idênticos nos 4 casos, deslogado e logado (IV-27); foco no h1; nenhum dado da mesa.',
+    'Deslogado: [Já tenho conta — entrar] (primário 48) → /entrar + [Ir para o início] (secundário 44) → /. Logado: só [Ir para Minhas campanhas] (primário 48) → /campanhas.',
+    'Sem token (/convite e /convite/): h1 «Link de convite incompleto» + «Abra o e-mail de novo. Se o botão não funcionar, copie o endereço inteiro do e-mail e cole no navegador.» + mesma frase-chave e saídas; nenhuma chamada a /api/invites/ com token vazio.',
+    'Carregando: esqueleto do cartão + aria-busy=true + «Conferindo o convite…» (nunca tela em branco). Offline: «O convite precisa de conexão para ser conferido» + «O convite não fica guardado no aparelho. Conecte-se e abra o link de novo.» + [Tentar de novo].',
+    '5xx: «Não consegui conferir o convite agora» + «Tente de novo em instantes.» + [Tentar de novo]; nada da mesa é revelado.'
+  ],
+  second: 'IV-03 é a prévia válida; IV-04 o aceite; IV-05 a sessão. O GM revoga/reenvia em IV-01/IV-02. Título da aba: «Convite · Mestral».',
+  marks: [
+    ['1', '404 único: «Este convite não vale mais» → cartão «Convite inválido» + «Ele pode ter expirado, sido revogado pelo mestre ou já ter sido usado.»'],
+    ['2', 'Frase-chave: «Peça a quem te convidou um novo convite pelo e-mail.» (sem «peça um novo link»)'],
+    ['3', 'Saídas: deslogado [Já tenho conta — entrar] 48 + [Ir para o início] 44; logado só [Ir para Minhas campanhas] 48']
+  ],
+  st: [
+    'Sem token → «Link de convite incompleto» + «Abra o e-mail de novo. Se o botão não funcionar, copie o endereço inteiro do e-mail e cole no navegador.» + mesma frase-chave e saídas.',
+    'Esqueleto do cartão + aria-busy=true + «Conferindo o convite…».',
+    '5xx → «Não consegui conferir o convite agora» + «Tente de novo em instantes.» + [Tentar de novo].',
+    'Offline → «O convite precisa de conexão para ser conferido» + «O convite não fica guardado no aparelho. Conecte-se e abra o link de novo.» + [Tentar de novo].'
+  ],
+  mob: [A.alvoSemAbas, 'Saídas 48/44 empilhadas, largura total, visíveis na 1ª dobra do 360×800; h1 em ~96 px.', A.foco, 'Nenhum nome de mesa/papel/data no 404; texto quebra sem rolagem horizontal.'],
+  next: [['iv03', 'IV-03 · Convite — prévia'], ['iv04', 'IV-04 · Convite — aceitar'], ['iv05', 'IV-05 · Convite com sessão']]
 });
 
 /* ---------------- boot ---------------- */

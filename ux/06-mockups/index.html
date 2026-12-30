@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <title>Mestral RPG · Mockups hi-fi A6 — telas-chave em 360×800 e 1280×720</title>
-<meta name="description" content="Mockups hi-fi da reconstrução UI-driven do Mestral RPG (card A6 + splash do card S): 74 telas-chave (25 da A6 + 27 do Auth v2 + 22 da exclusão de conta) em 360×800 e 1280×720, consumindo os tokens e componentes do design system «Vela e tinta» nos dois temas (escuro padrão, claro opcional). Arquivo único offline.">
+<meta name="description" content="Mockups hi-fi da reconstrução UI-driven do Mestral RPG (card A6 + splash do card S): 93 telas-chave (24 da A6 + 27 do Auth v2 + 22 da exclusão de conta + 20 do convite por e-mail) em 360×800 e 1280×720, consumindo os tokens e componentes do design system «Vela e tinta» nos dois temas (escuro padrão, claro opcional). Arquivo único offline.">
 <link rel="icon" href="data:,">
 <style>
 /* =====================================================================
@@ -1411,6 +1411,215 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   .ms-fim__acoes .ms-btn{ width: auto; min-width: 220px; }
 }
 
+
+/* =========================================================================
+   CONVITE POR E-MAIL (G2/G3) — C42…C50 + token --largura-convite-cartao
+   -------------------------------------------------------------------------
+   Delta de ux/18-invite-email-ui/css/extensoes-convite.css copiado para cá:
+   o token do cartão público (560 px), .ms-btn--perigo (contorno destrutivo
+   do [Revogar]), a moldura da aba Convites (C42), o formulário (C43), o
+   bloco «Convite enviado» (C44), a seção/lista (C45), a linha (C46), a
+   confirmação inline (C47), o cartão de dados (C48), o aviso de sessão
+   (C49), a tela do convite que não vale mais (C50) e os 2 deltas (Próximo
+   passo · Membros vazio), mais o @container >= 720 px de .ms-campanha e
+   .ms-conv-publico. O que já estava acima (C2/C3/C5/C7/C13/C16/C17/C18,
+   .ms-btn--destrutivo, .ms-auth*) NÃO foi duplicado: só entram as classes
+   novas e duas contenções de tema. Zero hex fora dos tokens; claro =
+   [data-tema="claro"] nos mesmos tokens.
+   ========================================================================= */
+:root{
+  --largura-convite-cartao: 560px;   /* C48/C50 · cartão público do convite em >= 720 px */
+}
+
+/* Mockup: a moldura .ms-campanha vive no mesmo contêiner de rolagem de .ms-auth */
+.app--auth > .ms-campanha{ flex: 1 1 auto; }
+/* a faixa «⚙ Campanha» já tem o divisor; as sub-abas não ganham um segundo */
+.ms-cab__faixa .ms-subabas{ border-bottom: 0; }
+/* estado congelado de foco (só no quadro estático — em produção vale :focus-visible) */
+.ms-btn.is-foco{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+/* C45/C16 · o vazio da lista e o de Membros usam o título/ texto do DS copiado */
+.ms-cartao .ms-vazio__titulo{ font-size: var(--t-lg); }
+.ms-cartao .ms-vazio__texto{ max-width: 38ch; overflow-wrap: anywhere; }
+
+/* C1 · BOTÃO — variante «perigo» (contorno destrutivo)  [NOVO, deriva C1] */
+.ms-btn--perigo{ background: transparent; border-color: var(--cor-destrutivo-borda); color: var(--cor-destrutivo-borda); }
+.ms-btn--perigo:hover:not(:disabled):not([aria-disabled="true"]), .ms-btn--perigo.is-hover{ background: var(--cor-erro-fundo); border-color: var(--cor-destrutivo-borda); color: var(--cor-destrutivo-borda); }
+.ms-btn--perigo:active:not(:disabled):not([aria-disabled="true"]), .ms-btn--perigo.is-pressionado{ background: var(--cor-erro-fundo); transform: translateY(1px); }
+
+/* C42 · MOLDURA DA ABA CONVITES (shell da campanha)  [NOVO — deriva o shell] */
+.ms-campanha{ display: flex; flex-direction: column; min-height: 100%; background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size; }
+.ms-cab{
+  flex: none; display: flex; align-items: center; gap: var(--esp-1); min-height: var(--altura-cabecalho);
+  padding: 0 var(--esp-1) 0 var(--esp-1); background: var(--cor-superficie-1); border-bottom: 1px solid var(--cor-linha);
+}
+.ms-cab .ms-btn--terciario{ text-decoration: none; }
+.ms-cab__voltar{ flex: none; gap: 2px; padding: 0 var(--esp-2) 0 0; color: var(--cor-texto); }
+.ms-cab__voltar svg{ width: 20px; height: 20px; flex: none; }
+.ms-cab__titulo{ flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 2px 0; }
+.ms-cab__titulo b{ font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: 1.15; font-weight: var(--peso-maximo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms-cab__titulo small{ font-size: var(--t-xs); color: var(--cor-texto-2); line-height: 1.3; }
+.ms-cab__ajuda{ flex: none; }
+.ms-cab__faixa{ flex: none; padding: 0 var(--esp-3); background: var(--cor-superficie-1); border-bottom: 1px solid var(--cor-linha); }
+.ms-cab__secao{ display: flex; align-items: center; gap: 6px; margin: 0; padding: var(--esp-2) 0 0; font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-texto-2); }
+.ms-cab__secao svg{ width: 18px; height: 18px; flex: none; color: var(--cor-primaria); }
+.ms-cab__faixa .ms-subabas{ overflow-x: auto; margin-left: calc(var(--esp-3) * -1); }
+.ms-conteudo{ flex: 1 1 auto; padding: var(--esp-4) var(--esp-4) var(--esp-7); }
+.ms-conteudo__col{ width: 100%; max-width: var(--largura-coluna); margin: 0 auto; display: flex; flex-direction: column; gap: var(--esp-4); }
+.ms-pagina__cabeca{ display: flex; flex-direction: column; gap: 6px; }
+.ms-pagina__kicker{ margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte); letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-primaria); }
+.ms-pagina__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: 1.2; font-weight: var(--peso-maximo);
+  letter-spacing: -.005em; color: var(--cor-texto); overflow-wrap: anywhere; outline: none;
+}
+.ms-pagina__titulo:focus-visible{ outline: none; }
+.ms-pagina__meta{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+
+/* C43 · FORMULÁRIO «CONVIDAR POR E-MAIL»  [NOVO] */
+.ms-conv-form{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conv-form__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-conv-form__form{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conv-form__grade{ display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-3); }
+.ms-conv-mais{ border-top: 1px solid var(--cor-linha); }
+.ms-conv-mais__resumo{
+  display: flex; align-items: center; gap: var(--esp-2); min-height: var(--alvo-min); list-style: none; cursor: pointer;
+  font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-texto-2);
+}
+.ms-conv-mais__resumo::-webkit-details-marker{ display: none; }
+.ms-conv-mais__resumo::before{
+  content: ""; flex: none; width: 8px; height: 8px; margin: 0 5px 2px 3px;
+  border-right: 2px solid var(--cor-texto-2); border-bottom: 2px solid var(--cor-texto-2);
+  transform: rotate(-45deg); transition: transform var(--dur-rapida) var(--ease-padrao);
+}
+.ms-conv-mais[open] .ms-conv-mais__resumo::before{ transform: rotate(45deg); }
+.ms-conv-mais__resumo:hover{ color: var(--cor-texto); }
+.ms-conv-mais__corpo{ display: flex; flex-direction: column; gap: 4px; padding: 2px 0 var(--esp-2); max-width: 300px; }
+.ms-conv-form__acoes{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conv-form__acoes .ms-btn{ width: 100%; }
+.ms-conv-form__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+
+/* C44 · BLOCO «CONVITE ENVIADO» UNIFORME  [NOVO — deriva C28/C29] */
+.ms-conv-enviado .ms-alerta__titulo{ font-size: var(--t-md); line-height: var(--lh-titulo); overflow-wrap: anywhere; }
+.ms-conv-enviado .ms-alerta__acao{ margin-top: var(--esp-2); }
+.ms-conv-enviado .ms-alerta__acao .ms-btn{ min-height: 48px; }
+
+/* C45 · SEÇÃO «CONVITES DESTA MESA»  [NOVO] */
+.ms-conv-secao{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conv-lista-cab{ display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3); flex-wrap: wrap; }
+.ms-conv-lista-cab__t{ display: inline-flex; align-items: center; gap: var(--esp-2); flex-wrap: wrap; min-width: 0; }
+.ms-conv-secao__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-conv-lista-cab .ms-btn{ flex: none; font-size: var(--t-sm); padding: 0 var(--esp-3); }
+.ms-conv-lista{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conv-lista__carregando{ margin: 0 0 var(--esp-2); font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-conv-esqueleto{ display: flex; flex-direction: column; gap: var(--esp-2); }
+
+/* C46 · LINHA DE CONVITE  [NOVO] */
+.ms-conv-linha{
+  display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0;
+  padding: var(--esp-3) var(--esp-4); background: var(--cor-superficie-1);
+  border: 1px solid var(--cor-linha); border-radius: var(--raio-md);
+}
+.ms-conv-linha__corpo{ display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ms-conv-linha__topo{ display: flex; align-items: flex-start; justify-content: space-between; gap: var(--esp-2); flex-wrap: wrap; }
+.ms-conv-linha__email{
+  margin: 0; flex: 1 1 auto; min-width: 0; font-family: var(--fonte-ui); font-size: var(--t-md);
+  font-weight: var(--peso-forte); line-height: 1.35; color: var(--cor-texto); overflow-wrap: anywhere; outline: none;
+}
+.ms-conv-linha__email:focus-visible{ outline: none; }
+.ms-conv-linha__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-conv-linha__meta{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+.ms-conv-linha__aviso{ margin: 0; font-size: var(--t-sm); line-height: 1.45; font-weight: var(--peso-forte); color: var(--cor-aviso); overflow-wrap: anywhere; }
+.ms-conv-linha__acoes{ display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.ms-conv-linha__acoes .ms-btn{ flex: 1 1 120px; font-size: var(--t-sm); padding: 0 var(--esp-3); }
+
+/* C47 · CONFIRMAÇÃO INLINE DE REVOGAR  [NOVO — sem modal] */
+.ms-conv-confirmar{
+  display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3);
+  background: var(--cor-erro-fundo); border: 1px solid var(--cor-erro-borda); border-radius: var(--raio-md);
+}
+.ms-conv-confirmar__texto{ margin: 0; font-size: var(--t-sm); line-height: 1.45; font-weight: var(--peso-forte); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-conv-confirmar__acoes{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conv-confirmar__acoes .ms-btn{ width: 100%; font-size: var(--t-sm); }
+.ms-conv-confirmar__acoes .ms-btn--destrutivo{ min-height: 48px; }
+
+/* C48 · CARTÃO DE DADOS DO CONVITE (prévia)  [NOVO — deriva C7] */
+.ms-conv-dados{
+  margin: 0; display: flex; flex-direction: column; padding: 2px var(--esp-4);
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-md);
+}
+.ms-conv-dados__linha{ display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: var(--esp-3); align-items: baseline; padding: var(--esp-3) 0; border-top: 1px solid var(--cor-linha); }
+.ms-conv-dados__linha:first-child{ border-top: 0; }
+.ms-conv-dados__rot{ margin: 0; font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-texto-2); }
+.ms-conv-dados__val{ margin: 0; min-width: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto); overflow-wrap: anywhere; }
+
+/* C49 · AVISO DE SESSÃO NO CONVITE  [NOVO — deriva C28] */
+.ms-conv-sessao{
+  display: flex; flex-direction: column; gap: 4px; padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--cor-info-borda); border-left: 4px solid var(--cor-info); border-radius: var(--raio-md);
+  background: var(--cor-info-fundo);
+}
+.ms-conv-sessao__titulo{ margin: 0; font-size: var(--t-md); font-weight: var(--peso-forte); line-height: var(--lh-titulo); color: var(--cor-info); overflow-wrap: anywhere; }
+.ms-conv-sessao__texto{ margin: 0; font-size: var(--t-sm); line-height: var(--lh-corpo); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-conv-sessao--aviso{ border-color: var(--cor-aviso-borda); border-left-color: var(--cor-aviso); background: var(--cor-aviso-fundo); }
+.ms-conv-sessao--aviso .ms-conv-sessao__titulo{ color: var(--cor-aviso); }
+
+/* C50 · TELA DO CONVITE QUE NÃO VALE MAIS  [NOVO — deriva C33] */
+.ms-conv-final{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conv-final__proximo{
+  margin: 0; padding: var(--esp-3) var(--esp-4); border-radius: var(--raio-md);
+  background: var(--cor-primaria-suave); border: 1px solid var(--cor-primaria); color: var(--cor-texto);
+  font-size: var(--t-md); line-height: var(--lh-corpo); font-weight: var(--peso-forte); overflow-wrap: anywhere;
+}
+.ms-conv-nota{ font-size: var(--t-sm); color: var(--cor-texto-3); }
+
+/* DELTAS — cartão «Próximo passo» (Mesa) e Membros vazios  [NOVO] */
+.ms-conv-passo{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conv-passo__kicker{ margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte); letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-primaria); }
+.ms-conv-passo__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-conv-passo__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); }
+.ms-conv-passo__acoes{ margin-top: var(--esp-1); display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.ms-conv-passo__acoes .ms-btn{ flex: 1 1 auto; }
+
+/* >= 720 px — container queries sobre .ms-campanha (GM) e .ms-auth (público) */
+@container (min-width: 720px){
+  /* GM · shell + coluna */
+  .ms-cab{ padding: 0 var(--esp-4) 0 var(--esp-2); gap: var(--esp-2); }
+  .ms-cab__titulo{ flex-direction: row; align-items: baseline; gap: var(--esp-2); }
+  .ms-cab__faixa{ padding: 0 var(--esp-6); display: flex; align-items: center; gap: var(--esp-5); }
+  .ms-cab__faixa .ms-subabas{ margin-left: 0; flex: 1 1 auto; min-width: 0; }
+  .ms-cab__secao{ padding: 0; white-space: nowrap; }
+  .ms-conteudo{ padding: var(--esp-3) var(--esp-6) var(--esp-7); }
+  .ms-conteudo__col{ gap: var(--esp-4); }
+  .ms-pagina__meta{ max-width: 72ch; }
+  .ms-pagina__titulo{ font-size: var(--t-3xl); line-height: 1.15; }
+  /* C43 */
+  .ms-conv-form{ padding: var(--esp-4) var(--esp-5); }
+  .ms-conv-form__grade{ grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--esp-4); }
+  .ms-conv-form__acoes{ flex-direction: row; align-items: center; gap: var(--esp-4); }
+  .ms-conv-form__acoes .ms-btn{ width: auto; flex: none; min-width: 200px; }
+  .ms-conv-form__nota{ flex: 1 1 220px; }
+  /* C46 · linha horizontal */
+  .ms-conv-linha{ flex-direction: row; align-items: flex-start; gap: var(--esp-4); padding: var(--esp-3) var(--esp-4); }
+  .ms-conv-linha__corpo{ flex: 1 1 0; }
+  .ms-conv-linha__acoes{ flex: none; margin-left: auto; align-self: center; }
+  .ms-conv-linha__acoes .ms-btn{ flex: none; }
+  .ms-conv-linha .ms-conv-confirmar{ flex: 1 1 260px; }
+  .ms-conv-confirmar__acoes{ flex-direction: row; justify-content: flex-start; }
+  .ms-conv-confirmar__acoes .ms-btn{ width: auto; flex: 0 1 auto; }
+  /* delta */
+  .ms-conv-passo__acoes .ms-btn{ flex: none; min-width: 200px; }
+
+  /* Público · cartão de 560 px (C48/C50 usam .ms-conv-cartao) */
+  .ms-conv-publico .ms-auth__principal{ padding: var(--esp-3) var(--esp-5) var(--esp-2); }
+  .ms-conv-publico .ms-auth__cartao.ms-conv-cartao{ max-width: var(--largura-convite-cartao); padding: var(--esp-4) var(--esp-5); }
+  .ms-conv-publico .ms-auth__rodape{ max-width: var(--largura-convite-cartao); }
+  .ms-conv-publico .ms-auth__acoes{ flex-direction: row; align-items: stretch; }
+  .ms-conv-publico .ms-auth__acoes .ms-btn{ flex: 1 1 0; min-width: 0; }
+  .ms-conv-dados{ background: var(--cor-superficie-2); }
+  .ms-conv-cartao .ms-conv-dados__linha{ padding: var(--esp-2) 0; }
+  .ms-conv-cartao .ms-cartao{ background: var(--cor-superficie-2); box-shadow: none; }
+  .ms-conv-cartao .ms-auth__titulo{ font-size: var(--t-2xl); }
+}
+
 </style>
 </head>
 <body data-view="ambos">
@@ -1443,12 +1652,14 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   <symbol id="i-lupa" viewBox="0 0 24 24"><path d="M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/><path d="M20 20l-4.5-4.5"/></symbol>
   <symbol id="i-sol" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
   <symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.6 7.2l8.4 6 8.4-6"/></symbol>
+  <symbol id="i-grupo" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.1a3.2 3.2 0 0 1 0 5.8M17.5 14.4c2 .8 3.5 2.8 3.5 5.6"/></symbol>
 </svg>
 
 <header class="mk-topo" id="topo">
   <p class="mk-kicker">Mestral RPG · Reconstrução UI-driven · Fase A (UX) · Card A6</p>
   <h1>Mockups hi-fi <em>«Vela e tinta»</em> — as telas-chave nos dois viewports</h1>
-  <p class="mk-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada <b>de folha em branco</b> com os tokens e as classes do design system A5/T: <b><span id="mk-n-telas">74</span> telas-chave</b>, cada uma em <b>360×800</b> (celular, desenhado primeiro) e <b>1280×720</b> (desktop), em <b><span id="mk-n-quadros">148</span> quadros</b> com viewport literal. <b>Escuro é o padrão</b>; <b>claro</b> aparece nas telas marcadas (Mesa do jogador, Combate, Splash, Auth v2 e Conta) e pode ser ligado em qualquer quadro pelo controle de revisão. Os dados de exemplo são plausíveis e consistentes entre as telas (campanha «Crônicas do Vale», mestre Você, Léo, Nina e Rafa; Lira, Tomo e Yara). O grupo <b>Auth v2</b> traz as 10 telas AV-01…AV-10 (U1/U2) nos dois viewports, 13 estados principais (erros, 429, 403, offline, rede, ?voltar, 409, convite com sessão, só-Google) e 4 quadros no tema claro. O grupo <b>Conta · exclusão</b> (E1/E2) traz as 3 telas do fluxo — <b>SC-01 «Sua conta»</b>, <b>SC-02 «Excluir minha conta»</b> e <b>SC-03 «Conta excluída»</b> — nos estados e nos 2 temas, o diálogo destrutivo <b>C39</b> como componente <b>fora do fluxo</b> (ED-26 fixa página) e os 2 deltas ([Sua conta] em Minhas campanhas e na Ajuda): 22 telas em 44 quadros.</p>
+  <p class="mk-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada <b>de folha em branco</b> com os tokens e as classes do design system A5/T: <b><span id="mk-n-telas">93</span> telas-chave</b>, cada uma em <b>360×800</b> (celular, desenhado primeiro) e <b>1280×720</b> (desktop), em <b><span id="mk-n-quadros">186</span> quadros</b> com viewport literal. <b>Escuro é o padrão</b>; <b>claro</b> aparece nas telas marcadas (Mesa do jogador, Combate, Splash, Auth v2, Conta e Convite) e pode ser ligado em qualquer quadro pelo controle de revisão. Os dados de exemplo são plausíveis e consistentes entre as telas (campanha «Crônicas do Vale», mestre Você, Léo, Nina e Rafa; Lira, Tomo e Yara). O grupo <b>Auth v2</b> traz as 10 telas AV-01…AV-10 (U1/U2) nos dois viewports, 13 estados principais (erros, 429, 403, offline, rede, ?voltar, 409, convite com sessão, só-Google) e 4 quadros no tema claro. O grupo <b>Conta · exclusão</b> (E1/E2) traz as 3 telas do fluxo — <b>SC-01 «Sua conta»</b>, <b>SC-02 «Excluir minha conta»</b> e <b>SC-03 «Conta excluída»</b> — nos estados e nos 2 temas, o diálogo destrutivo <b>C39</b> como componente <b>fora do fluxo</b> (ED-26 fixa página) e os 2 deltas ([Sua conta] em Minhas campanhas e na Ajuda): 22 telas em 44 quadros. O grupo <b>Convite · e-mail</b> (G2 — substitui o antigo «link que aparece uma só vez») traz o convite por e-mail do mestre e do jogador (C42–C50): <b>IV-01</b> Convites, <b>IV-02</b> as linhas de convite, <b>IV-03</b> a prévia, <b>IV-04</b> o aceite com o Google primeiro, <b>IV-05A/B/C</b> a prévia com sessão e <b>IV-06</b> o 404 único, mais 6 quadros de estados (erro de campo, «não saiu»/duplicado, 429/5xx/offline, carregando/vazio/erro/offline da lista, cooldown e confirmação inline, não vale mais logado e link incompleto), 4 quadros no tema claro e os 2 deltas (Mesa «Próximo passo» passo 1 e Membros vazio): 20 telas em 40 quadros.</p>
   <div class="mk-notas">
     <div>
       <h2>Como abrir</h2>
@@ -1462,7 +1673,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     </div>
     <div>
       <h2>Dois temas, o escuro é o padrão</h2>
-      <p><b>Escuro</b> é o padrão (a noite de jogo); <b>claro</b> («papel ao sol») é opção do dispositivo, com os mesmos tokens sobrescritos em <code class="mk-code">[data-tema="claro"]</code> (ADR-0009) — nenhum componente ou cor é duplicado. A Mesa do jogador (M3), o Combate (C1, C2, C5), o Splash (S0C), o Auth v2 (AV-01C, AV-02C, AV-04C, AV-07C) e a Conta (CT-01C, CT-02C, CT-03C) estão no <b>claro</b>; cada quadro tem um alternador de revisão <b>Escuro | Claro</b> que troca só a paleta. No app, o controle de tema (C22) vive em <b>Ajuda → «Este dispositivo» → Aparência</b> — não no cabeçalho (ux/03 §6.4).</p>
+      <p><b>Escuro</b> é o padrão (a noite de jogo); <b>claro</b> («papel ao sol») é opção do dispositivo, com os mesmos tokens sobrescritos em <code class="mk-code">[data-tema="claro"]</code> (ADR-0009) — nenhum componente ou cor é duplicado. A Mesa do jogador (M3), o Combate (C1, C2, C5), o Splash (S0C), o Auth v2 (AV-01C, AV-02C, AV-04C, AV-07C), a Conta (CT-01C, CT-02C, CT-03C) e o Convite (IV-01C, IV-02C, IV-03C, IV-04C) estão no <b>claro</b>; cada quadro tem um alternador de revisão <b>Escuro | Claro</b> que troca só a paleta. No app, o controle de tema (C22) vive em <b>Ajuda → «Este dispositivo» → Aparência</b> — não no cabeçalho (ux/03 §6.4).</p>
     </div>
   </div>
 </header>
@@ -1506,8 +1717,8 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   </section>
 
   <section class="mk-sec" id="indice" aria-labelledby="indice-t">
-    <h2 id="indice-t">Índice das telas <small><span id="mk-idx-n">74</span> telas · 2 viewports cada · link direto para 360×800 e 1280×720</small></h2>
-    <p class="mk-p">Agrupadas por superfície e estado. O código de cada tela é o mesmo dos wireframes (A4) quando a tela correspondo — ex.: M1 Mesa (mestre), F1 Ficha, C1 Combate, K1 Caderno, B1 Biblioteca, A1 Ajuda.</p>
+    <h2 id="indice-t">Índice das telas <small><span id="mk-idx-n">93</span> telas · 2 viewports cada · link direto para 360×800 e 1280×720</small></h2>
+    <p class="mk-p">Agrupadas por superfície e estado. O código de cada tela é o mesmo dos wireframes (A4) quando a tela correspondo — ex.: M1 Mesa (mestre), F1 Ficha, C1 Combate, K1 Caderno, B1 Biblioteca, A1 Ajuda. O grupo <b>Convite · e-mail</b> usa os códigos do G1/G2 (IV-01…IV-06, IV-05A/B/C, IV-01F/N/X/K, IV-02K, IV-06L) e os deltas do convite (DEL-01 Mesa «Próximo passo», DEL-02 Membros vazio), ao lado dos deltas da Conta.</p>
     <ul class="mk-idx" id="mk-indice"></ul>
   </section>
 
@@ -1515,23 +1726,23 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
 
   <section class="mk-sec" id="conferencia" aria-labelledby="conferencia-t">
     <h2 id="conferencia-t">Conferência <small>o que foi medido no navegador</small></h2>
-    <p class="mk-p">A página foi servida por <code class="mk-code">python3 -m http.server 8106</code> e aberta em <b>Chrome headless</b> (CDP, 1×) em <b>1440×1000</b>, <b>390×844</b> e <b>360×800</b>: <b>74 telas · 148 quadros · 0 recursos externos · 0 rolagem horizontal da página</b>.</p>
+    <p class="mk-p">A página foi servida por <code class="mk-code">python3 -m http.server</code> e aberta em <b>Chrome headless</b> (Playwright/Chromium) em <b>1440×1000</b>, <b>390×844</b> e <b>360×800</b>: <b>93 telas · 186 quadros · 0 erros de console · 0 recursos externos · 0 rolagem horizontal da página</b>.</p>
     <ul class="mk-p" style="padding-left:18px">
-      <li><b>Quadros:</b> <b>148</b> <code class="mk-code">div.fr</code> medidos com <code class="mk-code">getBoundingClientRect()</code> — 74 com <b>360×800</b> e 74 com <b>1280×720</b> exatos, escala 1:1 (sem transform). Nenhum elemento escapa das laterais do quadro (nem nos 44 quadros novos de Conta).</li>
-      <li><b>Rolagem horizontal da página:</b> 0 em 1440, 390 e 360 px, nas três opções do harness (Ambos, 360×800, 1280×720). Em janela menor que 1280, o quadro desktop rola dentro do próprio contêiner (<code class="mk-code">.mk-palco</code>).</li>
+      <li><b>Quadros:</b> <b>186</b> <code class="mk-code">div.fr</code> medidos com <code class="mk-code">getBoundingClientRect()</code> — 93 com <b>360×800</b> e 93 com <b>1280×720</b> exatos, escala 1:1 (sem transform). Nenhum elemento escapa das laterais do quadro (nem nos <b>40 quadros novos</b> do grupo Convite · e-mail).</li>
+      <li><b>Rolagem horizontal da página:</b> 0 nas 9 combinações medidas — 1440, 390 e 360 px × as três opções do harness (Ambos, 360×800, 1280×720). Em janela menor que 1280, o quadro desktop rola dentro do próprio contêiner (<code class="mk-code">.mk-palco</code>).</li>
       <li><b>Recursos externos:</b> 0 — nenhuma requisição fora do próprio arquivo (CSS, JS e sprite SVG inline; fontes do sistema; único <code class="mk-code">data:</code> é o chevron do select, herdado do DS).</li>
-      <li><b>Contraste AA (texto):</b> <b>4.102 nós de texto</b> medidos em cada tema (fundo efetivo composto pela cadeia de ancestrais, <code class="mk-code">getComputedStyle</code>; inclui os 44 quadros do grupo Conta) — <b>escuro mínimo 4,50:1</b> (passo já feito do cartão «Próximo passo», M2) e <b>claro mínimo 5,11:1</b> (kicker); <b>0 falhas</b> abaixo de 4,5:1. Só no grupo Conta: 1.639 nós por tema, escuro mínimo <b>5,93:1</b> (botão destrutivo) e claro mínimo <b>5,11:1</b> (kicker «Sua conta»). Isentos (WCAG 1.4.3): 36 nós desabilitados/travados por tema e 10 nós sobre <code class="mk-code">background-image</code> (hachura de cache; mínimo 13,01:1).</li>
-      <li><b>Alvos ≥ 44 px:</b> <b>820 controles</b> (<code class="mk-code">a</code>, <code class="mk-code">button</code>, <code class="mk-code">input</code>, <code class="mk-code">select</code> dos 148 quadros) medidos com <code class="mk-code">getBoundingClientRect()</code>; <b>menor lado 44 px</b> (o link da marca, 98×44), <b>0 abaixo</b>; nenhuma ação <code class="mk-code">.ms-btn--48</code> abaixo de 48 px de altura. Os 44 quadros novos têm 358 controles, 0 abaixo de 44. Os controles do harness (viewport, tema por quadro, links do índice) também têm 44 px de altura.</li>
-      <li><b>Temas:</b> 24 quadros nascem no <b>claro</b> (M3 Mesa do jogador, C1/C2/C5 Combate, S0C Splash, AV-01C/AV-02C/AV-04C/AV-07C e CT-01C/CT-02C/CT-03C, nos dois viewports) e 124 no <b>escuro</b> (padrão). O alternador de revisão de cada quadro (148 botões, 74 grupos) troca <code class="mk-code">data-tema</code> e <code class="mk-code">aria-pressed</code>; fundo computado do frame <code class="mk-code">rgb(18,16,13)</code> ↔ <code class="mk-code">rgb(236,227,208)</code>. O tema do quadro é só do quadro — não persiste nem muda o harness.</li>
-      <li><b>Harness:</b> viewport (persistido em <code class="mk-code">localStorage</code>, chave <code class="mk-code">mestral.mock.view.v1</code>), índice com <b>74 telas</b> e <b>296 links</b> (tela, 360×800, 1280×720), JS validado com <code class="mk-code">node --check</code>.</li>
-      <li><b>Rolagem interna (de propósito):</b> 50 quadros cortam conteúdo abaixo da dobra — feed da Mesa (M1 e M3, em 360 e 1280), Ajuda (360), Ficha (360), template (360), editor de nota (360), Convites (360, 24 px), Ajustes (360), diálogo de campanha (360), 15 quadros do Auth v2 e os <b>24 quadros de SC-02</b> (12 telas × 2 viewports — a página do aviso é longa por natureza). Nos <code class="mk-code">.ap-rolar</code> o <code class="mk-code">.is-cut</code> ganha máscara de 26 px no rodapé; nos <code class="mk-code">.app--auth</code> (Auth v2 e Conta) quem rola é o próprio quadro; os demais 98 cabem inteiros.</li>
+      <li><b>Contraste AA (texto):</b> <b>5.072 nós de texto</b> medidos em cada tema (186 quadros × 2 temas; fundo efetivo composto pela cadeia de ancestrais, <code class="mk-code">getComputedStyle</code>; inclui Auth v2, Conta e Convite) — <b>escuro mínimo 4,50:1</b> (passo ainda não feito do cartão «Próximo passo», M2) e <b>claro mínimo 5,11:1</b> (kicker «Convite», E4); <b>0 falhas</b> abaixo de 4,5:1. Só nos <b>40 quadros novos de Convite</b>: 1.006 nós por tema, escuro mínimo <b>5,93:1</b> ([Revogar convite], branco sobre <code class="mk-code">--cor-destrutivo</code>) e claro mínimo <b>5,11:1</b> (kicker «Campanha · só mestre»), 0 falhas; os selos <code class="mk-code">--cache</code> (hachura) leram 15,63:1 no escuro e 13,78:1 no claro. Isentos (WCAG 1.4.3): 44 nós desabilitados/travados/esqueleto por tema — mínimo 4,07:1 no escuro (botão desabilitado) e 2,70:1 no claro ([Mostrar] de um campo travado em CT-02ENV).</li>
+      <li><b>Alvos ≥ 44 px:</b> <b>1.129 controles</b> (<code class="mk-code">a</code>, <code class="mk-code">button</code>, <code class="mk-code">input</code>, <code class="mk-code">select</code> dos 186 quadros) medidos com <code class="mk-code">getBoundingClientRect()</code>; <b>menor lado 44 px</b> (o link da marca, 98×44), <b>0 abaixo</b>; nenhuma ação <code class="mk-code">.ms-btn--48</code> abaixo de 48 px de altura. Os 40 quadros novos têm 359 controles, 0 abaixo de 44. Os controles do harness (viewport, tema por quadro, links do índice) também têm 44 px de altura.</li>
+      <li><b>Temas:</b> 32 quadros nascem no <b>claro</b> (M3 Mesa do jogador, C1/C2/C5 Combate, S0C Splash, AV-01C/AV-02C/AV-04C/AV-07C, CT-01C/CT-02C/CT-03C e IV-01C/IV-02C/IV-03C/IV-04C, nos dois viewports) e 154 no <b>escuro</b> (padrão). O alternador de revisão de cada quadro (186 botões, 93 grupos) troca <code class="mk-code">data-tema</code> e <code class="mk-code">aria-pressed</code>; fundo computado do frame <code class="mk-code">rgb(18,16,13)</code> ↔ <code class="mk-code">rgb(236,227,208)</code>. O tema do quadro é só do quadro — não persiste nem muda o harness.</li>
+      <li><b>Harness:</b> viewport (persistido em <code class="mk-code">localStorage</code>, chave <code class="mk-code">mestral.mock.view.v1</code>), índice com <b>93 telas</b> e <b>372 links</b> (tela, 360×800, 1280×720), JS validado com <code class="mk-code">node --check</code>.</li>
+      <li><b>Rolagem interna (de propósito):</b> 70 quadros cortam conteúdo abaixo da dobra — feed da Mesa (M1 e M3, em 360 e 1280), Ajuda (360), Ficha (360), template (360), editor de nota (360), Ajustes (360), diálogo de campanha (360), E4 (nos dois), 13 quadros do Auth v2 (inclui AV-09 nos dois), os <b>24 quadros de SC-02</b> (12 telas × 2 viewports — a página do aviso é longa por natureza) e 21 do grupo Convite (IV-01/IV-01C, IV-02/IV-02C, IV-04/IV-04C, IV-01F/N/X/K e IV-02K); os demais <b>116</b> cabem inteiros (os 4 quadros do Splash S0/S0C cabem inteiros). Nos <code class="mk-code">.ap-rolar</code> o <code class="mk-code">.is-cut</code> ganha máscara de 26 px no rodapé; nos <code class="mk-code">.app--auth</code> (Auth v2, Conta e Convite) quem rola é o próprio quadro.</li>
     </ul>
-    <p class="mk-p"><b>Não verificado:</b> leitor de tela real (NVDA/VoiceOver), Safari/iOS (<code class="mk-code">env(safe-area-inset-*)</code>, <code class="mk-code">visualViewport</code> com teclado, zoom de campo), Firefox (<code class="mk-code">color-mix()</code>) e zoom 200% / alto contraste do Windows. O documento é estático: nenhum controle do app é clicável de verdade — o que existe de vivo é o harness (viewport, tema por quadro, índice). O tema claro foi conferido nos dois temas em todos os 148 quadros pela auditoria de contraste e pelos alternadores (o Splash S0C tem quadros estáticos nos dois temas; ver `evidencia/pos-splash.md`).</p>
+    <p class="mk-p"><b>Não verificado:</b> leitor de tela real (NVDA/VoiceOver), Safari/iOS (<code class="mk-code">env(safe-area-inset-*)</code>, <code class="mk-code">visualViewport</code> com teclado, zoom de campo), Firefox (<code class="mk-code">color-mix()</code>) e zoom 200% / alto contraste do Windows. O documento é estático: nenhum controle do app é clicável de verdade — o que existe de vivo é o harness (viewport, tema por quadro, índice). O tema claro foi conferido nos dois temas em todos os 186 quadros pela auditoria de contraste e pelos alternadores (o Splash S0C tem quadros estáticos nos dois temas; ver `evidencia/pos-splash.md`).</p>
   </section>
 </main>
 
 <footer class="mk-rodape">
-  <p><b>Mestral RPG — mockups hi-fi (Card A6 + splash do card S)</b> · Fase A (UX) · arquivo único offline, fontes do sistema, sem bibliotecas · consome <code class="mk-code">ux/05-design-system</code> (tokens + C1–C23, A5/T) e <code class="mk-code">ux/04-wireframes</code> (58 telas, A4) · direção: <code class="mk-code">decisoes/ADR-0006-direcao-visual.md</code> · tema claro: <code class="mk-code">decisoes/ADR-0009-tema-claro.md</code> · escuro padrão, claro opcional · 360×800 primeiro, 1280×720 com a mesma geografia · desenho folha em branco (nada do <code class="mk-code">web/</code> original foi olhado) · sem código de produção (Fase A).</p>
+  <p><b>Mestral RPG — mockups hi-fi (Card A6 + splash do card S)</b> · Fase A (UX) · arquivo único offline, fontes do sistema, sem bibliotecas · consome <code class="mk-code">ux/05-design-system</code> (tokens + C1–C23, A5/T), <code class="mk-code">ux/14-auth-ui</code> (C24–C32), <code class="mk-code">ux/16-auth-account-delete-ui</code> (C33–C41), <code class="mk-code">ux/18-invite-email-ui</code> (C42–C50) e <code class="mk-code">ux/04-wireframes</code> (58 telas, A4) · direção: <code class="mk-code">decisoes/ADR-0006-direcao-visual.md</code> · tema claro: <code class="mk-code">decisoes/ADR-0009-tema-claro.md</code> · escuro padrão, claro opcional · 360×800 primeiro, 1280×720 com a mesma geografia · desenho folha em branco (nada do <code class="mk-code">web/</code> original foi olhado) · sem código de produção (Fase A).</p>
 </footer>
 
 <script>
@@ -1840,33 +2051,26 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     }
   });
 
-  /* ---------- E4 · Convite — prévia pública ---------- */
+  /* ---------- E4 · Convite por e-mail — prévia pública ---------- */
   SCREENS.push({
-    id: 'e4', n: 'E4', g: 'Entrada · campanhas', nome: 'Convite — prévia pública (antes de criar conta)',
-    role: 'pl', plain: true, tema: 'escuro',
-    cinco: ['«Você foi convidado para «Crônicas do Vale»»', 'papel Jogador · válido até 31/12, 20:00 · 4 membros', 'Aceitar convite (Cria sua conta e cai na Mesa)'],
-    why: 'A prévia é pública e não pede nada: mostra <b>mesa, papel e validade</b> antes do cadastro («cadastro antes do valor» é anti-meta). Quem já tem conta vai para Entrar; o aceite cai direto na Mesa.',
+    id: 'e4', n: 'E4', g: 'Entrada · campanhas', nome: 'Convite por e-mail — prévia pública (quem convidou, «Para» mascarado e validade antes de criar conta)',
+    role: 'pl', plain: true, auth: true, tema: 'escuro',
+    cinco: ['Você foi convidado para «Crônicas do Vale»', 'Léo convidou você · Para a•••@exemplo.com · até 06/01/2027, 20:00', 'Aceitar convite (48) · Já tenho conta — entrar'],
+    why: 'A prévia do <b>convite por e-mail</b> (G1 IV-03 / G2 C48) é pública e não pede nada antes do valor: mostra <b>quem convidou</b> («Léo convidou você pelo e-mail»), a mesa, o papel Jogador, o endereço <b>mascarado</b> (a•••@exemplo.com — texto simples, sem <code>title</code> com o completo) e a validade em data absoluta. Duas saídas de 48 px: [Aceitar convite] (cria a conta e cai na Mesa) e [Já tenho conta — entrar] (<code>/entrar?voltar=</code>). O convite morto é um <b>404 único</b> — expirado, revogado ou usado — e diz «Este convite não vale mais» com a frase-chave <b>«Peça a quem te convidou um novo convite pelo e-mail.»</b>; nenhum link de convite existe para copiar (DI-01).',
     body: function(vp){
-      var cartao = '<div class="ap-sec"><h3 class="ap-h3">Convite</h3>' +
-        '<h1 class="ap-h1">Você foi convidado para «Crônicas do Vale»</h1>' +
-        '<div class="ms-cartao ap-gap-lg">' +
-          '<div class="ap-row ap-row--bet ap-row--wrap"><span class="ap-up">Mesa</span><b>Crônicas do Vale</b></div>' +
-          '<div class="ap-row ap-row--bet ap-row--wrap"><span class="ap-up">Sistema</span><span>D&amp;D 5e 2024 · SRD 5.2.1</span></div>' +
-          '<div class="ap-row ap-row--bet ap-row--wrap"><span class="ap-up">Seu papel</span>' + selo('Jogador', 'ms-selo--info') + '</div>' +
-          '<div class="ap-row ap-row--bet ap-row--wrap"><span class="ap-up">Validade</span><span>até 31/12, 20:00</span></div>' +
-          '<div class="ap-row ap-row--bet ap-row--wrap"><span class="ap-up">Membros</span><span>4 · 1 mestre e 3 jogadores</span></div>' +
+      var invalido = '<p class="ms-conv-nota" style="margin-top:4px">Se o link não valer mais (expirado, revogado ou usado), a mesma página diz:</p>' +
+        '<div class="ms-cartao">' +
+          '<p class="ms-cartao__titulo">Convite inválido</p>' +
+          '<p class="ms-auth__apoio">Ele pode ter expirado, sido revogado pelo mestre ou já ter sido usado.</p>' +
         '</div>' +
-        '<p class="ap-p">O mestre criou um convite para você entrar na mesa como <b>Jogador</b>. Ao aceitar, você cria sua conta e cai <b>direto na Mesa</b>.</p>' +
-        (vp === '360' ? '' : '<div class="ap-row ap-row--wrap">' + btn('Aceitar convite', 'ms-btn--primario ms-btn--48') + btn('Já tenho conta — entrar', 'ms-btn--secundario ms-btn--48') + '</div>') +
-        '<p class="ap-note">Quem convida e revoga é o mestre, em Campanha → Convites. Convite expirado, usado ou revogado? Peça um novo link ao mestre.</p>' +
-        '<p class="ap-note"><b>Licença e créditos</b> (página pública)</p>' +
-        '</div>';
-      if(vp === '360'){
-        return plainCab(btn('Entrar', 'ms-btn--terciario')) +
-          '<div class="pl-corpo">' + cartao + '</div>' +
-          '<div class="ap-barra"><span class="ms-btn ms-btn--primario ms-btn--48">Aceitar convite</span></div>';
-      }
-      return plainCab('') + '<div class="pl-corpo"><div class="pl-col">' + cartao + '</div></div>';
+        '<p class="ms-conv-final__proximo">Peça a quem te convidou um novo convite pelo e-mail.</p>';
+      return vTela({ tela: 'IV-03', kicker: 'Convite', titulo: 'Você foi convidado para «Crônicas do Vale»',
+        apoio: 'Léo convidou você pelo e-mail. Veja a mesa e o seu papel antes de aceitar.',
+        corpo: vDados() + vAcoes(
+            '<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="/convite/9f3a/aceitar">Aceitar convite</a>' +
+            '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="/entrar?voltar=%2Fconvite%2F9f3a">Já tenho conta — entrar</a>') +
+          '<p class="ms-auth__apoio ms-conv-nota">O convite cria sua conta e leva você direto para a Mesa. Se o seu e-mail já tem conta no Mestral, use «Já tenho conta» — o convite é aceito com a sua conta.</p>' +
+          invalido });
     }
   });
 
@@ -1902,18 +2106,18 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     role: 'gm', tab: 'mesa', escuro: true, tema: 'escuro', composer: 'gm',
     sub: { l: dot() + '1 na mesa · ao vivo', d: '', r: '<span class="ms-btn ms-btn--terciario">Filtrar</span>' },
     presenca: '1 na mesa · ao vivo',
-    cinco: ['Mesa · «Próximo passo»', 'primeiro uso: 2 de 3 · «Crie a primeira ficha»', 'Criar personagem (o passo atual)'],
-    why: 'Ajuda de primeiro uso <b>no lugar do conteúdo</b>, sem modal: um passo por vez com a ação que resolve (passo feito fica riscado; ao concluir os 3 o cartão some e vira o vazio que ensina), mais o apontamento da aba na primeira visita — dispensável e reabrível pelo «?».',
+    cinco: ['Mesa · «Próximo passo»', 'primeiro uso: 1 de 3 · «Convide seus jogadores»', 'Convidar jogadores (o passo atual)'],
+    why: 'Ajuda de primeiro uso <b>no lugar do conteúdo</b>, sem modal: um passo por vez com a ação que resolve (passo feito fica riscado; ao concluir os 3 o cartão some e vira o vazio que ensina), mais o apontamento da aba na primeira visita — dispensável e reabrível pelo «?». O <b>passo 1 é o convite por e-mail</b> (G1 §4.3): «1 · Convide seus jogadores» leva a Campanha → Convites com o campo de e-mail focado.',
     body: function(vp){
       var passo = '<div class="ms-proximo-passo">' +
-        '<div class="ms-proximo-passo__topo"><p class="ms-proximo-passo__kicker">Próximo passo</p><span class="ms-proximo-passo__conta">2 de 3</span></div>' +
+        '<div class="ms-proximo-passo__topo"><p class="ms-proximo-passo__kicker">Próximo passo</p><span class="ms-proximo-passo__conta">1 de 3</span></div>' +
         '<ol class="ms-passos">' +
-          '<li class="is-feito">' + ic('check', 16) + 'Convide seus jogadores</li>' +
-          '<li class="is-atual">' + ic('seta-direita', 16) + 'Crie a primeira ficha</li>' +
+          '<li class="is-atual">' + ic('seta-direita', 16) + '1 · Convide seus jogadores</li>' +
+          '<li>' + ic('seta-direita', 16) + 'Crie a primeira ficha</li>' +
           '<li>' + ic('seta-direita', 16) + 'Role o primeiro d20</li>' +
         '</ol>' +
-        '<p class="ms-proximo-passo__texto">Escolha classe, espécie e antecedente — o resto vem pronto e é editável depois.</p>' +
-        '<div class="ms-proximo-passo__acoes">' + btn('Criar personagem', 'ms-btn--primario ms-btn--48') + btn('Dispensar', 'ms-btn--terciario') + '</div>' +
+        '<p class="ms-proximo-passo__texto">Quem você convidar pelo e-mail entra na mesa como Jogador.</p>' +
+        '<div class="ms-proximo-passo__acoes">' + btn('Convidar jogadores', 'ms-btn--primario ms-btn--48') + btn('Dispensar', 'ms-btn--terciario') + '</div>' +
       '</div>';
       var apont = '<div class="ms-apontamento"><p><b>Rolar e conversar ficam aqui embaixo:</b> um toque em <b>Rolar</b> já rola 1d20; para outro dado, toque em <b>1d20</b> antes.</p><div class="ms-apontamento__acoes">' + btn('Entendi', 'ms-btn--secundario') + '</div></div>';
       return passo + apont;
@@ -2315,30 +2519,6 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     }
   });
 
-  /* ---------- G2 · Campanha · Convites ---------- */
-  SCREENS.push({
-    id: 'g2', n: 'G2', g: 'Campanha (⚙)', nome: 'Campanha · Convites — o link aparece uma só vez',
-    role: 'gm', tab: null, back: 'Mesa', tema: 'escuro',
-    titulo: 'Campanha', cabSub: 'Crônicas do Vale · Mestre',
-    barra: { p: 'Gerar link de convite' },
-    cinco: ['Campanha · Convites', 'link gerado · expira em 72 h (31/12) · 2 convites anteriores', 'Copiar o link agora · Gerar link de convite'],
-    why: 'Convite é <b>link</b> (sem campo de e-mail). O link completo — o token — aparece <b>uma só vez</b>, com o aviso em destaque e «Copiar»; um retry não devolve o token. A lista mostra criado/expira/usado e «Revogar», e <b>nunca</b> mostra o token.',
-    body: function(vp){
-      var card = '<div class="ms-cartao" style="border-color:var(--cor-primaria);box-shadow:inset 0 0 0 1px var(--cor-primaria)">' +
-        '<div class="ap-row ap-row--bet ap-row--wrap">' + selo('Link de convite', 'ms-selo--info') + '<span class="ap-note">expira em 72 h · 31/12, 20:10</span></div>' +
-        '<p class="ap-p" style="margin-top:8px"><b>Este link aparece uma só vez aqui — copie agora.</b></p>' +
-        '<div class="ap-code" style="margin-top:8px">https://mesa.exemplo/convite/9f3a2c7e-4b1d-4e8a-9c02-7d5e1f0a8b3c</div>' +
-        '<div class="ap-row ap-row--wrap" style="margin-top:10px">' + btn(ic('copiar', 18) + 'Copiar', 'ms-btn--primario ms-btn--48') + btn('Mudar validade (1–168 h)', 'ms-btn--secundario') + '</div>' +
-        '<p class="ap-note" style="margin-top:8px">Se perder este link, gere outro: ele não aparece de novo. A linha na lista nunca mostra o link.</p></div>';
-      var antigos = '<div class="ap-sec"><h3 class="ap-h3">Convites anteriores <small>2</small></h3><ul class="ms-lista">' +
-        '<li class="ms-lista__linha"><span class="ms-lista__principal"><span class="ms-lista__titulo">Convidado em 28/12 · 20:10</span><span class="ms-lista__meta">expira em 31/12 · não usado</span></span><span class="ms-lista__fim">' + btn('Revogar', 'ms-btn--secundario') + '</span></li>' +
-        '<li class="ms-lista__linha"><span class="ms-lista__principal"><span class="ms-lista__titulo">Convidado em 20/12 · 19:02</span><span class="ms-lista__meta">usado por Nina · 20/12</span></span><span class="ms-lista__fim">' + selo('Usado', 'ms-selo--pendente') + '</span></li>' +
-        '</ul></div>';
-      return '<h1 class="ap-h1">Campanha</h1><p class="ap-meta">Convites · o link aparece uma vez</p>' + subCampanha('convites') + card + antigos +
-        '<p class="ap-note">Revogar invalida na hora: o link morto diz «Este convite não vale mais» na prévia pública. Quem recebe o link vê a prévia da mesa antes de criar a conta.</p>';
-    }
-  });
-
   /* ---------- G3 · Campanha · Ajustes (export/import, arquivar, excluir) ---------- */
   function ajustesBody(){
     var nome = '<div class="ap-sec"><h3 class="ap-h3">Nome</h3><div class="ap-row"><span class="ms-campo ap-grow"><span class="ms-campo__rotulo">Nome da campanha</span><span class="ms-campo__entrada ap-fake">Crônicas do Vale</span></span>' + btn('Renomear', 'ms-btn--secundario ms-btn--48') + '</div></div>';
@@ -2538,7 +2718,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   }
   function aCampoEmail(id, o){
     o = o || {};
-    return aCampo({ id: id, rot: 'E-mail', type: 'email', attrs: 'inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="' + (o.enter || 'next') + '" placeholder="voce@exemplo.com" maxlength="254"', valor: o.valor, erro: o.erro, disabled: o.disabled });
+    return aCampo({ id: id, rot: 'E-mail', type: 'email', attrs: 'inputmode="email" autocomplete="' + (o.auto || 'username') + '" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="' + (o.enter || 'next') + '" placeholder="voce@exemplo.com" maxlength="254"', valor: o.valor, erro: o.erro, disabled: o.disabled });
   }
   function aCampoNome(id, o){
     o = o || {};
@@ -2636,15 +2816,12 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     }
   });
 
-  /* ---------- AV-09 · Aceitar convite ---------- */
+  /* ---------- AV-09 · Aceitar convite (Google primeiro — ordem do G1/G2) ---------- */
   SCREENS.push({
-    id: 'av09', n: 'AV-09', g: 'Auth v2', nome: 'Aceitar convite — criar conta nova com Google ou e-mail', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
-    cinco: ['Entrar em «Crônicas do Vale»', '3 campos + requisito · Google e «Já tem conta? Entrar»', 'Aceitar convite e entrar · Continuar com o Google'],
-    why: 'Aceite do convite (U1 AV-09): cria a conta nova já vinculada e cai na Mesa. Tem os 3 campos + [Mostrar] + requisito, o botão <b>Continuar com o Google</b> (depois do divisor «ou») e a saída para quem já tem conta (`/entrar?voltar=`). `409` preserva o convite e devolve [Entrar] (AV-09E).',
-    body: function(){
-      return aTela({ kicker: 'Convite · aceitar', titulo: 'Entrar em «Crônicas do Vale»', apoio: 'O convite cria uma <b>conta nova</b> nesta mesa. Se você já tem conta no Mestral, entre com ela e toque em «Entrar nesta mesa».',
-        corpo: aForm(aPilha(aCampoNome('av09-nome') + aCampoEmail('av09-email') + aSenha({ id: 'av09-senha', rot: 'Senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })) + aBtn({ rot: 'Aceitar convite e entrar' })) + aDivisor('ou') + aAcoes(aGoogle()) + aLinks([['Já tenho conta? Entrar', '#/entrar'], ['Voltar para a prévia', '#/convite/cronicas']]) });
-    }
+    id: 'av09', n: 'AV-09', g: 'Auth v2', nome: 'Aceitar convite — criar conta nova: [Continuar com o Google] primeiro, divisor, 3 campos e [Aceitar convite e entrar]', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Entrar em «Crônicas do Vale»', 'Google é o 1º alvo · divisor «ou crie sua conta com e-mail e senha» · 3 campos + [Mostrar] + requisito', 'Continuar com o Google · Aceitar convite e entrar'],
+    why: 'Aceite do convite (U1 AV-09) <b>na ordem do G1/G2</b> (G2 §5): o <b>[Continuar com o Google] de 48 px é o primeiro alvo</b>, antes do formulário — como em AV-01 —, seguido do divisor «ou crie sua conta com e-mail e senha» (C32), dos 3 campos (Seu nome, E-mail, Senha com [Mostrar] e o requisito C27), de [Aceitar convite e entrar] e dos links [Já tem conta? Entrar] e [Voltar à prévia do convite]. É o mesmo DOM de <b>IV-04</b> (ux/18-invite-email-ui/telas/convite-aceitar.html). <code>409</code> preserva o convite e devolve [Entrar] (AV-09E).',
+    body: function(){ return iv04Body('av09'); }
   });
 
   /* ---------- AV-10 · Trocar senha ---------- */
@@ -2777,25 +2954,18 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
 
   /* ---------- AV-09E · Aceitar convite · e-mail já tem conta (409) ---------- */
   SCREENS.push({
-    id: 'av09e', n: 'AV-09E', g: 'Auth v2 · estados', nome: 'Aceitar convite — este e-mail já tem conta no Mestral (409)', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
-    cinco: ['Entrar em «Crônicas do Vale»', 'alerta aviso «Este e-mail já tem conta no Mestral» · o convite continua valendo', 'Entrar (com voltar ao convite) · Copiar mensagem para o mestre'],
-    why: '`409 email_taken` (AX-31): alerta aviso (C28) com [Entrar] → `/entrar?voltar=/convite/<token>` (o convite não é consumido) e [Copiar mensagem para o mestre] como último recurso. Depois do login a pessoa volta à prévia e toca em [Entrar nesta mesa].',
-    body: function(){
-      return aTela({ kicker: 'Convite · aceitar', titulo: 'Entrar em «Crônicas do Vale»', apoio: 'O convite cria uma <b>conta nova</b> nesta mesa. Se você já tem conta no Mestral, entre com ela e toque em «Entrar nesta mesa».',
-        corpo: aAlerta({ variante: 'aviso', titulo: 'Este e-mail já tem conta no Mestral', texto: 'Seu convite continua valendo — entre com a sua conta e toque em «Entrar nesta mesa».', acao: 'Entrar' }) + aForm(aPilha(aCampoNome('av09e-nome', { valor: 'Rafa' }) + aCampoEmail('av09e-email', { valor: 'rafa@exemplo.com' }) + aSenha({ id: 'av09e-senha', rot: 'Senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })) + aBtn({ rot: 'Aceitar convite e entrar' })) + aDivisor('ou') + aAcoes(aGoogle()) + aLinks([['Copiar mensagem para o mestre', '#/convite/cronicas'], ['Voltar para a prévia', '#/convite/cronicas']]) });
-    }
+    id: 'av09e', n: 'AV-09E', g: 'Auth v2 · estados', nome: 'Aceitar convite — este e-mail já tem conta no Mestral (409): o convite continua valendo + [Entrar]', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Entrar em «Crônicas do Vale»', 'alerta aviso «Este e-mail já tem conta no Mestral» · «Seu convite continua valendo — entre com a sua conta e toque em «Entrar nesta mesa».»', 'Entrar (→ /entrar?voltar=…) · Voltar à prévia do convite'],
+    why: '`409 email_taken` (AX-31) no mesmo cartão de IV-04: alerta `--aviso` <code>role="alert" tabindex="-1"</code> com o título «Este e-mail já tem conta no Mestral», a garantia «Seu convite continua valendo — entre com a sua conta e toque em «Entrar nesta mesa».» e <b>[Entrar]</b> (48) → <code>/entrar?voltar=/convite/&lt;token&gt;</code> — o convite <b>não</b> é consumido. <b>Sem campos de cadastro e sem a ação de copiar texto para o mestre</b> (saiu: o convite não vira link copiável, DI-01); a saída restante é «Voltar à prévia do convite».',
+    body: function(){ return iv04409Body('av09e'); }
   });
 
-  /* ---------- AV-09S · Convite · prévia com sessão ---------- */
+  /* ---------- AV-09S · Convite · prévia com sessão (IV-05a) ---------- */
   SCREENS.push({
-    id: 'av09s', n: 'AV-09S', g: 'Auth v2 · estados', nome: 'Convite — prévia com sessão: «Conectado como…» + Entrar nesta mesa', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
-    cinco: ['Você foi convidado para «Crônicas do Vale»', '«Conectado como Léo (leo@exemplo.com).» + [Entrar nesta mesa]', 'Entrar nesta mesa'],
-    why: 'Prévia do convite com sessão ativa (U1 §9 / ADR-0012): avisa o limite («o convite vale para conta nova») sem pedir dados e oferece [Entrar nesta mesa] → prévia com sessão → Mesa. Nada do conteúdo da mesa aparece antes de entrar.',
-    body: function(){
-      return aTela({ kicker: 'Convite', titulo: 'Você foi convidado para «Crônicas do Vale»', apoio: 'O mestre abre a mesa; você entra como <b>jogador</b>. Nada é pedido antes de você aceitar.',
-        corpo: aAlerta({ variante: 'info', tipo: 'status', texto: 'Conectado como Léo (leo@exemplo.com).' }) +
-          '<div class="ms-auth__acoes"><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario" href="#/convite/cronicas">Entrar nesta mesa</a></div>' });
-    }
+    id: 'av09s', n: 'AV-09S', g: 'Auth v2 · estados', nome: 'Convite com sessão — IV-05(a): «Você está conectado como Léo» + [Entrar nesta mesa] + [Ir para Minhas campanhas]', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Você foi convidado para «Crônicas do Vale» (com sessão)', 'C49 --info «Você está conectado como Léo (leo@exemplo.com).» · sem criar conta nova', 'Entrar nesta mesa (48) · Ir para Minhas campanhas'],
+    why: 'Prévia do convite com sessão ativa (U1 §9 / ADR-0012) e <b>mesmo DOM de IV-05A</b> (ux/18-invite-email-ui/telas/convite-sessao.html): o cartão C48 com Mesa, papel, «Para» mascarado e validade, o aviso C49 <code>--info</code> «Você está conectado como Léo (leo@exemplo.com).» e «Entrar nesta mesa» usa a conta atual — sem criar conta nova —, com [Ir para Minhas campanhas] ao lado. Nada do conteúdo da mesa aparece antes de entrar.',
+    body: function(){ return iv05aBody(); }
   });
 
   /* ---------- AV-10E · Trocar senha · conta só-Google ---------- */
@@ -3304,6 +3474,576 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
         '<div class="ap-sec"><h3 class="ap-h3">Conta</h3>' + conta + '</div>' +
         '<div class="ap-sec"><h3 class="ap-h3">Este dispositivo</h3>' + apar + '</div>' +
         '<p class="ap-note">Glossário de mesa, Licença e créditos e «Como usar» logo abaixo ▾</p>';
+    }
+  });
+
+
+  /* =====================================================================
+     CONVITE POR E-MAIL (G2/G3) — IV-01…IV-06 + estados + claro + 2 deltas
+     Mesmo DOM de ux/18-invite-email-ui/telas/*.html (C42–C50) e o CSS do
+     bloco «CONVITE POR E-MAIL (G2/G3)» no <style>. O mestre vive em
+     .ms-campanha (container query >= 720 px) e o público em
+     .ms-auth.ms-conv-publico; nenhum modal/role="dialog", nenhum token,
+     link ou «Copiar» na tela do mestre (DI-01).
+     ===================================================================== */
+  function vTopo(){
+    return '<header class="ms-auth-topo">' +
+      '<a class="ms-auth-topo__marca" href="/" aria-label="Mestral — início">' + aIc('dado', 'ms-auth-topo__simbolo') + '<span class="ms-auth-topo__nome">Mestral</span></a>' +
+      '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Tema: claro">' + aIc('sol', '') + '</button>' +
+    '</header>';
+  }
+  function vRodape(){
+    return '<p class="ms-auth__rodape"><a class="ms-btn-link ms-btn-link--sm" href="/licenca">Licença e créditos</a></p>';
+  }
+  function vTela(o){
+    return '<div class="ms-auth ms-conv-publico" data-tela="' + o.tela + '">' + vTopo() +
+      '<main class="ms-auth__principal"><div class="ms-auth__cartao ms-conv-cartao">' +
+        '<span class="ms-auth__marca">' + aIc('dado', 'ms-auth__marca-simbolo') + '<span class="ms-auth__marca-nome">Mestral</span></span>' +
+        '<div class="ms-auth__cabeca">' +
+          (o.kicker ? '<p class="ms-auth__kicker">' + o.kicker + '</p>' : '') +
+          '<h1 class="ms-auth__titulo" tabindex="-1">' + o.titulo + '</h1>' +
+          (o.apoio ? '<p class="ms-auth__apoio">' + o.apoio + '</p>' : '') +
+        '</div>' + (o.corpo || '') +
+      '</div>' + vRodape() + '</main>' +
+    '</div>';
+  }
+  function vDados(){
+    return '<dl class="ms-conv-dados">' +
+      '<div class="ms-conv-dados__linha"><dt class="ms-conv-dados__rot">Mesa</dt><dd class="ms-conv-dados__val">Crônicas do Vale</dd></div>' +
+      '<div class="ms-conv-dados__linha"><dt class="ms-conv-dados__rot">Seu papel</dt><dd class="ms-conv-dados__val"><span class="ms-selo ms-selo--info">Jogador</span></dd></div>' +
+      '<div class="ms-conv-dados__linha"><dt class="ms-conv-dados__rot">Para</dt><dd class="ms-conv-dados__val">a•••@exemplo.com</dd></div>' +
+      '<div class="ms-conv-dados__linha"><dt class="ms-conv-dados__rot">Validade</dt><dd class="ms-conv-dados__val">até 06/01/2027, 20:00</dd></div>' +
+    '</dl>';
+  }
+  function vAcoes(inner){ return '<div class="ms-auth__acoes">' + inner + '</div>'; }
+
+  /* ---------- C42 · moldura da aba Convites (shell da campanha) ---------- */
+  function cmShell(tela, col, o){
+    o = o || {};
+    var tab = o.tab || 'convites';
+    var sub = [['membros', 'Membros'], ['convites', 'Convites'], ['ajustes', 'Ajustes']].map(function(t){
+      var at = t[0] === tab;
+      return '<button type="button" role="tab" class="ms-subaba" aria-selected="' + (at ? 'true' : 'false') + '"' + (at ? '' : ' tabindex="-1"') + '>' + t[1] + '</button>';
+    }).join('');
+    var faixa = o.semFaixa ? '' : '<div class="ms-cab__faixa"><p class="ms-cab__secao">' + aIc('engrenagem', '') + 'Campanha</p>' +
+      '<div class="ms-subabas" role="tablist" aria-label="Seções da campanha">' + sub + '</div></div>';
+    return '<div class="ms-campanha" data-tela="' + tela + '">' +
+      '<header class="ms-cab">' +
+        '<a class="ms-btn ms-btn--terciario ms-cab__voltar" href="/campanhas">' + aIc('seta-esquerda', '') + 'Campanhas</a>' +
+        '<div class="ms-cab__titulo"><b>Crônicas do Vale</b><small>Mestre</small></div>' +
+        '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-cab__ajuda" aria-label="Ajuda">' + aIc('ajuda', '') + '</button>' +
+      '</header>' + faixa +
+      '<main class="ms-conteudo"><div class="ms-conteudo__col">' + col + '</div></main>' +
+    '</div>';
+  }
+  function cmCabeca(kicker, titulo, meta){
+    return '<div class="ms-pagina__cabeca">' +
+      (kicker ? '<p class="ms-pagina__kicker">' + kicker + '</p>' : '') +
+      '<h1 class="ms-pagina__titulo" tabindex="-1">' + titulo + '</h1>' +
+      (meta ? '<p class="ms-pagina__meta">' + meta + '</p>' : '') +
+    '</div>';
+  }
+
+  /* ---------- C43 · formulário «Convidar por e-mail» ---------- */
+  function convForm(p, o){
+    o = o || {};
+    var erro = o.erroEmail;
+    return '<section class="ms-cartao ms-conv-form" aria-labelledby="' + p + '-h-convidar">' +
+      '<h2 class="ms-conv-form__titulo" id="' + p + '-h-convidar">Convidar por e-mail</h2>' +
+      '<form class="ms-conv-form__form" novalidate>' +
+        '<div class="ms-conv-form__grade">' +
+          '<div class="ms-campo' + (erro ? ' ms-campo--erro' : '') + '">' +
+            '<label class="ms-campo__rotulo" for="' + p + '-email">E-mail do jogador</label>' +
+            '<div class="ms-campo__controle"><input class="ms-campo__entrada" id="' + p + '-email" name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="send" maxlength="254" placeholder="ana@exemplo.com" value="' + (o.valorEmail || '') + '" required aria-describedby="' + p + '-dica-email' + (erro ? ' ' + p + '-erro-email' : '') + '"' + (erro ? ' aria-invalid="true"' : '') + '></div>' +
+            '<p class="ms-campo__dica" id="' + p + '-dica-email">É para este endereço que o convite vai.</p>' +
+            (erro ? '<p class="ms-campo__erro" id="' + p + '-erro-email">' + aIc('alerta', '') + erro + '</p>' : '') +
+          '</div>' +
+          '<div class="ms-campo">' +
+            '<label class="ms-campo__rotulo" for="' + p + '-apelido">Nome ou apelido (opcional)</label>' +
+            '<div class="ms-campo__controle"><input class="ms-campo__entrada" id="' + p + '-apelido" name="apelido" type="text" autocomplete="off" maxlength="40" enterkeyhint="send" placeholder="Ana" value="" aria-describedby="' + p + '-dica-apelido"></div>' +
+            '<p class="ms-campo__dica" id="' + p + '-dica-apelido">Só você vê na lista — ajuda a lembrar de quem é o e-mail.</p>' +
+          '</div>' +
+        '</div>' +
+        '<details class="ms-conv-mais">' +
+          '<summary class="ms-conv-mais__resumo">Mais opções · vale por 7 dias</summary>' +
+          '<div class="ms-conv-mais__corpo">' +
+            '<label class="ms-campo__rotulo" for="' + p + '-validade">Validade do convite</label>' +
+            '<select class="ms-selecao" id="' + p + '-validade" name="validade" aria-describedby="' + p + '-dica-validade">' +
+              '<option value="1">1 dia</option><option value="3">3 dias</option><option value="7" selected>7 dias (padrão)</option>' +
+            '</select>' +
+            '<p class="ms-campo__dica" id="' + p + '-dica-validade">Depois disso o link do e-mail para de funcionar.</p>' +
+          '</div>' +
+        '</details>' +
+        '<div class="ms-conv-form__acoes">' +
+          '<button type="submit" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco ms-conv-form__enviar"' + (o.disabled ? ' disabled' : '') + '>Enviar convite</button>' +
+          '<p class="ms-conv-form__nota">O convite vai só para o e-mail acima — não aparece nenhum link aqui para copiar.</p>' +
+        '</div>' +
+      '</form>' +
+    '</section>';
+  }
+
+  /* ---------- C44 · bloco «Convite enviado» uniforme ---------- */
+  function convEnviado(comAcao, texto){
+    return '<div class="ms-alerta ms-alerta--sucesso ms-conv-enviado" role="status">' + aIc('check', 'ms-alerta__icone') +
+      '<div class="ms-alerta__corpo">' +
+        '<p class="ms-alerta__titulo">Convite enviado para ana@exemplo.com</p>' +
+        '<p class="ms-alerta__texto">' + texto + '</p>' +
+        (comAcao ? '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48">Enviar outro convite</button></div>' : '') +
+      '</div></div>';
+  }
+  function convAlerta(titulo, texto, vivo){
+    return '<div class="ms-alerta"' + (vivo ? ' role="alert" tabindex="-1"' : ' aria-atomic="true"') + '>' + aIc('alerta', 'ms-alerta__icone') +
+      '<div class="ms-alerta__corpo">' +
+        '<p class="ms-alerta__titulo">' + titulo + '</p>' +
+        '<p class="ms-alerta__texto">' + texto + '</p>' +
+      '</div></div>';
+  }
+
+  /* ---------- C46 · linha de convite + ações ---------- */
+  function convAcoes(email, tipo, metaId){
+    var rev = '<button type="button" class="ms-btn ms-btn--perigo" aria-label="Revogar convite para ' + email + '">Revogar</button>';
+    var reenv = '<button type="button" class="ms-btn ms-btn--secundario" aria-label="Reenviar convite para ' + email + '">Reenviar</button>';
+    if(tipo === 'convidar') return '<button type="button" class="ms-btn ms-btn--secundario" aria-label="Convidar de novo ' + email + '">Convidar de novo</button>';
+    if(tipo === 'so-revogar') return rev;
+    if(tipo === 'cooldown') return '<button type="button" class="ms-btn ms-btn--secundario" disabled aria-label="Reenviar convite para ' + email + ' — em 0:45" aria-describedby="' + metaId + '">Reenviar em 0:45</button>' + rev;
+    return reenv + rev;
+  }
+  /* C47 · confirmação inline de revogar — bloco filho direto da linha (sem modal) */
+  function convConfirmar(email){
+    return '<div class="ms-conv-confirmar" role="group" aria-label="Confirmar revogação">' +
+      '<p class="ms-conv-confirmar__texto">Revogar este convite? O link enviado por e-mail deixa de funcionar.</p>' +
+      '<div class="ms-conv-confirmar__acoes">' +
+        '<button type="button" class="ms-btn ms-btn--destrutivo ms-btn--48" aria-label="Confirmar revogação do convite para ' + email + '">Revogar convite</button>' +
+        '<button type="button" class="ms-btn ms-btn--secundario is-foco" aria-label="Cancelar revogação do convite para ' + email + '">Cancelar</button>' +
+      '</div></div>';
+  }
+  function convLinha(o){
+    return '<li class="ms-conv-linha">' +
+      '<div class="ms-conv-linha__corpo">' +
+        '<div class="ms-conv-linha__topo">' +
+          '<h3 class="ms-conv-linha__email" tabindex="-1">' + o.email + '</h3>' +
+          '<span class="ms-selo ' + o.seloCls + '">' + o.selo + '</span>' +
+        '</div>' +
+        (o.nota ? '<p class="ms-conv-linha__nota">' + o.nota + '</p>' : '') +
+        (o.aviso ? '<p class="ms-conv-linha__aviso">' + o.aviso + '</p>' : '') +
+        '<p class="ms-conv-linha__meta"' + (o.metaId ? ' id="' + o.metaId + '"' : '') + '>' + o.meta + '</p>' +
+      '</div>' +
+      (o.acoes ? '<div class="ms-conv-linha__acoes">' + o.acoes + '</div>' : '') +
+      (o.bloco || '') +
+    '</li>';
+  }
+  function convLinhasPadrao(p){
+    var m = p + '-meta-';
+    return [
+      convLinha({ email: 'ana@exemplo.com', selo: 'Pendente', seloCls: 'ms-selo--pendente', nota: '«Ana»', meta: 'enviado 30/12, 18:20 · vale até 06/01, 18:20', metaId: m + '1', acoes: convAcoes('ana@exemplo.com', 'reenviar') }),
+      convLinha({ email: 'bia@exemplo.com', selo: 'Aceito', seloCls: 'ms-selo--sucesso', meta: 'aceito em 30/12, 19:02 · por Bia', metaId: m + '2' }),
+      convLinha({ email: 'caio@exemplo.com', selo: 'Expirado', seloCls: 'ms-selo--aviso', meta: 'expirou em 28/12, 09:10', metaId: m + '3', acoes: convAcoes('caio@exemplo.com', 'convidar') }),
+      convLinha({ email: 'davi@exemplo.com', selo: 'Revogado', seloCls: 'ms-selo--erro', meta: 'revogado em 29/12, 16:45', metaId: m + '4', acoes: convAcoes('davi@exemplo.com', 'convidar') })
+    ];
+  }
+  function convSecao(p, inner, o){
+    o = o || {};
+    return '<section class="ms-conv-secao" aria-labelledby="' + p + '-lista">' +
+      '<div class="ms-conv-lista-cab">' +
+        '<div class="ms-conv-lista-cab__t">' +
+          '<h2 class="ms-conv-secao__titulo" id="' + p + '-lista">Convites desta mesa</h2>' +
+          (o.cache ? '<span class="ms-selo ms-selo--cache">guardado no aparelho</span>' : '') +
+        '</div>' +
+        '<button type="button" class="ms-btn ms-btn--secundario" aria-label="Atualizar a lista de convites">Atualizar</button>' +
+      '</div>' + inner +
+    '</section>';
+  }
+  function convLista(p, linhas){
+    return '<ul class="ms-conv-lista">' + linhas.join('') + '</ul>';
+  }
+  function convAmostra(p, id, rotulo, inner){
+    return '<section class="ms-conv-secao" aria-labelledby="' + p + '-' + id + '">' +
+      '<p class="ms-conv-nota" id="' + p + '-' + id + '">' + rotulo + '</p>' + inner + '</section>';
+  }
+
+  /* ---------- IV-01 · Campanha → Convites (GM) ---------- */
+  function iv01Body(p, o){
+    o = o || {};
+    var sec = convSecao(p, o.listaHtml || convLista(p, convLinhasPadrao(p)), { cache: o.cache });
+    return cmShell(o.tela || 'IV-01',
+      cmCabeca('Campanha · só mestre', 'Convites', 'Convide um jogador pelo e-mail. Ele recebe um e-mail com o link para entrar na mesa como Jogador.') +
+      convForm(p, o.form || {}) + (o.extra || '') + sec + (o.amostras || ''));
+  }
+
+  /* ---------- IV-02 · Linha de convite (estados no palco) ---------- */
+  function iv02Body(p, linhas, o){
+    o = o || {};
+    return cmShell('IV-02',
+      cmCabeca('Campanha · só mestre', 'Convites', null) +
+      convSecao(p, convLista(p, linhas)));
+  }
+  function iv02Linhas(p){
+    var m = p + '-meta-';
+    return [
+      convLinha({ email: 'ana@exemplo.com', selo: 'Pendente', seloCls: 'ms-selo--pendente', nota: '«Ana»', meta: 'enviado 30/12, 18:20 · vale até 06/01, 18:20', metaId: m + '1', acoes: convAcoes('ana@exemplo.com', 'reenviar') }),
+      convLinha({ email: 'vera@exemplo.com', selo: 'Pendente', seloCls: 'ms-selo--pendente', nota: '«Vera»', aviso: 'o e-mail não saiu — toque em Reenviar', meta: 'criado em 30/12, 18:20 · vale até 06/01, 18:20', metaId: m + '2', acoes: convAcoes('vera@exemplo.com', 'reenviar') }),
+      convLinha({ email: 'bia@exemplo.com', selo: 'Aceito', seloCls: 'ms-selo--sucesso', meta: 'aceito em 30/12, 19:02 · por Bia', metaId: m + '3' }),
+      convLinha({ email: 'davi@exemplo.com', selo: 'Revogado', seloCls: 'ms-selo--erro', meta: 'revogado em 29/12, 16:45', metaId: m + '4', acoes: convAcoes('davi@exemplo.com', 'convidar') }),
+      convLinha({ email: 'caio@exemplo.com', selo: 'Expirado', seloCls: 'ms-selo--aviso', meta: 'expirou em 28/12, 09:10', metaId: m + '5', acoes: convAcoes('caio@exemplo.com', 'convidar') }),
+      convLinha({ email: 'Convite por link (anterior)', selo: 'Pendente', seloCls: 'ms-selo--pendente', meta: 'criado em 29/12, 10:00 · expira em 01/01, 10:00', metaId: m + '6', acoes: convAcoes('Convite por link (anterior)', 'so-revogar') })
+    ];
+  }
+
+  /* ---------- IV-03 · Prévia deslogada (convite.html) ---------- */
+  function iv03Body(p){
+    return vTela({ tela: 'IV-03', kicker: 'Convite', titulo: 'Você foi convidado para «Crônicas do Vale»',
+      apoio: 'Léo convidou você pelo e-mail. Veja a mesa e o seu papel antes de aceitar.',
+      corpo: vDados() + vAcoes(
+        '<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="/convite/9f3a/aceitar">Aceitar convite</a>' +
+        '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="/entrar?voltar=%2Fconvite%2F9f3a">Já tenho conta — entrar</a>') +
+        '<p class="ms-auth__apoio ms-conv-nota">O convite cria sua conta e leva você direto para a Mesa. Se o seu e-mail já tem conta no Mestral, use «Já tenho conta» — o convite é aceito com a sua conta.</p>' });
+  }
+
+  /* ---------- IV-04 · Aceite (convite-aceitar.html) — Google primeiro ---------- */
+  function iv04Body(p){
+    return vTela({ tela: 'IV-04', kicker: 'Passo 2 de 2', titulo: 'Entrar em «Crônicas do Vale»',
+      apoio: 'Você entra como Jogador e cai direto na Mesa. A Ficha vazia ensina a criar o personagem depois.',
+      corpo: vAcoes(aGoogle()) + aDivisor('ou crie sua conta com e-mail e senha') +
+        aForm(aPilha(
+          aCampoNome(p + '-nome') +
+          aCampoEmail(p + '-email', { enter: 'next', auto: 'email' }) +
+          aSenha({ id: p + '-senha', rot: 'Senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })) +
+          aBtn({ rot: 'Aceitar convite e entrar' }) +
+          aLinks([['Já tem conta? Entrar', '/entrar?voltar=%2Fconvite%2F9f3a']])) +
+        '<div class="ms-auth__links"><a class="ms-btn-link" href="/convite/9f3a">Voltar à prévia do convite</a></div>' });
+  }
+  function iv04409Body(p){
+    return vTela({ tela: 'IV-04', kicker: 'Passo 2 de 2', titulo: 'Entrar em «Crônicas do Vale»',
+      apoio: 'Você entra como Jogador e cai direto na Mesa. A Ficha vazia ensina a criar o personagem depois.',
+      corpo: '<div class="ms-alerta ms-alerta--aviso" role="alert" tabindex="-1" aria-atomic="true">' + aIc('info', 'ms-alerta__icone') +
+          '<div class="ms-alerta__corpo">' +
+            '<p class="ms-alerta__titulo">Este e-mail já tem conta no Mestral</p>' +
+            '<p class="ms-alerta__texto">Seu convite continua valendo — entre com a sua conta e toque em «Entrar nesta mesa».</p>' +
+            '<div class="ms-alerta__acao"><a class="ms-btn ms-btn--secundario ms-btn--48" href="/entrar?voltar=%2Fconvite%2F9f3a">Entrar</a></div>' +
+          '</div></div>' +
+        '<div class="ms-auth__links"><a class="ms-btn-link" href="/convite/9f3a">Voltar à prévia do convite</a></div>' });
+  }
+
+  /* ---------- IV-05 · Convite com sessão (a · b · c) ---------- */
+  function iv05aBody(){
+    return vTela({ tela: 'IV-05', kicker: 'Convite', titulo: 'Você foi convidado para «Crônicas do Vale»',
+      apoio: 'Léo convidou você pelo e-mail. Veja a mesa e o seu papel antes de aceitar.',
+      corpo: vDados() +
+        '<div class="ms-conv-sessao" role="status">' +
+          '<p class="ms-conv-sessao__titulo">Você está conectado como Léo (leo@exemplo.com).</p>' +
+          '<p class="ms-conv-sessao__texto">«Entrar nesta mesa» usa a sua conta atual — sem criar conta nova.</p>' +
+        '</div>' +
+        vAcoes('<button type="button" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco">Entrar nesta mesa</button>' +
+          '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="/campanhas">Ir para Minhas campanhas</a>') +
+        '<p class="ms-auth__apoio ms-conv-nota">Prefere usar outra conta? Saia em Minhas campanhas e abra o link de novo.</p>' });
+  }
+  function iv05bBody(){
+    return vTela({ tela: 'IV-05', kicker: 'Convite', titulo: 'Você foi convidado para «Crônicas do Vale»',
+      apoio: 'Léo convidou você pelo e-mail. Veja a mesa e o seu papel antes de aceitar.',
+      corpo: vDados() +
+        '<div class="ms-conv-sessao ms-conv-sessao--aviso" role="status">' +
+          '<p class="ms-conv-sessao__titulo">Este convite foi enviado para a•••@exemplo.com.</p>' +
+          '<p class="ms-conv-sessao__texto">Você está conectado como Nina (nina@outro.com). «Entrar nesta mesa» usa a sua conta atual.</p>' +
+        '</div>' +
+        vAcoes('<button type="button" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco">Entrar nesta mesa</button>' +
+          '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco">Sair e usar outra conta</button>') +
+        '<p class="ms-auth__apoio ms-conv-nota">Ao sair, você volta para esta mesma página.</p>' });
+  }
+  function iv05cBody(){
+    return vTela({ tela: 'IV-05', kicker: 'Convite', titulo: 'Você já está nesta mesa',
+      apoio: 'Sua conta já participa de «Crônicas do Vale» como Jogador.',
+      corpo: vAcoes('<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="/c/9f3a/mesa">Ir para a mesa</a>') +
+        '<p class="ms-auth__apoio ms-conv-nota">Se você abriu o convite por engano, pode fechar esta página.</p>' });
+  }
+
+  /* ---------- IV-06 · O convite não vale mais (404 único) ---------- */
+  function iv06Corpo(logado){
+    return '<div class="ms-cartao">' +
+        '<p class="ms-cartao__titulo">Convite inválido</p>' +
+        '<p class="ms-auth__apoio">Ele pode ter expirado, sido revogado pelo mestre ou já ter sido usado.</p>' +
+      '</div>' +
+      '<p class="ms-conv-final__proximo">Peça a quem te convidou um novo convite pelo e-mail.</p>' +
+      (logado
+        ? vAcoes('<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="/campanhas">Ir para Minhas campanhas</a>')
+        : vAcoes('<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="/entrar">Já tenho conta — entrar</a>' +
+            '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="/">Ir para o início</a>'));
+  }
+  function iv06Body(logado){
+    return vTela({ tela: 'IV-06', kicker: 'Convite', titulo: 'Este convite não vale mais', corpo: iv06Corpo(logado) });
+  }
+
+  /* ---------- IV-01 · Convites ---------- */
+  SCREENS.push({
+    id: 'iv01', n: 'IV-01', g: 'Convite · e-mail', nome: 'Convites — o mestre convida pelo e-mail (formulário + lista com Pendente, Aceito, Expirado e Revogado)',
+    role: 'gm', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Campanha · Convites', 'form vazio com «Mais opções» fechado · 4 linhas (Pendente, Aceito, Expirado, Revogado)', 'Enviar convite (48) · Reenviar · Revogar'],
+    why: 'A aba <b>Convites</b> do mestre (IV-01, C42 + C43 + C45 + C46): o formulário pede <b>e-mail do jogador</b> e o apelido opcional; a validade (1, 3 ou 7 dias) mora em «Mais opções» (details nativo, 44 de altura); e a lista mostra cada convite com <b>selo textual</b> — Pendente tracejado, Aceito, Expirado, Revogado — e as ações [Reenviar] e [Revogar] (contorno destrutivo) na própria linha. <b>Não existe link para copiar nem token na tela</b> (DI-01): «O convite vai só para o e-mail acima — não aparece nenhum link aqui para copiar.» Na dobra de 800 px o formulário inteiro cabe; a lista continua rolando dentro do quadro.',
+    body: function(){ return iv01Body('iv01'); }
+  });
+
+  /* ---------- IV-02 · Linha de convite ---------- */
+  SCREENS.push({
+    id: 'iv02', n: 'IV-02', g: 'Convite · e-mail', nome: 'Linha de convite — Pendente, e-mail não saiu, Aceito, Revogado, Expirado e legado',
+    role: 'gm', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Convites desta mesa · as 6 linhas', 'Pendente · e-mail não saiu · Aceito · Revogado · Expirado · legado (link anterior)', 'Reenviar · Revogar (perigo) · Convidar de novo'],
+    why: 'O componente C46 nos seus estados: <b>Pendente</b> (com [Reenviar] e [Revogar]), <b>e-mail não saiu</b> (<code>emailSent:false</code> — o aviso âmbar «o e-mail não saiu — toque em Reenviar» na linha, e o status continua Pendente), <b>Aceito</b> (só histórico, sem ações), <b>Revogado</b> e <b>Expirado</b> (com [Convidar de novo]) e o <b>legado</b> «Convite por link (anterior)», que só tem [Revogar]. O selo é <b>palavra + cor</b> e nunca só cor; as ações levam o <code>aria-label</code> completo com o e-mail.',
+    body: function(){ return iv02Body('iv02', iv02Linhas('iv02')); }
+  });
+
+  /* ---------- IV-03 · Prévia deslogada ---------- */
+  SCREENS.push({
+    id: 'iv03', n: 'IV-03', g: 'Convite · e-mail', nome: 'Convite — prévia deslogada: mesa, papel, «Para» mascarado e validade antes de criar conta',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Você foi convidado para «Crônicas do Vale»', 'Léo convidou você · Para a•••@exemplo.com · até 06/01/2027, 20:00', 'Aceitar convite (48) · Já tenho conta — entrar'],
+    why: 'A prévia é <b>pública e não pede nada</b> (IV-03, C48): «Léo convidou você pelo e-mail» (quem convidou), a mesa, o papel Jogador, o endereço <b>mascarado</b> (a•••@exemplo.com — texto simples, sem <code>title</code> com o completo) e a validade em data absoluta. Duas saídas de 48 px, lado a lado em ≥ 720 px no cartão de 560 px; em 360 empilham. Nada da mesa aparece antes de aceitar.',
+    body: function(){ return iv03Body('iv03'); }
+  });
+
+  /* ---------- IV-04 · Aceite (Google primeiro) ---------- */
+  SCREENS.push({
+    id: 'iv04', n: 'IV-04', g: 'Convite · e-mail', nome: 'Aceite do convite — [Continuar com o Google] primeiro, divisor, 3 campos com [Mostrar] e [Aceitar convite e entrar]',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Entrar em «Crônicas do Vale» · Passo 2 de 2', 'Google é o 1º alvo · divisor «ou crie sua conta com e-mail e senha» · 3 campos + requisito', 'Continuar com o Google · Aceitar convite e entrar'],
+    why: 'O aceite (IV-04, AV-09) na ordem do G1: <b>[Continuar com o Google] (48) é o primeiro alvo</b> → divisor «ou crie sua conta com e-mail e senha» (C32) → <b>Seu nome</b>, <b>E-mail</b> e <b>Senha</b> (C26 [Mostrar] + requisito C27 «Pelo menos 10 caracteres. Pode ser uma frase.») → [Aceitar convite e entrar] (48) → <b>Já tem conta? Entrar</b> (<code>/entrar?voltar=</code>) e <b>Voltar à prévia do convite</b>, nessa ordem no DOM. Em 360 a tela rola dentro do quadro (847 px); em 1280 cabe no cartão de 560 px.',
+    body: function(){ return iv04Body('iv04'); }
+  });
+
+  /* ---------- IV-05A · Sessão mesmo e-mail ---------- */
+  SCREENS.push({
+    id: 'iv05a', n: 'IV-05A', g: 'Convite · e-mail', nome: 'Convite com sessão — mesmo e-mail: «Você está conectado como Léo» + [Entrar nesta mesa]',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Você foi convidado para «Crônicas do Vale» (com sessão)', 'C49 --info «Você está conectado como Léo (leo@exemplo.com).»', 'Entrar nesta mesa (48) · Ir para Minhas campanhas'],
+    why: 'A prévia com sessão no <b>mesmo e-mail</b> (IV-05 a, C49 <code>--info</code>): o aviso diz quem está conectado e que «Entrar nesta mesa» usa a conta atual — <b>sem criar conta nova</b> —, e a nota lembra como trocar de conta. O foco inicial no <code>h1</code>; nada do conteúdo da mesa aparece antes de entrar.',
+    body: function(){ return iv05aBody(); }
+  });
+
+  /* ---------- IV-05B · Sessão outro e-mail ---------- */
+  SCREENS.push({
+    id: 'iv05b', n: 'IV-05B', g: 'Convite · e-mail', nome: 'Convite com sessão — outro e-mail: aviso âmbar «Este convite foi enviado para…» + [Sair e usar outra conta]',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Você foi convidado para «Crônicas do Vale» (outro e-mail)', 'C49 --aviso: convite para a•••@exemplo.com · conectado como Nina (nina@outro.com)', 'Entrar nesta mesa · Sair e usar outra conta'],
+    why: 'Quando a sessão é de <b>outra</b> conta (IV-05 b), o aviso troca para a variante âmbar e diz explicitamente quem está conectado e para qual e-mail o convite foi — o [Entrar nesta mesa] segue primário (decisão do G1, DI-03 não trava o convite ao e-mail) e [Sair e usar outra conta] fica ao lado, com a nota «Ao sair, você volta para esta mesma página.»',
+    body: function(){ return iv05bBody(); }
+  });
+
+  /* ---------- IV-05C · Já membro ---------- */
+  SCREENS.push({
+    id: 'iv05c', n: 'IV-05C', g: 'Convite · e-mail', nome: 'Convite — já membro: «Você já está nesta mesa» + [Ir para a mesa] (sem cartão de dados)',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Você já está nesta mesa', '«Sua conta já participa de «Crônicas do Vale» como Jogador.» · sem C48 nem C49', 'Ir para a mesa (48)'],
+    why: 'Quem já participa da mesa (IV-05 c) não vê cartão de dados nem aviso: o <code>h1</code> é «Você já está nesta mesa», o apoio diz o papel atual e a única ação é <b>[Ir para a mesa]</b>. A nota devolve a saída sem culpa: «Se você abriu o convite por engano, pode fechar esta página.»',
+    body: function(){ return iv05cBody(); }
+  });
+
+  /* ---------- IV-06 · Não vale mais (deslogado) ---------- */
+  SCREENS.push({
+    id: 'iv06', n: 'IV-06', g: 'Convite · e-mail', nome: 'Convite que não vale mais — 404 único: «Convite inválido» + «Peça a quem te convidou um novo convite pelo e-mail.»',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Este convite não vale mais', 'um 404 único para expirado, revogado, usado e inválido · nada da mesa aparece', 'Já tenho conta — entrar (48) · Ir para o início'],
+    why: 'O mesmo 404 para expirado, revogado, usado e inválido (C50, ADR-0012): <code>h1</code> «Este convite não vale mais» → cartão «Convite inválido» com o motivo → a frase-chave em destaque <b>«Peça a quem te convidou um novo convite pelo e-mail.»</b> (fundo <code>--cor-primaria-suave</code>) → as saídas de quem não tem sessão: [Já tenho conta — entrar] (primário) e [Ir para o início]. Cabe em 800 px e em 720 px.',
+    body: function(){ return iv06Body(false); }
+  });
+
+  /* =====================================================================
+     CONVITE · E-MAIL · ESTADOS
+     ===================================================================== */
+
+  /* ---------- IV-01F · erro de campo (e-mail inválido inline) ---------- */
+  SCREENS.push({
+    id: 'iv01f', n: 'IV-01F', g: 'Convite · e-mail · estados', nome: 'Convites — erro de campo: «Use um e-mail como nome@exemplo.com.» inline (aria-invalid, valor preservado)',
+    role: 'gm', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Campanha · Convites', 'erro colado no campo: borda + ícone + texto · aria-invalid + aria-describedby', 'Enviar convite (foco no campo de e-mail)'],
+    why: 'Erro de campo (IV-01 <code>erro-formato</code>): o campo ganha <code>.ms-campo--erro</code>, <code>aria-invalid="true"</code> e <code>aria-describedby</code> apontando a dica e o erro; a mensagem «Use um e-mail como nome@exemplo.com.» fica <b>colada</b> no campo e o valor digitado é preservado. O vazio é o mesmo bloco com «Digite o e-mail do jogador.»; o foco vai ao campo, nunca ao botão.',
+    body: function(){
+      return iv01Body('iv01f', { form: { valorEmail: 'ana@exemplo', erroEmail: 'Use um e-mail como nome@exemplo.com.' } });
+    }
+  });
+
+  /* ---------- IV-01N · «não saiu» e duplicado ---------- */
+  SCREENS.push({
+    id: 'iv01n', n: 'IV-01N', g: 'Convite · e-mail · estados', nome: 'Convites — «Convite criado, mas o e-mail não saiu» (emailSent:false) e «este e-mail já tem um convite pendente» (duplicado)',
+    role: 'gm', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Campanha · Convites', 'alert «Convite criado, mas o e-mail não saiu» + linha com aviso âmbar «o e-mail não saiu — toque em Reenviar»', 'Reenviar (tenta de novo) · Revogar'],
+    why: 'Dois estados que nunca prometem entrega (IV-01 <code>nao-saiu</code> e <code>duplicado</code>): quando o provedor falha, o convite existe e a linha diz em <code>--cor-aviso</code> «o e-mail não saiu — toque em Reenviar»; o bloco <code>role="alert"</code> acima da lista explica que o convite está lá. A amostra abaixo mostra o <code>200 duplicate</code>: o mesmo bloco de sucesso (C44) <b>sem ação</b> — «Este e-mail já tem um convite pendente — ele está na lista abaixo.» — e o foco vai ao [Reenviar] da linha.',
+    body: function(vp){
+      var p = 'iv01n';
+      var linhas = convLinhasPadrao(p);
+      linhas[0] = convLinha({ email: 'ana@exemplo.com', selo: 'Pendente', seloCls: 'ms-selo--pendente', nota: '«Ana»', aviso: 'o e-mail não saiu — toque em Reenviar', meta: 'criado em 30/12, 18:20 · vale até 06/01, 18:20', metaId: p + '-meta-1', acoes: convAcoes('ana@exemplo.com', 'reenviar') });
+      var amostras = convAmostra(p, 'dup', 'Amostra — 200 duplicate: o mesmo bloco (C44) sem ação; o foco vai ao [Reenviar] da linha.',
+        convEnviado(false, 'Este e-mail já tem um convite pendente — ele está na lista abaixo.'));
+      return iv01Body(p, {
+        listaHtml: convLista(p, linhas),
+        extra: convAlerta('Convite criado, mas o e-mail não saiu', 'O convite está na lista. Toque em «Reenviar» para tentar de novo.', true),
+        amostras: amostras
+      });
+    }
+  });
+
+  /* ---------- IV-01X · 429 / 5xx / offline ---------- */
+  SCREENS.push({
+    id: 'iv01x', n: 'IV-01X', g: 'Convite · e-mail · estados', nome: 'Convites — 429 «Muitos convites seguidos» e as amostras de 5xx («Não consegui enviar o convite») e offline',
+    role: 'gm', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Campanha · Convites', '429: alert «Muitos convites seguidos · Aguarde 45 s e tente de novo.»', 'Aguardar 45 s · Enviar convite'],
+    why: 'As falhas do envio (IV-01 <code>erro-429</code>, <code>erro-5xx</code>, <code>offline</code>) entram <b>entre o cartão e a lista</b>, em <code>role="alert" tabindex="-1"</code>, com uma frase e sem código HTTP. O 429 dá o prazo («Aguarde 45 s e tente de novo.») e o formulário fica intacto; o 5xx garante «Nenhum convite foi criado»; o offline diz «Nada foi enviado.». As amostras abaixo repetem o mesmo bloco sem <code>role</code> — o app mostra um por vez.',
+    body: function(vp){
+      var p = 'iv01x';
+      var amostras = convAmostra(p, 's1', 'Amostra — 5xx: o mesmo bloco (sem role=alert: o estado vivo é o de cima).',
+          convAlerta('Não consegui enviar o convite', 'Não foi possível enviar o convite agora. Nenhum convite foi criado — tente de novo em instantes.')) +
+        convAmostra(p, 's2', 'Amostra — offline: idem.',
+          convAlerta('Enviar convite precisa de conexão', 'Nada foi enviado. Tente de novo quando o sinal voltar.'));
+      return iv01Body(p, {
+        extra: convAlerta('Muitos convites seguidos', 'Aguarde 45 s e tente de novo.', true),
+        amostras: amostras
+      });
+    }
+  });
+
+  /* ---------- IV-01K · carregando / vazio / erro de lista ---------- */
+  SCREENS.push({
+    id: 'iv01k', n: 'IV-01K', g: 'Convite · e-mail · estados', nome: 'Convites — carregando (4 esqueletos, aria-busy) e as amostras de lista vazia e de erro ao carregar',
+    role: 'gm', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Campanha · Convites', 'carregando: role=status + aria-busy + «Carregando os convites» + 4 linhas de esqueleto', 'Enviar convite (desabilitado na 1ª carga)'],
+    why: 'A lista nunca nasce em branco (IV-01 <code>carregando</code>, <code>vazio</code>, <code>erro-lista</code>, <code>offline-lista</code>): enquanto o GET não responde o bloco é <code>role="status" aria-busy="true"</code> com o texto visível «Carregando os convites» e quatro linhas de esqueleto <code>aria-hidden</code>, e o [Enviar convite] nasce <code>disabled</code>. As amostras mostram o vazio que ensina (C16 dentro de C7, ícone de envelope, «Nenhum convite ainda»), o erro com [Tentar de novo] de 48 px e a lista offline — banner <code>role="status"</code> <code>--aviso</code>, selo <code>--cache</code> «guardado no aparelho» ao lado do título e ações da linha <code>disabled</code>.',
+    body: function(vp){
+      var p = 'iv01k';
+      var esq = '<div class="ms-conv-esqueleto" role="status" aria-busy="true">' +
+        '<p class="ms-conv-lista__carregando">Carregando os convites</p><ul class="ms-conv-lista" aria-hidden="true">' +
+        [1, 2, 3, 4].map(function(){ return '<li class="ms-conv-linha" aria-hidden="true"><div class="ms-conv-linha__corpo">' +
+          '<span class="ms-esqueleto ms-esqueleto--texto" style="width:58%"></span>' +
+          '<span class="ms-esqueleto ms-esqueleto--curto" style="width:36%"></span></div></li>'; }).join('') +
+        '</ul></div>';
+      var vazio = '<div class="ms-cartao"><div class="ms-vazio ms-vazio--compacto">' +
+          '<span class="ms-vazio__icone" aria-hidden="true">' + aIc('envelope', '') + '</span>' +
+          '<h3 class="ms-vazio__titulo">Nenhum convite ainda</h3>' +
+          '<p class="ms-vazio__texto">Convide um jogador pelo e-mail no formulário acima. O convite vale 7 dias e ele entra como Jogador.</p>' +
+        '</div></div>';
+      var erro = '<div class="ms-cartao"><div class="ms-vazio ms-vazio--compacto">' +
+          '<span class="ms-vazio__icone" aria-hidden="true">' + aIc('alerta', '') + '</span>' +
+          '<h3 class="ms-vazio__titulo">Não consegui carregar os convites</h3>' +
+          '<p class="ms-vazio__texto">Tente de novo em instantes.</p>' +
+          '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48">Tentar de novo</button>' +
+        '</div></div>';
+      var off = '<div class="ms-alerta ms-alerta--aviso" role="status">' + aIc('info', 'ms-alerta__icone') +
+          '<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">Sem conexão: esta é a última lista guardada no aparelho. Ler funciona; convidar, reenviar e revogar precisam de conexão.</p></div></div>' +
+        '<ul class="ms-conv-lista">' +
+          convLinha({ email: 'ana@exemplo.com', selo: 'Pendente', seloCls: 'ms-selo--pendente', nota: '«Ana»', meta: 'enviado 30/12, 18:20 · vale até 06/01, 18:20', metaId: p + '-meta-off1',
+            acoes: '<button type="button" class="ms-btn ms-btn--secundario" disabled aria-label="Reenviar convite para ana@exemplo.com">Reenviar</button>' +
+              '<button type="button" class="ms-btn ms-btn--perigo" disabled aria-label="Revogar convite para ana@exemplo.com">Revogar</button>' }) +
+          convLinha({ email: 'bia@exemplo.com', selo: 'Aceito', seloCls: 'ms-selo--sucesso', meta: 'aceito em 30/12, 19:02 · por Bia', metaId: p + '-meta-off2' }) +
+        '</ul>';
+      var secOff = '<section class="ms-conv-secao" aria-labelledby="' + p + '-loff">' +
+          '<div class="ms-conv-lista-cab"><div class="ms-conv-lista-cab__t">' +
+            '<h2 class="ms-conv-secao__titulo" id="' + p + '-loff">Convites desta mesa</h2>' +
+            '<span class="ms-selo ms-selo--cache">guardado no aparelho</span>' +
+          '</div><button type="button" class="ms-btn ms-btn--secundario" aria-label="Atualizar a lista de convites">Atualizar</button></div>' + off +
+        '</section>';
+      return iv01Body(p, {
+        form: { disabled: true },
+        listaHtml: esq,
+        amostras: convAmostra(p, 'vazio', 'Amostra — lista vazia (C16 dentro de C7): o que ensina a sair do vazio.', vazio) +
+          convAmostra(p, 'erro', 'Amostra — erro ao carregar a lista: mesmo bloco com [Tentar de novo].', erro) +
+          convAmostra(p, 'off', 'Amostra — offline na lista: banner de status (--aviso), selo --cache «guardado no aparelho» e ações desabilitadas.', secOff)
+      });
+    }
+  });
+
+  /* ---------- IV-02K · cooldown + confirmando revogação ---------- */
+  SCREENS.push({
+    id: 'iv02k', n: 'IV-02K', g: 'Convite · e-mail · estados', nome: 'Linha de convite — cooldown «Reenviar em 0:45» (disabled, aria-describedby) e confirmação inline de revogar com foco em [Cancelar]',
+    role: 'gm', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Convites desta mesa · cooldown e confirmação inline', '«Reenviar em 0:45» disabled + meta «pode reenviar a partir de 18:21» · «Revogar este convite?» em role=group', 'Cancelar (foco inicial) · Revogar convite (destrutivo 48)'],
+    why: 'Dois estados da linha (IV-02 <code>cooldown</code> e <code>confirmando</code>): no cooldown o botão vira «Reenviar em 0:45» <code>disabled</code> com <code>aria-describedby</code> na meta («pode reenviar a partir de 18:21») e <b>nenhum aria-live por segundo</b>; na revogação a linha troca as ações pelo bloco C47 <code>role="group" aria-label="Confirmar revogação"</code> — <b>sem modal</b> (ED-26) —, com [Revogar convite] destrutivo cheio (48) e <b>[Cancelar] recebendo o foco inicial</b> (anel de foco congelado); Esc cancela e devolve o foco ao [Revogar] da linha.',
+    body: function(){
+      var p = 'iv02k';
+      var linhas = [
+        convLinha({ email: 'ana@exemplo.com', selo: 'Pendente', seloCls: 'ms-selo--pendente', nota: '«Ana»', meta: 'enviado 30/12, 18:20 · vale até 06/01, 18:20 · pode reenviar a partir de 18:21', metaId: p + '-meta-1', acoes: convAcoes('ana@exemplo.com', 'cooldown', p + '-meta-1') }),
+        convLinha({ email: 'clara@exemplo.com', selo: 'Pendente', seloCls: 'ms-selo--pendente', nota: '«Clara»', meta: 'enviado 30/12, 18:20 · vale até 06/01, 18:20', metaId: p + '-meta-2', bloco: convConfirmar('clara@exemplo.com') }),
+        convLinha({ email: 'bia@exemplo.com', selo: 'Aceito', seloCls: 'ms-selo--sucesso', meta: 'aceito em 30/12, 19:02 · por Bia', metaId: p + '-meta-3' })
+      ];
+      return iv02Body(p, linhas);
+    }
+  });
+
+  /* ---------- IV-06L · não vale mais logado + link incompleto ---------- */
+  SCREENS.push({
+    id: 'iv06l', n: 'IV-06L', g: 'Convite · e-mail · estados', nome: 'Convite que não vale mais — logado (só [Ir para Minhas campanhas]) e a amostra de «Link de convite incompleto»',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Este convite não vale mais (com sessão)', 'logado: só [Ir para Minhas campanhas] · amostra do link sem token: «Link de convite incompleto»', 'Ir para Minhas campanhas (48)'],
+    why: 'Com sessão, o 404 único perde as saídas de login e fica só com <b>[Ir para Minhas campanhas]</b> (IV-06 <code>logado</code>). Quando falta o token depois de <code>/convite</code> (IV-06 <code>incompleto</code>), o mesmo esqueleto troca o <code>h1</code> para «Link de convite incompleto», explica como copiar o endereço inteiro do e-mail e repete a frase-chave e as duas saídas — a amostra abaixo mostra esse caso.',
+    body: function(){
+      var p = 'iv06l';
+      var amostra = '<p class="ms-conv-nota" style="margin-top:4px">Amostra — link sem token (query vazia): mesmo esqueleto, outro h1 e o corpo abaixo; as saídas são as de deslogado.</p>' +
+        '<section class="ms-cartao" aria-labelledby="' + p + '-inc"><p class="ms-cartao__titulo" id="' + p + '-inc">Link de convite incompleto</p>' +
+        '<p class="ms-conv-sessao__texto">Abra o e-mail de novo. Se o botão não funcionar, copie o endereço inteiro do e-mail e cole no navegador.</p></section>';
+      return vTela({ tela: 'IV-06', kicker: 'Convite', titulo: 'Este convite não vale mais', corpo: iv06Corpo(true) + amostra });
+    }
+  });
+
+  /* =====================================================================
+     CONVITE · E-MAIL · CLARO (tema do dispositivo, mesmos tokens)
+     ===================================================================== */
+  SCREENS.push({
+    id: 'iv01c', n: 'IV-01C', g: 'Convite · e-mail · claro', nome: 'Convites — tema claro (opção do dispositivo)',
+    role: 'gm', tab: null, plain: true, auth: true, tema: 'claro',
+    cinco: ['Campanha · Convites', 'claro (opção do dispositivo) · mesmo desenho, paleta «papel ao sol»', 'Enviar convite · Reenviar · Revogar'],
+    why: 'A aba Convites no <b>tema claro</b>: nenhum componente duplicado — mudam só os tokens (<code>[data-tema="claro"]</code>). O selo Pendente tracejado fica 9,77:1, o [Revogar] de contorno 5,45:1 e o cartão do formulário sobe para <code>--cor-superficie-1</code>; o kicker em <code>--cor-primaria</code> é o menor par do tema (5,11:1).',
+    body: function(){ return iv01Body('iv01c'); }
+  });
+  SCREENS.push({
+    id: 'iv02c', n: 'IV-02C', g: 'Convite · e-mail · claro', nome: 'Linha de convite — tema claro (Pendente, não saiu, Aceito, Revogado, Expirado e legado)',
+    role: 'gm', tab: null, plain: true, auth: true, tema: 'claro',
+    cinco: ['Convites desta mesa · as 6 linhas', 'claro · selos e [Revogar] de contorno nos tokens claros', 'Reenviar · Revogar · Convidar de novo'],
+    why: 'As linhas do C46 no <b>tema claro</b>: os cinco selos (Pendente 9,77:1 · Aceito 5,61:1 · Revogado 6,22:1 · Expirado 6,10:1) e o aviso âmbar «o e-mail não saiu» (6,36:1) continuam legíveis por palavra + cor; o [Revogar] de contorno fica 5,45:1 sobre o cartão.',
+    body: function(){ return iv02Body('iv02c', iv02Linhas('iv02c')); }
+  });
+  SCREENS.push({
+    id: 'iv03c', n: 'IV-03C', g: 'Convite · e-mail · claro', nome: 'Convite — prévia deslogada no tema claro',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'claro',
+    cinco: ['Você foi convidado para «Crônicas do Vale»', 'claro · mesmo cartão de dados e mesmas saídas', 'Aceitar convite · Já tenho conta — entrar'],
+    why: 'A prévia no <b>tema claro</b>: o cartão de dados sobe para <code>--cor-superficie-2</code> em ≥ 720 px (mesma regra do C48) e o selo «Jogador» usa <code>--cor-info*</code> claros (6,25:1). Nenhum desenho novo — só tokens.',
+    body: function(){ return iv03Body('iv03c'); }
+  });
+  SCREENS.push({
+    id: 'iv04c', n: 'IV-04C', g: 'Convite · e-mail · claro', nome: 'Aceite do convite — tema claro (Google primeiro, 3 campos, [Mostrar])',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'claro',
+    cinco: ['Entrar em «Crônicas do Vale» · Passo 2 de 2', 'claro · botão Google na variante clara (#ffffff / #747775 / #1f1e1e) e requisito pendente', 'Continuar com o Google · Aceitar convite e entrar'],
+    why: 'O aceite no <b>tema claro</b>: o botão do Google usa a variante clara da diretriz, o divisor e o requisito (círculo) leem os mesmos tokens e a ordem continua <b>Google → divisor → 3 campos → [Aceitar convite e entrar]</b> — mesma marcação do escuro.',
+    body: function(){ return iv04Body('iv04c'); }
+  });
+
+  /* =====================================================================
+     CONVITE · E-MAIL · DELTAS (Mesa · Próximo passo e Membros vazio)
+     ===================================================================== */
+  SCREENS.push({
+    id: 'ivdel01', n: 'DEL-01', g: 'Convite · e-mail · deltas', nome: 'Mesa — «Próximo passo», passo 1 «Convide seus jogadores» com [Convidar jogadores]',
+    role: 'gm', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Mesa · «Próximo passo» (passo 1 de 3)', 'kicker «Próximo passo» · «1 · Convide seus jogadores» · «Quem você convidar pelo e-mail entra na mesa como Jogador.»', 'Convidar jogadores (48) → Convites com o campo focado'],
+    why: 'O primeiro passo do mestre agora é o <b>convite por e-mail</b> (delta do G1 §4.3): o cartão C19/C7 traz o kicker «Próximo passo», o título «1 · Convide seus jogadores», a frase que explica o papel (quem entra por convite é Jogador) e uma só ação primária de 48 px, <b>[Convidar jogadores]</b>, que leva a Campanha → Convites com <code>#f-email</code> focado. Usa a moldura C42 e as classes <code>.ms-conv-passo*</code>.',
+    body: function(vp){
+      return cmShell('DELTA-PASSO',
+        cmCabeca('Crônicas do Vale · Mesa', 'Mesa', null) +
+        '<section class="ms-cartao ms-conv-passo" aria-labelledby="ivdel01-passo">' +
+          '<p class="ms-conv-passo__kicker">Próximo passo</p>' +
+          '<h2 class="ms-conv-passo__titulo" id="ivdel01-passo">1 · Convide seus jogadores</h2>' +
+          '<p class="ms-conv-passo__texto">Quem você convidar pelo e-mail entra na mesa como Jogador.</p>' +
+          '<div class="ms-conv-passo__acoes"><a class="ms-btn ms-btn--primario ms-btn--48" href="/c/9f3a/campanha/convites">Convidar jogadores</a></div>' +
+        '</section>', { semFaixa: true });
+    }
+  });
+  SCREENS.push({
+    id: 'ivdel02', n: 'DEL-02', g: 'Convite · e-mail · deltas', nome: 'Membros (vazio) — «Convide seus jogadores pelo e-mail para a mesa.» + [Ir para Convites]',
+    role: 'gm', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Campanha · Membros (vazio)', '«Só você nesta mesa» · «Convide seus jogadores pelo e-mail para a mesa.»', 'Ir para Convites (48)'],
+    why: 'O vazio da sub-aba <b>Membros</b> quando só existe o mestre (delta do G1 §4.3): cartão C7 com o vazio C16 — ícone de grupo, «Só você nesta mesa» e o texto literal «Convide seus jogadores pelo e-mail para a mesa.» — e a ação primária [Ir para Convites] (48), que resolve o vazio em um toque. A sub-aba Membros é a ativa no <code>aria-selected</code>.',
+    body: function(vp){
+      return cmShell('DELTA-MEMBROS',
+        cmCabeca('Campanha · só mestre', 'Membros', null) +
+        '<section class="ms-cartao"><div class="ms-vazio ms-vazio--compacto">' +
+          '<span class="ms-vazio__icone" aria-hidden="true">' + aIc('grupo', '') + '</span>' +
+          '<h2 class="ms-vazio__titulo">Só você nesta mesa</h2>' +
+          '<p class="ms-vazio__texto">Convide seus jogadores pelo e-mail para a mesa.</p>' +
+          '<a class="ms-btn ms-btn--primario ms-btn--48" href="/c/9f3a/campanha/convites">Ir para Convites</a>' +
+        '</div></section>', { tab: 'membros' });
     }
   });
 

@@ -1,12 +1,14 @@
 # 04 · Wireframes lo-fi anotados — Card A4
 
 Arquivo único: **`index.html`** (HTML + CSS + JS inline; sem build, sem CDN, sem fontes externas; roda offline).
-Cobre **73 telas** nos dois viewports — **360×800** (celular, desenhado primeiro) e **1280×720** (desktop) —, cada uma com anotações de **em ~5 s** (título · estado · ação principal), **ordem de foco (Tab)**, **comportamento**, **segundo nível · fora desta tela**, os **quatro estados** (vazio · carregando · erro · offline), **360×800 · alvos · acessibilidade** e **próximas telas** (links para a tela seguinte do fluxo).
+Cobre **79 telas** nos dois viewports — **360×800** (celular, desenhado primeiro) e **1280×720** (desktop) —, cada uma com anotações de **em ~5 s** (título · estado · ação principal), **ordem de foco (Tab)**, **comportamento**, **segundo nível · fora desta tela**, os **quatro estados** (vazio · carregando · erro · offline), **360×800 · alvos · acessibilidade** e **próximas telas** (links para a tela seguinte do fluxo).
 As 9 telas acrescentadas pelo card D (extensão do dono) estão marcadas no índice: **C7–C11** (testes de morte no combate: turno do caído, mestre, estável, morta, cura revertendo), **F7** (Ficha em PV 0 fora do combate), **F8** (Ficha com o Dado Vantagem/Desvantagem), **M10** (folha Expressão com o bloco Dado) e **M11** (Mesa com V/D, cancelamento e teste de morte no feed) — ver `ux/10-testes-de-morte.md`, `ux/11-vantagem-desvantagem.md`, `decisoes/ADR-0007`, `decisoes/ADR-0008`. A folha Expressão (M4) e os Padrões P1/P2/P7 foram atualizados.
 
 O bloco **Entrada** foi reformado pelo **Auth v2** (U1/U2/U3): as telas E2–E5 e E8–E11 seguem AV-01…AV-10 e as folhas de estado E12, E17 e E18 mostram erro de campo, erro de ação, 429, 403, offline, link expirado e contagem do reenvio — nos dois viewports, com as mesmas anotações (5 s · foco · comportamento · quatro estados).
 
 O grupo **Conta** (fluxo **E19–E24**, card E1/E2 de exclusão de conta) é a exclusão da própria conta **em página** — `/conta` → `/conta/excluir` → `/conta/excluida` — com **nenhum diálogo/modal ou `confirm` em nenhum passo** (ED-26): a página do aviso é longa e dinâmica (um cartão por mesa, select de novo mestre, linha «Falta: …») e o botão destrutivo é o último bloco, atrás de senha (ou e-mail, na conta só-Google), da palavra `EXCLUIR` e da escolha de novo mestre. Marcação de referência em `ux/16-auth-account-delete-ui/telas/*.html`; critérios ED-01…ED-36 em `ux/15-auth-account-delete/02-analysis/07-criterios-aceite-ed.md`. **Dois deltas** nas telas existentes: em **E14** (`/campanhas`) o cartão da conta ganha **[Sua conta]** (48, ≥ 44) **antes** de [Sair]; em **A1** (Ajuda) o bloco «Sua conta» ganha **[Sua conta]** → `/conta` — em nenhuma das duas existe controle de exclusão (ED-01/02), e a barra continua com as mesmas 5 abas (sem 6ª aba e sem ícone novo no cabeçalho).
+
+O grupo **Convite** (6 telas, **IV-01…IV-06**, card G1 `ux/17-invite-email` → G2 `ux/18-invite-email-ui`) traz o convite **por e-mail** no lugar do antigo «link para copiar»: **IV-01** Convites do GM (`/c/:id/campanha/convites`: formulário «Convidar por e-mail», estado «Convite enviado» uniforme e lista «Convites desta mesa»), **IV-02** linha e ações (Pendente · não saiu · cooldown «Reenviar em 0:45» · confirmação inline de revogar com foco em [Cancelar], sem modal · Aceito · Revogado · Expirado · legado «convite por link (anterior)»), **IV-03** prévia deslogada (`/convite/:token`: Mesa · Jogador · Para mascarado `r•••@exemplo.com` · validade · 0 campos), **IV-04** aceite AV-09 (`/convite/:token/aceitar`: Google **primeiro**, divisor, 3 campos, 409 «Este e-mail já tem conta no Mestral»), **IV-05** convite com sessão (mesmo e-mail · outro e-mail · já membro) e **IV-06** «Este convite não vale mais» (404 único, sem nome de mesa/papel/data) + «Link de convite incompleto» + carregando/offline/5xx. Nenhum token/link/copiar aparece na tela do GM (DI-01); a dobra de 400 px do G1 não é atingível com o shell (registrada em `ux/18-invite-email-ui/02-analysis/06-divergencias-e-decisoes.md` §1 — o formulário inteiro cabe acima da dobra de 800 no 360). **Deltas:** o cartão «Próximo passo» de **M2** abre no passo 1 «Convide seus jogadores» com [Convidar jogadores] → Convites (campo E-mail focado); o vazio de **G1** (Membros) diz «Convide seus jogadores pelo e-mail para a mesa.»; **E9** ganha «Para» mascarado, quem convidou e o novo texto de inválido («Peça a quem te convidou um novo convite pelo e-mail.») e **E10** aponta para IV-04 (409 sem «Copiar mensagem para o mestre»); **G2** mantém id/número mas desenha o formulário por e-mail + lista (substitui o desenho antigo de link/token).
 
 Na mesma página: **Padrões** (P1–P7: cartões do feed, compositor e chips, ajuda de primeiro uso, banners, abas e badges, medidas/foco/erro, o que não existe) e **Decisões A4** (escolhas de desenho da folha, o que ficou de fora e a rastreabilidade direção do dono → tela).
 
@@ -43,8 +45,8 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/04-wireframes/index.ht
 | E6 | Verifique seu e-mail — nova senha (AV-05) | `/esqueci-senha/enviado` | Público | Tela |
 | E7 | Confirmar e-mail — deep link do cadastro (AV-06) | `/confirmar-email?token=…` | Público | Tela |
 | E8 | Redefinir senha — link do e-mail (AV-07) | `/redefinir-senha?token=…` | Público | Tela |
-| E9 | Convite — prévia pública (com sessão: «Conectado como…» + Entrar nesta mesa) | `/convite/:token` | Visitante (sem conta) ou conta ativa | Tela |
-| E10 | Convite — aceitar e entrar (AV-09; Google + 3 campos) | `/convite/:token/aceitar` | Visitante (sem conta) | Tela |
+| E9 | Convite — prévia pública (delta G1: «Para» mascarado + quem convidou; inválido «Peça a quem te convidou um novo convite pelo e-mail.» → IV-03/IV-06) | `/convite/:token` | Visitante (sem conta) ou conta ativa | Tela |
+| E10 | Convite — aceitar e entrar (AV-09; Google + 3 campos; delta: 409 sem «Copiar mensagem para o mestre» → IV-04) | `/convite/:token/aceitar` | Visitante (sem conta) | Tela |
 | E11 | Trocar senha (AV-10; conta autenticada, só-Google sem campos) | `/trocar-senha` | Autenticado | Tela |
 | E12 | Entrar — estados (motivo · erro de campo · 401 · 403 · 429 · erro do Google · offline · ?voltar=) | `/entrar` (estados de AV-01) | Público | Estado |
 | E13 | Licença e créditos | `/licenca` | Público | Tela |
@@ -103,10 +105,16 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/04-wireframes/index.ht
 | B6 | NPC — bloco, campos compartilhados e ações | `/c/:id/biblioteca/minha/:id` | Mestre dono | 2º nível |
 | B7 | Editor de NPC — schema e anotações privadas à parte | `/c/:id/biblioteca/minha/novo` | Mestre | 2º nível |
 | B8 | Compartilhar NPC — os 18 campos, um a um | `/c/:id/biblioteca/minha/:id` → Compartilhar | Mestre dono | Folha |
-| G1 | Campanha · Membros — remover e gerar código | `/c/:id/campanha` | Mestre | Tela |
-| G2 | Campanha · Convites — o link aparece uma vez | `/c/:id/campanha/convites` | Mestre | Tela |
+| G1 | Campanha · Membros — remover e gerar código (delta: vazio «Convide seus jogadores pelo e-mail para a mesa.») | `/c/:id/campanha` | Mestre | Tela |
+| G2 | Campanha · Convites — convidar por e-mail + lista (desenho novo = IV-01; substitui o antigo link/token) | `/c/:id/campanha/convites` | Mestre | Tela |
 | G3 | Campanha · Ajustes — exportar, arquivar, excluir | `/c/:id/campanha/ajustes` | Mestre | Tela |
 | A1 | Ajuda — este dispositivo (tema), como usar, apontamentos, sua conta, glossário e licença (delta: [Sua conta] → /conta) | `/c/:id/ajuda` | Mestre (jogador sem «Primeiros passos») | Tela |
+| IV-01 | Convites (GM) — formulário «Convidar por e-mail», estado «Convite enviado» uniforme e lista | `/c/:id/campanha/convites` | Mestre | Tela |
+| IV-02 | Linha de convite e ações — Pendente · não saiu · cooldown · confirmação inline · Aceito/Revogado/Expirado/legado | componente de IV-01 | Mestre | Estado |
+| IV-03 | Convite — prévia (deslogado; Mesa · Jogador · Para mascarado · validade · 0 campos) | `/convite/:token` | Público | Tela |
+| IV-04 | Convite — aceite (AV-09; Google primeiro, 3 campos, 409) | `/convite/:token/aceitar` | Público | Tela |
+| IV-05 | Convite com sessão — mesmo e-mail · outro e-mail · já membro | `/convite/:token` | Público com sessão | Estado |
+| IV-06 | Convite que não vale mais — 404 único, logado, link incompleto, carregando, offline/5xx | `/convite/:token` (404) · `/convite` | Público | Estado |
 
 **Tipos:** *Tela* = permanente ou de segundo nível; *Folha* = sobreposição aberta por um controle (no celular, folha inferior; no desktop, diálogo de 540 px no rodapé); *Estado* = estado que muda a geografia (vazio que ensina, offline com fila, PWA).
 
@@ -124,7 +132,8 @@ P1 cartões do feed (8 tipos + pendentes + rejeição) · P2 compositor em 2 lin
 
 ## Conferência
 
-- Aberto em Chrome headless (159) em 1440×1000, 390×844 e 360×800 (CDP, 1×): **73 seções, 146 quadros** (73 × 2 viewports), **73 links no índice**, nenhum recurso externo, nenhum `undefined`/`NaN`, nenhum transbordo horizontal no documento (1440/390/360). Overflow vertical só onde há rolagem indicada por «▾ rola».
+- Aberto em Chrome headless (159) em 1440×1000, 390×844 e 360×800 (CDP, 1×): **73 seções, 146 quadros** à época da medição — hoje **79 seções, 158 quadros** e **79 links no índice** com o grupo Convite (ver bullet abaixo) —, nenhum recurso externo, nenhum `undefined`/`NaN`, nenhum transbordo horizontal no documento (1440/390/360). Overflow vertical só onde há rolagem indicada por «▾ rola».
+- **Grupo Convite (IV-01–IV-06, total 79):** `node --check` no JS inline (exit 0); 79 itens em `SCREENS` com ids únicos, 6 no grupo «Convite» (IV-01/IV-03/IV-04 `tela`; IV-02/IV-05/IV-06 `estado`; IV-01/IV-02 no shell, IV-03–IV-06 `mode:'auth'`), 0 `undefined`/`NaN` nos 79 quadros renderizados, nenhum `role=dialog`/`aria-modal` no fluxo e nenhum «Gerar link/token» nas telas do GM. O formulário de IV-01 cabe acima da dobra de 800 no 360 (o alvo de 400 px do G1 não é atingível com o shell — `ux/18` 06 §1).
 - JS validado com `node --check`; alternância de viewport testada por clique e por teclado (1/2/3), com persistência em `localStorage`.
 - **Grupo Conta (E19–E24):** reconferido em Chromium headless (Playwright) em 1440, 390 e 360 — 73 seções, 73 links no índice, 0 erro de console, 0 `undefined`/`NaN`, `scrollWidth <= innerWidth` nos 3 viewports e cada tela nova com 2 quadros (`.frame--m` + `.frame--d`); a ordem dos blocos de E21 é «O que é apagado → Suas mesas → O que não é apagado → Quer guardar uma cópia antes? → Confirmar a exclusão» (ED-15) e E19/E24 cabem inteiras no quadro (691 px de 800 no celular, 631 px de 720 no desktop).
 - **Card T:** A1 desenha «Este dispositivo → Aparência» (Escuro padrão | Claro) nos dois viewports; o alternador «Tema (prévia)» clareia o harness, mantém o quadro do wireframe branco/cinza (fundo computado do `.frame` = `#ffffff` nos dois estados), troca o estado do controle desenhado em A1 (44 px de altura por opção) e atualiza o selo e a anotação; clicar de novo em «Escuro» volta ao harness padrão. Sem rolagem horizontal em 360 px com o alternador na barra.

@@ -1,7 +1,7 @@
 # 06 · Mockups hi-fi — Card A6
 
 Arquivo único: **`index.html`** (HTML + CSS + JS inline; sem build, sem CDN, sem fontes externas; roda offline).
-**74 telas-chave × 2 viewports = 148 quadros** com viewport literal — **360×800** (celular, desenhado primeiro) e **1280×720** (desktop) — consumindo os **tokens e as classes `.ms-*`** do design system A5/T («Vela e tinta»), **nos dois temas**: **escuro é o padrão**, claro é opção do dispositivo (ADR-0009).
+**93 telas-chave × 2 viewports = 186 quadros** com viewport literal — **360×800** (celular, desenhado primeiro) e **1280×720** (desktop) — consumindo os **tokens e as classes `.ms-*`** do design system A5/T («Vela e tinta»), **nos dois temas**: **escuro é o padrão**, claro é opção do dispositivo (ADR-0009).
 
 ## Como abrir
 
@@ -15,7 +15,7 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/06-mockups/index.html`
 ## O que tem na página
 
 - **Como ler e medir** — o que significa cada quadro (viewport, 1:1 em px CSS, alvos, foco) e a legenda dos chips de cada tela (**título · estado · ação principal** + tema).
-- **Índice** — 74 telas com link direto para a tela e para o quadro **360×800** e o **1280×720** (296 links).
+- **Índice** — 93 telas com link direto para a tela e para o quadro **360×800** e o **1280×720** (372 links).
 - **Telas** — uma seção por tela, com código (o mesmo dos wireframes A4 quando existe), papel, os três chips de leitura em ~5 s, a razão de desenho e dois quadros rotulados (`QUADRO 1 · 360×800 · celular` e `QUADRO 2 · 1280×720 · desktop`).
 - **Conferência** — o que foi medido no navegador e o que ficou «Não verificado».
 
@@ -24,25 +24,25 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/06-mockups/index.html`
 - **Viewport**: **Ambos** · **360×800** · **1280×720** — filtra os quadros; persiste em `localStorage` (`mestral.mock.view.v1`).
 - **Tema do quadro**: cada quadro tem um alternador **Escuro | Claro** que troca só a paleta *daquele* quadro (`data-tema` + `aria-pressed`), para revisar qualquer tela nos dois temas. Não persiste.
 - Em janela menor que 1280 px, o **quadro desktop rola dentro do próprio contêiner** (`.mk-palco`); a página nunca rola de lado.
-- Os quadros estão nas cores do tema por `getComputedStyle`; todo o app é estático (os controles do app são `<span>` estilizados — sem parada falsa de Tab).
+- Os quadros estão nas cores do tema por `getComputedStyle`; todo o app é estático (os controles do app são `<span>` estilizados nas telas do shell e campos/botões reais nas telas de auth/convite, como nos pacotes U2/U3/G2 — sem parada falsa de Tab).
 
 ## Temas
 
-- **Escuro (padrão)**: 124 quadros. **Claro**: 24 quadros — **M3 Mesa ao vivo (jogador)**, **C1, C2, C5 Combate**, **S0C Splash**, **AV-01C, AV-02C, AV-04C, AV-07C** (Auth v2) e **CT-01C, CT-02C, CT-03C** (Conta), nos dois viewports.
-- **Nota de cobertura (A11 · R-17)**: os quadros claros **não** são «cobertura do tema claro» — o tema é revisável em **todo** quadro pelo alternador **Escuro | Claro** do harness (74 grupos / 148 botões); os 24 claros são: M3, C1, C2, C5, S0C, AV-01C/02C/04C/07C e CT-01C/02C/03C. O estado impresso claro é minoritário por escolha (mostra o mesmo layout nos dois temas nos casos-chave); o resto se revisa no alternador.
+- **Escuro (padrão)**: 154 quadros. **Claro**: 32 quadros — **M3 Mesa ao vivo (jogador)**, **C1, C2, C5 Combate**, **S0C Splash**, **AV-01C, AV-02C, AV-04C, AV-07C** (Auth v2), **CT-01C, CT-02C, CT-03C** (Conta) e **IV-01C, IV-02C, IV-03C, IV-04C** (Convite por e-mail), nos dois viewports.
+- **Nota de cobertura (A11 · R-17)**: os quadros claros **não** são «cobertura do tema claro» — o tema é revisável em **todo** quadro pelo alternador **Escuro | Claro** do harness (93 grupos / 186 botões); os 32 claros são: M3, C1, C2, C5, S0C, AV-01C/02C/04C/07C, CT-01C/02C/03C e IV-01C/02C/03C/04C. O estado impresso claro é minoritário por escolha (mostra o mesmo layout nos dois temas nos casos-chave); o resto se revisa no alternador.
 - No app, o controle de tema (C22, segmented **Escuro | Claro**) vive em **Ajuda → «Este dispositivo» → Aparência** (ux/03 §6.4; desenhado em A1), **não no cabeçalho** — e não há alternador global: cada quadro traz o seu, só para revisão.
 - Nenhum componente é duplicado: os quadros claros usam `[data-tema="claro"]` sobre os mesmos tokens.
 
-## Telas (25)
+## Telas (24)
 
 | | Tela | Papel | Tema |
 |---|---|---|---|
 | S0 | Splash de abertura (cold start) — escuro (padrão) | Público | escuro |
 | S0C | Splash de abertura (cold start) — claro (opcional) | Público | **claro** |
 | A1 | Ajuda — primeiro uso, apontamentos e Aparência (tema) | Mestre | escuro |
-| E4 | Convite — prévia pública | Público | escuro |
+| E4 | Convite por e-mail — prévia pública (quem convidou, «Para» mascarado, validade) + a amostra do convite inválido | Público | escuro |
 | E7 | Minhas campanhas — vazio da primeira campanha | Autenticado | escuro |
-| M2 | Mesa nova — «Próximo passo» (primeiro uso do mestre) | Mestre | escuro |
+| M2 | Mesa nova — «Próximo passo» passo 1 «Convide seus jogadores» [Convidar jogadores] | Mestre | escuro |
 | M1 | Mesa ao vivo — Mestre (feed + compositor de 2 linhas) | Mestre | escuro |
 | M3 | Mesa ao vivo — Jogador (mesmo feed, filtrado) | Jogador | **claro** |
 | M9 | Mesa vazia — «A mesa ainda está em silêncio» | Jogador | escuro |
@@ -56,12 +56,13 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/06-mockups/index.html`
 | K1 | Caderno · Notas (mestre) — Só mestre × Públicas | Mestre | escuro |
 | K3 | Editor de nota — «Só mestre» por padrão e publicar como handout | Mestre | escuro |
 | K4 | Caderno · Sessões — a crônica da noite e as notas vinculadas | Mestre | escuro |
-| G2 | Campanha · Convites — o link aparece uma só vez | Mestre | escuro |
 | G3 | Campanha · Ajustes — exportar/importar, arquivar, excluir | Mestre | escuro |
 | E-CAR | Carregando — esqueleto de 3 cartões no feed | Mestre | escuro |
 | E-ERR | Erro — «Não consegui abrir a mesa agora» + cartão de envio rejeitado | Mestre | escuro |
 | E-OFF | Offline / reconexão — cache, fila e «guardada · aguardando conexão» | Jogador | escuro |
 | E-DLG | Diálogo destrutivo — excluir campanha com o nome digitado | Mestre | escuro |
+
+> O antigo **G2 «Campanha · Convites — o link aparece uma só vez»** (token/link/«Copiar o link», validade 72 h) saiu: o convite agora é **por e-mail** e mora no grupo **Convite · e-mail** (C42–C50), mais abaixo. E4 deixou de ser a prévia genérica e passou a ser a prévia do convite por e-mail (quem convidou, «Para» mascarado, validade) com a frase do 404 único; M2 mostra o **passo 1** do «Próximo passo» com [Convidar jogadores].
 
 ## Auth v2 (U3 — U1/U2 aplicados)
 
@@ -77,20 +78,46 @@ O grupo **Auth v2** acrescenta **27 telas** (54 quadros) sobre os tokens e class
 | AV-06 | Confirmar e-mail — deep link (carregando) | escuro |
 | AV-07 | Redefinir senha — link válido (1 campo + [Mostrar] + requisito) | escuro |
 | AV-08 | Primeiro acesso — setup do 1º mestre (sem Google) | escuro |
-| AV-09 | Aceitar convite — criar conta nova (Google + 3 campos) | escuro |
+| AV-09 | Aceitar convite — Google **primeiro**, divisor «ou crie sua conta com e-mail e senha», 3 campos + [Mostrar] + [Aceitar convite e entrar] | escuro |
 | AV-10 | Trocar senha — conta autenticada | escuro |
 | AV-01E · F · G · H · O · R · V | Entrar — 401 · 403 conta não ativada · 429 · erro do Google · offline · rede/5xx · `?voltar=` | escuro |
 | AV-02E | Criar conta — erro de campo (3 campos + requisito pendente) | escuro |
 | AV-06E | Confirmar e-mail — link expirado/usado | escuro |
 | AV-07E | Redefinir senha — «Este link não vale mais» (sem campos) | escuro |
-| AV-09E | Aceitar convite — e-mail já tem conta (409) | escuro |
-| AV-09S | Convite — prévia com sessão («Conectado como…» + [Entrar nesta mesa]) | escuro |
+| AV-09E | Aceitar convite — «Este e-mail já tem conta no Mestral»: o convite continua valendo + [Entrar] (sem campos, sem copiar texto) | escuro |
+| AV-09S | Convite com sessão (IV-05a) — «Você está conectado como Léo» + [Entrar nesta mesa] + [Ir para Minhas campanhas] | escuro |
 | AV-10E | Trocar senha — conta só-Google (sem campos) | escuro |
 | AV-01C · AV-02C · AV-04C · AV-07C | Entrar, Criar conta, Esqueci e Redefinir no **tema claro** | **claro** |
 
-Os quadros de auth são **o mesmo DOM** de `ux\14-auth-ui`: em 360 a tela é plana (marca no cabeçalho de 56 px) e em 1280 vira cartão de 440 px — a troca é a `@container (min-width: 720px)` sobre `.ms-auth` (`container-type: inline-size`), não `@media`. 15 dos 54 quadros rolam dentro da moldura (telas de 3 campos e estados com alerta); 0 escapam para o lado.
+Os quadros de auth são **o mesmo DOM** de `ux\14-auth-ui`: em 360 a tela é plana (marca no cabeçalho de 56 px) e em 1280 vira cartão de 440 px — a troca é a `@container (min-width: 720px)` sobre `.ms-auth` (`container-type: inline-size`), não `@media`. **AV-09, AV-09E e AV-09S foram realinhados ao G2**: o aceite passou a ter o **Google primeiro** (ordem do G1/AV-01, decisão `[D]` do G2 §5), o 409 mostra o alerta novo com **[Entrar]** e **não** oferece «copiar mensagem para o mestre» (o convite não vira link copiável, DI-01), e a prévia com sessão é a **IV-05A** (C48 + C49 `--info` + [Entrar nesta mesa] + [Ir para Minhas campanhas]). 13 dos 54 quadros rolam dentro da moldura (telas de 3 campos e estados com alerta); 0 escapam para o lado.
 
-**Elenco de exemplo (consistente com A4):** campanha «Crônicas do Vale»; mestre «Você»; jogadores Léo (Tomo, Mago 1), Nina (Yara, Ladina 1) e Rafa (Lira, Guerreira 1, PV 9/12, CA 16, iniciativa +2); combate «Emboscada na estrada» (Rodada 2 · Turno 1/5 · Lira atual · próximo Goblin A); sessão «A cripta de Valen» (28/12/2026).
+**Elenco de exemplo (consistente com A4):** campanha «Crônicas do Vale»; mestre «Você»; jogadores Léo (Tomo, Mago 1), Nina (Yara, Ladina 1) e Rafa (Lira, Guerreira 1, PV 9/12, CA 16, iniciativa +2); combate «Emboscada na estrada» (Rodada 2 · Turno 1/5 · Lira atual · próximo Goblin A); sessão «A cripta de Valen» (28/12/2026). No convite por e-mail, quem convida é **Léo** (mestre) e o convidado é **a•••@exemplo.com** (mascarado), com o convite valendo até **06/01/2027, 20:00**.
+
+## Convite por e-mail (G2 — C42–C50)
+
+O grupo **Convite · e-mail** acrescenta **20 telas** (40 quadros) e **substitui o antigo G2 «o link aparece uma só vez»**. É o fluxo do G1 (`ux\17-invite-email`) desenhado no G2 (`ux\18-invite-email-ui`): o mestre convida **pelo e-mail do jogador**, o convidado recebe um link e cai na prévia antes de criar conta. Componentes novos — `C42` moldura da aba Convites (`.ms-campanha`, `.ms-cab*`, `.ms-conteudo*`, `.ms-pagina__*`), `C43` formulário «Convidar por e-mail» (`.ms-conv-form*`, `.ms-conv-mais*`), `C44` bloco «Convite enviado» uniforme, `C45` seção/lista, `C46` linha de convite, `C47` confirmação inline de revogar, `C48` cartão de dados da prévia, `C49` aviso de sessão, `C50` tela do convite que não vale mais, mais a variante `C1 .ms-btn--perigo` (contorno destrutivo) e o token `--largura-convite-cartao: 560px`. O CSS é o de `ux\18-invite-email-ui\css\extensoes-convite.css`, copiado para o bloco **«CONVITE POR E-MAIL (G2/G3)»** do `<style>`; a marcação/cópia é a de `ux\18-invite-email-ui\telas\*.html` (mesmas classes `.ms-conv-*`).
+
+| Código | Tela | Tema |
+|---|---|---|
+| IV-01 | Convites — formulário «Convidar por e-mail» + «Mais opções · vale por 7 dias» + lista (Pendente, Aceito, Expirado, Revogado) | escuro |
+| IV-02 | Linha de convite — Pendente, e-mail não saiu, Aceito, Revogado, Expirado e legado | escuro |
+| IV-03 | Convite — prévia deslogada (quem convidou, «Para» mascarado, validade) | escuro |
+| IV-04 | Aceite — [Continuar com o Google] primeiro, divisor, 3 campos + [Mostrar], [Aceitar convite e entrar] | escuro |
+| IV-05A | Convite com sessão — mesmo e-mail: «Você está conectado como Léo» + [Entrar nesta mesa] + [Ir para Minhas campanhas] | escuro |
+| IV-05B | Convite com sessão — outro e-mail: aviso âmbar + [Sair e usar outra conta] | escuro |
+| IV-05C | Convite — já membro: «Você já está nesta mesa» + [Ir para a mesa] | escuro |
+| IV-06 | Convite que não vale mais — 404 único + «Peça a quem te convidou um novo convite pelo e-mail.» | escuro |
+| IV-01F | Convites — erro de campo: «Use um e-mail como nome@exemplo.com.» inline | escuro |
+| IV-01N | Convites — «o e-mail não saiu» (emailSent:false) + amostra do duplicado | escuro |
+| IV-01X | Convites — 429 «Muitos convites seguidos» + amostras de 5xx e offline | escuro |
+| IV-01K | Convites — carregando (esqueleto, aria-busy) + amostras de vazio, erro de lista e offline da lista | escuro |
+| IV-02K | Linha — cooldown «Reenviar em 0:45» e confirmação inline de revogar (foco em [Cancelar]) | escuro |
+| IV-06L | Convite que não vale mais — logado (só [Ir para Minhas campanhas]) + amostra «Link de convite incompleto» | escuro |
+| IV-01C · IV-02C · IV-03C · IV-04C | Convites, Linha, Prévia e Aceite no **tema claro** | **claro** |
+| DEL-01 | Mesa — «Próximo passo», passo 1 «Convide seus jogadores» + [Convidar jogadores] | escuro |
+| DEL-02 | Membros (vazio) — «Convide seus jogadores pelo e-mail para a mesa.» + [Ir para Convites] | escuro |
+
+**Decisões do G2 respeitadas:** selo **Pendente** = `ms-selo--pendente` (tracejado, neutro; Aceito `--sucesso`, Revogado `--erro`, Expirado `--aviso`, legado `--pendente`, «guardado no aparelho» `--cache`); **[Revogar]** na linha = contorno destrutivo (`.ms-btn--perigo`) e **[Revogar convite]** = destrutivo cheio (`.ms-btn--destrutivo`); a revogação é **inline na linha** (`role="group"`, foco em [Cancelar], Esc cancela) — **sem modal / `role="dialog"`**; **sem token, sem «Gerar link», sem «Copiar link»** na tela do mestre (DI-01); «Para» **mascarado** (`a•••@exemplo.com`); **Google primeiro** no aceite (IV-04/AV-09); domínio canônico `https://mestral-rpg.com.br` (rota do link `/convite/<token>`). Os 6 quadros de estados e os 2 deltas são a extensão pedida pelo G3: o mesmo DOM do catálogo do G2, com as amostras estáticas (sem `role="alert"`) quando o quadro mostra mais de um estado — o app mostra um por vez. E4/AV-09/AV-09E/AV-09S, o **passo 1** do «Próximo passo» em M2 e o **vazio de Membros** (DEL-02) foram atualizados junto.
 
 ## Exclusão da conta (E3 — E1/E2 aplicados: C33–C41)
 
@@ -129,20 +156,20 @@ Os quadros hi-fi **não** trazem o turno do caído (C7–C11) nem a folha em PV 
 
 ## Base, escopo e limites
 
-- Consome **`ux/05-design-system`** (tokens `:root` + `[data-tema="claro"]` e C1–C23 copiados literalmente; sprite SVG inline; regra de `prefers-reduced-motion`), **`ux/04-wireframes`** (textos, rotas, estados), **`ux/14-auth-ui`** (C24–C32) e **`ux/16-auth-account-delete-ui`** (C33–C41 + `extensoes-ds.css`) — base em `ux/03-arquitetura-informacao.md`, ADR-0001..0009.
+- Consome **`ux/05-design-system`** (tokens `:root` + `[data-tema="claro"]` e C1–C23 copiados literalmente; sprite SVG inline; regra de `prefers-reduced-motion`), **`ux/04-wireframes`** (textos, rotas, estados), **`ux/14-auth-ui`** (C24–C32), **`ux/16-auth-account-delete-ui`** (C33–C41 + `extensoes-ds.css`) e **`ux/18-invite-email-ui`** (C42–C50 + `extensoes-convite.css`, com as amostras 1:1 de `telas\*.html`) — base em `ux/03-arquitetura-informacao.md`, ADR-0001..0012.
 - Desenho folha em branco: nada do `web/` original, de material de design anterior ou de relatório de terceiros foi consultado.
 - Fase A: sem código de produção e sem a pasta `app/`.
 - Menos é mais: 1 ação primária por tela (48 px no terço inferior no celular); abas do desktop no topo (5 × 48) e dock do polegar no celular (5 × 72×56); ajuda no lugar (cartão «Próximo passo» + apontamento), nunca modal; nenhuma tela é beco (toda tela tem título, estado e ação/volta; vazios ensinam).
 
 ## Conferência (Chrome headless 1440×1000, 390×844, 360×800)
 
-- **148 quadros** medidos com `getBoundingClientRect()`: 74 com 360×800 e 74 com 1280×720 exatos (1:1); **0 elementos escapam** das laterais do quadro; **0 recursos externos**. Os 44 quadros do grupo Conta têm 358 controles (button/a/input/select), **0 abaixo de 44 px**, **0 com `scrollWidth > clientWidth`** e 0 rolagem horizontal (os 24 quadros de SC-02 rolam só na vertical dentro da moldura). No Auth v2 são 54 quadros, 415 controles, 0 abaixo de 44 px e 15 rolam na vertical.
-- **0 rolagem horizontal da página** em 1440, 390 e 360 px nas três opções do harness.
-- **Contraste AA (texto)**: 4.102 nós de texto por tema na varredura de 2026-12-30 (inclui Auth v2 e Conta) — escuro mínimo **4,50:1**, claro mínimo **5,11:1**, **0 falhas** (< 4,5:1); só nos 44 quadros de Conta: 1.639 nós por tema, escuro mínimo **5,93:1** (botão destrutivo) e claro mínimo **5,11:1** (kicker «Sua conta»); isentos: 36 nós desabilitados/travados por tema e 10 nós sobre `background-image` (hachura de cache, mínimo 13,01:1).
-- **Alvos ≥ 44 px**: 820 controles (`a`, `button`, `input`, `select` dos 148 quadros) medidos; menor lado **44 px** (o link da marca, 98×44), **0 abaixo**; nenhuma ação `.ms-btn--48` abaixo de 48 px de altura.
-- **Rolagem interna de propósito**: 50 quadros cortam conteúdo abaixo da dobra (feed da Mesa em M1/M3 nos dois viewports, Ajuda/Ficha/template/editor/Convites/Ajustes/diálogo de campanha em 360, 15 quadros do Auth v2 e os 24 quadros de SC-02) — nos `.ap-rolar` o `.is-cut` recebe máscara de 26 px no rodapé; nos `.app--auth` (Auth v2 e Conta) rola o próprio quadro; os outros 98 cabem inteiros (os 4 quadros do Splash S0/S0C cabem inteiros).
-- **Harness**: viewport com persistência; tema por quadro (74 grupos / 148 botões) troca o fundo computado do frame `rgb(18,16,13)` ↔ `rgb(236,227,208)` e o `aria-pressed`; 296 links no índice; JS validado com `node --check`.
-- **Não verificado:** leitor de tela real (NVDA/VoiceOver/TalkBack), Safari/iOS (`safe-area`, `visualViewport` com teclado, zoom de campo), Firefox (`color-mix()`), zoom 200% e alto contraste do Windows. O documento é estático: nenhum controle do app é clicável de verdade — só o harness é vivo.
+- **186 quadros** medidos com `getBoundingClientRect()`: 93 com 360×800 e 93 com 1280×720 exatos (1:1); **0 elementos escapam** das laterais do quadro; **0 erros de console**; **0 recursos externos**. Os 40 quadros novos do grupo **Convite · e-mail** têm 359 controles (`a`, `button`, `input`, `select`), **0 abaixo de 44 px**, **0** com `scrollWidth > clientWidth` e 0 rolagem horizontal (21 dos 40 rolam só na vertical dentro da moldura). No Auth v2 são 54 quadros, 403 controles, 0 abaixo de 44 px e 13 rolam na vertical; nos 44 quadros de Conta, 358 controles, 0 abaixo de 44 px.
+- **0 rolagem horizontal da página** nas 9 combinações medidas (1440, 390 e 360 px × Ambos, 360×800 e 1280×720).
+- **Contraste AA (texto)**: **5.072 nós de texto** por tema na varredura de 2026-12-30 (186 quadros × 2 temas; inclui Auth v2, Conta e Convite) — escuro mínimo **4,50:1** (passo ainda não feito do cartão «Próximo passo», M2), claro mínimo **5,11:1** (kicker «Convite», E4), **0 falhas** (< 4,5:1). Só nos 40 quadros de Convite: 1.006 nós por tema, escuro mínimo **5,93:1** ([Revogar convite], branco sobre `--cor-destrutivo`) e claro mínimo **5,11:1** (kicker «Campanha · só mestre»); os selos `--cache` (hachura) leram 15,63:1 / 13,78:1. Isentos (WCAG 1.4.3): 44 nós desabilitados/travados/esqueleto por tema, mínimo **4,07:1** no escuro (botão desabilitado) e **2,70:1** no claro ([Mostrar] de um campo travado em CT-02ENV).
+- **Alvos ≥ 44 px**: **1.129 controles** (`a`, `button`, `input`, `select` dos 186 quadros) medidos; menor lado **44 px** (o link da marca, 98×44), **0 abaixo**; nenhuma ação `.ms-btn--48` abaixo de 48 px de altura. Os 40 quadros novos têm 359 controles, 0 abaixo de 44.
+- **Rolagem interna de propósito**: **70** quadros cortam conteúdo abaixo da dobra (feed da Mesa em M1/M3 nos dois viewports, Ajuda/Ficha/template/editor/Ajustes/diálogo de campanha em 360, E4 nos dois, 13 quadros do Auth v2 — inclui AV-09 —, os 24 quadros de SC-02 e 21 do grupo Convite: IV-01/IV-01C, IV-02/IV-02C, IV-04/IV-04C, IV-01F/N/X/K e IV-02K) — nos `.ap-rolar` o `.is-cut` recebe máscara de 26 px no rodapé; nos `.app--auth` (Auth v2, Conta e Convite) rola o próprio quadro; os outros **116** cabem inteiros (os 4 quadros do Splash S0/S0C cabem inteiros).
+- **Harness**: viewport com persistência; tema por quadro (93 grupos / 186 botões) troca o fundo computado do frame `rgb(18,16,13)` ↔ `rgb(236,227,208)` e o `aria-pressed`; **372 links** no índice; **0 `role="dialog"`/`aria-modal`/`<dialog>`** no fluxo do convite; JS validado com `node --check`.
+- **Não verificado:** leitor de tela real (NVDA/VoiceOver/TalkBack), Safari/iOS (`safe-area`, `visualViewport` com teclado, zoom de campo), Firefox (`color-mix()`), zoom 200% e alto contraste do Windows, e o e-mail em clientes reais (Gmail/Outlook/Apple Mail, `prefers-color-scheme`, entregabilidade) — o e-mail não foi renderizado (nota de layout em `ux\18-invite-email-ui\02-analysis\05-handoff-g3-u6.md`). O documento é estático: nenhum controle do app é clicável de verdade — só o harness é vivo.
 
 ## Splash de abertura (card S — S0 / S0C)
 

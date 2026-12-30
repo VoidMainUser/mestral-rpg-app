@@ -2096,6 +2096,159 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
 }
 
 .conta-card__acoes{ display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* =========================================================================
+   CONVITE POR E-MAIL (G3) — C42…C50 adaptados ao protótipo
+   copiado de ux/18-invite-email-ui/css/extensoes-convite.css
+   (classes .ms-conv-* + C1 variante «perigo» + token do cartão público)
+   ========================================================================= */
+:root{ --largura-convite-cartao: 560px; }
+.ms-btn--perigo{ background: transparent; border-color: var(--cor-destrutivo-borda); color: var(--cor-destrutivo-borda); }
+.ms-btn--perigo:hover:not(:disabled):not([aria-disabled="true"]), .ms-btn--perigo.is-hover{ background: var(--cor-erro-fundo); border-color: var(--cor-destrutivo-borda); color: var(--cor-destrutivo-borda); }
+.ms-btn--perigo:active:not(:disabled):not([aria-disabled="true"]), .ms-btn--perigo.is-pressionado{ background: var(--cor-erro-fundo); transform: translateY(1px); }
+
+/* C43 · formulário «Convidar por e-mail» */
+.ms-conv-form{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conv-form__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-conv-form__form{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conv-form__grade{ display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-3); }
+.ms-conv-mais{ border-top: 1px solid var(--cor-linha); }
+.ms-conv-mais__resumo{
+  display: flex; align-items: center; gap: var(--esp-2); min-height: var(--alvo-min); list-style: none; cursor: pointer;
+  font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-texto-2);
+}
+.ms-conv-mais__resumo::-webkit-details-marker{ display: none; }
+.ms-conv-mais__resumo::before{
+  content: ""; flex: none; width: 8px; height: 8px; margin: 0 5px 2px 3px;
+  border-right: 2px solid var(--cor-texto-2); border-bottom: 2px solid var(--cor-texto-2);
+  transform: rotate(-45deg); transition: transform var(--dur-rapida) var(--ease-padrao);
+}
+.ms-conv-mais[open] .ms-conv-mais__resumo::before{ transform: rotate(45deg); }
+.ms-conv-mais__resumo:hover{ color: var(--cor-texto); }
+.ms-conv-mais__corpo{ display: flex; flex-direction: column; gap: 4px; padding: 2px 0 var(--esp-2); max-width: 300px; }
+.ms-conv-form__acoes{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conv-form__acoes .ms-btn{ width: 100%; }
+.ms-conv-form__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+
+/* C44 · bloco «Convite enviado» uniforme */
+.ms-conv-enviado .ms-alerta__titulo{ font-size: var(--t-md); line-height: var(--lh-titulo); }
+.ms-conv-enviado .ms-alerta__titulo, .ms-conv-enviado .ms-alerta__texto{ overflow-wrap: anywhere; }
+.ms-conv-enviado .ms-alerta__acao{ margin-top: var(--esp-2); }
+.ms-conv-enviado .ms-alerta__acao .ms-btn{ min-height: 48px; }
+/* C44/C49: ação de 48 dentro do alerta (o .ms-alerta--auth fixa 44 por padrão) */
+.ms-alerta--auth .ms-alerta__acao .ms-btn--48{ min-height: 48px; }
+
+/* C45 · seção «Convites desta mesa» */
+.ms-conv-secao{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conv-lista-cab{ display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3); flex-wrap: wrap; }
+.ms-conv-lista-cab__t{ display: inline-flex; align-items: center; gap: var(--esp-2); flex-wrap: wrap; min-width: 0; }
+.ms-conv-secao__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-conv-lista-cab .ms-btn{ flex: none; font-size: var(--t-sm); padding: 0 var(--esp-3); }
+.ms-conv-lista{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conv-lista__carregando{ margin: 0 0 var(--esp-2); font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-conv-esqueleto{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conv-esqueleto .ms-esqueleto-lista{ padding: 0; }
+
+/* C46 · linha de convite */
+.ms-conv-linha{
+  display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0;
+  padding: var(--esp-3) var(--esp-4); background: var(--cor-superficie-1);
+  border: 1px solid var(--cor-linha); border-radius: var(--raio-md);
+}
+.ms-conv-linha__corpo{ display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ms-conv-linha__topo{ display: flex; align-items: flex-start; justify-content: space-between; gap: var(--esp-2); flex-wrap: wrap; }
+.ms-conv-linha__email{
+  margin: 0; flex: 1 1 auto; min-width: 0; font-family: var(--fonte-ui); font-size: var(--t-md);
+  font-weight: var(--peso-forte); line-height: 1.35; color: var(--cor-texto); overflow-wrap: anywhere; outline: none;
+}
+.ms-conv-linha__email:focus-visible{ outline: none; }
+.ms-conv-linha__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-conv-linha__meta{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+.ms-conv-linha__aviso{ margin: 0; font-size: var(--t-sm); line-height: 1.45; font-weight: var(--peso-forte); color: var(--cor-aviso); overflow-wrap: anywhere; }
+.ms-conv-linha__acoes{ display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.ms-conv-linha__acoes .ms-btn{ flex: 1 1 120px; font-size: var(--t-sm); padding: 0 var(--esp-3); }
+
+/* C47 · confirmação inline de revogar */
+.ms-conv-confirmar{
+  display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3);
+  background: var(--cor-erro-fundo); border: 1px solid var(--cor-erro-borda); border-radius: var(--raio-md);
+}
+.ms-conv-confirmar__texto{ margin: 0; font-size: var(--t-sm); line-height: 1.45; font-weight: var(--peso-forte); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-conv-confirmar__acoes{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conv-confirmar__acoes .ms-btn{ width: 100%; font-size: var(--t-sm); }
+.ms-conv-confirmar__acoes .ms-btn--destrutivo{ min-height: 48px; }
+
+/* C48 · cartão de dados do convite (prévia) */
+.ms-conv-dados{
+  margin: 0; display: flex; flex-direction: column; padding: 2px var(--esp-4);
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-md);
+}
+.ms-conv-dados__linha{ display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: var(--esp-3); align-items: baseline; padding: var(--esp-3) 0; border-top: 1px solid var(--cor-linha); }
+.ms-conv-dados__linha:first-child{ border-top: 0; }
+.ms-conv-dados__rot{ margin: 0; font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-texto-2); }
+.ms-conv-dados__val{ margin: 0; min-width: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto); overflow-wrap: anywhere; }
+
+/* C49 · aviso de sessão no convite */
+.ms-conv-sessao{
+  display: flex; flex-direction: column; gap: 4px; padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--cor-info-borda); border-left: 4px solid var(--cor-info); border-radius: var(--raio-md);
+  background: var(--cor-info-fundo);
+}
+.ms-conv-sessao__titulo{ margin: 0; font-size: var(--t-md); font-weight: var(--peso-forte); line-height: var(--lh-titulo); color: var(--cor-info); overflow-wrap: anywhere; }
+.ms-conv-sessao__texto{ margin: 0; font-size: var(--t-sm); line-height: var(--lh-corpo); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-conv-sessao--aviso{ border-color: var(--cor-aviso-borda); border-left-color: var(--cor-aviso); background: var(--cor-aviso-fundo); }
+.ms-conv-sessao--aviso .ms-conv-sessao__titulo{ color: var(--cor-aviso); }
+
+/* C50 · tela do convite que não vale mais */
+.ms-conv-final{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conv-final__proximo{
+  margin: 0; padding: var(--esp-3) var(--esp-4); border-radius: var(--raio-md);
+  background: var(--cor-primaria-suave); border: 1px solid var(--cor-primaria); color: var(--cor-texto);
+  font-size: var(--t-md); line-height: var(--lh-corpo); font-weight: var(--peso-forte); overflow-wrap: anywhere;
+}
+.ms-conv-nota{ font-size: var(--t-sm); color: var(--cor-texto-3); }
+
+/* deltas */
+.ms-conv-passo{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conv-passo__kicker{ margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte); letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-primaria); }
+.ms-conv-passo__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-conv-passo__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); }
+.ms-conv-passo__acoes{ margin-top: var(--esp-1); display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+
+/* áreas vivas do GM: vazias não ocupam espaço */
+.conv-vivo:empty{ display: none; }
+.conv-vivo{ display: flex; flex-direction: column; gap: var(--esp-2); outline: none; }
+.conv-vivo:focus-visible{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+
+@media (min-width: 720px){
+  .ms-conv-form{ padding: var(--esp-4) var(--esp-5); }
+  .ms-conv-form__grade{ grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--esp-4); }
+  .ms-conv-form__acoes{ flex-direction: row; align-items: center; gap: var(--esp-4); }
+  .ms-conv-form__acoes .ms-btn{ width: auto; flex: none; min-width: 200px; }
+  .ms-conv-form__nota{ flex: 1 1 220px; }
+  .ms-conv-linha{ flex-direction: row; align-items: flex-start; gap: var(--esp-4); padding: var(--esp-3) var(--esp-4); }
+  .ms-conv-linha__corpo{ flex: 1 1 0; }
+  .ms-conv-linha__acoes{ flex: none; margin-left: auto; align-self: center; }
+  .ms-conv-linha__acoes .ms-btn{ flex: none; }
+  .ms-conv-linha .ms-conv-confirmar{ flex: 1 1 260px; }
+  .ms-conv-confirmar__acoes{ flex-direction: row; justify-content: flex-start; }
+  .ms-conv-confirmar__acoes .ms-btn{ width: auto; flex: 0 1 auto; }
+  .ms-conv-passo__acoes .ms-btn{ flex: none; min-width: 200px; }
+}
+
+/* telas públicas do convite (container query sobre .ms-auth, como no G2) */
+@container (min-width: 720px){
+  .ms-conv-publico .ms-auth__principal{ padding: var(--esp-3) var(--esp-5) var(--esp-2); }
+  .ms-conv-publico .ms-auth__cartao.ms-conv-cartao{ max-width: var(--largura-convite-cartao); padding: var(--esp-4) var(--esp-5); }
+  .ms-conv-publico .ms-auth__rodape{ max-width: var(--largura-convite-cartao); }
+  .ms-conv-publico .ms-auth__acoes{ flex-direction: row; align-items: stretch; }
+  .ms-conv-publico .ms-auth__acoes .ms-btn{ flex: 1 1 0; min-width: 0; }
+  .ms-conv-publico .ms-conv-dados{ background: var(--cor-superficie-2); }
+  .ms-conv-publico .ms-conv-cartao .ms-conv-dados__linha{ padding: var(--esp-2) 0; }
+  .ms-conv-publico .ms-conv-cartao .ms-cartao{ background: var(--cor-superficie-2); box-shadow: none; }
+  .ms-conv-publico .ms-conv-cartao .ms-auth__titulo{ font-size: var(--t-2xl); }
+}
+
 </style>
 </head>
 <body>
@@ -2137,6 +2290,8 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   <symbol id="i-chave" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3M14 9l2 2"/></symbol>
   <symbol id="i-convite" viewBox="0 0 24 24"><path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1"/><path d="M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/></symbol>
   <symbol id="i-coracao" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z"/></symbol>
+  <symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.6 7.2l8.4 6 8.4-6"/></symbol>
+  <symbol id="i-grupo" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.1a3.2 3.2 0 0 1 0 5.8M17.5 14.4c2 .8 3.5 2.8 3.5 5.6"/></symbol>
   <symbol id="i-pontos" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></symbol>
 </svg>
 
@@ -2537,7 +2692,12 @@ var UI = {          // estado efêmero da interface (não persiste)
   conviteDe: null,
   contaPerfil: 'normal',   // normal | so-google | mestre-unico | sem-mesas | unica-conta
   contaErro: '',           // '' | 409 | 429 | 5xx (erros simulados do envio)
-  contaFim: null           // { email, onlyUser } — só em memória: some no F5 (ED-31)
+  contaFim: null,          // { email, onlyUser } — só em memória: some no F5 (ED-31)
+  /* convite por e-mail (G3) — estado efêmero */
+  conviteEnviado: null,    // { email, ate } — bloco «Convite enviado» (C44)
+  conviteConfirmando: null,// id do convite com a confirmação inline aberta (C47)
+  convitesLista: 'ok',     // ok | carregando | refetch-erro (refetch falho não apaga a lista)
+  conviteAviso: null       // { tipo, titulo, texto } — aviso do convite (GM e jogador)
 };
 
 function agoraISO() { return new Date().toISOString(); }
@@ -2848,7 +3008,22 @@ function construirDemo() {
     id: 'cr', nome: 'Crônicas do Vale', sistema: 'D&D 5e 2024 · SRD 5.2.1', criadaEm: iso(AGORA - 6 * 86400000),
     arquivada: false, nova: false, proximoDispensado: false,
     membros: membros, convites: [
-      { token: 'vale-7k2p', criadoEm: iso(AGORA - 2 * 3600000), expiraEm: iso(AGORA + 70 * 3600000), validadeH: 72, usadoPor: null, revogado: false }
+      /* G3 · um convite por status (mais recente primeiro) + tokens nomeados para abrir direto */
+      { id: 'inv-pendente', token: 'convite-pendente', email: 'rafa@exemplo.com', note: 'Rafa', role: 'player',
+        criadoEm: iso(AGORA - 3 * 3600000), enviadoEm: iso(AGORA - 3 * 3600000), lastSentAt: iso(AGORA - 3 * 3600000),
+        expiraEm: iso(AGORA + 6 * 86400000 + 21 * 3600000), resendAvailableAt: null, aceitoEm: null, revogadoEm: null, emailSent: true, legado: false },
+      { id: 'inv-aceito', token: 'convite-aceito', email: 'nina@exemplo.com', note: 'Nina', role: 'player',
+        criadoEm: iso(AGORA - 2 * 86400000), enviadoEm: iso(AGORA - 2 * 86400000), lastSentAt: iso(AGORA - 2 * 86400000),
+        expiraEm: iso(AGORA + 5 * 86400000), resendAvailableAt: null, aceitoEm: iso(AGORA - 2 * 86400000 + 3600000), revogadoEm: null, emailSent: true, legado: false, aceitoPorNome: 'Nina' },
+      { id: 'inv-revogado', token: 'convite-revogado', email: 'bento@exemplo.com', note: 'Bento', role: 'player',
+        criadoEm: iso(AGORA - 4 * 86400000), enviadoEm: iso(AGORA - 4 * 86400000), lastSentAt: iso(AGORA - 4 * 86400000),
+        expiraEm: iso(AGORA + 3 * 86400000), resendAvailableAt: null, aceitoEm: null, revogadoEm: iso(AGORA - 4 * 86400000 + 7200000), emailSent: true, legado: false },
+      { id: 'inv-expirado', token: 'convite-expirado', email: 'duda@exemplo.com', note: 'Duda', role: 'player',
+        criadoEm: iso(AGORA - 9 * 86400000), enviadoEm: iso(AGORA - 9 * 86400000), lastSentAt: iso(AGORA - 9 * 86400000),
+        expiraEm: iso(AGORA - 2 * 86400000), resendAvailableAt: null, aceitoEm: null, revogadoEm: null, emailSent: true, legado: false },
+      { id: 'inv-legado', token: 'convite-legado', email: null, note: null, role: 'player',
+        criadoEm: iso(AGORA - 12 * 86400000), enviadoEm: null, lastSentAt: null,
+        expiraEm: iso(AGORA + 2 * 86400000), resendAvailableAt: null, aceitoEm: null, revogadoEm: null, emailSent: false, legado: true }
     ],
     codigos: {},
     personagens: [lira, tomo, yara],
@@ -2876,7 +3051,8 @@ function construirDemo() {
   return {
     versao: 1, tema: localStorage.getItem(LS_TEMA) === 'claro' ? 'claro' : 'escuro',
     setupFeito: true, usuarios: usuarios, campanhas: [campanha, arquivada], ativaId: 'cr', usuario: 'u-gm',
-    demoRede: 'online', instalacao: 'oferta', importados: [], fila: [], demoPapel: 'gm', aceiteConvite: null
+    demoRede: 'online', instalacao: 'oferta', importados: [], fila: [], demoPapel: 'gm', aceiteConvite: null,
+    convitePerfil: 'pendente', conviteErro: ''
   };
 }
 
@@ -2920,11 +3096,65 @@ function combatenteAtual(c) {
 function personagensDoUsuario(c, uid) { return c.personagens.filter(function (f) { return f.dono === uid; }); }
 function filaCount() { return (S.db.fila || []).length; }
 function online() { return S.db.demoRede === 'online'; }
+/* ------------------------------------------------------------------ convites (G3)
+   Modelo: { id, token, email, note, role:'player', criadoEm, enviadoEm, expiraEm,
+             lastSentAt, resendAvailableAt, aceitoEm, revogadoEm, emailSent, legado }
+   Status derivado: aceito (aceitoEm/usadoPor) > revogado > expirado > pendente.
+   legado = email nulo → selo Pendente + «convite por link (anterior)».
+   O token vive só no link do e-mail; a tela do mestre nunca mostra token nem link. */
+function conviteLegado(inv) { return !inv || !inv.email || inv.legado === true; }
+function conviteId(inv) { return inv.id || inv.token; }
 function statusConvite(inv) {
-  if (inv.revogado) return 'revogado';
-  if (inv.usadoPor) return 'usado';
-  if (new Date(inv.expiraEm).getTime() < Date.now()) return 'expirado';
-  return 'valido';
+  if (inv.aceitoEm || inv.usadoPor) return 'aceito';
+  if (inv.revogadoEm || inv.revogado) return 'revogado';
+  if (new Date(inv.expiraEm).getTime() <= Date.now()) return 'expirado';
+  return 'pendente';
+}
+function convitesDaCampanha(c) {
+  var l = (c.convites || []).slice();
+  l.sort(function (a, b) { return new Date(b.criadoEm || 0).getTime() - new Date(a.criadoEm || 0).getTime(); });
+  return l;
+}
+function convitePendenteDe(c, email) {
+  var l = c.convites || [], alvo = String(email || '').toLowerCase();
+  for (var i = 0; i < l.length; i++) {
+    if (conviteLegado(l[i])) continue;
+    if (String(l[i].email || '').toLowerCase() === alvo && statusConvite(l[i]) === 'pendente') return l[i];
+  }
+  return null;
+}
+function convitePorId(c, id) {
+  var l = c.convites || [];
+  for (var i = 0; i < l.length; i++) if (conviteId(l[i]) === id) return l[i];
+  return null;
+}
+function emailMascarado(email) {
+  var s = String(email || '').trim(), at = s.indexOf('@');
+  if (at <= 0) return '•••';
+  var local = s.slice(0, at), dom = s.slice(at + 1);
+  return (local.length <= 1 ? '•••' : local.charAt(0) + '•••') + '@' + dom;
+}
+function dataHoraCurtaBR(iso) {
+  var d = new Date(iso); if (isNaN(d.getTime())) return '';
+  return dois(d.getDate()) + '/' + dois(d.getMonth() + 1) + ', ' + dois(d.getHours()) + ':' + dois(d.getMinutes());
+}
+function dataHoraLongaBR(iso) {
+  var d = new Date(iso); if (isNaN(d.getTime())) return '';
+  return dois(d.getDate()) + '/' + dois(d.getMonth() + 1) + '/' + d.getFullYear() + ', ' + dois(d.getHours()) + ':' + dois(d.getMinutes());
+}
+function tokenConviteNovo() {
+  var letras = 'abcdefghjkmnpqrstuvwxyz23456789', s = '';
+  for (var i = 0; i < 10; i++) s += letras[Math.floor(Math.random() * letras.length)];
+  return 'conv-' + s;
+}
+function novoConvite(email, note, dias) {
+  var agora = new Date();
+  return {
+    id: uid('inv'), token: tokenConviteNovo(), email: email || null, note: note || null, role: 'player',
+    criadoEm: agora.toISOString(), enviadoEm: agora.toISOString(), lastSentAt: agora.toISOString(),
+    expiraEm: new Date(agora.getTime() + (dias || 7) * 86400000).toISOString(), resendAvailableAt: null,
+    aceitoEm: null, revogadoEm: null, emailSent: true, legado: false
+  };
 }
 function acharConvite(token) {
   for (var i = 0; i < S.db.campanhas.length; i++) {
@@ -3208,7 +3438,7 @@ function render() {
   if (r.aba === 'ficha' && !(r.sub === '' && false) && rotaAnterior !== chave && r.sub !== 'novo') { /* mantém */ }
   if (r.aba === 'ficha' && r.sub !== 'novo' && rotaAnterior !== chave) { UI.tpl = null; }
   if (r.aba === 'ficha' && !UI.dadoFicha) UI.dadoFicha = 'normal';
-  if (r.aba !== 'ajuda' && r.aba !== 'campanha' && r.aba !== 'mesa') UI.inviteNovo = UI.inviteNovo || null;
+  /* convites (G3): o estado efêmero do convite é limpo no hashchange */
 
   var res = montarTela(r);
   document.title = (res.titulo ? res.titulo + ' · ' : '') + 'Mestral RPG';
@@ -3385,7 +3615,8 @@ var ROTEIRO = [
   { n: 11, t: 'Ajuda de primeiro uso, dispensar, reabrir e tema', d: 'Apontamentos por aba na 1ª visita («Entendi»); «?» reabre; «Próximo passo» na mesa nova. Em Ajuda → Este dispositivo → Aparência: Escuro (padrão) | Claro, persistido antes do paint.', acao: 'rot-ajuda' },
   { n: 12, t: 'Splash de abertura (cold start)', d: 'Aparece ao abrir o app (1× por sessão; o botão abaixo revê sem recarregar): símbolo + «Mestral» ao centro, some sozinho em ~1 s ou com toque/clique/Enter/Esc — nunca bloqueia o app. Confira nos dois temas e com prefers-reduced-motion (sem animação).', acao: 'rot-splash' },
   { n: 13, t: 'Entrar, criar conta e recuperar a senha (Auth v2)', d: 'Sai para /entrar: «Continuar com o Google» (simulado — fora do protótipo) + e-mail e senha com [Mostrar]. «Criar conta» → «Verifique seu e-mail» (resposta uniforme). «Esqueci minha senha» → «Verifique seu e-mail» → «Abrir o link do e-mail (simulação)» → nova senha → /entrar?motivo=senha.', acao: 'rot-auth' },
-  { n: 14, t: 'Excluir a própria conta (E1/E2)', d: 'Minhas campanhas → [Sua conta] (ou ? Ajuda → Sua conta) → [Excluir minha conta]: leia o aviso, escolha quem passa a ser mestre, baixe a cópia (opcional), digite a senha (demo: mesa-forte-2026) e EXCLUIR → tela final «Sua conta foi excluída». Em «Demo · Exclusão de conta (E3)»: perfil (só Google, mestre único, sem mesas, única conta) e erros (409, 429, 5xx). O caminho é página — nunca um diálogo (ED-26).', acao: 'rot-conta' }
+  { n: 14, t: 'Excluir a própria conta (E1/E2)', d: 'Minhas campanhas → [Sua conta] (ou ? Ajuda → Sua conta) → [Excluir minha conta]: leia o aviso, escolha quem passa a ser mestre, baixe a cópia (opcional), digite a senha (demo: mesa-forte-2026) e EXCLUIR → tela final «Sua conta foi excluída». Em «Demo · Exclusão de conta (E3)»: perfil (só Google, mestre único, sem mesas, única conta) e erros (409, 429, 5xx). O caminho é página — nunca um diálogo (ED-26).', acao: 'rot-conta' },
+  { n: 15, t: 'Convidar por e-mail e aceitar como visitante', d: 'Campanha → Convites: preencha o e-mail em «Convidar por e-mail» e toque em [Enviar convite] (bloco «Convite enviado» + linha Pendente no topo). Na linha, [Reenviar] (cooldown de 60 s), [Revogar] (confirmação inline, foco em [Cancelar]) e [Convidar de novo] (preenche o e-mail). Sem token nem link na tela do mestre. Depois abra o link como visitante (Demo → Convite por e-mail (G3) → «Abrir convite como visitante»): prévia com «Para» mascarado → [Aceitar convite] → criar conta → Mesa; a linha vira Aceito. Erros em Demo: 429, 5xx, e-mail não saiu, duplicado; offline no chip Rede.', acao: 'rot-convite-email' }
 ];
 
 function abrirDemoDialog() {
@@ -3395,6 +3626,9 @@ function abrirDemoDialog() {
   var estBtn = function (v, t) { return '<button type="button" class="ms-chip' + (UI.demoEstado === v ? ' ms-chip--ligado' : '') + '" aria-pressed="' + (UI.demoEstado === v) + '" data-act="demo-estado" data-v="' + v + '">' + t + '</button>'; };
   var perfilBtn = function (v, t) { return '<button type="button" class="ms-chip' + ((UI.contaPerfil || 'normal') === v ? ' ms-chip--ligado' : '') + '" aria-pressed="' + ((UI.contaPerfil || 'normal') === v) + '" data-act="conta-perfil" data-v="' + v + '">' + t + '</button>'; };
   var erroBtn = function (v, t) { return '<button type="button" class="ms-chip' + ((UI.contaErro || '') === v ? ' ms-chip--ligado' : '') + '" aria-pressed="' + ((UI.contaErro || '') === v) + '" data-act="conta-erro" data-v="' + v + '">' + t + '</button>'; };
+  var convPerfilBtn = function (v, t) { return '<button type="button" class="ms-chip' + ((d.convitePerfil || 'pendente') === v ? ' ms-chip--ligado' : '') + '" aria-pressed="' + ((d.convitePerfil || 'pendente') === v) + '" data-act="convite-perfil" data-v="' + v + '">' + t + '</button>'; };
+  var convErroBtn = function (v, t) { return '<button type="button" class="ms-chip' + ((d.conviteErro || '') === v ? ' ms-chip--ligado' : '') + '" aria-pressed="' + ((d.conviteErro || '') === v) + '" data-act="convite-erro" data-v="' + v + '">' + t + '</button>'; };
+  var convTokenBtn = function (v, t) { return '<button type="button" class="ms-chip" data-act="convite-token" data-v="' + v + '">' + t + '</button>'; };
   var corpo =
     '<p class="ms-dialogo__texto">Estes controles são do <b>protótipo</b> (não existem no app): trocam o assento, a rede e o estado da tela para validar todos os fluxos.</p>' +
     '<section class="demo-sec"><h3 class="ap-h3">Papel na mesa</h3><div class="demo-chips" role="group" aria-label="Trocar papel">' +
@@ -3428,6 +3662,19 @@ function abrirDemoDialog() {
         erroBtn('', 'Sem erro') + erroBtn('409', '409 · a mesa mudou') + erroBtn('429', '429 · muitas tentativas') + erroBtn('5xx', '5xx · não respondeu') +
       '</div>' +
       '<p class="dp-nota">Offline vem do chip «Rede». «Tentar de novo»/«Conferir de novo» voltam ao normal; o erro simulado é usado uma vez só.</p></section>' +
+    '<section class="demo-sec"><h3 class="ap-h3">Convite por e-mail (G3)</h3>' +
+      '<div class="demo-chips" role="group" aria-label="Perfil do convite da mesa">' +
+        convPerfilBtn('pendente', 'Pendente') + convPerfilBtn('aceito', 'Aceito') + convPerfilBtn('revogado', 'Revogado') + convPerfilBtn('expirado', 'Expirado') + convPerfilBtn('legado', 'Legado') +
+      '</div>' +
+      '<p class="dp-nota">Troca o estado do convite de demonstração (<code>rafa@exemplo.com</code>) e abre <b>Campanha → Convites</b>: a linha mostra o selo, a meta e só as ações daquele status (Pendente → Reenviar + Revogar · Aceito → nenhuma · Revogado/Expirado → Convidar de novo · Legado → Revogar).</p>' +
+      '<div class="demo-chips" role="group" aria-label="Erro simulado no envio do convite">' +
+        convErroBtn('', 'Sem erro') + convErroBtn('429', '429 · muitos convites') + convErroBtn('5xx', '5xx · não respondeu') + convErroBtn('nao-saiu', 'E-mail não saiu') + convErroBtn('duplicado', 'Duplicado') +
+      '</div>' +
+      '<p class="dp-nota">Vale para o próximo envio, reenvio ou aceite (uma vez). Offline vem do chip «Rede».</p>' +
+      '<div class="demo-chips" role="group" aria-label="Abrir o convite como visitante">' +
+        convTokenBtn('valido', 'Convite válido') + convTokenBtn('expirado', 'Expirado') + convTokenBtn('revogado', 'Revogado') + convTokenBtn('usado', 'Usado') + convTokenBtn('inventado', 'Inventado') +
+      '</div>' +
+      '<p class="dp-nota">No app, o convite chega por e-mail com o link <code>https://mestral-rpg.com.br/convite/&lt;token&gt;</code>. Aqui os chips deslogam e abrem <code>#/convite/&lt;token&gt;</code> — a simulação local desse link (o token nunca aparece na tela do mestre).</p></section>' +
     '<section class="demo-sec"><h3 class="ap-h3">Recomeçar</h3><div class="demo-chips">' +
       '<button type="button" class="ms-btn ms-btn--secundario" data-act="demo-reset">' + ic('atualizar', 18) + 'Restaurar dados de exemplo</button>' +
       '<button type="button" class="ms-btn ms-btn--destrutivo" data-act="demo-zerar">' + ic('lixo', 18) + 'Recomeçar do primeiro uso</button>' +
@@ -3435,7 +3682,7 @@ function abrirDemoDialog() {
   abrirDialogo({ titulo: 'Demonstração do protótipo', corpo: corpo });
 }
 function abrirRoteiroDialog() {
-  var corpo = '<p class="ms-dialogo__texto">O roteiro da noite de jogo inteiro, em 14 paradas. Cada botão prepara os dados de exemplo (quando precisa) e leva à tela do passo. Use a barra <b>Demo</b> para trocar papel, rede e estado.</p>' +
+  var corpo = '<p class="ms-dialogo__texto">O roteiro da noite de jogo inteiro, em 15 paradas. Cada botão prepara os dados de exemplo (quando precisa) e leva à tela do passo. Use a barra <b>Demo</b> para trocar papel, rede e estado.</p>' +
     '<ol class="roteiro-lista">' + ROTEIRO.map(function (p) {
       return '<li class="roteiro-item"><div class="roteiro-item__cab"><span class="roteiro-num">' + p.n + '</span><b>' + esc(p.t) + '</b></div>' +
         '<p class="dp-nota">' + p.d + '</p>' +
@@ -3479,14 +3726,18 @@ function trocarPapel(p) {
     return;
   }
   /* visitante */
-  var c = S.db.campanhas.filter(function (x) { return (x.convites || []).some(function (i) { return statusConvite(i) === 'valido'; }); })[0];
+  var c = null, inv = null;
+  S.db.campanhas.forEach(function (x) {
+    (x.convites || []).forEach(function (i) {
+      if (!c && !conviteLegado(i) && statusConvite(i) === 'pendente') { c = x; inv = i; }
+    });
+  });
   S.db.usuario = null;
   salvar(); fecharTodosDialogos();
-  if (c) {
-    var inv = c.convites.filter(function (i) { return statusConvite(i) === 'valido'; })[0];
+  if (c && inv) {
     navegarPara('#/convite/' + inv.token);
   } else {
-    toast('Sem convite válido agora — mostrando um convite inválido (estado de erro).', { tipo: 'aviso' });
+    toast('Sem convite pendente agora — mostrando a tela do convite que não vale mais.', { tipo: 'aviso' });
     navegarPara('#/convite/convite-expirado');
   }
 }
@@ -3602,10 +3853,6 @@ function seloEstadoMorte(estado) {
   if (estado === 'caida') return selo('Caída', 'ms-selo--aviso');
   return '';
 }
-function linkConvite(token) {
-  var base = location.href.split('#')[0];
-  return base + '#/convite/' + token;
-}
 function notaPorId(c, id) { for (var i = 0; i < c.notas.length; i++) if (c.notas[i].id === id) return c.notas[i]; return null; }
 function sessaoPorId(c, id) { for (var i = 0; i < c.sessoes.length; i++) if (c.sessoes[i].id === id) return c.sessoes[i]; return null; }
 function npcPorId(c, id) { for (var i = 0; i < c.npcs.length; i++) if (c.npcs[i].id === id) return c.npcs[i]; return null; }
@@ -3650,8 +3897,8 @@ function authShell(o) {
     '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Tema: ' + (claro ? 'escuro' : 'claro') + '" data-act="tema-auth"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-' + (claro ? 'lua' : 'sol') + '"></use></svg></button>' +
     '</header>';
   var rodape = '<p class="ms-auth__rodape"><a class="ms-btn-link ms-btn-link--sm" href="#/licenca">Licença e créditos</a></p>';
-  return '<div class="app app--auth"><div class="ms-auth">' + topo +
-    '<main class="ms-auth__principal" id="conteudo"><div class="ms-auth__cartao">' + marca +
+  return '<div class="app app--auth"><div class="ms-auth' + (o.publico ? ' ms-conv-publico' : '') + '">' + topo +
+    '<main class="ms-auth__principal" id="conteudo"><div class="ms-auth__cartao' + (o.publico ? ' ms-conv-cartao' : '') + '">' + marca +
       '<div class="ms-auth__cabeca">' + (o.kicker ? '<p class="ms-auth__kicker">' + o.kicker + '</p>' : '') +
       '<h1 class="ms-auth__titulo" tabindex="-1">' + o.titulo + '</h1>' +
       (o.apoio ? '<p class="ms-auth__apoio">' + o.apoio + '</p>' : '') + '</div>' +
@@ -3934,64 +4181,154 @@ function viewTrocarSenha() {
   return { html: authShell({ kicker: 'Sua conta · ' + esc(u.nome), titulo: 'Trocar senha', apoio: 'Confirme a senha atual e escolha a nova. Ao salvar, as outras sessões desta conta serão encerradas.', corpo: corpo }), titulo: 'Trocar senha', chaveTela: 'trocar-senha' };
 }
 
+/* =========================================================================
+   04 · Convite por e-mail (G3) — prévia pública (IV-03), com sessão (IV-05),
+        «não vale mais» (IV-06) e aceite AV-09 (IV-04).
+        O token vive só no link do e-mail; no protótipo, #/convite/<token>
+        é a simulação local de https://mestral-rpg.com.br/convite/<token>.
+   ========================================================================= */
+function conviteAvisoHTML(av) {
+  if (!av) return '';
+  var alerta = av.tipo === 'alert';
+  var role = alerta ? 'alert' : 'status';
+  var mod = (av.variante === 'aviso') ? ' ms-alerta--aviso' : (alerta ? '' : ' ms-alerta--sucesso');
+  var icone = (alerta || av.variante === 'aviso') ? 'alerta' : 'check';
+  return '<div class="ms-alerta' + mod + ' ms-conv-enviado ms-alerta--auth" role="' + role + '" data-convite-aviso="1"' + (alerta ? ' tabindex="-1"' : '') + '>' +
+    '<svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-' + icone + '"></use></svg>' +
+    '<div class="ms-alerta__corpo">' +
+      (av.titulo ? '<p class="ms-alerta__titulo">' + esc(av.titulo) + '</p>' : '') +
+      '<p class="ms-alerta__texto' + (av.titulo ? '' : ' ms-alerta__texto--unico') + '">' + esc(av.texto || '') + '</p>' +
+      (av.acao ? '<div class="ms-alerta__acao">' + av.acao + '</div>' : '') +
+    '</div></div>';
+}
+function convite409HTML(token) {
+  var voltar = '#/convite/' + encodeURIComponent(token);
+  return '<div class="ms-alerta ms-alerta--aviso ms-alerta--auth" role="alert" tabindex="-1" aria-atomic="true">' +
+    '<svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-alerta"></use></svg>' +
+    '<div class="ms-alerta__corpo">' +
+      '<p class="ms-alerta__titulo">Este e-mail já tem conta no Mestral</p>' +
+      '<p class="ms-alerta__texto">Seu convite continua valendo — entre com a sua conta e toque em «Entrar nesta mesa».</p>' +
+      '<div class="ms-alerta__acao"><a class="ms-btn ms-btn--primario ms-btn--48" href="#/entrar?voltar=' + encodeURIComponent(voltar) + '">Entrar</a></div>' +
+    '</div></div>';
+}
+function conviteCartaoHTML(c, inv) {
+  return '<dl class="ms-conv-dados">' +
+    '<div class="ms-conv-dados__linha"><dt class="ms-conv-dados__rot">Mesa</dt><dd class="ms-conv-dados__val">' + esc(c.nome) + '</dd></div>' +
+    '<div class="ms-conv-dados__linha"><dt class="ms-conv-dados__rot">Seu papel</dt><dd class="ms-conv-dados__val"><span class="ms-selo ms-selo--info">Jogador</span></dd></div>' +
+    '<div class="ms-conv-dados__linha"><dt class="ms-conv-dados__rot">Para</dt><dd class="ms-conv-dados__val">' + (conviteLegado(inv) ? '—' : esc(emailMascarado(inv.email))) + '</dd></div>' +
+    '<div class="ms-conv-dados__linha"><dt class="ms-conv-dados__rot">Validade</dt><dd class="ms-conv-dados__val">até ' + esc(dataHoraLongaBR(inv.expiraEm)) + '</dd></div>' +
+    '</dl>';
+}
+function conviteQuemConvidou(c, inv) {
+  if (inv && inv.convidadoPorNome) return inv.convidadoPorNome;
+  var nome = '';
+  (c.membros || []).forEach(function (m) { if (!nome && m.papel === 'gm') nome = m.nome; });
+  return (!nome || nome === 'Você') ? 'O mestre' : nome;
+}
+function conviteSaidasHTML() {
+  if (usuarioAtual()) {
+    return '<div class="ms-auth__acoes"><a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="#/campanhas">Ir para Minhas campanhas</a></div>';
+  }
+  return '<div class="ms-auth__acoes">' +
+    '<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="#/entrar">Já tenho conta — entrar</a>' +
+    '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/">Ir para o início</a></div>';
+}
+/* IV-06 · um só 404 para expirado, revogado, usado e inválido — nada da mesa vaza */
+function conviteInvalidoHTML() {
+  return authShell({
+    publico: true,
+    kicker: 'Convite',
+    titulo: 'Este convite não vale mais',
+    corpo: '<div class="ms-conv-final">' +
+      '<div class="ms-cartao ms-cartao--erro"><p class="ms-cartao__titulo">' + ic('alerta', 20) + ' Convite inválido</p>' +
+      '<p class="ms-cartao__meta">Ele pode ter expirado, sido revogado pelo mestre ou já ter sido usado.</p></div>' +
+      '<p class="ms-conv-final__proximo">Peça a quem te convidou um novo convite pelo e-mail.</p>' +
+      conviteSaidasHTML() + '</div>'
+  });
+}
+function conviteIncompletoHTML() {
+  return authShell({
+    publico: true,
+    kicker: 'Convite',
+    titulo: 'Link de convite incompleto',
+    corpo: '<div class="ms-conv-final">' +
+      '<p class="ms-auth__apoio">Abra o e-mail de novo. Se o botão não funcionar, copie o endereço inteiro do e-mail e cole no navegador.</p>' +
+      '<p class="ms-conv-final__proximo">Peça a quem te convidou um novo convite pelo e-mail.</p>' +
+      conviteSaidasHTML() + '</div>'
+  });
+}
+function conviteEsqueletoHTML(rotulo) {
+  return '<div class="ms-auth__esqueleto" role="status" aria-busy="true" aria-label="' + esc(rotulo) + '">' +
+    '<span class="ms-esqueleto ms-esqueleto--titulo"></span><span class="ms-esqueleto ms-esqueleto--texto"></span>' +
+    '<span class="ms-esqueleto ms-esqueleto--campo"></span><span class="ms-esqueleto ms-esqueleto--botao"></span>' +
+    '<span class="ms-sr">' + esc(rotulo) + '…</span></div>' +
+    '<p class="ms-auth__apoio">' + esc(rotulo) + '…</p>';
+}
+function conviteTentarHTML(extra) {
+  return '<div class="ms-auth__acoes"><button type="button" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" data-act="tentar-de-novo">Tentar de novo</button></div>' + (extra || '');
+}
+
 function viewConvite(r) {
   var ach = acharConvite(r.token);
   var inv = ach ? ach.convite : null;
   var c = ach ? ach.campanha : null;
   var st = inv ? statusConvite(inv) : 'invalido';
-  var h = '';
+  var av = (r.token && UI.conviteAviso) ? conviteAvisoHTML(UI.conviteAviso) : '';
+
   if (UI.demoEstado === 'carregando') {
-    h = '<h1 class="ap-h1">Convite</h1>' + esqueletoLinhas(5, 'Conferindo o convite');
-    return { html: pubShell(h), titulo: 'Convite', chaveTela: 'convite' };
+    return { html: authShell({ publico: true, kicker: 'Convite', titulo: 'Convite', corpo: conviteEsqueletoHTML('Conferindo o convite') }), titulo: 'Convite', chaveTela: 'convite' };
   }
   if (!online()) {
-    h = '<h1 class="ap-h1" tabindex="-1">Convite</h1>' + vazioHTML('info', 'O convite precisa de conexão para ser conferido', 'O convite não fica guardado no aparelho. Conecte-se e abra o link de novo.', '<a class="ms-btn ms-btn--secundario ms-btn--48" href="#/entrar">Já tenho conta — entrar</a>');
-    return { html: pubShell(h), titulo: 'Convite', chaveTela: 'convite' };
+    return { html: authShell({ publico: true, kicker: 'Convite', titulo: 'O convite precisa de conexão para ser conferido',
+      apoio: 'O convite não fica guardado no aparelho. Conecte-se e abra o link de novo.', corpo: conviteTentarHTML() }), titulo: 'Convite', chaveTela: 'convite' };
   }
   if (UI.demoEstado === 'erro') {
-    h = '<h1 class="ap-h1">Convite</h1>' + blocoErro('Não consegui conferir o convite agora.', 'Tente de novo em instantes.');
-    return { html: pubShell(h), titulo: 'Convite', chaveTela: 'convite' };
+    return { html: authShell({ publico: true, kicker: 'Convite', titulo: 'Não consegui conferir o convite agora',
+      apoio: 'Tente de novo em instantes.', corpo: conviteTentarHTML() }), titulo: 'Convite', chaveTela: 'convite' };
   }
-  if (!inv || st !== 'valido') {
-    var detalhe = !inv ? 'Link de convite incompleto ou desconhecido.' :
-      st === 'revogado' ? 'Este convite foi revogado pelo mestre.' :
-      st === 'usado' ? 'Este convite já foi usado.' : 'Este convite expirou.';
-    h = '<p class="ap-kicker">Convite</p><h1 class="ap-h1" tabindex="-1">Este convite não vale mais</h1>' +
-      '<div class="ms-cartao ms-cartao--erro">' +
-        '<p class="ms-cartao__titulo">' + ic('alerta', 20) + ' Convite inválido</p>' +
-        '<p class="ms-cartao__meta">' + esc(detalhe) + ' Peça um novo link ao mestre.</p></div>' +
-      '<div class="acoes-col"><a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/entrar">Já tenho conta — entrar</a>' +
-      '<a class="ms-btn ms-btn--terciario" href="#/licenca">Licença e créditos</a></div>';
-    return { html: pubShell(h), titulo: 'Convite', chaveTela: 'convite' };
-  }
-  var validade = dataHoraBR(inv.expiraEm);
-  /* A11 · R-04: se há sessão ativa (e ela não é membro da mesa), a prévia diz o limite e oferece «Entrar nesta mesa». */
+  if (!r.token) return { html: conviteIncompletoHTML(), titulo: 'Convite', chaveTela: 'convite' };
+  if (!inv || st !== 'pendente') return { html: conviteInvalidoHTML(), titulo: 'Convite', chaveTela: 'convite' };
+
+  var token = inv.token;
   var sess = usuarioAtual();
   var jaMembro = !!(sess && c.membros.some(function (m) { return m.id === sess.id; }));
-  var logadoFora = !!(sess && !jaMembro);
-  h = '<p class="ap-kicker">Convite · prévia pública</p>' +
-    '<h1 class="ap-h1" tabindex="-1">Você foi convidado para «' + esc(c.nome) + '»</h1>' +
-    '<p class="ap-meta">Esta prévia não pede cadastro: veja a mesa, o papel e a validade antes de aceitar.</p>' +
-    '<div class="ms-cartao convite-card">' +
-      '<div class="conv-linha"><span class="ap-up">Mesa</span><b>' + esc(c.nome) + '</b></div>' +
-      '<div class="conv-linha"><span class="ap-up">Sistema</span><span>' + esc(c.sistema) + '</span></div>' +
-      '<div class="conv-linha"><span class="ap-up">Seu papel</span><span>' + selo('Jogador', 'ms-selo--info') + '</span></div>' +
-      '<div class="conv-linha"><span class="ap-up">Validade</span><span>até ' + esc(validade) + '</span></div>' +
-      '<div class="conv-linha"><span class="ap-up">Na mesa</span><span>' + membrosResumo(c) + '</span></div>' +
-    '</div>' +
-    (logadoFora
-      ? aviso('Conectado como ' + esc(sess.nome) + ' (' + esc(sess.email) + ').', 'Este convite vale para uma <b>conta nova</b> nesta mesa: o Mestral ainda não junta um convite à conta que já existe.', 'info') +
-        '<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="#/convite/' + encodeURIComponent(inv.token) + '/aceitar">Entrar nesta mesa</a>' +
-        '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/campanhas">Ir para Minhas campanhas</a>' +
-        '<p class="ap-nota">«Entrar nesta mesa» tenta o aceite com a sua conta e mostra o limite com uma saída: uma mensagem pronta para o mestre. O caminho completo (aceitar convite já dentro da conta) exige uma rota nova no servidor — decisão do dono.</p>'
-      : '<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="#/convite/' + encodeURIComponent(inv.token) + '/aceitar">Aceitar convite</a>' +
-        '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/entrar?voltar=' + encodeURIComponent('#/convite/' + inv.token) + '">Já tenho conta — entrar</a>' +
-        '<p class="ap-nota">Aceitar cria sua conta nova nesta mesa e leva você direto para a Mesa. Se o seu e-mail já tem conta, use «Já tenho conta» (peça um novo convite ao mestre).</p>');
-  return { html: pubShell(h), titulo: 'Convite — ' + c.nome, chaveTela: 'convite' };
-}
-/* A11 · R-04: mensagem pronta de saída («copiar mensagem para o mestre») com o nome da mesa. */
-function mensagemConviteMestre(c, email) {
-  return 'Oi! Meu convite para a mesa «' + (c ? c.nome : '') + '» não entra porque o e-mail ' + (email || '') + ' já tem conta no Mestral — o aceite só cria conta nova. Pode me orientar ou gerar um convite para outro e-mail?';
+  var mesmoEmail = !!(sess && inv.email && String(inv.email).toLowerCase() === String(sess.email || '').toLowerCase());
+  var voltar = '#/convite/' + token;
+
+  /* (c) já membro — não consome o convite */
+  if (jaMembro) {
+    return { html: authShell({ publico: true, kicker: 'Convite', titulo: 'Você já está nesta mesa',
+      apoio: 'Sua conta já participa de «' + esc(c.nome) + '» como Jogador.',
+      corpo: av + '<div class="ms-auth__acoes"><a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="#/c/' + c.id + '/mesa">Ir para a mesa</a></div>' +
+        '<p class="ms-auth__apoio ms-conv-nota">Se você abriu o convite por engano, pode fechar esta página.</p>' }),
+      titulo: 'Convite', chaveTela: 'convite' };
+  }
+
+  var corpo = conviteCartaoHTML(c, inv);
+  if (!sess) {
+    corpo += '<div class="ms-auth__acoes">' +
+      '<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="#/convite/' + encodeURIComponent(token) + '/aceitar">Aceitar convite</a>' +
+      '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/entrar?voltar=' + encodeURIComponent(voltar) + '">Já tenho conta — entrar</a></div>' + av +
+      '<p class="ms-auth__apoio ms-conv-nota">O convite cria sua conta e leva você direto para a Mesa. Se o seu e-mail já tem conta no Mestral, use «Já tenho conta» — o convite é aceito com a sua conta.</p>';
+  } else if (mesmoEmail) {
+    corpo += '<div class="ms-conv-sessao" role="status"><p class="ms-conv-sessao__titulo">Você está conectado como ' + esc(sess.nome) + ' (' + esc(sess.email) + ').</p>' +
+      '<p class="ms-conv-sessao__texto">«Entrar nesta mesa» usa a sua conta atual — sem criar conta nova.</p></div>' + av +
+      '<div class="ms-auth__acoes">' +
+      '<button type="button" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" data-act="convite-entrar" data-token="' + esc(token) + '">Entrar nesta mesa</button>' +
+      '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/campanhas">Ir para Minhas campanhas</a></div>' +
+      '<p class="ms-auth__apoio ms-conv-nota">Prefere usar outra conta? Saia em Minhas campanhas e abra o link de novo.</p>';
+  } else {
+    corpo += '<div class="ms-conv-sessao ms-conv-sessao--aviso" role="status"><p class="ms-conv-sessao__titulo">Este convite foi enviado para ' + (inv.email ? esc(emailMascarado(inv.email)) : 'outro e-mail') + '.</p>' +
+      '<p class="ms-conv-sessao__texto">Você está conectado como ' + esc(sess.nome) + ' (' + esc(sess.email) + '). «Entrar nesta mesa» usa a sua conta atual.</p></div>' + av +
+      '<div class="ms-auth__acoes">' +
+      '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" data-act="convite-entrar" data-token="' + esc(token) + '">Entrar nesta mesa</button>' +
+      '<button type="button" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" data-act="convite-sair-outra" data-token="' + esc(token) + '">Sair e usar outra conta</button></div>' +
+      '<p class="ms-auth__apoio ms-conv-nota">Ao sair, você volta para esta mesma página.</p>';
+  }
+  return { html: authShell({ publico: true, kicker: 'Convite',
+    titulo: 'Você foi convidado para «' + esc(c.nome) + '»',
+    apoio: esc(conviteQuemConvidou(c, inv)) + ' convidou você para entrar nesta mesa como Jogador.',
+    corpo: corpo }), titulo: 'Convite', chaveTela: 'convite' };
 }
 function membrosResumo(c) {
   var gm = c.membros.filter(function (m) { return m.papel === 'gm'; }).length;
@@ -3999,54 +4336,51 @@ function membrosResumo(c) {
   return c.membros.length + ' ' + (c.membros.length === 1 ? 'membro' : 'membros') + ' (' + gm + ' mestre' + (gm === 1 ? '' : 's') + ', ' + pl + ' ' + (pl === 1 ? 'jogador' : 'jogadores') + ')';
 }
 
+/* IV-04 · aceite (AV-09): Google primeiro, depois e-mail e senha */
 function viewConviteAceitar(r) {
-  var authTela = false;
   var ach = acharConvite(r.token);
   var inv = ach ? ach.convite : null;
   var c = ach ? ach.campanha : null;
   var st = inv ? statusConvite(inv) : 'invalido';
-  var h = '';
-  if (UI.demoEstado === 'carregando') h = '<h1 class="ap-h1">Aceitar convite</h1>' + esqueletoLinhas(4, 'Carregando');
-  else if (UI.demoEstado === 'erro') h = '<h1 class="ap-h1">Aceitar convite</h1>' + blocoErro('Não consegui falar com o servidor.', 'Nada foi criado. Tente de novo.');
-  else if (!online()) h = '<h1 class="ap-h1" tabindex="-1">Aceitar convite</h1>' + vazioHTML('info', 'O aceite precisa de conexão', 'Nada foi criado. Conecte-se e tente de novo.', '');
-  /* A11 · R-04: conta já logada neste navegador — limite honesto + saída (copiar mensagem para o mestre). */
-  else if (usuarioAtual() && inv && st === 'valido') {
-    var sessA = usuarioAtual();
-    UI.msgConviteMestre = mensagemConviteMestre(c, sessA.email);
-    h = '<p class="ap-kicker">Convite</p><h1 class="ap-h1" tabindex="-1">Este convite não entra na sua conta atual</h1>' +
-      '<div class="ms-cartao ms-cartao--erro"><p class="ms-cartao__titulo">' + ic('alerta', 20) + ' E-mail já tem conta</p>' +
-      '<p class="ms-cartao__meta">Você está conectado como <b>' + esc(sessA.nome) + '</b> (' + esc(sessA.email) + '). O aceite de convite só cria uma <b>conta nova</b> nesta mesa; o servidor ainda não tem rota para aceitar um convite na conta que já existe.</p></div>' +
-      '<p class="ap-meta">«' + esc(c.nome) + '» ainda não é sua. Peça ao mestre um convite para outro e-mail — ou mande a mensagem pronta abaixo no chat da mesa.</p>' +
-      '<button type="button" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" data-act="copiar-msg-convite">' + ic('copiar', 18) + 'Copiar mensagem para o mestre</button>' +
-      '<label class="ms-campo"><span class="ms-campo__rotulo">Mensagem pronta para o mestre</span><textarea class="ms-campo__entrada ms-area" id="convite-msg" readonly rows="3">' + esc(UI.msgConviteMestre) + '</textarea></label>' +
-      '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/campanhas">Ir para Minhas campanhas</a>' +
-      '<p class="ap-nota"><a href="#/convite/' + esc(inv.token) + '">Voltar à prévia do convite</a></p>';
+
+  if (UI.demoEstado === 'carregando') {
+    return { html: authShell({ publico: true, kicker: 'Convite', titulo: 'Aceitar convite', corpo: conviteEsqueletoHTML('Carregando o convite') }), titulo: 'Aceitar convite', chaveTela: 'convite-aceitar' };
   }
-  else if (!inv || st !== 'valido') {
-    return { html: pubShell('<p class="ap-kicker">Convite</p><h1 class="ap-h1" tabindex="-1">Este convite não vale mais</h1>' +
-      '<p class="ap-meta">Ele expirou, foi usado ou foi revogado. Peça um novo link ao mestre.</p>' +
-      '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/entrar">Já tenho conta — entrar</a>'), titulo: 'Convite', chaveTela: 'convite-aceitar' };
-  } else {
-    authTela = true;
-    h = authShell({
-      kicker: 'Convite · aceitar',
-      titulo: 'Entrar em «' + esc(c.nome) + '»',
-      apoio: 'O convite cria uma <b>conta nova</b> nesta mesa. Se você já tem conta no Mestral, entre com ela e toque em «Entrar nesta mesa».',
-      corpo: '<form class="ms-auth__form" data-form="aceitar" data-token="' + esc(inv.token) + '" novalidate>' +
-        '<div class="form-erros" data-erros="aceitar"></div>' +
-        authPilha(
-          authCampo({ id: 'f-nome', name: 'nome', rot: 'Seu nome', attrs: 'autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="80" placeholder="Ex.: Rafa"' }) +
-          authCampo({ id: 'f-email', name: 'email', rot: 'E-mail', type: 'email', attrs: 'inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="next" placeholder="voce@exemplo.com" maxlength="254"' }) +
-          authSenha({ id: 'f-senha', name: 'senha', rot: 'Senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })
-        ) +
-        '<button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario">Aceitar convite e entrar</button>' +
-      '</form>' +
-      authDivisor('ou') +
-      '<div class="ms-auth__acoes">' + authGoogleBtn() + '</div>' +
-      '<div class="ms-auth__links"><span class="ms-auth__linha"><span>Já tem conta?</span><a class="ms-btn-link" href="#/entrar?voltar=' + encodeURIComponent('#/convite/' + inv.token) + '">Entrar</a></span><a class="ms-btn-link" href="#/convite/' + esc(inv.token) + '">Voltar para a prévia</a></div>'
-    });
+  if (!online()) {
+    return { html: authShell({ publico: true, kicker: 'Convite', titulo: 'O aceite precisa de conexão',
+      apoio: 'Nada foi criado. Conecte-se e tente de novo.', corpo: conviteTentarHTML() }), titulo: 'Aceitar convite', chaveTela: 'convite-aceitar' };
   }
-  return { html: authTela ? h : pubShell(h), titulo: 'Aceitar convite', chaveTela: 'convite-aceitar' };
+  if (UI.demoEstado === 'erro') {
+    return { html: authShell({ publico: true, kicker: 'Convite', titulo: 'Não consegui aceitar agora',
+      apoio: 'Nada foi criado. Tente de novo em instantes.', corpo: conviteTentarHTML() }), titulo: 'Aceitar convite', chaveTela: 'convite-aceitar' };
+  }
+  if (!inv || st !== 'pendente') return { html: conviteInvalidoHTML(), titulo: 'Aceitar convite', chaveTela: 'convite-aceitar' };
+  /* com sessão ativa o aceite de conta nova não existe: volta para a prévia (IV-05) */
+  if (usuarioAtual()) return viewConvite(r);
+
+  var token = inv.token;
+  var voltar = '#/convite/' + token;
+  var av = UI.conviteAviso ? conviteAvisoHTML(UI.conviteAviso) : '';
+  var corpo = av +
+    '<button type="button" class="ms-btn-google" data-act="convite-google" data-token="' + esc(token) + '">' + AUTH_G_SVG + 'Continuar com o Google</button>' +
+    '<p class="auth-sim">Google: simulado — cria a conta e aceita o convite (fora do protótipo).</p>' +
+    '<div id="auth-google-msg" hidden></div>' +
+    authDivisor('ou crie sua conta com e-mail e senha') +
+    '<form class="ms-auth__form" data-form="aceitar" data-token="' + esc(token) + '" novalidate>' +
+      '<div class="form-erros" data-erros="aceitar"></div>' +
+      authPilha(
+        authCampo({ id: 'f-nome', name: 'nome', rot: 'Seu nome', attrs: 'autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="80" placeholder="Ex.: Rafa"' }) +
+        authCampo({ id: 'f-email', name: 'email', rot: 'E-mail', type: 'email', attrs: 'inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="next" placeholder="voce@exemplo.com" maxlength="254"' }) +
+        authSenha({ id: 'f-senha', name: 'senha', rot: 'Senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })
+      ) +
+      '<button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario" id="conv-aceitar-enviar">Aceitar convite e entrar</button>' +
+    '</form>' +
+    '<div class="ms-auth__links"><span class="ms-auth__linha"><span>Já tem conta?</span><a class="ms-btn-link" href="#/entrar?voltar=' + encodeURIComponent(voltar) + '">Entrar</a></span>' +
+    '<a class="ms-btn-link" href="#/convite/' + encodeURIComponent(token) + '">Voltar à prévia do convite</a></div>';
+  return { html: authShell({ publico: true, kicker: 'Passo 2 de 2',
+    titulo: 'Entrar em «' + esc(c.nome) + '»',
+    apoio: 'Você entra como Jogador e cai direto na Mesa. A Ficha vazia ensina a criar o personagem depois.',
+    corpo: corpo }), titulo: 'Aceitar convite', chaveTela: 'convite-aceitar' };
 }
 
 function viewLicenca(r) {
@@ -4316,7 +4650,7 @@ function rejeitadaHTML(hora, corpo, erro) {
 
 /* ------------------------------------------------------------- próximo passo */
 function passosDaMesa(c) {
-  var convite = c.convites.some(function (i) { return !i.revogado; }) || c.membros.some(function (m) { return m.papel === 'player'; });
+  var convite = c.convites.some(function (i) { return statusConvite(i) !== 'revogado'; }) || c.membros.some(function (m) { return m.papel === 'player'; });
   var ficha = c.personagens.length > 0;
   var rolagem = c.eventos.some(function (e) { return e.tipo === 'rolagem' && !e.privada; });
   return { convite: convite, ficha: ficha, rolagem: rolagem, todas: convite && ficha && rolagem };
@@ -4328,7 +4662,7 @@ function proximoPassoHTML(c) {
   if (st.todas) return '';
   var atual = !st.convite ? 0 : !st.ficha ? 1 : 2;
   var passos = [
-    { t: 'Convide seus jogadores', d: 'Gere o link de convite e mande no grupo — ele aparece uma só vez.', bt: '<a class="ms-btn ms-btn--primario ms-btn--48" href="#/c/' + c.id + '/campanha/convites">Gerar link de convite</a>', feito: st.convite },
+    { t: 'Convide seus jogadores', d: 'Quem você convidar pelo e-mail entra na mesa como Jogador.', bt: '<a class="ms-btn ms-btn--primario ms-btn--48" href="#/c/' + c.id + '/campanha/convites">Convidar jogadores</a>', feito: st.convite },
     { t: 'Crie a primeira ficha', d: 'Nome, classe, espécie e antecedente — o resto vem preenchido e editável.', bt: '<a class="ms-btn ms-btn--primario ms-btn--48" href="#/c/' + c.id + '/ficha/novo">Criar personagem</a>', feito: st.ficha },
     { t: 'Role o primeiro d20', d: 'Um toque em Rolar já rola 1d20 — o resultado vai para o feed de todos.', bt: '<button type="button" class="ms-btn ms-btn--primario ms-btn--48" data-act="rolar-mesa">Rolar 1d20</button>', feito: st.rolagem }
   ];
@@ -4463,7 +4797,8 @@ function viewMesa(r) {
 
   var html = shell(c, r, {
     aba: 'mesa', classeCorpo: 'mesa-corpo', classeCol: 'mesa-col',
-    corpo: sub + corpo
+    /* G3: título programático da Mesa (sr-only) — o foco no h1 ao abrir a rota (IV-20) cai aqui */
+    corpo: '<h1 class="ms-sr" tabindex="-1">Mesa — ' + esc(c.nome) + '</h1>' + sub + corpo
   });
   return { html: html, titulo: c.nome + ' · Mesa', chaveTela: 'mesa', mesaVista: true };
 }
@@ -5880,7 +6215,7 @@ function viewMembros(r) {
     (!online() ? '<p class="ap-nota off-nota">' + ic('info', 14) + ' Sem conexão: membros guardados no aparelho. Gerar código e remover precisam de conexão.</p>' : '');
 
   if (demo === 'vazio' || !players.length) {
-    corpo += '<div class="ms-cartao">' + vazioHTML('ficha', 'Convide seus jogadores para a mesa', 'Gere um link de convite e mande no grupo. Quem entra pelo link cria a conta e cai direto na Mesa como Jogador.',
+    corpo += '<div class="ms-cartao">' + vazioHTML('grupo', 'Só você nesta mesa', 'Convide seus jogadores pelo e-mail para a mesa.',
       '<a class="ms-btn ms-btn--primario ms-btn--48" href="#/c/' + c.id + '/campanha/convites">Ir para Convites</a>') + '</div>';
   }
   corpo += '<ul class="ms-lista membros-lista">' + c.membros.map(function (m) {
@@ -5899,59 +6234,323 @@ function viewMembros(r) {
   return { html: shell(c, r, { aba: 'campanha', corpo: corpo }), titulo: 'Campanha · Membros', chaveTela: 'campanha' };
 }
 
-/* ------------------------------------------------------------- Convites */
+/* ------------------------------------------------------------- Convites (G3)
+   IV-01/IV-02 · «Convidar por e-mail» (C43), bloco enviado (C44), lista (C45),
+   linha (C46) e confirmação inline de revogar (C47). O token nunca aparece
+   aqui: o link só existe no e-mail; a recuperação é Reenviar / Revogar /
+   Convidar de novo. */
+var CONV_TIMERS = {};
+function conviteMss(segundos) { var s = Math.max(0, Math.ceil(segundos)); return Math.floor(s / 60) + ':' + dois(s % 60); }
+function conviteCooldownRestante(inv) {
+  if (!inv.resendAvailableAt) return 0;
+  var ms = new Date(inv.resendAvailableAt).getTime() - Date.now();
+  return ms > 0 ? ms : 0;
+}
+function conviteSeloHTML(st) {
+  if (st === 'aceito') return '<span class="ms-selo ms-selo--sucesso">Aceito</span>';
+  if (st === 'revogado') return '<span class="ms-selo ms-selo--erro">Revogado</span>';
+  if (st === 'expirado') return '<span class="ms-selo ms-selo--aviso">Expirado</span>';
+  return '<span class="ms-selo ms-selo--pendente">Pendente</span>';
+}
+function conviteAceitoPor(c, inv) {
+  if (inv.aceitoPorNome) return inv.aceitoPorNome;
+  var em = String(inv.email || '').toLowerCase();
+  var u = S.db.usuarios.filter(function (x) { return String(x.email || '').toLowerCase() === em; })[0];
+  if (u && c.membros.some(function (m) { return m.id === u.id; })) return u.nome;
+  return '';
+}
+function conviteMetaTexto(c, inv) {
+  var st = statusConvite(inv), legado = conviteLegado(inv);
+  if (st === 'aceito') {
+    var quem = conviteAceitoPor(c, inv);
+    return 'aceito em ' + dataHoraCurtaBR(inv.aceitoEm || inv.criadoEm) + (quem ? ' · por ' + quem : '');
+  }
+  if (st === 'revogado') return 'revogado em ' + dataHoraCurtaBR(inv.revogadoEm || inv.criadoEm) + (legado ? ' · criado ' + dataHoraCurtaBR(inv.criadoEm) : '');
+  if (st === 'expirado') return 'expirou em ' + dataHoraCurtaBR(inv.expiraEm);
+  if (legado) return 'criado ' + dataHoraCurtaBR(inv.criadoEm) + ' · expira ' + dataHoraCurtaBR(inv.expiraEm);
+  if (inv.emailSent === false) return 'criado ' + dataHoraCurtaBR(inv.criadoEm) + ' · vale até ' + dataHoraCurtaBR(inv.expiraEm);
+  var meta = 'enviado ' + dataHoraCurtaBR(inv.lastSentAt || inv.enviadoEm || inv.criadoEm) + ' · vale até ' + dataHoraCurtaBR(inv.expiraEm);
+  var rest = conviteCooldownRestante(inv);
+  if (rest > 0) meta += ' · pode reenviar a partir de ' + horaDe(new Date(Date.now() + rest).toISOString());
+  return meta;
+}
+function conviteAcoesHTML(c, inv) {
+  var st = statusConvite(inv), legado = conviteLegado(inv), id = conviteId(inv), email = inv.email || '';
+  var off = !online();
+  var alvo = legado ? 'convite por link (anterior)' : email;
+  if (UI.conviteConfirmando === id) {
+    return '<div class="ms-conv-confirmar" role="group" aria-label="Confirmar revogação">' +
+      '<p class="ms-conv-confirmar__texto">Revogar este convite? O link enviado por e-mail deixa de funcionar.</p>' +
+      '<div class="ms-conv-confirmar__acoes">' +
+        '<button type="button" class="ms-btn ms-btn--destrutivo ms-btn--48" data-act="convite-revogar-confirmar" data-id="' + esc(id) + '" aria-label="Confirmar revogação do convite para ' + esc(alvo) + '">Revogar convite</button>' +
+        '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="convite-cancelar-revogar" data-id="' + esc(id) + '" aria-label="Cancelar revogação do convite para ' + esc(alvo) + '">Cancelar</button>' +
+      '</div></div>';
+  }
+  var h = '';
+  if (st === 'pendente' && !legado) {
+    var rest = conviteCooldownRestante(inv);
+    if (rest > 0) {
+      var txt = conviteMss(rest / 1000);
+      h += '<button type="button" class="ms-btn ms-btn--secundario" data-act="convite-reenviar" data-id="' + esc(id) + '" disabled aria-disabled="true" aria-describedby="conv-meta-' + esc(id) + '" aria-label="Reenviar convite para ' + esc(email) + ' — em ' + txt + '">Reenviar em ' + txt + '</button>';
+    } else {
+      h += '<button type="button" class="ms-btn ms-btn--secundario" data-act="convite-reenviar" data-id="' + esc(id) + '"' + (off ? ' disabled aria-disabled="true"' : '') + ' aria-label="Reenviar convite para ' + esc(email) + '">Reenviar</button>';
+    }
+    h += '<button type="button" class="ms-btn ms-btn--perigo" data-act="convite-revogar" data-id="' + esc(id) + '"' + (off ? ' disabled aria-disabled="true"' : '') + ' aria-label="Revogar convite para ' + esc(email) + '">Revogar</button>';
+  } else if (st === 'pendente' && legado) {
+    h += '<button type="button" class="ms-btn ms-btn--perigo" data-act="convite-revogar" data-id="' + esc(id) + '"' + (off ? ' disabled aria-disabled="true"' : '') + ' aria-label="Revogar convite por link (anterior)">Revogar</button>';
+  } else if (st === 'revogado' || st === 'expirado') {
+    h += '<button type="button" class="ms-btn ms-btn--secundario" data-act="convite-convidar" data-id="' + esc(id) + '"' + (off ? ' disabled aria-disabled="true"' : '') + ' aria-label="Convidar de novo ' + esc(email) + '">Convidar de novo</button>';
+  }
+  if (!h) return '';
+  return '<div class="ms-conv-linha__acoes">' + h + '</div>';
+}
+function conviteLinhaHTML(c, inv) {
+  var st = statusConvite(inv), legado = conviteLegado(inv), id = conviteId(inv);
+  var titulo = legado ? 'Convite por link (anterior)' : (inv.email || '');
+  var nota = (!legado && inv.note) ? '<p class="ms-conv-linha__nota">«' + esc(inv.note) + '»</p>' : '';
+  var aviso = (st === 'pendente' && !legado && inv.emailSent === false) ? '<p class="ms-conv-linha__aviso">o e-mail não saiu — toque em Reenviar</p>' : '';
+  return '<li class="ms-conv-linha" id="conv-linha-' + esc(id) + '" data-convite-id="' + esc(id) + '">' +
+    '<div class="ms-conv-linha__corpo">' +
+      '<div class="ms-conv-linha__topo">' +
+        '<h3 class="ms-conv-linha__email" id="conv-email-' + esc(id) + '" tabindex="-1">' + esc(titulo) + '</h3>' +
+        conviteSeloHTML(st) +
+      '</div>' + nota + aviso +
+      '<p class="ms-conv-linha__meta" id="conv-meta-' + esc(id) + '">' + esc(conviteMetaTexto(c, inv)) + '</p>' +
+    '</div>' + conviteAcoesHTML(c, inv) + '</li>';
+}
+function conviteLinhaRefresh(c, inv) {
+  var id = conviteId(inv);
+  var li = document.getElementById('conv-linha-' + id);
+  if (!li || !li.parentNode) return;
+  var tmp = document.createElement('div');
+  tmp.innerHTML = conviteLinhaHTML(c, inv);
+  var novo = tmp.firstElementChild;
+  if (novo) li.parentNode.replaceChild(novo, li);
+}
+function conviteLinhasHTML(c) {
+  var lista = convitesDaCampanha(c);
+  if (!lista.length) return '';
+  return '<ul class="ms-conv-lista">' + lista.map(function (inv) { return conviteLinhaHTML(c, inv); }).join('') + '</ul>';
+}
+function conviteEsqueletoListaHTML() {
+  var linhas = '';
+  for (var i = 0; i < 4; i++) linhas += '<div class="ms-esqueleto-lista__linha"><div><span class="ms-esqueleto ms-esqueleto--titulo"></span><span class="ms-esqueleto ms-esqueleto--texto"></span></div></div>';
+  return '<div class="ms-conv-esqueleto" role="status" aria-busy="true">' +
+    '<p class="ms-conv-lista__carregando">Carregando os convites</p>' +
+    '<div class="ms-esqueleto-lista" aria-hidden="true">' + linhas + '</div></div>';
+}
+function convitesZonaHTML(c) {
+  var demo = UI.demoEstado, stLista = UI.convitesLista || 'ok';
+  if (demo === 'carregando' || stLista === 'carregando') return conviteEsqueletoListaHTML();
+  if (!online()) {
+    return '<div class="ms-alerta ms-alerta--aviso" role="status"><svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-info"></use></svg>' +
+      '<div class="ms-alerta__corpo"><p class="ms-alerta__texto">Sem conexão: esta é a última lista guardada no aparelho. Ler funciona; convidar, reenviar e revogar precisam de conexão.</p></div></div>' +
+      conviteLinhasHTML(c);
+  }
+  if (demo === 'erro' && stLista !== 'refetch-erro') {
+    return '<div class="ms-cartao">' + vazioHTML('alerta', 'Não consegui carregar os convites', 'Tente de novo em instantes.',
+      '<button type="button" class="ms-btn ms-btn--primario ms-btn--48" data-act="convites-tentar">Tentar de novo</button>') + '</div>';
+  }
+  var lista = convitesDaCampanha(c);
+  if (demo === 'vazio' || !lista.length) {
+    return '<div class="ms-cartao">' + vazioHTML('envelope', 'Nenhum convite ainda', 'Convide um jogador pelo e-mail no formulário acima. O convite vale 7 dias e ele entra como Jogador.', '') + '</div>';
+  }
+  var refetch = (stLista === 'refetch-erro')
+    ? '<div class="ms-alerta" role="alert"><svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-alerta"></use></svg>' +
+      '<div class="ms-alerta__corpo"><p class="ms-alerta__titulo">Não consegui carregar os convites</p><p class="ms-alerta__texto">Tente de novo em instantes. A lista abaixo é a última que carregou.</p>' +
+      '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario" data-act="convites-tentar">Tentar de novo</button></div></div></div>'
+    : '';
+  return refetch + conviteLinhasHTML(c);
+}
+function conviteEnviadoHTML(env) {
+  return '<div class="ms-alerta ms-alerta--sucesso ms-conv-enviado" role="status" id="conv-enviado">' +
+    '<svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>' +
+    '<div class="ms-alerta__corpo">' +
+      '<p class="ms-alerta__titulo">Convite enviado para ' + esc(env.email) + '</p>' +
+      '<p class="ms-alerta__texto">A pessoa recebe um e-mail com o link para entrar na mesa. O convite vale até ' + esc(dataHoraLongaBR(env.ate)) + '.</p>' +
+      '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="convite-enviar-outro">Enviar outro convite</button></div>' +
+    '</div></div>';
+}
+/* áreas vivas do GM: o texto entra depois do render (mutação em região viva) */
+function conviteStatus(texto, titulo, variante) {
+  var box = document.getElementById('conv-status'), alb = document.getElementById('conv-alert');
+  if (alb) alb.innerHTML = '';
+  if (!box) return;
+  var info = variante === 'info';
+  box.innerHTML = '<div class="ms-alerta' + (info ? '' : ' ms-alerta--sucesso') + ' ms-conv-enviado">' +
+    '<svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-' + (info ? 'info' : 'check') + '"></use></svg>' +
+    '<div class="ms-alerta__corpo">' + (titulo ? '<p class="ms-alerta__titulo">' + esc(titulo) + '</p>' : '') +
+    '<p class="ms-alerta__texto' + (titulo ? '' : ' ms-alerta__texto--unico') + '">' + esc(texto) + '</p></div></div>';
+}
+function conviteAlerta(titulo, texto) {
+  var box = document.getElementById('conv-alert'), st = document.getElementById('conv-status');
+  if (st) st.innerHTML = '';
+  if (!box) return;
+  box.innerHTML = '<div class="ms-alerta">' +
+    '<svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-alerta"></use></svg>' +
+    '<div class="ms-alerta__corpo">' + (titulo ? '<p class="ms-alerta__titulo">' + esc(titulo) + '</p>' : '') +
+    '<p class="ms-alerta__texto' + (titulo ? '' : ' ms-alerta__texto--unico') + '">' + esc(texto) + '</p></div></div>';
+  try { box.focus(); } catch (e) {}
+}
+function conviteLimparErroCampo(el, errId, dicaId) {
+  if (!el) return;
+  var campo = el.closest ? el.closest('.ms-campo') : null;
+  if (campo) campo.classList.remove('ms-campo--erro');
+  var p = document.getElementById(errId);
+  if (p && p.parentNode) p.parentNode.removeChild(p);
+  el.removeAttribute('aria-invalid');
+  el.setAttribute('aria-describedby', dicaId);
+}
+function conviteErroCampo(el, errId, dicaId, msg) {
+  if (!el) return;
+  conviteLimparErroCampo(el, errId, dicaId);
+  var campo = el.closest ? el.closest('.ms-campo') : null;
+  if (campo) {
+    campo.classList.add('ms-campo--erro');
+    var p = document.createElement('p');
+    p.className = 'ms-campo__erro'; p.id = errId;
+    p.innerHTML = '<svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-alerta"></use></svg><span>' + esc(msg) + '</span>';
+    campo.appendChild(p);
+  }
+  el.setAttribute('aria-invalid', 'true');
+  el.setAttribute('aria-describedby', dicaId + ' ' + errId);
+  try { el.focus(); } catch (e) {}
+}
+function conviteBloquearEnvio(seg) {
+  var btn = document.getElementById('conv-enviar');
+  if (!btn) return;
+  var f = btn.closest('form');
+  if (f) f.removeAttribute('aria-busy');
+  var t = seg;
+  btn.disabled = true;
+  btn.classList.remove('is-carregando');
+  btn.textContent = 'Aguarde ' + t + ' s';
+  var iv = setInterval(function () {
+    t -= 1;
+    if (t <= 0) {
+      clearInterval(iv);
+      if (!document.body.contains(btn)) return;
+      btn.disabled = false;
+      btn.textContent = 'Enviar convite';
+      return;
+    }
+    if (document.body.contains(btn)) btn.textContent = 'Aguarde ' + t + ' s';
+  }, 1000);
+}
+function conviteEsperarAceite(f, seg) {
+  var btn = f.querySelector('#conv-aceitar-enviar') || f.querySelector('button[type="submit"]');
+  if (!btn) return;
+  var t = seg;
+  btn.disabled = true;
+  btn.classList.remove('is-carregando');
+  btn.textContent = 'Aguarde ' + t + ' s';
+  var iv = setInterval(function () {
+    t -= 1;
+    if (t <= 0) {
+      clearInterval(iv);
+      if (!document.body.contains(btn)) return;
+      btn.disabled = false;
+      btn.textContent = 'Aceitar convite e entrar';
+      return;
+    }
+    if (document.body.contains(btn)) btn.textContent = 'Aguarde ' + t + ' s';
+  }, 1000);
+}
+function conviteIniciarCooldown(inv) {
+  var id = conviteId(inv);
+  if (CONV_TIMERS[id]) return;
+  var alvo = new Date(inv.resendAvailableAt).getTime();
+  if (!(alvo > Date.now())) { inv.resendAvailableAt = null; return; }
+  var tick = function () {
+    var btn = document.querySelector('[data-act="convite-reenviar"][data-id="' + id + '"]');
+    var restam = Math.ceil((alvo - Date.now()) / 1000);
+    if (!btn) {
+      if (restam <= 0) { clearInterval(CONV_TIMERS[id]); delete CONV_TIMERS[id]; }
+      return;
+    }
+    if (restam <= 0) {
+      clearInterval(CONV_TIMERS[id]); delete CONV_TIMERS[id];
+      inv.resendAvailableAt = null; salvar();
+      btn.disabled = false; btn.removeAttribute('aria-disabled');
+      btn.textContent = 'Reenviar';
+      btn.setAttribute('aria-label', 'Reenviar convite para ' + (inv.email || ''));
+      btn.removeAttribute('aria-describedby');
+      var meta = document.getElementById('conv-meta-' + id);
+      if (meta) meta.textContent = meta.textContent.replace(/ · pode reenviar a partir de .*$/, '');
+      conviteStatus('Pode reenviar para ' + (inv.email || '') + ' de novo.');
+      return;
+    }
+    btn.textContent = 'Reenviar em ' + conviteMss(restam);
+    btn.setAttribute('aria-label', 'Reenviar convite para ' + (inv.email || '') + ' — em ' + conviteMss(restam));
+  };
+  tick();
+  CONV_TIMERS[id] = setInterval(tick, 1000);
+}
+function convitesPosRender() {
+  var c = campanhaAtiva();
+  if (!c) return;
+  (c.convites || []).forEach(function (inv) {
+    if (statusConvite(inv) === 'pendente' && conviteCooldownRestante(inv) > 0) conviteIniciarCooldown(inv);
+  });
+}
 function viewConvites(r) {
   var c = campanhaAtiva(), demo = UI.demoEstado;
+  var carregando = demo === 'carregando' || (UI.convitesLista || 'ok') === 'carregando';
+  var atualizando = (UI.convitesLista || 'ok') === 'carregando';
   var corpo = campanhaSubabas(c, 'convites');
-  if (!online()) {
-    corpo += '<p class="ap-kicker">Campanha · só mestre</p><h1 class="ap-h1" tabindex="-1">Convites</h1><div class="ms-cartao">' +
-      vazioHTML('info', 'Convites precisam de conexão', 'O token do convite só existe no servidor — não fica guardado no aparelho; não dá para gerar nem revogar offline.', '') + '</div>';
-    return { html: shell(c, r, { aba: 'campanha', corpo: corpo }), titulo: 'Campanha · Convites', chaveTela: 'campanha' };
-  }
-  if (demo === 'carregando') { corpo += '<h1 class="ap-h1">Campanha · Convites</h1>' + esqueletoLinhas(4, 'Carregando os convites'); return { html: shell(c, r, { aba: 'campanha', corpo: corpo }), titulo: 'Campanha · Convites', chaveTela: 'campanha' }; }
-  if (demo === 'erro') { corpo += '<h1 class="ap-h1">Campanha · Convites</h1>' + blocoErro('Não consegui carregar os convites.', 'Tente de novo em instantes.'); return { html: shell(c, r, { aba: 'campanha', corpo: corpo }), titulo: 'Campanha · Convites', chaveTela: 'campanha' }; }
 
-  corpo += '<div class="cab-tela"><div><p class="ap-kicker">Campanha · só mestre</p><h1 class="ap-h1" tabindex="-1">Convites</h1>' +
-    '<p class="ap-meta">Link com prévia pública, papel Jogador e validade. O link aparece <b>uma só vez</b>.</p></div></div>';
+  corpo += '<div class="ms-pagina__cabeca"><p class="ap-kicker">Campanha · só mestre</p>' +
+    '<h1 class="ap-h1" tabindex="-1">Convites</h1>' +
+    '<p class="ap-meta">Os convidados recebem um e-mail com o link para entrar na mesa como Jogador.</p></div>';
 
-  if (UI.inviteNovo) {
-    var inv = c.convites.filter(function (x) { return x.token === UI.inviteNovo; })[0];
-    if (inv && statusConvite(inv) === 'valido') {
-      var link = linkConvite(inv.token);
-      corpo += '<div class="ms-cartao convite-novo" role="status">' +
-        '<p class="ap-p"><b>' + ic('alerta', 18) + ' Este link aparece uma só vez aqui — copie agora.</b> Se perder, gere outro.</p>' +
-        '<label class="ms-campo"><span class="ms-campo__rotulo">Link de convite · válido por ' + inv.validadeH + ' h (até ' + dataHoraBR(inv.expiraEm) + ')</span>' +
-        '<input class="ms-campo__entrada" id="invite-link" readonly value="' + esc(link) + '"></label>' +
-        '<div class="ms-proximo-passo__acoes">' +
-          '<button type="button" class="ms-btn ms-btn--primario" data-act="copiar-link" data-token="' + esc(inv.token) + '">' + ic('copiar', 18) + 'Copiar link</button>' +
-          '<button type="button" class="ms-btn ms-btn--secundario" data-act="abrir-convite" data-token="' + esc(inv.token) + '">Abrir convite como visitante</button>' +
-        '</div></div>';
-    } else UI.inviteNovo = null;
-  }
+  /* C43 · Convidar por e-mail */
+  corpo += '<section class="ms-cartao ms-conv-form" aria-labelledby="h-convidar">' +
+    '<h2 class="ms-conv-form__titulo" id="h-convidar">Convidar por e-mail</h2>' +
+    '<form class="ms-conv-form__form" data-form="convidar" novalidate>' +
+      '<div class="ms-conv-form__grade">' +
+        '<div class="ms-campo">' +
+          '<label class="ms-campo__rotulo" for="f-email">E-mail do jogador</label>' +
+          '<div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-email" name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="send" maxlength="254" required placeholder="ana@exemplo.com" aria-describedby="dica-email" data-input="convite-campo" data-erro="erro-email" data-dica="dica-email"></div>' +
+          '<span class="ms-campo__dica" id="dica-email">É para este endereço que o convite vai.</span>' +
+        '</div>' +
+        '<div class="ms-campo">' +
+          '<label class="ms-campo__rotulo" for="f-apelido">Nome ou apelido (opcional)</label>' +
+          '<div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-apelido" name="apelido" type="text" autocomplete="off" maxlength="40" aria-describedby="dica-apelido" data-input="convite-campo" data-erro="erro-apelido" data-dica="dica-apelido"></div>' +
+          '<span class="ms-campo__dica" id="dica-apelido">Só você vê na lista — ajuda a lembrar de quem é o e-mail.</span>' +
+        '</div>' +
+      '</div>' +
+      '<details class="ms-conv-mais" id="conv-mais"><summary class="ms-conv-mais__resumo">Mais opções · vale por 7 dias</summary>' +
+        '<div class="ms-conv-mais__corpo">' +
+          '<label class="ms-campo__rotulo" for="f-validade">Validade do convite</label>' +
+          '<select class="ms-selecao" id="f-validade" name="validade" aria-describedby="dica-validade">' +
+            [['1', '1 dia'], ['3', '3 dias'], ['7', '7 dias (padrão)']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === '7' ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
+          '</select>' +
+          '<span class="ms-campo__dica" id="dica-validade">Depois disso o link do e-mail para de funcionar.</span>' +
+        '</div></details>' +
+      '<div class="ms-conv-form__acoes">' +
+        '<button type="submit" class="ms-btn ms-btn--primario ms-btn--48 ms-conv-form__enviar" id="conv-enviar"' + (carregando ? ' disabled' : '') + '>Enviar convite</button>' +
+        '<p class="ms-conv-form__nota">O convite vai só para o e-mail acima — não aparece nenhum link aqui para copiar.</p>' +
+      '</div>' +
+    '</form></section>';
 
-  corpo += '<section class="ms-cartao convite-gerar">' +
-    '<p class="ap-p"><b>Gerar link de convite</b> — o convite vale para <b>um</b> cadastro novo, como Jogador.</p>' +
-    '<details class="form-avancado"><summary>Mais opções <small>validade</small></summary>' +
-      '<label class="ms-campo"><span class="ms-campo__rotulo">Validade</span><select class="ms-selecao" id="conv-validade">' +
-        [[1, '1 hora'], [24, '24 horas'], [72, '72 horas (padrão)'], [168, '7 dias (168 h)']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === 72 ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
-      '</select></label></details>' +
-    '<button type="button" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" data-act="gerar-convite">' + ic('mais', 18) + 'Gerar link de convite</button>' +
-    '</section>';
+  /* áreas vivas do GM (preenchidas depois do render, em conviteStatus/conviteAlerta) */
+  corpo += '<div id="conv-status" class="conv-vivo" role="status" aria-live="polite" aria-atomic="true"></div>' +
+           '<div id="conv-alert" class="conv-vivo" role="alert" tabindex="-1"></div>';
 
-  var lista = c.convites.slice().reverse();
-  if (demo === 'vazio' || !lista.length) {
-    corpo += '<div class="ms-cartao">' + vazioHTML('info', 'Nenhum convite ainda', 'Gere um link e mande no grupo da mesa. O padrão é 72 horas, papel Jogador.', '') + '</div>';
-  } else {
-    corpo += '<ul class="ms-lista">' + lista.map(function (inv) {
-      var st = statusConvite(inv);
-      var seloSt = st === 'valido' ? selo('Válido', 'ms-selo--sucesso') : st === 'usado' ? selo('Usado', 'ms-selo--neutro') : st === 'revogado' ? selo('Revogado', 'ms-selo--erro') : selo('Expirado', 'ms-selo--aviso');
-      return '<li class="ms-lista__linha convite-linha"><span class="ms-lista__principal">' +
-        '<span class="ms-lista__titulo">' + ic('convite', 16) + ' ' + esc(inv.token) + '</span>' +
-        '<span class="ms-lista__meta">criado ' + dataHoraBR(inv.criadoEm) + ' · expira ' + dataHoraBR(inv.expiraEm) + ' · ' + inv.validadeH + ' h</span></span>' +
-        '<span class="ms-lista__fim">' + seloSt + (st === 'valido' ? '<button type="button" class="ms-btn ms-btn--destrutivo" data-act="revogar-convite" data-token="' + esc(inv.token) + '">Revogar</button>' : '') + '</span></li>';
-    }).join('') + '</ul>';
-  }
-  corpo += '<p class="ap-nota">O token não é mostrado de novo depois: a lista mostra o código do convite, mas o link completo só sai ao gerar. «Revogar» tira o convite na hora. Convites usados ficam no histórico (sem o link).</p>';
+  if (UI.conviteEnviado) corpo += conviteEnviadoHTML(UI.conviteEnviado);
+  if (UI.conviteAviso) corpo += conviteAvisoHTML(UI.conviteAviso);
+
+  /* C45 · Convites desta mesa */
+  corpo += '<section class="ms-conv-secao" aria-labelledby="h-lista">' +
+    '<div class="ms-conv-lista-cab">' +
+      '<div class="ms-conv-lista-cab__t"><h2 class="ms-conv-secao__titulo" id="h-lista">Convites desta mesa</h2>' +
+        (!online() ? '<span class="ms-selo ms-selo--cache">' + ic('cadeado', 13) + 'guardado no aparelho</span>' : '') + '</div>' +
+      '<button type="button" class="ms-btn ms-btn--secundario' + (atualizando ? ' is-carregando' : '') + '" data-act="convites-atualizar"' + (atualizando ? ' disabled' : '') + '>' +
+        (atualizando ? '<span class="ms-auth__enviando"><span class="ms-girando" aria-hidden="true"></span>Atualizando…</span>' : 'Atualizar') + '</button>' +
+    '</div>' +
+    '<div id="conv-zona">' + convitesZonaHTML(c) + '</div>' +
+  '</section>';
+
   return { html: shell(c, r, { aba: 'campanha', corpo: corpo }), titulo: 'Campanha · Convites', chaveTela: 'campanha' };
 }
 
@@ -6063,7 +6662,8 @@ var GLOSSARIO = [
   ['Guardado no aparelho · aguardando conexão', 'Leitura guardada no aparelho (o antigo «em cache») × ação na fila, à espera do servidor. Nenhum total aparece antes da resposta.'],
   ['Caída · Estável · Morta', 'Em PV 0: Caída (testa no seu turno, CD 10); 3 sucessos = Estável; 3 falhas = Morta. Cura > 0 volta consciente.'],
   ['Vantagem · Desvantagem', 'Role 2d20 e use o maior (vantagem) ou o menor (desvantagem); os dois se cancelam. Vale para ataques, perícias e salvaguardas — dano não tem V/D.'],
-  ['Teste de morte', 'Em PV 0, no seu turno: 1d20, CD 10. 10+ = sucesso; 1–9 = falha; 1 natural = 2 falhas; 20 natural = volta com 1 PV.']
+  ['Teste de morte', 'Em PV 0, no seu turno: 1d20, CD 10. 10+ = sucesso; 1–9 = falha; 1 natural = 2 falhas; 20 natural = volta com 1 PV.'],
+  ['Convite', 'O convite chega por e-mail; o mestre pode reenviar ou revogar em Campanha → Convites.']
 ];
 
 
@@ -6774,37 +7374,61 @@ H['tema-auth'] = function () {
 };
 
 F.aceitar = function (f) {
-  if (!online()) { mostrarErrosForm(f, [{ msg: 'O aceite precisa de conexão.' }]); return; }
+  if (f.dataset.enviando === '1') return;
+  if (!online()) { authErroAcao(f, '', 'O aceite precisa de conexão. Nada foi criado.'); return; }
   var nome = valor(f, 'nome'), email = valor(f, 'email').toLowerCase(), senha = valor(f, 'senha');
   var token = f.dataset.token;
   var ach = acharConvite(token);
   var erros = [];
-  if (nome.length < 2 || nome.length > 80) erros.push({ campo: 'nome', msg: 'Digite seu nome (2 a 80 caracteres).' });
-  if (!emailValido(email)) erros.push({ campo: 'email', msg: 'Digite um e-mail válido.' });
+  if (!nome) erros.push({ campo: 'nome', msg: 'Digite como você quer aparecer na mesa.' });
+  else if (nome.length < 2) erros.push({ campo: 'nome', msg: 'O nome precisa ter pelo menos 2 letras.' });
+  else if (nome.length > 80) erros.push({ campo: 'nome', msg: 'O nome pode ter até 80 caracteres.' });
+  if (!email) erros.push({ campo: 'email', msg: 'Digite seu e-mail.' });
+  else if (!emailValido(email)) erros.push({ campo: 'email', msg: 'Use um e-mail como nome@exemplo.com.' });
   if (senha.length < 10) erros.push({ campo: 'senha', msg: 'A senha precisa de pelo menos 10 caracteres.' });
-  if (erros.length) { mostrarErrosForm(f, erros); return; }
-  if (!ach || statusConvite(ach.convite) !== 'valido') { mostrarErrosForm(f, [{ msg: 'Este convite não vale mais (expirou, foi usado ou foi revogado). Peça um novo link ao mestre.' }]); return; }
+  if (erros.length) { authMostrarErrosCampos(f, erros); return; }
+  if (!ach || statusConvite(ach.convite) !== 'pendente') { navegarPara('#/convite/' + encodeURIComponent(token)); return; }
+  var err = S.db.conviteErro || '';
+  if (err === '429') {
+    S.db.conviteErro = ''; salvar();
+    authErroAcao(f, '', 'Muitas tentativas. Aguarde 12 s e tente de novo.');
+    conviteEsperarAceite(f, 12);
+    return;
+  }
+  if (err === '5xx') {
+    S.db.conviteErro = ''; salvar();
+    authErroAcao(f, 'Não consegui aceitar agora', 'Nada foi criado. Tente de novo em instantes.');
+    return;
+  }
+  /* 409 · e-mail que já tem conta: cartão com [Entrar]; o convite NÃO é consumido */
   if (S.db.usuarios.some(function (x) { return String(x.email).toLowerCase() === email; })) {
-    UI.msgConviteMestre = mensagemConviteMestre(ach.campanha, email);
-    mostrarErrosForm(f, [{ campo: 'email', msg: 'Este e-mail já tem conta. Use Entrar e peça um novo convite ao mestre.' }]);
-    /* A11 · R-04: o erro do aceite dá saída — mensagem pronta para o mestre com o nome da mesa. */
-    var boxAceite = f.querySelector('.form-erros');
-    if (boxAceite) boxAceite.insertAdjacentHTML('beforeend',
-      '<div class="ap-acoes-msg"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="copiar-msg-convite">' + ic('copiar', 18) + 'Copiar mensagem para o mestre</button>' +
-      '<label class="ms-campo"><span class="ms-campo__rotulo">Mensagem pronta para o mestre</span><textarea class="ms-campo__entrada ms-area" id="convite-msg" readonly rows="3">' + esc(UI.msgConviteMestre) + '</textarea></label>' +
-      '<p class="ap-nota">Cole no chat da mesa: a mensagem diz o nome de «' + esc(ach.campanha.nome) + '» e o e-mail que já tem conta.</p></div>');
+    var box = f.querySelector('.form-erros');
+    if (box) {
+      box.innerHTML = convite409HTML(token);
+      var al = box.querySelector('[role="alert"]');
+      if (al) try { al.focus(); } catch (e) {}
+    }
     return;
   }
   var c = ach.campanha, inv = ach.convite;
-  var novo = { id: uid('u'), nome: nome, email: email, senha: senha };
-  S.db.usuarios.push(novo);
-  c.membros.push({ id: novo.id, nome: nome, papel: 'player', desde: hojeISO() });
-  inv.usadoPor = novo.id;
-  c.bemVindo = novo.id;
-  S.db.usuario = novo.id; S.db.demoPapel = 'player'; S.db.ativaId = c.id; S.db.conviteDe = null;
-  salvar();
-  toast('Você entrou na mesa de ' + c.nome + '.', { tipo: 'sucesso' });
-  navegarPara('#/c/' + c.id + '/mesa');
+  f.dataset.enviando = '1';
+  var btn = f.querySelector('#conv-aceitar-enviar') || f.querySelector('button[type="submit"]');
+  if (btn) {
+    btn.disabled = true; btn.classList.add('is-carregando');
+    btn.innerHTML = '<span class="ms-auth__enviando"><span class="ms-girando" aria-hidden="true"></span>Entrando…</span>';
+  }
+  setTimeout(function () {
+    var novo = { id: uid('u'), nome: nome, email: email, senha: senha };
+    S.db.usuarios.push(novo);
+    c.membros.push({ id: novo.id, nome: nome, papel: 'player', desde: hojeISO() });
+    inv.aceitoEm = agoraISO(); inv.aceitoPorNome = nome;
+    c.bemVindo = novo.id;
+    S.db.usuario = novo.id; S.db.demoPapel = 'player'; S.db.ativaId = c.id; S.db.conviteDe = null;
+    UI.conviteAviso = null;
+    salvar();
+    toast('Você entrou na mesa de ' + c.nome + '.', { tipo: 'sucesso' });
+    navegarPara('#/c/' + c.id + '/mesa');
+  }, 450);
 };
 
 H['sair'] = function () {
@@ -6821,7 +7445,6 @@ H['sair'] = function () {
 };
 H['confirmar-sair'] = function () { fecharTodosDialogos(); S.db.usuario = null; S.db.fila = []; salvar(); navegarPara('#/entrar?motivo=saiu'); };
 /* A11 · R-04: copiar a mensagem pronta para o mestre (nome da mesa + e-mail com conta). */
-H['copiar-msg-convite'] = function () { copiarTexto(UI.msgConviteMestre || ''); };
 H['foco-conta'] = function () { var el = document.querySelector('.conta-card'); if (el) { el.setAttribute('tabindex', '-1'); el.focus(); el.scrollIntoView({ block: 'center' }); } };
 
 /* ------------------------------------------------------------- campanhas */
@@ -7898,32 +8521,337 @@ H['confirmar-remover-membro'] = function (el) {
   salvar(); fecharTodosDialogos(); render();
   toast((m ? m.nome : 'Membro') + ' removido(a). O personagem dele fica na campanha.', { tipo: 'info' });
 };
-H['gerar-convite'] = function () {
-  var c = campanhaAtiva();
-  if (!online()) { toast('Gerar convite precisa de conexão.', { tipo: 'erro' }); return; }
-  var sel = document.getElementById('conv-validade');
-  var h = sel ? parseInt(sel.value, 10) : 72;
-  if (!(h >= 1 && h <= 168)) { toast('Validade precisa estar entre 1 e 168 horas.', { tipo: 'erro' }); return; }
-  var letras = 'abcdefghjkmnpqrstuvwxyz23456789';
-  var gerar = function (n) { var s = ''; for (var i = 0; i < n; i++) s += letras[Math.floor(Math.random() * letras.length)]; return s; };
-  var token = 'vale-' + gerar(6);
-  var inv = { token: token, criadoEm: agoraISO(), expiraEm: agoraMaisHoras(h), validadeH: h, usadoPor: null, revogado: false };
-  c.convites.push(inv); UI.inviteNovo = token; salvar(); render();
-  UI.focoAposRender = '#invite-link';
-  var inp = document.getElementById('invite-link'); if (inp) { try { inp.focus(); inp.select(); } catch (e) {} }
-  toast('Link gerado — copie agora: ele aparece só esta vez.', { tipo: 'sucesso' });
+/* ------------------------------------------------------------- convites (G3) */
+F.convidar = function (f) {
+  var c = campanhaAtiva(); if (!c) return;
+  var emailEl = f.querySelector('#f-email'), apelidoEl = f.querySelector('#f-apelido'), btn = f.querySelector('#conv-enviar');
+  var email = String(emailEl.value || '').trim().toLowerCase();
+  var apelido = String(apelidoEl.value || '').trim();
+  var seg = parseInt((f.querySelector('#f-validade') || {}).value, 10) || 7;
+
+  /* validação local: nada é enviado; erro inline + foco no campo */
+  conviteLimparErroCampo(emailEl, 'erro-email', 'dica-email');
+  conviteLimparErroCampo(apelidoEl, 'erro-apelido', 'dica-apelido');
+  var msg = '';
+  if (!email) msg = 'Digite o e-mail do jogador.';
+  else if (!emailValido(email)) msg = 'Use um e-mail como nome@exemplo.com.';
+  if (msg) { conviteErroCampo(emailEl, 'erro-email', 'dica-email', msg); return; }
+  if (apelido.length > 40) { conviteErroCampo(apelidoEl, 'erro-apelido', 'dica-apelido', 'O apelido pode ter até 40 caracteres.'); return; }
+
+  if (!online()) { conviteAlerta('Enviar convite precisa de conexão', 'Nada foi enviado. Tente de novo quando o sinal voltar.'); return; }
+  var err = S.db.conviteErro || '';
+  if (err === '429') {
+    S.db.conviteErro = ''; salvar();
+    conviteAlerta('Muitos convites seguidos', 'Aguarde 12 s e tente de novo.');
+    conviteBloquearEnvio(12);
+    return;
+  }
+  if (err === '5xx') {
+    S.db.conviteErro = ''; salvar();
+    conviteAlerta('Não consegui enviar o convite', 'Não foi possível enviar o convite agora. Nenhum convite foi criado — tente de novo em instantes.');
+    return;
+  }
+
+  /* duplicado: mesmo e-mail já tem convite pendente nesta mesa — não cria um 2º */
+  var dup = convitePendenteDe(c, email);
+  if (!dup && err === 'duplicado') {
+    S.db.conviteErro = ''; salvar();
+    dup = novoConvite(email, apelido || null, seg);
+    c.convites.push(dup);
+    salvar();
+    var z = document.getElementById('conv-zona');
+    if (z) { z.innerHTML = convitesZonaHTML(c); convitesPosRender(); }
+  }
+  if (dup) {
+    if (err === 'duplicado') { S.db.conviteErro = ''; salvar(); }
+    emailEl.value = ''; apelidoEl.value = '';
+    conviteLimparErroCampo(emailEl, 'erro-email', 'dica-email');
+    conviteStatus('Este e-mail já tem um convite pendente — ele está na lista abaixo.', '', 'info');
+    var alvo = document.querySelector('[data-act="convite-reenviar"][data-id="' + conviteId(dup) + '"]') ||
+               document.querySelector('[data-act="convite-revogar"][data-id="' + conviteId(dup) + '"]');
+    if (alvo) try { alvo.focus(); } catch (e) {}
+    return;
+  }
+
+  /* envio: bloqueia enquanto carrega (aria-busy + «Enviando…») */
+  f.setAttribute('aria-busy', 'true');
+  Array.prototype.forEach.call(f.querySelectorAll('input, select, button'), function (el) { el.disabled = true; });
+  btn.classList.add('is-carregando');
+  btn.innerHTML = '<span class="ms-auth__enviando"><span class="ms-girando" aria-hidden="true"></span>Enviando…</span>';
+  setTimeout(function () {
+    var naoSaiu = S.db.conviteErro === 'nao-saiu';
+    if (naoSaiu) { S.db.conviteErro = ''; }
+    var inv = novoConvite(email, apelido || null, seg);
+    if (naoSaiu) { inv.emailSent = false; inv.enviadoEm = null; inv.lastSentAt = null; }
+    c.convites.push(inv);
+    salvar();
+    UI.convitesLista = 'ok';
+    if (naoSaiu) {
+      UI.conviteEnviado = null;
+      UI.conviteAviso = { tipo: 'alert', titulo: 'Convite criado, mas o e-mail não saiu', texto: 'O convite está na lista. Toque em «Reenviar» para tentar de novo.' };
+      UI.focoAposRender = '[data-convite-aviso="1"]';
+    } else {
+      UI.conviteAviso = null;
+      UI.conviteEnviado = { email: email, ate: inv.expiraEm };
+      UI.focoAposRender = '[data-act="convite-enviar-outro"]';
+    }
+    render();
+  }, 600);
 };
-H['copiar-link'] = function (el) { copiarTexto(linkConvite(el.dataset.token)); };
-H['abrir-convite'] = function (el) {
-  S.db.usuario = null; S.db.demoPapel = 'visitante'; S.db.conviteDe = null; salvar();
+
+I['convite-campo'] = function (el) {
+  conviteLimparErroCampo(el, el.dataset.erro || 'erro-email', el.dataset.dica || 'dica-email');
+};
+
+H['convite-enviar-outro'] = function () {
+  UI.conviteEnviado = null;
+  UI.focoAposRender = '#f-email';
+  render();
+};
+H['convites-atualizar'] = function () {
+  if ((UI.convitesLista || 'ok') === 'carregando') return;
+  UI.convitesLista = 'carregando';
+  if (UI.demoEstado === 'carregando') UI.demoEstado = 'normal';
+  render();
+  setTimeout(function () {
+    UI.convitesLista = (!online() || UI.demoEstado === 'erro') ? 'refetch-erro' : 'ok';
+    UI.focoAposRender = '[data-act="convites-atualizar"]';
+    render();
+  }, 500);
+};
+H['convites-tentar'] = function () {
+  UI.demoEstado = 'normal';
+  UI.convitesLista = 'carregando';
+  render();
+  setTimeout(function () {
+    UI.convitesLista = online() ? 'ok' : 'refetch-erro';
+    render();
+  }, 500);
+};
+H['convite-reenviar'] = function (el) {
+  var c = campanhaAtiva(); var inv = convitePorId(c, el.dataset.id);
+  if (!inv || statusConvite(inv) !== 'pendente' || conviteLegado(inv)) return;
+  if (conviteCooldownRestante(inv) > 0) return;
+  var id = conviteId(inv), email = inv.email || '';
+  if (!online()) { conviteAlerta('Reenviar precisa de conexão', 'O convite continua pendente — tente de novo quando o sinal voltar.'); return; }
+  var err = S.db.conviteErro || '';
+  if (err === '429') {
+    S.db.conviteErro = ''; salvar();
+    inv.resendAvailableAt = new Date(Date.now() + 12000).toISOString(); salvar();
+    conviteLinhaRefresh(c, inv);
+    conviteAlerta('Muitos reenvios seguidos', 'Aguarde 12 s e tente de novo.');
+    conviteIniciarCooldown(inv);
+    return;
+  }
+  if (err === '5xx') {
+    S.db.conviteErro = ''; salvar();
+    conviteAlerta('Não consegui reenviar', 'Não consegui reenviar para ' + email + '. Tente de novo.');
+    return;
+  }
+  var btn = el;
+  btn.disabled = true; btn.classList.add('is-carregando');
+  btn.innerHTML = '<span class="ms-auth__enviando"><span class="ms-girando" aria-hidden="true"></span>Reenviando…</span>';
+  var rev = document.querySelector('[data-act="convite-revogar"][data-id="' + id + '"]');
+  if (rev) rev.disabled = true;
+  setTimeout(function () {
+    inv.lastSentAt = agoraISO();
+    inv.emailSent = true;
+    inv.resendAvailableAt = new Date(Date.now() + 60000).toISOString();
+    salvar();
+    conviteLinhaRefresh(c, inv);
+    conviteStatus('Convite reenviado para ' + email + '.');
+    conviteIniciarCooldown(inv);
+  }, 600);
+};
+H['convite-revogar'] = function (el) {
+  var c = campanhaAtiva(); var inv = convitePorId(c, el.dataset.id);
+  if (!inv || statusConvite(inv) !== 'pendente') return;
+  if (!online()) { conviteAlerta('Revogar precisa de conexão', 'Revogar precisa de conexão. O convite continua valendo.'); return; }
+  UI.conviteConfirmando = conviteId(inv);
+  conviteLinhaRefresh(c, inv);
+  var canc = document.querySelector('[data-act="convite-cancelar-revogar"][data-id="' + conviteId(inv) + '"]');
+  if (canc) try { canc.focus(); } catch (e) {}
+};
+H['convite-cancelar-revogar'] = function (el) {
+  var c = campanhaAtiva(); var inv = convitePorId(c, el.dataset.id);
+  UI.conviteConfirmando = null;
+  if (!inv) return;
+  conviteLinhaRefresh(c, inv);
+  var b = document.querySelector('[data-act="convite-revogar"][data-id="' + conviteId(inv) + '"]');
+  if (b) try { b.focus(); } catch (e) {}
+};
+H['convite-revogar-confirmar'] = function (el) {
+  var c = campanhaAtiva(); var inv = convitePorId(c, el.dataset.id);
+  if (!inv || statusConvite(inv) !== 'pendente') return;
+  var id = conviteId(inv);
+  if (!online()) {
+    UI.conviteConfirmando = null;
+    conviteLinhaRefresh(c, inv);
+    conviteAlerta('Revogar precisa de conexão', 'Revogar precisa de conexão. O convite continua valendo.');
+    return;
+  }
+  var err = S.db.conviteErro || '';
+  if (err === '5xx' || err === '429') {
+    S.db.conviteErro = ''; salvar();
+    UI.conviteConfirmando = null;
+    conviteLinhaRefresh(c, inv);
+    if (err === '429') conviteAlerta('Muitas tentativas', 'Aguarde 12 s e tente de novo.');
+    else conviteAlerta('Não consegui revogar o convite', 'Não consegui revogar o convite. Ele continua valendo — tente de novo.');
+    return;
+  }
+  el.disabled = true; el.classList.add('is-carregando');
+  el.innerHTML = '<span class="ms-auth__enviando"><span class="ms-girando" aria-hidden="true"></span>Revogando…</span>';
+  var canc = document.querySelector('[data-act="convite-cancelar-revogar"][data-id="' + id + '"]');
+  if (canc) canc.disabled = true;
+  setTimeout(function () {
+    inv.revogadoEm = agoraISO();
+    UI.conviteConfirmando = null;
+    salvar();
+    conviteLinhaRefresh(c, inv);
+    conviteStatus('Convite revogado.');
+    var h = document.getElementById('conv-email-' + id);
+    if (h) try { h.focus(); } catch (e) {}
+  }, 500);
+};
+H['convite-convidar'] = function (el) {
+  var c = campanhaAtiva(); var inv = convitePorId(c, el.dataset.id);
+  if (!inv || !inv.email) return;
+  var fEmail = document.getElementById('f-email'), fApel = document.getElementById('f-apelido');
+  if (fEmail) {
+    fEmail.value = inv.email;
+    conviteLimparErroCampo(fEmail, 'erro-email', 'dica-email');
+    try { fEmail.focus(); if (fEmail.select) fEmail.select(); } catch (e) {}
+    if (fEmail.scrollIntoView) fEmail.scrollIntoView({ block: 'center' });
+  }
+  if (fApel) fApel.value = inv.note || '';
+};
+
+/* ---- lado jogador: entrar nesta mesa (join) e sair para trocar de conta ---- */
+H['convite-entrar'] = function (el) {
+  var token = el.dataset.token;
+  var ach = acharConvite(token);
+  UI.conviteAviso = null;
+  if (!S.db.usuario) { navegarPara('#/entrar?motivo=sessao&voltar=' + encodeURIComponent('#/convite/' + token)); return; }
+  if (!online()) {
+    UI.conviteAviso = { tipo: 'alert', titulo: '', texto: 'Entrar nesta mesa precisa de conexão. O convite continua valendo.' };
+    UI.focoAposRender = '[data-convite-aviso="1"]';
+    render(); return;
+  }
+  var err = S.db.conviteErro || '';
+  if (err === '429' || err === '5xx') {
+    S.db.conviteErro = ''; salvar();
+    UI.conviteAviso = err === '429'
+      ? { tipo: 'alert', titulo: '', texto: 'Muitas tentativas. Aguarde 12 s e tente de novo.' }
+      : { tipo: 'alert', titulo: '', texto: 'Não consegui entrar nesta mesa agora. O convite continua valendo — tente de novo.' };
+    UI.focoAposRender = '[data-convite-aviso="1"]';
+    render(); return;
+  }
+  if (!ach || statusConvite(ach.convite) !== 'pendente') { render(); return; }
+  var c = ach.campanha, inv = ach.convite, sess = usuarioAtual();
+  if (c.membros.some(function (m) { return m.id === sess.id; })) { render(); return; }
+  c.membros.push({ id: sess.id, nome: sess.nome, papel: 'player', desde: hojeISO() });
+  inv.aceitoEm = agoraISO(); inv.aceitoPorNome = sess.nome;
+  c.bemVindo = sess.id;
+  S.db.ativaId = c.id; S.db.demoPapel = 'player';
+  salvar();
+  toast('Você entrou na mesa de ' + c.nome + '.', { tipo: 'sucesso' });
+  navegarPara('#/c/' + c.id + '/mesa');
+};
+H['convite-sair-outra'] = function (el) {
+  S.db.usuario = null; S.db.fila = []; S.db.conviteDe = null; S.db.demoPapel = 'visitante';
+  UI.conviteAviso = null;
+  salvar();
+  navegarPara('#/convite/' + encodeURIComponent(el.dataset.token));
+};
+/* ---- aceite com o Google (simulado: cria a conta e aceita o convite) ---- */
+H['convite-google'] = function (el) {
+  var token = el.dataset.token;
+  var ach = acharConvite(token);
+  if (!online()) { toast('Continuar com o Google precisa de conexão.', { tipo: 'erro' }); return; }
+  if (!ach || statusConvite(ach.convite) !== 'pendente') { navegarPara('#/convite/' + encodeURIComponent(token)); return; }
+  var c = ach.campanha, inv = ach.convite;
+  var email = inv.email ? String(inv.email).toLowerCase() : 'convidado@exemplo.com';
+  var box = document.getElementById('auth-google-msg');
+  if (S.db.usuarios.some(function (x) { return String(x.email).toLowerCase() === email; })) {
+    if (box) {
+      box.hidden = false;
+      box.innerHTML = convite409HTML(token);
+      var al = box.querySelector('[role="alert"]');
+      if (al) try { al.focus(); } catch (e) {}
+    }
+    return;
+  }
+  var nome = String(inv.note || email.split('@')[0] || 'Convidado').replace(/^\w/, function (l) { return l.toUpperCase(); });
+  var novo = { id: uid('u'), nome: nome, email: email, soGoogle: true };
+  S.db.usuarios.push(novo);
+  c.membros.push({ id: novo.id, nome: nome, papel: 'player', desde: hojeISO() });
+  inv.aceitoEm = agoraISO(); inv.aceitoPorNome = nome;
+  c.bemVindo = novo.id;
+  S.db.usuario = novo.id; S.db.demoPapel = 'player'; S.db.ativaId = c.id;
+  UI.conviteAviso = null;
+  salvar();
+  toast('Você entrou na mesa de ' + c.nome + ' (Google simulado).', { tipo: 'sucesso' });
+  navegarPara('#/c/' + c.id + '/mesa');
+};
+
+/* ------------------------------------------------------------- demo: convite por e-mail (G3) */
+function aplicarConvitePerfil(v) {
+  var c = campanhaPorId('cr') || S.db.campanhas[0];
+  if (!c) return;
+  var inv = convitePorId(c, 'inv-pendente');
+  if (!inv) return;
+  var iso = function (ms) { return new Date(ms).toISOString(); };
+  var base = new Date(inv.criadoEm).getTime();
+  inv.email = 'rafa@exemplo.com'; inv.note = 'Rafa'; inv.legado = false; inv.emailSent = true;
+  inv.aceitoEm = null; inv.revogadoEm = null; inv.resendAvailableAt = null; inv.aceitoPorNome = null;
+  inv.enviadoEm = iso(base); inv.lastSentAt = iso(base); inv.expiraEm = iso(base + 7 * 86400000);
+  v = (v === 'aceito' || v === 'revogado' || v === 'expirado' || v === 'legado') ? v : 'pendente';
+  if (v === 'aceito') { inv.aceitoEm = iso(base + 3600000); inv.aceitoPorNome = 'Rafa'; }
+  else if (v === 'revogado') { inv.revogadoEm = iso(base + 7200000); }
+  else if (v === 'expirado') { inv.expiraEm = iso(Date.now() - 3600000); }
+  else if (v === 'legado') {
+    inv.email = null; inv.note = null; inv.legado = true; inv.enviadoEm = null; inv.lastSentAt = null;
+    inv.emailSent = false; inv.expiraEm = iso(Date.now() + 3 * 86400000);
+  }
+  S.db.convitePerfil = v;
+  UI.conviteConfirmando = null;
+  salvar();
+}
+H['convite-perfil'] = function (el) {
+  aplicarConvitePerfil(el.dataset.v);
   fecharTodosDialogos();
-  navegarPara('#/convite/' + el.dataset.token);
+  var alvo = '#/c/' + (S.db.ativaId || 'cr') + '/campanha/convites';
+  if ((location.hash || '').indexOf('/campanha/convites') >= 0) render(); else navegarPara(alvo);
 };
-H['revogar-convite'] = function (el) {
-  var c = campanhaAtiva();
-  if (!online()) { toast('Revogar precisa de conexão.', { tipo: 'erro' }); return; }
-  c.convites.forEach(function (i) { if (i.token === el.dataset.token) i.revogado = true; });
-  salvar(); render(); toast('Convite revogado.', { tipo: 'info' });
+H['convite-erro'] = function (el) {
+  S.db.conviteErro = el.dataset.v || '';
+  salvar();
+  fecharTodosDialogos();
+  var alvo = '#/c/' + (S.db.ativaId || 'cr') + '/campanha/convites';
+  if ((location.hash || '').indexOf('/campanha/convites') >= 0) render(); else navegarPara(alvo);
+};
+H['convite-token'] = function (el) {
+  var v = el.dataset.v;
+  var token = 'convite-pendente';
+  var c = campanhaPorId('cr') || S.db.campanhas[0];
+  if (c) {
+    var p = (c.convites || []).filter(function (i) { return !conviteLegado(i) && statusConvite(i) === 'pendente'; })[0];
+    if (p) token = p.token;
+  }
+  var mapa = { valido: token, expirado: 'convite-expirado', revogado: 'convite-revogado', usado: 'convite-aceito', inventado: 'convite-invalido' };
+  S.db.usuario = null; S.db.demoPapel = 'visitante'; S.db.conviteDe = null; S.db.fila = [];
+  UI.conviteAviso = null; UI.demoEstado = 'normal';
+  salvar(); fecharTodosDialogos();
+  navegarPara('#/convite/' + (mapa[v] || token));
+};
+H['rot-convite-email'] = function () {
+  garantirCampanhaDemo();
+  aplicarConvitePerfil('pendente');
+  S.db.demoRede = 'online'; S.db.demoPapel = 'gm'; S.db.usuario = 'u-gm'; S.db.ativaId = 'cr';
+  UI.conviteEnviado = null; UI.conviteAviso = null; UI.conviteConfirmando = null;
+  UI.convitesLista = 'ok'; UI.demoEstado = 'normal';
+  salvar(); fecharTodosDialogos();
+  navegarPara('#/c/cr/campanha/convites');
 };
 F.renomear = function (f) {
   var c = campanhaAtiva();
@@ -8037,9 +8965,10 @@ function prepararRoteiro(papel, hash) {
   navegarPara(hash);
 }
 function tokenConviteValido(c) {
-  var inv = c.convites.filter(function (i) { return statusConvite(i) === 'valido'; })[0];
+  c.convites = c.convites || [];
+  var inv = c.convites.filter(function (i) { return !conviteLegado(i) && statusConvite(i) === 'pendente'; })[0];
   if (inv) return inv.token;
-  var novo = { token: 'vale-demo' + Math.floor(Math.random() * 900 + 100), criadoEm: agoraISO(), expiraEm: agoraMaisHoras(72), validadeH: 72, usadoPor: null, revogado: false };
+  var novo = novoConvite('convite@exemplo.com', null, 7);
   c.convites.push(novo); return novo.token;
 }
 H['rot-primeiro-uso'] = function () { fecharTodosDialogos(); reiniciarPrimeiroUso(); S.db.usuario = null; salvar(); navegarPara('#/primeiro-acesso'); };
@@ -8081,6 +9010,11 @@ H['rot-ajuda'] = function () {
   toast('Apontamentos religados: a Mesa mostra o de primeiro uso. O «?» abre Ajuda → Aparência (tema).', { tipo: 'info' });
 };
 
+
+/* pós-render (chamado por render()): religa as contagens de cooldown visíveis */
+function posRender(r) {
+  if (r && r.tela === 'campanha' && r.sub === 'convites') convitesPosRender();
+}
 
 /* =========================================================================
    12b · Splash de abertura (card S) — 1× por sessão, nunca bloqueia o app
@@ -8245,11 +9179,41 @@ var SPLASH = (function () {
     }
   });
 
+  /* ---------- Esc cancela a confirmação inline de revogar (C47) ---------- */
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape' || !UI.conviteConfirmando) return;
+    if (document.querySelector('dialog[open]')) return;
+    var el = document.querySelector('[data-act="convite-cancelar-revogar"][data-id="' + UI.conviteConfirmando + '"]');
+    if (!el) { UI.conviteConfirmando = null; return; }
+    ev.preventDefault();
+    H['convite-cancelar-revogar'](el);
+  });
+
+  /* ---------- convites (G3): refetch ao voltar o foco (sem polling) ---------- */
+  function convitesAoVoltarFoco() {
+    if (document.visibilityState === 'hidden') return;
+    var r = parseRota();
+    if (r.tela !== 'campanha' || r.sub !== 'convites') return;
+    if (!S.db.usuario || !online() || UI.demoEstado !== 'normal') return;
+    if ((UI.convitesLista || 'ok') !== 'ok') return;
+    var zona = document.getElementById('conv-zona');
+    var c = campanhaAtiva();
+    if (!zona || !c) return;
+    zona.innerHTML = convitesZonaHTML(c);
+    convitesPosRender();
+  }
+  window.addEventListener('focus', convitesAoVoltarFoco);
+  document.addEventListener('visibilitychange', convitesAoVoltarFoco);
+
   /* ---------- histórico / navegação ---------- */
   window.addEventListener('hashchange', function () {
     fecharTodosDialogos();
     UI.demoEstado = 'normal';
     UI.contaAviso = '';
+    UI.conviteAviso = null;
+    UI.conviteEnviado = null;
+    UI.conviteConfirmando = null;
+    UI.convitesLista = 'ok';
     render();
     var m = document.getElementById('app');
     if (m) m.setAttribute('data-rota', location.hash);
