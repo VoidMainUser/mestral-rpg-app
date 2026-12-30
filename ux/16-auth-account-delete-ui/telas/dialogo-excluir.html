@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diálogo destrutivo da conta · Mestral</title>
+<link rel="stylesheet" href="../css/account-delete-ui.css">
+<script>
+/* tema antes do primeiro paint (ADR-0009): ?tema=claro|escuro > localStorage.mestral.tema */
+(function(){try{
+  var q=new URLSearchParams(location.search).get('tema');
+  var t=q||localStorage.getItem('mestral.tema');
+  if(t==='claro') document.documentElement.setAttribute('data-tema','claro');
+  if(q) localStorage.setItem('mestral.tema', t==='claro'?'claro':'escuro');
+}catch(e){}})();
+</script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden">
+<symbol id="i-dado" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></symbol>
+<symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-sol" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
+<symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+<symbol id="i-seta-esquerda" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-circulo" viewBox="0 0 24 24"><path d="M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z"/></symbol>
+</svg>
+
+<div class="ms-auth ms-conta">
+<header class="ms-auth-topo"><a class="ms-auth-topo__marca" href="/" aria-label="Mestral — início"><svg class="ms-auth-topo__simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg><span class="ms-auth-topo__nome">Mestral</span></a><button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Tema: claro" data-btn-tema><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-sol"/></svg></button></header>
+<main class="ms-auth__principal">
+  <div class="ms-auth__cartao ms-conta__cartao">
+    <span class="ms-auth__marca"><svg class="ms-auth__marca-simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg><span class="ms-auth__marca-nome">Mestral</span></span>
+    <div class="ms-auth__cabeca"><p class="ms-auth__kicker">C39 · componente</p>
+    <h1 class="ms-auth__titulo" tabindex="-1">Diálogo destrutivo da conta</h1>
+    <p class="ms-auth__apoio">Componente do card E2 (fora do fluxo da conta — ED-26 fixa página). Abre com <code>showModal()</code>: foco inicial em [Cancelar], foco preso, <kbd>Esc</kbd> fecha e devolve o foco.</p></div>
+    <button type="button" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--destrutivo" id="abrir">Abrir diálogo destrutivo</button>
+    <p class="ms-nota" id="saida" role="status" aria-live="polite">O botão abre o diálogo.</p>
+  </div>
+</main>
+</div>
+<dialog class="ms-dialogo ms-dialogo--conta" id="dlg" aria-labelledby="dlg-titulo" aria-describedby="dlg-desc">
+  <div class="ms-dialogo__caixa">
+    <div class="ms-dialogo__cabeca">
+      <h2 class="ms-dialogo__titulo" id="dlg-titulo">Excluir minha conta?</h2>
+      <button type="button" class="ms-btn ms-btn--terciario ms-btn--icone" aria-label="Fechar" data-fechar><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="ms-dialogo__consequencia" id="dlg-desc"><b>Apaga na hora, sem volta:</b> sua conta, seus personagens e fichas, sua biblioteca de NPCs, seus convites e suas mensagens, sussurros e rolagens nas mesas em que você é jogador. Você sai de todos os aparelhos e de todas as mesas.</p>
+    <div class="ms-alerta ms-alerta--auth" role="alert" id="dlg-erro" hidden>
+      <svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-alerta"/></svg>
+      <div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">Senha atual incorreta. Nada foi apagado.</p></div>
+    </div>
+    <form class="ms-dialogo__form" novalidate>
+      <div class="ms-campo ms-campo-senha">
+        <label class="ms-campo__rotulo" for="d-senha">Senha atual</label>
+        <div class="ms-campo__controle">
+          <input class="ms-campo__entrada" id="d-senha" type="password" autocomplete="current-password" maxlength="200" aria-describedby="d-ajuda-senha">
+          <button type="button" class="ms-campo-senha__alternar" aria-pressed="false" aria-label="Mostrar senha" aria-controls="d-senha">Mostrar</button>
+        </div>
+        <p class="ms-campo__dica" id="d-ajuda-senha">Sua senha atual.</p>
+      </div>
+      <div class="ms-campo">
+        <label class="ms-campo__rotulo" for="d-excluir">Digite EXCLUIR</label>
+        <div class="ms-campo__controle">
+          <input class="ms-campo__entrada" id="d-excluir" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" aria-describedby="d-ajuda-excluir">
+        </div>
+        <p class="ms-campo__dica" id="d-ajuda-excluir">A palavra EXCLUIR, para você não excluir por engano.</p>
+      </div>
+      <p class="ms-falta" role="status" aria-live="polite" id="d-falta"></p>
+      <div class="ms-dialogo__acoes">
+        <button type="button" class="ms-btn ms-btn--48 ms-btn--secundario" autofocus data-fechar>Cancelar</button>
+        <button type="submit" class="ms-btn ms-btn--48 ms-btn--destrutivo" id="d-confirmar" disabled>Excluir minha conta</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  var b = document.querySelector('[data-btn-tema]');
+  function pintar(){
+    var claro = document.documentElement.getAttribute('data-tema') === 'claro';
+    if(!b) return;
+    b.setAttribute('aria-label', claro ? 'Tema: escuro' : 'Tema: claro');
+    b.innerHTML = '<svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#' + (claro ? 'i-lua' : 'i-sol') + '"/></svg>';
+  }
+  if(b){
+    b.addEventListener('click', function(){
+      var claro = document.documentElement.getAttribute('data-tema') === 'claro';
+      if(claro) document.documentElement.removeAttribute('data-tema');
+      else document.documentElement.setAttribute('data-tema', 'claro');
+      try{ localStorage.setItem('mestral.tema', claro ? 'escuro' : 'claro'); }catch(e){}
+      pintar();
+    });
+  }
+  pintar();
+  var h1 = document.querySelector('h1.ms-auth__titulo');
+  if(h1) h1.focus({preventScroll:true});
+  Array.prototype.forEach.call(document.querySelectorAll('.ms-campo-senha__alternar'), function(btn){
+    btn.addEventListener('click', function(){
+      var inp = document.getElementById(btn.getAttribute('aria-controls'));
+      if(!inp) return;
+      var mostrar = inp.type === 'password';
+      inp.type = mostrar ? 'text' : 'password';
+      btn.textContent = mostrar ? 'Ocultar' : 'Mostrar';
+      btn.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+      btn.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+    });
+  });
+  
+  var dlg = document.getElementById('dlg');
+  var saida = document.getElementById('saida');
+  var senha = document.getElementById('d-senha');
+  var excluir = document.getElementById('d-excluir');
+  var falta = document.getElementById('d-falta');
+  var btn = document.getElementById('d-confirmar');
+  function val(){
+    var miss = [];
+    if(!senha.value) miss.push('digitar a senha atual');
+    if(excluir.value.trim().toUpperCase() !== 'EXCLUIR') miss.push('digitar EXCLUIR');
+    falta.textContent = miss.length ? 'Falta: ' + miss.join(' · ') + '.' : '';
+    btn.disabled = miss.length > 0;
+  }
+  senha.addEventListener('input', val); excluir.addEventListener('input', val);
+  document.getElementById('abrir').addEventListener('click', function(){ dlg.showModal(); saida.textContent = 'Diálogo aberto — foco em [Cancelar].'; });
+  Array.prototype.forEach.call(dlg.querySelectorAll('[data-fechar]'), function(b){ b.addEventListener('click', function(){ dlg.close(); }); });
+  dlg.addEventListener('close', function(){ saida.textContent = 'Diálogo fechado — foco devolvido ao botão que abriu.'; });
+  dlg.querySelector('form').addEventListener('submit', function(e){ e.preventDefault(); saida.textContent = 'Envio simulado (componente) — nada foi apagado.'; });
+  val();
+
+})();
+</script>
+</body>
+</html>

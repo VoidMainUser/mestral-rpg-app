@@ -1,0 +1,280 @@
+/* =========================================================================
+   16 · Exclusão de conta — extensões do DS «Vela e tinta» (C33…C41)
+   -------------------------------------------------------------------------
+   Este bloco é concatenado ao ux/14-auth-ui/css/auth-ui.css no build
+   (ver 03-dossiers/gerar_catalogo.py) e vira css/account-delete-ui.css:
+     base  = 110 tokens + C1/C2/C17/C18/C23/C24–C32 (auth-ui.css, literal)
+     aqui  = 1 token novo + blocos do DS que o auth não trazia
+             (C1 destrutivo, C3 seleção, C7 cartão, C15 diálogo)
+             + os 9 componentes novos da exclusão (C33…C41)
+   Regras: zero hex fora dos blocos de token; zero CDN; alvo ≥ 44; ação 48;
+   foco 2 px com offset 2, nunca removido; claro = sobrescrita dos mesmos
+   tokens em [data-tema="claro"] (nada de componente duplicado).
+   ========================================================================= */
+
+/* =========================================================================
+   TOKEN NOVO (1) — o cartão da conta é mais largo que o do login
+   ========================================================================= */
+:root{
+  --largura-conta-cartao: 600px;   /* C33 · cartão da conta (E1 §2: ~560–600 px) */
+}
+
+/* =========================================================================
+   C1 · BOTÃO — variante destrutiva  [DS, copiado]
+   ========================================================================= */
+.ms-btn--destrutivo{ background: var(--cor-destrutivo); border-color: var(--cor-destrutivo-borda); color: var(--cor-texto-sobre-destrutivo); }
+.ms-btn--destrutivo:hover:not(:disabled):not([aria-disabled="true"]), .ms-btn--destrutivo.is-hover{ background: var(--cor-destrutivo-hover); }
+.ms-btn--destrutivo:active:not(:disabled):not([aria-disabled="true"]), .ms-btn--destrutivo.is-pressionado{ background: var(--cor-destrutivo-pressionado); transform: translateY(1px); }
+.ms-btn.is-carregando.ms-btn--destrutivo:hover{ background: var(--cor-destrutivo); }
+
+/* =========================================================================
+   C3 · SELEÇÃO (só o <select> que o aviso usa)  [DS, copiado]
+   ========================================================================= */
+.ms-selecao{
+  display: block; width: 100%; min-width: 0; max-width: 100%; min-height: var(--alvo-campo); padding: 0 44px 0 var(--esp-3); margin: 0;
+  background-color: var(--cor-superficie-2); color: var(--cor-texto);
+  border: 1px solid var(--cor-borda-campo); border-radius: var(--raio-md);
+  font-family: var(--fonte-ui); font-size: 16px; font-weight: var(--peso-medio); line-height: 1.4;
+  -webkit-appearance: none; appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c4b79e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 20px 20px;
+  text-overflow: ellipsis;
+}
+.ms-selecao:hover:not(:disabled):not(.is-desabilitado){ background-color: var(--cor-superficie-3); }
+.ms-selecao:disabled, .ms-selecao.is-desabilitado{ background-color: var(--cor-fundo); border-style: dashed; border-color: var(--cor-linha-forte); color: var(--cor-texto-desabilitado); cursor: not-allowed; }
+.ms-campo--erro .ms-selecao{ border-color: var(--cor-erro); box-shadow: inset 0 0 0 1px var(--cor-erro); }
+
+/* =========================================================================
+   C1 · BOTÃO — quebra de nome longo  [NOVO, deriva C1]
+   -------------------------------------------------------------------------
+   Nome de mesa de 120 chars dentro de botão: o DS usa white-space:nowrap,
+   que estouraria o quadro em 360 (ED-04). .ms-btn--quebra libera a quebra.
+   ========================================================================= */
+.ms-btn--quebra{ white-space: normal; overflow-wrap: anywhere; }
+
+/* =========================================================================
+   C2 · CAMPO — superfície do campo travado  [NOVO, ajuste sobre C2]
+   -------------------------------------------------------------------------
+   O DS pinta o campo :disabled com --cor-fundo (texto desabilitado fica
+   2,70:1 no claro). Aqui ele mantém --cor-superficie-2 (3,35:1 no claro /
+   4,07:1 no escuro — isento por WCAG 1.4.3, mas legível); a borda tracejada
+   e o texto desabilitado continuam dizendo «travado» (estado «enviando»).
+   ========================================================================= */
+.ms-campo__entrada:disabled, .ms-campo__entrada.is-desabilitado{ background: var(--cor-superficie-2); }
+
+/* =========================================================================
+   C7 · CARTÃO  [DS, copiado]
+   ========================================================================= */
+.ms-cartao{
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg);
+  padding: var(--esp-4); box-shadow: var(--sombra-1); color: var(--cor-texto);
+}
+.ms-cartao__titulo{ margin: 0 0 var(--esp-1); font-size: var(--t-lg); font-weight: var(--peso-forte); line-height: var(--lh-titulo); color: var(--cor-texto); }
+.ms-cartao__meta{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-cartao__linha{ display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3); }
+
+/* =========================================================================
+   C15 · DIÁLOGO / CONFIRMAÇÃO  [DS, copiado]
+   ========================================================================= */
+dialog.ms-dialogo{ max-width: min(var(--largura-dialogo), calc(100vw - 24px)); width: 100%; margin: auto; padding: 0; border: 0; background: transparent; color: var(--cor-texto); }
+dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
+html[data-tema="claro"] dialog.ms-dialogo::backdrop{ background: rgba(60,48,28,.42); }
+.ms-dialogo__caixa{
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha-forte); border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-3); padding: var(--esp-5); display: flex; flex-direction: column; gap: var(--esp-3); width: 100%;
+}
+.ms-dialogo__cabeca{ display: flex; align-items: flex-start; justify-content: space-between; gap: var(--esp-3); }
+.ms-dialogo__titulo{ margin: 0; text-wrap: balance; font-family: var(--fonte-titulo); font-size: var(--t-xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-dialogo__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); }
+.ms-dialogo__texto b{ color: var(--cor-texto); }
+.ms-dialogo__consequencia{ margin: 0; padding: var(--esp-3); border-radius: var(--raio-md); background: var(--cor-erro-fundo); border: 1px solid var(--cor-erro-borda); color: var(--cor-erro); font-size: var(--t-sm); line-height: 1.5; }
+.ms-dialogo__acoes{ display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--esp-2); margin-top: var(--esp-2); }
+.ms-dialogo__acoes .ms-btn{ flex: 1 1 auto; }
+
+/* =========================================================================
+   C33 · MOLDURA DE TELA DE CONTA  [NOVO — deriva C24]
+   -------------------------------------------------------------------------
+   Mesmo DOM nos dois viewports. Reusa .ms-auth/.ms-auth-topo/.ms-auth__principal
+   e o cartão C24; só o cartão fica mais largo (--largura-conta-cartao 600 px,
+   E1 §2.5) e ganha seções separadas por linha. O h1 é o mesmo (tabindex=-1).
+   ========================================================================= */
+.ms-conta__cartao{ max-width: var(--largura-conta-cartao); gap: var(--esp-4); }
+.ms-conta__cabeca{ display: flex; flex-direction: column; gap: 6px; }
+.ms-conta__voltar{ align-self: flex-start; }
+.ms-conta__voltar svg{ width: 20px; height: 20px; flex: none; }
+.ms-conta__rodape{
+  margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--esp-2);
+  font-size: var(--t-sm); color: var(--cor-texto-3);
+}
+.ms-nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+.ms-nota b{ color: var(--cor-texto-2); font-weight: var(--peso-forte); }
+
+/* identidade (SC-01) */
+.ms-conta-id{ display: flex; align-items: center; gap: var(--esp-3); }
+.ms-conta-id__avatar{
+  display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 50%;
+  background: var(--cor-primaria-suave); border: 1px solid var(--cor-primaria); color: var(--cor-primaria);
+  font-family: var(--fonte-titulo); font-size: var(--t-xl); font-weight: var(--peso-maximo); line-height: 1;
+}
+.ms-conta-id__nome{ margin: 0; font-size: var(--t-lg); font-weight: var(--peso-forte); line-height: var(--lh-titulo); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-conta-id__email{ margin: 0; font-family: var(--fonte-dado); font-size: var(--t-sm); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+
+/* seção (h2 + conteúdo) — SC-02 */
+.ms-conta-sec{ display: flex; flex-direction: column; gap: var(--esp-3); padding-top: var(--esp-4); border-top: 1px solid var(--cor-linha); }
+.ms-conta-sec__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto); letter-spacing: -.005em;
+}
+.ms-conta-sec__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-conta-sec__texto b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+
+/* =========================================================================
+   C34 · ZONA DE PERIGO  [NOVO]
+   -------------------------------------------------------------------------
+   O perigo não é a cor: é um h2 com o nome do que acontece, um divisor mais
+   forte, o texto «Não tem volta.» em negrito e um botão destrutivo que NUNCA
+   é primário. Ícone decorativo (aria-hidden). Vem depois de tudo na página.
+   ========================================================================= */
+.ms-perigo{
+  display: flex; flex-direction: column; gap: var(--esp-3);
+  margin-top: var(--esp-2); padding-top: var(--esp-5); border-top: 1px solid var(--cor-linha-forte);
+}
+.ms-perigo__titulo{
+  display: flex; align-items: center; gap: var(--esp-2); margin: 0;
+  font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto);
+}
+.ms-perigo__titulo svg{ width: 20px; height: 20px; flex: none; color: var(--cor-destrutivo-borda); }
+.ms-perigo__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-perigo__texto b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-perigo__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+
+/* =========================================================================
+   C35 · LISTA DE CONSEQUÊNCIAS  [NOVO]
+   -------------------------------------------------------------------------
+   «O que é apagado» e «O que não é apagado»: marcador redondo decorativo
+   (::before), termo em negrito, texto em --cor-texto-2. Sem cartão: a lista
+   mora direto na coluna (o cartão é a página).
+   ========================================================================= */
+.ms-conseq{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conseq__item{
+  position: relative; padding-left: var(--esp-5);
+  font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere;
+}
+.ms-conseq__item b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-conseq__item::before{
+  content: ""; position: absolute; left: 4px; top: .62em; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--cor-texto-3);
+}
+
+/* =========================================================================
+   C36 · CARTÃO DE MESA NO AVISO  [NOVO — deriva C7]
+   -------------------------------------------------------------------------
+   Um cartão por vínculo (mestre primeiro, depois jogador, cada um por nome).
+   No 360 fica sobre --cor-fundo → superfície-1; em ≥ 720 (dentro do cartão da
+   página, que já é S1) sobe para superfície-2 para não sumir.
+   ========================================================================= */
+.ms-mesa{
+  display: flex; flex-direction: column; gap: var(--esp-3); padding: var(--esp-4); min-width: 0;
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-md);
+}
+.ms-mesa__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-mesa__texto b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-mesa__campo{ display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ms-mesa__campo .ms-campo__rotulo{ overflow-wrap: anywhere; }
+
+/* =========================================================================
+   C37 · LINHA «Falta: …»  [NOVO]
+   -------------------------------------------------------------------------
+   <p class="ms-falta" role="status" aria-live="polite">. Vazia quando nada
+   falta (visibility:hidden reserva a altura — sem pulo de layout). O texto é
+   a razão de o botão estar desabilitado (nunca botão mudo).
+   ========================================================================= */
+.ms-falta{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-falta:empty{ visibility: hidden; min-height: 20px; }
+.ms-falta b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+
+/* =========================================================================
+   C38 · BLOCO «CONFIRMAR A EXCLUSÃO»  [NOVO]
+   -------------------------------------------------------------------------
+   A última seção da página SC-02: alerta de erro da ação (role=alert, acima
+   dos campos), introdução, campos (C26 senha ou e-mail + EXCLUIR), linha
+   «Falta: …» (C37) e as duas ações — [Cancelar] ANTES do destrutivo no DOM.
+   No 360 empilham (largura total, 12 px de folga); em ≥ 720 lado a lado.
+   ========================================================================= */
+.ms-confirmar{
+  display: flex; flex-direction: column; gap: var(--esp-3);
+  padding-top: var(--esp-5); border-top: 1px solid var(--cor-linha-forte); scroll-margin-top: var(--esp-5);
+}
+.ms-confirmar__introducao{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); }
+.ms-confirmar__introducao b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-confirmar__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-confirmar__acoes .ms-btn{ width: 100%; }
+.ms-confirmar__enviando{ display: inline-flex; align-items: center; gap: var(--esp-2); }
+
+/* =========================================================================
+   C39 · DIÁLOGO DESTRUTIVO DA CONTA  [NOVO — deriva C15]
+   -------------------------------------------------------------------------
+   Mesma caixa do C15 com o campo de confirmação (senha atual ou e-mail +
+   EXCLUIR), a linha «Falta: …» (C37) e o alerta de erro (C28) dentro da
+   caixa. <dialog> nativo: foco preso, Esc fecha, foco devolvido ao abridor;
+   foco inicial em [Cancelar] (autofocus). NÃO é usado no fluxo da conta —
+   E1/ED-26 fixa página (ver 02-analysis/01-componentes-novos.md §C39).
+   ========================================================================= */
+.ms-dialogo--conta .ms-dialogo__acoes{ flex-direction: column; }
+.ms-dialogo--conta .ms-dialogo__acoes .ms-btn{ width: 100%; }
+.ms-dialogo--conta .ms-dialogo__form{ display: flex; flex-direction: column; gap: var(--esp-3); }
+dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
+@media (min-width: 560px){
+  .ms-dialogo--conta .ms-dialogo__acoes{ flex-direction: row; justify-content: flex-end; }
+  .ms-dialogo--conta .ms-dialogo__acoes .ms-btn{ width: auto; flex: 1 1 auto; }
+}
+
+/* =========================================================================
+   C40 · TELA FINAL «CONTA EXCLUÍDA»  [NOVO]
+   -------------------------------------------------------------------------
+   SC-03: selo de sucesso (forma ✓ + cor), corpo, eco do e-mail em banner de
+   status (C29), [Entrar] primário e o link para criar outra conta. Pública.
+   ========================================================================= */
+.ms-fim{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-fim__topo{ display: flex; align-items: flex-start; gap: var(--esp-3); }
+.ms-fim__selo{
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none;
+  border-radius: 50%; background: var(--cor-sucesso-fundo); border: 1px solid var(--cor-sucesso-borda); color: var(--cor-sucesso);
+}
+.ms-fim__selo svg{ width: 22px; height: 22px; }
+.ms-fim__acoes{ display: flex; flex-direction: column; gap: var(--esp-2); margin-top: var(--esp-2); }
+.ms-fim__acoes .ms-btn-link{ align-self: flex-start; }
+
+/* =========================================================================
+   C41 · DELTAS — cartão da conta (/campanhas) e bloco Conta (Ajuda)  [NOVO]
+   -------------------------------------------------------------------------
+   O delta mínimo do E1 §4.2: [Sua conta] (secundário, 48) ANTES de [Sair];
+   na Ajuda, o mesmo botão no bloco «Conta». Nada de exclusão nessas telas.
+   ========================================================================= */
+.ms-cartao-conta{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-cartao-conta__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-cartao-conta__acoes .ms-btn{ width: 100%; }
+
+/* =========================================================================
+   >= 720 px (container query sobre .ms-auth — o quadro do catálogo responde à
+   largura da TELA, não à da janela)
+   ========================================================================= */
+@container (min-width: 720px){
+  /* ritmo compacto em ≥ 720: SC-01 e SC-03 têm de caber em 720 px sem rolagem (ED-03) */
+  .ms-auth__principal{ padding: var(--esp-3) var(--esp-5) var(--esp-3); }
+  .ms-conta__cartao{ gap: var(--esp-3); padding: var(--esp-4); }
+  .ms-conta__cartao .ms-auth__marca{ margin-bottom: 0; }
+  .ms-perigo{ margin-top: 0; padding-top: var(--esp-4); }
+  .ms-conta__rodape{ margin-top: 0; }
+  .ms-conta-sec{ gap: var(--esp-3); padding-top: var(--esp-5); }
+  .ms-conta-sec__titulo{ font-size: var(--t-xl); }
+  .ms-mesa{ background: var(--cor-superficie-2); padding: var(--esp-5); }
+  .ms-confirmar{ padding-top: var(--esp-6); }
+  .ms-confirmar__acoes{ flex-direction: row; justify-content: flex-end; }
+  .ms-confirmar__acoes .ms-btn{ width: auto; flex: 1 1 0; }
+  .ms-cartao-conta__acoes{ flex-direction: row; }
+  .ms-cartao-conta__acoes .ms-btn{ width: auto; flex: 1 1 0; }
+  .ms-fim__acoes{ flex-direction: row; align-items: center; flex-wrap: wrap; gap: var(--esp-4); }
+  .ms-fim__acoes .ms-btn{ width: auto; min-width: 220px; }
+}

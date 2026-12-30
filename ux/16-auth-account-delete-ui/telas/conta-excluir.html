@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Excluir minha conta · Mestral</title>
+<link rel="stylesheet" href="../css/account-delete-ui.css">
+<script>
+/* tema antes do primeiro paint (ADR-0009): ?tema=claro|escuro > localStorage.mestral.tema */
+(function(){try{
+  var q=new URLSearchParams(location.search).get('tema');
+  var t=q||localStorage.getItem('mestral.tema');
+  if(t==='claro') document.documentElement.setAttribute('data-tema','claro');
+  if(q) localStorage.setItem('mestral.tema', t==='claro'?'claro':'escuro');
+}catch(e){}})();
+</script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden">
+<symbol id="i-dado" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></symbol>
+<symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-sol" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
+<symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+<symbol id="i-seta-esquerda" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-circulo" viewBox="0 0 24 24"><path d="M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z"/></symbol>
+</svg>
+<div class="ms-auth ms-conta" data-tela="SC-02"><header class="ms-auth-topo"><a class="ms-auth-topo__marca" href="/" aria-label="Mestral — início"><svg class="ms-auth-topo__simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg><span class="ms-auth-topo__nome">Mestral</span></a><button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Tema: claro" data-btn-tema><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-sol"/></svg></button></header><main class="ms-auth__principal"><div class="ms-auth__cartao ms-conta__cartao"><span class="ms-auth__marca"><svg class="ms-auth__marca-simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg><span class="ms-auth__marca-nome">Mestral</span></span><div class="ms-auth__cabeca"><p class="ms-auth__kicker">Sua conta · Léo</p><h1 class="ms-auth__titulo" tabindex="-1">Excluir minha conta</h1><p class="ms-auth__apoio">Apaga a sua conta e o que é seu. <b>Não tem volta.</b> Veja com calma o que acontece antes de confirmar.</p></div><a class="ms-btn-link ms-conta__voltar" href="/conta"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"/></svg> Sua conta</a><section class="ms-conta-sec" aria-labelledby="h-apagado"><h2 class="ms-conta-sec__titulo" id="h-apagado">O que é apagado</h2><ul class="ms-conseq"><li class="ms-conseq__item"><b>Sua conta:</b> seu nome, seu e-mail, sua senha e o acesso pelo Google.</li><li class="ms-conseq__item"><b>Todos os aparelhos:</b> você sai de onde estiver conectado.</li><li class="ms-conseq__item"><b>Seus personagens e fichas,</b> com os retratos.</li><li class="ms-conseq__item"><b>Sua biblioteca de NPCs</b> e os convites que você criou.</li><li class="ms-conseq__item"><b>Suas mensagens, sussurros e rolagens</b> nas mesas em que você é jogador.</li><li class="ms-conseq__item">Os sussurros com você são apagados dos dois lados — eles já expiravam em 30 dias.</li></ul></section><section class="ms-conta-sec" aria-labelledby="h-mesas"><h2 class="ms-conta-sec__titulo" id="h-mesas">Suas mesas</h2><div class="ms-mesa"><p class="ms-mesa__texto">Em «Crônicas do Vale» você é <b>mestre</b> e há 3 outras pessoas. A mesa continua — fichas, notas, sessões, handouts e o feed ficam como estão — e o seu nome nesses lugares vira <b>«Conta excluída»</b>. Escolha quem passa a ser o mestre:</p><div class="ms-mesa__campo"><label class="ms-campo__rotulo" for="sel-m1">Quem passa a ser mestre em «Crônicas do Vale»</label><select class="ms-selecao" id="sel-m1" aria-required="true"><option value="">— Escolha —</option><option value="0">Ana</option><option value="1">Bruno</option><option value="2">Carla</option></select></div></div><div class="ms-mesa"><p class="ms-mesa__texto">Em «Mesa do Rafa» você é <b>jogador</b>. Você sai da mesa; seu personagem <b>Thorin</b> sai das fichas; suas mensagens e rolagens saem do feed. A mesa continua com o mestre e os outros jogadores.</p></div><div class="ms-mesa"><p class="ms-mesa__texto">Em «One-shot» você é o <b>único membro</b>. A mesa inteira é apagada: fichas, notas, sessões, combate, convites e o feed.</p></div></section><section class="ms-conta-sec" aria-labelledby="h-nao-apagado"><h2 class="ms-conta-sec__titulo" id="h-nao-apagado">O que não é apagado</h2><ul class="ms-conseq"><li class="ms-conseq__item">Os dados das outras pessoas nas mesas que continuam: as fichas delas, as mensagens, as notas e as sessões.</li><li class="ms-conseq__item">As cópias de segurança do servidor: elas expiram sozinhas em até 90 dias e não servem para trazer sua conta de volta.</li><li class="ms-conseq__item">Não guardamos seu nome nem seu e-mail depois de excluir. Sobram só registros técnicos de funcionamento e segurança, sem os seus dados.</li></ul><p class="ms-conta-sec__texto">Detalhes na <a class="ms-btn-link ms-btn-link--sm" href="/privacidade">Política de Privacidade</a>.</p></section><section class="ms-conta-sec" aria-labelledby="h-export"><h2 class="ms-conta-sec__titulo" id="h-export">Quer guardar uma cópia antes?</h2><p class="ms-conta-sec__texto">Em «Crônicas do Vale», você pode baixar a mesa inteira em JSON, como em Ajustes.</p><button type="button" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario ms-btn--quebra">Exportar «Crônicas do Vale» (JSON)</button><p class="ms-conta-sec__texto">Em «One-shot», você pode baixar a mesa inteira em JSON, como em Ajustes.</p><button type="button" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario ms-btn--quebra">Exportar «One-shot» (JSON)</button><p class="ms-nota">Não vão: sussurros, convites, senhas e códigos.</p><p class="ms-nota">Baixar a cópia não exclui nada — a exclusão é só no botão lá embaixo.</p></section><section class="ms-confirmar" aria-labelledby="h-confirmar" data-ancora-alvo="confirmar"><h2 class="ms-conta-sec__titulo" id="h-confirmar">Confirmar a exclusão</h2><p class="ms-confirmar__introducao"><b>Não tem volta.</b> Para liberar o botão, confirme que é você e digite <b>EXCLUIR</b>.</p><form class="ms-auth__form" novalidate><div class="ms-campo ms-campo-senha"><label class="ms-campo__rotulo" for="f-senha">Senha atual</label><div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-senha" name="senha" type="password" autocomplete="current-password" maxlength="200" value="" aria-describedby="ajuda-senha"><button type="button" class="ms-campo-senha__alternar" aria-pressed="false" aria-label="Mostrar senha" aria-controls="f-senha">Mostrar</button></div><p class="ms-campo__dica" id="ajuda-senha">Sua senha atual.</p></div><div class="ms-campo"><label class="ms-campo__rotulo" for="f-excluir">Digite EXCLUIR</label><div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-excluir" name="confirm" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" autocorrect="off" maxlength="20" value="" aria-describedby="ajuda-excluir"></div><p class="ms-campo__dica" id="ajuda-excluir">A palavra EXCLUIR, para você não excluir por engano.</p></div><p class="ms-falta" role="status" aria-live="polite">Falta: digitar a senha atual · digitar EXCLUIR · escolher quem passa a ser mestre em «Crônicas do Vale».</p><div class="ms-confirmar__acoes"><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario ms-btn--quebra" href="/conta">Cancelar</a><button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--destrutivo ms-btn--quebra" disabled>Excluir minha conta</button></div></form></section></div></main></div>
+<script>
+(function(){
+  var b = document.querySelector('[data-btn-tema]');
+  function pintar(){
+    var claro = document.documentElement.getAttribute('data-tema') === 'claro';
+    if(!b) return;
+    b.setAttribute('aria-label', claro ? 'Tema: escuro' : 'Tema: claro');
+    b.innerHTML = '<svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#' + (claro ? 'i-lua' : 'i-sol') + '"/></svg>';
+  }
+  if(b){
+    b.addEventListener('click', function(){
+      var claro = document.documentElement.getAttribute('data-tema') === 'claro';
+      if(claro) document.documentElement.removeAttribute('data-tema');
+      else document.documentElement.setAttribute('data-tema', 'claro');
+      try{ localStorage.setItem('mestral.tema', claro ? 'escuro' : 'claro'); }catch(e){}
+      pintar();
+    });
+  }
+  pintar();
+  var h1 = document.querySelector('h1.ms-auth__titulo');
+  if(h1) h1.focus({preventScroll:true});
+  Array.prototype.forEach.call(document.querySelectorAll('.ms-campo-senha__alternar'), function(btn){
+    btn.addEventListener('click', function(){
+      var inp = document.getElementById(btn.getAttribute('aria-controls'));
+      if(!inp) return;
+      var mostrar = inp.type === 'password';
+      inp.type = mostrar ? 'text' : 'password';
+      btn.textContent = mostrar ? 'Ocultar' : 'Mostrar';
+      btn.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+      btn.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+    });
+  });
+  
+  /* Demo local (sem servidor): a linha «Falta: …» e o botão seguem as duas travas do E1 §2.5. */
+  var fSenha = document.getElementById('f-senha');
+  var fExcluir = document.getElementById('f-excluir');
+  var sels = Array.prototype.slice.call(document.querySelectorAll('.ms-selecao'));
+  var falta = document.querySelector('.ms-falta');
+  var btnExcluir = document.querySelector('.ms-confirmar .ms-btn--destrutivo');
+  var form = document.querySelector('.ms-confirmar form');
+  function validar(){
+    var miss = [];
+    if(fSenha && !fSenha.value) miss.push('digitar a senha atual');
+    if(fExcluir && fExcluir.value.trim().toUpperCase() !== 'EXCLUIR') miss.push('digitar EXCLUIR');
+    sels.forEach(function(s){
+      if(!s.value){
+        var lab = document.querySelector('label[for="' + s.id + '"]');
+        miss.push('escolher quem passa a ser mestre em ' + (lab ? '«' + lab.textContent.replace(/^Quem passa a ser mestre em /, '') : 'uma mesa'));
+      }
+    });
+    if(falta) falta.textContent = miss.length ? 'Falta: ' + miss.join(' · ') + '.' : '';
+    if(btnExcluir) btnExcluir.disabled = miss.length > 0;
+    if(fSenha) fSenha.setAttribute('aria-invalid', fSenha.value ? 'false' : 'true');
+  }
+  if(fSenha) fSenha.addEventListener('input', validar);
+  if(fExcluir) fExcluir.addEventListener('input', validar);
+  sels.forEach(function(s){ s.addEventListener('change', validar); });
+  if(form) form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(btnExcluir && btnExcluir.disabled) return;
+    form.setAttribute('aria-busy', 'true');
+    btnExcluir.classList.add('is-carregando');
+    btnExcluir.disabled = true;
+    btnExcluir.innerHTML = '<span class="ms-girando" aria-hidden="true"></span>Excluindo…<span class="ms-sr"> Excluir minha conta</span>';
+    Array.prototype.forEach.call(form.querySelectorAll('input, select, button, a'), function(c){ c.setAttribute('disabled', 'disabled'); });
+    setTimeout(function(){ location.href = 'conta-excluida.html'; }, 900);
+  });
+  validar();
+
+})();
+</script>
+</body>
+</html>

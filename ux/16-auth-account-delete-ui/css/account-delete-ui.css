@@ -1,0 +1,919 @@
+/* =========================================================================
+   16 · Exclusão de conta — «Vela e tinta»
+   -------------------------------------------------------------------------
+   Fonte única de CSS deste pacote. Gerado por 03-dossiers/gerar_catalogo.py:
+     [1] ux/14-auth-ui/css/auth-ui.css  (110 tokens + C1/C2/C17/C18/C23/C24–C32)
+     [2] ux/16-auth-account-delete-ui/css/extensoes-ds.css
+         (1 token novo + C1 destrutivo/C3 seleção/C7 cartão/C15 diálogo + C33–C41)
+   Consumido por index.html (catálogo) e telas/*.html (amostras standalone).
+   Zero hex fora dos blocos de token; zero CDN; sem fontes externas.
+   ========================================================================= */
+
+/* =========================================================================
+   14 · Auth UI — «Vela e tinta» (login v2: Google, criar conta, recuperação)
+   -------------------------------------------------------------------------
+   Fonte única de CSS deste pacote. Consumido por:
+     · index.html          (catálogo: componentes + telas 1:1)
+     · telas/*.html        (amostras standalone, ?tema=claro)
+   Regras herdadas de ux/05-design-system (ADR-0006 / ADR-0009):
+     · escuro = :root (padrão); claro = sobrescrita dos MESMOS nomes de token
+       em html[data-tema="claro"] (aqui também em [data-tema="claro"], para o
+       alternador por quadro do catálogo). Nenhum componente é duplicado.
+     · zero hex fora dos blocos de token; zero CDN / fonte externa / imagem
+       remota; ícones = sprite SVG inline (auth-ui-sprite.svg, <use>).
+     · alvo mínimo 44×44; ação 48; foco 2 px com offset 2, nunca removido.
+   Blocos copiados literalmente do DS (C1, C2, C17, C18, C23) estão marcados
+   com «[DS]». Componentes novos do login v2: C24…C32 (marcados «[NOVO]»).
+   ========================================================================= */
+
+/* =========================================================================
+   TOKENS — escuro (padrão)  [DS :root, 100 tokens]
+   ========================================================================= */
+:root{
+  /* ---------- COR · superfícies ---------- */
+  --cor-fundo: #12100d;
+  --cor-superficie-1: #1c1915;
+  --cor-superficie-2: #26221c;
+  --cor-superficie-3: #332d24;
+  --cor-superficie-selecionada: #3a2f1c;
+  --cor-linha: #3d362c;
+  --cor-linha-forte: #7d6f58;
+  --cor-borda-campo: #8a7b62;
+
+  /* ---------- COR · texto ---------- */
+  --cor-texto: #f2e8d5;
+  --cor-texto-2: #c4b79e;
+  --cor-texto-3: #a3967e;
+  --cor-texto-desabilitado: #8b806d;
+  --cor-texto-sobre-primaria: #1b1405;
+  --cor-texto-sobre-destrutivo: #ffffff;
+
+  /* ---------- COR · ação e marca ---------- */
+  --cor-primaria: #f0b24a;
+  --cor-primaria-hover: #f7c468;
+  --cor-primaria-pressionada: #d29a3a;
+  --cor-primaria-suave: #3a2f1c;
+  --cor-destrutivo: #b23a31;
+  --cor-destrutivo-hover: #c1483f;
+  --cor-destrutivo-pressionado: #97302a;
+  --cor-destrutivo-borda: #e8847a;
+  --cor-foco: #9bd4ff;
+
+  /* ---------- COR · semântica ---------- */
+  --cor-sucesso: #85d6a3;
+  --cor-sucesso-fundo: #16281f;
+  --cor-sucesso-borda: #3f7d5e;
+  --cor-aviso: #f4c66a;
+  --cor-aviso-fundo: #2b2415;
+  --cor-aviso-borda: #8a6f33;
+  --cor-erro: #ff9c90;
+  --cor-erro-fundo: #2c1614;
+  --cor-erro-borda: #b04a41;
+  --cor-info: #9bd4ff;
+  --cor-info-fundo: #14222e;
+  --cor-info-borda: #3d6e8f;
+
+  /* ---------- COR · participantes ---------- */
+  --cor-participante-1: #ffb86b;
+  --cor-participante-2: #a5d68a;
+  --cor-participante-3: #82c9f0;
+  --cor-participante-4: #d9a3ec;
+  --cor-participante-5: #ecd27f;
+  --cor-participante-6: #ff9e9e;
+
+  /* ---------- TIPOGRAFIA ---------- */
+  --fonte-titulo: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+  --fonte-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-dado: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", "Courier New", monospace;
+  --t-xs: 12px;
+  --t-sm: 13px;
+  --t-md: 15px;
+  --t-lg: 17px;
+  --t-xl: 20px;
+  --t-2xl: 26px;
+  --t-3xl: 34px;
+  --t-num: 30px;
+  --lh-apertada: 1.2;
+  --lh-titulo: 1.3;
+  --lh-corpo: 1.5;
+  --lh-leitura: 1.65;
+  --peso-normal: 400;
+  --peso-medio: 500;
+  --peso-forte: 600;
+  --peso-maximo: 700;
+  --esp-letra-kicker: 0.08em;
+
+  /* ---------- ESPAÇAMENTO (base 4) ---------- */
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-5: 20px;
+  --esp-6: 24px;
+  --esp-7: 32px;
+  --esp-8: 40px;
+  --esp-9: 48px;
+  --esp-10: 64px;
+
+  /* ---------- RAIO ---------- */
+  --raio-xs: 4px;
+  --raio-sm: 6px;
+  --raio-md: 10px;
+  --raio-lg: 14px;
+  --raio-pilula: 999px;
+
+  /* ---------- SOMBRA / ELEVAÇÃO ---------- */
+  --sombra-1: 0 1px 2px rgba(0,0,0,.45);
+  --sombra-2: 0 6px 16px rgba(0,0,0,.5);
+  --sombra-3: 0 16px 40px rgba(0,0,0,.6);
+
+  /* ---------- MOVIMENTO ---------- */
+  --dur-rapida: 120ms;
+  --dur-media: 180ms;
+  --dur-lenta: 280ms;
+  --ease-saida: cubic-bezier(.2,.7,.3,1);
+  --ease-entrada: cubic-bezier(.4,0,1,1);
+  --ease-padrao: cubic-bezier(.4,0,.2,1);
+
+  /* ---------- MEDIDAS FIXAS ---------- */
+  --alvo-min: 44px;
+  --alvo-campo: 48px;
+  --altura-cabecalho: 56px;
+  --altura-aba-celular: 56px;
+  --altura-aba-desktop: 48px;
+  --largura-coluna: 880px;
+  --largura-dialogo: 520px;
+  --splash-simbolo: 96px;
+  --splash-duracao: 1000ms;
+
+  /* ---------- CAMADAS ---------- */
+  --z-banner: 10;
+  --z-compositor: 20;
+  --z-dock: 30;
+  --z-dialogo: 50;
+  --z-toast: 60;
+  --z-splash: 70;
+
+  /* =====================================================================
+     TOKENS NOVOS DO AUTH (U2) — só o que faltava. 10 no escuro, 5 no claro.
+     ===================================================================== */
+
+  /* C24 · cartão de auth — medida (U1: coluna de ~400–440 px) */
+  --largura-auth-cartao: 440px;
+
+  /* C25 · botão «Continuar com o Google» — superfície de MARCA do Google
+     (diretrizes Google Identity: variante «outlined», tema escuro:
+     fundo #131314, borda #8E918F, texto #E3E3E3). NÃO é a cor de ação
+     do produto (âmbar); é a superfície fixada pela marca do provedor. */
+  --cor-google-fundo: #131314;
+  --cor-google-fundo-hover: #1f1f20;
+  --cor-google-fundo-press: #2a2a2b;
+  --cor-google-borda: #8e918f;
+  --cor-google-texto: #e3e3e3;
+
+  /* C25 · símbolo G — 4 cores oficiais do logotipo Google (não mudam
+     com o tema; logotipo é isento de AA — WCAG 1.4.3) */
+  --cor-google-azul: #4285f4;
+  --cor-google-verde: #34a853;
+  --cor-google-amarelo: #fbbc05;
+  --cor-google-vermelho: #ea4335;
+}
+
+/* =========================================================================
+   TEMA CLARO — sobrescrita dos MESMOS tokens  [DS 44 tokens + 6 novos]
+   ========================================================================= */
+html[data-tema="claro"], [data-tema="claro"]{
+  /* superfícies — papel quente */
+  --cor-fundo: #ece3d0;
+  --cor-superficie-1: #faf5e9;
+  --cor-superficie-2: #fffcf4;
+  --cor-superficie-3: #e4d9c1;
+  --cor-superficie-selecionada: #f7e7c2;
+  --cor-linha: #d6c9ae;
+  --cor-linha-forte: #8a7a5f;
+  --cor-borda-campo: #75664c;
+
+  /* texto */
+  --cor-texto: #1f180e;
+  --cor-texto-2: #473d2e;
+  --cor-texto-3: #615642;
+  --cor-texto-desabilitado: #958974;
+  --cor-texto-sobre-primaria: #fffdf7;
+  --cor-texto-sobre-destrutivo: #ffffff;
+
+  /* ação */
+  --cor-primaria: #82540a;
+  --cor-primaria-hover: #6c4505;
+  --cor-primaria-pressionada: #573703;
+  --cor-primaria-suave: #f7e7c2;
+  --cor-destrutivo: #b23a31;
+  --cor-destrutivo-hover: #c1483f;
+  --cor-destrutivo-pressionado: #97302a;
+  --cor-destrutivo-borda: #b23a31;
+  --cor-foco: #1f5f99;
+
+  /* semântica */
+  --cor-sucesso: #1e6b3f;
+  --cor-sucesso-fundo: #e3f2e7;
+  --cor-sucesso-borda: #3f8a5e;
+  --cor-aviso: #7a5200;
+  --cor-aviso-fundo: #fbf0d2;
+  --cor-aviso-borda: #a8791f;
+  --cor-erro: #9b2c22;
+  --cor-erro-fundo: #fbe4e0;
+  --cor-erro-borda: #b85248;
+  --cor-info: #1b5a86;
+  --cor-info-fundo: #e2eef8;
+  --cor-info-borda: #3f7fa8;
+
+  /* participantes */
+  --cor-participante-1: #8a4a00;
+  --cor-participante-2: #3c6b1f;
+  --cor-participante-3: #155f86;
+  --cor-participante-4: #6f3d85;
+  --cor-participante-5: #6b5400;
+  --cor-participante-6: #99403f;
+
+  /* sombras */
+  --sombra-1: 0 1px 2px rgba(60,45,20,.16);
+  --sombra-2: 0 6px 16px rgba(60,45,20,.20);
+  --sombra-3: 0 16px 40px rgba(60,45,20,.24);
+
+  /* C25 · Google — variante clara da diretriz (fundo #FFFFFF, borda
+     #747775, texto #1F1E1E). O G mantém as 4 cores oficiais. */
+  --cor-google-fundo: #ffffff;
+  --cor-google-fundo-hover: #f8f9fa;
+  --cor-google-fundo-press: #eef0f1;
+  --cor-google-borda: #747775;
+  --cor-google-texto: #1f1e1e;
+}
+html[data-tema="claro"]{ color-scheme: light; }
+[data-tema="claro"]{ color-scheme: light; }
+
+/* =========================================================================
+   BASE
+   ========================================================================= */
+*, *::before, *::after{ box-sizing: border-box; }
+html{ color-scheme: dark; -webkit-text-size-adjust: 100%; }
+body{
+  margin: 0; background: var(--cor-fundo); color: var(--cor-texto);
+  font-family: var(--fonte-ui); font-size: var(--t-md); line-height: var(--lh-corpo);
+  -webkit-font-smoothing: antialiased;
+}
+img, svg{ max-width: 100%; }
+:focus-visible{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+::selection{ background: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); }
+.ms-sr{ position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ms-icone{ fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* =========================================================================
+   C1 · BOTÃO  [DS]
+   ========================================================================= */
+.ms-btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-2);
+  min-height: var(--alvo-min); padding: 0 var(--esp-4); margin: 0;
+  border: 1px solid transparent; border-radius: var(--raio-md);
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-forte); line-height: 1.1;
+  letter-spacing: .01em; text-align: center; text-decoration: none; white-space: nowrap;
+  cursor: pointer; user-select: none; vertical-align: middle;
+  transition: background-color var(--dur-rapida) var(--ease-padrao), border-color var(--dur-rapida) var(--ease-padrao),
+              color var(--dur-rapida) var(--ease-padrao), transform var(--dur-rapida) var(--ease-saida),
+              box-shadow var(--dur-rapida) var(--ease-padrao);
+}
+.ms-btn svg{ width: 20px; height: 20px; flex: none; }
+.ms-btn--primario{ background: var(--cor-primaria); border-color: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); box-shadow: var(--sombra-1); }
+.ms-btn--primario:hover:not(:disabled):not([aria-disabled="true"]), .ms-btn--primario.is-hover{ background: var(--cor-primaria-hover); border-color: var(--cor-primaria-hover); }
+.ms-btn--primario:active:not(:disabled):not([aria-disabled="true"]), .ms-btn--primario.is-pressionado{ background: var(--cor-primaria-pressionada); border-color: var(--cor-primaria-pressionada); box-shadow: none; transform: translateY(1px); }
+.ms-btn--secundario{ background: transparent; border-color: var(--cor-borda-campo); color: var(--cor-texto); }
+.ms-btn--secundario:hover:not(:disabled):not([aria-disabled="true"]), .ms-btn--secundario.is-hover{ background: var(--cor-superficie-2); border-color: var(--cor-texto-2); }
+.ms-btn--secundario:active:not(:disabled):not([aria-disabled="true"]), .ms-btn--secundario.is-pressionado{ background: var(--cor-superficie-3); border-color: var(--cor-texto-2); transform: translateY(1px); }
+.ms-btn--terciario{ background: transparent; border-color: transparent; color: var(--cor-texto-2); padding: 0 var(--esp-2); text-decoration: underline; text-underline-offset: 3px; font-weight: var(--peso-medio); }
+.ms-btn--terciario:hover:not(:disabled), .ms-btn--terciario.is-hover{ color: var(--cor-texto); background: var(--cor-superficie-1); }
+.ms-btn--terciario:active:not(:disabled), .ms-btn--terciario.is-pressionado{ background: var(--cor-superficie-2); color: var(--cor-texto); }
+.ms-btn:disabled, .ms-btn[aria-disabled="true"], .ms-btn.is-desabilitado{
+  background: var(--cor-superficie-2) !important; border: 1px dashed var(--cor-linha-forte) !important;
+  color: var(--cor-texto-desabilitado) !important; box-shadow: none !important; cursor: not-allowed; transform: none !important;
+}
+.ms-btn--48{ min-height: 48px; padding: 0 var(--esp-5); }
+.ms-btn--icone{ width: var(--alvo-min); min-width: var(--alvo-min); padding: 0; }
+.ms-btn--bloco{ display: flex; width: 100%; }
+.ms-btn.is-carregando{ cursor: progress; }
+.ms-btn.is-carregando:hover{ background: var(--cor-primaria); border-color: var(--cor-primaria); }
+.ms-girando{
+  display: inline-block; width: 16px; height: 16px; flex: none; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent; animation: ms-girar 800ms linear infinite;
+}
+@keyframes ms-girar{ to{ transform: rotate(360deg); } }
+
+/* =========================================================================
+   C2 · CAMPO DE TEXTO  [DS]
+   ========================================================================= */
+.ms-campo{ display: flex; flex-direction: column; gap: 4px; }
+.ms-campo__rotulo{ font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-texto-2); }
+.ms-campo__controle{ position: relative; display: flex; align-items: center; }
+.ms-campo__entrada{
+  display: block; width: 100%; min-height: var(--alvo-campo); padding: 11px var(--esp-3); margin: 0;
+  background: var(--cor-superficie-2); color: var(--cor-texto);
+  border: 1px solid var(--cor-borda-campo); border-radius: var(--raio-md);
+  font-family: var(--fonte-ui); font-size: 16px; line-height: 1.4;
+  transition: border-color var(--dur-rapida) var(--ease-padrao), background-color var(--dur-rapida) var(--ease-padrao);
+  -webkit-appearance: none; appearance: none;
+}
+.ms-campo__entrada::placeholder{ color: var(--cor-texto-3); opacity: 1; }
+.ms-campo__entrada:hover:not(:disabled):not(.is-desabilitado){ background: var(--cor-superficie-3); }
+.ms-campo__entrada:focus-visible, .ms-campo__entrada.is-foco{
+  outline: 2px solid var(--cor-foco); outline-offset: 2px; border-color: var(--cor-foco); background: var(--cor-superficie-2);
+}
+.ms-campo__entrada:disabled, .ms-campo__entrada.is-desabilitado{
+  background: var(--cor-fundo); border-style: dashed; border-color: var(--cor-linha-forte); color: var(--cor-texto-desabilitado); cursor: not-allowed;
+}
+.ms-campo--erro .ms-campo__entrada{ border-color: var(--cor-erro); box-shadow: inset 0 0 0 1px var(--cor-erro); background: var(--cor-superficie-2); }
+.ms-campo__dica{ font-size: var(--t-sm); color: var(--cor-texto-3); }
+.ms-campo__erro{ display: flex; align-items: flex-start; gap: 6px; font-size: var(--t-sm); font-weight: var(--peso-medio); color: var(--cor-erro); }
+.ms-campo__erro svg{ width: 16px; height: 16px; flex: none; margin-top: 2px; }
+
+/* =========================================================================
+   C17 · ESQUELETO / CARREGANDO  [DS]
+   ========================================================================= */
+.ms-esqueleto{
+  display: block; height: 14px; border-radius: var(--raio-xs); background: var(--cor-superficie-3);
+  animation: ms-pulsar 1400ms var(--ease-padrao) infinite;
+}
+.ms-esqueleto--titulo{ height: 18px; width: 42%; }
+.ms-esqueleto--texto{ width: 92%; }
+.ms-esqueleto--texto-2{ width: 76%; }
+.ms-esqueleto--curto{ width: 38%; }
+.ms-esqueleto--campo{ height: var(--alvo-campo); border-radius: var(--raio-md); width: 100%; }
+.ms-esqueleto--botao{ height: 48px; border-radius: var(--raio-md); width: 100%; }
+@keyframes ms-pulsar{ 0%, 100%{ opacity: 1; } 50%{ opacity: .5; } }
+
+/* =========================================================================
+   C18 · ALERTA (inline) — [DS] + contrato de auth (C28 erro / C29 status)
+   ========================================================================= */
+.ms-alerta{
+  display: flex; align-items: flex-start; gap: var(--esp-3); padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--cor-erro-borda); border-left: 4px solid var(--cor-erro); border-radius: var(--raio-md);
+  background: var(--cor-erro-fundo); color: var(--cor-texto); font-size: var(--t-md); line-height: var(--lh-corpo);
+}
+.ms-alerta__icone{ width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--cor-erro); }
+.ms-alerta__corpo{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ms-alerta__titulo{ margin: 0; font-weight: var(--peso-forte); color: var(--cor-erro); overflow-wrap: anywhere; }
+.ms-alerta__texto{ margin: 0; color: var(--cor-texto); font-size: var(--t-sm); line-height: var(--lh-corpo); overflow-wrap: anywhere; }
+.ms-alerta__acao{ display: flex; flex-wrap: wrap; gap: var(--esp-2); margin-top: 4px; }
+.ms-alerta--aviso{ border-color: var(--cor-aviso-borda); border-left-color: var(--cor-aviso); background: var(--cor-aviso-fundo); }
+.ms-alerta--aviso .ms-alerta__icone, .ms-alerta--aviso .ms-alerta__titulo{ color: var(--cor-aviso); }
+.ms-alerta--sucesso{ border-color: var(--cor-sucesso-borda); border-left-color: var(--cor-sucesso); background: var(--cor-sucesso-fundo); }
+.ms-alerta--sucesso .ms-alerta__icone, .ms-alerta--sucesso .ms-alerta__titulo{ color: var(--cor-sucesso); }
+.ms-alerta--info{ border-color: var(--cor-info-borda); border-left-color: var(--cor-info); background: var(--cor-info-fundo); }
+.ms-alerta--info .ms-alerta__icone, .ms-alerta--info .ms-alerta__titulo{ color: var(--cor-info); }
+
+/* =========================================================================
+   C23 · MARCA «Vela e tinta» + SPLASH  [DS]
+   ========================================================================= */
+.ms-marca{ display: inline-flex; align-items: center; gap: var(--esp-3); color: var(--cor-texto); }
+.ms-marca__simbolo{
+  width: var(--splash-simbolo); height: var(--splash-simbolo); flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-marca__nome{
+  font-family: var(--fonte-titulo); font-size: var(--t-3xl); line-height: 1; font-weight: var(--peso-maximo);
+  letter-spacing: -.01em; color: var(--cor-texto); white-space: nowrap;
+}
+.ms-splash{
+  position: fixed; inset: 0; z-index: var(--z-splash);
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(var(--esp-6) + env(safe-area-inset-top, 0px)) var(--esp-5) calc(var(--esp-6) + env(safe-area-inset-bottom, 0px));
+  background: var(--cor-fundo); color: var(--cor-texto);
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.ms-splash[hidden]{ display: none; }
+.ms-splash .ms-marca{ animation: ms-splash-marca var(--dur-lenta) var(--ease-saida) both; }
+.ms-splash.is-saindo{ animation: ms-splash-saida var(--dur-media) var(--ease-entrada) both; }
+@keyframes ms-splash-marca{ from{ opacity: 0; transform: scale(.96); } to{ opacity: 1; transform: scale(1); } }
+@keyframes ms-splash-saida{ from{ opacity: 1; } to{ opacity: 0; } }
+
+/* =========================================================================
+   C24 · TELA + CARTÃO DE AUTH  [NOVO]
+   -------------------------------------------------------------------------
+   Um só DOM nos dois viewports (U1 §2): no 360 a tela é plana sobre
+   --cor-fundo (a marca vive no cabeçalho, 56 px); em >= 720 px a marca
+   desce para o topo do cartão (centrado, --largura-auth-cartao 440 px)
+   e o cabeçalho guarda só o controle de tema. A marca nunca aparece 2×.
+   ========================================================================= */
+.ms-auth{ display: flex; flex-direction: column; min-height: 100dvh; background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size; }
+
+.ms-auth-topo{
+  display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3);
+  min-height: var(--altura-cabecalho); padding: 0 var(--esp-4);
+  background: var(--cor-fundo); border-bottom: 1px solid var(--cor-linha);
+}
+.ms-auth-topo__marca{ display: inline-flex; align-items: center; gap: var(--esp-2); min-height: var(--alvo-min); color: var(--cor-texto); text-decoration: none; }
+.ms-auth-topo__simbolo{
+  width: 24px; height: 24px; flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-auth-topo__nome{ font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo); line-height: 1; letter-spacing: -.01em; }
+.ms-auth-topo__tema{ margin-left: auto; color: var(--cor-texto-2); }
+.ms-auth-topo__tema:hover{ color: var(--cor-texto); background: var(--cor-superficie-1); }
+
+.ms-auth__principal{ flex: 1 1 auto; width: 100%; padding: var(--esp-4) var(--esp-4) var(--esp-4); }
+.ms-auth__cartao{ width: 100%; max-width: var(--largura-auth-cartao); margin: 0 auto; display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__marca{ display: none; align-items: center; gap: var(--esp-2); align-self: flex-start; margin-bottom: var(--esp-1); } /* só em >= 720 px */
+.ms-auth__marca-simbolo{
+  width: 32px; height: 32px; flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-auth__marca-nome{
+  font-family: var(--fonte-titulo); font-size: var(--t-xl); font-weight: var(--peso-maximo); line-height: 1;
+  letter-spacing: -.01em; color: var(--cor-texto);
+}
+.ms-auth__req{ display: flex; flex-direction: column; gap: 2px; }
+.ms-auth__rodape{ margin: var(--esp-3) auto 0; width: 100%; max-width: var(--largura-auth-cartao); text-align: center; }
+
+/* peças de texto do cartão */
+.ms-auth__kicker{
+  margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte);
+  letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-primaria);
+}
+.ms-auth__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); letter-spacing: -.01em; color: var(--cor-texto); text-wrap: balance;
+  outline: none;                                       /* h1 recebe foco programático (tabindex=-1), não é controle */
+}
+.ms-auth__titulo:focus-visible{ outline: none; }
+.ms-auth__apoio{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-auth__apoio b{ color: var(--cor-texto); font-weight: var(--peso-forte); overflow-wrap: anywhere; }
+.ms-auth__cabeca{ display: flex; flex-direction: column; gap: 6px; }
+
+/* formulário */
+.ms-auth__form{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__pilha{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__links{ display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.ms-auth__links--linha{ flex-direction: row; flex-wrap: wrap; gap: 0 var(--esp-4); }
+.ms-auth__linha{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--esp-2); }
+.ms-auth__linha > span{ font-size: var(--t-sm); color: var(--cor-texto-2); }
+
+/* >= 720 px: em container query sobre a própria tela (.ms-auth) — o quadro do
+   catálogo (360/1280) tem largura própria, então a moldura responde à largura da
+   TELA, não à da janela. Em página standalone o container é a viewport. */
+@container (min-width: 720px){
+  .ms-auth-topo__marca{ display: none; }
+  .ms-auth__principal{ padding: var(--esp-4) var(--esp-5) var(--esp-3); display: flex; flex-direction: column; align-items: center; }
+  .ms-auth__cartao{
+    background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg);
+    box-shadow: var(--sombra-2); padding: var(--esp-5); gap: var(--esp-3);
+  }
+  .ms-auth__marca{ display: inline-flex; }
+  .ms-auth__titulo{ font-size: var(--t-3xl); line-height: 1.15; }
+  .ms-auth__rodape{ margin-top: var(--esp-2); }
+  .ms-auth__links{ flex-direction: row; flex-wrap: wrap; gap: 0 var(--esp-4); }
+  .ms-auth__req{ flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 var(--esp-2); }
+  .ms-req-senha__nota{ padding-left: 0; }
+}
+
+/* =========================================================================
+   C25 · BOTÃO «CONTINUAR COM O GOOGLE»  [NOVO]
+   -------------------------------------------------------------------------
+   Diretrizes Google Identity (botão «outlined»): fundo/borda/texto fixados
+   pela marca nos dois temas (tokens --cor-google-*); G em 4 cores oficiais
+   (sprite #i-google, inline — zero requisição externa); raio 4 px
+   (--raio-xs) como no asset oficial; altura 48 (alvo do DS; a diretriz
+   exige ≥ 40); rótulo único «Continuar com o Google» (U1 §0).
+   ========================================================================= */
+.ms-btn-google{
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-3);
+  width: 100%; min-height: var(--alvo-campo); padding: 0 var(--esp-4); margin: 0;
+  background: var(--cor-google-fundo); border: 1px solid var(--cor-google-borda);
+  border-radius: var(--raio-xs); color: var(--cor-google-texto);
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-medio); line-height: 1.1;
+  letter-spacing: .01em; text-align: center; text-decoration: none; white-space: nowrap;
+  cursor: pointer; user-select: none;
+  transition: background-color var(--dur-rapida) var(--ease-padrao), border-color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-btn-google__g{ width: 20px; height: 20px; flex: none; }
+.ms-btn-google__g .g-azul{ fill: var(--cor-google-azul); }
+.ms-btn-google__g .g-verde{ fill: var(--cor-google-verde); }
+.ms-btn-google__g .g-amarelo{ fill: var(--cor-google-amarelo); }
+.ms-btn-google__g .g-vermelho{ fill: var(--cor-google-vermelho); }
+.ms-btn-google:hover:not(:disabled):not([aria-disabled="true"]){ background: var(--cor-google-fundo-hover); }
+.ms-btn-google:active:not(:disabled):not([aria-disabled="true"]){ background: var(--cor-google-fundo-press); transform: translateY(1px); }
+.ms-btn-google:disabled, .ms-btn-google[aria-disabled="true"]{
+  background: var(--cor-superficie-2); border: 1px dashed var(--cor-linha-forte);
+  color: var(--cor-texto-desabilitado); cursor: not-allowed; transform: none;
+}
+.ms-btn-google:disabled .ms-btn-google__g, .ms-btn-google[aria-disabled="true"] .ms-btn-google__g{ opacity: .45; }
+
+/* =========================================================================
+   C26 · CAMPO DE SENHA COM MOSTRAR/OCULTAR  [NOVO — deriva C2]
+   -------------------------------------------------------------------------
+   O botão é TEXTO («Mostrar» / «Ocultar», 13 px/600, --cor-texto-2) com
+   alvo 44×44 dentro do campo; aria-label «Mostrar senha»/«Ocultar senha»
+   + aria-pressed; type="button" (nunca submete).
+   ========================================================================= */
+.ms-campo-senha .ms-campo__entrada{ padding-right: 84px; }
+.ms-campo-senha__alternar{
+  position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: var(--alvo-min); min-height: var(--alvo-min); padding: 0 var(--esp-2); margin: 0;
+  border: 0; border-radius: var(--raio-sm); background: transparent; color: var(--cor-texto-2);
+  font-family: var(--fonte-ui); font-size: var(--t-sm); font-weight: var(--peso-forte); line-height: 1;
+  white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-rapida) var(--ease-padrao), color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-campo-senha__alternar:hover{ background: var(--cor-superficie-3); color: var(--cor-texto); }
+.ms-campo-senha__alternar[aria-pressed="true"]{ color: var(--cor-primaria); }
+.ms-campo-senha__alternar:disabled{ color: var(--cor-texto-desabilitado); cursor: not-allowed; }
+
+/* =========================================================================
+   C27 · LISTA DE REQUISITOS DE SENHA  [NOVO]
+   -------------------------------------------------------------------------
+   U1 §5 / AX-22: UMA regra (10 caracteres; sem símbolo/número/maiúscula;
+   sem medidor de força). O componente reproduz a frase do U1 em 2 partes:
+   item de requisito + nota «Pode ser uma frase.». Estado: círculo vazio →
+   ✓ (forma muda, não só a cor).
+   ========================================================================= */
+.ms-req-senha{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ms-req-senha__item{ display: flex; align-items: flex-start; gap: var(--esp-2); font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); }
+.ms-req-senha__icone{ width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--cor-texto-3); }
+.ms-req-senha__item.is-ok{ color: var(--cor-texto); }
+.ms-req-senha__item.is-ok .ms-req-senha__icone{ color: var(--cor-sucesso); }
+.ms-req-senha__nota{ margin: 0; padding-left: 24px; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); }
+
+/* =========================================================================
+   C28 · ALERTA INLINE DE ERRO  [NOVO — contrato sobre o C18]
+   -------------------------------------------------------------------------
+   role="alert" (1 por erro de ação), tabindex="-1" → recebe foco depois do
+   erro (AX-04); título em 1 linha + texto com o que fazer + ação opcional
+   (.ms-alerta__acao). Variantes: --aviso (conta não ativada), --info.
+   ========================================================================= */
+.ms-alerta--auth{ gap: var(--esp-3); }
+.ms-alerta--auth .ms-alerta__titulo{ font-size: var(--t-md); line-height: var(--lh-titulo); }
+.ms-alerta__texto--unico{ font-size: var(--t-md); }
+.ms-alerta--auth .ms-alerta__acao{ margin-top: var(--esp-2); }
+.ms-alerta--auth .ms-alerta__acao .ms-btn{ min-height: var(--alvo-min); }
+
+/* =========================================================================
+   C29 · BANNER DE STATUS (motivo / sucesso / aviso / cooldown)  [NOVO]
+   -------------------------------------------------------------------------
+   role="status" (aria-live="polite") — nunca recebe foco; a mensagem de
+   motivo fica logo abaixo do h1 (U1 §1). Variante compacta (.ms-alerta--compacto)
+   para o «Link enviado de novo…» e o cooldown.
+   ========================================================================= */
+.ms-alerta--status{ border-left-width: 4px; }
+.ms-alerta--compacto{ padding: var(--esp-2) var(--esp-3); gap: var(--esp-2); }
+.ms-alerta--compacto .ms-alerta__icone{ width: 18px; height: 18px; }
+.ms-alerta--compacto .ms-alerta__texto{ font-size: var(--t-sm); }
+
+/* =========================================================================
+   C30 · BOTÃO-LINK  [NOVO — deriva C1 terciário]
+   -------------------------------------------------------------------------
+   Link de texto com alvo ≥ 44 (padding vertical, não só a linha do texto),
+   sublinhado sempre (não só no hover), cor de ação âmbar (10,10:1 / 5,11:1
+   no fundo; 9,32:1 / 5,99:1 no cartão — pares do DS). Serve para
+   «Esqueci minha senha», «Criar conta», «Voltar a entrar», «Trocar e-mail»…
+   ========================================================================= */
+.ms-btn-link{
+  display: inline-flex; align-items: center; min-height: var(--alvo-min); padding: 0 var(--esp-1); margin: 0;
+  border: 0; border-radius: var(--raio-xs); background: transparent; color: var(--cor-primaria);
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-medio); line-height: 1.3;
+  text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+  cursor: pointer;
+  transition: color var(--dur-rapida) var(--ease-padrao), background-color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-btn-link:hover{ color: var(--cor-primaria-hover); }
+.ms-btn-link:active{ color: var(--cor-primaria-pressionada); }
+.ms-btn-link--forte{ font-weight: var(--peso-forte); }
+.ms-btn-link--sm{ font-size: var(--t-sm); }
+.ms-btn-link--desabilitado, .ms-btn-link:disabled{ color: var(--cor-texto-desabilitado); cursor: not-allowed; text-decoration: none; }
+
+/* =========================================================================
+   C31 · ESTADO «ENVIANDO»  [NOVO — contrato sobre C1 + C17]
+   -------------------------------------------------------------------------
+   Regra do DS: botão = .is-carregando + aria-busy="true" + disabled, com
+   .ms-girando (aria-hidden) + texto de progresso («Entrando…»); o rótulo
+   de repouso não some do DOM — vai para .ms-sr (nome acessível estável).
+   Campos e o botão Google ficam disabled enquanto o envio corre (1 envio).
+   ========================================================================= */
+.ms-auth__enviando{ display: inline-flex; align-items: center; gap: var(--esp-2); }
+.ms-auth__enviando .ms-sr{ position: static !important; width: auto; height: auto; margin: 0; clip: auto; overflow: visible; }
+
+/* esqueleto do cartão (carregando inicial: status/me) */
+.ms-auth__esqueleto{ display: flex; flex-direction: column; gap: var(--esp-3); }
+
+/* =========================================================================
+   C32 · DIVISOR «ou»  [NOVO]
+   -------------------------------------------------------------------------
+   «ou entre com e-mail e senha» (AV-01) / «ou» (AV-02, AV-09): texto
+   centrado entre duas linhas de --cor-linha; o texto NÃO é aria-hidden
+   (é copy visível); as linhas são ::before/::after (decorativas).
+   ========================================================================= */
+.ms-auth-divisor{
+  display: flex; align-items: center; gap: var(--esp-3); margin: 0;
+  font-size: var(--t-sm); line-height: 1.4; color: var(--cor-texto-3); text-align: center;
+}
+.ms-auth-divisor::before, .ms-auth-divisor::after{ content: ""; flex: 1 1 0; height: 1px; background: var(--cor-linha); }
+.ms-auth-divisor span{ flex: 0 1 auto; min-width: 0; }
+
+/* =========================================================================
+   C33 · SPLASH → AUTH (nota de sequência; desenho no C23 [DS])
+   ========================================================================= */
+.ms-auth__splash-nota{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+
+/* =========================================================================
+   MOVIMENTO — prefers-reduced-motion  [DS]
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+  .ms-girando{ animation: none; border-right-color: currentColor; opacity: .8; }
+  .ms-esqueleto{ animation: none; }
+}
+
+
+/* =======================================================================
+   [2] EXTENSÕES DO DS + COMPONENTES DA EXCLUSÃO (C33–C41)
+   ======================================================================= */
+
+/* =========================================================================
+   16 · Exclusão de conta — extensões do DS «Vela e tinta» (C33…C41)
+   -------------------------------------------------------------------------
+   Este bloco é concatenado ao ux/14-auth-ui/css/auth-ui.css no build
+   (ver 03-dossiers/gerar_catalogo.py) e vira css/account-delete-ui.css:
+     base  = 110 tokens + C1/C2/C17/C18/C23/C24–C32 (auth-ui.css, literal)
+     aqui  = 1 token novo + blocos do DS que o auth não trazia
+             (C1 destrutivo, C3 seleção, C7 cartão, C15 diálogo)
+             + os 9 componentes novos da exclusão (C33…C41)
+   Regras: zero hex fora dos blocos de token; zero CDN; alvo ≥ 44; ação 48;
+   foco 2 px com offset 2, nunca removido; claro = sobrescrita dos mesmos
+   tokens em [data-tema="claro"] (nada de componente duplicado).
+   ========================================================================= */
+
+/* =========================================================================
+   TOKEN NOVO (1) — o cartão da conta é mais largo que o do login
+   ========================================================================= */
+:root{
+  --largura-conta-cartao: 600px;   /* C33 · cartão da conta (E1 §2: ~560–600 px) */
+}
+
+/* =========================================================================
+   C1 · BOTÃO — variante destrutiva  [DS, copiado]
+   ========================================================================= */
+.ms-btn--destrutivo{ background: var(--cor-destrutivo); border-color: var(--cor-destrutivo-borda); color: var(--cor-texto-sobre-destrutivo); }
+.ms-btn--destrutivo:hover:not(:disabled):not([aria-disabled="true"]), .ms-btn--destrutivo.is-hover{ background: var(--cor-destrutivo-hover); }
+.ms-btn--destrutivo:active:not(:disabled):not([aria-disabled="true"]), .ms-btn--destrutivo.is-pressionado{ background: var(--cor-destrutivo-pressionado); transform: translateY(1px); }
+.ms-btn.is-carregando.ms-btn--destrutivo:hover{ background: var(--cor-destrutivo); }
+
+/* =========================================================================
+   C3 · SELEÇÃO (só o <select> que o aviso usa)  [DS, copiado]
+   ========================================================================= */
+.ms-selecao{
+  display: block; width: 100%; min-width: 0; max-width: 100%; min-height: var(--alvo-campo); padding: 0 44px 0 var(--esp-3); margin: 0;
+  background-color: var(--cor-superficie-2); color: var(--cor-texto);
+  border: 1px solid var(--cor-borda-campo); border-radius: var(--raio-md);
+  font-family: var(--fonte-ui); font-size: 16px; font-weight: var(--peso-medio); line-height: 1.4;
+  -webkit-appearance: none; appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c4b79e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 20px 20px;
+  text-overflow: ellipsis;
+}
+.ms-selecao:hover:not(:disabled):not(.is-desabilitado){ background-color: var(--cor-superficie-3); }
+.ms-selecao:disabled, .ms-selecao.is-desabilitado{ background-color: var(--cor-fundo); border-style: dashed; border-color: var(--cor-linha-forte); color: var(--cor-texto-desabilitado); cursor: not-allowed; }
+.ms-campo--erro .ms-selecao{ border-color: var(--cor-erro); box-shadow: inset 0 0 0 1px var(--cor-erro); }
+
+/* =========================================================================
+   C1 · BOTÃO — quebra de nome longo  [NOVO, deriva C1]
+   -------------------------------------------------------------------------
+   Nome de mesa de 120 chars dentro de botão: o DS usa white-space:nowrap,
+   que estouraria o quadro em 360 (ED-04). .ms-btn--quebra libera a quebra.
+   ========================================================================= */
+.ms-btn--quebra{ white-space: normal; overflow-wrap: anywhere; }
+
+/* =========================================================================
+   C2 · CAMPO — superfície do campo travado  [NOVO, ajuste sobre C2]
+   -------------------------------------------------------------------------
+   O DS pinta o campo :disabled com --cor-fundo (texto desabilitado fica
+   2,70:1 no claro). Aqui ele mantém --cor-superficie-2 (3,35:1 no claro /
+   4,07:1 no escuro — isento por WCAG 1.4.3, mas legível); a borda tracejada
+   e o texto desabilitado continuam dizendo «travado» (estado «enviando»).
+   ========================================================================= */
+.ms-campo__entrada:disabled, .ms-campo__entrada.is-desabilitado{ background: var(--cor-superficie-2); }
+
+/* =========================================================================
+   C7 · CARTÃO  [DS, copiado]
+   ========================================================================= */
+.ms-cartao{
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg);
+  padding: var(--esp-4); box-shadow: var(--sombra-1); color: var(--cor-texto);
+}
+.ms-cartao__titulo{ margin: 0 0 var(--esp-1); font-size: var(--t-lg); font-weight: var(--peso-forte); line-height: var(--lh-titulo); color: var(--cor-texto); }
+.ms-cartao__meta{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-cartao__linha{ display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3); }
+
+/* =========================================================================
+   C15 · DIÁLOGO / CONFIRMAÇÃO  [DS, copiado]
+   ========================================================================= */
+dialog.ms-dialogo{ max-width: min(var(--largura-dialogo), calc(100vw - 24px)); width: 100%; margin: auto; padding: 0; border: 0; background: transparent; color: var(--cor-texto); }
+dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
+html[data-tema="claro"] dialog.ms-dialogo::backdrop{ background: rgba(60,48,28,.42); }
+.ms-dialogo__caixa{
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha-forte); border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-3); padding: var(--esp-5); display: flex; flex-direction: column; gap: var(--esp-3); width: 100%;
+}
+.ms-dialogo__cabeca{ display: flex; align-items: flex-start; justify-content: space-between; gap: var(--esp-3); }
+.ms-dialogo__titulo{ margin: 0; text-wrap: balance; font-family: var(--fonte-titulo); font-size: var(--t-xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-dialogo__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); }
+.ms-dialogo__texto b{ color: var(--cor-texto); }
+.ms-dialogo__consequencia{ margin: 0; padding: var(--esp-3); border-radius: var(--raio-md); background: var(--cor-erro-fundo); border: 1px solid var(--cor-erro-borda); color: var(--cor-erro); font-size: var(--t-sm); line-height: 1.5; }
+.ms-dialogo__acoes{ display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--esp-2); margin-top: var(--esp-2); }
+.ms-dialogo__acoes .ms-btn{ flex: 1 1 auto; }
+
+/* =========================================================================
+   C33 · MOLDURA DE TELA DE CONTA  [NOVO — deriva C24]
+   -------------------------------------------------------------------------
+   Mesmo DOM nos dois viewports. Reusa .ms-auth/.ms-auth-topo/.ms-auth__principal
+   e o cartão C24; só o cartão fica mais largo (--largura-conta-cartao 600 px,
+   E1 §2.5) e ganha seções separadas por linha. O h1 é o mesmo (tabindex=-1).
+   ========================================================================= */
+.ms-conta__cartao{ max-width: var(--largura-conta-cartao); gap: var(--esp-4); }
+.ms-conta__cabeca{ display: flex; flex-direction: column; gap: 6px; }
+.ms-conta__voltar{ align-self: flex-start; }
+.ms-conta__voltar svg{ width: 20px; height: 20px; flex: none; }
+.ms-conta__rodape{
+  margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--esp-2);
+  font-size: var(--t-sm); color: var(--cor-texto-3);
+}
+.ms-nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+.ms-nota b{ color: var(--cor-texto-2); font-weight: var(--peso-forte); }
+
+/* identidade (SC-01) */
+.ms-conta-id{ display: flex; align-items: center; gap: var(--esp-3); }
+.ms-conta-id__avatar{
+  display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 50%;
+  background: var(--cor-primaria-suave); border: 1px solid var(--cor-primaria); color: var(--cor-primaria);
+  font-family: var(--fonte-titulo); font-size: var(--t-xl); font-weight: var(--peso-maximo); line-height: 1;
+}
+.ms-conta-id__nome{ margin: 0; font-size: var(--t-lg); font-weight: var(--peso-forte); line-height: var(--lh-titulo); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-conta-id__email{ margin: 0; font-family: var(--fonte-dado); font-size: var(--t-sm); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+
+/* seção (h2 + conteúdo) — SC-02 */
+.ms-conta-sec{ display: flex; flex-direction: column; gap: var(--esp-3); padding-top: var(--esp-4); border-top: 1px solid var(--cor-linha); }
+.ms-conta-sec__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto); letter-spacing: -.005em;
+}
+.ms-conta-sec__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-conta-sec__texto b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+
+/* =========================================================================
+   C34 · ZONA DE PERIGO  [NOVO]
+   -------------------------------------------------------------------------
+   O perigo não é a cor: é um h2 com o nome do que acontece, um divisor mais
+   forte, o texto «Não tem volta.» em negrito e um botão destrutivo que NUNCA
+   é primário. Ícone decorativo (aria-hidden). Vem depois de tudo na página.
+   ========================================================================= */
+.ms-perigo{
+  display: flex; flex-direction: column; gap: var(--esp-3);
+  margin-top: var(--esp-2); padding-top: var(--esp-5); border-top: 1px solid var(--cor-linha-forte);
+}
+.ms-perigo__titulo{
+  display: flex; align-items: center; gap: var(--esp-2); margin: 0;
+  font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto);
+}
+.ms-perigo__titulo svg{ width: 20px; height: 20px; flex: none; color: var(--cor-destrutivo-borda); }
+.ms-perigo__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-perigo__texto b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-perigo__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+
+/* =========================================================================
+   C35 · LISTA DE CONSEQUÊNCIAS  [NOVO]
+   -------------------------------------------------------------------------
+   «O que é apagado» e «O que não é apagado»: marcador redondo decorativo
+   (::before), termo em negrito, texto em --cor-texto-2. Sem cartão: a lista
+   mora direto na coluna (o cartão é a página).
+   ========================================================================= */
+.ms-conseq{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conseq__item{
+  position: relative; padding-left: var(--esp-5);
+  font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere;
+}
+.ms-conseq__item b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-conseq__item::before{
+  content: ""; position: absolute; left: 4px; top: .62em; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--cor-texto-3);
+}
+
+/* =========================================================================
+   C36 · CARTÃO DE MESA NO AVISO  [NOVO — deriva C7]
+   -------------------------------------------------------------------------
+   Um cartão por vínculo (mestre primeiro, depois jogador, cada um por nome).
+   No 360 fica sobre --cor-fundo → superfície-1; em ≥ 720 (dentro do cartão da
+   página, que já é S1) sobe para superfície-2 para não sumir.
+   ========================================================================= */
+.ms-mesa{
+  display: flex; flex-direction: column; gap: var(--esp-3); padding: var(--esp-4); min-width: 0;
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-md);
+}
+.ms-mesa__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-mesa__texto b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-mesa__campo{ display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ms-mesa__campo .ms-campo__rotulo{ overflow-wrap: anywhere; }
+
+/* =========================================================================
+   C37 · LINHA «Falta: …»  [NOVO]
+   -------------------------------------------------------------------------
+   <p class="ms-falta" role="status" aria-live="polite">. Vazia quando nada
+   falta (visibility:hidden reserva a altura — sem pulo de layout). O texto é
+   a razão de o botão estar desabilitado (nunca botão mudo).
+   ========================================================================= */
+.ms-falta{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-falta:empty{ visibility: hidden; min-height: 20px; }
+.ms-falta b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+
+/* =========================================================================
+   C38 · BLOCO «CONFIRMAR A EXCLUSÃO»  [NOVO]
+   -------------------------------------------------------------------------
+   A última seção da página SC-02: alerta de erro da ação (role=alert, acima
+   dos campos), introdução, campos (C26 senha ou e-mail + EXCLUIR), linha
+   «Falta: …» (C37) e as duas ações — [Cancelar] ANTES do destrutivo no DOM.
+   No 360 empilham (largura total, 12 px de folga); em ≥ 720 lado a lado.
+   ========================================================================= */
+.ms-confirmar{
+  display: flex; flex-direction: column; gap: var(--esp-3);
+  padding-top: var(--esp-5); border-top: 1px solid var(--cor-linha-forte); scroll-margin-top: var(--esp-5);
+}
+.ms-confirmar__introducao{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); }
+.ms-confirmar__introducao b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-confirmar__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-confirmar__acoes .ms-btn{ width: 100%; }
+.ms-confirmar__enviando{ display: inline-flex; align-items: center; gap: var(--esp-2); }
+
+/* =========================================================================
+   C39 · DIÁLOGO DESTRUTIVO DA CONTA  [NOVO — deriva C15]
+   -------------------------------------------------------------------------
+   Mesma caixa do C15 com o campo de confirmação (senha atual ou e-mail +
+   EXCLUIR), a linha «Falta: …» (C37) e o alerta de erro (C28) dentro da
+   caixa. <dialog> nativo: foco preso, Esc fecha, foco devolvido ao abridor;
+   foco inicial em [Cancelar] (autofocus). NÃO é usado no fluxo da conta —
+   E1/ED-26 fixa página (ver 02-analysis/01-componentes-novos.md §C39).
+   ========================================================================= */
+.ms-dialogo--conta .ms-dialogo__acoes{ flex-direction: column; }
+.ms-dialogo--conta .ms-dialogo__acoes .ms-btn{ width: 100%; }
+.ms-dialogo--conta .ms-dialogo__form{ display: flex; flex-direction: column; gap: var(--esp-3); }
+dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
+@media (min-width: 560px){
+  .ms-dialogo--conta .ms-dialogo__acoes{ flex-direction: row; justify-content: flex-end; }
+  .ms-dialogo--conta .ms-dialogo__acoes .ms-btn{ width: auto; flex: 1 1 auto; }
+}
+
+/* =========================================================================
+   C40 · TELA FINAL «CONTA EXCLUÍDA»  [NOVO]
+   -------------------------------------------------------------------------
+   SC-03: selo de sucesso (forma ✓ + cor), corpo, eco do e-mail em banner de
+   status (C29), [Entrar] primário e o link para criar outra conta. Pública.
+   ========================================================================= */
+.ms-fim{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-fim__topo{ display: flex; align-items: flex-start; gap: var(--esp-3); }
+.ms-fim__selo{
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none;
+  border-radius: 50%; background: var(--cor-sucesso-fundo); border: 1px solid var(--cor-sucesso-borda); color: var(--cor-sucesso);
+}
+.ms-fim__selo svg{ width: 22px; height: 22px; }
+.ms-fim__acoes{ display: flex; flex-direction: column; gap: var(--esp-2); margin-top: var(--esp-2); }
+.ms-fim__acoes .ms-btn-link{ align-self: flex-start; }
+
+/* =========================================================================
+   C41 · DELTAS — cartão da conta (/campanhas) e bloco Conta (Ajuda)  [NOVO]
+   -------------------------------------------------------------------------
+   O delta mínimo do E1 §4.2: [Sua conta] (secundário, 48) ANTES de [Sair];
+   na Ajuda, o mesmo botão no bloco «Conta». Nada de exclusão nessas telas.
+   ========================================================================= */
+.ms-cartao-conta{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-cartao-conta__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-cartao-conta__acoes .ms-btn{ width: 100%; }
+
+/* =========================================================================
+   >= 720 px (container query sobre .ms-auth — o quadro do catálogo responde à
+   largura da TELA, não à da janela)
+   ========================================================================= */
+@container (min-width: 720px){
+  /* ritmo compacto em ≥ 720: SC-01 e SC-03 têm de caber em 720 px sem rolagem (ED-03) */
+  .ms-auth__principal{ padding: var(--esp-3) var(--esp-5) var(--esp-3); }
+  .ms-conta__cartao{ gap: var(--esp-3); padding: var(--esp-4); }
+  .ms-conta__cartao .ms-auth__marca{ margin-bottom: 0; }
+  .ms-perigo{ margin-top: 0; padding-top: var(--esp-4); }
+  .ms-conta__rodape{ margin-top: 0; }
+  .ms-conta-sec{ gap: var(--esp-3); padding-top: var(--esp-5); }
+  .ms-conta-sec__titulo{ font-size: var(--t-xl); }
+  .ms-mesa{ background: var(--cor-superficie-2); padding: var(--esp-5); }
+  .ms-confirmar{ padding-top: var(--esp-6); }
+  .ms-confirmar__acoes{ flex-direction: row; justify-content: flex-end; }
+  .ms-confirmar__acoes .ms-btn{ width: auto; flex: 1 1 0; }
+  .ms-cartao-conta__acoes{ flex-direction: row; }
+  .ms-cartao-conta__acoes .ms-btn{ width: auto; flex: 1 1 0; }
+  .ms-fim__acoes{ flex-direction: row; align-items: center; flex-wrap: wrap; gap: var(--esp-4); }
+  .ms-fim__acoes .ms-btn{ width: auto; min-width: 220px; }
+}
