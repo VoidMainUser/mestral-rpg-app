@@ -1,0 +1,90 @@
+name: Deploy Fly (manual — desligado por padrão)
+
+# PREPARADO E DESLIGADO (card P2). Nada roda em push nem em pull_request.
+#
+# Por que desligado: o ADR-0015 decidiu CI sem deploy automático — o deploy
+# do app `mestral-rpg` é manual e verificado (`app/docs/fase-b/deploy-fly.md`
+# §5 e §4.7). Este arquivo existe só como atalho pronto para quando o dono
+# decidir ativar.
+#
+# O QUE O DONO PRECISA FAZER (nada disso foi feito por este card):
+#   1. Criar um token de deploy do Fly, limitado ao app:
+#        flyctl tokens create deploy -a mestral-rpg
+#   2. Guardá-lo como secret do repositório com o nome FLY_API_TOKEN:
+#        gh secret set FLY_API_TOKEN -R VoidMainUser/mestral-rpg-app
+#      (ou Settings → Secrets and variables → Actions → New repository
+#      secret). Nenhum valor de segredo mora no repositório.
+#      Em 30/12/2026 `gh secret list -R VoidMainUser/mestral-rpg-app` estava
+#      vazio — o secret ainda não existe.
+#   3. Disparar do jeito manual: Actions → este workflow → Run workflow
+#      (workflow_dispatch), ou por `gh workflow run deploy.yml`.
+#   4. Só para deploy automático em push na main: descomentar o bloco
+#      `push:` abaixo. Aí cada push dispara o deploy direto (sem esperar o
+#      CI); se quiser gate, rode o CI antes ou exigir status checks na main.
+#
+# Equivalente manual (sem Actions), de app/:
+#   flyctl deploy --remote-only -a mestral-rpg
+# Rollback: `flyctl releases -a mestral-rpg` + `flyctl deploy --image <anterior>`.
+#
+# Validação: o YAML foi parseado localmente; o deploy em si NÃO foi
+# exercitado (sem secret, por decisão de manter desligado).
+
+on:
+  workflow_dispatch:
+  # Descomente para deploy automático a cada push na main (decisão do dono):
+  # push:
+  #   branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-fly-mestral-rpg
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      FLY_APP: mestral-rpg
+      HEALTH_URL: https://mestral-rpg.fly.dev/api/health
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Mesma action e mesmo pin por SHA do backup.yml do original
+      # (superfly/flyctl-actions, commit bbcd1a56a152a17ba6a0f72011ea586b7364cbaa).
+      - name: Instalar flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@bbcd1a56a152a17ba6a0f72011ea586b7364cbaa
+
+      - name: Falhar cedo se o secret FLY_API_TOKEN não existir
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          if [ -z "$FLY_API_TOKEN" ]; then
+            echo "::error::Secret FLY_API_TOKEN ausente. Crie o secret no repositório (ver cabeçalho de deploy.yml e docs/operacao/ci.md) ou rode o deploy manual."
+            exit 1
+          fi
+
+      # fly.toml e Dockerfile vivem em app/ (contexto de build = app/).
+      - name: Deploy no Fly (remote-only, app mestral-rpg)
+        working-directory: app
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl deploy --remote-only -a "$FLY_APP"
+
+      # /api/health devolve {"status":"ok",...} (app/server/src/routes/health.route.js:142).
+      # O `flyctl deploy` já espera o release ficar saudável; esta checagem
+      # confirma o HTTP público depois do deploy.
+      - name: Conferir /api/health em produção
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS "$HEALTH_URL" | grep -q '"status":"ok"'; then
+              echo "health ok"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::/api/health não respondeu status=ok em ~60s — ver flyctl logs -a mestral-rpg"
+          exit 1

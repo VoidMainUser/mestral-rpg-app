@@ -1,0 +1,145 @@
+name: CI
+
+# Gate de qualidade do Mestral RPG (card P2, pós-Fase B).
+#
+# Dispara em push e pull_request para `main`. Sem segredos e sem deploy:
+#   test-server  → `npm test -w server`               (Vitest, app/server/test)
+#   test-web     → `npm test -w web` + `npm run build` (Vitest + Vite/PWA)
+#   e2e          → suíte Playwright versionada         (app/e2e, 35 × 2 projetos)
+#
+# Estrutura de pacotes (conferida nos arquivos, não presumida):
+#   - `app/` é a raiz do npm workspaces (`server`, `web`) e o ÚNICO lockfile
+#     é `app/package-lock.json` — não existe package-lock em app/server nem
+#     em app/web. Então `npm ci` roda em `app/` (instala os dois workspaces)
+#     e o cache do setup-node aponta para o lockfile raiz.
+#   - `app/e2e` é um pacote separado, com lockfile próprio → `npm ci` em
+#     `app/e2e`.
+#
+# O workflow só é exercitado no próximo push autorizado pelo dono.
+# Reprodução local e ativação do deploy: docs/operacao/ci.md.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: 'true'
+
+jobs:
+  test-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node 22 + cache do lockfile de app/
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      # `--ignore-scripts` como no Dockerfile (app/Dockerfile:13): no lockfile
+      # só o fsevents (macOS) tem install script; better-sqlite3 13.2.0 traz
+      # prebuilds (linux-x64 incluso). Sem node-gyp no runner.
+      - name: Instalar dependências (workspace app)
+        working-directory: app
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      - name: Testes do servidor (Vitest)
+        working-directory: app
+        run: npm test -w server
+
+  test-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node 22 + cache do lockfile de app/
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Instalar dependências (workspace app)
+        working-directory: app
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      - name: Testes do web (Vitest + jsdom)
+        working-directory: app
+        run: npm test -w web
+
+      # `npm run build` da raiz (app/package.json) → scripts/build.mjs →
+      # `npm run build -w web` = make-icons + vite build + pwa-build (sw.js).
+      - name: Build do web (Vite + PWA)
+        working-directory: app
+        run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # playwright.config.mjs liga trace (retain-on-failure) e screenshot
+      # (only-on-failure) só com E2E_ARTIFACTS definido; o reporter HTML já
+      # entra com CI=true.
+      E2E_ARTIFACTS: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node 22 + cache dos dois lockfiles
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            app/e2e/package-lock.json
+
+      # app/ primeiro: o e2e roda `npm run build` em app/ e sobe app/server.
+      - name: Instalar dependências (workspace app)
+        working-directory: app
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      - name: Instalar dependências do e2e
+        working-directory: app/e2e
+        run: npm ci --no-audit --no-fund
+
+      # Só Chromium: os dois projetos do playwright.config.mjs usam o mesmo
+      # browser (desktop-1280x720 e mobile-360x800).
+      - name: Instalar Chromium do Playwright (+ deps do sistema)
+        working-directory: app/e2e
+        run: npx playwright install --with-deps chromium
+
+      # global-setup: build fresco de app/web, servidor efêmero (porta aleatória,
+      # DATA_DIR temporário), seed determinístico, 70 execuções, teardown.
+      - name: Suíte e2e (Playwright)
+        working-directory: app/e2e
+        run: npm run e2e
+
+      # Só em falha. `.e2e-state.json` fica de fora de propósito: contém
+      # cookies de sessão do servidor de teste (efêmero, mas não vai para
+      # artefato). `if-no-files-found: ignore` cobre falha antes do reporter.
+      - name: Publicar traces, prints e relatório (em falha)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artefatos-falha-${{ github.run_attempt }}
+          path: |
+            app/e2e/test-results
+            app/e2e/playwright-report
+          retention-days: 7
+          if-no-files-found: ignore
