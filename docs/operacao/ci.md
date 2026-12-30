@@ -5,9 +5,8 @@ como ativar o deploy do Fly (que está preparado e **desligado**).
 
 - Workflows: `.github/workflows/ci.yml` (este card) e `.github/workflows/deploy.yml`
   (**manual, desligado**).
-- Estado em 30/12/2026: os três arquivos deste card estão commitados na `main`
-  local e **ainda não foram enviados** (`git push` fica para o dono). Nenhum
-  workflow rodou no GitHub — o CI só é exercitado no próximo push autorizado.
+- Estado em 30/12/2026: a `main` foi empurrada (`46330d3`) e o CI **já rodou**
+  no GitHub (card R) — ver §5 «Primeira execução».
 
 ## 1. O que roda (`ci.yml`)
 
@@ -102,20 +101,23 @@ deploy/backup). Nada para o `ci.yml` — ele não usa segredo algum.
 
 ## 4. Limitações (honestas)
 
-- **Nada rodou no GitHub ainda.** Até este commit não existia
-  `.github/workflows/` no remoto (`gh api …/contents/.github/workflows` → 404)
-  e `gh secret list` do repo voltou vazio. A validação local foi: parse dos
-  dois YAML (`yaml.safe_load`), checagem de que todo `run:` usado corresponde
-  a script real dos `package.json`, e execução dos mesmos comandos no Windows
-  (server 105/105, web 118/118, build ok). O primeiro push é o teste real.
-- **e2e nunca rodou em Linux.** A suíte foi validada no Windows (commits
-  `43e2cc2`+`c22b5fd`). O supervisor (`app/e2e/helpers/supervisor.mjs`) usa
-  `spawn` destacado + `process.kill(SIGTERM/SIGKILL)`, compatível com Linux,
-  mas não exercitado lá — o primeiro run no runner pode revelar ajustes.
+- **Validação local feita antes do primeiro push:** parse dos dois YAML
+  (`yaml.safe_load`), checagem de que todo `run:` usado corresponde a script
+  real dos `package.json`, e execução dos mesmos comandos no Windows
+  (server 105/105, web 118/118, build ok). O primeiro run no GitHub aconteceu
+  no card R (ver §5): `test-server` e `test-web` passaram; o `e2e` instalou
+  tudo e rodou 70 execuções (69 passaram), com **1 teste do app** falhando no
+  projeto desktop — não foi problema de workflow.
+- **e2e em Linux — exercitado no card R.** O supervisor
+  (`app/e2e/helpers/supervisor.mjs`, `spawn` destacado + `SIGTERM/SIGKILL`)
+  funcionou no runner Ubuntu: setup, servidor efêmero, seed, 70 execuções e
+  teardown. A primeira run terminou com 69/70 — a falha foi de **teste**
+  (`05-combate.spec.mjs:8`, projeto desktop), não do runner nem do workflow.
 - **Traces/prints no CI:** no Windows, reter trace em corrida longa já causou
   `ERR_ABORTED`/timeout (ver `evidencia/pos-fase-b/e2e-achados.md` §A1). No
-  runner Ubuntu o custo deve ser baixo (só retém em falha), mas se o `e2e`
-  ficar flaky, tire `E2E_ARTIFACTS` do job e o artefato vira só o reporter.
+  runner Ubuntu o artefato de falha subiu (5,76 MB em 1 teste falho, ~20 s de
+  retry incluídos) sem `ERR_ABORTED`; segue valendo que, se o `e2e` ficar
+  flaky, dá para tirar `E2E_ARTIFACTS` do job e o artefato vira só o reporter.
 - **`retries: 1`** no Playwright (`playwright.config.mjs:12`): uma falha só
   derruba o job depois de duas tentativas — o `e2e` é o job mais lento
   (70 execuções ≈ 3,3 min local + build + browsers).
@@ -130,6 +132,21 @@ deploy/backup). Nada para o `ci.yml` — ele não usa segredo algum.
 - Proteção de branch / required checks na `main` não foram alteradas por este
   card.
 
+## 5. Primeira execução (card R)
+
+- **Data:** 30/12/2026 (UTC) · **sha:** `46330d3` (`46330d318370a6953c5443419490af63b592f794`, push `cfaf0de..46330d3` na `main`)
+- **Run:** [`52704964674`](https://github.com/VoidMainUser/mestral-rpg-app/actions/runs/52704964674) · `push` na `main` · ~6 min · conclusão **`failure`**
+- **Por job:** `test-server` **success** (07:40:48→07:41:04 UTC) · `test-web` **success** (07:40:53→07:41:17 UTC) · `e2e` **failure** (07:40:55→07:46:38 UTC)
+- **Falha do `e2e`:** 1 teste do app no projeto `desktop-1280x720` —
+  `app/e2e/tests/05-combate.spec.mjs:8` «iniciar das fichas, turno, condição,
+  dano→caído, pular, cura e encerrar»; `Test timeout of 60000ms exceeded`
+  nas 2 tentativas (`retries: 1`), na espera do banner/botão «Pular turno do
+  caído» (`:46`, `:53`). A mesma prova no `mobile-360x800` passou; **69 passed**.
+  Artefato de falha publicado: `e2e-artefatos-falha-1` (~5,76 MB, 7 dias).
+- **Workflow:** **não** precisou de correção (`ci.yml` inalterado,
+  `workflow_fixed = false`). A falha é de teste/tempo → fica para Q1/Q2.
+- **Evidência detalhada:** `evidencia\pos-fase-b\ci-primeira-execucao.md`.
+
 ## Fontes (navegação)
 
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\.github\workflows\ci.yml` — o workflow de CI.
@@ -140,3 +157,4 @@ deploy/backup). Nada para o `ci.yml` — ele não usa segredo algum.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\Dockerfile` — `npm ci --ignore-scripts` (mesma escolha do CI) e o build do web.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\deploy-fly.md` · `decisoes\ADR-0015-deploy-github-fly.md` — deploy manual, segredos por nome, decisão de não ter deploy automático.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-fase-b\e2e-achados.md` — flakiness de artefatos/Windows na suíte e2e.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-fase-b\ci-primeira-execucao.md` — evidência da 1ª execução do CI (shas, run, jobs, falha do `05-combate` desktop).
