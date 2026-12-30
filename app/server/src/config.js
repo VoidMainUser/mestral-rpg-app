@@ -59,6 +59,12 @@ export function loadConfig(env = process.env) {
   const importRateLimitWindowMs = positiveOr(env.IMPORT_RATE_LIMIT_WINDOW_MS, 600000)
   const importRateLimitPerUser = positiveOr(env.IMPORT_RATE_LIMIT_PER_USER, 20)
   const importRateLimitPerIp = positiveOr(env.IMPORT_RATE_LIMIT_PER_IP, 40)
+  // S-05/BF: health/metrics são públicos e o health faz probe de escrita +
+  // BEGIN IMMEDIATE; resultado cacheado por alguns segundos e limitador por IP
+  // também nesses GETs de sonda.
+  const healthCacheMs = nonNegativeOr(env.HEALTH_CACHE_MS, 5000)
+  const probeRateLimitWindowMs = positiveOr(env.PROBE_RATE_LIMIT_WINDOW_MS, 60000)
+  const probeRateLimitPerIp = positiveOr(env.PROBE_RATE_LIMIT_PER_IP, 120)
   const logLevel = env.LOG_LEVEL || 'info'
 
   return Object.freeze({
@@ -84,6 +90,9 @@ export function loadConfig(env = process.env) {
     importRateLimitWindowMs,
     importRateLimitPerUser,
     importRateLimitPerIp,
+    healthCacheMs,
+    probeRateLimitWindowMs,
+    probeRateLimitPerIp,
     logLevel,
     bodyLimit: BODY_LIMIT,
     maxUploadBytes: MAX_UPLOAD_BYTES,

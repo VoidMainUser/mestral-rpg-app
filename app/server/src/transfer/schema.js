@@ -144,13 +144,42 @@ const statblockSchema = z.strictObject({
   updatedAt: dateTimeSchema,
 })
 
-const eventSchema = z.strictObject({
-  type: z.enum(['message', 'roll', 'note', 'session', 'combat', 'whisper', 'handout', 'hp']),
-  visibility: z.enum(['public', 'gm', 'whisper']),
-  actorEmail: emailSchema.nullable(),
-  payload: jsonObjectSchema,
-  createdAt: dateTimeSchema,
-})
+const eventSchema = z
+  .strictObject({
+    // F7/BF: `death_save` (migração 013/ADR-0013) incluído no enum — o export
+    // da própria campanha com evento de morte volta a ser importável.
+    type: z.enum([
+      'message',
+      'roll',
+      'note',
+      'session',
+      'combat',
+      'whisper',
+      'handout',
+      'hp',
+      'death_save',
+    ]),
+    visibility: z.enum(['public', 'gm', 'whisper']),
+    actorEmail: emailSchema.nullable(),
+    payload: jsonObjectSchema,
+    createdAt: dateTimeSchema,
+  })
+  .superRefine((event, ctx) => {
+    if (event.type !== 'death_save') return
+    // Payload mínimo do teste de morte / marcação manual (death.js): id e
+    // nome do personagem + desfecho.
+    const required = ['characterId', 'characterName', 'outcome']
+    for (const field of required) {
+      const value = event.payload[field]
+      if (typeof value !== 'string' || value.trim() === '') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['payload', field],
+          message: `death_save requer ${field}`,
+        })
+      }
+    }
+  })
 
 const limits = CAMPAIGN_TRANSFER_LIMITS
 

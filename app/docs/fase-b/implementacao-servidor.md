@@ -1,8 +1,8 @@
 # Implementação do servidor — Fase B (`app\server`)
 
 - **Card:** B2 · **Data:** 2026-12-29 · **Base:** `app\docs\fase-b\arquitetura.md`, `contrato-api.md`, `modelo-dados.md`, `plano-implementacao.md` · ADRs 0010–0015.
-- **Escopo entregue:** servidor Node ≥ 22 / Fastify 5 / Zod 4 / `ws` / `better-sqlite3` em `app\server`, com **76 rotas HTTP + `/ws` + estáticos**, reuso do `server\src` do original (somente leitura) e os módulos/rotas novas da Fase B; testes Vitest reais; scripts de smoke/backup/restore/build.
-- **Estado:** testes verdes (17 arquivos · 98 testes), smoke real OK, servidor sobe e responde health/metrics/setup em HTTP real.
+- **Escopo entregue:** servidor Node ≥ 22 / Fastify 5 / Zod 4 / `ws` / `better-sqlite3` em `app\server`, com **75 rotas HTTP + `/ws` + estáticos** (o reset delegado de 2 rotas foi substituído por 1 troca autenticada na correção BF/S-01), reuso do `server\src` do original (somente leitura) e os módulos/rotas novas da Fase B; testes Vitest reais; scripts de smoke/backup/restore/build.
+- **Estado (pós-BF):** testes verdes (**18 arquivos · 105 testes**; era 17/98 antes do BF), smoke real OK, servidor sobe e responde health/metrics/setup em HTTP real. Correções do gate/QA/segurança em `evidencia\fase-b\correcoes-backend.md`.
 
 ---
 
@@ -25,11 +25,12 @@
 
 ---
 
-## 2 · Mapa rota → arquivo (76 rotas)
+## 2 · Mapa rota → arquivo (75 rotas)
 
 | Arquivo | Rotas |
 |---|---|
 | `src/routes/auth.route.js` (5) | `GET /api/auth/status` · `POST /api/auth/setup` · `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me` |
+| `src/routes/password-change.route.js` (1, **BF/S-01**) | `POST /api/auth/change-password` (troca autenticada; substitui o reset delegado) |
 | `src/routes/campaigns.route.js` (6) | `POST /api/campaigns` · `GET /api/campaigns` · `GET /api/campaigns/:campaignId` · `PATCH /api/campaigns/:campaignId` · `DELETE /api/campaigns/:campaignId` · `DELETE /api/campaigns/:campaignId/members/:userId` |
 | `src/routes/invites.route.js` (5) | `POST /api/campaigns/:campaignId/invites` · `GET /api/campaigns/:campaignId/invites` · `DELETE /api/campaigns/:campaignId/invites/:inviteId` · `GET /api/invites/:token` · `POST /api/invites/:token/accept` |
 | `src/routes/join.route.js` (1, **nova**) | `POST /api/invites/:token/join` (ADR-0012) |
@@ -46,10 +47,25 @@
 | `src/routes/statblocks.route.js` (10) | `GET /api/statblocks` · `POST /api/statblocks` · `POST /api/statblocks/from-catalog` · `GET/PUT/DELETE /api/statblocks/:statblockId` · `POST /api/statblocks/:statblockId/duplicate` · `GET /api/campaigns/:campaignId/statblocks` · `PUT/DELETE /api/campaigns/:campaignId/statblocks/:statblockId/share` |
 | `src/routes/transfer.route.js` (2) | `GET /api/campaigns/:campaignId/export` · `POST /api/campaigns/import` |
 | `src/routes/health.route.js` (2) | `GET /api/health` · `GET /api/metrics` |
-| `src/routes/password-reset.route.js` (2) | `POST /api/campaigns/:campaignId/members/:userId/password-reset` · `POST /api/auth/password-reset` |
-| `src/app.js` + `src/ws.js` | estáticos (`app/web/dist` quando existir), fallback SPA, `GET /ws` |
 
-Contagem conferida por teste (`test/contrato-rotas.test.js`): **76 method+path registrados no Fastify** (70 herdados + 6 novas). O teste `app.hasRoute` falha se alguma rota sumir.
+Contagem conferida por teste (`test/contrato-rotas.test.js`): **75 method+path registrados no Fastify** (69 herdados + 6 novas). O teste `app.hasRoute` falha se alguma rota sumir.
+
+---
+
+## 2.1 · Correções do BF (achados do QA, segurança e gate final)
+
+| Achado | Mudança no servidor |
+|---|---|
+| S-01 / R2-01 (Bloqueador) | Reset delegado removido (`password-reset.route.js`/`password-reset.js` apagados); nova `POST /api/auth/change-password` (`password-change.route.js` + `auth.js:changePassword`) autenticada, com senha atual, Zod estrito, revoga todas as sessões e abre uma nova; 120/min na família sensível. |
+| F7 / R2-02 (Bloqueador) | `transfer/schema.js`: `death_save` no enum de `events.type` + payload mínimo validado (`characterId`, `characterName`, `outcome`). |
+| S-03 / R2-04 (Atrito) | `campaigns.route.js` e `transfer.route.js`: idempotência escopada pelo dono (chave `campaign-<userId>-<requestId>` + JOIN em `memberships`) e `findImportedCampaign(..., userId)` com membership; nunca devolve campanha de outra conta. |
+| S-04 / R2-05 (Atrito) | `transfer/import.js`: não cria memberships para e-mails do arquivo (importador é o único GM e assume os personagens); `summary.members` = 0 e `membersIgnored` = total do arquivo (sem oráculo). |
+| S-05 / R2-07 (Atrito) | `health.route.js`: cache do health por instância (padrão 5 s, `HEALTH_CACHE_MS`); `write-limit.js`/`config.js`: cota 120/min por IP para `/api/health` e `/api/metrics` (`PROBE_RATE_LIMIT_*`). |
+| S-06 / R2-08 (Atrito) | `ws.js`: teto de 5 sockets por usuário e 50 por IP no handshake; excedente fecha com 4408 `too_many_connections`. |
+| S-08 / R2-11 (Polimento) | Contrato/arquitetura/ADR-0011 atualizados: sem código de 6 chars; a troca de senha autenticada substitui o token. |
+| S-09 / R2-12 (Polimento) | Todos os schemas de rota restantes viraram `z.strictObject` (auth, campaigns, characters, events, invites, password-change). |
+| S-10 / R2-13 (Polimento) | `transfer/import.js`: retrato só resolve upload de campanha em que o importador é GM ou que ele criou. |
+| R2-16 (Polimento docs) | `paridade-final.md`: frase-resumo corrigida para a contagem fina. |
 
 ---
 

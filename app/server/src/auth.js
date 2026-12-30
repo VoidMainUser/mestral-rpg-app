@@ -126,6 +126,38 @@ export function getSessionUser(db, token, { now = new Date() } = {}) {
   return { id: row.id, email: row.email, name: row.name }
 }
 
+// S-01/BF: troca de senha autenticada do próprio usuário (senha atual +
+// nova). Substitui o reset delegado ao GM, que permitia tomada de conta
+// global entre campanhas. Revoga TODAS as sessões antigas do usuário (inclui
+// a sessão que pediu a troca) e abre uma sessão nova no cookie da resposta.
+export async function changePassword(
+  db,
+  { userId, currentPassword, newPassword, sessionTtlDays = 30, now = new Date() },
+) {
+  const row = db
+    .prepare('SELECT id, email, name, password_hash AS passwordHash FROM users WHERE id = ?')
+    .get(userId)
+  if (!row) return null
+  const valid = await verifyPassword(row.passwordHash, currentPassword)
+  if (!valid) return null
+  const passwordHash = await hashPassword(newPassword)
+  const nowDate = now instanceof Date ? now : new Date(now)
+  const nowIso = nowDate.toISOString()
+  let token = null
+  const apply = db.transaction(() => {
+    db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash, userId)
+    db.prepare(
+      'UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL',
+    ).run(nowIso, userId)
+    token = createSession(db, userId, { ttlDays: sessionTtlDays, now: nowDate })
+  })
+  apply.immediate()
+  return {
+    user: { id: row.id, email: row.email, name: row.name },
+    session: token,
+  }
+}
+
 export function revokeSession(db, token) {
   if (typeof token !== 'string' || token === '') return false
   const result = db

@@ -5,7 +5,7 @@ import { getMembership, requireMember } from '../access.js'
 import { appendEvent, getEventById, listEvents } from '../events.js'
 import { requestIdSchema, resolveRequestId } from '../request-id.js'
 
-const messageSchema = z.object({
+const messageSchema = z.strictObject({
   body: z.string().trim().min(1).max(2000),
   // MEL-19/FE-11: retry idempotente da MESMA tentativa de envio.
   requestId: requestIdSchema.optional(),
@@ -15,7 +15,7 @@ const messageSchema = z.object({
 // (nunca "GM Only" ambíguo). Permissão mínima aprovada: GM → jogador e
 // resposta do jogador → GM (um GM da mesa). Jogador↔jogador e GM↔GM não
 // são sussurro: segredo entre jogadores segue fora do escopo.
-const whisperSchema = z.object({
+const whisperSchema = z.strictObject({
   body: z.string().trim().min(1).max(2000),
   recipientUserId: z.uuid(),
   requestId: requestIdSchema.optional(),

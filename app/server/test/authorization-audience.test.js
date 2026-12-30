@@ -79,7 +79,6 @@ describe('autorizacao por papel e privacidade por audiencia (HTTP)', () => {
       ['POST', `/api/campaigns/${campaignId}/combat/skip-turn`, {}],
       ['GET', `/api/campaigns/${campaignId}/export`],
       ['POST', `/api/campaigns/${campaignId}/characters/${p1Char}/death-state`, { mark: 'stable' }],
-      ['POST', `/api/campaigns/${campaignId}/members/${p1.id}/password-reset`, {}],
     ]
     for (const [method, url, payload] of cases) {
       const res = await ctx.app.inject({

@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createTestContext } from './helpers.js'
 
-// 76 rotas do contrato-api.md §2 (70 herdadas) + §3 (6 novas).
+// 75 rotas do contrato-api.md §2 (69 herdadas) + §3 (6 novas).
+// BF/S-01: as 2 rotas de reset delegado saíram e entrou 1 troca autenticada
+// (`POST /api/auth/change-password`).
 const ROUTES = [
   // Acesso (5)
   ['GET', '/api/auth/status'],
@@ -87,9 +89,8 @@ const ROUTES = [
   // Saude (2)
   ['GET', '/api/health'],
   ['GET', '/api/metrics'],
-  // Reset de senha (2)
-  ['POST', '/api/campaigns/:campaignId/members/:userId/password-reset'],
-  ['POST', '/api/auth/password-reset'],
+  // Troca de senha (1) — S-01/BF (reset delegado removido)
+  ['POST', '/api/auth/change-password'],
   // Novas da Fase B (6)
   ['POST', '/api/invites/:token/join'],
   ['POST', '/api/campaigns/:campaignId/characters/:characterId/hp'],
@@ -99,7 +100,7 @@ const ROUTES = [
   ['DELETE', '/api/campaigns/:campaignId/characters/:characterId/portrait'],
 ]
 
-describe('contrato — 76 rotas HTTP registradas', () => {
+describe('contrato — 75 rotas HTTP registradas', () => {
   let ctx
   beforeAll(async () => {
     ctx = await createTestContext()
@@ -108,13 +109,13 @@ describe('contrato — 76 rotas HTTP registradas', () => {
     await ctx.cleanup()
   })
 
-  it('a lista do contrato tem 76 entradas (70 herdadas + 6 novas)', () => {
-    expect(ROUTES).toHaveLength(76)
+  it('a lista do contrato tem 75 entradas (69 herdadas + 6 novas)', () => {
+    expect(ROUTES).toHaveLength(75)
     const unique = new Set(ROUTES.map(([method, url]) => `${method} ${url}`))
-    expect(unique.size).toBe(76)
+    expect(unique.size).toBe(75)
   })
 
-  it('todas as 76 rotas existem no Fastify registrado', () => {
+  it('todas as 75 rotas existem no Fastify registrado', () => {
     const missing = ROUTES.filter(([method, url]) => !ctx.app.hasRoute({ method, url }))
     expect(missing).toEqual([])
   })

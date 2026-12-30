@@ -54,8 +54,9 @@ Sem overflow horizontal nas 15 rotas varridas nos dois viewports; alvos ≥44 e 
 - Print: `-28-mesa-tema-claro.png` (contexto).
 
 ### F7 · Export/import com evento `death_save` (P0, servidor — herdado do B3)
-- Esperado: importar o JSON do próprio export.
-- Obtido: `POST /api/campaigns/import` → `400 invalid_input` quando o arquivo contém evento `death_save`. Causa localizada: `app\server\src\transfer\schema.js:148` — `eventSchema.type = z.enum(['message','roll','note','session','combat','whisper','handout','hp'])` **sem `death_save`** (migração 013). O export inclui `death_save` (15 eventos no arquivo de teste). Sem `death_save`, import = 201 (suíte + B3).
+- **Esperado:** importar o JSON do próprio export.
+- **Obtido:** `POST /api/campaigns/import` → `400 invalid_input` quando o arquivo contém evento `death_save`. Causa localizada: `app\server\src\transfer\schema.js:148` — `eventSchema.type = z.enum(['message','roll','note','session','combat','whisper','handout','hp'])` **sem `death_save`** (migração 013). O export inclui `death_save` (15 eventos no arquivo de teste). Sem `death_save`, import = 201 (suíte + B3).
+- **Pós-BF:** **corrigido** — `death_save` no enum + payload mínimo validado; teste `export-import.test.js` («F7/BF: export com evento death_save reimporta…»). Ver `evidencia\fase-b\correcoes-backend.md`.
 - Print: `-21-ajustes-export.png` (export baixa ok; o reimport é a falha).
 
 ## 4 · Não verificáveis (NV) e limites honestos

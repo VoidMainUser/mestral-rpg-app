@@ -42,9 +42,21 @@ export function campaignImportKey(userId, payload) {
   return `import-${hash.digest('hex')}`
 }
 
-export function findImportedCampaign(db, importKey) {
+export function findImportedCampaign(db, importKey, userId = null) {
   if (typeof importKey !== 'string' || importKey === '') return null
-  const row = db.prepare('SELECT id FROM campaigns WHERE request_id = ?').get(importKey)
+  // S-03/BF: além da chave derivada (que já inclui o importador), confirma a
+  // participação do chamador na campanha encontrada para nunca devolver
+  // recurso de outra conta.
+  const row =
+    typeof userId === 'string' && userId !== ''
+      ? db
+          .prepare(
+            `SELECT c.id FROM campaigns c
+             JOIN memberships m ON m.campaign_id = c.id AND m.user_id = ?
+             WHERE c.request_id = ?`,
+          )
+          .get(userId, importKey)
+      : db.prepare('SELECT id FROM campaigns WHERE request_id = ?').get(importKey)
   return row ? { campaignId: row.id, deduped: true } : null
 }
 
@@ -64,7 +76,7 @@ export function importCampaignExport(db, {
   const idempotencyKey = importKey ?? campaignImportKey(userId, payload)
 
   const execute = db.transaction(() => {
-    const existing = findImportedCampaign(db, idempotencyKey)
+    const existing = findImportedCampaign(db, idempotencyKey, userId)
     if (existing) return existing
     const campaignId = randomUUID()
     db.prepare(
@@ -96,26 +108,16 @@ export function importCampaignExport(db, {
       return id
     }
 
+    // S-04/BF: o import NÃO cria memberships para terceiros (a única porta de
+    // entrada de membro é convite/join; antes qualquer autenticado vinculava
+    // até 500 e-mails existentes sem consentimento e usava a contagem como
+    // oráculo). O importador é o único GM e assume os personagens.
     const ownerByEmail = new Map()
     const importerRow = db.prepare('SELECT email FROM users WHERE id = ?').get(userId)
     if (typeof importerRow?.email === 'string') {
       ownerByEmail.set(importerRow.email.toLowerCase(), userId)
     }
-    const memberUserIds = new Set()
-    let membersInserted = 0
-    const insertMembership = db.prepare(
-      `INSERT INTO memberships (campaign_id, user_id, role, joined_at)
-       VALUES (?, ?, 'player', ?)`,
-    )
-    for (const member of data.members) {
-      const resolved = resolveUser(member.email)
-      if (!resolved) continue
-      ownerByEmail.set(member.email.toLowerCase(), resolved)
-      if (resolved === userId || memberUserIds.has(resolved)) continue
-      memberUserIds.add(resolved)
-      insertMembership.run(campaignId, resolved, iso)
-      membersInserted += 1
-    }
+    const membersIgnored = data.members.length
 
     const insertCharacter = db.prepare(
       `INSERT INTO characters (
@@ -123,11 +125,21 @@ export function importCampaignExport(db, {
          created_at, updated_at
        ) VALUES (?, ?, ?, ?, NULL, ?, ?, ?)`,
     )
+    // S-10/BF: a referência opaca de retrato só resolve contra uploads de
+    // campanhas em que o importador é GM ou que ele mesmo criou. Antes um
+    // fingerprint obtido em outra campanha copiava o arquivo para o atacante.
     const findUploadByFingerprint = db.prepare(
-      `SELECT id, filename, mime, size, sha256, storage_path AS storagePath
-       FROM uploads
-       WHERE sha256 = ? AND size = ? AND mime = ?
-       ORDER BY created_at ASC, id ASC
+      `SELECT u.id, u.filename, u.mime, u.size, u.sha256, u.storage_path AS storagePath
+       FROM uploads u
+       WHERE u.sha256 = ? AND u.size = ? AND u.mime = ?
+         AND (
+           u.created_by = ?
+           OR EXISTS (
+             SELECT 1 FROM memberships m
+             WHERE m.campaign_id = u.campaign_id AND m.user_id = ? AND m.role = 'gm'
+           )
+         )
+       ORDER BY u.created_at ASC, u.id ASC
        LIMIT 1`,
     )
     const insertUpload = db.prepare(
@@ -140,7 +152,13 @@ export function importCampaignExport(db, {
 
     const linkPortrait = (characterId, portrait) => {
       if (!portrait) return null
-      const source = findUploadByFingerprint.get(portrait.sha256, portrait.size, portrait.mime)
+      const source = findUploadByFingerprint.get(
+        portrait.sha256,
+        portrait.size,
+        portrait.mime,
+        userId,
+        userId,
+      )
       if (!source) return null
       const extension = ALLOWED_IMAGE_MIMES[portrait.mime]
       if (!extension) return null
@@ -361,7 +379,11 @@ export function importCampaignExport(db, {
         updatedAt: iso,
       },
       summary: {
-        members: membersInserted,
+        // S-04/BF: nenhum vínculo é criado a partir do arquivo; o campo
+        // permanece por compatibilidade do formato e é sempre 0 (sem oráculo
+        // de quais e-mails do arquivo têm conta).
+        members: 0,
+        membersIgnored,
         characters: charactersInserted,
         notes: notesInserted,
         sessions: sessionIds.length,
@@ -385,7 +407,7 @@ export function importCampaignExport(db, {
     // `campaigns.request_id` barra a segunda; devolve a campanha da primeira
     // em vez de 500 (os arquivos copiados já foram limpos acima).
     if (typeof error?.code === 'string' && error.code.startsWith('SQLITE_CONSTRAINT')) {
-      const existing = findImportedCampaign(db, idempotencyKey)
+      const existing = findImportedCampaign(db, idempotencyKey, userId)
       if (existing) return existing
     }
     if (error instanceof TransferError) throw error

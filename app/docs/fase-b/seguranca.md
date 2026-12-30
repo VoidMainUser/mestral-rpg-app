@@ -290,3 +290,22 @@ Legenda: V = visitante (sem sessão) · A = autenticado não-membro · M = membr
 A aplicação reconstruída tem um **núcleo de autorização e audiência sólido**: o servidor é a fronteira (filtro SQL + `publish`), as 76 rotas estão cobertas por `requireAuth`/`requireMember`/`requireGm`/dono↔GM conforme o contrato, CSRF é defesa em profundidade (`SameSite=Lax` + `Origin` global sem CORS), sessão usa cookie opaco httpOnly/SameSite/Secure com token em hash, convites têm 256 bits/expiração/revogação/uso único atômico, WS revalida sessão+papel a cada evento e redige handout por papel, e `npm audit` está limpo (0/212). Nenhuma injeção SQL/XSS/`dangerouslySetInnerHTML` ou segredo versionado foi encontrado.
 
 O **Bloqueador S-01** (reset delegado ao GM ⇒ tomada de conta global entre campanhas) precisa de decisão/correção antes de aprovar; os **Atritos S-02…S-06** (fila offline global, idempotência sem escopo de dono, import criando membership sem consentimento, health/metrics públicos com probe de escrita, ausência de teto de sockets WS) devem entrar em BF/FF; os **Polimentos S-07…S-10** são de limpeza de cache/contrato/schema/import. O card não alterou código de aplicação.
+
+---
+
+## 8 · Correções do BF (pós-gate) — status por achado
+
+> O corpo acima é o **snapshot do B5 (pré-correções)**: cita 76 rotas e os arquivos `password-reset.route.js`/`password-reset.js`, removidos no BF. Status após as correções (evidência completa em `evidencia\fase-b\correcoes-backend.md`):
+
+| Achado | Classe B5 | Status pós-BF | Evidência |
+|---|---|---|---|
+| S-01 | Bloqueador | **Corrigido** (BF) | Reset delegado removido (2 rotas + `password-reset.js`); `POST /api/auth/change-password` autenticado com senha atual, revoga todas as sessões, Zod estrito, 120/min. Testes `routes-coverage.test.js` (troca de senha), `contrato-rotas.test.js` (75 rotas). |
+| S-02 | Atrito | Pendente no FF (frontend/outbox) | fora do `app/server`; ver card FF. |
+| S-03 | Atrito | **Corrigido** (BF) | `campaigns.route.js` + `transfer.route.js`: chave de idempotência escopada por dono (`campaign-<userId>-<requestId>`) + JOIN em `memberships`; `findImportedCampaign(..., userId)`. Teste em `routes-coverage.test.js` (S-03). |
+| S-04 | Atrito | **Corrigido** (BF) | `transfer/import.js`: import não cria memberships; `summary.members = 0`, `membersIgnored` sem distinguir existência; importador assume personagens. Teste em `export-import.test.js`. |
+| S-05 | Atrito | **Corrigido** (BF) | `health.route.js` cache 5 s (`HEALTH_CACHE_MS`); `write-limit.js`/`config.js` 120/min por IP para health/metrics. Teste `correcoes-seguranca.test.js`. |
+| S-06 | Atrito | **Corrigido** (BF) | `ws.js`: 5 sockets/usuário e 50/IP; excedente fecha 4408. Teste `ws.test.js` (S-06). |
+| S-07 | Polimento | Pendente no FF (cache/SW) | fora do `app/server`; ver card FF. |
+| S-08 | Polimento | **Corrigido** (BF docs) | Contrato/arquitetura/ADR-0011 atualizados; o token de reset deixou de existir junto com o fluxo delegado (S-01). |
+| S-09 | Polimento | **Corrigido** (BF) | `z.strictObject` em auth, campaigns, characters, events, invites, password-change; chave extra → 400. Teste `correcoes-seguranca.test.js` (S-09). |
+| S-10 | Polimento | **Corrigido** (BF) | `transfer/import.js`: retrato resolve só upload criado pelo importador ou de campanha em que é GM. Teste `export-import.test.js` (S-10). |

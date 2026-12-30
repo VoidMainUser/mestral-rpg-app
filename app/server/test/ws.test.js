@@ -244,4 +244,26 @@ describe('WebSocket /ws — auth, origem, presenca, audiencia e retomada', () =>
     for (const client of [gmC, p1C, p2C]) client.ws.close()
     await sleep(50)
   })
+
+  it('S-06/BF: teto de sockets por usuario no handshake (6o fecha 4408; libera ao fechar)', async () => {
+    const capUser = seedUser(ctx.db, { name: 'Cap' })
+    const capTok = sessionFor(ctx.db, capUser.id).token
+    const clients = []
+    for (let i = 0; i < 5; i += 1) {
+      const client = openClient({ url: wsUrl, token: capTok })
+      await client.ready
+      clients.push(client)
+    }
+    const extra = openClient({ url: wsUrl, token: capTok })
+    extra.ready.catch(() => {})
+    const closePromise = waitClose(extra.ws)
+    expect(await closePromise).toBe(4408)
+
+    for (const client of clients) client.ws.close()
+    await sleep(100)
+    const after = openClient({ url: wsUrl, token: capTok })
+    await after.ready
+    after.ws.close()
+    await sleep(50)
+  })
 })

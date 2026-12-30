@@ -1,6 +1,6 @@
 import { requireAuth } from '../auth.js'
 import { requireGm } from '../access.js'
-import { resolveRequestId } from '../request-id.js'
+import { resolveRequestId, scopedRequestId } from '../request-id.js'
 import {
   CAMPAIGN_IMPORT_BODY_LIMIT,
   TransferError,
@@ -59,14 +59,22 @@ export default async function transferRoutes(app, { ctx }) {
       const requestId = resolveRequestId(request)
       const importKey = campaignImportKey(request.user.id, request.body)
       if (requestId) {
+        // S-03/BF: idempotência escopada pelo dono (membership do chamador).
+        // O requestId só casa com chave gravada para este usuário; o id de
+        // outra conta nunca é devolvido.
+        const scoped = scopedRequestId('campaign', request.user.id, requestId)
         const existing = db
-          .prepare('SELECT id FROM campaigns WHERE request_id = ?')
-          .get(requestId)
+          .prepare(
+            `SELECT c.id FROM campaigns c
+             JOIN memberships m ON m.campaign_id = c.id AND m.user_id = ?
+             WHERE c.request_id = ? OR c.request_id = ?`,
+          )
+          .get(request.user.id, scoped, requestId)
         if (existing) {
           return reply.code(200).send({ campaignId: existing.id, deduped: true })
         }
       }
-      const existingByContent = findImportedCampaign(db, importKey)
+      const existingByContent = findImportedCampaign(db, importKey, request.user.id)
       if (existingByContent) {
         return reply.code(200).send(existingByContent)
       }

@@ -13,13 +13,13 @@ import {
   setSessionCookie,
 } from '../auth.js'
 
-const setupSchema = z.object({
+const setupSchema = z.strictObject({
   email: z.email(),
   name: z.string().trim().min(2).max(80),
   password: z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH),
 })
 
-const loginSchema = z.object({
+const loginSchema = z.strictObject({
   email: z.email(),
   password: z.string().min(1).max(200),
 })

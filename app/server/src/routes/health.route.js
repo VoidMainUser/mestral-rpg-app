@@ -295,8 +295,20 @@ export function renderPrometheus(health, { metrics, hub } = {}) {
 }
 
 export default async function healthRoutes(app, { ctx } = {}) {
+  // S-05/BF: cacheia o resultado do health (probe de escrita + BEGIN IMMEDIATE
+  // é caro e o endpoint é público). O cache é por instância/app.
+  const cacheMs = ctx?.config?.healthCacheMs ?? 5000
+  let cached = null
+  const currentHealth = () => {
+    const now = Date.now()
+    if (cacheMs > 0 && cached && now - cached.at < cacheMs) return cached.value
+    const value = computeHealth({ db: ctx.db, config: ctx.config, hub: app.hub })
+    cached = { at: now, value }
+    return value
+  }
+
   app.get('/api/health', async (request, reply) => {
-    const health = computeHealth({ db: ctx.db, config: ctx.config, hub: app.hub })
+    const health = currentHealth()
     return reply.code(health.statusCode).send(health.body)
   })
 
@@ -304,7 +316,7 @@ export default async function healthRoutes(app, { ctx } = {}) {
   // como `/api/health`; ver o risco de informação documentado em
   // docs/observabilidade.md. `cache-control: no-store` já vem do hook de /api.
   app.get('/api/metrics', async (request, reply) => {
-    const health = computeHealth({ db: ctx.db, config: ctx.config, hub: app.hub })
+    const health = currentHealth()
     const body = renderPrometheus(health, { metrics: app.metrics, hub: app.hub })
     return reply.type('text/plain; version=0.0.4; charset=utf-8').send(body)
   })

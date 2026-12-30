@@ -61,13 +61,13 @@ function deathErrorReply(reply, error) {
 }
 
 const nameSchema = z.string().trim().min(1).max(80)
-const createSchema = z.object({
+const createSchema = z.strictObject({
   name: nameSchema,
   requestId: requestIdSchema.optional(),
 })
 // MEL-23/BE-08: `expectedUpdatedAt` (alternativa em corpo ao `If-Match`) e
 // `requestId` (FE-11) são metadados; só `name` vai para o UPDATE.
-const patchSchema = z.object({
+const patchSchema = z.strictObject({
   name: nameSchema,
   expectedUpdatedAt: z.string().trim().min(1).max(64).optional(),
   requestId: requestIdSchema.optional(),

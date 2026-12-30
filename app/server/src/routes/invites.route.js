@@ -14,13 +14,13 @@ import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../passwords.js'
 
 const HOUR_MS = 3600000
 
-const createInviteSchema = z.object({
+const createInviteSchema = z.strictObject({
   expiresInHours: z.number().int().min(1).max(168).optional(),
   // MEL-19/FE-11: retry idempotente da geração do convite.
   requestId: requestIdSchema.optional(),
 })
 
-const acceptSchema = z.object({
+const acceptSchema = z.strictObject({
   email: z.email(),
   name: z.string().trim().min(2).max(80),
   password: z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH),

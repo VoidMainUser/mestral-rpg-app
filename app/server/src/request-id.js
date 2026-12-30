@@ -77,6 +77,15 @@ export function isValidRequestId(value) {
  * @param {RequestLike|null|undefined} request
  * @returns {string|null}
  */
+// S-03/BF: chave de armazenamento da idempotência escopada pelo dono. O
+// índice da migração 010 é único em `campaigns(request_id)`; derivar a chave
+// de (escopo, dono, requestId) impede que o id de uma conta colida ou
+// devolva recurso de outra. `scope` é literal interno (`campaign`).
+export function scopedRequestId(scope, ownerId, requestId) {
+  if (!isValidRequestId(requestId)) return null
+  return `${scope}-${ownerId}-${requestId}`
+}
+
 export function resolveRequestId(request) {
   const fromBody = request?.body?.requestId
   if (isValidRequestId(fromBody)) return fromBody

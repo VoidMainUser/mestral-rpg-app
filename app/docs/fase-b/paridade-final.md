@@ -1,11 +1,11 @@
 # Paridade final — Fase B (matriz B4)
 
-- **Card:** B4 · **Data:** 2026-12-29 · **Base:** `paridade-escopo.md` (B1, 23 linhas) + `contrato-api.md` (76 rotas + WS) + `ux\08` (AC-001…106) + suítes reais (`app\server\test` 98 · `app\web\test` 88) + e2e Playwright no app real (1280×720 e 360×800; ver `evidencia\fase-b\resumo-validacao.md`).
+- **Card:** B4 · **Data:** 2026-12-29 · **Base:** `paridade-escopo.md` (B1, 23 linhas) + `contrato-api.md` (75 rotas após BF/S-01 + WS) + `ux\08` (AC-001…106) + suítes reais (`app\server\test` 105 pós-BF; era 98 no B4 · `app\web\test` 88) + e2e Playwright no app real (1280×720 e 360×800; ver `evidencia\fase-b\resumo-validacao.md`).
 - **Legenda:** `OK` = teste automatizado verde **e** exercitado no e2e · `PARCIAL` = teste verde, e2e com ressalva/falha de fluxo · `FALHA` = e2e reprovou (passo p/ card BF/FF) · `SEM TESTE` = sem cobertura automatizada com motivo. **Nenhuma linha sem teste declarado.**
 
 | # | Item do escopo | Tela (rota app) | Rota de API | Teste automatizado (arquivo · caso) | Status |
 |---|---|---|---|---|---|
-| 1 | Acesso: setup, login, logout, reset por código | `/primeiro-acesso` `/entrar` `/redefinir-senha` | `GET /auth/status` `POST /auth/setup|login|logout` `GET /auth/me` `POST /campaigns/:id/members/:uid/password-reset` `POST /auth/password-reset` | server `auth-security.test.js` (setup 201/409, login 401/429, logout revoga) + `routes-coverage.test.js` (reset: GM gera, troca 200+cookie, inválido 404); e2e login UI | **OK** (reset ponta a ponta só por API/teste; UI renderiza) |
+| 1 | Acesso: setup, login, logout, troca de senha | `/primeiro-acesso` `/entrar` `/redefinir-senha` | `GET /auth/status` `POST /auth/setup|login|logout` `GET /auth/me` `POST /auth/change-password` | server `auth-security.test.js` (setup 201/409, login 401/429, logout revoga) + `routes-coverage.test.js` (troca de senha: 401 sem sessão/atual errada, 200+cookie revoga antigas, extra 400) + `correcoes-seguranca.test.js`; e2e login UI | **OK no servidor** (reset delegado removido no BF/S-01; UI de `/redefinir-senha` precisa migrar para troca autenticada no FF) |
 | 2 | Campanhas: listar/criar/renomear/arquivar/excluir | `/campanhas` `/c/:id/campanha/ajustes` | `GET/POST /campaigns` `PATCH/DELETE /campaigns/:id` | server `routes-coverage.test.js` (criar idempotente, PATCH, remover membro, apagar); e2e lista+abrir | **OK** |
 | 3 | Convites: gerar/listar/revogar/prévia/aceite conta nova | `/c/:id/campanha/convites` `/convite/:token[/aceitar]` | `POST/GET/DELETE /campaigns/:id/invites` `GET /invites/:token` `POST /invites/:token/accept` | server `routes-coverage.test.js` (aceite, `email_taken`) + `authorization-audience` (não-membro 404); e2e gerar token 1× + prévia + aceite→Mesa | **OK** |
 | 4 | Aceite com conta existente (ADR-0012) | `/convite/:token` (logado) | `POST /invites/:token/join` | server `join-portrait.test.js` (401/404/200/alreadyMember/Origin/sem evento); e2e: jogador já membro continua na mesa | **PARCIAL** («Entrar nesta mesa» com conta de *outra* mesa não foi dirigido até o fim no e2e) |
@@ -19,7 +19,7 @@
 | 12 | Catálogo SRD (14 tipos · 1.326) | `/c/:id/biblioteca[/catalogo/:tipo/:slug]` `/licenca` | `GET /catalog/search|types|entries/:type/:index|license` | server `catalog.test.js` (contagem, busca NFD, licença); e2e busca Goblin + registro `goblin-boss` com CC BY + guardar | **OK** |
 | 13 | Biblioteca de NPCs (GM, 18 campos, `privateNotes` nunca) | `/c/:id/biblioteca/minha*` `/npcs-da-mesa*` | `GET/POST/PUT/DELETE /statblocks*` `/from-catalog` `/duplicate` share/projeção | server `authorization-audience` (`privateNotes` fora) + `routes-coverage` (CRUD/from-catalog/duplicate/share/projeção); e2e guardar + compartilhar (0 campos desabilitado) | **FALHA (F4)** — projeção não lista para o jogador no e2e |
 | 14 | Notas/sessões/crônica/handout | `/c/:id/caderno*` | `GET/POST/PATCH/DELETE /notes*` `/sessions*` `POST /handouts` | server `authorization-audience` (`gm_only` 404, handout `excerpt:''`) + `routes-coverage` (notas/sessões CRUD, data); e2e nota Só-mestre padrão + pública | **FALHA (F2/F3)** — handout não aparece no feed; Caderno do jogador sem a pública |
-| 15 | Export/import (v2, sussurros fora, dedupe) | `/c/:id/campanha/ajustes` `/campanhas/importar` | `GET /campaigns/:id/export` `POST /campaigns/import` | server `export-import.test.js` (v2, só GM, dedupe 200); e2e export baixa v2 sem sussurros/segredo | **FALHA (F7)** — reimport com `death_save` → 400 (`transfer/schema.js:148` sem `death_save`) |
+| 15 | Export/import (v2, sussurros fora, dedupe) | `/c/:id/campanha/ajustes` `/campanhas/importar` | `GET /campaigns/:id/export` `POST /campaigns/import` | server `export-import.test.js` (v2, só GM, dedupe 200, round-trip com `death_save`, retrato escopado, sem membership de terceiros) | **OK no servidor (F7 corrigido no BF)** — e2e da UI a revalidar no FF |
 | 16 | Retrato (PNG/JPEG/WebP ≤2 MiB, remover, some ao excluir) | `/c/:id/ficha/:fid/editar` (Retrato) | `POST/DELETE …/portrait` `GET /uploads/:id` | server `join-portrait.test.js` (magic bytes, 413, DELETE apaga arquivo/linha); **e2e: SEM TESTE** (input file renderiza; seletor do SO não dirigido) | **SEM TESTE no e2e** com motivo (upload pelo SO); servidor coberto |
 | 17 | PWA/offline/outbox | todas (shell) | estáticos `manifest`/`sw.js`; `POST /messages|/whispers|/rolls` (fila) | web `pwa.test.js` (manifest, ícones, SW precache/escopo, sem `/api`) + `outbox.test.js` (teto 50, mesmo `requestId`); e2e CDP offline→fila→reconexão 1× | **OK** |
 | 18 | Tema claro (ADR-0009, antes do paint) | `/c/:id/ajuda` → Aparência | — (localStorage `mestral.tema`) | web `tema.test.js` (head script externo, padrão escuro, splash 1×); e2e Claro por teclado + persistência F5 + contraste claro | **OK** |
@@ -29,15 +29,16 @@
 | 22 | Erros/estados/papéis (vazio/carregando/erro/offline, 404) | todas + 404 | — | server `authorization-audience` (403/404 sem vazamento) + web `api.test.js` (401/429/offline); e2e 404, esqueleto implícito, offline | **OK** |
 | 23 | Licença SRD 5.2.1 · CC BY 4.0 | `/licenca` + registro do catálogo | `GET /catalog/license` | server `catalog.test.js` (licença/atribuição); e2e registro com crédito | **OK** |
 
-**Resumo:** 23 linhas · `OK` 13 · `PARCIAL` 6 · `FALHA` 3 (11-combate/morte no e2e, 13-NPC, 14-notas/handout; a 15 entra como falha de export/import = F7) · `SEM TESTE` 1 (16-retrato no e2e, com motivo). Contagem fina: OK=12 (1,2,3,6,7,8,9,12,17,18,19,23) + 22 = **13**; PARCIAL=5 (4,5,10,20,21); FALHA=4 (11,13,14,15); SEM TESTE=1 (16). Total 23.
+**Resumo:** 23 linhas · `OK` 13 (contagem fina: OK 12 = linhas 1,2,3,6,7,8,9,12,17,18,19,23 + 22 = 13; PARCIAL=5 (4,5,10,20,21); FALHA=4 (11,13,14,15); SEM TESTE=1 (16)). Total 23.
+**Nota pós-BF (segurança/QA):** linhas 1 e 15 tiveram o lado servidor corrigido no BF (S-01 reset delegado removido; F7 `death_save` reimportável) — ver `evidencia\fase-b\correcoes-backend.md`. A revalidação e2e da UI é do FF.
 
-**Contrato:** `contrato-rotas.test.js` prova as 76 rotas registradas no Fastify. **WS** provado por `ws.test.js` (4401/4403/presença/audiência).
+**Contrato:** `contrato-rotas.test.js` prova as 75 rotas registradas no Fastify (era 76; reset delegado substituído por `change-password` no BF/S-01). **WS** provado por `ws.test.js` (4401/4403/4408/presença/audiência).
 
 **Achados que viram card BF/FF (não corrigir no B4):** F1–F7 em `evidencia\fase-b\resumo-validacao.md` §3 — com destaque para F7 (`transfer/schema.js:148`) e F5 (turno do caído).
 
 SOURCES (navegação)
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\paridade-escopo.md -> matriz inicial B1 (23 linhas) validada aqui
-C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\contrato-api.md -> 76 rotas + WS + matriz de autorização
+`C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\contrato-api.md` -> 75 rotas (pós-BF) + WS + matriz de autorização
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\08-criterios-aceite.md -> AC-001…106 (régua do e2e)
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\fase-b\resumo-validacao.md -> veredito, falhas F1–F7 com prints, NV
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server\test\ + app\web\test\ -> 186 testes nomeados por linha acima

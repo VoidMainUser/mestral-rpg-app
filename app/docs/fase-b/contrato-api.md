@@ -1,7 +1,7 @@
 # Contrato de API — Fase B (Mestral RPG)
 
 - **Card:** B1 · **Data:** 2026-12-29 · **Base:** `arquitetura.md` + `modelo-dados.md` + protótipo aprovado (`ux\07-prototipo`, 36 rotas + 404) + inventário verificado (`ux\00`).
-- **Contagem:** **76 rotas HTTP** = **70 herdadas** do original (reuso; `server\src\routes\*.route.js` — 17 arquivos) + **6 novas** da Fase B (§3). Mais **1 endpoint WS** (`/ws`, frames inalterados; 1 novo **tipo de evento** `death_save`).
+- **Contagem:** **75 rotas HTTP** = **69 herdadas** do original (reuso; `server\src\routes\*.route.js` — 17 arquivos; o reset delegado de 2 rotas foi substituído por 1 troca autenticada na correção BF/S-01, §2.17) + **6 novas** da Fase B (§3). Mais **1 endpoint WS** (`/ws`, frames inalterados; 1 novo **tipo de evento** `death_save`).
 - **Convenção de evidência:** `arquivo:linha` = relativo a `C:\Users\jonna\Documents\mestral-rpg-app\` (original, somente leitura; `[V]` = lido). `[D]` = decisão desta arquitetura. `ux\…` = pacote Fase A (destino).
 - **Sem campo `mode` de vantagem/desvantagem** (ADR-0014): V/D viajam na expressão (`2d20kh1`/`2d20kl1`). **Tema claro não vai ao servidor** (ADR-0009): é do dispositivo.
 - **Status de cada rota herdada:** `reuso` (idêntica) ou `estendida` (mesma rota, resposta/validação ampliada de forma compatível).
@@ -22,7 +22,7 @@
 | Conflito | `ETag: "<updatedAt>"` + `Last-Modified`; `If-Match`/`If-None-Match`/`expectedUpdatedAt`; divergência → `409 { "error": "conflict", "message", "currentVersion", "current" }`; `If-None-Match` igual → `304`. Sem pré-condição: LWW (legado). | `[V]` `concurrency.js:27-116` |
 | Cache HTTP | `/api/*` → `Cache-Control: no-store` (prevalece o header da rota: upload `private, max-age=300`); estáticos: `/assets/<hash>` `immutable`; `index.html`, `/sw.js`, `/manifest.webmanifest` `no-cache`; erros `no-store`. | `[V]` `app.js:93-128`, `ux\00:459` |
 | Limites de corpo | 16 KiB padrão; 64 KiB nas rotas indicadas; 8 MiB no import; 2 MiB no retrato; excesso → `413 payload_too_large`. | `[V]` `config.js:5-6`; `ux\00:105` |
-| Rate limit | Login 5/min (`ip:email`); escritas 600/min por IP, 300/min por usuário, 120/min sensível; import 20/usuário + 40/IP a cada 10 min; reset público 10/min por IP → `429 too_many_requests` + `Retry-After`. | `[V]` `config.js:55-61`; `write-limit.js:43-99` |
+| Rate limit | Login 5/min (`ip:email`); escritas 600/min por IP, 300/min por usuário, 120/min sensível; import 20/usuário + 40/IP a cada 10 min; troca de senha autenticada na família sensível (120/min por usuário); `/api/health` e `/api/metrics` 120/min por IP (sondas) → `429 too_many_requests` + `Retry-After`. | `[V]` `config.js:55-61`; `write-limit.js:43-99`; `[BF]` S-01/S-05 |
 | Corpo de escrita em rota pública | Exige `Origin` compatível com `Host` → senão `403 forbidden`. | `[V]` `auth.js:11-23`; `[D]` hook global §7 |
 | Datas | ISO-8601 UTC (`toISOString()`) em timestamps; `date` de sessão `YYYY-MM-DD`. | `[V]` `[D]` |
 | Convite/links | Token em claro só na resposta de criação; banco guarda `sha256`; retry devolve `token: null`. | `[V]` `invites.route.js:53-99` |
@@ -38,10 +38,11 @@ Legenda da coluna **Muda?**: `reuso` = contrato idêntico; `estendida` = mudanç
 | Método | Caminho | Auth | Pedido (Zod) | Resposta | Erros | Origem | Muda? |
 |---|---|---|---|---|---|---|---|
 | GET | `/api/auth/status` | pública | — | `{ setupRequired: boolean }` | — | `auth.route.js:40-43` | reuso |
-| POST | `/api/auth/setup` | pública + Origin | `z.object({ email: z.email(), name: z.string().trim().min(2).max(80), password: z.string().min(10).max(200) })` | `201 { user }` + cookie | `409 setup_closed`, `400 invalid_input`, `403 forbidden` | `auth.route.js:45-54` | reuso |
-| POST | `/api/auth/login` | pública + Origin; 5/min | `z.object({ email: z.email(), password: z.string().min(1).max(200) })` | `200 { user }` + cookie | `401 invalid_credentials`, `429` | `auth.route.js:56-71` | reuso |
+| POST | `/api/auth/setup` | pública + Origin | `z.strictObject({ email: z.email(), name: z.string().trim().min(2).max(80), password: z.string().min(10).max(200) })` | `201 { user }` + cookie | `409 setup_closed`, `400 invalid_input`, `403 forbidden` | `auth.route.js:45-54` | reuso (estrito BF) |
+| POST | `/api/auth/login` | pública + Origin; 5/min | `z.strictObject({ email: z.email(), password: z.string().min(1).max(200) })` | `200 { user }` + cookie | `401 invalid_credentials`, `429` | `auth.route.js:56-71` | reuso (estrito BF) |
 | POST | `/api/auth/logout` | pública | — | `204` (revoga sessão, limpa cookie) | — | `auth.route.js:73-78` | reuso |
 | GET | `/api/auth/me` | auth | — | `{ user: { id, email, name } }` | `401` | `auth.route.js:80-82` | reuso |
+| POST | `/api/auth/change-password` | auth + Origin; 120/min (família sensível) | `z.strictObject({ currentPassword: 1–200, newPassword: 10–200 })` | `200 { user }` + cookie novo (revoga TODAS as sessões antigas do usuário) | `400 invalid_input`, `401 invalid_credentials` (senha atual errada), `403 forbidden`, `429` | `password-change.route.js`; `auth.js:changePassword` | **BF/S-01** (substitui o reset delegado) |
 
 `user` = `{ id, email, name }` (`auth.js:107-127`).
 
@@ -201,15 +202,16 @@ Todas exigem papel `gm` em **alguma** campanha (`isGmUser`, `statblocks.js:45-50
 
 | Método | Caminho | Auth | Resposta | Origem |
 |---|---|---|---|---|
-| GET | `/api/health` | pública | `200`/`503 { status, rssMb, wsClients, db:{ok,readonly,writable}, dbBytes, walBytes, schemaVersion, lastBackupAt }` | `health.route.js:119-156`, `:297-301` |
-| GET | `/api/metrics` | pública | `text/plain; version=0.0.4` (Prometheus) | `:179-295`, `:303-310` |
+| GET | `/api/health` | pública; cache 5 s; 120/min por IP | `200`/`503 { status, rssMb, wsClients, db:{ok,readonly,writable}, dbBytes, walBytes, schemaVersion, lastBackupAt }` | `health.route.js:119-156`, `:297-325`; `[BF]` S-05 |
+| GET | `/api/metrics` | pública; 120/min por IP | `text/plain; version=0.0.4` (Prometheus) | `:179-295`, `:303-325`; `[BF]` S-05 |
 
-### 2.17 Redefinição de senha (2) — `password-reset.route.js`
+### 2.17 Troca de senha (1) — `password-change.route.js` (BF/S-01)
 
 | Método | Caminho | Auth | Pedido | Resposta | Erros | Origem |
 |---|---|---|---|---|---|---|
-| POST | `/api/campaigns/:campaignId/members/:userId/password-reset` (64 KiB) | GM | `{ expiresInMinutes?: int 5–1440 (padrão 30) }` | `201 { passwordReset: { token, expiresAt, createdAt } }` (token em claro só aqui; 6 chars) | `404`/`400` (alvo precisa ser `player` da campanha) | `password-reset.route.js:50-77` |
-| POST | `/api/auth/password-reset` | pública + Origin; 10/min/IP | `{ token: string, password: 10–200 }` | `200 { user }` + cookie (revoga sessões antigas e abre nova) | `404 reset_invalid` (sem distinguir motivo), `400` | `:79-103`; `password-reset.js:77-114` |
+| POST | `/api/auth/change-password` (64 KiB) | auth + Origin; 120/min por usuário (família sensível) | `z.strictObject({ currentPassword: 1–200, newPassword: 10–200 })` | `200 { user }` + cookie novo; revoga TODAS as sessões antigas do usuário | `400 invalid_input`, `401 invalid_credentials` (senha atual errada), `403 forbidden`, `429` | `password-change.route.js`; `auth.js:changePassword` |
+
+> **BF/S-01:** as rotas do reset delegado (`POST /api/campaigns/:campaignId/members/:userId/password-reset` e `POST /api/auth/password-reset`) foram **removidas**. O GM de uma mesa podia gerar o código para um jogador e consumi-lo ele mesmo, assumindo a conta global da vítima (papel é por campanha; conta é global). Não há mais geração por terceiro nem rota pública de reset; senha só é trocada pelo próprio usuário autenticado com a senha atual. O token base64url de 43 chars citado em S-08 deixou de existir; a tabela `password_resets` permanece só como histórico da migração 012.
 
 ---
 
@@ -435,11 +437,11 @@ Derivada dos sockets vivos (zero persistência); múltiplos sockets do mesmo usu
 | 400 | `invalid_input` | Zod falhou / valor inválido (pode incluir `issues[]`) | mostrar no campo; foco no primeiro |
 | 400 | `invalid_notation` | expressão de dado inválida (`rolls.route.js:96-104`) | cartão «rejeitada» com exemplos (`ux\08` AC-066) |
 | 401 | `unauthorized` | sem sessão / sessão expirada/revogada | `/entrar?motivo=sessao` |
+| 401 | `invalid_credentials` | login com senha errada ou troca de senha com senha atual errada | mostrar no campo |
 | 403 | `forbidden` | papel insuficiente, Origin inválido, sussurro proibido, `visibility:'gm'` por jogador | não oferecer a ação (regra da UI); se veio por rota digitada → voltar com mensagem |
 | 404 | `campaign_not_found` | não-membro em rota de campanha | «Campanha não encontrada» → `/campanhas` |
 | 404 | `not_found` | recurso inexistente ou fora do seu alcance (ficha, upload, nota `gm_only`, NPC de outro GM) | mensagem honesta + saída |
 | 404 | `invite_invalid` | convite inválido/revogado/usado/expirado | tela de convite inválido (`ux\03:404`) |
-| 404 | `reset_invalid` | código de reset inválido/expirado/usado | recomeçar o fluxo |
 | 404 | `character_not_found` | vínculo/combate com personagem inexistente/outra campanha | recarregar lista |
 | 404 | `combat_not_found` / `no active combat` | sem combate ativo | estado vazio da aba |
 | 404 | `condition_not_found` | condição não aplicada | atualizar tracker |
@@ -450,9 +452,10 @@ Derivada dos sockets vivos (zero persistência); múltiplos sockets do mesmo usu
 | 409 | `conflict` | versão divergente (`expectedUpdatedAt`/`If-Match`) | «Recarregar» (nunca sobrescrever) |
 | 409 | `not_dying` | teste de morte / marcação em ficha que não está em PV 0 `dying` | recarregar ficha/combate |
 | 413 | `payload_too_large` / `export_too_large` | corpo/arquivo/export acima do limite | aviso de tamanho |
-| 429 | `too_many_requests` | limite (login, escrita, import, reset) | esperar `Retry-After` |
+| 429 | `too_many_requests` | limite (login, escrita, import, change-password, health/metrics) | esperar `Retry-After` |
 | 4401 (WS) | `unauthorized` | sessão inválida/revogada | `/entrar?motivo=sessao` |
 | 4403 (WS) | `forbidden_origin` | Origin divergente | — |
+| 4408 (WS) | `too_many_connections` | excedeu o teto de sockets por usuário (5) ou por IP (50) | fechar abas extras; reconectar |
 | 1008 (WS) | `rate_limited` | > 30 msg/s | reconectar com backoff |
 | 1013 (WS) | `backpressure` | socket lento | reconectar |
 | 500 | `internal_error` | erro inesperado (log com `request_id`, sem detalhe ao cliente) | «Tentar de novo» + `request_id` para suporte |
@@ -470,7 +473,7 @@ Derivada dos sockets vivos (zero persistência); múltiplos sockets do mesmo usu
 3. **Sem CORS** (`Access-Control-Allow-Origin` nunca emitido; sem preflight).
 4. **WS:** `Origin` do handshake = `Host` (4403 se não) — `ws.js:353-384`.
 5. **Headers de resposta:** `X-Content-Type-Options: nosniff` (já no upload; estender a todo `/api`), `Referrer-Policy: same-origin`, `X-Frame-Options: DENY`, `Content-Security-Policy` sem `unsafe-eval` e com `default-src 'self'` (css `'self'`; sem inline script, exceto o script de tema/splash no `<head>` do HTML estático, que pode ser externo `tema.js` — decisão do card B3; se inline, usar hash SHA-256 na CSP), `Strict-Transport-Security` (Fly já força HTTPS; emitir `max-age=31536000`). [D] — ver card B5 (revisão de segurança).
-6. **Logs** nunca incluem token de sessão, senha, `token` de convite/reset, `privateNotes`, corpo de sussurro.
+6. **Logs** nunca incluem token de sessão, senha, `token` de convite, `privateNotes`, corpo de sussurro nem o token de reset (rota removida em BF/S-01).
 
 ---
 
@@ -479,13 +482,13 @@ Derivada dos sockets vivos (zero persistência); múltiplos sockets do mesmo usu
 | Grupo | Pública | auth (qualquer) | membro | dono ou GM | GM da campanha | GM (usuário, alguma campanha) |
 |---|---|---|---|---|---|---|
 | `/api/health`, `/api/metrics`, `/api/catalog/license` | ✔ | | | | | |
-| `/api/auth/status`, `/setup`, `/login`, `/logout`, `/password-reset` | ✔ | | | | | |
+| `/api/auth/status`, `/setup`, `/login`, `/logout` | ✔ | | | | | |
 | `/api/invites/:token` (GET), `/accept`, **`/join`** (auth) | prévia/aceite | `/join` | | | | |
 | `/api/catalog/search`, `/types`, `/entries/…` | | ✔ | | | | |
-| `/api/auth/me`, `/api/campaigns` (POST/GET), `/api/campaigns/import` | | ✔ | | | | |
+| `/api/auth/me`, `/api/auth/change-password`, `/api/campaigns` (POST/GET), `/api/campaigns/import` | | ✔ | | | | |
 | `GET /api/campaigns/:id`, members, notes list/read, sessions, events, rolls (public), messages, whispers, characters list, sheet GET, combat GET, statblocks list, uploads GET | | | ✔ | | | |
 | `PATCH`, `DELETE /api/characters/:id`, `PUT /sheet`, **`/hp`**, **`/death-save`**, portrait POST/**DELETE** | | | | ✔ | | |
-| `PATCH`/`DELETE` campanha, invites, members, notes, sessions, handout, combat (todas as mutações), export, password-reset (gerar), share de NPC | | | | | ✔ (+ dono do NPC no share) | |
+| `PATCH`/`DELETE` campanha, invites, members, notes, sessions, handout, combat (todas as mutações), export, share de NPC | | | | | ✔ (+ dono do NPC no share) | |
 | `/api/statblocks*` (biblioteca) | | | | | | ✔ |
 | **`/death-state`** (marcação manual) | | | | | ✔ (GM da campanha) | |
 

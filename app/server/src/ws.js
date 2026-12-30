@@ -13,6 +13,9 @@ const DEFAULT_HEARTBEAT_INTERVAL_MS = 30000 // ping/pong do servidor por socket
 const DEFAULT_MAX_BUFFERED_BYTES = 1024 * 1024 // fila de saída por socket (1 MiB)
 const DEFAULT_MAX_DROPPED_FRAMES = 5 // quedas consecutivas antes de fechar o lento
 const DEFAULT_CLOSE_GRACE_MS = 1000 // close() do lento → terminate() se não fechar
+// S-06/BF: teto de conexões simultâneas por usuário e por IP no handshake.
+const DEFAULT_MAX_SOCKETS_PER_USER = 5
+const DEFAULT_MAX_SOCKETS_PER_IP = 50
 
 // MEL-20/BE-04 + AR-19/SEC B-06: o sweep de acesso do publish resolve, numa
 // ÚNICA consulta indexada, o papel de membership e a validade da sessão de
@@ -92,6 +95,8 @@ export function createHub({ db, wsOptions = {}, logger = null } = {}) {
   const maxBufferedBytes = positiveNumberOr(wsOptions.maxBufferedBytes, DEFAULT_MAX_BUFFERED_BYTES)
   const maxDroppedFrames = positiveNumberOr(wsOptions.maxDroppedFrames, DEFAULT_MAX_DROPPED_FRAMES)
   const closeGraceMs = positiveNumberOr(wsOptions.closeGraceMs, DEFAULT_CLOSE_GRACE_MS)
+  const maxSocketsPerUser = positiveNumberOr(wsOptions.maxSocketsPerUser, DEFAULT_MAX_SOCKETS_PER_USER)
+  const maxSocketsPerIp = positiveNumberOr(wsOptions.maxSocketsPerIp, DEFAULT_MAX_SOCKETS_PER_IP)
 
   let heartbeatTimer = null
   const counters = { droppedFrames: 0, slowClosed: 0, heartbeatTimeouts: 0, publishQueries: 0 }
@@ -385,6 +390,33 @@ export function createHub({ db, wsOptions = {}, logger = null } = {}) {
 
       ws.user = { id: session.id, email: session.email, name: session.name }
       ws.sessionId = session.sessionId
+
+      // S-06/BF: limita sockets simultâneos por usuário e por IP (fecha o
+      // excedente com 4408). Rejeitar o novo é mais simples e não derruba a
+      // sessão legítima que já estava conectada.
+      const remoteIp = request.socket?.remoteAddress ?? 'unknown'
+      let socketsOfUser = 0
+      let socketsOfIp = 0
+      for (const client of clients) {
+        if (client.user?.id === session.id) socketsOfUser += 1
+        if (client.remoteIp === remoteIp) socketsOfIp += 1
+      }
+      if (socketsOfUser >= maxSocketsPerUser || socketsOfIp >= maxSocketsPerIp) {
+        logEvent(
+          'warn',
+          {
+            component: 'ws',
+            user_id: session.id,
+            code: 'too_many_connections',
+            clients: clients.size,
+          },
+          'ws_connection_rejected',
+        )
+        ws.close(4408, 'too_many_connections')
+        return
+      }
+      ws.remoteIp = remoteIp
+
       ws.rooms = new Set()
       ws.isAlive = true
       clients.add(ws)

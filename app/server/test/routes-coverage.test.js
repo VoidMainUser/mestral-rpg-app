@@ -443,58 +443,115 @@ describe('cobertura das rotas herdadas restantes (sucesso + erro)', () => {
     expect((await call('GET', `/api/statblocks/${id}`, gmTok)).statusCode).toBe(404)
   })
 
-  it('reset de senha: GM gera codigo, usuario troca (200 + cookie) e codigo invalido -> 404', async () => {
-    const reset = await call(
-      'POST',
-      `/api/campaigns/${campaignId}/members/${p1.id}/password-reset`,
-      gmTok,
-      {},
-    )
-    expect(reset.statusCode).toBe(201)
-    const token = reset.json().passwordReset.token
-    expect(token).toBeTruthy()
-    // alvo GM -> 400
-    expect(
-      (
-        await call(
-          'POST',
-          `/api/campaigns/${campaignId}/members/${gm.id}/password-reset`,
-          gmTok,
-          {},
-        )
-      ).statusCode,
-    ).toBe(400)
-    // jogador gerando -> 403
-    expect(
-      (
-        await call(
-          'POST',
-          `/api/campaigns/${campaignId}/members/${p1.id}/password-reset`,
-          p1Tok,
-          {},
-        )
-      ).statusCode,
-    ).toBe(403)
+  it('troca de senha autenticada (S-01): 401 sem sessao, 401 atual errada, 200 + cookie novo revoga antigas, extra -> 400', async () => {
+    const { createUser } = await import('../src/auth.js')
+    const user = await createUser(ctx.db, {
+      email: 'troca@example.com',
+      name: 'Troca',
+      password: 'senha-atual-123',
+    })
+    const s1 = sessionFor(ctx.db, user.id).token
+    const s2 = sessionFor(ctx.db, user.id).token
 
-    const applied = await call('POST', '/api/auth/password-reset', null, {
-      token,
+    const noAuth = await call('POST', '/api/auth/change-password', null, {
+      currentPassword: 'senha-atual-123',
+      newPassword: 'nova-senha-forte-1',
+    })
+    expect(noAuth.statusCode).toBe(401)
+
+    const extra = await call('POST', '/api/auth/change-password', s1, {
+      currentPassword: 'senha-atual-123',
+      newPassword: 'nova-senha-forte-1',
+      extra: true,
+    })
+    expect(extra.statusCode).toBe(400)
+    expect(extra.json().error).toBe('invalid_input')
+
+    const wrong = await call('POST', '/api/auth/change-password', s1, {
+      currentPassword: 'senha-errada-xx',
+      newPassword: 'nova-senha-forte-1',
+    })
+    expect(wrong.statusCode).toBe(401)
+    expect(wrong.json().error).toBe('invalid_credentials')
+    expect((await call('GET', '/api/auth/me', s1)).statusCode).toBe(200)
+
+    const ok = await call('POST', '/api/auth/change-password', s1, {
+      currentPassword: 'senha-atual-123',
+      newPassword: 'nova-senha-forte-1',
+    })
+    expect(ok.statusCode).toBe(200)
+    expect(ok.json().user.id).toBe(user.id)
+    expect(ok.headers['set-cookie']).toContain('mestral_sid=')
+    const newCookie = ok.headers['set-cookie'].split(';')[0].replace('mestral_sid=', '')
+
+    // sessões antigas (inclusive a que pediu a troca) revogadas
+    expect((await call('GET', '/api/auth/me', s1)).statusCode).toBe(401)
+    expect((await call('GET', '/api/auth/me', s2)).statusCode).toBe(401)
+    expect((await call('GET', '/api/auth/me', newCookie)).statusCode).toBe(200)
+
+    const oldLogin = await call('POST', '/api/auth/login', null, {
+      email: 'troca@example.com',
+      password: 'senha-atual-123',
+    })
+    expect(oldLogin.statusCode).toBe(401)
+    const newLogin = await call('POST', '/api/auth/login', null, {
+      email: 'troca@example.com',
       password: 'nova-senha-forte-1',
     })
-    expect(applied.statusCode).toBe(200)
-    expect(applied.headers['set-cookie']).toContain('mestral_sid=')
-    expect(applied.json().user.id).toBe(p1.id)
+    expect(newLogin.statusCode).toBe(200)
 
-    const reused = await call('POST', '/api/auth/password-reset', null, {
-      token,
-      password: 'outra-senha-forte-2',
-    })
-    expect(reused.statusCode).toBe(404)
-    expect(reused.json().error).toBe('reset_invalid')
+    // rotas do reset delegado removidas (S-01)
+    expect(
+      (
+        await call('POST', `/api/campaigns/${campaignId}/members/${p1.id}/password-reset`, gmTok, {})
+      ).statusCode,
+    ).toBe(404)
+    expect(
+      (
+        await call('POST', '/api/auth/password-reset', null, {
+          token: 'codigo-errado',
+          password: 'nova-senha-forte-1',
+        })
+      ).statusCode,
+    ).toBe(404)
+  })
 
-    const invalid = await call('POST', '/api/auth/password-reset', null, {
-      token: 'codigo-errado',
-      password: 'curta',
+  it('idempotencia de campanha escopada ao dono (S-03): GM nunca recebe campanha alheia com mesmo requestId', async () => {
+    const c1 = await call('POST', '/api/campaigns', p1Tok, { name: 'Mesa P1', requestId: 'req-compartilhado' })
+    expect(c1.statusCode).toBe(201)
+    const id1 = c1.json().campaign.id
+    const c2 = await call('POST', '/api/campaigns', outTok, { name: 'Mesa Fora', requestId: 'req-compartilhado' })
+    expect(c2.statusCode).toBe(201)
+    const id2 = c2.json().campaign.id
+    expect(id2).not.toBe(id1)
+
+    const r1 = await call('POST', '/api/campaigns', p1Tok, { name: 'Mesa P1', requestId: 'req-compartilhado' })
+    expect(r1.statusCode).toBe(200)
+    expect(r1.json().campaign.id).toBe(id1)
+    const r2 = await call('POST', '/api/campaigns', outTok, { name: 'Mesa Fora', requestId: 'req-compartilhado' })
+    expect(r2.statusCode).toBe(200)
+    expect(r2.json().campaign.id).toBe(id2)
+
+    // import com x-request-id igual ao id de outra conta não devolve a campanha alheia:
+    // gm nunca criou campanha com esse requestId -> importa de verdade (201), nunca 200 com id1
+    const exported = await call('GET', `/api/campaigns/${campaignId}/export`, gmTok)
+    expect(exported.statusCode).toBe(200)
+    const imported = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/campaigns/import',
+      headers: jsonHeaders(gmTok, { 'x-request-id': 'req-compartilhado' }),
+      payload: exported.json(),
     })
-    expect(invalid.statusCode).toBe(400)
+    expect(imported.statusCode).toBe(201)
+    expect(imported.json().campaign.id).not.toBe(id1)
+    // out, que criou a própria campanha com esse requestId, deduplica só a dele (200 id2)
+    const ownDedupe = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/campaigns/import',
+      headers: jsonHeaders(outTok, { 'x-request-id': 'req-compartilhado' }),
+      payload: exported.json(),
+    })
+    expect(ownDedupe.statusCode).toBe(200)
+    expect(ownDedupe.json()).toEqual({ campaignId: id2, deduped: true })
   })
 })

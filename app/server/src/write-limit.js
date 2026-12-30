@@ -24,6 +24,9 @@ import { createFixedWindowLimiter } from './ratelimit.js'
 
 const WRITE_METHOD_SET = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 const AUTH_EXEMPT = new Set(['/api/auth/login', '/api/auth/setup', '/api/auth/logout'])
+// S-05/BF: sondas públicas de leitura (`/api/health`, `/api/metrics`) entram
+// no limitador por IP.
+const PROBE_PATHS = new Set(['/api/health', '/api/metrics'])
 const UNBOUNDED_IP = Number.MAX_SAFE_INTEGER
 
 export function pathnameOf(url) {
@@ -37,6 +40,11 @@ export function isApiWrite(method, pathname) {
   return true
 }
 
+export function isProbeRead(method, pathname) {
+  const upper = String(method ?? '').toUpperCase()
+  return (upper === 'GET' || upper === 'HEAD') && PROBE_PATHS.has(pathname)
+}
+
 // Famílias com cota própria (além do balde geral do usuário). Nome estável
 // usado como parte da chave do limitador; rotas fora da lista só pagam o
 // balde geral.
@@ -46,6 +54,8 @@ export function sensitiveFamily(pathname) {
   if (/^\/api\/campaigns\/[^/]+\/messages$/.test(pathname)) return 'message'
   if (/^\/api\/campaigns\/[^/]+\/rolls$/.test(pathname)) return 'roll'
   if (/^\/api\/campaigns\/[^/]+\/handouts$/.test(pathname)) return 'handout'
+  // S-01/BF: troca de senha autenticada (senha atual) na família sensível
+  if (pathname === '/api/auth/change-password') return 'password'
   // Fase B (contrato-api.md §3.3): teste de morte na familia sensivel (120/min)
   if (/^\/api\/campaigns\/[^/]+\/characters\/[^/]+\/death-save$/.test(pathname)) return 'death_save'
   return null
@@ -69,6 +79,8 @@ export function createWriteLimiter(config = {}) {
   const importWindowMs = config.importRateLimitWindowMs ?? 600000
   const importPerUser = config.importRateLimitPerUser ?? 20
   const importPerIp = config.importRateLimitPerIp ?? 40
+  const probeWindowMs = config.probeRateLimitWindowMs ?? 60000
+  const probePerIp = config.probeRateLimitPerIp ?? 120
 
   // Balde por IP puro: chave `${ip}:ip` garante que `ipFromKey` (último `:`)
   // recupere o IPv6 inteiro sem quebrar em endereços com `:`.
@@ -98,6 +110,13 @@ export function createWriteLimiter(config = {}) {
     ipWindowMs: importWindowMs,
     ipMax: importPerIp,
   })
+  // S-05/BF: cota de leitura para as sondas públicas (health/metrics).
+  const probeLimiter = createFixedWindowLimiter({
+    windowMs: probeWindowMs,
+    max: probePerIp,
+    ipWindowMs: probeWindowMs,
+    ipMax: probePerIp,
+  })
 
   return {
     limits() {
@@ -109,13 +128,19 @@ export function createWriteLimiter(config = {}) {
         importWindowMs,
         importPerUser,
         importPerIp,
+        probeWindowMs,
+        probePerIp,
       }
     },
 
-    // Camada por IP (onRequest, antes da auth).
+    // Camada por IP (onRequest, antes da auth). Cobre escritas e as sondas
+    // públicas de leitura (`/api/health`, `/api/metrics`).
     checkIp({ method, pathname, ip }) {
-      if (!isApiWrite(method, pathname)) return ALLOWED
       const address = typeof ip === 'string' && ip !== '' ? ip : 'unknown'
+      if (isProbeRead(method, pathname)) {
+        return verdictFrom(probeLimiter.consume(`${address}:probe`))
+      }
+      if (!isApiWrite(method, pathname)) return ALLOWED
       return verdictFrom(ipLimiter.consume(`${address}:ip`))
     },
 

@@ -4,11 +4,11 @@ import { requireAuth } from '../auth.js'
 import { getMembership, requireGm, requireMember } from '../access.js'
 import { DEFAULT_RULESET_ID } from '../rulesets/index.js'
 import { deleteUploadFile } from '../uploads.js'
-import { requestIdSchema, resolveRequestId } from '../request-id.js'
+import { requestIdSchema, resolveRequestId, scopedRequestId } from '../request-id.js'
 
 const nameSchema = z.string().trim().min(1).max(120)
 
-const createSchema = z.object({
+const createSchema = z.strictObject({
   name: nameSchema,
   // MEL-19/FE-11: idempotência do gesto de criar — retry com o mesmo id
   // devolve a campanha já criada (200) sem duplicar campanha+membership.
@@ -16,7 +16,7 @@ const createSchema = z.object({
 })
 
 const patchSchema = z
-  .object({
+  .strictObject({
     name: nameSchema.optional(),
     status: z.enum(['active', 'archived']).optional(),
   })
@@ -56,10 +56,19 @@ export default async function campaignRoutes(app, { ctx }) {
     // MEL-19/FE-11: retry idempotente — mesmo geste, mesmo requestId:
     // devolve a campanha existente sem criar outra.
     const requestId = resolveRequestId(request)
-    if (requestId) {
+    // S-03/BF: idempotência escopada por (dono, escopo, request_id). A
+    // consulta só considera campanhas de que o chamador participa e a chave
+    // gravada inclui o dono — o id de outra conta nunca é devolvido nem
+    // colide com o deste.
+    const storedRequestId = requestId ? scopedRequestId('campaign', request.user.id, requestId) : null
+    if (storedRequestId) {
       const existing = db
-        .prepare('SELECT id FROM campaigns WHERE request_id = ?')
-        .get(requestId)
+        .prepare(
+          `SELECT c.id FROM campaigns c
+           JOIN memberships m ON m.campaign_id = c.id AND m.user_id = ?
+           WHERE c.request_id = ?`,
+        )
+        .get(request.user.id, storedRequestId)
       if (existing) {
         return reply.code(200).send({ campaign: toCampaign(getCampaignRow(db, existing.id)) })
       }
@@ -70,12 +79,28 @@ export default async function campaignRoutes(app, { ctx }) {
       db.prepare(
         `INSERT INTO campaigns (id, name, system, status, created_at, updated_at, request_id)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      ).run(id, data.name, DEFAULT_RULESET_ID, 'active', now, now, requestId)
+      ).run(id, data.name, DEFAULT_RULESET_ID, 'active', now, now, storedRequestId)
       db.prepare(
         'INSERT INTO memberships (campaign_id, user_id, role, joined_at) VALUES (?, ?, ?, ?)',
       ).run(id, request.user.id, 'gm', now)
     })
-    create()
+    try {
+      create()
+    } catch (error) {
+      if (storedRequestId && typeof error?.code === 'string' && error.code.startsWith('SQLITE_CONSTRAINT')) {
+        const existing = db
+          .prepare(
+            `SELECT c.id FROM campaigns c
+             JOIN memberships m ON m.campaign_id = c.id AND m.user_id = ?
+             WHERE c.request_id = ?`,
+          )
+          .get(request.user.id, storedRequestId)
+        if (existing) {
+          return reply.code(200).send({ campaign: toCampaign(getCampaignRow(db, existing.id)) })
+        }
+      }
+      throw error
+    }
     return reply.code(201).send({ campaign: toCampaign(getCampaignRow(db, id)) })
   })
 
