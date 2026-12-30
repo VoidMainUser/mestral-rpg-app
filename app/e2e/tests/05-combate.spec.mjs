@@ -4,9 +4,24 @@
 // turno do caído em vez de assumir posição.
 import { test, expect, dismissSplash, gotoRetry } from '../helpers/fixtures.mjs'
 
+/* Q2/J3-04: curar uma ficha Caída/Estável/Morta pede confirmação inline («Curar e trazer
+   de volta»). Helper para o fluxo normal do spec confirmar quando a caixa aparece. */
+async function confirmarCuraSePerguntar(page, dialog) {
+  const conf = page.locator('[data-confirm="heal"]')
+  await conf.waitFor({ state: 'visible', timeout: 5_000 }).catch(() => {})
+  if (await conf.isVisible().catch(() => false)) {
+    await conf.getByRole('button', { name: /Curar e trazer de volta/ }).click()
+  }
+  if (dialog) await dialog.waitFor({ state: 'hidden', timeout: 15_000 }).catch(() => {})
+}
+
 test.describe('combate e testes de morte', () => {
   test('iniciar das fichas, turno, condição, dano→caído, pular, cura e encerrar', async ({ gmPage, playerPage, request, state }) => {
     test.skip(!state.characterId, 'ficha não semeada')
+    // Q2: a campanha compartilhada pode ter 2+ fichas (04-ficha-vd cria outra) e o
+    // runner do CI é mais lento que a máquina local — orçamento próprio e avanços
+    // determinísticos (sem laço de 6×600 ms) evitam o timeout flaky de 60 s.
+    test.setTimeout(120_000)
     // garante sem combate ativo (encerra via API se houver resíduo)
     await request.post(`${state.baseURL}/api/campaigns/${state.campaignId}/combat/end`, {
       headers: { cookie: state.gm.cookie, 'content-type': 'application/json', origin: state.baseURL }, data: {},
@@ -35,18 +50,37 @@ test.describe('combate e testes de morte', () => {
     const dlgPv = gmPage.getByRole('dialog')
     await dlgPv.getByLabel(/Quanto/).fill(String(hpMax))
     await dlgPv.getByRole('button', { name: /Aplicar dano/ }).click()
-    await expect(gmPage.getByText(/Caída|0\//).first()).toBeVisible({ timeout: 15_000 })
+    // espera o estado REAL de PV 0 (o antigo /0\// casava com «10/10» antes do dano)
+    await expect(gmPage.getByRole('button', { name: new RegExp(`PV de ${state.characterName}: 0/`) })).toBeVisible({ timeout: 20_000 })
+    await expect(gmPage.getByText(/Caída/).first()).toBeVisible({ timeout: 20_000 })
 
-    // avança até o turno do caído (banner) ou até 6 avanços; initiative é aleatória
-    let noTurno = false
-    for (let i = 0; i < 6 && !noTurno; i++) {
-      noTurno = await gmPage.getByText(/Turno de .*Teste de morte/).isVisible().catch(() => false)
-      if (!noTurno) {
-        await gmPage.getByRole('button', { name: /Próximo turno/ }).first().click().catch(() => {})
-        await gmPage.waitForTimeout(600)
-      }
+    // avança até o turno do caído (banner). Ordem de iniciativa é aleatória e o número
+    // de combatentes varia (fichas criadas nos specs anteriores): o limite é o total de
+    // combatentes + 1 e cada avanço espera o estado (Rodada/Turno) mudar de verdade.
+    const bannerMorte = gmPage.getByText(/Turno de .*Teste de morte/).first()
+    const botaoAvancar = gmPage.getByRole('button', { name: /Próximo turno/ }).first()
+    const totalCombatentes = Math.max(1, await gmPage.locator('.cb-linha').count())
+    const lerEstado = async () => (await gmPage.locator('.cb-estado').textContent().catch(() => '')) || ''
+    let estadoAntes = await lerEstado()
+    let noTurno = await bannerMorte.isVisible().catch(() => false)
+    for (let i = 0; i < totalCombatentes + 1 && !noTurno; i++) {
+      // espera o próximo estado estável: banner do caído (fim da busca) OU «Próximo turno» ativo
+      await expect.poll(async () => {
+        if (await bannerMorte.isVisible().catch(() => false)) return 'banner'
+        if (await botaoAvancar.isEnabled().catch(() => false)) return 'avancar'
+        return 'aguarde'
+      }, { timeout: 20_000 }).not.toBe('aguarde')
+      noTurno = await bannerMorte.isVisible().catch(() => false)
+      if (noTurno) break
+      estadoAntes = await lerEstado()
+      await botaoAvancar.click()
+      await gmPage.waitForFunction(
+        (antes) => (document.querySelector('.cb-estado')?.textContent || '') !== antes,
+        estadoAntes,
+        { timeout: 20_000 },
+      ).catch(() => {})
     }
-    expect(noTurno, 'banner do turno do caído nunca apareceu em 6 avanços').toBe(true)
+    expect(noTurno, `banner do turno do caído nunca apareceu em ${totalCombatentes + 1} avanços`).toBe(true)
     await expect(gmPage.getByText(/de 3 sucessos · .* de 3 falhas/).first()).toBeVisible()
 
     // pular turno do caído (escapatória do GM, sem cobrar o teste)
@@ -58,6 +92,7 @@ test.describe('combate e testes de morte', () => {
     const dlgPv2 = gmPage.getByRole('dialog')
     await dlgPv2.getByLabel(/Quanto/).fill('5')
     await dlgPv2.getByRole('button', { name: /^Curar$/ }).click()
+    await confirmarCuraSePerguntar(gmPage, dlgPv2)
     await expect(gmPage.getByText(/5 de|Consciente/).first()).toBeVisible({ timeout: 15_000 }).catch(() => {})
 
     // jogador também enxerga o combate
@@ -108,6 +143,7 @@ test.describe('combate e testes de morte', () => {
       if (await d2.isVisible().catch(() => false)) {
         await d2.getByLabel(/Quanto/).fill('5')
         await d2.getByRole('button', { name: /^Curar$/ }).click()
+        await confirmarCuraSePerguntar(page, d2)
         await d2.waitFor({ state: 'hidden', timeout: 15_000 }).catch(() => {})
       }
     }
