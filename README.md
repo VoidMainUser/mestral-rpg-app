@@ -59,6 +59,24 @@ python3 -m http.server 8123 --directory C:/Users/jonna/Documents/mestral-rpg-ui-
 
 ---
 
+## Ver os artefatos no navegador (GitHub Pages)
+
+Os artefatos da Fase A estão publicados no GitHub Pages (branch `main`, pasta raiz, sem build), prontos para enviar por link — sem login:
+
+| Artefato | URL |
+|---|---|
+| **Índice** | **https://voidmainuser.github.io/mestral-rpg-app/** |
+| Wireframes | https://voidmainuser.github.io/mestral-rpg-app/ux/04-wireframes/ |
+| Design system | https://voidmainuser.github.io/mestral-rpg-app/ux/05-design-system/ |
+| Mockups hi-fi | https://voidmainuser.github.io/mestral-rpg-app/ux/06-mockups/ |
+| Protótipo navegável | https://voidmainuser.github.io/mestral-rpg-app/ux/07-prototipo/ |
+
+- O índice da raiz (`index.html`) lista os quatro artefatos com uma linha cada, em CSS inline e sem CDN; `.nojekyll` desliga o Jekyll para servir os arquivos como estão.
+- O protótipo guarda o estado no `localStorage` do próprio navegador e funciona em `https://`.
+- Evidência da publicação (comandos, `status` do Pages, HTTP por URL e navegador): `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-fase-b\github-pages.md`.
+
+---
+
 ## Mapa de pastas
 
 | Caminho | O que contém |

@@ -1,0 +1,89 @@
+{
+  "base": "https://voidmainuser.github.io/mestral-rpg-app/",
+  "index": {
+    "url": "https://voidmainuser.github.io/mestral-rpg-app/",
+    "title": "Mestral RPG — artefatos de design (Fase A)",
+    "h1": "Mestral RPG — artefatos de design (Fase A)",
+    "linkCount": 4,
+    "links": [
+      {
+        "texto": "Wireframes",
+        "href": "ux/04-wireframes/"
+      },
+      {
+        "texto": "Design system",
+        "href": "ux/05-design-system/"
+      },
+      {
+        "texto": "Mockups hi-fi",
+        "href": "ux/06-mockups/"
+      },
+      {
+        "texto": "Protótipo navegável",
+        "href": "ux/07-prototipo/"
+      }
+    ]
+  },
+  "links": [
+    {
+      "texto": "Wireframes",
+      "href": "ux/04-wireframes/",
+      "urlFinal": "https://voidmainuser.github.io/mestral-rpg-app/ux/04-wireframes/",
+      "title": "Mestral RPG · Wireframes lo-fi anotados (A4) — 1280×720 e 360×800",
+      "bytes": 923202,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "requestFailed": []
+    },
+    {
+      "texto": "Design system",
+      "href": "ux/05-design-system/",
+      "urlFinal": "https://voidmainuser.github.io/mestral-rpg-app/ux/05-design-system/",
+      "title": "Mestral RPG · Design system A5 — direção visual «Vela e tinta»",
+      "bytes": 370346,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "requestFailed": []
+    },
+    {
+      "texto": "Mockups hi-fi",
+      "href": "ux/06-mockups/",
+      "urlFinal": "https://voidmainuser.github.io/mestral-rpg-app/ux/06-mockups/",
+      "title": "Mestral RPG · Mockups hi-fi A6 — telas-chave em 360×800 e 1280×720",
+      "bytes": 447265,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "requestFailed": []
+    },
+    {
+      "texto": "Protótipo navegável",
+      "href": "ux/07-prototipo/",
+      "urlFinal": "https://voidmainuser.github.io/mestral-rpg-app/ux/07-prototipo/#/campanhas",
+      "title": "Minhas campanhas · Mestral RPG",
+      "bytes": 521511,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "requestFailed": []
+    }
+  ],
+  "prototipo": {
+    "url": "https://voidmainuser.github.io/mestral-rpg-app/ux/07-prototipo/#/campanhas",
+    "title": "Minhas campanhas · Mestral RPG",
+    "bodyTextLen": 502,
+    "buttons": 11,
+    "localStorage": {
+      "ok": true,
+      "origin": "https://voidmainuser.github.io",
+      "secure": true,
+      "protocol": "https:"
+    },
+    "firstClick": "Demo · Mestre · Online",
+    "consoleErrors": [],
+    "pageErrors": []
+  },
+  "totais": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "requestFailed": []
+  }
+}
