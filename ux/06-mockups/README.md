@@ -1,7 +1,7 @@
 # 06 · Mockups hi-fi — Card A6
 
 Arquivo único: **`index.html`** (HTML + CSS + JS inline; sem build, sem CDN, sem fontes externas; roda offline).
-**52 telas-chave × 2 viewports = 104 quadros** com viewport literal — **360×800** (celular, desenhado primeiro) e **1280×720** (desktop) — consumindo os **tokens e as classes `.ms-*`** do design system A5/T («Vela e tinta»), **nos dois temas**: **escuro é o padrão**, claro é opção do dispositivo (ADR-0009).
+**74 telas-chave × 2 viewports = 148 quadros** com viewport literal — **360×800** (celular, desenhado primeiro) e **1280×720** (desktop) — consumindo os **tokens e as classes `.ms-*`** do design system A5/T («Vela e tinta»), **nos dois temas**: **escuro é o padrão**, claro é opção do dispositivo (ADR-0009).
 
 ## Como abrir
 
@@ -15,7 +15,7 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/06-mockups/index.html`
 ## O que tem na página
 
 - **Como ler e medir** — o que significa cada quadro (viewport, 1:1 em px CSS, alvos, foco) e a legenda dos chips de cada tela (**título · estado · ação principal** + tema).
-- **Índice** — 52 telas com link direto para a tela e para o quadro **360×800** e o **1280×720** (208 links).
+- **Índice** — 74 telas com link direto para a tela e para o quadro **360×800** e o **1280×720** (296 links).
 - **Telas** — uma seção por tela, com código (o mesmo dos wireframes A4 quando existe), papel, os três chips de leitura em ~5 s, a razão de desenho e dois quadros rotulados (`QUADRO 1 · 360×800 · celular` e `QUADRO 2 · 1280×720 · desktop`).
 - **Conferência** — o que foi medido no navegador e o que ficou «Não verificado».
 
@@ -28,8 +28,8 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/06-mockups/index.html`
 
 ## Temas
 
-- **Escuro (padrão)**: 40 quadros. **Claro**: 10 quadros — **M3 Mesa ao vivo (jogador)**, **C1, C2, C5 Combate** e **S0C Splash**, nos dois viewports.
-- **Nota de cobertura (A11 · R-17)**: os quadros claros **não** são «cobertura do tema claro» — o tema é revisável em **todo** quadro pelo alternador **Escuro | Claro** do harness (50 grupos / 100 botões); os 10 claros são: M3, C1, C2, C5 e S0C. O estado impresso claro é minoritário por escolha (mostra o mesmo layout nos dois temas nos casos-chave); o resto se revisa no alternador.
+- **Escuro (padrão)**: 124 quadros. **Claro**: 24 quadros — **M3 Mesa ao vivo (jogador)**, **C1, C2, C5 Combate**, **S0C Splash**, **AV-01C, AV-02C, AV-04C, AV-07C** (Auth v2) e **CT-01C, CT-02C, CT-03C** (Conta), nos dois viewports.
+- **Nota de cobertura (A11 · R-17)**: os quadros claros **não** são «cobertura do tema claro» — o tema é revisável em **todo** quadro pelo alternador **Escuro | Claro** do harness (74 grupos / 148 botões); os 24 claros são: M3, C1, C2, C5, S0C, AV-01C/02C/04C/07C e CT-01C/02C/03C. O estado impresso claro é minoritário por escolha (mostra o mesmo layout nos dois temas nos casos-chave); o resto se revisa no alternador.
 - No app, o controle de tema (C22, segmented **Escuro | Claro**) vive em **Ajuda → «Este dispositivo» → Aparência** (ux/03 §6.4; desenhado em A1), **não no cabeçalho** — e não há alternador global: cada quadro traz o seu, só para revisão.
 - Nenhum componente é duplicado: os quadros claros usam `[data-tema="claro"]` sobre os mesmos tokens.
 
@@ -92,25 +92,56 @@ Os quadros de auth são **o mesmo DOM** de `ux\14-auth-ui`: em 360 a tela é pla
 
 **Elenco de exemplo (consistente com A4):** campanha «Crônicas do Vale»; mestre «Você»; jogadores Léo (Tomo, Mago 1), Nina (Yara, Ladina 1) e Rafa (Lira, Guerreira 1, PV 9/12, CA 16, iniciativa +2); combate «Emboscada na estrada» (Rodada 2 · Turno 1/5 · Lira atual · próximo Goblin A); sessão «A cripta de Valen» (28/12/2026).
 
+## Exclusão da conta (E3 — E1/E2 aplicados: C33–C41)
+
+O grupo **Conta · exclusão** acrescenta **22 telas** (44 quadros) sobre os tokens e as classes do DS — `C33` moldura de tela de conta (cartão de 600 px via `@container`, 360 plano), `C34` zona de perigo, `C35` lista de consequências, `C36` cartão de mesa no aviso, `C37` linha «Falta: …», `C38` bloco «Confirmar a exclusão», `C39` diálogo destrutivo (**componente fora do fluxo**), `C40` tela final e `C41` deltas — mais o token `--largura-conta-cartao` e, do próprio DS, `.ms-btn--quebra`, a superfície do campo `:disabled` e o erro do select (`.ms-campo--erro .ms-selecao`), todos em `ux/16-auth-account-delete-ui/css/extensoes-ds.css`.
+
+| Código | Tela | Tema |
+|---|---|---|
+| CT-01 | Sua conta — SC-01 (`/conta`): identidade, «Você entra com e-mail e senha.», [Trocar senha], [← Minhas campanhas] e o bloco final «Excluir minha conta» | escuro |
+| CT-01C | Sua conta — tema claro | **claro** |
+| CT-01K | Sua conta — carregando: esqueleto do cartão (`aria-busy`, «Carregando sua conta…») | escuro |
+| CT-01X | Sua conta — erro de carga «Não consegui abrir sua conta» + amostra offline («Abrir sua conta precisa de conexão.») | escuro |
+| CT-02 | Excluir minha conta — SC-02 (`/conta/excluir`): padrão misto (mestre com 3 outros + `<select>`, jogador com Thorin, mestre único), destrutivo desabilitado e linha «Falta: …» | escuro |
+| CT-02C | Excluir minha conta — tema claro | **claro** |
+| CT-02F | Excluir minha conta — pronto: senha + EXCLUIR + «Ana»; linha «Falta» vazia, botão habilitado | escuro |
+| CT-02E | Excluir minha conta — senha atual errada: «Senha atual incorreta.» inline | escuro |
+| CT-02409 | Excluir minha conta — 409 «A mesa mudou» + [Conferir de novo], select em «— Escolha —» com erro inline | escuro |
+| CT-02G | Excluir minha conta — conta só-Google: «E-mail da conta» com o eco na ajuda, sem senha | escuro |
+| CT-02J | Excluir minha conta — só jogador: personagem Thorin e o aviso de cópia sem download | escuro |
+| CT-02U | Excluir minha conta — mestre único: «One-shot» é apagada, sem `<select>` | escuro |
+| CT-02S | Excluir minha conta — sem mesas + faixa «Você é a única conta do Mestral…» | escuro |
+| CT-02429 | Excluir minha conta — 429 «Muitas tentativas. Aguarde 12 s e tente de novo.» e botão desabilitado | escuro |
+| CT-025XX | Excluir minha conta — 5xx «Não foi possível excluir» + amostra offline («Excluir sua conta precisa de conexão.») | escuro |
+| CT-02ENV | Excluir minha conta — enviando: «Excluindo…», campos travados, `aria-busy` no form | escuro |
+| CT-03 | Conta excluída — SC-03 (`/conta/excluida`) com o e-mail ecoado e [Entrar] | escuro |
+| CT-03C | Conta excluída — tema claro | **claro** |
+| CT-03O | Conta excluída — única conta (`onlyUser`) sem o eco do e-mail | escuro |
+| CT-DLG | Diálogo destrutivo da conta (C39) — **componente fora do fluxo**: palco congelado, sem `role=dialog` (ED-26 fixa página) | escuro |
+| DEL-01 | Minhas campanhas — cartão da conta com **[Sua conta] antes de [Sair]** (C41) | escuro |
+| DEL-02 | Ajuda → bloco «Conta» — [Sua conta] + [Trocar senha] + [Sair da conta], sem controle de exclusão (C41) | escuro |
+
+O fluxo canônico é **página**: `/conta` → `/conta/excluir` → `/conta/excluida` — **nenhum** `role="dialog"`, `aria-modal` ou `window.confirm` nas telas do fluxo (ED-26); o C39 existe só como componente (o quadro o mostra como palco estático sobre a página escurecida). A troca 360 → cartão de 600 px é `@container (min-width: 720px)` sobre `.ms-auth` (não `@media`); os deltas (no shell, sem `.ms-auth`) respondem por `.fr-d`. Copy literal do E1 (`03-copy-pt-br.md`). Em 1280, SC-01 e SC-03 cabem inteiras em 720 px; os **24 quadros** de SC-02 (12 telas × 2 viewports) rolam dentro da moldura — a página do aviso é longa por natureza (ED-03/ED-15).
+
 ## Cobertura de morte e V/D (A11 · R-16)
 
 Os quadros hi-fi **não** trazem o turno do caído (C7–C11) nem a folha em PV 0 / o feed com V/D (F7/F8/M10/M11): essas telas foram validadas em **lo-fi** (`ux/04-wireframes`) e no **protótipo** (`ux/07-prototipo`) — registrado aqui em vez de criar dois quadros novos nesta rodada (decisão do A11: polimento registrado, sem redesenho).
 
 ## Base, escopo e limites
 
-- Consome **`ux/05-design-system`** (tokens `:root` + `[data-tema="claro"]` e C1–C23 copiados literalmente; sprite SVG inline; regra de `prefers-reduced-motion`) e **`ux/04-wireframes`** (textos, rotas, estados) — base em `ux/03-arquitetura-informacao.md`, ADR-0001..0009.
+- Consome **`ux/05-design-system`** (tokens `:root` + `[data-tema="claro"]` e C1–C23 copiados literalmente; sprite SVG inline; regra de `prefers-reduced-motion`), **`ux/04-wireframes`** (textos, rotas, estados), **`ux/14-auth-ui`** (C24–C32) e **`ux/16-auth-account-delete-ui`** (C33–C41 + `extensoes-ds.css`) — base em `ux/03-arquitetura-informacao.md`, ADR-0001..0009.
 - Desenho folha em branco: nada do `web/` original, de material de design anterior ou de relatório de terceiros foi consultado.
 - Fase A: sem código de produção e sem a pasta `app/`.
 - Menos é mais: 1 ação primária por tela (48 px no terço inferior no celular); abas do desktop no topo (5 × 48) e dock do polegar no celular (5 × 72×56); ajuda no lugar (cartão «Próximo passo» + apontamento), nunca modal; nenhuma tela é beco (toda tela tem título, estado e ação/volta; vazios ensinam).
 
 ## Conferência (Chrome headless 1440×1000, 390×844, 360×800)
 
-- **104 quadros** medidos com `getBoundingClientRect()`: 52 com 360×800 e 52 com 1280×720 exatos (1:1); **0 elementos escapam** das laterais do quadro; **0 recursos externos**. Os 54 quadros do Auth v2 têm 415 controles, **0 abaixo de 44 px**, e 0 rolagem horizontal (15 rolam só na vertical dentro da moldura).
+- **148 quadros** medidos com `getBoundingClientRect()`: 74 com 360×800 e 74 com 1280×720 exatos (1:1); **0 elementos escapam** das laterais do quadro; **0 recursos externos**. Os 44 quadros do grupo Conta têm 358 controles (button/a/input/select), **0 abaixo de 44 px**, **0 com `scrollWidth > clientWidth`** e 0 rolagem horizontal (os 24 quadros de SC-02 rolam só na vertical dentro da moldura). No Auth v2 são 54 quadros, 415 controles, 0 abaixo de 44 px e 15 rolam na vertical.
 - **0 rolagem horizontal da página** em 1440, 390 e 360 px nas três opções do harness.
-- **Contraste AA (texto)**: 2.449 nós por tema na varredura de 2026-12-30 (inclui o Auth v2) — escuro mínimo **4,50:1**, claro mínimo **5,11:1**, **0 falhas** (< 4,5:1); isentos: desabilitado/esqueleto/pendentes e os nós sobre `background-image` (hachura de cache, chevron do select).
-- **Alvos ≥ 44 px**: 749 controles/linhas medidos; menor lado **44 px**, **0 abaixo** (inclui harness).
-- **Rolagem interna de propósito**: 11 quadros cortam conteúdo abaixo da dobra (feed da Mesa em M1/M3 nos dois viewports, Ajuda/Ficha/template/editor/Convites/Ajustes/diálogo em 360) — neles `.ap-rolar` recebe máscara de 26 px no rodapé; os outros 39 cabem inteiros (os 4 quadros do Splash S0/S0C cabem inteiros).
-- **Harness**: viewport com persistência; tema por quadro (50 grupos / 100 botões) troca o fundo computado do frame `rgb(18,16,13)` ↔ `rgb(236,227,208)` e o `aria-pressed`; 100 links no índice; JS validado com `node --check`.
+- **Contraste AA (texto)**: 4.102 nós de texto por tema na varredura de 2026-12-30 (inclui Auth v2 e Conta) — escuro mínimo **4,50:1**, claro mínimo **5,11:1**, **0 falhas** (< 4,5:1); só nos 44 quadros de Conta: 1.639 nós por tema, escuro mínimo **5,93:1** (botão destrutivo) e claro mínimo **5,11:1** (kicker «Sua conta»); isentos: 36 nós desabilitados/travados por tema e 10 nós sobre `background-image` (hachura de cache, mínimo 13,01:1).
+- **Alvos ≥ 44 px**: 820 controles (`a`, `button`, `input`, `select` dos 148 quadros) medidos; menor lado **44 px** (o link da marca, 98×44), **0 abaixo**; nenhuma ação `.ms-btn--48` abaixo de 48 px de altura.
+- **Rolagem interna de propósito**: 50 quadros cortam conteúdo abaixo da dobra (feed da Mesa em M1/M3 nos dois viewports, Ajuda/Ficha/template/editor/Convites/Ajustes/diálogo de campanha em 360, 15 quadros do Auth v2 e os 24 quadros de SC-02) — nos `.ap-rolar` o `.is-cut` recebe máscara de 26 px no rodapé; nos `.app--auth` (Auth v2 e Conta) rola o próprio quadro; os outros 98 cabem inteiros (os 4 quadros do Splash S0/S0C cabem inteiros).
+- **Harness**: viewport com persistência; tema por quadro (74 grupos / 148 botões) troca o fundo computado do frame `rgb(18,16,13)` ↔ `rgb(236,227,208)` e o `aria-pressed`; 296 links no índice; JS validado com `node --check`.
 - **Não verificado:** leitor de tela real (NVDA/VoiceOver/TalkBack), Safari/iOS (`safe-area`, `visualViewport` com teclado, zoom de campo), Firefox (`color-mix()`), zoom 200% e alto contraste do Windows. O documento é estático: nenhum controle do app é clicável de verdade — só o harness é vivo.
 
 ## Splash de abertura (card S — S0 / S0C)

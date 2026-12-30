@@ -1809,6 +1809,293 @@ html.tema-trocando *, html.tema-trocando *::before, html.tema-trocando *::after{
 .app--auth .ms-auth__acoes{ gap: 8px; }
 .auth-sim__rot{ margin: 0 0 4px; font-size: var(--t-xs); color: var(--cor-texto-3); }
 
+
+/* =========================================================================
+   EXCLUSÃO DE CONTA (E2/E3) — C33…C41 + token --largura-conta-cartao
+   copiado de ux/16-auth-account-delete-ui/css/extensoes-ds.css
+   ========================================================================= */
+/* =========================================================================
+   16 · Exclusão de conta — extensões do DS «Vela e tinta» (C33…C41)
+   -------------------------------------------------------------------------
+   Este bloco é concatenado ao ux/14-auth-ui/css/auth-ui.css no build
+   (ver 03-dossiers/gerar_catalogo.py) e vira css/account-delete-ui.css:
+     base  = 110 tokens + C1/C2/C17/C18/C23/C24–C32 (auth-ui.css, literal)
+     aqui  = 1 token novo + blocos do DS que o auth não trazia
+             (C1 destrutivo, C3 seleção, C7 cartão, C15 diálogo)
+             + os 9 componentes novos da exclusão (C33…C41)
+   Regras: zero hex fora dos blocos de token; zero CDN; alvo ≥ 44; ação 48;
+   foco 2 px com offset 2, nunca removido; claro = sobrescrita dos mesmos
+   tokens em [data-tema="claro"] (nada de componente duplicado).
+   ========================================================================= */
+
+/* =========================================================================
+   TOKEN NOVO (1) — o cartão da conta é mais largo que o do login
+   ========================================================================= */
+:root{
+  --largura-conta-cartao: 600px;   /* C33 · cartão da conta (E1 §2: ~560–600 px) */
+}
+
+/* =========================================================================
+   C1 · BOTÃO — variante destrutiva  [DS, copiado]
+   ========================================================================= */
+.ms-btn--destrutivo{ background: var(--cor-destrutivo); border-color: var(--cor-destrutivo-borda); color: var(--cor-texto-sobre-destrutivo); }
+.ms-btn--destrutivo:hover:not(:disabled):not([aria-disabled="true"]), .ms-btn--destrutivo.is-hover{ background: var(--cor-destrutivo-hover); }
+.ms-btn--destrutivo:active:not(:disabled):not([aria-disabled="true"]), .ms-btn--destrutivo.is-pressionado{ background: var(--cor-destrutivo-pressionado); transform: translateY(1px); }
+.ms-btn.is-carregando.ms-btn--destrutivo:hover{ background: var(--cor-destrutivo); }
+
+/* =========================================================================
+   C3 · SELEÇÃO (só o <select> que o aviso usa)  [DS, copiado]
+   ========================================================================= */
+.ms-selecao{
+  display: block; width: 100%; min-width: 0; max-width: 100%; min-height: var(--alvo-campo); padding: 0 44px 0 var(--esp-3); margin: 0;
+  background-color: var(--cor-superficie-2); color: var(--cor-texto);
+  border: 1px solid var(--cor-borda-campo); border-radius: var(--raio-md);
+  font-family: var(--fonte-ui); font-size: 16px; font-weight: var(--peso-medio); line-height: 1.4;
+  -webkit-appearance: none; appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c4b79e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 20px 20px;
+  text-overflow: ellipsis;
+}
+.ms-selecao:hover:not(:disabled):not(.is-desabilitado){ background-color: var(--cor-superficie-3); }
+.ms-selecao:disabled, .ms-selecao.is-desabilitado{ background-color: var(--cor-fundo); border-style: dashed; border-color: var(--cor-linha-forte); color: var(--cor-texto-desabilitado); cursor: not-allowed; }
+.ms-campo--erro .ms-selecao{ border-color: var(--cor-erro); box-shadow: inset 0 0 0 1px var(--cor-erro); }
+
+/* =========================================================================
+   C1 · BOTÃO — quebra de nome longo  [NOVO, deriva C1]
+   -------------------------------------------------------------------------
+   Nome de mesa de 120 chars dentro de botão: o DS usa white-space:nowrap,
+   que estouraria o quadro em 360 (ED-04). .ms-btn--quebra libera a quebra.
+   ========================================================================= */
+.ms-btn--quebra{ white-space: normal; overflow-wrap: anywhere; }
+
+/* =========================================================================
+   C2 · CAMPO — superfície do campo travado  [NOVO, ajuste sobre C2]
+   -------------------------------------------------------------------------
+   O DS pinta o campo :disabled com --cor-fundo (texto desabilitado fica
+   2,70:1 no claro). Aqui ele mantém --cor-superficie-2 (3,35:1 no claro /
+   4,07:1 no escuro — isento por WCAG 1.4.3, mas legível); a borda tracejada
+   e o texto desabilitado continuam dizendo «travado» (estado «enviando»).
+   ========================================================================= */
+.ms-campo__entrada:disabled, .ms-campo__entrada.is-desabilitado{ background: var(--cor-superficie-2); }
+
+/* =========================================================================
+   C7 · CARTÃO  [DS, copiado]
+   ========================================================================= */
+.ms-cartao{
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg);
+  padding: var(--esp-4); box-shadow: var(--sombra-1); color: var(--cor-texto);
+}
+.ms-cartao__titulo{ margin: 0 0 var(--esp-1); font-size: var(--t-lg); font-weight: var(--peso-forte); line-height: var(--lh-titulo); color: var(--cor-texto); }
+.ms-cartao__meta{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-cartao__linha{ display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3); }
+
+/* =========================================================================
+   C15 · DIÁLOGO / CONFIRMAÇÃO  [DS, copiado]
+   ========================================================================= */
+dialog.ms-dialogo{ max-width: min(var(--largura-dialogo), calc(100vw - 24px)); width: 100%; margin: auto; padding: 0; border: 0; background: transparent; color: var(--cor-texto); }
+dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
+html[data-tema="claro"] dialog.ms-dialogo::backdrop{ background: rgba(60,48,28,.42); }
+.ms-dialogo__caixa{
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha-forte); border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-3); padding: var(--esp-5); display: flex; flex-direction: column; gap: var(--esp-3); width: 100%;
+}
+.ms-dialogo__cabeca{ display: flex; align-items: flex-start; justify-content: space-between; gap: var(--esp-3); }
+.ms-dialogo__titulo{ margin: 0; text-wrap: balance; font-family: var(--fonte-titulo); font-size: var(--t-xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-dialogo__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); }
+.ms-dialogo__texto b{ color: var(--cor-texto); }
+.ms-dialogo__consequencia{ margin: 0; padding: var(--esp-3); border-radius: var(--raio-md); background: var(--cor-erro-fundo); border: 1px solid var(--cor-erro-borda); color: var(--cor-erro); font-size: var(--t-sm); line-height: 1.5; }
+.ms-dialogo__acoes{ display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--esp-2); margin-top: var(--esp-2); }
+.ms-dialogo__acoes .ms-btn{ flex: 1 1 auto; }
+
+/* =========================================================================
+   C33 · MOLDURA DE TELA DE CONTA  [NOVO — deriva C24]
+   -------------------------------------------------------------------------
+   Mesmo DOM nos dois viewports. Reusa .ms-auth/.ms-auth-topo/.ms-auth__principal
+   e o cartão C24; só o cartão fica mais largo (--largura-conta-cartao 600 px,
+   E1 §2.5) e ganha seções separadas por linha. O h1 é o mesmo (tabindex=-1).
+   ========================================================================= */
+.ms-conta__cartao{ max-width: var(--largura-conta-cartao); gap: var(--esp-4); }
+.ms-conta__cabeca{ display: flex; flex-direction: column; gap: 6px; }
+.ms-conta__voltar{ align-self: flex-start; }
+.ms-conta__voltar svg{ width: 20px; height: 20px; flex: none; }
+.ms-conta__rodape{
+  margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--esp-2);
+  font-size: var(--t-sm); color: var(--cor-texto-3);
+}
+.ms-nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+.ms-nota b{ color: var(--cor-texto-2); font-weight: var(--peso-forte); }
+
+/* identidade (SC-01) */
+.ms-conta-id{ display: flex; align-items: center; gap: var(--esp-3); }
+.ms-conta-id__avatar{
+  display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 50%;
+  background: var(--cor-primaria-suave); border: 1px solid var(--cor-primaria); color: var(--cor-primaria);
+  font-family: var(--fonte-titulo); font-size: var(--t-xl); font-weight: var(--peso-maximo); line-height: 1;
+}
+.ms-conta-id__nome{ margin: 0; font-size: var(--t-lg); font-weight: var(--peso-forte); line-height: var(--lh-titulo); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-conta-id__email{ margin: 0; font-family: var(--fonte-dado); font-size: var(--t-sm); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+
+/* seção (h2 + conteúdo) — SC-02 */
+.ms-conta-sec{ display: flex; flex-direction: column; gap: var(--esp-3); padding-top: var(--esp-4); border-top: 1px solid var(--cor-linha); }
+.ms-conta-sec__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto); letter-spacing: -.005em;
+}
+.ms-conta-sec__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-conta-sec__texto b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+
+/* =========================================================================
+   C34 · ZONA DE PERIGO  [NOVO]
+   -------------------------------------------------------------------------
+   O perigo não é a cor: é um h2 com o nome do que acontece, um divisor mais
+   forte, o texto «Não tem volta.» em negrito e um botão destrutivo que NUNCA
+   é primário. Ícone decorativo (aria-hidden). Vem depois de tudo na página.
+   ========================================================================= */
+.ms-perigo{
+  display: flex; flex-direction: column; gap: var(--esp-3);
+  margin-top: var(--esp-2); padding-top: var(--esp-5); border-top: 1px solid var(--cor-linha-forte);
+}
+.ms-perigo__titulo{
+  display: flex; align-items: center; gap: var(--esp-2); margin: 0;
+  font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto);
+}
+.ms-perigo__titulo svg{ width: 20px; height: 20px; flex: none; color: var(--cor-destrutivo-borda); }
+.ms-perigo__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-perigo__texto b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-perigo__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+
+/* =========================================================================
+   C35 · LISTA DE CONSEQUÊNCIAS  [NOVO]
+   -------------------------------------------------------------------------
+   «O que é apagado» e «O que não é apagado»: marcador redondo decorativo
+   (::before), termo em negrito, texto em --cor-texto-2. Sem cartão: a lista
+   mora direto na coluna (o cartão é a página).
+   ========================================================================= */
+.ms-conseq{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conseq__item{
+  position: relative; padding-left: var(--esp-5);
+  font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere;
+}
+.ms-conseq__item b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-conseq__item::before{
+  content: ""; position: absolute; left: 4px; top: .62em; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--cor-texto-3);
+}
+
+/* =========================================================================
+   C36 · CARTÃO DE MESA NO AVISO  [NOVO — deriva C7]
+   -------------------------------------------------------------------------
+   Um cartão por vínculo (mestre primeiro, depois jogador, cada um por nome).
+   No 360 fica sobre --cor-fundo → superfície-1; em ≥ 720 (dentro do cartão da
+   página, que já é S1) sobe para superfície-2 para não sumir.
+   ========================================================================= */
+.ms-mesa{
+  display: flex; flex-direction: column; gap: var(--esp-3); padding: var(--esp-4); min-width: 0;
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-md);
+}
+.ms-mesa__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-mesa__texto b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-mesa__campo{ display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ms-mesa__campo .ms-campo__rotulo{ overflow-wrap: anywhere; }
+
+/* =========================================================================
+   C37 · LINHA «Falta: …»  [NOVO]
+   -------------------------------------------------------------------------
+   <p class="ms-falta" role="status" aria-live="polite">. Vazia quando nada
+   falta (visibility:hidden reserva a altura — sem pulo de layout). O texto é
+   a razão de o botão estar desabilitado (nunca botão mudo).
+   ========================================================================= */
+.ms-falta{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-falta:empty{ visibility: hidden; min-height: 20px; }
+.ms-falta b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+
+/* =========================================================================
+   C38 · BLOCO «CONFIRMAR A EXCLUSÃO»  [NOVO]
+   -------------------------------------------------------------------------
+   A última seção da página SC-02: alerta de erro da ação (role=alert, acima
+   dos campos), introdução, campos (C26 senha ou e-mail + EXCLUIR), linha
+   «Falta: …» (C37) e as duas ações — [Cancelar] ANTES do destrutivo no DOM.
+   No 360 empilham (largura total, 12 px de folga); em ≥ 720 lado a lado.
+   ========================================================================= */
+.ms-confirmar{
+  display: flex; flex-direction: column; gap: var(--esp-3);
+  padding-top: var(--esp-5); border-top: 1px solid var(--cor-linha-forte); scroll-margin-top: var(--esp-5);
+}
+.ms-confirmar__introducao{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); }
+.ms-confirmar__introducao b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-confirmar__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-confirmar__acoes .ms-btn{ width: 100%; }
+.ms-confirmar__enviando{ display: inline-flex; align-items: center; gap: var(--esp-2); }
+
+/* =========================================================================
+   C39 · DIÁLOGO DESTRUTIVO DA CONTA  [NOVO — deriva C15]
+   -------------------------------------------------------------------------
+   Mesma caixa do C15 com o campo de confirmação (senha atual ou e-mail +
+   EXCLUIR), a linha «Falta: …» (C37) e o alerta de erro (C28) dentro da
+   caixa. <dialog> nativo: foco preso, Esc fecha, foco devolvido ao abridor;
+   foco inicial em [Cancelar] (autofocus). NÃO é usado no fluxo da conta —
+   E1/ED-26 fixa página (ver 02-analysis/01-componentes-novos.md §C39).
+   ========================================================================= */
+.ms-dialogo--conta .ms-dialogo__acoes{ flex-direction: column; }
+.ms-dialogo--conta .ms-dialogo__acoes .ms-btn{ width: 100%; }
+.ms-dialogo--conta .ms-dialogo__form{ display: flex; flex-direction: column; gap: var(--esp-3); }
+dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
+@media (min-width: 560px){
+  .ms-dialogo--conta .ms-dialogo__acoes{ flex-direction: row; justify-content: flex-end; }
+  .ms-dialogo--conta .ms-dialogo__acoes .ms-btn{ width: auto; flex: 1 1 auto; }
+}
+
+/* =========================================================================
+   C40 · TELA FINAL «CONTA EXCLUÍDA»  [NOVO]
+   -------------------------------------------------------------------------
+   SC-03: selo de sucesso (forma ✓ + cor), corpo, eco do e-mail em banner de
+   status (C29), [Entrar] primário e o link para criar outra conta. Pública.
+   ========================================================================= */
+.ms-fim{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-fim__topo{ display: flex; align-items: flex-start; gap: var(--esp-3); }
+.ms-fim__selo{
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none;
+  border-radius: 50%; background: var(--cor-sucesso-fundo); border: 1px solid var(--cor-sucesso-borda); color: var(--cor-sucesso);
+}
+.ms-fim__selo svg{ width: 22px; height: 22px; }
+.ms-fim__acoes{ display: flex; flex-direction: column; gap: var(--esp-2); margin-top: var(--esp-2); }
+.ms-fim__acoes .ms-btn-link{ align-self: flex-start; }
+
+/* =========================================================================
+   C41 · DELTAS — cartão da conta (/campanhas) e bloco Conta (Ajuda)  [NOVO]
+   -------------------------------------------------------------------------
+   O delta mínimo do E1 §4.2: [Sua conta] (secundário, 48) ANTES de [Sair];
+   na Ajuda, o mesmo botão no bloco «Conta». Nada de exclusão nessas telas.
+   ========================================================================= */
+.ms-cartao-conta{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-cartao-conta__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-cartao-conta__acoes .ms-btn{ width: 100%; }
+
+/* =========================================================================
+   >= 720 px (container query sobre .ms-auth — o quadro do catálogo responde à
+   largura da TELA, não à da janela)
+   ========================================================================= */
+@container (min-width: 720px){
+  /* ritmo compacto em ≥ 720: SC-01 e SC-03 têm de caber em 720 px sem rolagem (ED-03) */
+  .ms-auth__principal{ padding: var(--esp-3) var(--esp-5) var(--esp-3); }
+  .ms-conta__cartao{ gap: var(--esp-3); padding: var(--esp-4); }
+  .ms-conta__cartao .ms-auth__marca{ margin-bottom: 0; }
+  .ms-perigo{ margin-top: 0; padding-top: var(--esp-4); }
+  .ms-conta__rodape{ margin-top: 0; }
+  .ms-conta-sec{ gap: var(--esp-3); padding-top: var(--esp-5); }
+  .ms-conta-sec__titulo{ font-size: var(--t-xl); }
+  .ms-mesa{ background: var(--cor-superficie-2); padding: var(--esp-5); }
+  .ms-confirmar{ padding-top: var(--esp-6); }
+  .ms-confirmar__acoes{ flex-direction: row; justify-content: flex-end; }
+  .ms-confirmar__acoes .ms-btn{ width: auto; flex: 1 1 0; }
+  .ms-cartao-conta__acoes{ flex-direction: row; }
+  .ms-cartao-conta__acoes .ms-btn{ width: auto; flex: 1 1 0; }
+  .ms-fim__acoes{ flex-direction: row; align-items: center; flex-wrap: wrap; gap: var(--esp-4); }
+  .ms-fim__acoes .ms-btn{ width: auto; min-width: 220px; }
+}
+
+.conta-card__acoes{ display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -2247,7 +2534,10 @@ var UI = {          // estado efêmero da interface (não persiste)
   reconectadoAte: 0,
   abaOrigemAjuda: null,
   tpl: null,
-  conviteDe: null
+  conviteDe: null,
+  contaPerfil: 'normal',   // normal | so-google | mestre-unico | sem-mesas | unica-conta
+  contaErro: '',           // '' | 409 | 429 | 5xx (erros simulados do envio)
+  contaFim: null           // { email, onlyUser } — só em memória: some no F5 (ED-31)
 };
 
 function agoraISO() { return new Date().toISOString(); }
@@ -2836,6 +3126,8 @@ function parseRota() {
   }
   r.tela = seg[0];
   if (seg[0] === 'convite') { r.token = seg[1] || ''; r.aceitar = seg[2] === 'aceitar'; }
+  if (seg[0] === 'conta' && seg[1] === 'excluir') r.tela = 'conta-excluir';
+  if (seg[0] === 'conta' && seg[1] === 'excluida') r.tela = 'conta-excluida';
   if (seg[0] === 'campanhas' && seg[1] === 'importar') r.tela = 'importar';
   if (seg[0] === 'criar-conta' && seg[1] === 'enviado') r.tela = 'criar-conta-enviado';
   if (seg[0] === 'esqueci-senha' && seg[1] === 'enviado') r.tela = 'esqueci-senha-enviado';
@@ -2866,10 +3158,12 @@ function checarAcesso(r) {
     if (S.db.setupFeito) { toast('A mesa já está configurada — entre com sua conta.', { tipo: 'aviso' }); return '#/entrar'; }
     return null;
   }
-  var publicas = ['entrar', 'criar-conta', 'criar-conta-enviado', 'esqueci-senha', 'esqueci-senha-enviado', 'confirmar-email', 'redefinir-senha', 'convite', 'licenca'];
+  /* ED-36: sem nenhuma conta (ex.: a última conta foi excluída), /entrar cai no primeiro acesso (U1 AX-33). */
+  if (r.tela === 'entrar' && !S.db.setupFeito) return '#/primeiro-acesso';
+  var publicas = ['entrar', 'criar-conta', 'criar-conta-enviado', 'esqueci-senha', 'esqueci-senha-enviado', 'confirmar-email', 'redefinir-senha', 'convite', 'licenca', 'conta-excluida', 'privacidade', 'termos'];
   if (publicas.indexOf(r.tela) >= 0) return null;
   if (!S.db.usuario) return '#/entrar?voltar=' + encodeURIComponent(hashAtual);
-  if (r.tela === 'campanhas' || r.tela === 'importar' || r.tela === 'trocar-senha') return null;
+  if (r.tela === 'campanhas' || r.tela === 'importar' || r.tela === 'trocar-senha' || r.tela === 'conta' || r.tela === 'conta-excluir') return null;
   /* dentro da campanha */
   var c = campanhaPorId(r.cid);
   if (!c) { toast('Campanha não encontrada.', { tipo: 'erro' }); return '#/campanhas'; }
@@ -3090,7 +3384,8 @@ var ROTEIRO = [
   { n: 10, t: 'Queda de rede, leitura offline, reconexão e PWA', d: 'Na Mesa: abra a Demo e mude a rede para Offline. Envie mensagem e role: ficam «guardadas · aguardando conexão». Volte para Online: reconecta, sincroniza e mostra «Conexão restabelecida.». Instalação: cartão no topo da Mesa.', acao: 'rot-rede' },
   { n: 11, t: 'Ajuda de primeiro uso, dispensar, reabrir e tema', d: 'Apontamentos por aba na 1ª visita («Entendi»); «?» reabre; «Próximo passo» na mesa nova. Em Ajuda → Este dispositivo → Aparência: Escuro (padrão) | Claro, persistido antes do paint.', acao: 'rot-ajuda' },
   { n: 12, t: 'Splash de abertura (cold start)', d: 'Aparece ao abrir o app (1× por sessão; o botão abaixo revê sem recarregar): símbolo + «Mestral» ao centro, some sozinho em ~1 s ou com toque/clique/Enter/Esc — nunca bloqueia o app. Confira nos dois temas e com prefers-reduced-motion (sem animação).', acao: 'rot-splash' },
-  { n: 13, t: 'Entrar, criar conta e recuperar a senha (Auth v2)', d: 'Sai para /entrar: «Continuar com o Google» (simulado — fora do protótipo) + e-mail e senha com [Mostrar]. «Criar conta» → «Verifique seu e-mail» (resposta uniforme). «Esqueci minha senha» → «Verifique seu e-mail» → «Abrir o link do e-mail (simulação)» → nova senha → /entrar?motivo=senha.', acao: 'rot-auth' }
+  { n: 13, t: 'Entrar, criar conta e recuperar a senha (Auth v2)', d: 'Sai para /entrar: «Continuar com o Google» (simulado — fora do protótipo) + e-mail e senha com [Mostrar]. «Criar conta» → «Verifique seu e-mail» (resposta uniforme). «Esqueci minha senha» → «Verifique seu e-mail» → «Abrir o link do e-mail (simulação)» → nova senha → /entrar?motivo=senha.', acao: 'rot-auth' },
+  { n: 14, t: 'Excluir a própria conta (E1/E2)', d: 'Minhas campanhas → [Sua conta] (ou ? Ajuda → Sua conta) → [Excluir minha conta]: leia o aviso, escolha quem passa a ser mestre, baixe a cópia (opcional), digite a senha (demo: mesa-forte-2026) e EXCLUIR → tela final «Sua conta foi excluída». Em «Demo · Exclusão de conta (E3)»: perfil (só Google, mestre único, sem mesas, única conta) e erros (409, 429, 5xx). O caminho é página — nunca um diálogo (ED-26).', acao: 'rot-conta' }
 ];
 
 function abrirDemoDialog() {
@@ -3098,6 +3393,8 @@ function abrirDemoDialog() {
   var papelBtn = function (v, t) { return '<button type="button" class="ms-chip' + (d.demoPapel === v ? ' ms-chip--ligado' : '') + '" aria-pressed="' + (d.demoPapel === v) + '" data-act="demo-papel" data-v="' + v + '">' + t + '</button>'; };
   var redeBtn = function (v, t) { return '<button type="button" class="ms-chip' + (d.demoRede === v ? ' ms-chip--ligado' : '') + '" aria-pressed="' + (d.demoRede === v) + '" data-act="demo-rede" data-v="' + v + '">' + t + '</button>'; };
   var estBtn = function (v, t) { return '<button type="button" class="ms-chip' + (UI.demoEstado === v ? ' ms-chip--ligado' : '') + '" aria-pressed="' + (UI.demoEstado === v) + '" data-act="demo-estado" data-v="' + v + '">' + t + '</button>'; };
+  var perfilBtn = function (v, t) { return '<button type="button" class="ms-chip' + ((UI.contaPerfil || 'normal') === v ? ' ms-chip--ligado' : '') + '" aria-pressed="' + ((UI.contaPerfil || 'normal') === v) + '" data-act="conta-perfil" data-v="' + v + '">' + t + '</button>'; };
+  var erroBtn = function (v, t) { return '<button type="button" class="ms-chip' + ((UI.contaErro || '') === v ? ' ms-chip--ligado' : '') + '" aria-pressed="' + ((UI.contaErro || '') === v) + '" data-act="conta-erro" data-v="' + v + '">' + t + '</button>'; };
   var corpo =
     '<p class="ms-dialogo__texto">Estes controles são do <b>protótipo</b> (não existem no app): trocam o assento, a rede e o estado da tela para validar todos os fluxos.</p>' +
     '<section class="demo-sec"><h3 class="ap-h3">Papel na mesa</h3><div class="demo-chips" role="group" aria-label="Trocar papel">' +
@@ -3122,6 +3419,15 @@ function abrirDemoDialog() {
       '<button type="button" class="ms-chip" data-act="demo-atividade">' + ic('mesa', 16) + 'Simular fala de outro jogador</button>' +
       '<button type="button" class="ms-chip" data-act="demo-oferta-instalar">' + ic('seta-baixo', 16) + 'Mostrar oferta de instalação</button>' +
       '</div></section>' +
+    '<section class="demo-sec"><h3 class="ap-h3">Exclusão de conta (E3)</h3>' +
+      '<div class="demo-chips" role="group" aria-label="Perfil da conta para a exclusão">' +
+        perfilBtn('normal', 'Padrão (mestre com outros)') + perfilBtn('so-google', 'Só Google') + perfilBtn('mestre-unico', 'Mestre único') + perfilBtn('sem-mesas', 'Sem mesas') + perfilBtn('unica-conta', 'Única conta') +
+      '</div>' +
+      '<p class="dp-nota">Vale para <code>#/conta</code> e <code>#/conta/excluir</code>. O papel (Mestre/Jogador) vem do chip «Papel na mesa». A senha da demo é <code>mesa-forte-2026</code> — senha errada e e-mail que não confere são validados de verdade.</p>' +
+      '<div class="demo-chips" role="group" aria-label="Erro simulado no envio da exclusão">' +
+        erroBtn('', 'Sem erro') + erroBtn('409', '409 · a mesa mudou') + erroBtn('429', '429 · muitas tentativas') + erroBtn('5xx', '5xx · não respondeu') +
+      '</div>' +
+      '<p class="dp-nota">Offline vem do chip «Rede». «Tentar de novo»/«Conferir de novo» voltam ao normal; o erro simulado é usado uma vez só.</p></section>' +
     '<section class="demo-sec"><h3 class="ap-h3">Recomeçar</h3><div class="demo-chips">' +
       '<button type="button" class="ms-btn ms-btn--secundario" data-act="demo-reset">' + ic('atualizar', 18) + 'Restaurar dados de exemplo</button>' +
       '<button type="button" class="ms-btn ms-btn--destrutivo" data-act="demo-zerar">' + ic('lixo', 18) + 'Recomeçar do primeiro uso</button>' +
@@ -3129,7 +3435,7 @@ function abrirDemoDialog() {
   abrirDialogo({ titulo: 'Demonstração do protótipo', corpo: corpo });
 }
 function abrirRoteiroDialog() {
-  var corpo = '<p class="ms-dialogo__texto">O roteiro da noite de jogo inteiro, em 13 paradas. Cada botão prepara os dados de exemplo (quando precisa) e leva à tela do passo. Use a barra <b>Demo</b> para trocar papel, rede e estado.</p>' +
+  var corpo = '<p class="ms-dialogo__texto">O roteiro da noite de jogo inteiro, em 14 paradas. Cada botão prepara os dados de exemplo (quando precisa) e leva à tela do passo. Use a barra <b>Demo</b> para trocar papel, rede e estado.</p>' +
     '<ol class="roteiro-lista">' + ROTEIRO.map(function (p) {
       return '<li class="roteiro-item"><div class="roteiro-item__cab"><span class="roteiro-num">' + p.n + '</span><b>' + esc(p.t) + '</b></div>' +
         '<p class="dp-nota">' + p.d + '</p>' +
@@ -3797,7 +4103,9 @@ function viewCampanhas(r) {
   }
   var conta = '<div class="conta-card ms-cartao">' +
     '<div class="conta-card__dados">' + avatar(u.nome, 5) + '<div><b>' + esc(u.nome) + '</b><span>' + esc(u.email) + '</span></div></div>' +
-    '<button type="button" class="ms-btn ms-btn--secundario" data-act="sair">' + ic('sair', 18) + 'Sair</button></div>' +
+    '<div class="conta-card__acoes">' +
+    '<a class="ms-btn ms-btn--secundario" href="#/conta">' + ic('dado', 18) + 'Sua conta</a>' +
+    '<button type="button" class="ms-btn ms-btn--secundario" data-act="sair">' + ic('sair', 18) + 'Sair</button></div></div>' +
     '<p class="ap-nota">Sair é o único lugar de sair da conta. <a href="#/licenca">Licença e créditos</a>.</p>';
   var direita = '<button type="button" class="pub-cab__conta" data-act="foco-conta" aria-label="Sua conta: ' + esc(u.nome) + '">' + avatar(u.nome, 5) + '</button>';
   var html = pubShell(corpo + conta, { largura: 'largo', direita: direita });
@@ -5729,9 +6037,13 @@ function viewAjuda(r) {
         '<dl class="ap-gloss">' + GLOSSARIO.map(function (g) { return '<div><dt>' + esc(g[0]) + '</dt><dd>' + esc(g[1]) + '</dd></div>'; }).join('') + '</dl></section>' +
       '<section class="ms-cartao ajuda-sec">' +
         '<h2 class="ap-h3">Sua conta</h2>' +
-        '<p class="ap-p">Troque a senha da sua conta. Ao salvar, as outras sessões desta conta serão encerradas.</p>' +
-        '<a class="ms-btn ms-btn--secundario ms-btn--48" href="#/trocar-senha">Trocar senha</a>' +
-        '<p class="ap-note">Sua conta entra pelo Google? A tela «Trocar senha» mostra o caminho para criar uma senha pelo e-mail.</p></section>' +
+        '<p class="ap-p">Sua conta é a casa global (fora das mesas): trocar senha, ver como você entra e excluir a conta. Ao trocar a senha, as outras sessões desta conta serão encerradas.</p>' +
+        '<div class="ajuda-acoes">' +
+          '<a class="ms-btn ms-btn--secundario ms-btn--48" href="#/conta">' + ic('dado', 18) + 'Sua conta</a>' +
+          '<a class="ms-btn ms-btn--secundario ms-btn--48" href="#/trocar-senha">Trocar senha</a>' +
+        '</div>' +
+        '<p class="ap-note">Sua conta entra pelo Google? A tela «Trocar senha» mostra o caminho para criar uma senha pelo e-mail.</p>' +
+        '<p class="ap-note">A exclusão da conta vive em «Sua conta» — nunca aqui na Ajuda nem em Campanha → Ajustes.</p></section>' +
       '<section class="ms-cartao ajuda-sec">' +
         '<h2 class="ap-h3">Licença e créditos</h2>' +
         '<p class="ap-p">SRD 5.2.1 © Wizards of the Coast LLC · CC BY 4.0. Mestral não é afiliado à Wizards of the Coast.</p>' +
@@ -5759,6 +6071,306 @@ var GLOSSARIO = [
    11 · Despacho de telas
    ========================================================================= */
 
+
+/* =========================================================================
+   11.0 · Sua conta e exclusão da própria conta (E1/E2 · artefatos E3)
+   Rotas: #/conta (SC-01) · #/conta/excluir (SC-02) · #/conta/excluida (SC-03, pública)
+   O fluxo é PÁGINA (ED-26): nenhum diálogo, modal ou confirm no caminho.
+   ========================================================================= */
+
+function contaImpacto() {
+  var u = usuarioAtual();
+  if (!u) return null;
+  var perfil = UI.contaPerfil || 'normal';
+  var hasPassword = perfil !== 'so-google';
+  var hasGoogle = perfil === 'so-google';
+  var onlyUser = perfil === 'unica-conta' || S.db.usuarios.length <= 1;
+  var mesas = [];
+  if (perfil !== 'sem-mesas' && perfil !== 'unica-conta') {
+    S.db.campanhas.forEach(function (c) {
+      var m = null;
+      c.membros.forEach(function (x) { if (x.id === u.id) m = x; });
+      if (!m) return;
+      var outros = c.membros.filter(function (x) { return x.id !== u.id; });
+      var meus = (c.personagens || []).filter(function (p) { return p.dono === u.id; });
+      var item = {
+        id: c.id, nome: c.nome, papel: m.papel, memberCount: c.membros.length,
+        willDeleteCampaign: m.papel === 'gm' && outros.length === 0,
+        transferCandidates: outros.map(function (x) { return { id: x.id, nome: x.nome }; }),
+        myCharacters: meus.map(function (p) { return { id: p.id, nome: p.nome }; })
+      };
+      if (perfil === 'mestre-unico') {
+        item.papel = 'gm'; item.memberCount = 1; item.willDeleteCampaign = true; item.transferCandidates = [];
+      }
+      mesas.push(item);
+    });
+    mesas.sort(function (a, b) {
+      var pa = a.papel === 'gm' ? 0 : 1, pb = b.papel === 'gm' ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+      return String(a.nome).localeCompare(String(b.nome), 'pt-BR');
+    });
+  }
+  return {
+    user: { name: u.nome, email: u.email, hasPassword: hasPassword, hasGoogle: hasGoogle },
+    onlyUser: onlyUser, memberships: mesas
+  };
+}
+
+function contaShell(o) {
+  var claro = temaAtual() === 'claro';
+  var topo = '<header class="ms-auth-topo">' +
+    '<a class="ms-auth-topo__marca" href="' + (S.db.usuario ? '#/campanhas' : '#/') + '" aria-label="Mestral — início">' +
+      '<svg class="ms-auth-topo__simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth-topo__nome">Mestral</span></a>' +
+    '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Tema: ' + (claro ? 'escuro' : 'claro') + '" data-act="tema-auth">' +
+      '<svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-' + (claro ? 'lua' : 'sol') + '"></use></svg></button>' +
+    '</header>';
+  var marca = '<span class="ms-auth__marca"><svg class="ms-auth__marca-simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth__marca-nome">Mestral</span></span>';
+  return '<div class="app app--auth"><div class="ms-auth ms-conta">' + topo +
+    '<main class="ms-auth__principal" id="conteudo"><div class="ms-auth__cartao ms-conta__cartao">' + marca +
+      '<div class="ms-auth__cabeca">' +
+        (o.kicker ? '<p class="ms-auth__kicker">' + o.kicker + '</p>' : '') +
+        '<h1 class="ms-auth__titulo" tabindex="-1">' + o.titulo + '</h1>' +
+        (o.apoio ? '<p class="ms-auth__apoio">' + o.apoio + '</p>' : '') +
+      '</div>' + (o.corpo || '') + '</div></main>' + (o.rodape || '') + '</div></div>';
+}
+
+function contaRodape() {
+  return '<p class="ms-conta__rodape"><span>Privacidade:</span>' +
+    '<a class="ms-btn-link ms-btn-link--sm" href="#/privacidade">Política de Privacidade</a>' +
+    '<a class="ms-btn-link ms-btn-link--sm" href="#/termos">Termos de Serviço</a></p>';
+}
+
+/* ---------- SC-01 · #/conta ---------- */
+function viewConta() {
+  var u = usuarioAtual();
+  if (!u) return { html: pubShell('<h1 class="ap-h1">Sua conta</h1>'), titulo: 'Sua conta', chaveTela: 'conta' };
+  var imp = contaImpacto();
+  var corpo = '';
+  if (UI.demoEstado === 'carregando') {
+    corpo = authEsqueleto();
+  } else if (UI.demoEstado === 'erro') {
+    corpo = vazioHTML('alerta', 'Não consegui abrir sua conta', 'Tente de novo em instantes.',
+      '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="tentar-de-novo">Tentar de novo</button>');
+  } else if (!online()) {
+    corpo = vazioHTML('info', 'Abrir sua conta precisa de conexão', 'Conecte-se e tente de novo.',
+      '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="tentar-de-novo">Tentar de novo</button>');
+  } else {
+    var entra = (imp.user.hasPassword && imp.user.hasGoogle) ? 'Você entra com e-mail e senha e com o Google.'
+      : (imp.user.hasPassword ? 'Você entra com e-mail e senha.' : 'Você entra com o Google.');
+    corpo = '<div class="ms-conta-id"><span class="ms-conta-id__avatar" aria-hidden="true">' + esc(String(u.nome || '?').charAt(0).toUpperCase()) + '</span><div>' +
+        '<p class="ms-conta-id__nome">' + esc(u.nome) + '</p><p class="ms-conta-id__email">' + esc(u.email) + '</p></div></div>' +
+      '<p class="ms-auth__apoio">' + entra + '</p>' +
+      '<a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario" href="#/trocar-senha">Trocar senha</a>' +
+      '<a class="ms-btn-link ms-conta__voltar" href="#/campanhas">' + ic('seta-esquerda', 18) + ' Minhas campanhas</a>' +
+      '<section class="ms-perigo" aria-labelledby="t-perigo">' +
+        '<h2 class="ms-perigo__titulo" id="t-perigo">' + ic('alerta', 20) + ' Excluir minha conta</h2>' +
+        '<p class="ms-perigo__texto">Apaga sua conta, seus personagens e o que você escreveu nas mesas. <b>Não tem volta.</b></p>' +
+        '<a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--destrutivo" href="#/conta/excluir">Excluir minha conta</a>' +
+        '<p class="ms-perigo__nota">Antes de confirmar, mostramos exatamente o que é apagado e o que fica.</p>' +
+      '</section>' + contaRodape();
+  }
+  return { html: contaShell({ kicker: 'Sua conta', titulo: 'Sua conta', corpo: corpo }), titulo: 'Sua conta', chaveTela: 'conta' };
+}
+
+/* ---------- SC-02 · #/conta/excluir ---------- */
+function contaMesasHTML(imp) {
+  if (!imp.memberships.length) {
+    return '<p class="ms-conta-sec__texto">Você não está em nenhuma mesa. Só a sua conta e seus personagens serão apagados.</p>';
+  }
+  var h = '';
+  imp.memberships.forEach(function (m) {
+    if (m.papel === 'gm') {
+      if (m.willDeleteCampaign) {
+        h += '<div class="ms-mesa"><p class="ms-mesa__texto">Em «' + esc(m.nome) + '» você é o <b>único membro</b>. A mesa inteira é apagada: fichas, notas, sessões, combate, convites e o feed.</p></div>';
+      } else {
+        h += '<div class="ms-mesa"><p class="ms-mesa__texto">Em «' + esc(m.nome) + '» você é <b>mestre</b> e há ' + (m.memberCount - 1) + ' outras pessoas. A mesa continua — fichas, notas, sessões, handouts e o feed ficam como estão — e o seu nome nesses lugares vira <b>«Conta excluída»</b>. Escolha quem passa a ser o mestre:</p>' +
+          '<div class="ms-mesa__campo"><label class="ms-campo__rotulo" for="sel-' + esc(m.id) + '">Quem passa a ser mestre em «' + esc(m.nome) + '»</label>' +
+          '<select class="ms-selecao" id="sel-' + esc(m.id) + '" name="gm-' + esc(m.id) + '" aria-required="true" data-change="conta-campo">' +
+            '<option value="">— Escolha —</option>' +
+            m.transferCandidates.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.nome) + '</option>'; }).join('') +
+          '</select></div>' +
+          (m.myCharacters.length ? '<p class="ms-mesa__texto">Seu personagem <b>' + esc(m.myCharacters[0].nome) + '</b> sai das fichas.</p>' : '') +
+        '</div>';
+      }
+    } else if (m.myCharacters.length) {
+      h += '<div class="ms-mesa"><p class="ms-mesa__texto">Em «' + esc(m.nome) + '» você é <b>jogador</b>. Você sai da mesa; seu personagem <b>' + esc(m.myCharacters[0].nome) + '</b> sai das fichas; suas mensagens e rolagens saem do feed. A mesa continua com o mestre e os outros jogadores.</p></div>';
+    } else {
+      h += '<div class="ms-mesa"><p class="ms-mesa__texto">Em «' + esc(m.nome) + '» você é <b>jogador</b>. Você sai da mesa e suas mensagens e rolagens saem do feed. A mesa continua com o mestre e os outros jogadores.</p></div>';
+    }
+  });
+  return h;
+}
+
+function contaExportHTML(imp) {
+  var gms = imp.memberships.filter(function (m) { return m.papel === 'gm'; });
+  var jog = imp.memberships.filter(function (m) { return m.papel !== 'gm'; });
+  var h = '';
+  if (gms.length) {
+    gms.forEach(function (m) {
+      h += '<p class="ms-conta-sec__texto">Em «' + esc(m.nome) + '», você pode baixar a mesa inteira em JSON, como em Ajustes.</p>' +
+        '<button type="button" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario ms-btn--quebra" data-act="conta-exportar" data-id="' + esc(m.id) + '">Exportar «' + esc(m.nome) + '» (JSON)</button>';
+    });
+    h += '<p class="ms-nota">Não vão: sussurros, convites, senhas e códigos.</p>';
+    if (jog.length) h += '<p class="ms-conta-sec__texto">Nas mesas em que você é jogador, suas mensagens e sua ficha não têm download — copie da Mesa ou da Ficha antes de excluir, se quiser guardar.</p>';
+  } else {
+    h += '<p class="ms-conta-sec__texto">Suas mensagens e a sua ficha não têm download. Se quiser guardar algo, copie da Mesa ou da Ficha antes de excluir.</p>';
+  }
+  h += '<p class="ms-nota">Baixar a cópia não exclui nada — a exclusão é só no botão lá embaixo.</p>';
+  return h;
+}
+
+function contaCampoSenhaHTML() {
+  return '<div class="ms-campo ms-campo-senha">' +
+    '<label class="ms-campo__rotulo" for="f-senha">Senha atual</label>' +
+    '<div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-senha" name="senha" type="password" autocomplete="current-password" maxlength="200" value="" aria-describedby="ajuda-senha" data-input="conta-campo">' +
+    '<button type="button" class="ms-campo-senha__alternar" aria-pressed="false" aria-label="Mostrar senha" aria-controls="f-senha" data-act="senha-toggle">Mostrar</button></div>' +
+    '<p class="ms-campo__dica" id="ajuda-senha">Sua senha atual.</p></div>';
+}
+function contaCampoEmailHTML(imp) {
+  return '<div class="ms-campo">' +
+    '<label class="ms-campo__rotulo" for="f-email">E-mail da conta</label>' +
+    '<div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-email" name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" autocorrect="off" maxlength="254" value="" aria-describedby="ajuda-email" data-input="conta-campo"></div>' +
+    '<p class="ms-campo__dica" id="ajuda-email">Digite o e-mail da sua conta: <b>' + esc(imp.user.email) + '</b>.</p></div>';
+}
+function contaCampoExcluirHTML() {
+  return '<div class="ms-campo">' +
+    '<label class="ms-campo__rotulo" for="f-excluir">Digite EXCLUIR</label>' +
+    '<div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-excluir" name="confirm" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" autocorrect="off" maxlength="20" value="" aria-describedby="ajuda-excluir" data-input="conta-campo"></div>' +
+    '<p class="ms-campo__dica" id="ajuda-excluir">A palavra EXCLUIR, para você não excluir por engano.</p></div>';
+}
+
+function contaFaltas(imp, f) {
+  var faltas = [];
+  if (!imp) return faltas;
+  if (imp.user.hasPassword) { if (!f || !valor(f, 'senha')) faltas.push('digitar a senha atual'); }
+  else { if (!f || !valor(f, 'email')) faltas.push('digitar o e-mail da conta'); }
+  if (!f || String(valor(f, 'confirm')).toUpperCase() !== 'EXCLUIR') faltas.push('digitar EXCLUIR');
+  imp.memberships.forEach(function (m) {
+    if (m.papel === 'gm' && !m.willDeleteCampaign) {
+      var sel = document.querySelector('[name="gm-' + m.id + '"]');
+      if (!sel || !sel.value) faltas.push('escolher quem passa a ser mestre em «' + m.nome + '»');
+    }
+  });
+  return faltas;
+}
+
+function contaAtualizarFalta(f) {
+  if (!f) return;
+  var imp = contaImpacto();
+  var faltas = contaFaltas(imp, f);
+  var linha = f.querySelector('.ms-falta');
+  if (linha) linha.textContent = faltas.length ? ('Falta: ' + faltas.join(' · ') + '.') : '';
+  var btn = f.querySelector('#conta-enviar');
+  if (btn) btn.disabled = faltas.length > 0;
+}
+
+function contaConfirmarHTML(imp) {
+  var faltas = contaFaltas(imp, null);
+  return '<section class="ms-confirmar" aria-labelledby="h-confirmar">' +
+    '<h2 class="ms-conta-sec__titulo" id="h-confirmar">Confirmar a exclusão</h2>' +
+    '<p class="ms-confirmar__introducao"><b>Não tem volta.</b> Para liberar o botão, confirme que é você e digite <b>EXCLUIR</b>.</p>' +
+    '<form class="ms-auth__form" data-form="conta-excluir" novalidate>' +
+      '<div class="form-erros" data-erros="conta-excluir">' + (UI.contaAviso || '') + '</div>' +
+      (imp.user.hasPassword ? contaCampoSenhaHTML() : contaCampoEmailHTML(imp)) +
+      contaCampoExcluirHTML() +
+      '<p class="ms-falta" role="status" aria-live="polite">' + (faltas.length ? ('Falta: ' + faltas.join(' · ') + '.') : '') + '</p>' +
+      '<div class="ms-confirmar__acoes">' +
+        '<a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario ms-btn--quebra" href="#/conta">Cancelar</a>' +
+        '<button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--destrutivo ms-btn--quebra" id="conta-enviar" disabled>Excluir minha conta</button>' +
+      '</div>' +
+    '</form></section>';
+}
+
+function viewContaExcluir() {
+  var u = usuarioAtual();
+  if (!u) return { html: pubShell('<h1 class="ap-h1">Excluir minha conta</h1>'), titulo: 'Excluir minha conta', chaveTela: 'conta-excluir' };
+  var imp = contaImpacto();
+  var corpo = '';
+  if (UI.demoEstado === 'carregando') {
+    corpo = authEsqueleto();
+  } else if (UI.demoEstado === 'erro') {
+    corpo = vazioHTML('alerta', 'Não consegui conferir o que será apagado', 'Nada foi apagado. Tente de novo em instantes.',
+      '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="tentar-de-novo">Tentar de novo</button>');
+  } else if (!online()) {
+    corpo = vazioHTML('info', 'Conferir o que será apagado precisa de conexão', 'Nada foi apagado. Conecte-se e tente de novo.',
+      '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="tentar-de-novo">Tentar de novo</button>');
+  } else {
+    corpo = '<a class="ms-btn-link ms-conta__voltar" href="#/conta">' + ic('seta-esquerda', 18) + ' Sua conta</a>' +
+      '<section class="ms-conta-sec" aria-labelledby="h-apagado">' +
+        '<h2 class="ms-conta-sec__titulo" id="h-apagado">O que é apagado</h2>' +
+        '<ul class="ms-conseq">' +
+          '<li class="ms-conseq__item"><b>Sua conta:</b> seu nome, seu e-mail, sua senha e o acesso pelo Google.</li>' +
+          '<li class="ms-conseq__item"><b>Todos os aparelhos:</b> você sai de onde estiver conectado.</li>' +
+          '<li class="ms-conseq__item"><b>Seus personagens e fichas,</b> com os retratos.</li>' +
+          '<li class="ms-conseq__item"><b>Sua biblioteca de NPCs</b> e os convites que você criou.</li>' +
+          '<li class="ms-conseq__item"><b>Suas mensagens, sussurros e rolagens</b> nas mesas em que você é jogador.</li>' +
+          '<li class="ms-conseq__item">Os sussurros com você são apagados dos dois lados — eles já expiravam em 30 dias.</li>' +
+        '</ul></section>' +
+      '<section class="ms-conta-sec" aria-labelledby="h-mesas">' +
+        '<h2 class="ms-conta-sec__titulo" id="h-mesas">Suas mesas</h2>' +
+        (imp.onlyUser ? authStatusHtml('Você é a única conta do Mestral. Depois de excluir, o app volta ao primeiro acesso — você pode criar outra conta quando quiser.', 'info', true) : '') +
+        contaMesasHTML(imp) +
+      '</section>' +
+      '<section class="ms-conta-sec" aria-labelledby="h-nao-apagado">' +
+        '<h2 class="ms-conta-sec__titulo" id="h-nao-apagado">O que não é apagado</h2>' +
+        '<ul class="ms-conseq">' +
+          '<li class="ms-conseq__item">Os dados das outras pessoas nas mesas que continuam: as fichas delas, as mensagens, as notas e as sessões.</li>' +
+          '<li class="ms-conseq__item">As cópias de segurança do servidor: elas expiram sozinhas em até 90 dias e não servem para trazer sua conta de volta.</li>' +
+          '<li class="ms-conseq__item">Não guardamos seu nome nem seu e-mail depois de excluir. Sobram só registros técnicos de funcionamento e segurança, sem os seus dados.</li>' +
+        '</ul>' +
+        '<p class="ms-conta-sec__texto">Detalhes na <a class="ms-btn-link ms-btn-link--sm" href="#/privacidade">Política de Privacidade</a>.</p>' +
+      '</section>' +
+      '<section class="ms-conta-sec" aria-labelledby="h-export">' +
+        '<h2 class="ms-conta-sec__titulo" id="h-export">Quer guardar uma cópia antes?</h2>' +
+        contaExportHTML(imp) +
+      '</section>' +
+      contaConfirmarHTML(imp);
+  }
+  return { html: contaShell({ kicker: 'Sua conta · ' + esc(u.nome), titulo: 'Excluir minha conta', apoio: 'Apaga a sua conta e o que é seu. <b>Não tem volta.</b> Veja com calma o que acontece antes de confirmar.', corpo: corpo }), titulo: 'Excluir minha conta', chaveTela: 'conta-excluir' };
+}
+
+/* ---------- SC-03 · #/conta/excluida (pública; sobrevive a F5 sem o eco) ---------- */
+function viewContaExcluida() {
+  var fim = UI.contaFim || null;
+  var corpo = '<div class="ms-fim">' +
+    '<div class="ms-fim__topo"><span class="ms-fim__selo" aria-hidden="true">' + ic('check', 22) + '</span>' +
+      '<p class="ms-auth__apoio">Apagamos sua conta e o que era seu. Você saiu de todas as mesas e de todos os aparelhos.</p></div>' +
+    (fim && fim.email ? authStatusHtml('Se você ainda usa o e-mail ' + fim.email + ', mandamos uma confirmação para lá.', 'info', true) : '') +
+    (fim && fim.onlyUser ? authStatusHtml('Como esta era a única conta do Mestral, daqui em diante o app vai pedir o primeiro acesso.', 'info', true) : '') +
+    '<p class="ms-auth__apoio">Não guardamos cópia para recuperar depois. Se quiser voltar, crie uma conta nova — ela começa vazia.</p>' +
+    '<div class="ms-fim__acoes">' +
+      '<a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario" href="#/entrar">Entrar</a>' +
+      '<a class="ms-btn-link" href="#/criar-conta">Quero criar outra conta</a>' +
+    '</div></div>' +
+    '<p class="ms-conta__rodape"><a class="ms-btn-link ms-btn-link--sm" href="#/licenca">Licença e créditos</a></p>';
+  return { html: contaShell({ kicker: 'Mestral', titulo: 'Sua conta foi excluída', corpo: corpo }), titulo: 'Conta excluída', chaveTela: 'conta-excluida' };
+}
+
+/* ---------- #/privacidade e #/termos — resumo público do protótipo ---------- */
+function viewLegal(qual) {
+  var h = '';
+  if (qual === 'privacidade') {
+    h = '<p class="ap-kicker">Público · sem login</p><h1 class="ap-h1" tabindex="-1">Política de Privacidade</h1>' +
+      '<p class="ap-meta">Mestral · resumo do protótipo — o texto completo está em /privacidade</p>' +
+      '<div class="licenca-texto">' +
+      '<section class="ms-cartao"><h2 class="ms-cartao__titulo">6. Retenção e encerramento</h2>' +
+      '<p class="ap-p">Os dados da conta e das campanhas ficam guardados enquanto a sua conta existir. Sessões expiradas ou revogadas são apagadas em cerca de 7 dias; sussurros são apagados do servidor após 30 dias. Apagar uma campanha apaga o conteúdo dela em cascata.</p>' +
+      '<p class="ap-p"><b>Excluir a sua conta:</b> você pode excluir a conta pelo próprio app, em <b>Sua conta → Excluir minha conta</b> (a «Sua conta» fica em Minhas campanhas e na Ajuda). A exclusão é <b>imediata</b> e não tem volta: apagamos a sua conta (nome, e-mail, senha e acesso pelo Google), os seus personagens e fichas, a sua biblioteca de NPCs, os convites que você criou, as suas mensagens, sussurros e rolagens nas mesas em que você é jogador, e você sai de todos os aparelhos. Nas mesas em que você é <b>mestre</b>, a mesa continua para os outros participantes com o novo mestre que você escolher, e o seu nome nesses lugares vira «Conta excluída»; se você era o único membro, a mesa inteira é apagada. O que não é apagado: os dados das outras pessoas nas mesas que continuam e as cópias de segurança do servidor, que expiram sozinhas em até 90 dias e não servem para trazer a sua conta de volta. Depois de excluir, não guardamos o seu nome nem o seu e-mail. Você pode criar uma conta nova com o mesmo e-mail quando quiser — ela começa vazia.</p></section>' +
+      '<section class="ms-cartao"><h2 class="ms-cartao__titulo">7. Seus direitos (LGPD)</h2>' +
+      '<p class="ap-p">Você pode corrigir nome e e-mail e trocar a senha dentro do app, <b>excluir a sua conta pelo próprio app</b> (Sua conta → Excluir minha conta) e exportar o conteúdo das campanhas das quais é mestre pelo próprio app.</p></section>' +
+      '</div>';
+  } else {
+    h = '<p class="ap-kicker">Público · sem login</p><h1 class="ap-h1" tabindex="-1">Termos de Serviço</h1>' +
+      '<p class="ap-meta">Mestral · resumo do protótipo — o texto completo está em /termos</p>' +
+      '<div class="licenca-texto">' +
+      '<section class="ms-cartao"><h2 class="ms-cartao__titulo">6. Encerramento</h2>' +
+      '<p class="ap-p">Você pode encerrar o uso a qualquer momento e <b>excluir a sua conta pelo próprio app</b>, em Sua conta → Excluir minha conta — o que é apagado, o que continua com os outros participantes e as cópias de segurança estão descritos na <a class="ms-btn-link ms-btn-link--sm" href="#/privacidade">Política de Privacidade</a>. Podemos suspender ou encerrar contas que violem estes termos ou coloquem o serviço em risco, avisando quando possível.</p></section>' +
+      '</div>';
+  }
+  h += '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/entrar">Voltar para Entrar</a>';
+  return { html: pubShell(h), titulo: qual === 'privacidade' ? 'Política de Privacidade' : 'Termos de Serviço', chaveTela: qual };
+}
+
 function montarTela(r) {
   switch (r.tela) {
     case 'primeiro-acesso': return viewPrimeiroAcesso(r);
@@ -5770,6 +6382,11 @@ function montarTela(r) {
     case 'confirmar-email': return viewConfirmarEmail(r);
     case 'redefinir-senha': return viewRedefinirSenha(r);
     case 'trocar-senha': return viewTrocarSenha(r);
+    case 'conta': return viewConta(r);
+    case 'conta-excluir': return viewContaExcluir(r);
+    case 'conta-excluida': return viewContaExcluida(r);
+    case 'privacidade': return viewLegal('privacidade');
+    case 'termos': return viewLegal('termos');
     case 'convite': return r.aceitar ? viewConviteAceitar(r) : viewConvite(r);
     case 'licenca': return viewLicenca(r);
     case 'campanhas': return viewCampanhas(r);
@@ -5792,6 +6409,166 @@ function montarTela(r) {
    ========================================================================= */
 
 var H = {}, F = {}, C = {}, I = {};
+
+/* ------------------------------------------------------------- exclusão de conta (E3) */
+function contaLimparErros(f) {
+  if (!f) return;
+  f.querySelectorAll('.ms-campo--erro').forEach(function (c) { c.classList.remove('ms-campo--erro'); });
+  f.querySelectorAll('.ms-campo__erro').forEach(function (p) { if (p.parentNode) p.parentNode.removeChild(p); });
+  f.querySelectorAll('[aria-invalid="true"]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
+  var box = f.querySelector('.form-erros');
+  if (box) box.innerHTML = '';
+  UI.contaAviso = '';
+}
+function contaErroCampo(f, campo, msg) {
+  var el = f.querySelector('[name="' + campo + '"]');
+  if (!el) return;
+  el.setAttribute('aria-invalid', 'true');
+  var wrap = el.closest('.ms-campo');
+  if (!wrap) return;
+  wrap.classList.add('ms-campo--erro');
+  var p = wrap.querySelector('.ms-campo__erro');
+  if (!p) { p = document.createElement('p'); p.className = 'ms-campo__erro'; p.id = 'erro-' + el.name; wrap.appendChild(p); }
+  p.innerHTML = '<svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-alerta"></use></svg><span>' + esc(msg) + '</span>';
+  el.setAttribute('aria-describedby', p.id);
+  try { el.focus(); if (el.select) el.select(); } catch (e) {}
+}
+function contaErroAcao(f, titulo, texto, acaoHtml) {
+  var box = f.querySelector('.form-erros');
+  if (!box) return;
+  box.innerHTML = authAlertaAcao(titulo || '', texto, acaoHtml);
+  UI.contaAviso = box.innerHTML;
+  var el = box.querySelector('[role="alert"]');
+  if (el) try { el.focus(); } catch (e) {}
+}
+function contaEsperar(f, segundos) {
+  var btn = f.querySelector('#conta-enviar');
+  if (!btn) return;
+  btn.disabled = true;
+  var t = segundos;
+  btn.textContent = 'Aguarde ' + t + ' s';
+  var iv = setInterval(function () {
+    t -= 1;
+    if (t <= 0) { clearInterval(iv); btn.textContent = 'Excluir minha conta'; contaAtualizarFalta(f); return; }
+    btn.textContent = 'Aguarde ' + t + ' s';
+  }, 1000);
+}
+function contaExecutarExclusao(f, imp) {
+  var u = usuarioAtual();
+  var escolhas = {};
+  imp.memberships.forEach(function (m) {
+    if (m.papel === 'gm' && !m.willDeleteCampaign) {
+      var sel = document.querySelector('[name="gm-' + m.id + '"]');
+      escolhas[m.id] = sel ? sel.value : '';
+    }
+  });
+  var sobraram = [];
+  S.db.campanhas.forEach(function (c) {
+    var m = null; c.membros.forEach(function (x) { if (x.id === u.id) m = x; });
+    if (!m) { sobraram.push(c); return; }
+    var outros = c.membros.filter(function (x) { return x.id !== u.id; });
+    if (m.papel === 'gm') {
+      if (!outros.length) return; /* R4: mestre único — a mesa inteira é apagada */
+      var novo = escolhas[c.id] || (outros[0] && outros[0].id);
+      c.membros = outros.map(function (x) { if (x.id === novo) x.papel = 'gm'; return x; });
+    } else {
+      c.membros = outros;
+    }
+    c.personagens = (c.personagens || []).filter(function (p) { return p.dono !== u.id; });
+    (c.eventos || []).forEach(function (ev) {
+      if (ev.tipo === 'sussurro' && (ev.de === u.id || ev.para === u.id)) ev.removido = true;
+    });
+    sobraram.push(c);
+  });
+  S.db.campanhas = sobraram;
+  S.db.usuarios = S.db.usuarios.filter(function (x) { return x.id !== u.id; });
+  if (imp.onlyUser) S.db.setupFeito = false;
+  UI.contaFim = { email: u.email, onlyUser: !!imp.onlyUser };
+  UI.contaErro = '';
+  UI.contaAviso = '';
+  UI.contaPerfil = 'normal';
+  S.db.usuario = null;
+  S.db.demoPapel = 'visitante';
+  salvar();
+  navegarPara('#/conta/excluida');
+  toast('Conta excluída (simulado). Nada foi apagado de verdade — é o protótipo.', { tipo: 'info' });
+}
+
+F['conta-excluir'] = function (f) {
+  var imp = contaImpacto();
+  var u = usuarioAtual();
+  if (!imp || !u) return;
+  contaAtualizarFalta(f);
+  var faltas = contaFaltas(imp, f);
+  if (faltas.length) { contaAtualizarFalta(f); return; }
+  if (!online()) { contaErroAcao(f, '', 'Excluir sua conta precisa de conexão. Nada foi apagado.'); return; }
+  var err = UI.contaErro || '';
+  /* credencial: senha errada / e-mail que não confere (validação de verdade no protótipo) */
+  if (imp.user.hasPassword) {
+    if (String(valor(f, 'senha')) !== String(u.senha || 'mesa-forte-2026')) {
+      contaErroCampo(f, 'senha', 'Senha atual incorreta.');
+      return;
+    }
+  } else {
+    var em = String(valor(f, 'email')).trim().toLowerCase();
+    if (em !== String(u.email || '').trim().toLowerCase()) {
+      contaErroCampo(f, 'email', 'O e-mail não confere com esta conta.');
+      return;
+    }
+  }
+  if (err === '409') {
+    UI.contaErro = '';
+    contaErroAcao(f, 'A mesa mudou', 'A mesa mudou desde que você abriu esta página. Nada foi apagado. Confira de novo o que vai acontecer.',
+      '<button type="button" class="ms-btn ms-btn--secundario" data-act="conta-reconferir">Conferir de novo</button>');
+    return;
+  }
+  if (err === '429') {
+    UI.contaErro = '';
+    contaErroAcao(f, '', 'Muitas tentativas. Aguarde 12 s e tente de novo.');
+    contaEsperar(f, 12);
+    return;
+  }
+  if (err === '5xx') {
+    UI.contaErro = '';
+    contaErroAcao(f, 'Não foi possível excluir', 'Não consegui excluir sua conta agora. Nada foi apagado. Tente de novo em instantes.');
+    return;
+  }
+  contaExecutarExclusao(f, imp);
+};
+
+I['conta-campo'] = function (el) {
+  var f = (el.closest && el.closest('form')) || document.querySelector('form[data-form="conta-excluir"]');
+  if (!f) return;
+  contaAtualizarFalta(f);
+};
+C['conta-campo'] = function (el) {
+  var f = (el.closest && el.closest('form')) || document.querySelector('form[data-form="conta-excluir"]');
+  if (!f) return;
+  contaAtualizarFalta(f);
+};
+H['conta-reconferir'] = function () {
+  UI.contaErro = '';
+  UI.contaAviso = '';
+  render();
+  toast('Conferido de novo: o que será apagado foi recarregado.', { tipo: 'info' });
+};
+H['conta-exportar'] = function (el) {
+  if (!online()) { toast('Exportar precisa de conexão.', { tipo: 'erro' }); return; }
+  var c = campanhaPorId(el.dataset.id);
+  toast('Exportar «' + (c ? c.nome : 'mesa') + '» (JSON): simulado — baixa a mesa, sem sussurros, e não exclui nada.', { tipo: 'sucesso' });
+};
+H['conta-perfil'] = function (el) { UI.contaPerfil = el.dataset.v; fecharTodosDialogos(); render(); };
+H['conta-erro'] = function (el) {
+  UI.contaErro = el.dataset.v; UI.contaAviso = '';
+  fecharTodosDialogos();
+  if ((location.hash || '').indexOf('conta/excluir') >= 0) render(); else navegarPara('#/conta/excluir');
+};
+H['rot-conta'] = function () {
+  fecharTodosDialogos();
+  UI.contaPerfil = 'normal'; UI.contaErro = ''; UI.contaAviso = ''; UI.contaFim = null;
+  if (!S.db.usuario) { garantirCampanhaDemo(); S.db.usuario = 'u-gm'; S.db.demoPapel = 'gm'; salvar(); }
+  navegarPara('#/conta');
+};
 
 /* ------------------------------------------------------------- helpers de formulário */
 function valor(f, nome) {
@@ -7472,6 +8249,7 @@ var SPLASH = (function () {
   window.addEventListener('hashchange', function () {
     fecharTodosDialogos();
     UI.demoEstado = 'normal';
+    UI.contaAviso = '';
     render();
     var m = document.getElementById('app');
     if (m) m.setAttribute('data-rota', location.hash);

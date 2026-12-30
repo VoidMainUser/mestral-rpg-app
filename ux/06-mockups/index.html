@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <title>Mestral RPG · Mockups hi-fi A6 — telas-chave em 360×800 e 1280×720</title>
-<meta name="description" content="Mockups hi-fi da reconstrução UI-driven do Mestral RPG (card A6 + splash do card S): 52 telas-chave (25 da A6 + 27 do Auth v2) em 360×800 e 1280×720, consumindo os tokens e componentes do design system «Vela e tinta» nos dois temas (escuro padrão, claro opcional). Arquivo único offline.">
+<meta name="description" content="Mockups hi-fi da reconstrução UI-driven do Mestral RPG (card A6 + splash do card S): 74 telas-chave (25 da A6 + 27 do Auth v2 + 22 da exclusão de conta) em 360×800 e 1280×720, consumindo os tokens e componentes do design system «Vela e tinta» nos dois temas (escuro padrão, claro opcional). Arquivo único offline.">
 <link rel="icon" href="data:,">
 <style>
 /* =====================================================================
@@ -1248,6 +1248,169 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
 .app--auth{ overflow-y: auto; }
 .app--auth .ms-auth{ flex: 1 1 auto; min-height: 100%; }
 
+/* =========================================================================
+   EXCLUSÃO DE CONTA (E2/E3) — C33…C41 + token --largura-conta-cartao
+   -------------------------------------------------------------------------
+   Delta de ux/16-auth-account-delete-ui/css/extensoes-ds.css que ainda não
+   existia aqui: o token do cartão de conta, .ms-btn--quebra, a superfície
+   do campo :disabled, o erro do select (C36), a caixa do C15, os 9
+   componentes C33–C41 e o @container >= 720 px final. O que já estava
+   acima (C24–C32, .ms-btn--destrutivo, .ms-selecao, .ms-cartao) NÃO foi
+   duplicado nem alterado; só o que falta entra, com o erro do select e a
+   contenção de nome longo em seletores novos.
+   Zero hex fora dos tokens; claro = [data-tema="claro"] nos mesmos tokens.
+   ========================================================================= */
+:root{
+  --largura-conta-cartao: 600px;   /* C33 · cartão da conta (E1 §2: ~560–600 px) */
+}
+
+/* C1 · BOTÃO — quebra de nome longo (nome de mesa de 120 chars) */
+.ms-btn--quebra{ white-space: normal; overflow-wrap: anywhere; }
+
+/* C2 · CAMPO — superfície do campo travado (estado «enviando») */
+.ms-campo__entrada:disabled, .ms-campo__entrada.is-desabilitado{ background: var(--cor-superficie-2); }
+
+/* C3 · SELEÇÃO — erro do select (C36) e contenção de nome longo */
+.ms-mesa .ms-selecao{ min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.ms-campo--erro .ms-selecao{ border-color: var(--cor-erro); box-shadow: inset 0 0 0 1px var(--cor-erro); }
+
+/* C15 · DIÁLOGO — base nativa (o C39 do mockup usa a mesma caixa, estática) */
+dialog.ms-dialogo{ max-width: min(var(--largura-dialogo), calc(100vw - 24px)); width: 100%; margin: auto; padding: 0; border: 0; background: transparent; color: var(--cor-texto); }
+dialog.ms-dialogo::backdrop{ background: rgba(8,7,5,.72); }
+html[data-tema="claro"] dialog.ms-dialogo::backdrop{ background: rgba(60,48,28,.42); }
+
+/* C33 · MOLDURA DE TELA DE CONTA */
+.ms-conta__cartao{ max-width: var(--largura-conta-cartao); gap: var(--esp-4); }
+.ms-conta__cabeca{ display: flex; flex-direction: column; gap: 6px; }
+.ms-conta__voltar{ align-self: flex-start; }
+.ms-conta__voltar svg{ width: 20px; height: 20px; flex: none; }
+.ms-conta__rodape{
+  margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--esp-2);
+  font-size: var(--t-sm); color: var(--cor-texto-3);
+}
+.ms-nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+.ms-nota b{ color: var(--cor-texto-2); font-weight: var(--peso-forte); }
+
+/* identidade (SC-01) */
+.ms-conta-id{ display: flex; align-items: center; gap: var(--esp-3); }
+.ms-conta-id__avatar{
+  display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 50%;
+  background: var(--cor-primaria-suave); border: 1px solid var(--cor-primaria); color: var(--cor-primaria);
+  font-family: var(--fonte-titulo); font-size: var(--t-xl); font-weight: var(--peso-maximo); line-height: 1;
+}
+.ms-conta-id__nome{ margin: 0; font-size: var(--t-lg); font-weight: var(--peso-forte); line-height: var(--lh-titulo); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-conta-id__email{ margin: 0; font-family: var(--fonte-dado); font-size: var(--t-sm); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+
+/* seção (h2 + conteúdo) — SC-02 */
+.ms-conta-sec{ display: flex; flex-direction: column; gap: var(--esp-3); padding-top: var(--esp-4); border-top: 1px solid var(--cor-linha); }
+.ms-conta-sec__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto); letter-spacing: -.005em;
+}
+.ms-conta-sec__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-conta-sec__texto b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+
+/* C34 · ZONA DE PERIGO */
+.ms-perigo{
+  display: flex; flex-direction: column; gap: var(--esp-3);
+  margin-top: var(--esp-2); padding-top: var(--esp-5); border-top: 1px solid var(--cor-linha-forte);
+}
+.ms-perigo__titulo{
+  display: flex; align-items: center; gap: var(--esp-2); margin: 0;
+  font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto);
+}
+.ms-perigo__titulo svg{ width: 20px; height: 20px; flex: none; color: var(--cor-destrutivo-borda); }
+.ms-perigo__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-perigo__texto b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-perigo__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+
+/* C35 · LISTA DE CONSEQUÊNCIAS */
+.ms-conseq{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conseq__item{
+  position: relative; padding-left: var(--esp-5);
+  font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere;
+}
+.ms-conseq__item b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-conseq__item::before{
+  content: ""; position: absolute; left: 4px; top: .62em; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--cor-texto-3);
+}
+
+/* C36 · CARTÃO DE MESA NO AVISO */
+.ms-mesa{
+  display: flex; flex-direction: column; gap: var(--esp-3); padding: var(--esp-4); min-width: 0;
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-md);
+}
+.ms-mesa__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-mesa__texto b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-mesa__campo{ display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ms-mesa__campo .ms-campo__rotulo{ overflow-wrap: anywhere; }
+
+/* C37 · LINHA «Falta: …» */
+.ms-falta{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-falta:empty{ visibility: hidden; min-height: 20px; }
+.ms-falta b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+
+/* C38 · BLOCO «CONFIRMAR A EXCLUSÃO» */
+.ms-confirmar{
+  display: flex; flex-direction: column; gap: var(--esp-3);
+  padding-top: var(--esp-5); border-top: 1px solid var(--cor-linha-forte); scroll-margin-top: var(--esp-5);
+}
+.ms-confirmar__introducao{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); }
+.ms-confirmar__introducao b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-confirmar__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-confirmar__acoes .ms-btn{ width: 100%; }
+.ms-confirmar__enviando{ display: inline-flex; align-items: center; gap: var(--esp-2); }
+
+/* C39 · DIÁLOGO DESTRUTIVO DA CONTA — componente fora do fluxo (ED-26) */
+.ms-dialogo--conta .ms-dialogo__acoes{ flex-direction: column; }
+.ms-dialogo--conta .ms-dialogo__acoes .ms-btn{ width: 100%; }
+.ms-dialogo--conta .ms-dialogo__form{ display: flex; flex-direction: column; gap: var(--esp-3); }
+dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
+/* Mockup: a caixa estática do C39 vive no palco .ap-modal (o quadro é que manda) */
+.ap-modal .ms-dialogo--conta{ max-height: 100%; overflow-y: auto; }
+.fr-d .ms-dialogo--conta .ms-dialogo__acoes{ flex-direction: row; justify-content: flex-end; }
+.fr-d .ms-dialogo--conta .ms-dialogo__acoes .ms-btn{ width: auto; flex: 1 1 auto; }
+
+/* C40 · TELA FINAL «CONTA EXCLUÍDA» */
+.ms-fim{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-fim__topo{ display: flex; align-items: flex-start; gap: var(--esp-3); }
+.ms-fim__selo{
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none;
+  border-radius: 50%; background: var(--cor-sucesso-fundo); border: 1px solid var(--cor-sucesso-borda); color: var(--cor-sucesso);
+}
+.ms-fim__selo svg{ width: 22px; height: 22px; }
+.ms-fim__acoes{ display: flex; flex-direction: column; gap: var(--esp-2); margin-top: var(--esp-2); }
+.ms-fim__acoes .ms-btn-link{ align-self: flex-start; }
+
+/* C41 · DELTAS — cartão da conta (/campanhas) e bloco Conta (Ajuda) */
+.ms-cartao-conta{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-cartao-conta__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-cartao-conta__acoes .ms-btn{ width: 100%; }
+/* Mockup: os deltas vivem no shell (.app), sem .ms-auth como container — o quadro decide */
+.fr-d .ms-cartao-conta__acoes{ flex-direction: row; }
+.fr-d .ms-cartao-conta__acoes .ms-btn{ width: auto; flex: 1 1 0; }
+
+/* >= 720 px (container query sobre .ms-auth — o quadro responde à largura da TELA) */
+@container (min-width: 720px){
+  .ms-auth__principal{ padding: var(--esp-3) var(--esp-5) var(--esp-3); }
+  .ms-conta__cartao{ gap: var(--esp-3); padding: var(--esp-4); }
+  .ms-conta__cartao .ms-auth__marca{ margin-bottom: 0; }
+  .ms-perigo{ margin-top: 0; padding-top: var(--esp-4); }
+  .ms-conta__rodape{ margin-top: 0; }
+  .ms-conta-sec{ gap: var(--esp-3); padding-top: var(--esp-5); }
+  .ms-conta-sec__titulo{ font-size: var(--t-xl); }
+  .ms-mesa{ background: var(--cor-superficie-2); padding: var(--esp-5); }
+  .ms-confirmar{ padding-top: var(--esp-6); }
+  .ms-confirmar__acoes{ flex-direction: row; justify-content: flex-end; }
+  .ms-confirmar__acoes .ms-btn{ width: auto; flex: 1 1 0; }
+  .ms-cartao-conta__acoes{ flex-direction: row; }
+  .ms-cartao-conta__acoes .ms-btn{ width: auto; flex: 1 1 0; }
+  .ms-fim__acoes{ flex-direction: row; align-items: center; flex-wrap: wrap; gap: var(--esp-4); }
+  .ms-fim__acoes .ms-btn{ width: auto; min-width: 220px; }
+}
+
 </style>
 </head>
 <body data-view="ambos">
@@ -1285,7 +1448,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
 <header class="mk-topo" id="topo">
   <p class="mk-kicker">Mestral RPG · Reconstrução UI-driven · Fase A (UX) · Card A6</p>
   <h1>Mockups hi-fi <em>«Vela e tinta»</em> — as telas-chave nos dois viewports</h1>
-  <p class="mk-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada <b>de folha em branco</b> com os tokens e as classes do design system A5/T: <b><span id="mk-n-telas">52</span> telas-chave</b>, cada uma em <b>360×800</b> (celular, desenhado primeiro) e <b>1280×720</b> (desktop), em <b><span id="mk-n-quadros">104</span> quadros</b> com viewport literal. <b>Escuro é o padrão</b>; <b>claro</b> aparece nas telas marcadas (Mesa do jogador e Combate) e pode ser ligado em qualquer quadro pelo controle de revisão. Os dados de exemplo são plausíveis e consistentes entre as telas (campanha «Crônicas do Vale», mestre Você, Léo, Nina e Rafa; Lira, Tomo e Yara). O grupo <b>Auth v2</b> traz as 10 telas AV-01…AV-10 (U1/U2) nos dois viewports, 13 estados principais (erros, 429, 403, offline, rede, ?voltar, 409, convite com sessão, só-Google) e 4 quadros no tema claro.</p>
+  <p class="mk-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada <b>de folha em branco</b> com os tokens e as classes do design system A5/T: <b><span id="mk-n-telas">74</span> telas-chave</b>, cada uma em <b>360×800</b> (celular, desenhado primeiro) e <b>1280×720</b> (desktop), em <b><span id="mk-n-quadros">148</span> quadros</b> com viewport literal. <b>Escuro é o padrão</b>; <b>claro</b> aparece nas telas marcadas (Mesa do jogador, Combate, Splash, Auth v2 e Conta) e pode ser ligado em qualquer quadro pelo controle de revisão. Os dados de exemplo são plausíveis e consistentes entre as telas (campanha «Crônicas do Vale», mestre Você, Léo, Nina e Rafa; Lira, Tomo e Yara). O grupo <b>Auth v2</b> traz as 10 telas AV-01…AV-10 (U1/U2) nos dois viewports, 13 estados principais (erros, 429, 403, offline, rede, ?voltar, 409, convite com sessão, só-Google) e 4 quadros no tema claro. O grupo <b>Conta · exclusão</b> (E1/E2) traz as 3 telas do fluxo — <b>SC-01 «Sua conta»</b>, <b>SC-02 «Excluir minha conta»</b> e <b>SC-03 «Conta excluída»</b> — nos estados e nos 2 temas, o diálogo destrutivo <b>C39</b> como componente <b>fora do fluxo</b> (ED-26 fixa página) e os 2 deltas ([Sua conta] em Minhas campanhas e na Ajuda): 22 telas em 44 quadros.</p>
   <div class="mk-notas">
     <div>
       <h2>Como abrir</h2>
@@ -1299,7 +1462,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
     </div>
     <div>
       <h2>Dois temas, o escuro é o padrão</h2>
-      <p><b>Escuro</b> é o padrão (a noite de jogo); <b>claro</b> («papel ao sol») é opção do dispositivo, com os mesmos tokens sobrescritos em <code class="mk-code">[data-tema="claro"]</code> (ADR-0009) — nenhum componente ou cor é duplicado. A Mesa do jogador (M3), o Combate (C1, C2, C5) e o Splash (S0C) estão no <b>claro</b>; cada quadro tem um alternador de revisão <b>Escuro | Claro</b> que troca só a paleta. No app, o controle de tema (C22) vive em <b>Ajuda → «Este dispositivo» → Aparência</b> — não no cabeçalho (ux/03 §6.4).</p>
+      <p><b>Escuro</b> é o padrão (a noite de jogo); <b>claro</b> («papel ao sol») é opção do dispositivo, com os mesmos tokens sobrescritos em <code class="mk-code">[data-tema="claro"]</code> (ADR-0009) — nenhum componente ou cor é duplicado. A Mesa do jogador (M3), o Combate (C1, C2, C5), o Splash (S0C), o Auth v2 (AV-01C, AV-02C, AV-04C, AV-07C) e a Conta (CT-01C, CT-02C, CT-03C) estão no <b>claro</b>; cada quadro tem um alternador de revisão <b>Escuro | Claro</b> que troca só a paleta. No app, o controle de tema (C22) vive em <b>Ajuda → «Este dispositivo» → Aparência</b> — não no cabeçalho (ux/03 §6.4).</p>
     </div>
   </div>
 </header>
@@ -1343,7 +1506,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
   </section>
 
   <section class="mk-sec" id="indice" aria-labelledby="indice-t">
-    <h2 id="indice-t">Índice das telas <small><span id="mk-idx-n">52</span> telas · 2 viewports cada · link direto para 360×800 e 1280×720</small></h2>
+    <h2 id="indice-t">Índice das telas <small><span id="mk-idx-n">74</span> telas · 2 viewports cada · link direto para 360×800 e 1280×720</small></h2>
     <p class="mk-p">Agrupadas por superfície e estado. O código de cada tela é o mesmo dos wireframes (A4) quando a tela correspondo — ex.: M1 Mesa (mestre), F1 Ficha, C1 Combate, K1 Caderno, B1 Biblioteca, A1 Ajuda.</p>
     <ul class="mk-idx" id="mk-indice"></ul>
   </section>
@@ -1352,18 +1515,18 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
 
   <section class="mk-sec" id="conferencia" aria-labelledby="conferencia-t">
     <h2 id="conferencia-t">Conferência <small>o que foi medido no navegador</small></h2>
-    <p class="mk-p">A página foi servida por <code class="mk-code">python3 -m http.server 8106</code> e aberta em <b>Chrome headless</b> (CDP, 1×) em <b>1440×1000</b>, <b>390×844</b> e <b>360×800</b>: <b>52 telas · 104 quadros · 0 recursos externos · 0 rolagem horizontal da página</b>.</p>
+    <p class="mk-p">A página foi servida por <code class="mk-code">python3 -m http.server 8106</code> e aberta em <b>Chrome headless</b> (CDP, 1×) em <b>1440×1000</b>, <b>390×844</b> e <b>360×800</b>: <b>74 telas · 148 quadros · 0 recursos externos · 0 rolagem horizontal da página</b>.</p>
     <ul class="mk-p" style="padding-left:18px">
-      <li><b>Quadros:</b> 50 <code class="mk-code">div.fr</code> medidos com <code class="mk-code">getBoundingClientRect()</code> — 25 com <b>360×800</b> e 25 com <b>1280×720</b> exatos, escala 1:1 (sem transform). Nenhum elemento escapa das laterais do quadro.</li>
+      <li><b>Quadros:</b> <b>148</b> <code class="mk-code">div.fr</code> medidos com <code class="mk-code">getBoundingClientRect()</code> — 74 com <b>360×800</b> e 74 com <b>1280×720</b> exatos, escala 1:1 (sem transform). Nenhum elemento escapa das laterais do quadro (nem nos 44 quadros novos de Conta).</li>
       <li><b>Rolagem horizontal da página:</b> 0 em 1440, 390 e 360 px, nas três opções do harness (Ambos, 360×800, 1280×720). Em janela menor que 1280, o quadro desktop rola dentro do próprio contêiner (<code class="mk-code">.mk-palco</code>).</li>
       <li><b>Recursos externos:</b> 0 — nenhuma requisição fora do próprio arquivo (CSS, JS e sprite SVG inline; fontes do sistema; único <code class="mk-code">data:</code> é o chevron do select, herdado do DS).</li>
-      <li><b>Contraste AA (texto):</b> <b>1.302 nós de texto</b> medidos em cada tema (fundo efetivo composto pela cadeia de ancestrais, <code class="mk-code">getComputedStyle</code>) — <b>escuro mínimo 5,44:1</b> (placeholder do compositor sobre S2) e <b>claro mínimo 5,33:1</b> (PV sobre âmbar suave); <b>0 falhas</b> abaixo de 4,5:1. Isentos: 22 nós desabilitados/esqueleto/cartões pendentes do offline e 8 sobre <code class="mk-code">background-image</code> (hachura de cache, chevron).</li>
-      <li><b>Alvos ≥ 44 px:</b> <b>749 controles e linhas</b> medidos (botões, ícones 44, chips, abas, sub-abas, dock, caixas de perícia, linhas de lista/perícia/ataque, segmented); <b>menor lado 44 px</b>, <b>0 abaixo</b>. Os controles do harness (viewport, tema por quadro, links do índice) também têm 44 px de altura.</li>
-      <li><b>Temas:</b> 10 quadros nascem no <b>claro</b> (M3 Mesa do jogador, C1/C2/C5 Combate e S0C Splash, nos dois viewports) e 40 no <b>escuro</b> (padrão). O alternador de revisão de cada quadro (100 botões, 50 grupos) troca <code class="mk-code">data-tema</code> e <code class="mk-code">aria-pressed</code>; fundo computado do frame <code class="mk-code">rgb(18,16,13)</code> ↔ <code class="mk-code">rgb(236,227,208)</code>. O tema do quadro é só do quadro — não persiste nem muda o harness.</li>
-      <li><b>Harness:</b> viewport (persistido em <code class="mk-code">localStorage</code>, chave <code class="mk-code">mestral.mock.view.v1</code>), índice com <b>52 telas</b> e <b>208 links</b> (tela, 360×800, 1280×720), JS validado com <code class="mk-code">node --check</code>.</li>
-      <li><b>Rolagem interna (de propósito):</b> 11 quadros cortam conteúdo abaixo da dobra — feed da Mesa (M1 e M3, em 360 e 1280), Ajuda (360), Ficha (360), template (360), editor de nota (360), Convites (360, 24 px), Ajustes (360) e o fundo do diálogo (360). Neles o <code class="mk-code">.ap-rolar</code> ganha máscara de 26 px no rodapé para indicar continuação; os demais 39 quadros cabem inteiros.</li>
+      <li><b>Contraste AA (texto):</b> <b>4.102 nós de texto</b> medidos em cada tema (fundo efetivo composto pela cadeia de ancestrais, <code class="mk-code">getComputedStyle</code>; inclui os 44 quadros do grupo Conta) — <b>escuro mínimo 4,50:1</b> (passo já feito do cartão «Próximo passo», M2) e <b>claro mínimo 5,11:1</b> (kicker); <b>0 falhas</b> abaixo de 4,5:1. Só no grupo Conta: 1.639 nós por tema, escuro mínimo <b>5,93:1</b> (botão destrutivo) e claro mínimo <b>5,11:1</b> (kicker «Sua conta»). Isentos (WCAG 1.4.3): 36 nós desabilitados/travados por tema e 10 nós sobre <code class="mk-code">background-image</code> (hachura de cache; mínimo 13,01:1).</li>
+      <li><b>Alvos ≥ 44 px:</b> <b>820 controles</b> (<code class="mk-code">a</code>, <code class="mk-code">button</code>, <code class="mk-code">input</code>, <code class="mk-code">select</code> dos 148 quadros) medidos com <code class="mk-code">getBoundingClientRect()</code>; <b>menor lado 44 px</b> (o link da marca, 98×44), <b>0 abaixo</b>; nenhuma ação <code class="mk-code">.ms-btn--48</code> abaixo de 48 px de altura. Os 44 quadros novos têm 358 controles, 0 abaixo de 44. Os controles do harness (viewport, tema por quadro, links do índice) também têm 44 px de altura.</li>
+      <li><b>Temas:</b> 24 quadros nascem no <b>claro</b> (M3 Mesa do jogador, C1/C2/C5 Combate, S0C Splash, AV-01C/AV-02C/AV-04C/AV-07C e CT-01C/CT-02C/CT-03C, nos dois viewports) e 124 no <b>escuro</b> (padrão). O alternador de revisão de cada quadro (148 botões, 74 grupos) troca <code class="mk-code">data-tema</code> e <code class="mk-code">aria-pressed</code>; fundo computado do frame <code class="mk-code">rgb(18,16,13)</code> ↔ <code class="mk-code">rgb(236,227,208)</code>. O tema do quadro é só do quadro — não persiste nem muda o harness.</li>
+      <li><b>Harness:</b> viewport (persistido em <code class="mk-code">localStorage</code>, chave <code class="mk-code">mestral.mock.view.v1</code>), índice com <b>74 telas</b> e <b>296 links</b> (tela, 360×800, 1280×720), JS validado com <code class="mk-code">node --check</code>.</li>
+      <li><b>Rolagem interna (de propósito):</b> 50 quadros cortam conteúdo abaixo da dobra — feed da Mesa (M1 e M3, em 360 e 1280), Ajuda (360), Ficha (360), template (360), editor de nota (360), Convites (360, 24 px), Ajustes (360), diálogo de campanha (360), 15 quadros do Auth v2 e os <b>24 quadros de SC-02</b> (12 telas × 2 viewports — a página do aviso é longa por natureza). Nos <code class="mk-code">.ap-rolar</code> o <code class="mk-code">.is-cut</code> ganha máscara de 26 px no rodapé; nos <code class="mk-code">.app--auth</code> (Auth v2 e Conta) quem rola é o próprio quadro; os demais 98 cabem inteiros.</li>
     </ul>
-    <p class="mk-p"><b>Não verificado:</b> leitor de tela real (NVDA/VoiceOver), Safari/iOS (<code class="mk-code">env(safe-area-inset-*)</code>, <code class="mk-code">visualViewport</code> com teclado, zoom de campo), Firefox (<code class="mk-code">color-mix()</code>) e zoom 200% / alto contraste do Windows. O documento é estático: nenhum controle do app é clicável de verdade — o que existe de vivo é o harness (viewport, tema por quadro, índice). O tema claro foi conferido nos dois temas em todos os 50 quadros pela auditoria de contraste e pelos alternadores (o Splash S0C tem quadros estáticos nos dois temas; ver `evidencia/pos-splash.md`).</p>
+    <p class="mk-p"><b>Não verificado:</b> leitor de tela real (NVDA/VoiceOver), Safari/iOS (<code class="mk-code">env(safe-area-inset-*)</code>, <code class="mk-code">visualViewport</code> com teclado, zoom de campo), Firefox (<code class="mk-code">color-mix()</code>) e zoom 200% / alto contraste do Windows. O documento é estático: nenhum controle do app é clicável de verdade — o que existe de vivo é o harness (viewport, tema por quadro, índice). O tema claro foi conferido nos dois temas em todos os 148 quadros pela auditoria de contraste e pelos alternadores (o Splash S0C tem quadros estáticos nos dois temas; ver `evidencia/pos-splash.md`).</p>
   </section>
 </main>
 
@@ -2682,6 +2845,465 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
     body: function(){
       return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Redefinir senha', apoio: 'Crie uma nova senha para a sua conta. Ao salvar, as outras sessões desta conta serão encerradas.',
         corpo: aForm(aPilha(aSenha({ id: 'av07c-nova', rot: 'Nova senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })) + aBtn({ rot: 'Salvar nova senha' })) });
+    }
+  });
+
+  /* =====================================================================
+     EXCLUSÃO DE CONTA (E2/E3) — CT-01…CT-03, o C39 fora do fluxo e os 2
+     deltas (C41). Mesmo DOM de ux/16-auth-account-delete-ui/telas/*.html e
+     o CSS C33–C41 acrescentado no <style>. O fluxo é PÁGINA (ED-26):
+     nenhum role="dialog" / aria-modal nas telas; a @container de .ms-auth
+     desenha 360 (plano) e 1280 (cartão de 600 px) sem @media.
+     ===================================================================== */
+  function cVoltar(txt, href){
+    return '<a class="ms-btn-link ms-conta__voltar" href="' + href + '">' + aIc('seta-esquerda', '') + ' ' + txt + '</a>';
+  }
+  function cRodapePrivacidade(){
+    return '<p class="ms-conta__rodape"><span>Privacidade:</span>' +
+      '<a class="ms-btn-link ms-btn-link--sm" href="/privacidade">Política de Privacidade</a>' +
+      '<a class="ms-btn-link ms-btn-link--sm" href="/termos">Termos de Serviço</a></p>';
+  }
+  function cTela(o){
+    return '<div class="ms-auth ms-conta" data-tela="' + (o.tela || '') + '">' +
+      '<header class="ms-auth-topo">' +
+        '<a class="ms-auth-topo__marca" href="/" aria-label="Mestral — início"><svg class="ms-auth-topo__simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth-topo__nome">Mestral</span></a>' +
+        '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Tema: claro">' + aIc('sol', '') + '</button>' +
+      '</header>' +
+      '<main class="ms-auth__principal"><div class="ms-auth__cartao ms-conta__cartao">' +
+        '<span class="ms-auth__marca"><svg class="ms-auth__marca-simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth__marca-nome">Mestral</span></span>' +
+        '<div class="ms-auth__cabeca">' +
+          (o.kicker ? '<p class="ms-auth__kicker">' + o.kicker + '</p>' : '') +
+          '<h1 class="ms-auth__titulo" tabindex="-1">' + o.titulo + '</h1>' +
+          (o.apoio ? '<p class="ms-auth__apoio">' + o.apoio + '</p>' : '') +
+        '</div>' +
+        (o.corpo || '') +
+      '</div></main>' +
+    '</div>';
+  }
+  function cId(nome, email, letra){
+    return '<div class="ms-conta-id"><span class="ms-conta-id__avatar" aria-hidden="true">' + letra + '</span>' +
+      '<div><p class="ms-conta-id__nome">' + nome + '</p><p class="ms-conta-id__email">' + email + '</p></div></div>';
+  }
+  function cSec(id, titulo, conteudo){
+    return '<section class="ms-conta-sec" aria-labelledby="h-' + id + '">' +
+      '<h2 class="ms-conta-sec__titulo" id="h-' + id + '">' + titulo + '</h2>' + conteudo + '</section>';
+  }
+  function cLista(itens){
+    return '<ul class="ms-conseq">' + itens.map(function(t){ return '<li class="ms-conseq__item">' + t + '</li>'; }).join('') + '</ul>';
+  }
+  function cMesa(texto, extra){
+    return '<div class="ms-mesa"><p class="ms-mesa__texto">' + texto + '</p>' + (extra || '') + '</div>';
+  }
+  function cLinhaFalta(txt){
+    return '<p class="ms-falta" role="status" aria-live="polite">' + (txt || '') + '</p>';
+  }
+  function cCampo(o){
+    var desc = [];
+    if(o.dicaId) desc.push(o.dicaId);
+    if(o.erro) desc.push(o.erroId || ('erro-' + o.id));
+    return '<div class="ms-campo' + (o.senha ? ' ms-campo-senha' : '') + (o.erro ? ' ms-campo--erro' : '') + '">' +
+      '<label class="ms-campo__rotulo" for="' + o.id + '">' + o.rot + '</label>' +
+      '<div class="ms-campo__controle">' +
+        '<input class="ms-campo__entrada" id="' + o.id + '" name="' + o.id + '" type="' + (o.type || 'text') + '" ' + (o.attrs || '') +
+          (o.valor ? ' value="' + o.valor + '"' : '') + (o.disabled ? ' disabled' : '') +
+          (o.erro ? ' aria-invalid="true"' : '') + (desc.length ? ' aria-describedby="' + desc.join(' ') + '"' : '') + '>' +
+        (o.senha ? '<button type="button" class="ms-campo-senha__alternar" aria-pressed="false" aria-label="Mostrar senha" aria-controls="' + o.id + '"' + (o.disabled ? ' disabled' : '') + '>Mostrar</button>' : '') +
+      '</div>' +
+      (o.dica ? '<p class="ms-campo__dica" id="' + (o.dicaId || (o.id + '-dica')) + '">' + o.dica + '</p>' : '') +
+      (o.erro ? '<p class="ms-campo__erro" id="' + (o.erroId || ('erro-' + o.id)) + '">' + aIc('alerta', '') + '<span>' + o.erro + '</span></p>' : '') +
+    '</div>';
+  }
+  function cSelectMestre(id, mesa, opcoes, sel, erro){
+    var h = '<div class="ms-mesa__campo' + (erro ? ' ms-campo--erro' : '') + '">' +
+      '<label class="ms-campo__rotulo" for="' + id + '">Quem passa a ser mestre em «' + mesa + '»</label>' +
+      '<select class="ms-selecao" id="' + id + '" aria-required="true"' + (erro ? ' aria-invalid="true" aria-describedby="erro-' + id + '"' : '') + '>' +
+        '<option value="">— Escolha —</option>' +
+        opcoes.map(function(o){ return '<option value="' + o + '"' + (sel === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') +
+      '</select>';
+    if(erro) h += '<p class="ms-campo__erro" id="erro-' + id + '">' + aIc('alerta', '') + '<span>' + erro + '</span></p>';
+    return h + '</div>';
+  }
+  /* amostra estática de outro estado (sem role=alert: o estado vivo é o do bloco acima) */
+  function cAlertaAmostra(o){
+    return '<div class="ms-alerta ms-alerta--auth' + (o.variante ? ' ms-alerta--' + o.variante : '') + '" aria-atomic="true">' +
+      aIc('alerta', 'ms-alerta__icone') + '<div class="ms-alerta__corpo">' +
+      (o.titulo ? '<p class="ms-alerta__titulo">' + o.titulo + '</p>' : '') +
+      '<p class="ms-alerta__texto ms-alerta__texto--unico">' + o.texto + '</p>' +
+      (o.acao ? '<div class="ms-alerta__acao"><span class="ms-btn ms-btn--secundario">' + o.acao + '</span></div>' : '') +
+      '</div></div>';
+  }
+
+  /* ---------- C33/C34 · SC-01 Sua conta (/conta) ---------- */
+  function cSC01(o){
+    o = o || {};
+    var p = o.p || 'ct01';
+    var tela = { tela: 'SC-01', kicker: 'Sua conta', titulo: 'Sua conta' };
+    if(o.estado === 'carregando'){
+      tela.corpo = '<div class="ms-auth__esqueleto" role="status" aria-busy="true" aria-label="Carregando sua conta">' +
+        '<p class="ms-auth__apoio">Carregando sua conta…</p>' +
+        '<span class="ms-esqueleto ms-esqueleto--titulo"></span><span class="ms-esqueleto ms-esqueleto--texto"></span>' +
+        '<span class="ms-esqueleto ms-esqueleto--campo"></span><span class="ms-esqueleto ms-esqueleto--botao"></span>' +
+        '<span class="ms-sr">Carregando sua conta…</span></div>';
+      return cTela(tela);
+    }
+    if(o.estado === 'erro'){
+      tela.corpo = aAlerta({ titulo: 'Não consegui abrir sua conta', texto: 'Tente de novo em instantes.', acao: 'Tentar de novo' }) +
+        (o.amostra || '') + cRodapePrivacidade();
+      return cTela(tela);
+    }
+    if(o.estado === 'offline'){
+      tela.corpo = aAlerta({ variante: 'aviso', texto: 'Abrir sua conta precisa de conexão.', acao: 'Tentar de novo' }) + cRodapePrivacidade();
+      return cTela(tela);
+    }
+    tela.corpo = cId('Léo', 'leo@exemplo.com', 'L') +
+      '<p class="ms-auth__apoio">' + (o.entrada || 'Você entra com e-mail e senha.') + '</p>' +
+      '<a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario" href="/trocar-senha">Trocar senha</a>' +
+      cVoltar('Minhas campanhas', '/campanhas') +
+      '<section class="ms-perigo" aria-labelledby="t-perigo-' + p + '">' +
+        '<h2 class="ms-perigo__titulo" id="t-perigo-' + p + '">' + aIc('alerta', '') + ' Excluir minha conta</h2>' +
+        '<p class="ms-perigo__texto">Apaga sua conta, seus personagens e o que você escreveu nas mesas. <b>Não tem volta.</b></p>' +
+        '<a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--destrutivo" href="/conta/excluir">Excluir minha conta</a>' +
+        '<p class="ms-perigo__nota">Antes de confirmar, mostramos exatamente o que é apagado e o que fica.</p>' +
+      '</section>' +
+      cRodapePrivacidade();
+    return cTela(tela);
+  }
+
+  /* ---------- C35–C38 · SC-02 Excluir minha conta (/conta/excluir) ---------- */
+  function cSC02(o){
+    o = o || {};
+    var p = o.p || 'ct02';
+    var perfil = o.perfil || 'misto';
+    var cred = o.cred || 'senha';
+    var html = '';
+    /* bloco 1 — O que é apagado (sempre) */
+    html += cSec(p + '-apagado', 'O que é apagado', cLista([
+      '<b>Sua conta:</b> seu nome, seu e-mail, sua senha e o acesso pelo Google.',
+      '<b>Todos os aparelhos:</b> você sai de onde estiver conectado.',
+      '<b>Seus personagens e fichas,</b> com os retratos.',
+      '<b>Sua biblioteca de NPCs</b> e os convites que você criou.',
+      '<b>Suas mensagens, sussurros e rolagens</b> nas mesas em que você é jogador.',
+      'Os sussurros com você são apagados dos dois lados — eles já expiravam em 30 dias.'
+    ]));
+    /* bloco 2 — Suas mesas (mestre → jogador; faixa onlyUser no topo) */
+    var mesas = '';
+    if(o.onlyUser){
+      mesas += aAlerta({ variante: 'info', tipo: 'status', compacto: true, texto: 'Você é a única conta do Mestral. Depois de excluir, o app volta ao primeiro acesso — você pode criar outra conta quando quiser.' });
+    }
+    if(perfil === 'sem-mesas'){
+      mesas += '<p class="ms-conta-sec__texto">Você não está em nenhuma mesa. Só a sua conta e seus personagens serão apagados.</p>';
+    } else if(perfil === 'jogador'){
+      mesas += cMesa('Em «Mesa do Rafa» você é <b>jogador</b>. Você sai da mesa; seu personagem <b>Thorin</b> sai das fichas; suas mensagens e rolagens saem do feed. A mesa continua com o mestre e os outros jogadores.');
+    } else if(perfil === 'mestre-unico'){
+      mesas += cMesa('Em «One-shot» você é o <b>único membro</b>. A mesa inteira é apagada: fichas, notas, sessões, combate, convites e o feed.');
+    } else {
+      mesas += cMesa('Em «Crônicas do Vale» você é <b>mestre</b> e há 3 outras pessoas. A mesa continua — fichas, notas, sessões, handouts e o feed ficam como estão — e o seu nome nesses lugares vira <b>«Conta excluída»</b>. Escolha quem passa a ser mestre:',
+        cSelectMestre(p + '-sel-m1', 'Crônicas do Vale', ['Ana', 'Bruno', 'Carla'], o.sel, o.selErro));
+      mesas += cMesa('Em «Mesa do Rafa» você é <b>jogador</b>. Você sai da mesa; seu personagem <b>Thorin</b> sai das fichas; suas mensagens e rolagens saem do feed. A mesa continua com o mestre e os outros jogadores.');
+      mesas += cMesa('Em «One-shot» você é o <b>único membro</b>. A mesa inteira é apagada: fichas, notas, sessões, combate, convites e o feed.');
+    }
+    html += cSec(p + '-mesas', 'Suas mesas', mesas);
+    /* bloco 3 — O que não é apagado */
+    html += cSec(p + '-nao-apagado', 'O que não é apagado', cLista([
+      'Os dados das outras pessoas nas mesas que continuam: as fichas delas, as mensagens, as notas e as sessões.',
+      'As cópias de segurança do servidor: elas expiram sozinhas em até 90 dias e não servem para trazer sua conta de volta.',
+      'Não guardamos seu nome nem seu e-mail depois de excluir. Sobram só registros técnicos de funcionamento e segurança, sem os seus dados.'
+    ]) + '<p class="ms-conta-sec__texto">Detalhes na <a class="ms-btn-link ms-btn-link--sm" href="/privacidade">Política de Privacidade</a>.</p>');
+    /* bloco 4 — Quer guardar uma cópia antes? (um botão por mesa de mestre) */
+    var exp = '';
+    if(perfil === 'misto'){
+      exp = '<p class="ms-conta-sec__texto">Em «Crônicas do Vale», você pode baixar a mesa inteira em JSON, como em Ajustes.</p>' +
+        '<button type="button" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario ms-btn--quebra">Exportar «Crônicas do Vale» (JSON)</button>' +
+        '<p class="ms-conta-sec__texto">Em «One-shot», você pode baixar a mesa inteira em JSON, como em Ajustes.</p>' +
+        '<button type="button" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario ms-btn--quebra">Exportar «One-shot» (JSON)</button>' +
+        '<p class="ms-nota">Não vão: sussurros, convites, senhas e códigos.</p>' +
+        '<p class="ms-nota">Baixar a cópia não exclui nada — a exclusão é só no botão lá embaixo.</p>';
+    } else if(perfil === 'mestre-unico'){
+      exp = '<p class="ms-conta-sec__texto">Em «One-shot», você pode baixar a mesa inteira em JSON, como em Ajustes.</p>' +
+        '<button type="button" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario ms-btn--quebra">Exportar «One-shot» (JSON)</button>' +
+        '<p class="ms-nota">Não vão: sussurros, convites, senhas e códigos.</p>' +
+        '<p class="ms-nota">Baixar a cópia não exclui nada — a exclusão é só no botão lá embaixo.</p>';
+    } else if(perfil === 'jogador'){
+      exp = '<p class="ms-conta-sec__texto">Suas mensagens e a sua ficha não têm download. Se quiser guardar algo, copie da Mesa ou da Ficha antes de excluir.</p>' +
+        '<p class="ms-nota">Baixar a cópia não exclui nada — a exclusão é só no botão lá embaixo.</p>';
+    }
+    if(exp) html += cSec(p + '-export', 'Quer guardar uma cópia antes?', exp);
+    /* bloco 5 — Confirmar a exclusão (C38): alerta → intro → campos → Falta → [Cancelar] → destrutivo */
+    var campos = '';
+    if(cred === 'email'){
+      campos += cCampo({ id: p + '-email', rot: 'E-mail da conta', type: 'email',
+        attrs: 'inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" autocorrect="off" maxlength="254" enterkeyhint="next"',
+        valor: o.email, dica: 'Digite o e-mail da sua conta: <b>leo@exemplo.com</b>.', dicaId: 'ajuda-email-' + p,
+        erro: o.credErro, erroId: 'erro-email-' + p, disabled: o.enviando });
+    } else {
+      campos += cCampo({ id: p + '-senha', rot: 'Senha atual', type: 'password', senha: true,
+        attrs: 'autocomplete="current-password" maxlength="200" enterkeyhint="next"',
+        valor: o.senha, dica: 'Sua senha atual.', dicaId: 'ajuda-senha-' + p,
+        erro: o.credErro, erroId: 'erro-senha-' + p, disabled: o.enviando });
+    }
+    campos += cCampo({ id: p + '-excluir', rot: 'Digite EXCLUIR', type: 'text',
+      attrs: 'autocomplete="off" autocapitalize="characters" spellcheck="false" autocorrect="off" maxlength="20" enterkeyhint="send"',
+      valor: o.excluir, dica: 'A palavra EXCLUIR, para você não excluir por engano.', dicaId: 'ajuda-excluir-' + p, disabled: o.enviando });
+    var acoes = '<a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario ms-btn--quebra" href="/conta"' + (o.enviando ? ' aria-disabled="true" tabindex="-1"' : '') + '>Cancelar</a>' +
+      (o.enviando
+        ? '<button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--destrutivo ms-btn--quebra is-carregando" aria-busy="true" disabled><span class="ms-girando" aria-hidden="true"></span>Excluindo…<span class="ms-sr"> Excluir minha conta</span></button>'
+        : '<button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--destrutivo ms-btn--quebra"' + (o.disabled ? ' disabled' : '') + '>Excluir minha conta</button>');
+    html += '<section class="ms-confirmar" aria-labelledby="h-' + p + '-confirmar">' +
+      '<h2 class="ms-conta-sec__titulo" id="h-' + p + '-confirmar">Confirmar a exclusão</h2>' +
+      (o.alerta ? aAlerta(o.alerta) : '') +
+      '<p class="ms-confirmar__introducao"><b>Não tem volta.</b> Para liberar o botão, confirme que é você e digite <b>EXCLUIR</b>.</p>' +
+      '<form class="ms-auth__form" novalidate' + (o.enviando ? ' aria-busy="true"' : '') + '>' +
+        campos + cLinhaFalta(o.falta) +
+        '<div class="ms-confirmar__acoes">' + acoes + '</div>' +
+      '</form>' +
+    '</section>';
+    if(o.amostra) html += '<div class="ms-conta-sec"><p class="ms-nota">Offline: o mesmo bloco sem título — o app mostra um dos dois por vez.</p>' + o.amostra + '</div>';
+    return cTela({ tela: 'SC-02', kicker: 'Sua conta · Léo', titulo: 'Excluir minha conta',
+      apoio: 'Apaga a sua conta e o que é seu. <b>Não tem volta.</b> Veja com calma o que acontece antes de confirmar.',
+      corpo: cVoltar('Sua conta', '/conta') + html });
+  }
+
+  /* ---------- C40 · SC-03 Conta excluída (/conta/excluida) ---------- */
+  function cSC03(o){
+    o = o || {};
+    var corpo = '<div class="ms-fim">' +
+      '<div class="ms-fim__topo">' +
+        '<span class="ms-fim__selo" aria-hidden="true">' + aIc('check', '') + '</span>' +
+        '<p class="ms-auth__apoio">Apagamos sua conta e o que era seu. Você saiu de todas as mesas e de todos os aparelhos.</p>' +
+      '</div>' +
+      (o.email ? aAlerta({ variante: 'info', tipo: 'status', compacto: true, texto: 'Se você ainda usa o e-mail ' + o.email + ', mandamos uma confirmação para lá.' }) : '') +
+      (o.onlyUser ? aAlerta({ variante: 'info', tipo: 'status', compacto: true, texto: 'Como esta era a única conta do Mestral, daqui em diante o app vai pedir o primeiro acesso.' }) : '') +
+      '<p class="ms-auth__apoio">Não guardamos cópia para recuperar depois. Se quiser voltar, crie uma conta nova — ela começa vazia.</p>' +
+      '<div class="ms-fim__acoes">' +
+        '<a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario" href="/entrar">Entrar</a>' +
+        '<a class="ms-btn-link" href="/criar-conta">Quero criar outra conta</a>' +
+      '</div>' +
+    '</div>' +
+    '<p class="ms-conta__rodape"><a class="ms-btn-link ms-btn-link--sm" href="/licenca">Licença e créditos</a></p>';
+    return cTela({ tela: 'SC-03', kicker: 'Mestral', titulo: 'Sua conta foi excluída', corpo: corpo });
+  }
+
+  /* ---------- C39 · diálogo destrutivo da conta (componente, FORA do fluxo) ---------- */
+  function cDialogoExcluir(){
+    return '<div class="ap-overlay" data-peca="C39"><div class="ap-scrim"></div>' +
+      '<div class="ap-modal"><div class="ms-dialogo__caixa ms-dialogo--conta">' +
+        '<div class="ms-dialogo__cabeca"><h2 class="ms-dialogo__titulo">Excluir minha conta?</h2>' +
+          '<span class="ms-btn ms-btn--terciario ms-btn--icone" aria-label="Fechar">' + aIc('x', '') + '</span></div>' +
+        '<p class="ms-dialogo__consequencia"><b>Apaga na hora, sem volta:</b> sua conta, seus personagens e fichas, sua biblioteca de NPCs, seus convites e suas mensagens, sussurros e rolagens nas mesas em que você é jogador. Você sai de todos os aparelhos e de todas as mesas.</p>' +
+        '<form class="ms-dialogo__form" novalidate>' +
+          cCampo({ id: 'dlg-senha', rot: 'Senha atual', type: 'password', senha: true, attrs: 'autocomplete="current-password" maxlength="200"', dica: 'Sua senha atual.', dicaId: 'ajuda-senha-dlg' }) +
+          cCampo({ id: 'dlg-excluir', rot: 'Digite EXCLUIR', type: 'text', attrs: 'autocomplete="off" autocapitalize="characters" spellcheck="false" autocorrect="off" maxlength="20"', dica: 'A palavra EXCLUIR, para você não excluir por engano.', dicaId: 'ajuda-excluir-dlg' }) +
+          '<p class="ms-falta" role="status" aria-live="polite">Falta: digitar a senha atual · digitar EXCLUIR.</p>' +
+          '<div class="ms-dialogo__acoes">' +
+            '<button type="button" class="ms-btn ms-btn--48 ms-btn--secundario">Cancelar</button>' +
+            '<button type="submit" class="ms-btn ms-btn--48 ms-btn--destrutivo" disabled>Excluir minha conta</button>' +
+          '</div>' +
+        '</form>' +
+      '</div></div></div>';
+  }
+
+  /* ---------- CT-01 · Sua conta (SC-01) ---------- */
+  SCREENS.push({
+    id: 'ct01', n: 'CT-01', g: 'Conta · exclusão', nome: 'Sua conta — SC-01 (/conta): identidade, «Como você entra», [Trocar senha] e o bloco final «Excluir minha conta»',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Sua conta', 'Léo · leo@exemplo.com · «Você entra com e-mail e senha.»', 'Trocar senha · Excluir minha conta (destrutivo, nunca primário)'],
+    why: 'A casa global da conta (E1 §1, SC-01), fora do shell e sem abas: kicker + h1 + identidade (avatar de 48 px, nome, e-mail) + a linha «Você entra com e-mail e senha.» + <b>Trocar senha</b> (a única ação principal) + [← Minhas campanhas] e, no <b>fim</b> da página, a zona de perigo (C34) com «Não tem volta.» e o botão destrutivo — que nunca é primário nem o primeiro controle (ED-01/ED-02). Rodapé com Política de Privacidade e Termos de Serviço. Em 1280 cabe inteira em 720 px no cartão de 600 px (C33, <code>@container</code>).',
+    body: function(){ return cSC01({ p: 'ct01' }); }
+  });
+  SCREENS.push({
+    id: 'ct01c', n: 'CT-01C', g: 'Conta · exclusão', nome: 'Sua conta — SC-01 no tema claro (opção do dispositivo)',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'claro',
+    cinco: ['Sua conta', 'claro (opção do dispositivo) · mesmo desenho, paleta «papel ao sol»', 'Trocar senha · Excluir minha conta'],
+    why: 'A mesma tela no <b>tema claro</b>: nenhum componente duplicado — mudam só os tokens (<code>[data-tema="claro"]</code>). O bloco de perigo continua legível por texto (divisor forte, «Não tem volta.» em negrito) e o botão destrutivo mantém 5,93:1 (ED-09/ED-10).',
+    body: function(){ return cSC01({ p: 'ct01c' }); }
+  });
+  SCREENS.push({
+    id: 'ct01k', n: 'CT-01K', g: 'Conta · exclusão · estados', nome: 'Sua conta — carregando: esqueleto do cartão (aria-busy, «Carregando sua conta…»)',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Sua conta', 'carregando: esqueleto do cartão + aria-busy + «Carregando sua conta…»', 'nenhuma ação: espera a conta abrir'],
+    why: 'Enquanto <code>me</code> não responde, o cartão mostra o esqueleto C17 com <code>role="status"</code>, <code>aria-busy="true"</code> e <code>aria-label="Carregando sua conta"</code> — o texto «Carregando sua conta…» vai junto (ED-11). Sem bloco de perigo e sem botão enquanto não há dado: nenhum controle que prometa o que ainda não chegou.',
+    body: function(){ return cSC01({ estado: 'carregando' }); }
+  });
+  SCREENS.push({
+    id: 'ct01x', n: 'CT-01X', g: 'Conta · exclusão · estados', nome: 'Sua conta — erro de carga («Não consegui abrir sua conta») e offline («precisa de conexão»)',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Sua conta', 'erro de carga: alerta + «Tente de novo em instantes.» · offline: «Abrir sua conta precisa de conexão.»', 'Tentar de novo'],
+    why: 'Os dois estados de falha da carga (E1 §1): o erro de servidor vira um <code>role="alert"</code> com título «Não consegui abrir sua conta», o texto do que fazer e [Tentar de novo] — <b>sem</b> o bloco de perigo, porque o que não carregou não pode ser acionado. A amostra abaixo traz o mesmo bloco na variante aviso do C28 (offline): «Abrir sua conta precisa de conexão.» + [Tentar de novo] (o app mostra um dos dois por vez; ED-13).',
+    body: function(){
+      return cSC01({ estado: 'erro', amostra: '<div class="ms-conta-sec"><p class="ms-nota">Offline: o mesmo bloco na variante aviso (C28) — o app mostra um por vez.</p>' +
+        cAlertaAmostra({ variante: 'aviso', texto: 'Abrir sua conta precisa de conexão.', acao: 'Tentar de novo' }) + '</div>' });
+    }
+  });
+
+  /* ---------- CT-02 · Excluir minha conta (SC-02) ---------- */
+  var CT02_FALTA_PADRAO = 'Falta: digitar a senha atual · digitar EXCLUIR · escolher quem passa a ser mestre em «Crônicas do Vale».';
+  SCREENS.push({
+    id: 'ct02', n: 'CT-02', g: 'Conta · exclusão', nome: 'Excluir minha conta — SC-02 (/conta/excluir) padrão: mestre com 3 outras pessoas (select), jogador com personagem e mestre único',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Excluir minha conta', 'inventário em 5 blocos · «Falta: digitar a senha atual · digitar EXCLUIR · escolher quem passa a ser mestre…»', 'rolar e ler; [Excluir minha conta] nasce desabilitado'],
+    why: 'O fluxo é <b>página</b>, não diálogo (E1 §2, ED-26): intro → «O que é apagado» → «Suas mesas» → «O que não é apagado» → «Quer guardar uma cópia antes?» → «Confirmar a exclusão» (ED-15). Cada mesa é um cartão C36 (mestre primeiro, depois jogador; o mestre com outros ganha o <code>&lt;select&gt;</code> só com os outros membros) e o bloco de cópia usa o export existente (ED-22). O destrutivo nasce <code>disabled</code> e a linha «Falta: …» (C37) diz por quê; [Cancelar] vem <b>antes</b> dele no DOM (ED-25/ED-06). Em 360 a página rola até o bloco de confirmação; em 1280 a coluna é uma só.',
+    body: function(){ return cSC02({ p: 'ct02', perfil: 'misto', cred: 'senha', sel: '', falta: CT02_FALTA_PADRAO, disabled: true }); }
+  });
+  SCREENS.push({
+    id: 'ct02c', n: 'CT-02C', g: 'Conta · exclusão', nome: 'Excluir minha conta — SC-02 no tema claro (opção do dispositivo)',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'claro',
+    cinco: ['Excluir minha conta', 'claro (opção do dispositivo) · mesmo inventário e mesmos campos', 'rolar e ler; destrutivo desabilitado'],
+    why: 'A mesma página no <b>tema claro</b>: cartões de mesa sobem para <code>--cor-superficie-2</code> em ≥ 720 px (C36), o campo travado mantém a superfície do campo (3,35:1, isento) e o alerta/linha «Falta» leem os mesmos tokens (ED-09/ED-10).',
+    body: function(){ return cSC02({ p: 'ct02c', perfil: 'misto', cred: 'senha', sel: '', falta: CT02_FALTA_PADRAO, disabled: true }); }
+  });
+  SCREENS.push({
+    id: 'ct02f', n: 'CT-02F', g: 'Conta · exclusão · estados', nome: 'Excluir minha conta — pronto: senha, EXCLUIR e o novo mestre preenchidos; linha «Falta» vazia e botão habilitado',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Excluir minha conta', 'pronto: senha + EXCLUIR + «Ana» escolhida · linha «Falta» vazia', 'Excluir minha conta (habilitado) · Cancelar'],
+    why: 'Com a credencial, a palavra <b>EXCLUIR</b> e o novo mestre escolhidos, a linha «Falta: …» fica <b>vazia</b> (reserva a altura, sem pulo de layout) e o botão destrutivo habilita (ED-25). O destrutivo é o último controle do DOM e não é o padrão de nada: [Cancelar] continua antes dele e é o foco seguro (voltando a <code>/conta</code>).',
+    body: function(){ return cSC02({ p: 'ct02f', perfil: 'misto', cred: 'senha', sel: 'Ana', senha: 'l1ra-guardia', excluir: 'EXCLUIR', falta: '', disabled: false }); }
+  });
+  SCREENS.push({
+    id: 'ct02e', n: 'CT-02E', g: 'Conta · exclusão · estados', nome: 'Excluir minha conta — senha atual errada: «Senha atual incorreta.» inline; nada foi apagado',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Excluir minha conta', '401 do envio: erro colado no campo (aria-invalid + aria-describedby), senha limpa', 'redigitar a senha · Excluir minha conta'],
+    why: 'Erro de campo (ED-23, padrão do U1 §5): a mensagem «Senha atual incorreta.» fica <b>colada</b> no campo, com borda de erro, <code>aria-invalid="true"</code> e <code>aria-describedby</code> apontando ajuda + erro; a senha é limpa para re-digitar, o <b>EXCLUIR</b> e o novo mestre ficam preservados (a caixa desmarca nada) e a linha «Falta» volta a pedir só a senha (ED-28: nada foi apagado).',
+    body: function(){ return cSC02({ p: 'ct02e', perfil: 'misto', cred: 'senha', sel: 'Ana', senha: '', credErro: 'Senha atual incorreta.', excluir: 'EXCLUIR', falta: 'Falta: digitar a senha atual.', disabled: true }); }
+  });
+  SCREENS.push({
+    id: 'ct02409', n: 'CT-02409', g: 'Conta · exclusão · estados', nome: 'Excluir minha conta — 409 «A mesa mudou»: alerta acima dos campos + [Conferir de novo] e select em «— Escolha —»',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Excluir minha conta', '409: «A mesa mudou desde que você abriu esta página. Nada foi apagado.…» + [Conferir de novo]', 'Conferir de novo'],
+    why: 'A mesa mudou entre abrir a página e enviar (ED-29): o bloco de alerta (C28) entra <b>acima</b> dos campos com o título «A mesa mudou», a garantia «Nada foi apagado» e [Conferir de novo], que refaz a leitura do impacto. O select volta a «— Escolha —» com o erro inline do novo mestre — «Bruno não é mais membro de «Crônicas do Vale». Escolha outra pessoa.» — a senha é limpa e o EXCLUIR fica (a linha «Falta» reflete as duas travas pendentes).',
+    body: function(){ return cSC02({ p: 'ct02409', perfil: 'misto', cred: 'senha', sel: '', selErro: 'Bruno não é mais membro de «Crônicas do Vale». Escolha outra pessoa.', senha: '', excluir: 'EXCLUIR', alerta: { titulo: 'A mesa mudou', texto: 'A mesa mudou desde que você abriu esta página. Nada foi apagado. Confira de novo o que vai acontecer.', acao: 'Conferir de novo' }, falta: 'Falta: digitar a senha atual · escolher quem passa a ser mestre em «Crônicas do Vale».', disabled: true }); }
+  });
+  SCREENS.push({
+    id: 'ct02g', n: 'CT-02G', g: 'Conta · exclusão · estados', nome: 'Excluir minha conta — conta só-Google: campo «E-mail da conta» com o eco na ajuda, sem campo de senha',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Excluir minha conta', 'só-Google: «E-mail da conta» (type=email, autocomplete=off) + eco «leo@exemplo.com» na ajuda', 'rolar e ler; destrutivo desabilitado'],
+    why: 'Conta que entra só pelo Google (ED-24): <b>nenhum campo de senha</b> e nenhuma ida ao Google — o campo é «E-mail da conta» (<code>type="email"</code>, <code>inputmode="email"</code>, <code>autocomplete="off"</code>, <code>autocapitalize="none"</code>, <code>spellcheck="false"</code>), com a ajuda «Digite o e-mail da sua conta: <b>leo@exemplo.com</b>.» A linha «Falta» pede «digitar o e-mail da conta» no lugar de «digitar a senha atual».',
+    body: function(){ return cSC02({ p: 'ct02g', perfil: 'misto', cred: 'email', sel: '', email: '', excluir: '', falta: 'Falta: digitar o e-mail da conta · digitar EXCLUIR · escolher quem passa a ser mestre em «Crônicas do Vale».', disabled: true }); }
+  });
+  SCREENS.push({
+    id: 'ct02j', n: 'CT-02J', g: 'Conta · exclusão · estados', nome: 'Excluir minha conta — só jogador: cartão com o personagem Thorin e o aviso honesto de cópia sem download',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Excluir minha conta', 'jogador com personagem: «Em «Mesa do Rafa» você é jogador… seu personagem Thorin sai das fichas»', 'rolar e ler; destrutivo desabilitado'],
+    why: 'Perfil só-jogador (ED-16b/ED-19): um cartão de mesa com as três frases do caso (sai da mesa, o personagem sai das fichas, mensagens e rolagens saem do feed) e <b>sem</b> select. No bloco de cópia, a verdade em vez de um botão que não existe: «Suas mensagens e a sua ficha não têm download. Se quiser guardar algo, copie da Mesa ou da Ficha antes de excluir.» (ED-22).',
+    body: function(){ return cSC02({ p: 'ct02j', perfil: 'jogador', cred: 'senha', sel: null, senha: '', excluir: '', falta: 'Falta: digitar a senha atual · digitar EXCLUIR.', disabled: true }); }
+  });
+  SCREENS.push({
+    id: 'ct02u', n: 'CT-02U', g: 'Conta · exclusão · estados', nome: 'Excluir minha conta — mestre único: «Em «One-shot» você é o único membro» (a mesa inteira é apagada, sem select)',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Excluir minha conta', 'mestre único: «a mesa inteira é apagada: fichas, notas, sessões, combate, convites e o feed»', 'Exportar «One-shot» (JSON) · rolar e ler'],
+    why: 'Perfil mestre único (ED-16d/ED-18): um cartão com a consequência em cascata e <b>sem</b> <code>&lt;select&gt;</code> (não há para quem passar a mesa). O bloco de cópia continua oferecendo <b>um</b> botão de exportar — «Exportar «One-shot» (JSON)» — com o aviso do que não vai e a nota de que baixar não exclui nada (ED-22).',
+    body: function(){ return cSC02({ p: 'ct02u', perfil: 'mestre-unico', cred: 'senha', sel: null, senha: '', excluir: '', falta: 'Falta: digitar a senha atual · digitar EXCLUIR.', disabled: true }); }
+  });
+  SCREENS.push({
+    id: 'ct02s', n: 'CT-02S', g: 'Conta · exclusão · estados', nome: 'Excluir minha conta — sem mesas e única conta do Mestral: faixa «Você é a única conta…» no topo de «Suas mesas»',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Excluir minha conta', 'sem mesas: «Você não está em nenhuma mesa…» + faixa da única conta (role=status)', 'rolar e ler; sem bloco de exportar'],
+    why: 'Perfil sem mesas (ED-16a) com <code>onlyUser</code> (ED-36): a faixa de <code>role="status"</code> avisa «Você é a única conta do Mestral. Depois de excluir, o app volta ao primeiro acesso — você pode criar outra conta quando quiser.» e o bloco de mesas só diz «Você não está em nenhuma mesa. Só a sua conta e seus personagens serão apagados.» Sem cartões e sem bloco de cópia — não há nada para baixar.',
+    body: function(){ return cSC02({ p: 'ct02s', perfil: 'sem-mesas', cred: 'senha', sel: null, onlyUser: true, senha: '', excluir: '', falta: 'Falta: digitar a senha atual · digitar EXCLUIR.', disabled: true }); }
+  });
+  SCREENS.push({
+    id: 'ct02429', n: 'CT-02429', g: 'Conta · exclusão · estados', nome: 'Excluir minha conta — 429: «Muitas tentativas. Aguarde 12 s e tente de novo.» e botão desabilitado até zerar',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Excluir minha conta', 'muitas tentativas: alerta de uma frase · botão desabilitado até o tempo zerar', 'aguardar 12 s · Cancelar'],
+    why: '429 com <code>Retry-After</code> (ED-27): o alerta traz a frase única com o número de segundos, o botão destrutivo fica <code>disabled</code> até zerar e a contagem <b>não</b> anuncia cada segundo (só o começo e o fim). A senha é limpa e o EXCLUIR e o mestre escolhido ficam; [Cancelar] segue disponível.',
+    body: function(){ return cSC02({ p: 'ct02429', perfil: 'misto', cred: 'senha', sel: 'Ana', senha: '', excluir: 'EXCLUIR', alerta: { texto: 'Muitas tentativas. Aguarde 12 s e tente de novo.' }, falta: 'Falta: digitar a senha atual.', disabled: true }); }
+  });
+  SCREENS.push({
+    id: 'ct025xx', n: 'CT-025XX', g: 'Conta · exclusão · estados', nome: 'Excluir minha conta — 5xx e offline: «Não foi possível excluir» · «Nada foi apagado» e o botão de novo disponível',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Excluir minha conta', '5xx: «Não consegui excluir sua conta agora. Nada foi apagado.…» · offline: «Excluir sua conta precisa de conexão. Nada foi apagado.»', 'EXCLUIR e o mestre ficam; redigitar a senha'],
+    why: 'Falha do envio (ED-28): o alerta traz «Não foi possível excluir» e a garantia «Nada foi apagado»; a senha é limpa, o EXCLUIR e o mestre escolhido ficam e o botão volta a habilitar quando o campo válido é preenchido — nunca spinner infinito. A amostra abaixo mostra o mesmo bloco no offline: «Excluir sua conta precisa de conexão. Nada foi apagado.» (sem título; ED-13).',
+    body: function(){ return cSC02({ p: 'ct025xx', perfil: 'misto', cred: 'senha', sel: 'Ana', senha: '', excluir: 'EXCLUIR', alerta: { titulo: 'Não foi possível excluir', texto: 'Não consegui excluir sua conta agora. Nada foi apagado. Tente de novo em instantes.' }, falta: 'Falta: digitar a senha atual.', disabled: true, amostra: cAlertaAmostra({ texto: 'Excluir sua conta precisa de conexão. Nada foi apagado.' }) }); }
+  });
+  SCREENS.push({
+    id: 'ct02env', n: 'CT-02ENV', g: 'Conta · exclusão · estados', nome: 'Excluir minha conta — enviando: «Excluindo…» no botão, campos travados e aria-busy no form',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Excluir minha conta', 'enviando: «Excluindo…» (is-carregando) · campos e ações travados · form aria-busy=\"true\"', 'Cancelar (inerte) · Excluir minha conta (ocupado)'],
+    why: 'Um só envio (ED-26, C31): o <code>&lt;form&gt;</code> ganha <code>aria-busy="true"</code>, os campos ficam <code>disabled</code> (mantendo a superfície do campo, 4,07:1 no escuro / 3,35:1 no claro — isento), o botão vira «Excluindo…» com <code>.ms-girando</code> + <code>.is-carregando</code> e o rótulo de repouso fica em <code>.ms-sr</code> («Excluir minha conta»); [Cancelar] também fica inerte (<code>aria-disabled</code> + <code>tabindex=\"-1\"</code>). Duplo toque não duplica o envio.',
+    body: function(){ return cSC02({ p: 'ct02env', perfil: 'misto', cred: 'senha', sel: 'Ana', senha: 'l1ra-guardia', excluir: 'EXCLUIR', falta: '', disabled: true, enviando: true }); }
+  });
+
+  /* ---------- CT-03 · Conta excluída (SC-03) ---------- */
+  SCREENS.push({
+    id: 'ct03', n: 'CT-03', g: 'Conta · exclusão', nome: 'Conta excluída — SC-03 (/conta/excluida) com o e-mail ecoado, [Entrar] e «Quero criar outra conta»',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Sua conta foi excluída', 'fim: selo ✓ + eco «Se você ainda usa o e-mail leo@exemplo.com, mandamos uma confirmação para lá.»', 'Entrar (48) · Quero criar outra conta (44)'],
+    why: 'A tela final é <b>pública</b> e sobrevive a F5 (ED-31): kicker «Mestral», h1 «Sua conta foi excluída», o selo de sucesso de 44 px ao lado do corpo 1, o eco do e-mail em banner de status compacto (C29, some após F5), o corpo 4 («Não guardamos cópia para recuperar depois…») e uma só ação primária: <b>[Entrar]</b> (48) + o link «Quero criar outra conta» (44) + [Licença e créditos]. Nada que sugira desfazer; sem barra de abas; o h1 recebe o foco.',
+    body: function(){ return cSC03({ email: 'leo@exemplo.com' }); }
+  });
+  SCREENS.push({
+    id: 'ct03c', n: 'CT-03C', g: 'Conta · exclusão', nome: 'Conta excluída — SC-03 no tema claro (opção do dispositivo)',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'claro',
+    cinco: ['Sua conta foi excluída', 'claro (opção do dispositivo) · mesmo selo, mesmo eco', 'Entrar · Quero criar outra conta'],
+    why: 'A tela final no <b>tema claro</b>: o selo de sucesso usa <code>--cor-sucesso*</code> claros, o eco mantém o contraste do banner info (6,25:1 / 14,91:1) e o primário [Entrar] 6,41:1 — nenhum componente novo, só tokens (ED-09/ED-10).',
+    body: function(){ return cSC03({ email: 'leo@exemplo.com' }); }
+  });
+  SCREENS.push({
+    id: 'ct03o', n: 'CT-03O', g: 'Conta · exclusão · estados', nome: 'Conta excluída — única conta do Mestral: faixa do primeiro acesso e sem o eco do e-mail',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Sua conta foi excluída', 'onlyUser: «Como esta era a única conta do Mestral, daqui em diante o app vai pedir o primeiro acesso.»', 'Entrar · Quero criar outra conta'],
+    why: 'Quando a conta excluída era a única do app (ED-36), a tela final ganha a faixa de <code>role="status"</code> do primeiro acesso e <b>não</b> mostra o eco do e-mail — o eco e a faixa são lembrados só até o F5 (ED-31); aqui a faixa aparece sem o eco. O resto da tela é o mesmo: h1, corpo 4, [Entrar] e «Quero criar outra conta».',
+    body: function(){ return cSC03({ onlyUser: true }); }
+  });
+
+  /* ---------- CT-DLG · C39 — componente fora do fluxo ---------- */
+  SCREENS.push({
+    id: 'ctdlg', n: 'CT-DLG', g: 'Conta · exclusão · componente', nome: 'Diálogo destrutivo da conta (C39) — componente reutilizável FORA do fluxo (ED-26 fixa página)',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['«Excluir minha conta?» (C39)', 'componente fora do fluxo · palco congelado sem role=dialog: a página SC-02 é o caminho', '[Cancelar] (autofocus) · Excluir minha conta (disabled)'],
+    why: 'O C39 existe como <b>componente</b> (card E2), mas <b>não</b> entra no fluxo: o E1 §04 §2.4 e o <b>ED-26 (P0)</b> fixam página (SC-02) e o U6 procura <code>[role=dialog]</code>/<code>[aria-modal]</code> no fluxo. Aqui ele aparece como quadrante estático sobre a página escurecida (sem <code>&lt;dialog&gt;</code> aberto e sem <code>role</code>, para o quadro não virar um diálogo de verdade): mesma caixa do C15 com a consequência, senha atual (C26), EXCLUIR, linha «Falta» e [Cancelar] antes do destrutivo. No componente real: <code>showModal()</code>, foco inicial em [Cancelar], Esc fecha e devolve o foco.',
+    body: function(){ return cSC01({ p: 'ctdlg' }); },
+    overlay: function(){ return cDialogoExcluir(); }
+  });
+
+  /* ---------- C41 · deltas: /campanhas e Ajuda → Conta ---------- */
+  SCREENS.push({
+    id: 'del01', n: 'DEL-01', g: 'Conta · exclusão · deltas', nome: 'Minhas campanhas (/campanhas) — cartão da conta com [Sua conta] ANTES de [Sair]',
+    role: 'pl', plain: true, tema: 'escuro',
+    cinco: ['Minhas campanhas', 'delta C41: cartão da conta com [Sua conta] (48) antes de [Sair] (48)', 'Sua conta · Sair · Criar campanha'],
+    why: 'O delta mínimo do E1 §4.2: o cartão da conta (identidade + ações) ganha <b>[Sua conta]</b> → <code>/conta</code> (secundário, 48 px) <b>antes</b> de [Sair] no DOM e na tela (ED-02), com a nota «Sair é o único lugar de sair da conta.» <b>Nenhum controle de exclusão</b> aqui (ED-01) — o destrutivo mora só em «Sua conta». Em 360 as ações empilham; em 1280 ficam lado a lado.',
+    body: function(vp){
+      var cartao = '<div class="ms-cartao ms-cartao-conta">' + cId('Léo', 'leo@exemplo.com', 'L') +
+        '<div class="ms-cartao-conta__acoes">' +
+          '<a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario" href="/conta">Sua conta</a>' +
+          '<button type="button" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario">Sair</button>' +
+        '</div>' +
+        '<p class="ms-nota">Sair é o único lugar de sair da conta.</p>' +
+      '</div>';
+      var lista = '<ul class="ms-lista">' +
+        '<li class="ms-lista__linha" style="min-height:56px;padding:8px 12px"><span class="ms-lista__principal"><span class="ms-lista__titulo">Crônicas do Vale</span><span class="ms-lista__meta">Mestre · 3 jogadores</span></span><span class="ms-lista__fim">' + ic('seta-direita', 18) + '</span></li>' +
+        '<li class="ms-lista__linha" style="min-height:56px;padding:8px 12px"><span class="ms-lista__principal"><span class="ms-lista__titulo">Mesa do Rafa</span><span class="ms-lista__meta">Jogador · Lira, Guerreira 1</span></span><span class="ms-lista__fim">' + ic('seta-direita', 18) + '</span></li>' +
+      '</ul>';
+      var conteudo = '<div><h1 class="ap-h1">Minhas campanhas</h1><p class="ap-meta">Léo · leo@exemplo.com · 2 campanhas</p></div>' + lista + cartao;
+      if(vp === '360'){
+        return plainCab('') + '<div class="pl-corpo">' + conteudo + '</div>';
+      }
+      return plainCab('') + '<div class="pl-corpo"><div class="pl-col pl-col--camp">' + conteudo + '</div></div>';
+    }
+  });
+  SCREENS.push({
+    id: 'del02', n: 'DEL-02', g: 'Conta · exclusão · deltas', nome: 'Ajuda → bloco «Conta» — [Sua conta] ao lado de [Trocar senha] e [Sair da conta] (sem exclusão)',
+    role: 'gm', tab: null, back: 'Voltar', tema: 'escuro',
+    titulo: 'Ajuda', cabSub: 'Crônicas do Vale · Mestre',
+    cinco: ['Ajuda', 'delta C41: bloco «Conta» com identidade + [Sua conta] + [Trocar senha] + [Sair da conta]', 'Sua conta · Trocar senha · Sair da conta'],
+    why: 'O bloco «Conta» da Ajuda (dentro da mesa) ganha <b>[Sua conta]</b> → <code>/conta</code>, secundário de 48 px, ao lado de [Trocar senha] e [Sair da conta] — a mesma porta da <code>/campanhas</code>, para quem está com a mesa aberta (3 toques até o aviso; ED-02). <b>Nenhum controle de exclusão</b> na Ajuda (ED-01): a Ajuda só leva à «Sua conta». O resto da Ajuda não muda (o bloco «Este dispositivo»/Aparência continua logo abaixo).',
+    body: function(){
+      var conta = '<div class="ms-cartao ms-cartao-conta">' + cId('Léo', 'leo@exemplo.com', 'L') +
+        '<div class="ms-cartao-conta__acoes">' +
+          '<a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario" href="/conta">Sua conta</a>' +
+          '<a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario" href="/trocar-senha">Trocar senha</a>' +
+          '<button type="button" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario">Sair da conta</button>' +
+        '</div>' +
+        '<p class="ms-nota">Sair é o único lugar de sair da conta.</p>' +
+      '</div>';
+      var apar = '<div class="ms-cartao"><div class="ap-row ap-row--bet ap-row--wrap"><b>Aparência</b>' + selo('Escuro (padrão)', '') + '</div>' +
+        '<div class="ms-tema ap-seg" role="group" aria-label="Tema: Escuro (padrão) ou Claro" style="margin-top:8px">' +
+          '<span class="ms-tema__opcao" aria-pressed="true">' + ic('lua', 18) + 'Escuro</span>' +
+          '<span class="ms-tema__opcao" aria-pressed="false">' + ic('sol', 18) + 'Claro</span>' +
+        '</div></div>';
+      return '<h1 class="ap-h1">Ajuda</h1><p class="ap-meta">Conta · Este dispositivo · Como usar · Rever apontamentos · Glossário · Licença</p>' +
+        '<div class="ap-sec"><h3 class="ap-h3">Conta</h3>' + conta + '</div>' +
+        '<div class="ap-sec"><h3 class="ap-h3">Este dispositivo</h3>' + apar + '</div>' +
+        '<p class="ap-note">Glossário de mesa, Licença e créditos e «Como usar» logo abaixo ▾</p>';
     }
   });
 

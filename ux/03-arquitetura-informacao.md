@@ -80,7 +80,7 @@ No cabeçalho, sob o nome da campanha, o papel em uma palavra: **Mestre** ou **J
 | **Permanente** | 5 abas; cabeçalho (← Campanhas, nome · papel, **?** Ajuda, **⚙** Campanha [só mestre]); presença + estado de conexão (sub-cabeçalho da Mesa); compositor (mensagem + rolagem) na Mesa; «Rolar» nas linhas da Ficha; banner de conexão / fila; cartão «Próximo passo» enquanto a mesa é nova | shell |
 | **Segundo nível — tela** | Campanha (Membros · Convites · Ajustes), Ajuda, Importar campanha, Template de personagem, Editor de ficha (+ «Avançado»), Iniciar combate, Nova nota / Editor de nota, Nova sessão / Sessão, Registro do catálogo, NPC (leitura/edição), Compartilhar NPC | rota própria, volta pelo «←» do cabeçalho ou pelo «Voltar» do telefone |
 | **Segundo nível — dentro da aba** | sub-abas Notas/Sessões e Catálogo/NPCs da mesa/Minha biblioteca; filtro do feed («Filtrar»); folha de ajuste de PV; folha de condição do combatente; folha «Ações do combate» («⋯») | sem sair da aba; `role="tablist"` nas sub-abas |
-| **Fora do shell** | `/`, `/primeiro-acesso`, `/entrar`, `/redefinir-senha`, `/convite/:token`, `/licenca`, `/campanhas`, `/campanhas/importar` | sem barra de abas |
+| **Fora do shell** | `/`, `/primeiro-acesso`, `/entrar`, `/redefinir-senha`, `/convite/:token`, `/licenca`, `/privacidade`, `/termos`, `/campanhas`, `/campanhas/importar`, `/conta`, `/conta/excluir`, `/conta/excluida` | sem barra de abas |
 
 **Critério (aplicado caso a caso):** se o uso é **semanal ou mais** (falar, rolar, ver PV, ver de quem é a vez, achar uma regra) → permanente. Se o uso é **uma vez, por noite ou por incidente** (convidar, exportar, iniciar combate, editar ficha, registrar sessão, compartilhar NPC) → segundo nível. Se o uso é **uma vez na vida da campanha** (configurar, arquivar, excluir) → segundo nível dentro de Campanha.
 
@@ -312,7 +312,7 @@ BANNERS TRANSVERSAIS (abaixo do cabeçalho, acima do conteúdo; nunca bloqueiam)
 - **Convites:** **Gerar link de convite** (validade 1–168 h, padrão 72 h; link completo com **Copiar**; aviso em destaque «Este link aparece uma só vez aqui — copie agora», porque retry devolve `token:null` [V 00 §2.3]); lista (criado, expira em, foi usado, **Revogar**).
 - **Ajustes:** Nome (renomear); Arquivar/Reabrir (a campanha continua na lista com selo «Arquivada» [V]); **Exportar dados (JSON)** com o aviso do que vai e do que não vai («Não vai: sussurros»; «contém notas privadas» [V 00 §5.7]); **Excluir campanha** (confirmação forte com o nome: «apaga a campanha inteira… Não tem volta» [V]).
 
-**? Ajuda** — `/c/:id/ajuda` (todos): **Este dispositivo** (Aparência: **Escuro | Claro** — §6.4; e «Rever apontamentos») · Como usar · **Rever apontamentos** (desta aba; mestre também «Primeiros passos da mesa») · Glossário de mesa (PV, CA, CD, iniciativa, rodada/turno, sussurro, handout, `Só mestre`, privada, guardado no aparelho, aguardando conexão, Calculado/Manual) · **Licença e créditos** → `/licenca`. Funciona offline (conteúdo local); só o link de licença busca a rota pública.
+**? Ajuda** — `/c/:id/ajuda` (todos): **Este dispositivo** (Aparência: **Escuro | Claro** — §6.4; e «Rever apontamentos») · Como usar · **Rever apontamentos** (desta aba; mestre também «Primeiros passos da mesa») · Glossário de mesa (PV, CA, CD, iniciativa, rodada/turno, sussurro, handout, `Só mestre`, privada, guardado no aparelho, aguardando conexão, Calculado/Manual) · **Sua conta** — identidade, **[Sua conta] → `/conta`** (a casa global, fora do shell) e [Trocar senha] · **Licença e créditos** → `/licenca`. Funciona offline (conteúdo local); só o link de licença busca a rota pública. A Ajuda **não** tem controle de exclusão (E1/ED-01): a exclusão vive em `/conta`.
 
 ### 3.7 Fora das abas (entrada) — resumo
 
@@ -326,11 +326,16 @@ BANNERS TRANSVERSAIS (abaixo do cabeçalho, acima do conteúdo; nunca bloqueiam)
 | `/redefinir-senha?token=…` | Redefinir senha (AV-07): Nova senha + [Mostrar] + requisito → `/entrar?motivo=senha`; sem token → «Link incompleto»; expirado/usado → «Este link não vale mais» | público (deep link) |
 | `/convite/:token` → `/convite/:token/aceitar` | Prévia (mesa, papel, validade, «Já tenho conta — entrar»; com sessão «Conectado como…» + [Entrar nesta mesa]) e aceite (AV-09: Nome, E-mail, Senha com [Mostrar] + requisito · [Aceitar convite e entrar] · divisor «ou» · Google · [Já tem conta? Entrar]) | público |
 | `/trocar-senha` | Trocar senha (AV-10): Senha atual + Nova senha com [Mostrar] e requisito; conta só-Google sem campos; em Ajuda → Sua conta | autenticado |
+| `/conta` | **Sua conta** (SC-01): identidade (avatar, nome, e-mail), como você entra (senha / Google / ambos), [Trocar senha] (única ação principal), [← Minhas campanhas], e o **bloco final de perigo** [Excluir minha conta] → `/conta/excluir` (último bloco, nunca o 1º foco, nunca primário); rodapé Privacidade · Termos | autenticado (fora do shell) |
+| `/conta/excluir` | **Excluir minha conta** (SC-02): o aviso em **página** — o que é apagado · suas mesas (select de quem passa a ser mestre) · o que não é apagado · exportar a cópia · confirmar a exclusão (senha atual ou e-mail da conta + EXCLUIR; linha «Falta: …»; botão travado até não faltar nada). **Sem diálogo/modal** (ED-26) | autenticado (fora do shell) |
+| `/conta/excluida` | **Conta excluída** (SC-03): h1, corpo, eco do e-mail e linha da única conta (só em memória), [Entrar] → `/entrar`, «Quero criar outra conta» → `/criar-conta` | público |
 | `/licenca` | Licença e créditos (SRD 5.2.1, CC BY 4.0, atribuição) | público |
-| `/campanhas` | Minhas campanhas: cartões (nome, papel, status, selo «Arquivada»), **Criar campanha** (nome só), **Importar campanha**, conta («Léo · e-mail · **Sair**»), link Licença | autenticado |
+| `/campanhas` | Minhas campanhas: cartões (nome, papel, status, selo «Arquivada»), **Criar campanha** (nome só), **Importar campanha**, cartão da conta («Léo · e-mail · **[Sua conta]** · **Sair**» — [Sua conta] **antes** de [Sair]), link Licença | autenticado |
 | `/campanhas/importar` | Importar: escolher arquivo ≤ 8 MiB, o que acontece (campanha **nova**, importador **mestre**, membros sem conta ignorados), «Importar» → resumo + Abrir | autenticado |
 
 **Sair:** único lugar = `/campanhas` (conta). Sair limpa o que está guardado no aparelho e a fila; se há N itens na fila, avisa antes [V 00 §5.8]. A troca de senha autenticada existe desde o Auth v2 em `/trocar-senha` (AV-10, Ajuda → Sua conta); `/redefinir-senha` passou a ser só o deep link do e-mail (com token).
+
+**Sua conta:** `/conta` é a **casa global** da conta (fora do shell, sem barra de abas) e é onde a **exclusão da própria conta** vive: `/campanhas` → [Sua conta] (antes de [Sair]) ou Ajuda → Sua conta → [Sua conta] → `/conta` → [Excluir minha conta] → `/conta/excluir` → `/conta/excluida`. São **2 toques** do hub ao aviso (3 de dentro de uma mesa). Nenhuma outra tela tem controle de exclusão de conta: `Campanha → Ajustes` mantém só «Excluir campanha». Fonte: `ux/15-auth-account-delete/` (E1), `ux/16-auth-account-delete-ui/` (E2); artefatos em `ux/04` (E19–E24), `ux/05` (C33–C41), `ux/06` (CT-*), `ux/07` (`#/conta…`).
 
 ---
 
@@ -454,6 +459,9 @@ Cache disponível offline [V 00 §5.8]: `GET /api/campaigns` e `GET /api/campaig
 | `/licenca` | n/a | esqueleto do texto | «Não consegui carregar a licença agora» + «Tentar de novo» | «Licença e créditos precisa de conexão» (rota fora do cache) |
 | `/campanhas` | «Sua mesa ainda não tem campanhas» + **Criar campanha** (+ **Importar campanha**) — vale para quem não está em nenhuma mesa | esqueleto de 3 cartões | «Não consegui carregar suas campanhas» + «Tentar de novo»; `401` → `/entrar` | última lista do usuário **guardada no aparelho** com selo; «Criar campanha» e «Importar» dizem «precisa de conexão»; «Abrir mesa» ainda entra (o que já foi carregado segue legível) |
 | `/campanhas/importar` | n/a; texto fixo do que acontece (campanha nova, importador mestre, membros sem conta ignorados, convites refeitos) | «Importando…» (botão desabilitado, progresso indeterminado) | `400` → «Arquivo inválido ou de outro formato (esperado mestral-campaign v1/v2)»; `413` → «Arquivo maior que 8 MiB»; `429` → espere; `200 deduped` → «Você já importou este arquivo — abrindo a campanha existente» (fim alternativo) | «Importar precisa de conexão» |
+| `/conta` (SC-01) | n/a — a conta sempre tem identidade; conta só-Google → «Você entra com o Google.» (sem campo) | esqueleto do cartão (`aria-busy`, `aria-label` «Carregando sua conta») | «Não consegui abrir sua conta» + «Tente de novo em instantes.» + [Tentar de novo]; `401` → `/entrar?voltar=/conta` | «Abrir sua conta precisa de conexão.» + [Tentar de novo] |
+| `/conta/excluir` (SC-02) | «Você não está em nenhuma mesa. Só a sua conta e seus personagens serão apagados.» (sem cartões) | «Conferindo o que será apagado…» (`aria-busy`); envio → «Excluindo…» (campos travados, `aria-busy`, uma requisição) | «Não consegui conferir o que será apagado» + «Nada foi apagado…»; envio: senha/e-mail inline, `409` «A mesa mudou» + [Conferir de novo], `429` «Aguarde N s…», `5xx` «Não foi possível excluir» + «Nada foi apagado…»; `401` de sessão → `/entrar?motivo=sessao` | carga: «Conferir o que será apagado precisa de conexão. Nada foi apagado.»; envio: «Excluir sua conta precisa de conexão. Nada foi apagado.» (sem fila/outbox) |
+| `/conta/excluida` (SC-03) | n/a — sem e-mail ecoado após F5 (o eco e a linha da única conta vivem só em memória) | n/a — página estática | n/a — a tela final não depende de rede; o [Entrar] leva a `/entrar` | n/a — abre sem sessão e sem rede |
 
 ### 8.2 Mesa
 
@@ -688,6 +696,8 @@ Regra de posição: **título e estado no topo** (fixos); **ação principal no 
 | `/redefinir-senha` (`?token=`) | Redefinir senha (AV-07) | público (deep link) |
 | `/convite/:token` · `/convite/:token/aceitar` | Prévia e aceite (AV-09) | público |
 | `/trocar-senha` | Trocar senha (AV-10) | autenticado |
+| `/conta` · `/conta/excluir` | Sua conta (SC-01) · Excluir minha conta (SC-02) — fora do shell | autenticado |
+| `/conta/excluida` | Conta excluída (SC-03) — sobrevive a F5, sem o eco | público |
 | `/licenca` · `/privacidade` · `/termos` · `/documentos` | Licença e créditos · Privacidade · Termos · índice de documentos | público |
 | `/campanhas` · `/campanhas/importar` | Minhas campanhas · Importar | autenticado |
 | `/c/:id/mesa` | **Mesa** (aba 1; padrão ao abrir a campanha) | membro |
@@ -733,6 +743,7 @@ O WS fica assinado em toda a campanha (não só na Mesa): eventos de combate, `h
 | **Acessibilidade desde o wireframe** | foco visível/ordem lógica, aria, contraste AA, nunca só cor, nunca hover | §9.4 | ADR-0001, ADR-0002 |
 | **Linguagem de mesa em PT-BR** | nomes das abas e de todos os rótulos de estado em PT-BR de mesa; zero termo de API na cara do usuário | §1.3, §8 | ADR-0001 |
 | **Sem bibliotecas/fontes externas** | fontes do sistema; nenhum serviço além do próprio servidor (e a API do próprio) | §9.4 | — |
+| **Excluir a própria conta** (o dono pediu que o usuário possa apagar a própria conta) | casa global `/conta` (fora do shell) · aviso em **página** (sem modal) · confirmação forte (senha atual ou e-mail da conta + EXCLUIR) · inventário do que é apagado/fica · transferência de mestre obrigatória · tela final pública · sem carência | §1.4, §3.6, §3.7, §8.1, §10.1 | E1 `ux/15-auth-account-delete/` · E2 `ux/16-auth-account-delete-ui/` · E3 (artefatos + `ux/08` AC-143…AC-178) |
 | **Tema claro** (lacuna apontada pelo dono: falta o modo claro nos wireframes e no design system; escuro continua padrão) | escuro padrão + claro por sobrescrita dos mesmos tokens; controle em Ajuda → Este dispositivo → Aparência (segmented Escuro \| Claro); preferência do dispositivo; persistida em `localStorage` e aplicada antes do paint | §0, §1.4, §3.6, §6.4, §8.7, §9.4 | ADR-0009 |
 
 ---

@@ -21,10 +21,10 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/05-design-system/index
 ## O que revisar em 1 minuto
 
 - **1 · Direção** — a amostra 360×800 da Mesa, a paleta (com os dois hex por cor) e o que a direção recusa.
-- **2 · Tokens** — **110 custom properties** no `:root` (escuro = 100 do DS + 10 do Auth v2); **2.11** lista os **49 tokens sobrescritos** no claro (44 do DS + 5 do Google) e **2.12** os 10 tokens novos do Auth v2 (`--largura-auth-cartao` e `--cor-google-*`).
-- **3 · Contraste AA** — **60 pares medidos no navegador em cada tema** (53 do DS + 7 do Auth v2: rótulo/hover do Google, borda e superfície do botão, requisito ✓, linha do divisor): escuro mínimo de texto **4,68:1** e de UI **3,19:1**; claro mínimo de texto **4,92:1** e de UI **3,56:1**; **0 falhas** nos dois.
-- **4 · Alvos ≥ 44 px** — **23 componentes medidos** com `getBoundingClientRect()` nos dois temas (18 do DS + 5 do Auth v2); menor lado **44 px**, 0 abaixo.
-- **5 · Componentes (C1–C32)** — palco de estados (normal · hover · focus-visible · pressionado · desabilitado · carregando · erro · vazio), exemplos vivos e anatomia (`<details>`: estrutura, `aria`, foco, teclado, consumo). **C22 = controle de tema** (Escuro | Claro); **C23 = marca «Vela e tinta» + splash de abertura**; **C24–C32 = Auth v2** (tela + cartão de auth, botão «Continuar com o Google», campo de senha com [Mostrar], requisitos, alerta inline, banner de status, botão-link, «enviando» e divisor «ou») — CSS de origem em `ux/14-auth-ui/css/auth-ui.css`.
+- **2 · Tokens** — **111 custom properties** no `:root` (escuro = 100 do DS + 10 do Auth v2 + 1 da exclusão de conta); **2.11** lista os **49 tokens sobrescritos** no claro (44 do DS + 5 do Google); **2.12** os 10 tokens novos do Auth v2 (`--largura-auth-cartao` e `--cor-google-*`); **2.13** o token novo da exclusão de conta (`--largura-conta-cartao`: 600px nos dois temas; 110 herdados e nenhum outro criado).
+- **3 · Contraste AA** — **68 pares medidos no navegador em cada tema** (53 do DS + 7 do Auth v2 + 8 da exclusão de conta: texto-2/nota sobre fundo, avatar, ícone e divisor do perigo sobre fundo, caixa de consequência, selo de sucesso e select travado): escuro mínimo de texto **4,68:1** e de UI **3,17:1**; claro mínimo de texto **4,92:1** e de UI **3,27:1**; **0 falhas** nos dois.
+- **4 · Alvos ≥ 44 px** — **31 componentes medidos** com `getBoundingClientRect()` nos dois temas (18 do DS + 5 do Auth v2 + 8 da exclusão de conta); menor lado **44 px**, 0 abaixo.
+- **5 · Componentes (C1–C41)** — palco de estados (normal · hover · focus-visible · pressionado · desabilitado · carregando · erro · vazio), exemplos vivos e anatomia (`<details>`: estrutura, `aria`, foco, teclado, consumo). **C22 = controle de tema** (Escuro | Claro); **C23 = marca «Vela e tinta» + splash de abertura**; **C24–C32 = Auth v2** (tela + cartão de auth, botão «Continuar com o Google», campo de senha com [Mostrar], requisitos, alerta inline, banner de status, botão-link, «enviando» e divisor «ou») — CSS de origem em `ux/14-auth-ui/css/auth-ui.css`; **C33–C41 = exclusão de conta** (moldura de tela de conta, zona de perigo, lista de consequências, cartão de mesa, linha «Falta: …», bloco «Confirmar a exclusão», diálogo destrutivo fora do fluxo — ED-26, tela final «Conta excluída» e deltas de `/campanhas` e da Ajuda) — CSS de origem em `ux/16-auth-account-delete-ui/css/extensoes-ds.css`.
 - **6 · Como consumir** — prefixos, 10 regras, mapa de composição para os mockups (A6), onde cada estado nasce e **6.5** a receita do tema claro (copiar os dois blocos de token + script antes do paint + C22 em Ajuda).
 - **7 · Verificação** — o que foi medido (nos dois temas) em Chrome headless e o que ficou «Não verificado».
 
@@ -48,12 +48,17 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/05-design-system/index
 | **C26** | **Campo de senha com mostrar/ocultar** (texto, 44×44) | **C27** | **Lista de requisitos de senha** (10+; círculo → ✓) |
 | **C28** | **Alerta inline de erro** (role=alert, tabindex=-1) | **C29** | **Banner de status** (motivo/sucesso/aviso/cooldown; role=status) |
 | **C30** | **Botão-link** (alvo ≥ 44, sublinhado permanente) | **C31** | **Estado «enviando»** (giro + texto, aria-busy, esqueleto) |
-| **C32** | **Divisor «ou»** | | |
+| **C32** | **Divisor «ou»** | **C33** | **Moldura de tela de conta** (cartão 600 px, seções, identidade) |
+| **C34** | **Zona de perigo** (h2 + «Não tem volta.» + destrutivo 48) | **C35** | **Lista de consequências** («O que é apagado» / «O que não é apagado») |
+| **C36** | **Cartão de mesa no aviso** (select C3, normal/erro/disabled) | **C37** | **Linha «Falta: …»** (role=status, vazia com altura reservada) |
+| **C38** | **Bloco «Confirmar a exclusão»** ([Cancelar] antes do destrutivo) | **C39** | **Diálogo destrutivo da conta** (fora do fluxo — ED-26) |
+| **C40** | **Tela final «Conta excluída»** (selo 44, banner, [Entrar]) | **C41** | **Deltas** (`/campanhas` e Ajuda → Conta) |
 
 ## Base, escopo e limites
 
 - Base: `ux/03-arquitetura-informacao.md` (§6.4: onde o controle de tema vive), `ux/04-wireframes/index.html` (P1–P7; A1), `ux/01-pesquisa.md`, ADR-0001..0005, `decisoes/ADR-0006-direcao-visual.md` e `decisoes/ADR-0009-tema-claro.md`.
 - Desenho folha em branco: nada da interface original (`web/`) nem de material de design anterior foi consultado.
 - Fase A: sem código de produção e sem a pasta `app/`; as telas hi-fi são do card A6 (consomem estes tokens e classes, **nos dois temas**).
+- **Exclusão de conta (E2):** 1 token novo (`--largura-conta-cartao`), `.ms-btn--quebra`, o ajuste de superfície do campo `:disabled` e os blocos C33–C41 são copiados de `ux/16-auth-account-delete-ui/css/extensoes-ds.css` (fonte única do pacote: `ux/16-auth-account-delete-ui/css/account-delete-ui.css`). O fluxo canônico é **página** (SC-01 `/conta` → SC-02 `/conta/excluir` → SC-03 `/conta/excluida`); o C39 (diálogo destrutivo) é componente **fora do fluxo** (ED-26).
 - Sem bibliotecas, sem CDN, sem fontes externas; ícones em sprite SVG inline; único `data:` é o chevron do `<select>`.
 - **Não verificado:** leitor de tela real (NVDA/VoiceOver), Safari/iOS (`safe-area`, `visualViewport`, zoom de campo, `color-scheme` antes do paint), Firefox (`::backdrop`, `color-mix()`), zoom 200% e alto contraste do Windows. Contraste, alvos, tema claro (troca, persistência e aplicação antes do paint) e ausência de rolagem horizontal foram medidos em Chrome headless 159 em 1440×1000, 390×844 e 360×800 (CDP).

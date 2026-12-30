@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mestral RPG · Wireframes lo-fi anotados (A4) — 1280×720 e 360×800</title>
-<meta name="description" content="Wireframes lo-fi anotados da reconstrução UI-driven do Mestral RPG: 58 telas em 360×800 e 1280×720, com anotações de foco, estados e prioridade.">
+<meta name="description" content="Wireframes lo-fi anotados da reconstrução UI-driven do Mestral RPG: 73 telas em 360×800 e 1280×720, com anotações de foco, estados e prioridade.">
 <style>
 :root{
   --ink:#1b1b1b; --ink2:#3d3d3a; --ink3:#5e5e5a; --ink4:#7c7c77;
@@ -451,7 +451,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
   <h1>Wireframes lo-fi anotados
     <span class="h1-sub">Mestral RPG — mesa online de D&amp;D 5e (2024, SRD 5.2.1) em pt-BR · Mestre e jogadores</span>
   </h1>
-  <p class="lead">Todas as telas dos fluxos da Fase A — <b><span data-total-telas>67</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). <b>Tema claro existe e é opcional</b>: o escuro é o padrão e o controle vive em <b>Ajuda → Este dispositivo → Aparência</b> (A1), com a escolha persistindo no dispositivo — ADR-0009. Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
+  <p class="lead">Todas as telas dos fluxos da Fase A — <b><span data-total-telas>73</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). <b>Tema claro existe e é opcional</b>: o escuro é o padrão e o controle vive em <b>Ajuda → Este dispositivo → Aparência</b> (A1), com a escolha persistindo no dispositivo — ADR-0009. Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
   <div class="howto">
     <div>
       <h2>Como alternar o viewport</h2>
@@ -473,6 +473,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
     <div>
       <h2>Telas cobertas</h2>
       <p>O <a href="#indice">índice navegável</a> agrupa as telas por superfície: <b>Entrada</b> — o <b>Auth v2</b> (primeiro acesso, entrar com Google + e-mail/senha, criar conta, «verifique seu e-mail» do cadastro e da redefinição, confirmar e-mail, esqueci minha senha, redefinir senha com token, convite — prévia e aceite, trocar senha) com as folhas de estado em <b>E12 · E17 · E18</b>, mais licença, minhas campanhas, criar e importar —, <b>Mesa</b>, <b>Ficha</b> (folha, vazia, fichas da mesa, PV, editor, template), <b>Combate</b>, <b>Caderno</b> (notas, sessões, crônica), <b>Biblioteca</b> (catálogo, registro, NPCs da mesa, minha biblioteca, NPC, editor, compartilhar), <b>Campanha</b> (membros, convites, ajustes) e <b>Ajuda</b>.</p>
+      <p><b>Conta</b> — a exclusão da própria conta em <b>página</b> (nunca diálogo/modal, ED-26): <b>E19</b> Sua conta (<code>/conta</code>), <b>E20</b> estados da conta, <b>E21</b> Excluir minha conta (<code>/conta/excluir</code>), <b>E22</b> estados de confirmação, <b>E23</b> perfis de conta e de mesas e <b>E24</b> Conta excluída (<code>/conta/excluida</code>) — com 2 deltas: o cartão da conta de <b>E14</b> ganha [Sua conta] antes de [Sair] e o bloco «Sua conta» de <b>A1</b> ganha [Sua conta] → <code>/conta</code> (nenhuma exclusão em <code>/campanhas</code> nem na Ajuda; 5 abas, sem 6ª).</p>
       <p>As peças repetidas estão em <a href="#padroes">Padrões</a>: os 8 cartões do feed, compositor, ajuda de primeiro uso, banners e medidas. As escolhas de desenho desta folha e o que ficou de fora estão em <a href="#decisoes">Decisões A4</a>.</p>
     </div>
   </div>
@@ -1763,7 +1764,7 @@ S({
   id: 'e14', n: 'E14', g: 'Entrada', k: 'tela', mode: 'plain', top: plainTopCampanhas,
   t: 'Minhas campanhas', c: 'Minhas campanhas',
   r: '/campanhas', w: 'Autenticado (Mestre ou Jogador)',
-  why: 'Lista das campanhas por papel + criar + importar + conta (Sair). É a única tela com «Sair».',
+  why: 'Lista das campanhas por papel + criar + importar + conta (Sair). É a única tela com «Sair». <b>Delta (ED-01/02):</b> o cartão da conta ganha <b>[Sua conta]</b> (48, ≥ 44) <b>antes</b> de [Sair] e continua sem nenhum controle de exclusão.',
   actionbar: { p: 'Criar campanha' },
   body: () =>
     '<h1 class="t22">Minhas campanhas</h1>' +
@@ -1774,18 +1775,29 @@ S({
     '</div>' +
     '<span class="b b--s b--48" style="align-self:flex-start;min-width:220px">Importar campanha</span>' +
     '<div class="note t12">Quem cria uma campanha é <b>Mestre</b> dela. Quem entra por convite é <b>Jogador</b>.</div>' +
-    '<p class="t12 mut2">Conta: Léo · leo@exemplo.com — <b>Sair</b> fica na barra de cima.</p>' +
+    '<div class="card" style="gap:6px">' +
+      '<div class="r" style="gap:10px"><span class="ava" aria-hidden="true">L</span><div class="grow"><b class="t15">Léo</b><div class="t12 mut">leo@exemplo.com</div></div></div>' +
+      '<div class="r" style="gap:8px;flex-wrap:wrap">' +
+        '<span class="b b--s b--48 b--f">Sua conta ' + pin(1) + '</span>' +
+        '<span class="b b--s b--48 b--f">Sair</span>' +
+      '</div>' +
+      '<p class="t12 mut2" style="margin:0">Sair é o único lugar de sair da conta.</p>' +
+    '</div>' +
     '<p class="t12 mut2"><span class="danger">Licença e créditos</span></p>',
   five: ['«Minhas campanhas»', 'cartões com papel (Mestre/Jogador) e selo «Arquivada»; vazio: «Sua mesa ainda não tem campanhas»', 'Criar campanha (barra do polegar)'],
-  focus: ['Sair (barra de cima)', 'cartões de campanha (abrir)', 'Importar campanha', 'Criar campanha (barra do polegar)', 'Licença e créditos'],
+  focus: ['Sua conta (cartão da conta — antes de Sair; ≥ 44, aqui 48)', 'Sair (barra de cima e cartão da conta — depois de Sua conta)', 'cartões de campanha (abrir)', 'Importar campanha', 'Criar campanha (barra do polegar)', 'Licença e créditos'],
   beh: [
     'Tocar num cartão abre a campanha sempre na Mesa (/c/:id/mesa).',
     'Selo «Arquivada» é textual e não bloqueia: a campanha continua abrindo; só o mestre reabre em Ajustes (G3).',
     '«Criar campanha» pede só o nome (folha E15); o sistema (D&D 5e 2024) e o papel Mestre já vêm definidos.',
     '«Importar campanha» (E16) cria sempre uma campanha nova como Mestre; nunca sobrescreve nem mescla.',
-    '«Sair» é o único lugar de sair da conta: limpa o que está guardado no aparelho e a fila; com itens na fila avisa «N itens guardados serão perdidos ao sair».'
+    '«Sair» é o único lugar de sair da conta: limpa o que está guardado no aparelho e a fila; com itens na fila avisa «N itens guardados serão perdidos ao sair».',
+    '<b>Delta ED-01/02:</b> o cartão da conta (avatar + Léo + e-mail) ganha <b>[Sua conta]</b> → /conta, <b>antes</b> de [Sair], no mesmo grupo de botões (secundário, 48) — é a única entrada nova em /campanhas e <b>continua sem qualquer controle de exclusão</b> aqui. É a porta do hub: /campanhas → [Sua conta] → [Excluir minha conta] = 2 toques. A barra de cima segue como estava (nada mais novo).'
   ],
-  second: 'Dentro da campanha: as 5 abas e, para o mestre, Campanha (⚙) → Membros · Convites · Ajustes. O jogador não tem ⚙.',
+  second: 'Dentro da campanha: as 5 abas e, para o mestre, Campanha (⚙) → Membros · Convites · Ajustes. O jogador não tem ⚙. A conta mora em E19 (/conta), fora do shell e sem aba nova.',
+  marks: [
+    ['1', '<b>Delta:</b> [Sua conta] (48, ≥ 44) vem antes de [Sair] no cartão da conta — única entrada nova; nenhum controle de exclusão em /campanhas (ED-01/02)']
+  ],
   st: [
     '«Sua mesa ainda não tem campanhas» + «Criar campanha» (+ «Importar campanha») — para quem ainda não está em nenhuma mesa.',
     'Esqueleto de 3 cartões.',
@@ -1793,7 +1805,7 @@ S({
     'última lista guardada no aparelho com selo «guardado no aparelho · HH:mm»; «Criar campanha» e «Importar» dizem «precisa de conexão»; «Abrir mesa» ainda entra pelo que está guardado no aparelho.'
   ],
   mob: [A.alvoSemAbas, A.foco, 'Cartões com 56+ de altura, largura toda, seta › à direita (não é o único indicador: o nome é o rótulo).', 'Barra «Criar campanha» (48) acima das abas — o polegar; sem abas aqui (fora do shell).'],
-  next: [['e15', 'E15 · Criar campanha'], ['e16', 'E16 · Importar campanha'], ['m1', 'M1 · Mesa (mestre)'], ['m3', 'M3 · Mesa (jogador)']]
+  next: [['e19', 'E19 · Sua conta'], ['e15', 'E15 · Criar campanha'], ['e16', 'E16 · Importar campanha'], ['m1', 'M1 · Mesa (mestre)'], ['m3', 'M3 · Mesa (jogador)']]
 });
 
 /* ---------- E15 · Criar campanha (folha sobre E14) ---------- */
@@ -1943,6 +1955,328 @@ S({
   st: ['Sem token → «Link incompleto».', '«Conferindo o link…» (esqueleto + aria-busy).', 'Link expirado/usado · erro geral ao salvar · offline.', '«Redefinir senha precisa de conexão.» + [Tentar de novo].'],
   mob: [A.alvoSemAbas, A.campo, A.foco, '2 botões de 48 px empilhados nos estados de link inválido; sem rolagem horizontal com token longo.'],
   next: [['e8', 'E8 · Redefinir senha'], ['e5', 'E5 · Esqueci minha senha'], ['e12', 'E12 · Entrar — estados']]
+});
+
+/* ============================================================
+   CONTA (fora do shell) — E19…E24 · exclusão em página, sem modal (ED-26)
+   ============================================================ */
+
+const wfContaId = '<div class="r" style="gap:10px"><span class="ava" aria-hidden="true">L</span><div class="grow"><b class="t15">Léo</b><div class="t13 mut">leo@exemplo.com</div></div></div>';
+const wfH2c = (t) => '<h2 class="t17 b7" style="margin:0">' + t + '</h2>';
+const wfLista = (itens) => '<ul class="t14" style="margin:0;padding-left:18px;display:grid;gap:4px;line-height:1.4">' + itens.map((i) => '<li>' + i + '</li>').join('') + '</ul>';
+const wfBtnBloco = (txt, cls) => '<span class="b ' + (cls || 'b--s') + ' b--48" style="width:100%">' + txt + '</span>';
+const wfDestrutivo = (txt, dis) => '<span class="b b--s b--48 b--f' + (dis ? ' b--dis' : '') + '" style="border-width:2px;border-color:#1b1b1b;font-weight:700;white-space:normal;overflow-wrap:anywhere">' + txt + '</span>';
+const wfLink = (txt) => '<span class="b b--g t13" style="align-self:flex-start;min-height:44px">' + txt + '</span>';
+
+/* ---------- E19 · Sua conta (SC-01, conta com senha) ---------- */
+S({
+  id: 'e19', n: 'E19', g: 'Conta', k: 'tela', mode: 'auth', wide: true,
+  t: 'Sua conta — conta com senha (SC-01)', c: 'Sua conta',
+  r: '/conta', w: 'Autenticado (Mestre ou Jogador)',
+  why: 'Casa global da conta, <b>fora do shell</b> (sem barra de abas, como /trocar-senha): identidade, forma de entrar, [Trocar senha] e — só no <b>fim</b> — o bloco de perigo «Excluir minha conta». <b>ED-01/02/03:</b> a exclusão é o último bloco, nunca o 1º controle focável e nunca o botão primário; /campanhas → [Sua conta] → [Excluir minha conta] são 2 toques; 5 abas (nenhuma 6ª); nada de modal (ED-26).',
+  body: () =>
+    '<p class="up">Sua conta</p>' +
+    '<h1 class="t22">Sua conta</h1>' +
+    wfContaId +
+    '<p class="t14 mut">Você entra com e-mail e senha.</p>' +
+    wfBtnBloco('Trocar senha') +
+    wfLink('← Minhas campanhas') +
+    '<div class="sec" style="border-top:2.5px solid #1b1b1b;margin-top:4px">' +
+      wfH2c('Excluir minha conta') +
+      '<p class="t14">Apaga sua conta, seus personagens e o que você escreveu nas mesas. <b>Não tem volta.</b></p>' +
+      '<span class="b b--s b--48 b--f" style="width:100%;border-width:2px;border-color:#1b1b1b;font-weight:700">Excluir minha conta ' + pin(1) + '</span>' +
+      '<p class="t12 mut">Antes de confirmar, mostramos exatamente o que é apagado e o que fica. ' + pin(2) + '</p>' +
+    '</div>' +
+    '<p class="t12 mut2">Privacidade: <span class="b--g t13">Política de Privacidade</span> · <span class="b--g t13">Termos de Serviço</span></p>',
+  five: ['«Sua conta»', 'avatar + Léo + leo@exemplo.com · «Você entra com e-mail e senha.»', '[Trocar senha] é a única ação principal; «Excluir minha conta» é o último bloco'],
+  focus: ['h1 (tabindex=-1) ao abrir', 'Trocar senha', '← Minhas campanhas', 'Excluir minha conta (último bloco — nunca o 1º controle focável)', 'Política de Privacidade → Termos de Serviço'],
+  beh: [
+    'Identidade do cartão da conta (avatar + nome + e-mail) e a linha «Você entra com…»: senha (esta tela), só-Google ou ambos (E20).',
+    '[Trocar senha] é a <b>única</b> ação principal → /trocar-senha (48, secundário); conta só-Google segue o AV-10 (a tela de trocar senha explica que ainda não há senha).',
+    'O bloco «Excluir minha conta» é o <b>último</b> da página, depois de [Trocar senha]: seção com h2 próprio, «Não tem volta» em texto, botão destrutivo (48, nunca primário) e a nota «Antes de confirmar…». <b>ED-01.</b>',
+    '<b>ED-02:</b> /campanhas → [Sua conta] → [Excluir minha conta] em <b>2 toques</b>; [Sua conta] é ≥ 44 nos dois lugares (E14 e A1); abrir /conta/excluir por URL funciona com sessão.',
+    'Sem 6ª aba e sem ícone novo no cabeçalho: a tela está fora do shell (marca + tema do PublicShell, sem barra de abas). Nada de modal nem «tem certeza?» (ED-26).',
+    'Sem sessão → /entrar?voltar=/conta. «Política de Privacidade» → /privacidade e «Termos de Serviço» → /termos.',
+    'Uma ação principal por tela (ED-03): [Trocar senha]; o destrutivo não compete com ela.'
+  ],
+  second: 'O aviso completo e a confirmação são a página E21 (/conta/excluir); os estados de conta e de carga são E20; o pós-exclusão é E24 (/conta/excluida).',
+  marks: [
+    ['1', 'Botão destrutivo (48, borda espessa, <b>não</b> primário) — [Excluir minha conta] → /conta/excluir; é o último bloco da página'],
+    ['2', 'Nota do bloco de perigo: «Antes de confirmar, mostramos exatamente o que é apagado e o que fica.»']
+  ],
+  st: [
+    'n/a — a identidade sempre existe; conta só-Google e conta com Google mudam a linha de apoio (E20).',
+    'Esqueleto do cartão + <code>aria-busy</code> + <code>aria-label</code> «Carregando sua conta» (<code>role=status</code> «Carregando sua conta…»).',
+    '<code>role=alert</code> «Não consegui abrir sua conta» / «Tente de novo em instantes.» + [Tentar de novo]; o bloco de perigo não aparece.',
+    '«Abrir sua conta precisa de conexão.» + [Tentar de novo].'
+  ],
+  mob: [A.alvoSemAbas, A.foco, 'h1 em ~96 px; avatar + identidade + [Trocar senha] nos primeiros 400 px; o bloco «Excluir minha conta» fica abaixo da dobra (rolagem) — é o último bloco.', 'Botões de 48 de largura total; links de 44; alvos vizinhos com ≥ 8 px; e-mail longo quebra sem rolar de lado (overflow-wrap:anywhere).'],
+  next: [['e20', 'E20 · Sua conta — estados'], ['e21', 'E21 · Excluir minha conta'], ['e14', 'E14 · Minhas campanhas (delta [Sua conta])']]
+});
+
+/* ---------- E20 · Sua conta — estados ---------- */
+S({
+  id: 'e20', n: 'E20', g: 'Conta', k: 'estado', mode: 'auth', wide: true, more: true,
+  t: 'Sua conta — estados da conta e de carga', c: 'Sua conta · estados',
+  r: '/conta → só-Google · com Google · carregando · erro · offline', w: 'Autenticado',
+  why: 'Os estados que mudam o corpo de E19: a <b>linha de apoio</b> conforme a forma de entrar (senha, Google, ambos), o <b>carregando</b> (esqueleto + <code>aria-busy</code>), o <b>erro de carga</b> e o <b>offline</b>. O resto do cartão — identidade, [Trocar senha], bloco de perigo — não muda.',
+  body: () =>
+    '<p class="up">Sua conta · estados</p>' +
+    '<h1 class="t22">Os estados de «Sua conta»</h1>' +
+    '<div class="card soft"><div class="t11 mut2 b7">A · CONTA SÓ-GOOGLE</div>' + wfContaId + '<p class="t14" style="margin:0">Você entra com o Google.</p><div class="t12 mut2">mesmo cartão · [Trocar senha] leva à tela que explica que ainda não há senha (AV-10)</div></div>' +
+    '<div class="card soft"><div class="t11 mut2 b7">B · CONTA COM SENHA E GOOGLE</div><p class="t14" style="margin:0">Você entra com e-mail e senha e com o Google.</p><div class="t12 mut2">identidade, [Trocar senha] e bloco de perigo iguais aos de E19</div></div>' +
+    '<div class="note t12"><b>C · carregando:</b> esqueleto do cartão, <code>aria-busy</code>, <code>aria-label</code> «Carregando sua conta» e <code>role=status</code> «Carregando sua conta…» — sem bloco de perigo.</div>' +
+    '<div class="col g6" aria-busy="true">' +
+      '<div class="card card--dash" style="min-height:44px"><span class="t13 mut2">esqueleto · identidade</span></div>' +
+      '<div class="card card--dash" style="min-height:44px"><span class="t13 mut2">esqueleto · linha de apoio</span></div>' +
+      '<div class="card card--dash" style="min-height:44px"><span class="t13 mut2">esqueleto · botão</span></div>' +
+    '</div>' +
+    wfAlerta('Não consegui abrir sua conta', 'Tente de novo em instantes.', '<div class="r" style="margin-top:6px;flex-wrap:wrap"><span class="b b--s b--48">Tentar de novo</span></div><div class="t12 mut2" style="margin-top:4px">role=alert + foco no bloco · sem o bloco de perigo</div>') +
+    wfAlertaUnico('Abrir sua conta precisa de conexão.', '<div class="r" style="margin-top:6px;flex-wrap:wrap"><span class="b b--s b--48">Tentar de novo</span></div><div class="t12 mut2" style="margin-top:4px">offline · role=alert (aviso) · não finge e não guarda</div>'),
+  five: ['«Sua conta · estados»', 'só-Google · com Google · carregando · erro de carga · offline', 'cada estado de falha tem [Tentar de novo] (48); o cartão normal continua o de E19'],
+  focus: ['carregando → nada focável além do h1', 'erro/offline → foco no bloco role=alert; a saída é [Tentar de novo]', 'só-Google/ambos → mesma ordem de E19: h1 → [Trocar senha] → [← Minhas campanhas] → [Excluir minha conta] → privacidade'],
+  beh: [
+    'A linha de apoio muda com a forma de entrar: «Você entra com e-mail e senha.» · «Você entra com o Google.» · «Você entra com e-mail e senha e com o Google.»; identidade, [Trocar senha] e bloco de perigo são os mesmos.',
+    'Carregando: esqueleto com <code>aria-busy</code> + <code>aria-label</code> «Carregando sua conta» + <code>role=status</code>; nenhum spinner infinito (> 10 s vira erro com saída).',
+    'Erro de carga: <code>role=alert</code> «Não consegui abrir sua conta» / «Tente de novo em instantes.» + [Tentar de novo]; sem o bloco de perigo (não há impacto carregado).',
+    'Offline: «Abrir sua conta precisa de conexão.» + [Tentar de novo].',
+    '[Tentar de novo] refaz a mesma chamada; com a rede de volta, a tela desenha o cartão de E19 e libera o caminho para E21.'
+  ],
+  second: 'O cartão normal é E19 (/conta); a confirmação e seus estados são E21/E22; o pós-exclusão é E24.',
+  marks: [
+    ['1', 'Linha de apoio condicional (senha · Google · ambos) — é o único texto que muda entre as formas de entrar'],
+    ['2', 'Esqueleto com <code>aria-busy</code> e <code>aria-label</code> «Carregando sua conta»'],
+    ['3', 'Erro de carga e offline são <code>role=alert</code> com [Tentar de novo] — e sem bloco de perigo']
+  ],
+  st: [
+    'n/a — os dois «vazios» possíveis são as linhas de apoio só-Google e com Google.',
+    'Esqueleto do cartão + <code>aria-busy</code> + «Carregando sua conta…».',
+    '«Não consegui abrir sua conta» / «Tente de novo em instantes.» + [Tentar de novo].',
+    '«Abrir sua conta precisa de conexão.» + [Tentar de novo].'
+  ],
+  mob: [A.alvoSemAbas, A.campo, A.foco, 'Blocos de alerta na largura do cartão; [Tentar de novo] com 48 de altura; o texto quebra sem estourar em 360.'],
+  next: [['e19', 'E19 · Sua conta'], ['e21', 'E21 · Excluir minha conta']]
+});
+
+/* ---------- E21 · Excluir minha conta (SC-02, página do aviso) ---------- */
+S({
+  id: 'e21', n: 'E21', g: 'Conta', k: 'tela', mode: 'auth', wide: true, more: true,
+  t: 'Excluir minha conta — o que é apagado, suas mesas e a confirmação (SC-02)', c: 'Excluir minha conta',
+  r: '/conta/excluir', w: 'Autenticado (Mestre ou Jogador)',
+  why: 'A página do aviso — <b>não é modal</b> (ED-26: nenhum <code>role=dialog</code>, <code>aria-modal</code> ou <code>window.confirm</code>). Cinco blocos nesta ordem (ED-15): «O que é apagado» → «Suas mesas» → «O que não é apagado» → «Quer guardar uma cópia antes?» → «Confirmar a exclusão». O botão destrutivo vem depois de todos e fica <b>desabilitado</b> até não faltar nada (senha, EXCLUIR e o novo mestre); a linha «Falta: …» diz o quê. O foco ao abrir é o <code>h1</code> (ler antes).',
+  body: (v) =>
+    '<p class="up">Sua conta · Léo</p>' +
+    '<h1 class="t22">Excluir minha conta</h1>' +
+    '<p class="t14 mut">Apaga a sua conta e o que é seu. <b>Não tem volta.</b> Veja com calma o que acontece antes de confirmar.</p>' +
+    wfLink('← Sua conta') +
+    '<div class="sec">' +
+      wfH2c('O que é apagado') +
+      wfLista([
+        '<b>Sua conta:</b> seu nome, seu e-mail, sua senha e o acesso pelo Google.',
+        '<b>Todos os aparelhos:</b> você sai de onde estiver conectado.',
+        '<b>Seus personagens e fichas,</b> com os retratos.',
+        '<b>Sua biblioteca de NPCs</b> e os convites que você criou.',
+        '<b>Suas mensagens, sussurros e rolagens</b> nas mesas em que você é jogador.',
+        'Os sussurros com você são apagados dos dois lados — eles já expiravam em 30 dias.'
+      ]) +
+    '</div>' +
+    '<div class="sec">' +
+      wfH2c('Suas mesas ' + pin(1)) +
+      '<div class="card">' +
+        '<p class="t14" style="margin:0">Em «Crônicas do Vale» você é <b>mestre</b> e há 3 outras pessoas. A mesa continua — fichas, notas, sessões, handouts e o feed ficam como estão — e o seu nome nesses lugares vira <b>«Conta excluída»</b>. Escolha quem passa a ser o mestre:</p>' +
+        '<div class="fld"><small>Quem passa a ser mestre em «Crônicas do Vale»</small><span>— Escolha — ▾</span></div>' +
+        '<div class="t12 mut2">rótulo visível + <code>aria-required</code> · opções: os outros membros (nunca você) · erro inline «Escolha uma pessoa.»</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<p class="t14" style="margin:0">Em «Mesa do Rafa» você é <b>jogador</b>. Você sai da mesa; seu personagem <b>Tomo</b> sai das fichas; suas mensagens e rolagens saem do feed. A mesa continua com o mestre e os outros jogadores.</p>' +
+      '</div>' +
+    '</div>' +
+    '<div class="sec">' +
+      wfH2c('O que não é apagado') +
+      wfLista([
+        'Os dados das outras pessoas nas mesas que continuam: as fichas delas, as mensagens, as notas e as sessões.',
+        'As cópias de segurança do servidor: elas expiram sozinhas em até 90 dias e não servem para trazer sua conta de volta.',
+        'Não guardamos seu nome nem seu e-mail depois de excluir. Sobram só registros técnicos de funcionamento e segurança, sem os seus dados.'
+      ]) +
+      '<p class="t14" style="margin:0">Detalhes na <span class="b--g t13">Política de Privacidade</span>.</p>' +
+    '</div>' +
+    '<div class="sec">' +
+      wfH2c('Quer guardar uma cópia antes?') +
+      '<p class="t14" style="margin:0">Em «Crônicas do Vale», você pode baixar a mesa inteira em JSON, como em Ajustes.</p>' +
+      '<span class="b b--s b--48" style="width:100%;white-space:normal;overflow-wrap:anywhere">Exportar «Crônicas do Vale» (JSON) ' + pin(2) + '</span>' +
+      '<p class="t14" style="margin:0">Não vão: sussurros, convites, senhas e códigos.</p>' +
+      '<p class="t12 mut2" style="margin:0">Baixar a cópia não exclui nada — a exclusão é só no botão lá embaixo.</p>' +
+    '</div>' +
+    '<div class="sec" style="border-top:2.5px solid #1b1b1b">' +
+      wfH2c('Confirmar a exclusão') +
+      '<p class="t14"><b>Não tem volta.</b> Para liberar o botão, confirme que é você e digite <b>EXCLUIR</b>.</p>' +
+      '<div class="col g10">' +
+        wfCampo('Senha atual', '••••••••••', { senha: true, dica: 'Sua senha atual.' }) +
+        wfCampo('Digite EXCLUIR', 'EXCLUIR', { dica: 'A palavra EXCLUIR, para você não excluir por engano.' }) +
+      '</div>' +
+      '<p class="t12 mut" role="status" style="margin:0">Falta: digitar a senha atual · digitar EXCLUIR · escolher quem passa a ser mestre em «Crônicas do Vale». ' + pin(3) + '</p>' +
+      (v === 'd'
+        ? '<div class="r" style="gap:8px"><span class="b b--s b--48 b--f">Cancelar</span>' + wfDestrutivo('Excluir minha conta', true) + '</div>'
+        : '<div class="col g6"><span class="b b--s b--48">Cancelar</span>' + wfDestrutivo('Excluir minha conta', true) + '</div>') +
+      '<p class="t12 mut2" style="margin:0">[Cancelar] vem <b>antes</b> do destrutivo no DOM (ED-06/07); no 360 os dois empilham; acima dos campos fica o alerta <code>role=alert</code> quando há erro (E22). Nada de modal (ED-26). ' + pin(4) + '</p>' +
+    '</div>',
+  five: ['«Excluir minha conta» + «Apaga a sua conta e o que é seu. <b>Não tem volta.</b> …»', '5 blocos: o que é apagado · suas mesas · o que não é apagado · quer guardar uma cópia? · confirmar', 'rolar e ler; no fim [Cancelar] e [Excluir minha conta] (desabilitado até preencher tudo)'],
+  focus: ['h1 (tabindex=-1) ao abrir — o foco fica no topo: ler antes', '← Sua conta', 'select «Quem passa a ser mestre em «Crônicas do Vale»» (só se você for mestre com outros)', 'Exportar «Crônicas do Vale» (JSON)', 'Política de Privacidade', 'Senha atual (ou E-mail da conta, na conta só-Google)', 'Mostrar', 'Digite EXCLUIR', 'Cancelar', 'Excluir minha conta (destrutivo, desabilitado até nada faltar)'],
+  beh: [
+    'Ordem fixa (ED-15): intro → «O que é apagado» (6 itens) → «Suas mesas» → «O que não é apagado» → «Quer guardar uma cópia antes?» → «Confirmar a exclusão»; o botão destrutivo vem depois de todos os blocos no DOM e exige rolar no 360.',
+    '«Suas mesas» por perfil (ED-16): mestre com outros (com select dos outros membros, nunca você) · jogador com personagem (nome do personagem) · mestre único (sem select) · sem mesas (texto) — os outros perfis estão em E23.',
+    '«O que não é apagado» com as 3 frases e [Política de Privacidade] → /privacidade (ED-21); «cópias de segurança», nunca «backup».',
+    '«Quer guardar uma cópia antes?» usa o export existente: um botão por mesa em que você é mestre; o aviso diz o que não vai; exportar não exige nada nem apaga nada (ED-22).',
+    'Confirmação em página (ED-26): <b>nenhum</b> <code>role=dialog</code>, <code>aria-modal</code> ou <code>window.confirm</code>; [Excluir minha conta] só habilita com senha (ou e-mail, na conta só-Google), EXCLUIR (trim + maiúsculas), todo select escolhido e o impacto carregado (ED-25).',
+    'A linha «Falta: …» (<code>role=status</code>) lista o que falta na ordem da copy e fica <b>vazia</b> quando nada falta; erro de campo fica colado ao campo e erro de ação vira um bloco <code>role=alert</code> acima dos campos (E22).',
+    'Ocupado: «Excluindo…» com <code>aria-busy</code> no form, campos travados e um único envio (ED-26); [Cancelar] → /conta e o voltar do navegador funcionam.',
+    '[← Sua conta] → /conta; abrir /conta/excluir por URL funciona com sessão e sem sessão cai em /entrar?voltar=/conta/excluir.'
+  ],
+  second: 'O pós-exclusão é a página pública E24 (/conta/excluida); os perfis de conta e de mesa estão em E23; os estados de confirmação em E22; a carga tem «Conferindo o que será apagado…» e, se falhar, «Não consegui conferir o que será apagado» / «Nada foi apagado. Tente de novo em instantes.» + [Tentar de novo].',
+  marks: [
+    ['1', '<b>Suas mesas</b> — um cartão por vínculo: mestre com outros (com <code>&lt;select&gt;</code> de novo mestre) → jogador com personagem → mestre único (sem select). Ordem mestre → jogador, cada um por nome (ED-16).'],
+    ['2', '<b>Quer guardar uma cópia antes?</b> — um botão por mesa em que você é mestre (export existente, como em Ajustes); o aviso diz o que não vai (ED-22).'],
+    ['3', 'Linha <b>«Falta: …»</b> (<code>role=status</code>): lista o que falta; fica vazia quando nada falta (ED-25).'],
+    ['4', 'Botão destrutivo <code>disabled</code> até senha + EXCLUIR + novo mestre; [Cancelar] vem <b>antes</b> dele no DOM (ED-06/25/26); no 360 empilham.']
+  ],
+  st: [
+    'n/a — a página sempre tem conteúdo; «sem mesas» troca os cartões por «Você não está em nenhuma mesa. Só a sua conta e seus personagens serão apagados.» (E23).',
+    '«Conferindo o que será apagado…» (esqueleto + <code>aria-busy</code>) antes dos blocos; no envio: «Excluindo…».',
+    'Carga: «Não consegui conferir o que será apagado» / «Nada foi apagado. Tente de novo em instantes.» + [Tentar de novo]; envio: senha errada, mesa mudou, 429 e 5xx em E22.',
+    'Carga: «Conferir o que será apagado precisa de conexão. Nada foi apagado.» + [Tentar de novo]; envio: «Excluir sua conta precisa de conexão. Nada foi apagado.».'
+  ],
+  mob: [A.alvoSemAbas, A.campo, A.foco, 'Em 360 o cartão vai a uma coluna e os dois botões finais empilham (largura total, 48 cada); em ≥ 720 (cartão de 560) ficam lado a lado, o destrutivo sempre por último no DOM.', 'h1 em ~96 px; h2 «O que é apagado» em ~296 px; o botão destrutivo só aparece depois de rolar — é intencional (ED-03/15).', 'Nome de mesa, membro ou personagem longo quebra com overflow-wrap:anywhere; o botão Exportar quebra em linha (nunca estoura em 360).'],
+  next: [['e22', 'E22 · Excluir minha conta — estados de confirmação'], ['e23', 'E23 · Excluir minha conta — perfis'], ['e24', 'E24 · Conta excluída'], ['e19', 'E19 · Sua conta']]
+});
+
+/* ---------- E22 · Excluir minha conta — estados de confirmação ---------- */
+S({
+  id: 'e22', n: 'E22', g: 'Conta', k: 'estado', mode: 'auth', wide: true, more: true,
+  t: 'Excluir minha conta — estados de confirmação', c: 'Excluir · confirmação (estados)',
+  r: '/conta/excluir → falta · pronto · senha errada · mesa mudou (<code>409</code>) · <code>429</code> · <code>5xx</code> · offline · enviando', w: 'Autenticado',
+  why: 'O bloco 5 e o que muda nele a cada resposta: a linha «Falta: …» e o <code>disabled</code>, o erro colado ao campo (senha), o alerta <code>role=alert</code> da ação (mesa mudou, 429, 5xx, offline) e o «Excluindo…». Em todo erro de envio: <b>«Nada foi apagado»</b>.',
+  body: () =>
+    '<p class="up">Excluir minha conta · estados</p>' +
+    '<h1 class="t22">Os estados de «Confirmar a exclusão»</h1>' +
+    '<div class="note t12"><b>1 · falta</b> — linha <code>role=status</code> «Falta: digitar a senha atual · digitar EXCLUIR · escolher quem passa a ser mestre em «Crônicas do Vale».» e [Excluir minha conta] <code>disabled</code>.</div>' +
+    '<div class="note t12"><b>2 · pronto</b> — a linha «Falta» fica <b>vazia</b> (altura reservada, nada é anunciado) e o botão habilita; Enter envia uma vez.</div>' +
+    '<div class="r" style="gap:8px;flex-wrap:wrap"><span class="b b--s b--48 b--f">Cancelar</span>' + wfDestrutivo('Excluir minha conta', false) + '</div>' +
+    wfCampo('Senha atual', '••••••••••', { senha: true, erro: 'Senha atual incorreta.', dica: 'Sua senha atual.' }) +
+    '<div class="note t12">senha errada: erro colado ao campo (<code>aria-invalid</code> + <code>aria-describedby</code>), foco no campo, senha selecionada; EXCLUIR e o select preservados.</div>' +
+    wfAlerta('A mesa mudou', 'A mesa mudou desde que você abriu esta página. Nada foi apagado. Confira de novo o que vai acontecer.', '<div class="r" style="margin-top:6px;flex-wrap:wrap"><span class="b b--s b--48">Conferir de novo</span></div><div class="t12 mut2" style="margin-top:4px">mesa mudou · senha limpa, EXCLUIR preservado, select em «— Escolha —» · foco no bloco · se o escolhido saiu: «{Nome} não é mais membro de «{mesa}». Escolha outra pessoa.»</div>') +
+    wfAlertaUnico('Muitas tentativas. Aguarde 12 s e tente de novo.', '<div class="t12 mut2" style="margin-top:4px">429 · botão que disparou <code>disabled</code> até zerar; a contagem não anuncia cada segundo; [Conferir de novo] e [Cancelar] continuam disponíveis.</div>') +
+    wfAlerta('Não foi possível excluir', 'Não consegui excluir sua conta agora. Nada foi apagado. Tente de novo em instantes.', '<div class="t12 mut2" style="margin-top:4px">5xx/rede · foco no bloco · EXCLUIR, e-mail e escolhas preservados; a senha fica vazia; o botão volta a habilitar.</div>') +
+    wfAlertaUnico('Excluir sua conta precisa de conexão. Nada foi apagado.', '<div class="t12 mut2" style="margin-top:4px">offline no envio · não enfileira e não finge; ao voltar o sinal, o próprio botão tenta de novo.</div>') +
+    '<div class="note t12"><b>enviando</b> — botão «Excluindo…» (giro + texto, <code>aria-busy</code> no form), campos travados (legíveis), [Cancelar] inerte; um clique duplo não duplica o envio.</div>' +
+    '<div class="col g6" style="opacity:.42"><div class="fld"><small>Senha atual</small><span>••••••••••</span></div><div class="fld"><small>Digite EXCLUIR</small><span>EXCLUIR</span></div></div>',
+  five: ['«Excluir minha conta · estados»', 'falta · pronto · senha errada · mesa mudou · 429 · 5xx · offline · enviando', 'cada erro tem saída: [Conferir de novo], [Cancelar] ou o próprio botão; «Nada foi apagado» em todo erro de envio'],
+  focus: ['erro de campo (senha) → foco no campo, senha selecionada', 'erro de ação (mesa mudou, 429, 5xx, offline) → foco no bloco role=alert (tabindex=-1)', '429 → botão que disparou fica disabled até zerar; o resto do formulário intacto', 'enviando → o foco fica no botão e nada mais é acionável'],
+  beh: [
+    'Um <code>role=alert</code> por erro de ação, no início do bloco «Confirmar a exclusão», acima dos campos; o resto do formulário fica intacto (ED-11).',
+    '«Falta: …» (<code>role=status</code>) anuncia só quando o conjunto de pendências muda e no blur/submit — não a cada tecla (ED-11).',
+    'Ocupado: «Excluindo…», campos travados, [Cancelar] inerte, uma única requisição; a contagem do 429 só anuncia o início e o «pode tentar de novo» (ED-11/26/27).',
+    '«A mesa mudou» (ED-29): alerta + [Conferir de novo] refaz o impacto sem apagar o que foi digitado; se o novo mestre saiu, o select volta a «— Escolha —» com o erro inline.',
+    '5xx/rede (ED-28): alerta com «Nada foi apagado» e o botão volta a habilitar; a senha é limpa, o resto fica (ED-28).',
+    'Offline (ED-13): mensagem própria, sem POST e sem fila; sessão expirada → /entrar?motivo=sessao com «Sua sessão expirou. Entre de novo para continuar.» — nada foi apagado.'
+  ],
+  second: 'A página e os perfis estão em E21/E23; o pós-exclusão (200) é E24.',
+  marks: [
+    ['1', 'Linha «Falta: …» + botão desabilitado; quando nada falta a linha fica vazia e o botão habilita'],
+    ['2', 'Erro de campo (senha) fica colado ao campo; nunca vira bloco de alerta'],
+    ['3', 'Erro de ação é <code>role=alert</code> acima dos campos, com saída nomeada ([Conferir de novo])'],
+    ['4', 'Enviando: campos travados e «Excluindo…» — um único envio']
+  ],
+  st: [
+    'n/a (folha de estados).',
+    '«Excluindo…» + campos travados + <code>aria-busy</code> no form.',
+    'senha errada (inline) · mesa mudou (com [Conferir de novo]) · 429 · 5xx/rede — todos com «Nada foi apagado».',
+    '«Excluir sua conta precisa de conexão. Nada foi apagado.»'
+  ],
+  mob: [A.alvoSemAbas, A.campo, A.foco, 'Blocos de alerta na largura do cartão; [Conferir de novo] com 48; o texto quebra sem estourar em 360.'],
+  next: [['e21', 'E21 · Excluir minha conta'], ['e23', 'E23 · Excluir minha conta — perfis'], ['e24', 'E24 · Conta excluída']]
+});
+
+/* ---------- E23 · Excluir minha conta — perfis ---------- */
+S({
+  id: 'e23', n: 'E23', g: 'Conta', k: 'estado', mode: 'auth', wide: true, more: true,
+  t: 'Excluir minha conta — perfis de conta e de mesas', c: 'Excluir · perfis',
+  r: '/conta/excluir → só-Google · jogador com personagem · mestre único · sem mesas · única conta', w: 'Autenticado',
+  why: 'Os perfis que mudam os blocos 2, 4 e 5 da página E21 — e a faixa da última conta (ED-16/24/36). Cada perfil mostra só o texto do seu caso; nenhum cartão mostra e-mail de membro nem id.',
+  body: () =>
+    '<p class="up">Excluir minha conta · perfis</p>' +
+    '<h1 class="t22">Os perfis de «Excluir minha conta»</h1>' +
+    '<div class="note t12"><div class="t11 mut2 b7">A · CONTA SÓ-GOOGLE (SEM SENHA) ' + pin(1) + '</div>' + wfCampo('E-mail da conta', 'leo@exemplo.com', { dica: 'Digite o e-mail da sua conta: <b>leo@exemplo.com</b>.' }) + '<div class="mut2" style="margin-top:2px">o campo A vira E-mail da conta, com o eco na ajuda: <b>nenhum</b> campo de senha e nenhuma ida ao Google (ED-24)</div></div>' +
+    '<div class="note t12"><div class="t11 mut2 b7">B · JOGADOR COM PERSONAGEM ' + pin(2) + '</div><div class="t14">Em «Mesa do Rafa» você é <b>jogador</b>. Você sai da mesa; seu personagem <b>Tomo</b> sai das fichas; suas mensagens e rolagens saem do feed. A mesa continua com o mestre e os outros jogadores.</div><div class="mut2" style="margin-top:2px">um cartão, sem <code>&lt;select&gt;</code></div></div>' +
+    '<div class="note t12"><div class="t11 mut2 b7">C · MESTRE ÚNICO ' + pin(3) + '</div><div class="t14">Em «One-shot» você é o <b>único membro</b>. A mesa inteira é apagada: fichas, notas, sessões, combate, convites e o feed.</div><div class="mut2" style="margin-top:2px">a mesa inteira é apagada e <b>não há</b> <code>&lt;select&gt;</code> — não há para quem passar</div></div>' +
+    '<div class="note t12"><div class="t11 mut2 b7">D · SEM MESAS ' + pin(4) + '</div><div class="t14">Você não está em nenhuma mesa. Só a sua conta e seus personagens serão apagados.</div><div class="mut2" style="margin-top:2px">nenhum cartão e nenhum export</div></div>' +
+    '<div class="note t12"><div class="t11 mut2 b7">E · ÚNICA CONTA DO MESTRAL (<code>onlyUser=true</code>) ' + pin(5) + '</div><div class="t14">Você é a única conta do Mestral. Depois de excluir, o app volta ao primeiro acesso — você pode criar outra conta quando quiser.</div><div class="mut2" style="margin-top:2px">faixa <code>role=status</code> no topo de «Suas mesas» · depois de excluir, /entrar cai em /primeiro-acesso e E24 mostra a linha do primeiro acesso (ED-36)</div></div>',
+  five: ['«Excluir minha conta · perfis»', 'só-Google (e-mail da conta) · jogador com personagem · mestre único · sem mesas · única conta', 'cada perfil muda só o texto do seu bloco; o botão e a confirmação são os de E21'],
+  focus: ['só-Google → E-mail da conta → Digite EXCLUIR → Cancelar → Excluir minha conta (sem [Mostrar])', 'mestre com outros → o select de mestre entra entre [← Sua conta] e [Exportar «…» (JSON)]', 'mestre único → sem select: o foco vai de [← Sua conta] direto para [Exportar «One-shot» (JSON)]', 'sem mesas → sem cartões e sem export: nada novo no Tab'],
+  beh: [
+    'Cada perfil traz só o texto do seu caso (ED-16): jogador mostra o nome do personagem; mestre único diz «a mesa inteira é apagada: …» e não tem select; sem mesas mostra um parágrafo e nenhum cartão.',
+    'Conta só-Google (ED-24): o campo A é «E-mail da conta» (<code>type=email</code>, <code>autocomplete=off</code>, <code>inputmode=email</code>, <code>autocapitalize=none</code>, <code>spellcheck=false</code>) com a ajuda «Digite o e-mail da sua conta: {e-mail}.»; e-mail diferente → «O e-mail não confere com esta conta.» inline.',
+    'Conta com senha e Google usa a senha (sem campo de e-mail); conta só-Google não tem campo de senha e não chama o Google.',
+    'Mestre único: a mesa inteira é apagada em cascata (fichas, notas, sessões, combate, convites e o feed), sem escolha de novo mestre.',
+    'Última conta (ED-36): faixa <code>role=status</code> no topo de «Suas mesas» — «Você é a única conta do Mestral…»; depois do 200, /entrar cai em /primeiro-acesso e E24 ganha a linha do primeiro acesso.',
+    'Ordem dos cartões: mestre primeiro, depois jogador, cada um por nome; nenhum cartão mostra e-mail de membro nem id.'
+  ],
+  second: 'A página E21; os estados de confirmação em E22; o pós-exclusão em E24 (com a linha onlyUser).',
+  marks: [
+    ['1', 'Conta só-Google: ajuda com o e-mail da conta no campo — sem campo de senha'],
+    ['2', 'Jogador com personagem: traz o nome do personagem e as 3 frases; sem select'],
+    ['3', 'Mestre único: «a mesa inteira é apagada: …» e nenhum select'],
+    ['4', 'Sem mesas: só o parágrafo; sem cartões e sem o bloco de cópia'],
+    ['5', 'Última conta: faixa role=status no topo de «Suas mesas»']
+  ],
+  st: [
+    'n/a (folha de perfis); o «sem mesas» é o perfil D, não um vazio de tela.',
+    'cada perfil carrega o impacto antes de desenhar os blocos: «Conferindo o que será apagado…» (<code>aria-busy</code>).',
+    '«Não consegui conferir o que será apagado» / «Nada foi apagado. Tente de novo em instantes.» + [Tentar de novo].',
+    '«Conferir o que será apagado precisa de conexão. Nada foi apagado.» + [Tentar de novo].'
+  ],
+  mob: [A.alvoSemAbas, A.campo, A.foco, 'Mensagens longas e nomes de mesa quebram sem estourar em 360; o <code>&lt;select&gt;</code> não estoura o cartão (rótulo visível, opção truncada).'],
+  next: [['e21', 'E21 · Excluir minha conta'], ['e22', 'E22 · Excluir minha conta — estados de confirmação'], ['e24', 'E24 · Conta excluída']]
+});
+
+/* ---------- E24 · Conta excluída (SC-03, tela final pública) ---------- */
+S({
+  id: 'e24', n: 'E24', g: 'Conta', k: 'tela', mode: 'auth', wide: true,
+  t: 'Conta excluída — tela final pública (SC-03)', c: 'Conta excluída',
+  r: '/conta/excluida', w: 'Público (sem sessão)',
+  why: 'Tela final depois da exclusão, pública e que sobrevive a F5 (ED-31): fora do shell, sem dado do usuário além do e-mail ecoado e sem nada que sugira desfazer. O eco do e-mail e a linha da última conta (<code>onlyUser</code>) vêm da memória: somem após F5.',
+  body: () =>
+    '<p class="up">Mestral</p>' +
+    '<h1 class="t22">Sua conta foi excluída</h1>' +
+    '<p class="t14">Apagamos sua conta e o que era seu. Você saiu de todas as mesas e de todos os aparelhos.</p>' +
+    '<div class="note" style="border-style:solid;border-color:#1b1b1b;background:#fff"><div class="t13">Se você ainda usa o e-mail leo@exemplo.com, mandamos uma confirmação para lá. ' + pin(1) + '</div><div class="t12 mut2" style="margin-top:2px">role=status (informativo) · só quando veio da exclusão com emailSent=true · some após F5</div></div>' +
+    '<div class="note t12"><span>Como esta era a única conta do Mestral, daqui em diante o app vai pedir o primeiro acesso. ' + pin(2) + '</span><div class="mut2" style="margin-top:2px">onlyUser=true · some após F5</div></div>' +
+    '<p class="t14">Não guardamos cópia para recuperar depois. Se quiser voltar, crie uma conta nova — ela começa vazia.</p>' +
+    '<span class="b b--p b--48" style="width:100%">Entrar ' + pin(3) + '</span>' +
+    wfLink('Quero criar outra conta') +
+    '<p class="t12 mut2"><span class="b--g t13">Licença e créditos</span></p>',
+  five: ['«Sua conta foi excluída»', 'corpo 1 + eco do e-mail e linha da única conta (se houver) + corpo 4', '[Entrar] (única ação primária) · «Quero criar outra conta» (link)'],
+  focus: ['h1 (tabindex=-1) ao abrir', 'Entrar', 'Quero criar outra conta', 'Licença e créditos'],
+  beh: [
+    'Copy §3 nesta ordem: corpo 1 → eco do e-mail (se veio da exclusão com <code>emailSent=true</code>) → linha da única conta (<code>onlyUser=true</code>) → corpo 4.',
+    'O eco e a linha do <code>onlyUser</code> vêm da memória da navegação: após F5 a tela continua igual <b>sem</b> eles (ED-31); o e-mail é o único dado do usuário mostrado.',
+    'Pública: abre sem sessão (aba anônima) e não pede login para «confirmar»; nada sugere desfazer e não há link de volta à conta (ED-31/32).',
+    '[Entrar] → /entrar (48); «Quero criar outra conta» → /criar-conta (44); [Licença e créditos] → /licenca (44).',
+    'Foco ao abrir: o <code>h1</code>; a exclusão encerrou as sessões de todos os aparelhos e o cookie não existe mais (ED-30).'
+  ],
+  second: 'Quem quiser voltar cria uma conta nova em E3 (/criar-conta) — ela começa vazia; entrar é E2 (/entrar). A confirmação por e-mail é enviada uma vez, sem link de retorno à conta (ED-32).',
+  marks: [
+    ['1', 'Eco do e-mail: some após F5 (só com emailSent=true)'],
+    ['2', 'Linha do primeiro acesso: só com onlyUser=true; some após F5'],
+    ['3', '[Entrar] é a única ação primária (48); «Quero criar outra conta» é link (44)']
+  ],
+  st: [
+    'n/a — o corpo sempre existe; sem o eco e a linha da única conta (após F5) a tela só fica mais curta.',
+    'n/a — tela estática: desenha com o que veio da exclusão, sem chamada.',
+    'n/a — não há ação de rede; [Entrar] e «Quero criar outra conta» levam aos estados próprios de E2/E12 e E3/E17.',
+    'A tela abre offline; [Entrar] e «Quero criar outra conta» dizem «precisa de conexão» nas telas de destino.'
+  ],
+  mob: [A.alvoSemAbas, A.foco, 'h1 em ~96 px e [Entrar] antes de 400 px; corpo em uma coluna; e-mail e nomes quebram sem estourar em 360.', 'Um só botão primário (48, largura total); links de 44 empilhados; sem barra de abas.'],
+  next: [['e2', 'E2 · Entrar'], ['e3', 'E3 · Criar conta'], ['e13', 'E13 · Licença e créditos']]
 });
 
 /* ============================================================
@@ -3999,6 +4333,18 @@ S({
       '<div class="r rw" style="gap:6px"><span class="b b--s">Rever apontamentos desta aba</span><span class="b b--s">Primeiros passos da mesa (mestre)</span></div>' +
       '<p class="t12 mut2">Reexibe a frase de primeiro uso da aba; para o mestre, reabre o cartão «Próximo passo» se ainda faltar passo.</p>' +
     '</div>' +
+    '<div class="sec" id="a1-conta">' +
+      '<h3>Sua conta</h3>' +
+      '<div class="card soft">' +
+        '<div class="r" style="gap:10px"><span class="ava" aria-hidden="true">L</span><div class="grow"><b class="t15">Léo</b><div class="t12 mut">leo@exemplo.com</div></div></div>' +
+        '<div class="r" style="gap:6px;flex-wrap:wrap">' +
+          '<span class="b b--s b--48">Sua conta ' + pin(1) + '</span>' +
+          '<span class="b b--s b--48">Trocar senha</span>' +
+          '<span class="b b--s b--48">Sair da conta</span>' +
+        '</div>' +
+        '<p class="t12 mut2" style="margin:0"><b>Delta ED-01/02:</b> [Sua conta] → /conta (secundário, 48) antes de [Trocar senha] e [Sair da conta]. <b>Nenhum controle de exclusão aqui</b> — a exclusão só existe em «Sua conta» (E19).</p>' +
+      '</div>' +
+    '</div>' +
     '<div class="sec">' +
       '<h3>Glossário de mesa</h3>' +
       '<dl class="gloss">' + GLOSS.map((g) => '<dt>' + g[0] + '</dt><dd>' + g[1] + '</dd>').join('') + '</dl>' +
@@ -4007,8 +4353,8 @@ S({
       '<h3>Licença e créditos</h3>' +
       '<p class="t13">SRD 5.2.1 © Wizards of the Coast · CC BY 4.0 → <span class="danger">Licença e créditos</span> (página pública).</p>' +
     '</div>',
-  five: ['«Ajuda»', '5 seções: Este dispositivo (Aparência) · Como usar · Rever apontamentos · Glossário · Licença', 'Aparência: Escuro (padrão) | Claro; «Rever apontamentos desta aba»'],
-  focus: ['← Voltar → ? → ⚙', 'Aparência: Escuro → Claro (44×44; Enter/Espaço; ←/→ movem)', 'cartões «Como usar» (leitura)', 'Rever apontamentos desta aba → Primeiros passos da mesa (mestre)', 'Glossário (leitura)', 'Licença e créditos'],
+  five: ['«Ajuda»', '6 seções: Este dispositivo (Aparência) · Como usar · Rever apontamentos · Sua conta · Glossário · Licença', 'Aparência: Escuro (padrão) | Claro; «Rever apontamentos desta aba»; [Sua conta] na Ajuda'],
+  focus: ['← Voltar → ? → ⚙', 'Aparência: Escuro → Claro (44×44; Enter/Espaço; ←/→ movem)', 'cartões «Como usar» (leitura)', 'Rever apontamentos desta aba → Primeiros passos da mesa (mestre)', 'Sua conta → Trocar senha → Sair da conta', 'Glossário (leitura)', 'Licença e créditos'],
   beh: [
     'Conteúdo local: funciona offline; só o link «Licença e créditos» busca a rota pública (E6).',
     '«Rever apontamentos desta aba» religa o apontamento da aba de onde você veio; «Primeiros passos da mesa» (mestre) reabre o cartão «Próximo passo» se ainda faltar passo.',
@@ -4016,9 +4362,13 @@ S({
     'O «?» do cabeçalho (44×44) existe em todas as abas e em todos os papéis; esta tela não é uma aba (não tem item na barra).',
     'Nunca modal; ao abrir, o foco vai para o título «Ajuda»; «←» devolve o foco ao «?».',
     'Tema claro existe; escuro é o padrão (ADR-0009). «Aparência» (Ajuda → Este dispositivo) troca entre Escuro e Claro em 1 toque; a escolha persiste no dispositivo (localStorage · mestral.tema) e é aplicada antes do paint; não vai para o servidor, não é preferência de campanha e não depende de hover. Nada de tema automático pelo SO.',
-    'O controle de tema fica em Ajuda, e não no cabeçalho: não compete com ?/⚙ nem com a ação principal, não cria 6ª aba e o bloco «Este dispositivo» é o primeiro da tela, acima da dobra em 360×800 (polegar alcança após 1 toque no «?» do cabeçalho).'
+    'O controle de tema fica em Ajuda, e não no cabeçalho: não compete com ?/⚙ nem com a ação principal, não cria 6ª aba e o bloco «Este dispositivo» é o primeiro da tela, acima da dobra em 360×800 (polegar alcança após 1 toque no «?» do cabeçalho).',
+    '<b>Delta ED-01/02:</b> o bloco «Sua conta» (Conta) ganha <b>[Sua conta]</b> → /conta (secundário, 48) antes de [Trocar senha] e [Sair da conta]; é a porta de dentro da mesa (Ajuda → [Sua conta] → [Excluir minha conta] = 3 toques) e <b>não há botão de excluir na Ajuda</b>.'
   ],
-  second: '«Licença e créditos» é pública (E6). O glossário e os cartões são apenas leitura.',
+  second: '«Licença e créditos» é pública (E6). O glossário e os cartões são apenas leitura. A conta mora em E19 (/conta), fora do shell; a exclusão é E21 (/conta/excluir).',
+  marks: [
+    ['1', '<b>Delta:</b> [Sua conta] → /conta (secundário, 48) no bloco «Sua conta» da Ajuda, antes de [Trocar senha] e [Sair da conta]; nenhum controle de exclusão aqui (ED-01/02)']
+  ],
   st: [
     'n/a (conteúdo local).',
     'n/a (conteúdo local).',

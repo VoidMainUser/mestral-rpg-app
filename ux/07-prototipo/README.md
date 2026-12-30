@@ -38,11 +38,12 @@ No topo de todas as telas há uma faixa de 56 px com dois botões — **Demo** (
 | **Estado da tela atual** | `Normal` · `Carregando` · `Erro` · `Vazio` | Troca o estado da tela aberta (esqueleto, alerta com «Tentar de novo», estado vazio com CTA). Vale para a aba atual; «Recarregar»/«Tentar de novo» voltam ao normal. |
 | **Aparência** | `Escuro` · `Claro` | Mesma chave do app (`localStorage · mestral.tema`), aplicada antes do paint. O controle oficial do app fica em **Ajuda → Este dispositivo → Aparência**. |
 | **Abertura (splash)** | **Rever splash (cold start)** | Reexibe o splash de abertura sem recarregar (o real aparece só ao abrir o app, 1× por sessão — `sessionStorage · mestral.splash.visto`). Some em ~1 s ou com toque/clique/Enter/Esc. |
+| **Exclusão de conta (E3)** | Perfil: `Padrão (mestre com outros)` · `Só Google` · `Mestre único` · `Sem mesas` · `Única conta`; erro simulado do envio: `Sem erro` · `409` · `429` · `5xx` | Troca o que o impacto de `#/conta` e `#/conta/excluir` mostra (um cartão de mesa por vínculo, o campo de senha ou de e-mail, a faixa de única conta). O erro simulado vale para o próximo envio (uma vez); senha errada e e-mail que não confere são validados de verdade (senha da demo: `mesa-forte-2026`). O papel (Mestre/Jogador) vem de «Papel na mesa». |
 | **Eventos e dados** | Simular «nova versão» · Simular fala de outro jogador · Oferta de instalação · Reiniciar dados de exemplo · Zerar (primeiro uso) | Demonstram banner de nova versão, evento de outro membro chegando, banner de instalação do PWA, reset e estado inicial de primeira vez. |
 
-### Roteiro (13 passos)
+### Roteiro (14 passos)
 
-Abre um diálogo com o roteiro da noite em 12 paradas; cada botão prepara os dados (quando precisa) e leva à tela do passo:
+Abre um diálogo com o roteiro da noite em 14 paradas; cada botão prepara os dados (quando precisa) e leva à tela do passo:
 
 1. **Primeiro uso do mestre** — setup (E1) → campanha (E7/E8) → convite (G2) → primeira ficha por template (F6), guiado pelo cartão «Próximo passo» (3 passos com `is-feito`/`is-atual`).
 2. **Jogador entra pelo convite e abre a ficha** — visitante vê a prévia do convite (E4), aceita criando a conta (E5), cai na Mesa e abre Ficha (vazia → «Criar personagem»).
@@ -57,12 +58,13 @@ Abre um diálogo com o roteiro da noite em 12 paradas; cada botão prepara os da
 11. **Ajuda de primeiro uso, dispensar, reabrir e tema** — apontamentos por aba, «?» reabre, «Próximo passo» na mesa nova, Aparência (Escuro padrão · Claro) em Ajuda → Este dispositivo.
 12. **Splash de abertura (cold start)** — rever o splash real: símbolo (hexágono `#i-dado`) + «Mestral» ao centro, fundo do tema do dispositivo, auto-dispensa ≤ ~1,2 s, toque/clique/Enter/Esc dispensam, `prefers-reduced-motion` sem animação; o app continua montado por baixo (nunca bloqueia).
 13. **Entrar, criar conta e recuperar a senha (Auth v2)** — sai para `#/entrar`: «Continuar com o Google» (simulado — fora do protótipo) + e-mail e senha com [Mostrar]. «Criar conta» → «Verifique seu e-mail» (resposta uniforme, com ou sem conta). «Esqueci minha senha» → «Verifique seu e-mail» → «Abrir o link do e-mail (simulação)» → nova senha → `#/entrar?motivo=senha`. `#/redefinir-senha?token=expirado` e sem token mostram «Este link não vale mais» / «Link incompleto». Ajuda → Sua conta → [Trocar senha] abre `#/trocar-senha`.
+14. **Excluir a própria conta (E1/E2)** — Minhas campanhas → [Sua conta] (ou `?` Ajuda → Sua conta) → [Excluir minha conta]: o aviso completo em página (o que é apagado · suas mesas com o select de quem passa a ser mestre · o que não é apagado · exportar a cópia · confirmar com senha/e-mail + EXCLUIR) → tela final «Sua conta foi excluída». Em **Demo → Exclusão de conta (E3)** troque o perfil (só Google, mestre único, sem mesas, única conta) e o erro (409, 429, 5xx). **Nunca há diálogo no caminho** (ED-26).
 
 ---
 
 ## Índice de telas e rotas
 
-A rota vive no hash (`#/...`), é recarregável e o botão voltar do navegador funciona. Rota desconhecida cai em **404** («Página não encontrada» + «Ir para Minhas campanhas»). Total: **42 rotas + 404**.
+A rota vive no hash (`#/...`), é recarregável e o botão voltar do navegador funciona. Rota desconhecida cai em **404** («Página não encontrada» + «Ir para Minhas campanhas»). Total: **47 rotas + 404**.
 
 ### Acesso e campanhas (shell público, sem abas)
 
@@ -82,6 +84,10 @@ A rota vive no hash (`#/...`), é recarregável e o botão voltar do navegador f
 | `#/licenca` | Licença e créditos (SRD 5.2.1 · CC BY 4.0; o crédito é link de texto, não carrega nada). |
 | `#/campanhas` | Minhas campanhas (E6/E7): lista com papel, nº de membros e estado; vazia → «Crie sua primeira campanha»; criar campanha (só nome); Importar. |
 | `#/campanhas/importar` | Importar campanha (JSON `mestral-campaign` v1/v2, até 8 MiB) por arquivo ou exemplo; resultado e dedupe. |
+| `#/conta` | **Sua conta (SC-01)**: identidade (avatar, nome, e-mail), como você entra, [Trocar senha], [← Minhas campanhas] e o **bloco final de perigo** [Excluir minha conta] (último bloco, nunca o 1º foco, nunca primário); estados carregando/erro/offline; rodapé Privacidade · Termos. |
+| `#/conta/excluir` | **Excluir minha conta (SC-02)**: 5 blocos em página (o que é apagado · suas mesas com select por mesa de mestre · o que não é apagado · exportar a cópia · confirmar com senha/e-mail + EXCLUIR, linha «Falta: …» e botão travado até não faltar nada). Erros: senha errada/e-mail (inline), 409 «A mesa mudou» + [Conferir de novo], 429 (12 s), 5xx, offline. **Sem diálogo/modal** (ED-26). |
+| `#/conta/excluida` | **Conta excluída (SC-03)**, pública: h1, selo ✓, corpo, eco do e-mail e linha da única conta (só em memória — somem no F5), [Entrar] e «Quero criar outra conta». |
+| `#/privacidade` · `#/termos` | Resumo público do protótipo dos textos legais (§6 Retenção e encerramento, §7 Seus direitos, Termos §6) com o caminho «Sua conta → Excluir minha conta». |
 
 ### Shell da campanha (`:id` = id da campanha; abas Mesa · Ficha · Combate · Caderno · Biblioteca + ⚙ Campanha + ? Ajuda)
 
@@ -180,6 +186,17 @@ Fora de escopo do produto (não existem aqui, por decisão do dono — ADR-0005)
 - **Marcação:** `authShell()` usa as classes de `ux\14-auth-ui\css\auth-ui.css` (`.ms-auth`, `.ms-auth__cartao`, `.ms-auth-topo`, `.ms-btn-google`, `.ms-campo-senha`, `.ms-req-senha`, `.ms-alerta`, `.ms-esqueleto`…) e os 10 tokens novos; a troca 360 ↔ cartão é `@container (min-width:720px)`.
 - **Simulado:** o Google é **simulado — fora do protótipo** (o botão exibe aviso e não navega); a redefinição é um token local (`#/esqueci-senha` gera `#/redefinir-senha?token=…`, e `?token=exemplo-valido` já funciona); o «link do e-mail» é o atalho «Abrir o link do e-mail (simulação)»; o cooldown do reenvio é de 30 s; o código do mestre (Campanha → Membros) continua aceito como token em `#/redefinir-senha`.
 - **Medido (Chromium headless, 360×800 e 1280×720, 2 temas):** 0 erro, 0 overflow; 0 controles < 44 px em `#/entrar`, `#/criar-conta`, `#/criar-conta/enviado`, `#/esqueci-senha`, `#/esqueci-senha/enviado`, `#/redefinir-senha?token=exemplo-valido`, `#/confirmar-email?token=expirado`, `#/primeiro-acesso`, `#/trocar-senha`; contraste de texto mínimo 6,53:1 (escuro) e 5,11:1 (claro).
+
+## Exclusão de conta no protótipo (E3 — E1/E2 aplicados)
+
+- **Rotas novas (5):** `#/conta`, `#/conta/excluir`, `#/conta/excluida` (pública) e o resumo público `#/privacidade` · `#/termos`; `#/campanhas` ganhou [Sua conta] antes de [Sair] e `#/c/:id/ajuda` ganhou [Sua conta] no bloco «Sua conta». Total **47 rotas + 404**.
+- **Fluxo em página (ED-26):** `#/conta` → `#/conta/excluir` → `#/conta/excluida`, sem `[role=dialog]`, `[aria-modal]` ou `window.confirm` no caminho (medido: 0 no DOM de SC-02).
+- **SC-01:** identidade, forma de entrar, [Trocar senha] (única ação principal), [← Minhas campanhas] e o bloco final de perigo com «Não tem volta.» e [Excluir minha conta] (último bloco, nunca o 1º foco).
+- **SC-02:** os 5 blocos (o que é apagado · suas mesas · o que não é apagado · exportar a cópia · confirmar a exclusão). «Suas mesas» é calculado do estado da demo (um cartão por vínculo: mestre com outros → `<select>` só com os outros membros; mestre único → aviso de cascata sem select; jogador → nome do personagem). A linha `role="status"` «Falta: …» lista o que falta na ordem do E1 e fica **vazia** quando nada falta; o botão destrutivo fica `disabled` até não faltar nada; [Cancelar] vem antes no DOM.
+- **Erros simulados:** senha errada → inline «Senha atual incorreta.» (validação real contra a senha da demo `mesa-forte-2026`); só-Google → campo «E-mail da conta» e inline «O e-mail não confere com esta conta.»; `409` → «A mesa mudou» + [Conferir de novo]; `429` → «Muitas tentativas. Aguarde 12 s…» com o botão contando; `5xx` → «Não foi possível excluir» + «Nada foi apagado»; offline (chip Rede) → «Excluir sua conta precisa de conexão. Nada foi apagado.».
+- **SC-03:** pública, sobrevive ao F5 **sem** o e-mail ecoado e sem a linha da única conta (ficam só em memória, como manda o ED-31); [Entrar] 48 px e «Quero criar outra conta». Com `onlyUser`, `setupFeito` volta a `false` e `#/entrar` cai em `#/primeiro-acesso` (ED-36).
+- **Demo → Exclusão de conta (E3):** perfis `Padrão · Só Google · Mestre único · Sem mesas · Única conta` e erros `Sem erro · 409 · 429 · 5xx`. O papel (Mestre/Jogador) vem de «Papel na mesa» (jogador = Rafa, com a ficha Lira).
+- **Medido (Chromium headless, 360×800 e 1280×720, 2 temas, 3 rotas):** 0 erro de console; 0 overflow horizontal; 0 alvos < 44 px (7–12 controles por rota); contraste de texto mínimo **5,93:1** (escuro e claro) e 0 falhas; `node --check` OK.
 
 ## Conferência (o que foi medido)
 
