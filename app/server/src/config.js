@@ -71,6 +71,22 @@ export function loadConfig(env = process.env) {
   const wsMaxSocketsPerUser = positiveOr(env.WS_MAX_SOCKETS_PER_USER, 12)
   const wsMaxSocketsPerIp = positiveOr(env.WS_MAX_SOCKETS_PER_IP, 50)
   const logLevel = env.LOG_LEVEL || 'info'
+  // D1 (dominio proprio mestral-rpg.com.br): origem canonica. Vazia = desligado
+  // (comportamento anterior). Quando definida, GET/HEAD no host `www.<apex>`
+  // sao redirecionados 301 para a origem canonica; /api e /ws nunca sao
+  // redirecionados. Valor invalido nao derruba o boot: o recurso fica off.
+  let canonicalOrigin = ''
+  let canonicalHost = ''
+  if (env.CANONICAL_ORIGIN) {
+    try {
+      const parsed = new URL(env.CANONICAL_ORIGIN)
+      canonicalOrigin = parsed.origin
+      canonicalHost = parsed.hostname.toLowerCase()
+    } catch {
+      canonicalOrigin = ''
+      canonicalHost = ''
+    }
+  }
 
   return Object.freeze({
     port,
@@ -101,6 +117,8 @@ export function loadConfig(env = process.env) {
     wsMaxSocketsPerUser,
     wsMaxSocketsPerIp,
     logLevel,
+    canonicalOrigin,
+    canonicalHost,
     bodyLimit: BODY_LIMIT,
     maxUploadBytes: MAX_UPLOAD_BYTES,
   })

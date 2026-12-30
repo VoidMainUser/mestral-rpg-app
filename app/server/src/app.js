@@ -196,6 +196,25 @@ export async function buildApp({ db, config, logger = false, rng } = {}) {
     request.startTime = process.hrtime.bigint()
     reply.header('x-request-id', request.id)
     const pathname = pathnameOf(request.url)
+    // D1 (dominio proprio): www.<apex> -> apex por 301 em GET/HEAD de
+    // navegacao. /api e /ws NAO redirecionam: POST de API seguido de 301
+    // quebraria a checagem de Origin (Host do apex x Origin do www) e o
+    // handshake do WS. O host *.fly.dev tambem fica servindo direto (alias;
+    // PWAs instalados e smoke/e2e apontam para ele).
+    if (
+      config.canonicalHost &&
+      (request.method === 'GET' || request.method === 'HEAD') &&
+      !pathname.startsWith('/api') &&
+      pathname !== '/ws'
+    ) {
+      const rawHost = request.headers.host
+      const reqHost =
+        typeof rawHost === 'string' ? rawHost.split(':')[0].toLowerCase() : ''
+      if (reqHost === `www.${config.canonicalHost}`) {
+        reply.code(301).header('location', `${config.canonicalOrigin}${request.url}`)
+        return reply.send()
+      }
+    }
     if (MUTATING_METHODS.has(request.method) && pathname.startsWith('/api')) {
       if (!checkMutationOrigin(request, config)) {
         return reply.code(403).send({ error: 'forbidden' })

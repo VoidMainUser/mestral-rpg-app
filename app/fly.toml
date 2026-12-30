@@ -15,6 +15,9 @@ primary_region = "iad"
   BACKUPS_DIR = "/data/fase-b/backups"
   COOKIE_SECURE = "true"
   LOG_LEVEL = "info"
+  # D1: dominio proprio canonico. www.mestral-rpg.com.br -> 301 para o apex
+  # (GET/HEAD fora de /api e /ws); mestral-rpg.fly.dev segue como alias.
+  CANONICAL_ORIGIN = "https://mestral-rpg.com.br"
 
 [mounts]
   source = "mestral_data"
