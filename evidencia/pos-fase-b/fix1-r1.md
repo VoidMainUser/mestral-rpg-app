@@ -52,8 +52,11 @@
 
 ## 6 · Publicação
 
-- `git push origin main` (ff); Pages conferido por HTTP nas 5 URLs (ver fechamento do card / comentário no kanban).
-- Árvore de trabalho: só untracked de terceiros (`.tmp-p3-pyramid/`, `ux\20-landing-ui/`), não tocados.
+- **Commit:** `5192e5b` — `docs(ux): ajustes da revisao R1 (convite por e-mail)` — em `origin/main` (ff: `a99e80f..5192e5b`).
+- **Pages:** run `pages build and deployment` do `5192e5b` → **completed success**. As 5 URLs respondem **200**:
+  - `/` → 200 · `/ux/04-wireframes/` → 200 · `/ux/05-design-system/` → 200 · `/ux/06-mockups/` → 200 · `/ux/07-prototipo/` → 200.
+- **Conteúdo servido = HEAD:** `/ux/04-wireframes/` traz **`FIX1/REV2-04` (3×)** e **«Ponteiro: mesma rota» (2×)**; `/ux/05-design-system/` traz **`c50-iv-e1`** e **`FIX1/REV2-05`**; `/ux/06-mockups/` traz **«desenho único em IV-03»** e **`FIX1/REV2-04` (2×)**; `/ux/07-prototipo/` sem mudança (não foi tocado). **`pages_ok = true`.**
+- Árvore de trabalho: só untracked de terceiros (`.tmp-p3-pyramid/`, `ux\20-landing-ui/`), não tocados — nada pendente do FIX1.
 
 ## SOURCES
 
