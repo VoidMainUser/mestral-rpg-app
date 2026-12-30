@@ -1,10 +1,10 @@
 // Catálogo/NPC compartilhado, sessões, export/import (round-trip real pela UI),
 // tema claro (Ajuda → Aparência, persiste no reload), offline fila→reconexão.
-import { test, expect, dismissSplash, expectNoHorizontalOverflow } from '../helpers/fixtures.mjs'
+import { test, expect, dismissSplash, expectNoHorizontalOverflow, gotoRetry } from '../helpers/fixtures.mjs'
 
 test.describe('biblioteca, caderno, transferência', () => {
   test('catálogo busca Goblin, abre registro com crédito e guarda na biblioteca do GM', async ({ gmPage, state }) => {
-    await gmPage.goto(`/c/${state.campaignId}/biblioteca`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(gmPage, `/c/${state.campaignId}/biblioteca`, {})
     await dismissSplash(gmPage)
     await expect(gmPage.getByRole('heading', { name: 'Catálogo' })).toBeVisible({ timeout: 15_000 })
     await gmPage.getByPlaceholder(/Nome em inglês/).fill('goblin')
@@ -13,26 +13,32 @@ test.describe('biblioteca, caderno, transferência', () => {
     await gmPage.getByText(/Goblin Boss/).first().click()
     await expect(gmPage.getByRole('heading', { name: /Goblin Boss/ })).toBeVisible({ timeout: 15_000 })
     await expect(gmPage.getByText(/CC BY/).first()).toBeVisible()
-    await gmPage.getByRole('button', { name: /Guardar na minha biblioteca/ }).click()
+    // “Guardar” pode já estar guardado por teste anterior na mesma corrida
+    // compartilhada (ex.: 06-privacidade grava goblin-boss): aceita os dois
+    // estados terminais do fluxo catálogo→biblioteca.
+    const btnGuardar = gmPage.getByRole('button', { name: /Guardar na minha biblioteca/ })
+    if (await btnGuardar.isVisible().catch(() => false)) {
+      await btnGuardar.click()
+    }
     await expect(gmPage.getByText(/Já está na sua biblioteca|Abrir na Minha biblioteca/).first()).toBeVisible({ timeout: 15_000 })
     await expectNoHorizontalOverflow(gmPage)
   })
 
   test('sessão registrada pelo GM aparece na crônica (jogador lê)', async ({ gmPage, playerPage, state }) => {
     const titulo = `Sessão E2E ${Date.now()}`
-    await gmPage.goto(`/c/${state.campaignId}/caderno/sessoes/nova`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(gmPage, `/c/${state.campaignId}/caderno/sessoes/nova`, {})
     await dismissSplash(gmPage)
     await gmPage.getByLabel(/Título/).fill(titulo)
     await gmPage.getByLabel(/Resumo/).fill('resumo da noite e2e')
     await gmPage.getByRole('button', { name: /Salvar sessão/ }).click()
     await expect(gmPage.getByRole('heading', { name: titulo })).toBeVisible({ timeout: 15_000 })
-    await playerPage.goto(`/c/${state.campaignId}/caderno/sessoes`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(playerPage, `/c/${state.campaignId}/caderno/sessoes`, {})
     await dismissSplash(playerPage)
     await expect(playerPage.getByText(titulo).first()).toBeVisible({ timeout: 15_000 })
   })
 
   test('export baixa JSON v2 sem sussurros e import recria a campanha (round-trip UI)', async ({ gmPage, state }) => {
-    await gmPage.goto(`/c/${state.campaignId}/campanha/ajustes`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(gmPage, `/c/${state.campaignId}/campanha/ajustes`, {})
     await dismissSplash(gmPage)
     const [download] = await Promise.all([
       gmPage.waitForEvent('download'),
@@ -49,7 +55,7 @@ test.describe('biblioteca, caderno, transferência', () => {
     const impPath = path + '.import.json'
     const { writeFileSync } = await import('node:fs')
     writeFileSync(impPath, raw)
-    await gmPage.goto('/campanhas/importar', { waitUntil: 'domcontentloaded' })
+    await gotoRetry(gmPage, '/campanhas/importar', {})
     await dismissSplash(gmPage)
     await gmPage.locator('input[type="file"][name="arquivo"]').setInputFiles(impPath)
     await gmPage.getByRole('button', { name: /^Importar campanha$/ }).click()
@@ -62,20 +68,20 @@ test.describe('biblioteca, caderno, transferência', () => {
 
 test.describe('tema, offline e teclado', () => {
   test('tema claro em Ajuda → Aparência persiste no reload', async ({ gmPage, state }) => {
-    await gmPage.goto(`/c/${state.campaignId}/ajuda`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(gmPage, `/c/${state.campaignId}/ajuda`, {})
     await dismissSplash(gmPage)
     await gmPage.getByRole('button', { name: /^Claro$/ }).click()
     await expect(gmPage.locator('html')).toHaveAttribute('data-tema', 'claro')
     const salvo = await gmPage.evaluate(() => localStorage.getItem('mestral.tema'))
     expect(salvo).toBe('claro')
-    await gmPage.reload({ waitUntil: 'domcontentloaded' })
+    await gmPage.reload({})
     await expect(gmPage.locator('html')).toHaveAttribute('data-tema', 'claro')
     // volta ao escuro para não vazar entre testes do mesmo contexto
     await gmPage.getByRole('button', { name: /^Escuro$/ }).click().catch(() => {})
   })
 
   test('Esc fecha diálogo e devolve o foco ao gatilho', async ({ gmPage, state }) => {
-    await gmPage.goto(`/c/${state.campaignId}/mesa`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(gmPage, `/c/${state.campaignId}/mesa`, {})
     await dismissSplash(gmPage)
     const gatilho = gmPage.getByRole('button', { name: /Destinatário:/ })
     await gatilho.click()
@@ -89,7 +95,7 @@ test.describe('tema, offline e teclado', () => {
   })
 
   test('offline enfileira mensagem e reconexão entrega 1× (sem duplicar)', async ({ gmPage, state }) => {
-    await gmPage.goto(`/c/${state.campaignId}/mesa`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(gmPage, `/c/${state.campaignId}/mesa`, {})
     await dismissSplash(gmPage)
     const texto = `offline-e2e-${Date.now()}`
     const cdp = await gmPage.context().newCDPSession(gmPage)
@@ -104,7 +110,7 @@ test.describe('tema, offline e teclado', () => {
     // prova a entrega relendo o feed numa página nova do mesmo contexto
     // (reload/goto na página com WS aberto cai com ERR_ABORTED no Chromium novo)
     const check = await gmPage.context().newPage()
-    await check.goto(`/c/${state.campaignId}/mesa`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(check, `/c/${state.campaignId}/mesa`, {})
     await dismissSplash(check)
     await expect(check.getByRole('log', { name: /Feed da mesa/ })).toBeVisible({ timeout: 20_000 })
     const ocorrencias = await check.getByText(texto).count()

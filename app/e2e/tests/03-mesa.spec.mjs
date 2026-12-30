@@ -1,10 +1,10 @@
 // Mesa: mensagem pública, sussurro GM↔jogador (e privacidade), rolagem com CD
 // (veredito), rolagem privada do GM, expressão inválida legível, filtro do feed,
 // retomada/reconexão (reload mantém eventos) e presença.
-import { test, expect, dismissSplash, expectNoHorizontalOverflow } from '../helpers/fixtures.mjs'
+import { test, expect, dismissSplash, expectNoHorizontalOverflow, gotoRetry } from '../helpers/fixtures.mjs'
 
 async function abrirMesa(page, state) {
-  await page.goto(`/c/${state.campaignId}/mesa`, { waitUntil: 'domcontentloaded' })
+  await gotoRetry(page, `/c/${state.campaignId}/mesa`, {})
   await dismissSplash(page)
   await expect(page.getByRole('log', { name: /Feed da mesa/ })).toBeVisible({ timeout: 20_000 })
 }
@@ -57,7 +57,7 @@ test.describe('mesa ao vivo', () => {
     await abrirMesa(playerPage, state)
     await expect(playerPage.getByText(segredo)).toBeVisible({ timeout: 15_000 })
     // terceiro (visitante, não-membro desta mesa) não vê o feed dela
-    await visitorPage.goto(`/c/${state.campaignId}/mesa`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(visitorPage, `/c/${state.campaignId}/mesa`, {})
     await dismissSplash(visitorPage)
     await expect(visitorPage.getByText(segredo)).toHaveCount(0)
   })
@@ -85,7 +85,7 @@ test.describe('mesa ao vivo', () => {
     }
     // Retomada: nova navegação para a mesma rota (equivalente a reconectar);
     // page.reload() cai com ERR_ABORTED no Chromium novo com WS aberto.
-    await gmPage.goto(`/c/${state.campaignId}/mesa`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(gmPage, `/c/${state.campaignId}/mesa`, {})
     await dismissSplash(gmPage)
     await expect(gmPage.getByRole('log', { name: /Feed da mesa/ })).toBeVisible({ timeout: 20_000 })
     await expect(gmPage.getByRole('textbox', { name: 'Mensagem' })).toBeVisible()

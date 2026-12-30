@@ -1,11 +1,11 @@
 // Ficha/template + V/D: 5 escolhas → ficha jogável e editável; rolar da ficha
 // (vantagem 2d20kh1 com descartado), cancelamento V+D = 1d20, cancelamento do ato.
-import { test, expect, dismissSplash } from '../helpers/fixtures.mjs'
+import { test, expect, dismissSplash, gotoRetry } from '../helpers/fixtures.mjs'
 
 test.describe('ficha, template e V/D', () => {
   test('template de 5 escolhas cria ficha jogável (GM) e editável', async ({ gmPage, state }) => {
     const nome = `Herói E2E ${Date.now()}`
-    await gmPage.goto(`/c/${state.campaignId}/ficha/novo`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(gmPage, `/c/${state.campaignId}/ficha/novo`, {})
     await dismissSplash(gmPage)
     await expect(gmPage.getByRole('heading', { name: 'Criar personagem' })).toBeVisible({ timeout: 15_000 })
     await gmPage.getByLabel(/Nome do personagem/).fill(nome)
@@ -25,20 +25,20 @@ test.describe('ficha, template e V/D', () => {
 
   test('ficha semeada abre com PV/CA/atributos e rola da folha', async ({ playerPage, state }) => {
     test.skip(!state.characterId, 'ficha não semeada — ver global-setup')
-    await playerPage.goto(`/c/${state.campaignId}/ficha/${state.characterId}`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(playerPage, `/c/${state.campaignId}/ficha/${state.characterId}`, {})
     await dismissSplash(playerPage)
     await expect(playerPage.getByRole('heading', { name: state.characterName })).toBeVisible({ timeout: 15_000 })
     await expect(playerPage.getByText(/PV/).first()).toBeVisible()
     await expect(playerPage.getByRole('heading', { name: 'Atributos' })).toBeVisible()
     // rolar salvaguarda a partir da folha
     await playerPage.getByRole('button', { name: /Rolar Salvaguarda/ }).first().click()
-    await playerPage.goto(`/c/${state.campaignId}/mesa`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(playerPage, `/c/${state.campaignId}/mesa`, {})
     await dismissSplash(playerPage)
     await expect(playerPage.getByRole('log', { name: /Feed da mesa/ })).toBeVisible({ timeout: 15_000 })
   })
 
   test('Vantagem na Mesa (2d20kh1) mostra o dado descartado', async ({ playerPage, state }) => {
-    await playerPage.goto(`/c/${state.campaignId}/mesa`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(playerPage, `/c/${state.campaignId}/mesa`, {})
     await dismissSplash(playerPage)
     await playerPage.getByRole('button', { name: /Expressão:/ }).click()
     const dlg = playerPage.getByRole('dialog')
@@ -50,7 +50,7 @@ test.describe('ficha, template e V/D', () => {
   })
 
   test('cancelar diálogo de expressão não rola nada (V+D = 1d20 fica para o ato)', async ({ playerPage, state }) => {
-    await playerPage.goto(`/c/${state.campaignId}/mesa`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(playerPage, `/c/${state.campaignId}/mesa`, {})
     await dismissSplash(playerPage)
     const antes = await playerPage.getByRole('log', { name: /Feed da mesa/ }).innerText()
     await playerPage.getByRole('button', { name: /Expressão:/ }).click()

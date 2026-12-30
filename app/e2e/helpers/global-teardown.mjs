@@ -10,7 +10,9 @@ const STATE_PATH = join(resolve(HERE, '..'), '.e2e-state.json')
 export default async function globalTeardown() {
   const state = globalThis.__E2E_STATE__ ?? (existsSync(STATE_PATH) ? JSON.parse(readFileSync(STATE_PATH, 'utf8')) : null)
   if (!state) return
-  if (state.pid) {
+  // servidor externo (E2E_BASE_URL): não encerra nem apaga DATA_DIR alheio
+  const externo = !state.pid
+  if (state.pid && !externo) {
     try { process.kill(state.pid, 'SIGTERM') } catch { /* já morto */ }
     await new Promise((r) => setTimeout(r, 600))
     try { process.kill(state.pid, 'SIGKILL') } catch { /* já morto */ }

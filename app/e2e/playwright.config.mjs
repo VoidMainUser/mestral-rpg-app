@@ -7,9 +7,9 @@ export default defineConfig({
   testDir: './tests',
   fullyParallel: false,
   workers: 1,
-  timeout: 90_000,
+  timeout: 60_000,
   expect: { timeout: 12_000 },
-  retries: process.env.CI ? 1 : 0,
+  retries: 1,
   reporter: process.env.CI ? [['line'], ['html', { open: 'never' }]] : 'line',
   outputDir: './test-results',
   globalSetup: './helpers/global-setup.mjs',
@@ -17,9 +17,14 @@ export default defineConfig({
   use: {
     // baseURL real (porta efêmera) é injetado por fixture em helpers/fixtures.mjs
     // a partir de .e2e-state.json — nunca fixo aqui.
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    // trace/screenshot desligados por padrão: reter artefato em corrida longa
+    // serializada derrubava navegações (ERR_ABORTED/timeout) no Windows.
+    // Habilite com E2E_ARTIFACTS=1 para depurar uma falha específica.
+    trace: process.env.E2E_ARTIFACTS ? 'retain-on-failure' : 'off',
+    screenshot: process.env.E2E_ARTIFACTS ? 'only-on-failure' : 'off',
+    // video desligado: gravar webm em 70 execuções serializadas derrubava
+    // navegações com ERR_ABORTED em corrida longa (ver achados A1).
+    video: 'off',
   },
   projects: [
     {

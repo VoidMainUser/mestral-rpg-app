@@ -75,21 +75,50 @@ async function ensureBuilt() {
 
 export default async function globalSetup() {
   await ensureBuilt()
-  const dataDir = mkdtempSync(join(tmpdir(), 'mestral-e2e-'))
-  const port = await freePort()
-  const base = `http://127.0.0.1:${port}`
-  const child = spawn(process.execPath, [SERVER_ENTRY], {
-    env: { ...process.env, NODE_ENV: 'production', HOST: '127.0.0.1', PORT: String(port), DATA_DIR: dataDir },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  })
+  // E2E_BASE_URL: reusa um servidor já de pé (diagnóstico/CI com serviço
+  // dedicado); o teardown não o encerra nem apaga o DATA_DIR alheio.
+  const externalBase = process.env.E2E_BASE_URL || null
+  const dataDir = externalBase ? null : mkdtempSync(join(tmpdir(), 'mestral-e2e-'))
+  const port = externalBase ? Number(new URL(externalBase).port) : await freePort()
+  const base = externalBase ?? `http://127.0.0.1:${port}`
+  let child = null
+  let pid = null
+  if (!externalBase) {
+    // Sobe via supervisor separado e sai: servidor órfão/desvinculado do
+    // runner. Como filho direto do runner, travava sob carga no Windows
+    // (health timeout com CPU baixa; externo ao runner, roda liso).
+    const supervisor = spawn(process.execPath, [join(HERE, 'supervisor.mjs'), SERVER_ENTRY, String(port), dataDir], {
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    pid = await new Promise((resolvePid, rejectPid) => {
+      let buf = ''
+      supervisor.stdout.on('data', (c) => { buf += String(c) })
+      supervisor.on('error', rejectPid)
+      supervisor.on('close', (code) => {
+        if (code !== 0) return rejectPid(new Error(`[e2e] supervisor saiu code=${code}`))
+        const parsed = Number(buf.trim().split('\n')[0])
+        if (!Number.isFinite(parsed) || parsed <= 0) return rejectPid(new Error(`[e2e] supervisor sem pid: ${buf.slice(0, 200)}`))
+        resolvePid(parsed)
+      })
+    })
+    child = null // servidor órfão: teardown encerra por PID; sem handle vivo aqui
+  }
   let stderr = ''
-  child.stderr.on('data', (c) => { stderr += String(c) })
-  child.on('exit', (code) => { if (code && code !== 0) console.error(`[e2e] servidor saiu cedo code=${code}\n${stderr.slice(-2000)}`) })
+  if (child) {
+    child.stderr.on('data', (c) => { stderr += String(c) })
+    if (process.env.E2E_SERVER_LOG) {
+      const { appendFileSync } = await import('node:fs')
+      const logPath = join(E2E_ROOT, process.env.E2E_SERVER_LOG)
+      child.stdout.on('data', (c) => appendFileSync(logPath, String(c)))
+      child.stderr.on('data', (c) => appendFileSync(logPath, '[err] ' + String(c)))
+    }
+    child.on('exit', (code) => { if (code && code !== 0) console.error(`[e2e] servidor saiu cedo code=${code}\n${stderr.slice(-2000)}`) })
+  }
 
   try {
     await waitForHealth(base)
   } catch (e) {
-    try { child.kill() } catch { /* ignore */ }
+    try { child?.kill() } catch { /* ignore */ }
     throw new Error(`[e2e] servidor não subiu: ${e.message}\n${stderr.slice(-2000)}`)
   }
 
@@ -138,7 +167,8 @@ export default async function globalSetup() {
   // ficheiro: ficha do jogador via template do app web (montarFichaTemplate)
   let characterId = null
   try {
-    const dados = await import(join(APP_ROOT, 'web', 'src', 'ficha', 'dados.js'))
+    const { pathToFileURL } = await import('node:url')
+    const dados = await import(pathToFileURL(join(APP_ROOT, 'web', 'src', 'ficha', 'dados.js')).href)
     const { sheet } = dados.montarFichaTemplate({ nome: 'Lira E2E', classeId: 'fighter', especieId: 'human', subespecie: '', antecedenteId: 'criminal', pericias: ['athletics', 'perception'] })
     const created = await api(base, `/api/campaigns/${campaignId}/characters`, { method: 'POST', cookie: playerCookie, body: { name: 'Lira E2E', requestId: 'e2e-char-1' } })
     if (created.status === 201) {
@@ -153,7 +183,7 @@ export default async function globalSetup() {
   }
 
   const state = {
-    baseURL: base, port, pid: child.pid, dataDir,
+    baseURL: base, port, pid, dataDir,
     gm: { ...GM, id: gmId, cookie: gmCookie },
     player: { ...PLAYER, id: playerId, cookie: playerCookie },
     visitor: visitorCookie ? { ...VISITOR, id: visitorId, cookie: visitorCookie } : null,
@@ -163,6 +193,6 @@ export default async function globalSetup() {
   writeFileSync(STATE_PATH, JSON.stringify(state, null, 2))
   // expõe p/ teardown dentro do mesmo processo do runner
   globalThis.__E2E_STATE__ = state
-  console.log(`[e2e] servidor em ${base} (pid ${child.pid}) data=${dataDir} campanha=${campaignId} ficha=${characterId ?? '—'}`)
+  console.log(`[e2e] servidor em ${base} (pid ${pid ?? 'externo'}) data=${dataDir} campanha=${campaignId} ficha=${characterId ?? '—'}`)
   return state
 }

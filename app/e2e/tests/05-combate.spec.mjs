@@ -2,7 +2,7 @@
 // banner no turno do caído, pular turno, rolar pelo caído, 3×3, cura, condição
 // no tracker e encerrar. Ordem de iniciativa é aleatória: o spec avança até o
 // turno do caído em vez de assumir posição.
-import { test, expect, dismissSplash } from '../helpers/fixtures.mjs'
+import { test, expect, dismissSplash, gotoRetry } from '../helpers/fixtures.mjs'
 
 test.describe('combate e testes de morte', () => {
   test('iniciar das fichas, turno, condição, dano→caído, pular, cura e encerrar', async ({ gmPage, playerPage, request, state }) => {
@@ -12,7 +12,7 @@ test.describe('combate e testes de morte', () => {
       headers: { cookie: state.gm.cookie, 'content-type': 'application/json', origin: state.baseURL }, data: {},
     }).catch(() => {})
 
-    await gmPage.goto(`/c/${state.campaignId}/combate/iniciar`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(gmPage, `/c/${state.campaignId}/combate/iniciar`, {})
     await dismissSplash(gmPage)
     await expect(gmPage.getByRole('heading', { name: 'Iniciar combate' })).toBeVisible({ timeout: 15_000 })
     await gmPage.getByRole('button', { name: /Rolar iniciativas e começar/ }).click()
@@ -61,7 +61,7 @@ test.describe('combate e testes de morte', () => {
     await expect(gmPage.getByText(/5 de|Consciente/).first()).toBeVisible({ timeout: 15_000 }).catch(() => {})
 
     // jogador também enxerga o combate
-    await playerPage.goto(`/c/${state.campaignId}/combate`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(playerPage, `/c/${state.campaignId}/combate`, {})
     await dismissSplash(playerPage)
     await expect(playerPage.getByRole('list', { name: /Ordem de iniciativa/ })).toBeVisible({ timeout: 15_000 })
 
@@ -76,7 +76,7 @@ test.describe('combate e testes de morte', () => {
   test('morte fora de combate: dano=PV → Caída, rolar teste marca 3×3 (dono)', async ({ playerPage, state }) => {
     test.skip(!state.characterId, 'ficha não semeada')
     const page = playerPage
-    await page.goto(`/c/${state.campaignId}/ficha/${state.characterId}`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(page, `/c/${state.campaignId}/ficha/${state.characterId}`, {})
     await dismissSplash(page)
     // abre Cuidar · PV pelos KPIs
     await page.getByRole('button', { name: new RegExp(`PV .*abrir dano e cura`) }).first().click().catch(async () => {
@@ -123,7 +123,7 @@ test.describe('combate e testes de morte', () => {
     const ctx = await browser.newContext({ baseURL: state.baseURL, serviceWorkers: 'block' })
     await ctx.addCookies([{ name: 'mestral_sid', value: state.gm.cookie.split('=')[1], url: state.baseURL }])
     const p = await ctx.newPage()
-    await p.goto(`/c/${id}/combate/iniciar`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(p, `/c/${id}/combate/iniciar`, {})
     await dismissSplash(p)
     await expect(p.getByRole('heading', { name: 'Iniciar combate' })).toBeVisible({ timeout: 15_000 })
     await expect(p.getByText(/não tem fichas|primeira ficha/i).first()).toBeVisible()

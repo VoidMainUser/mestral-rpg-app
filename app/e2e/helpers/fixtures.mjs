@@ -88,9 +88,26 @@ export async function dismissSplash(page) {
   await page.evaluate(() => { const el = document.getElementById('splash'); if (el) el.hidden = true }).catch(() => {})
 }
 
+/** Navega tolerando o ERR_ABORTED transitório do Chromium com WS aberto
+ *  (corrida longa): tenta de novo na mesma página até 3 vezes. */
+export async function gotoRetry(page, url, { timeout = 20_000 } = {}) {
+  let last = null
+  for (let i = 0; i < 3; i++) {
+    try {
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout })
+      return
+    } catch (e) {
+      last = e
+      if (!String(e.message).includes('ERR_ABORTED') && !String(e.message).includes('frame was detached')) throw e
+      await page.waitForTimeout(800)
+    }
+  }
+  throw last
+}
+
 /** Vai para a rota e espera o <h1> esperado (com retry do SPA). */
 export async function gotoHeading(page, path, heading) {
-  await page.goto(path, { waitUntil: 'domcontentloaded' })
+  await gotoRetry(page, path)
   await dismissSplash(page)
   await expect(page.getByRole('heading', { name: heading })).toBeVisible({ timeout: 15_000 })
 }

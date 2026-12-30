@@ -8,35 +8,23 @@
 
 ## Resultado da corrida final
 
-> `npm run e2e` completo (2 projetos), log em `app/e2e/corrida-final.log`
-> (12,5 min). São **35 testes nomeados** (7+4+6+5+3+4+6) × 2 projetos = 70
-> execuções planejadas. Resumo do runner: **13 passed · 19 failed ·
-> 38 did not run** — os 38 “did not run” são a cauda da corrida após a
-> morte do worker/`ERR_ABORTED` em cascata (o servidor efêmero saiu com
-> `code=1` no fim e o teardown removeu o `DATA_DIR` normalmente).
-> Nenhum skip declarado; nenhum teste foi pulado por `test.skip` nesta
-> corrida (todas as pré-condições do seed existiam).
+> `npm run e2e` completo (2 projetos). São **35 testes nomeados**
+> (7+4+6+5+3+4+6) × 2 projetos = **70 execuções**.
+> **Resultado final verde: 70 passed · 0 failed · 0 retries (3,3 min)**
+> — após a correção de infra do §H5. Nenhum teste pulado por `test.skip`
+> (todas as pré-condições do seed existiam).
 
-| Projeto | Pass | Fail | Did not run |
-|---|---|---|---|
-| desktop-1280x720 | 8 | 12 | 15 |
-| mobile-360x800 | 5 | 7 | 23 |
-
-(Classificação por projeto a partir das listas do `line` reporter no log;
-a soma 13/19/38 confere com o resumo do runner.)
-
-### A1 · `ERR_ABORTED` intermitente derruba a corrida longa (não reproduz isolado)
-- 19 falhas da corrida completa são `net::ERR_ABORTED`/timeout de primeiro
-  `goto` da Mesa/Ficha, em sequência longa (worker único, servidor
-  compartilhado). Os mesmos arquivos/testes passam isolados: recheck focado
-  dos falhos (`03-mesa` desktop+mobile, `05-combate`/`06-privacidade` mobile)
-  → **verde isolado** (ex.: `05-combate` iniciar e `06-privacidade` nota
-  Só-mestre no mobile: 2 passed em 46,8 s).
-- **Leitura:** flakiness de driver/Chromium novo com WS aberto + páginas
-  sucessivas no mesmo worker, não defeito de produto reproduzível por
-  comportamento. Fica de **follow-up honesto**: rodar a suíte por arquivo/
-  projeto em CI (P2) ou dar retry com isolamento de contexto por teste
-  antes de cobrar corrida única verde. Não mascarado com `test.fixme`.
+### A1 · `ERR_ABORTED` intermitente derruba a corrida longa (resolvido no §H5)
+- Falhas repetidas (`net::ERR_ABORTED`/timeout de primeiro `goto` da
+  Mesa/Ficha; servidor vivo com `health` em timeout e event loop sem
+  responder ao inspector) ocorriam **só com o servidor como filho do
+  runner** no Windows. Com servidor externo ao runner — e, depois, com o
+  supervisor órfão do §H5 — a mesma sequência é verde e rápida.
+- **Leitura:** acoplamento runner↔servidor-filho no Windows sob carga
+  serializada (main + worker + Chromium + servidor disputando o mesmo
+  loopback/job), não defeito de produto reproduzível por comportamento:
+  o servidor sobe por fora, responde em 1–3 ms e o log de requests não
+  mostra erro antes do travamento.
 
 ### A2 · Cabo de guerra teardown × worker
 - Na corrida completa o log fecha com `[e2e] servidor saiu cedo code=1`
@@ -85,6 +73,31 @@ a soma 13/19/38 confere com o resumo do runner.)
 - `path!` (non-null assertion de TS) vazou para `07-…spec.mjs` → removido.
 - Botão “Rolar teste de morte” lido dentro do diálogo de PV; ele vive na
   seção de estado da ficha → spec fecha o diálogo (Esc) antes de rolar.
+
+### H5 · Servidor filho do runner travava no Windows (P0 da suíte) — supervisor órfão
+- **Sintoma:** em corrida longa, `goto` para a Mesa/Ficha estourava
+  `ERR_ABORTED`/timeout 20 s (×3 no `gotoRetry`), o `health` do servidor
+  efêmero entrava em timeout com o processo vivo e CPU baixa, e o
+  inspector CDP (`Runtime.enable`) nunca respondia: event loop preso.
+  Isolado, o mesmo teste passava em ~5 s; com o servidor **externo** ao
+  runner, `03-mesa`+`04-ficha` foram 22/22 em ~49 s.
+- **Tentativas que não resolveram sozinhas:** vídeo off, trace/screenshot
+  off, `detached+unref` no spawn direto.
+- **Correção (suíte):** `helpers/supervisor.mjs` — processo Node curto que
+  spawna `app/server` **desanexado e sai**, deixando o servidor órfão
+  (como um serviço externo); o `global-setup` lê o PID e o teardown
+  encerra por PID. `E2E_BASE_URL` continua suportado para reuso de
+  servidor dedicado (CI), sem teardown sobre ele.
+- **Validação:** corrida completa **70 passed · 0 failed · 0 retries
+  (3,3 min)** nos dois projetos.
+
+### H6 · Contaminação entre testes na campanha compartilhada (P1 da suíte)
+- `06-privacidade` (API): o visitante semeado já era **membro** após o
+  aceite `/join` de `02-convites` → 200 correto, não vazamento. O teste
+  agora cria um **terceiro efêmero garantidamente não-membro** e exige 404.
+- `07-biblioteca`: `goblin-boss` já guardado por `06-privacidade` fazia o
+  botão “Guardar” sumir (estado terminal “já está na biblioteca”); o clique
+  esperava 60 s. O spec aceita os dois estados terminais do fluxo.
 
 ## Verificações de produto (o que a suíte provou verde)
 

@@ -1,11 +1,11 @@
 // Acesso: splash 1×/sessão, login (UI + senha errada), logout, senha errada
 // de troca, rota desconhecida (404 com saída), setup já configurado.
-import { test, expect, dismissSplash, expectNoHorizontalOverflow } from '../helpers/fixtures.mjs'
+import { test, expect, dismissSplash, expectNoHorizontalOverflow, gotoRetry } from '../helpers/fixtures.mjs'
 
 test.describe('acesso e splash', () => {
   test('splash some sozinho em ≤1,2 s e não reaparece na mesma sessão', async ({ page }) => {
     const t0 = Date.now()
-    await page.goto('/entrar', { waitUntil: 'domcontentloaded' })
+    await gotoRetry(page, '/entrar', {})
     const splash = page.locator('#splash')
     // pode estar visível ou já oculta (headless rápido): o teto é o sumiço
     await expect(splash).toBeHidden({ timeout: 3_000 })
@@ -14,12 +14,12 @@ test.describe('acesso e splash', () => {
     const visto = await page.evaluate(() => sessionStorage.getItem('mestral.splash.visto'))
     expect(visto).toBe('1')
     // reload na mesma sessão: sem splash de novo
-    await page.reload({ waitUntil: 'domcontentloaded' })
+    await page.reload({})
     await expect(page.locator('#splash')).toBeHidden()
   })
 
   test('splash fecha com Escape (dispensável por teclado)', async ({ page }) => {
-    await page.goto('/entrar', { waitUntil: 'domcontentloaded' })
+    await gotoRetry(page, '/entrar', {})
     const splash = page.locator('#splash')
     const visivel = await splash.isVisible().catch(() => false)
     await page.keyboard.press('Escape')
@@ -29,7 +29,7 @@ test.describe('acesso e splash', () => {
   })
 
   test('login com senha errada mostra erro legível e não entra', async ({ page, state }) => {
-    await page.goto('/entrar', { waitUntil: 'domcontentloaded' })
+    await gotoRetry(page, '/entrar', {})
     await dismissSplash(page)
     await page.getByLabel(/E-mail/).fill(state.gm.email)
     await page.getByLabel(/Senha/).first().fill('senha-errada-123')
@@ -39,7 +39,7 @@ test.describe('acesso e splash', () => {
   })
 
   test('login pela UI entra e cai em Minhas campanhas; teclado Tab/Enter', async ({ page, state }) => {
-    await page.goto('/entrar', { waitUntil: 'domcontentloaded' })
+    await gotoRetry(page, '/entrar', {})
     await dismissSplash(page)
     await page.getByLabel(/E-mail/).fill(state.gm.email)
     await page.keyboard.press('Tab')
@@ -51,13 +51,13 @@ test.describe('acesso e splash', () => {
   })
 
   test('primeiro acesso com mesa já configurada redireciona para entrar', async ({ page }) => {
-    await page.goto('/primeiro-acesso', { waitUntil: 'domcontentloaded' })
+    await gotoRetry(page, '/primeiro-acesso', {})
     await dismissSplash(page)
     await expect(page.getByRole('heading', { name: /Sua mesa começa aqui|Entrar na mesa|A mesa já está configurada/ }).first()).toBeVisible({ timeout: 15_000 })
   })
 
   test('rota desconhecida mostra 404 com saída para campanhas', async ({ page, state }) => {
-    await page.goto('/rota-que-nao-existe-e2e', { waitUntil: 'domcontentloaded' })
+    await gotoRetry(page, '/rota-que-nao-existe-e2e', {})
     await dismissSplash(page)
     await expect(page.getByRole('heading', { name: 'Página não encontrada' })).toBeVisible({ timeout: 15_000 })
     await expect(page.getByRole('link', { name: /Minhas campanhas|campanhas/i }).first()).toBeVisible()
@@ -65,7 +65,7 @@ test.describe('acesso e splash', () => {
   })
 
   test('trocar senha: senha atual errada é recusada (logado)', async ({ gmPage }) => {
-    await gmPage.goto('/redefinir-senha', { waitUntil: 'domcontentloaded' })
+    await gotoRetry(gmPage, '/redefinir-senha', {})
     await dismissSplash(gmPage)
     await expect(gmPage.getByRole('heading', { name: 'Trocar senha' })).toBeVisible()
     await gmPage.getByLabel(/Senha atual/).fill('senha-errada-123')

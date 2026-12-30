@@ -1,6 +1,6 @@
 // Convites: criar (token 1×), prévia pública sem conteúdo, revogar→inválido,
 // visitante não-membro, aceite logado (/join) e aceite com conta nova (/accept → Mesa).
-import { test, expect, dismissSplash } from '../helpers/fixtures.mjs'
+import { test, expect, dismissSplash, gotoRetry } from '../helpers/fixtures.mjs'
 
 async function novoConvite(request, state) {
   const r = await request.post(`${state.baseURL}/api/campaigns/${state.campaignId}/invites`, {
@@ -13,7 +13,7 @@ async function novoConvite(request, state) {
 
 test.describe('convites', () => {
   test('GM gera link (token 1×), prévia pública mostra mesa/papel sem feed', async ({ gmPage, state }) => {
-    await gmPage.goto(`/c/${state.campaignId}/campanha/convites`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(gmPage, `/c/${state.campaignId}/campanha/convites`, {})
     await dismissSplash(gmPage)
     await expect(gmPage.getByRole('heading', { name: 'Convites' })).toBeVisible({ timeout: 15_000 })
     await gmPage.getByRole('button', { name: /Gerar link de convite/ }).click()
@@ -23,7 +23,7 @@ test.describe('convites', () => {
     // visitante (sem sessão) vê só a prévia
     const anon = await gmPage.context().browser().newContext({ baseURL: state.baseURL, serviceWorkers: 'block' })
     const p = await anon.newPage()
-    await p.goto(link, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(p, link, {})
     await dismissSplash(p)
     await expect(p.getByRole('heading', { name: new RegExp(state.campaignName) })).toBeVisible({ timeout: 15_000 })
     await expect(p.getByText(/prévia|convidado/i).first()).toBeVisible()
@@ -37,7 +37,7 @@ test.describe('convites', () => {
       headers: { cookie: state.gm.cookie, origin: state.baseURL },
     })
     expect([200, 204]).toContain(del.status())
-    await page.goto(`/convite/${inv.token}`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(page, `/convite/${inv.token}`, {})
     await dismissSplash(page)
     await expect(page.getByRole('heading', { name: /não vale mais|inválido/i }).first()).toBeVisible({ timeout: 15_000 })
   })
@@ -45,7 +45,7 @@ test.describe('convites', () => {
   test('aceite logado de outra conta entra na mesa (/join)', async ({ visitorPage, request, state }) => {
     test.skip(!state.visitor?.cookie, 'visitante não semeado — ver global-setup')
     const inv = await novoConvite(request, state)
-    await visitorPage.goto(`/convite/${inv.token}`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(visitorPage, `/convite/${inv.token}`, {})
     await dismissSplash(visitorPage)
     await expect(visitorPage.getByRole('button', { name: /Entrar nesta mesa/ })).toBeVisible({ timeout: 15_000 })
     await visitorPage.getByRole('button', { name: /Entrar nesta mesa/ }).click()
@@ -57,7 +57,7 @@ test.describe('convites', () => {
     const inv = await novoConvite(request, state)
     const ctx = await browser.newContext({ baseURL: state.baseURL, serviceWorkers: 'block' })
     const p = await ctx.newPage()
-    await p.goto(`/convite/${inv.token}`, { waitUntil: 'domcontentloaded' })
+    await gotoRetry(p, `/convite/${inv.token}`, {})
     await dismissSplash(p)
     await p.getByRole('link', { name: /Aceitar convite/ }).click()
     await expect(p.getByRole('heading', { name: /Entrar em/ })).toBeVisible({ timeout: 15_000 })
