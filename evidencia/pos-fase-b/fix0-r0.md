@@ -66,8 +66,10 @@
 
 ## 4 · Publicação
 
-- `git push origin main` ff após `4b039f5` (R1) → commit do FIX0 no topo; árvore de trabalho: só `.tmp-p3-pyramid/` e `ux/19-landing/` (untracked de outros cards, não tocados).
-- `https://voidmainuser.github.io/mestral-rpg-app/` (`/`, `/ux/04-wireframes/`, `/ux/05-design-system/`, `/ux/06-mockups/`, `/ux/07-prototipo/`): **200** nas 5 URLs e conteúdo atualizado (a `/ux/06-mockups/` traz «FIX0/REV-13»; a `/ux/07-prototipo/` não tem mais `gerar-codigo`).
+- `git push origin main` ff: `d96f7c7` entra sobre `a003c60` (outro card) e sobe ff (`4b039f5..d96f7c7`). Commits de outros cards (`7a0dfe4`, `4bca7d0`, `111edb7`) chegaram depois e `d96f7c7` é ancestral de `origin/main`.
+- **Pages:** os builds ficaram `cancelled` na fila do GitHub desde 19:14 (cada push novo cancela o anterior pela concorrência do workflow). O build **`pages build and deployment` de `111edb7` concluiu `success`** (23:40 UTC) e publicou o HEAD que contém `d96f7c7`.
+- **Conferência das 5 URLs (HTTP + conteúdo servido):** `200` em `/`, `/ux/04-wireframes/`, `/ux/05-design-system/`, `/ux/06-mockups/` e `/ux/07-prototipo/`; a `/ux/06-mockups/` já traz **«FIX0/REV-13»** (1 ocorrência), a `/ux/04-wireframes/` traz **«FIX0/REV-03»** (2) e a `/ux/07-prototipo/` **não tem mais `gerar-codigo`** (0; antes 2). Conteúdo publicado = HEAD. **`pages_ok = true`.**
+- Árvore de trabalho local ao fechar: só `.tmp-p3-pyramid/` e `ux/19-landing/` (untracked de outros cards, não tocados) — nada pendente do FIX0.
 
 ## 5 · Perguntas ao dono (não decididas aqui)
 
