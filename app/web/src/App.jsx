@@ -3,6 +3,7 @@ import { casarRota, checarAcesso, navegar, rotaAtualPath } from './router.js'
 import { useAuth } from './context/AuthContext.jsx'
 import { CampaignProvider, useCampanha } from './context/CampaignContext.jsx'
 import { useToast } from './components/ui.jsx'
+import { AvisoAtualizacao } from './components/AvisoAtualizacao.jsx'
 import { informarEscopo } from './pwa.js'
 
 /* R2-17: code-splitting por tela (dynamic import) — o chunk inicial fica abaixo de 500 kB;
@@ -196,5 +197,11 @@ export function App() {
       default: return <NaoEncontrada />
     }
   })()
-  return <Suspense fallback={<CarregandoTela />}>{conteudo}</Suspense>
+  return (
+    <>
+      <Suspense fallback={<CarregandoTela />}>{conteudo}</Suspense>
+      {/* fora da campanha (que já tem o banner no topo) o aviso de nova versão é este */}
+      {rota.nome !== 'campanha-shell' ? <AvisoAtualizacao /> : null}
+    </>
+  )
 }

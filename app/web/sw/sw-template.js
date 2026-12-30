@@ -1,8 +1,12 @@
 /* Service worker do Mestral (escrito à mão — arquitetura §4.3/§9).
-   - install: precache do app shell (nunca /api, /ws, sw.js); NÃO faz skipWaiting (nova versão espera → banner «Atualizar»).
-   - activate: apaga caches antigos, clients.claim().
-   - navegação: network-first com fallback index.html.
-   - estáticos: cache-first.
+   - install: precache do app shell (nunca /api, /ws, sw.js) buscado SEM cache HTTP (`reload`);
+     NÃO faz skipWaiting (a nova versão espera → aviso «nova versão» / botão «Atualizar»).
+   - message SKIP_WAITING: quando o usuário confirma, ativa a versão nova (skipWaiting()).
+   - activate: apaga caches antigos, clients.claim(); a página recarrega uma vez no controllerchange.
+   - navegação/HTML: network-first (pega o index.html do deploy novo na hora; fallback ao shell
+     guardado quando a rede falha ou responde 5xx) — o shell velho nunca prende a aba num
+     index.html que aponta para assets já substituídos.
+   - estáticos hashed (/assets/, /icons/, manifest, precache): cache-first (continuam no cache).
    - leituras GET /api/campaigns e /api/campaigns/{id}/… (exceto invites/export/password-reset/catalog/statblocks):
      network-first com fallback ao cache de leitura escopado por usuário (mestral-api-<escopo>-<versão>),
      marcado com x-mestral-cached: 1. 4xx/5xx passam direto.
@@ -45,7 +49,9 @@ async function definirEscopo(novo) {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL).then((cache) => cache.addAll(PRECACHE)).then(() => {
+    /* `cache: 'reload'` ignora o cache HTTP: o precache da versão nova é sempre o do deploy novo
+       (index.html e sw.js chegam com no-cache; assets têm hash no nome). */
+    caches.open(SHELL).then((cache) => cache.addAll(PRECACHE.map((u) => new Request(u, { cache: 'reload' })))).then(() => {
       /* sem pular a espera no install: a nova versão fica em waiting até o usuário tocar «Atualizar» */
     }),
   )
@@ -121,20 +127,29 @@ async function redeApi(req) {
   }
 }
 
+async function shellGuardado() {
+  const cache = await caches.open(SHELL)
+  return (await cache.match('/index.html')) || (await cache.match('/'))
+}
+
 async function navegacao(req) {
+  let resp = null
   try {
-    const resp = await fetch(req)
+    resp = await fetch(req)
     if (resp && resp.ok) {
-      const cache = await caches.open(SHELL)
-      cache.put('/index.html', resp.clone()).catch(() => {})
+      /* guarda o HTML do deploy atual como fallback offline, sem segurar a resposta */
+      const copia = resp.clone()
+      caches.open(SHELL).then((cache) => cache.put('/index.html', copia)).catch(() => {})
+      return resp
     }
-    return resp
   } catch (err) {
-    const cache = await caches.open(SHELL)
-    const shell = (await cache.match('/index.html')) || (await cache.match('/'))
-    if (shell) return shell
-    return new Response('Sem conexão e sem app shell guardado.', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } })
+    resp = null
   }
+  /* rede fora (offline) ou 5xx no meio de um deploy: serve o último shell guardado */
+  const shell = await shellGuardado()
+  if (shell) return shell
+  if (resp) return resp
+  return new Response('Sem conexão e sem app shell guardado.', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } })
 }
 
 async function cacheFirst(req) {

@@ -120,7 +120,7 @@ function Banners() {
         </div>
       ) : null}
       {pwa.podeAtualizar && !adiado ? (
-        <div className="app-banner ms-banner ms-banner--info" role="status">
+        <div className="app-banner ms-banner ms-banner--info" role="status" aria-live="polite">
           <Icon n="atualizar" s={18} />
           <div className="ms-banner__corpo">
             <b>Nova versão disponível</b> — atualize quando puder.
