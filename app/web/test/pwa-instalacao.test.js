@@ -57,7 +57,7 @@ describe('installability — contrato estático (critérios do Chrome)', () => {
 
   it('registro do SW em escopo raiz e com handler de fetch no template', () => {
     const pwa = readFileSync(resolve(WEB, 'src', 'pwa.js'), 'utf8')
-    expect(pwa).toContain("register('/sw.js', { scope: '/' })")
+    expect(pwa).toMatch(/register\('\/sw\.js', \{ scope: '\/', updateViaCache: 'none' \}\)/)
     const sw = readFileSync(resolve(WEB, 'sw', 'sw-template.js'), 'utf8')
     expect(sw).toContain("addEventListener('fetch'")
   })
