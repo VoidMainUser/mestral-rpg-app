@@ -5,7 +5,7 @@ import { Compositor } from '../components/Compositor.jsx'
 import { EventoCard, PendenteCard, RejeitadaCard, FILTROS_FEED, filtrarFeed } from '../components/feed.jsx'
 import { useCampanha, horaAgora, lerProximoDispensado, dispensarProximo } from '../context/CampaignContext.jsx'
 import { mensagemErro } from '../api.js'
-import { lerEstadoPWA, instalarApp, dispensarInstalacao } from '../pwa.js'
+import { lerEstadoPWA, instalarApp, dispensarInstalacao, instrucoesInstalacao } from '../pwa.js'
 import { Link } from '../components/ui.jsx'
 
 const OPCOES_EXPR = ['1d20', '2d4', '1d4', '1d6', '1d8', '1d10', '1d12', '1d100', '2d6+3', '2d20kh1', '2d20kl1']
@@ -53,19 +53,22 @@ function ProximoPasso({ camp }) {
 
 function CartaoInstalar() {
   const pwa = usePWA()
-  if (!pwa.instalavel || pwa.instalacaoDispensada) return null
+  if (pwa.instalado || pwa.instalacaoDispensada) return null
+  const texto = pwa.instalavel
+    ? 'Funciona offline: o que já foi carregado continua legível. Instale para abrir o Mestral numa janela própria, com ícone na tela inicial.'
+    : instrucoesInstalacao()
   return (
     <section className="ms-cartao mesa-instalar" aria-labelledby="inst-t">
       <div className="mesa-instalar__topo">
-        <h2 className="ms-cartao__titulo" id="inst-t"><Icon n="seta-baixo" s={20} /> Instale o Mestral neste aparelho</h2>
+        <h2 className="ms-cartao__titulo" id="inst-t"><Icon n="seta-baixo" s={20} /> Instalar o Mestral como app</h2>
         <button type="button" className="ms-btn ms-btn--terciario ms-btn--icone" onClick={() => dispensarInstalacao()} aria-label="Agora não">
           <Icon n="x" s={20} />
         </button>
       </div>
-      <p className="ms-cartao__meta">Funciona offline: o que já foi carregado continua legível. No Android/desktop toque em «Instalar». No iPhone/iPad: Compartilhar → Adicionar à Tela de Início.</p>
+      <p className="ms-cartao__meta">{texto}</p>
       <div className="ms-proximo-passo__acoes">
-        <button type="button" className="ms-btn ms-btn--secundario" onClick={() => instalarApp()}>Instalar app</button>
-        <button type="button" className="ms-btn ms-btn--terciario" onClick={() => dispensarInstalacao()}>Agora não</button>
+        {pwa.instalavel ? <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={() => instalarApp()}>Instalar app</button> : null}
+        <button type="button" className="ms-btn ms-btn--terciario ms-btn--48" onClick={() => dispensarInstalacao()}>Agora não</button>
       </div>
     </section>
   )

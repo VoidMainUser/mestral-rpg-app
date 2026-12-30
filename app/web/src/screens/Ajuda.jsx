@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
-import { CampaignShell, VoltarLink, ABAS } from '../components/Shells.jsx'
+import { CampaignShell, VoltarLink, ABAS, usePWA } from '../components/Shells.jsx'
 import { Icon, useToast } from '../components/ui.jsx'
 import { useCampanha, lerProximoDispensado, religarProximo } from '../context/CampaignContext.jsx'
 import { temaAtual, definirTema } from '../theme.js'
 import { GLOSSARIO, apontamentoDispensado, religarApontamento } from '../help.js'
+import { instalarApp, religarInstalacao, instrucoesInstalacao } from '../pwa.js'
 import { Link } from '../components/ui.jsx'
 
 export function Ajuda() {
   const camp = useCampanha()
   const toast = useToast()
+  const pwa = usePWA()
   const [tema, setTema] = useState(() => temaAtual())
   const origem = (() => {
     try { return sessionStorage.getItem('mestral.ajuda.origem') || 'mesa' } catch { return 'mesa' }
@@ -40,6 +42,28 @@ export function Ajuda() {
           </div>
           <p className="ap-note" id="tema-status" role="status">{tema === 'claro' ? 'Claro selecionado — vale só neste aparelho.' : 'Escuro selecionado (padrão) — vale só neste aparelho.'}</p>
           <p className="ap-note"><b>Escuro é o padrão</b> (noite de jogo); «Claro» é a opção para dia ou luz forte. A escolha fica guardada neste dispositivo (<code>localStorage · mestral.tema</code>), é aplicada antes do primeiro paint e não vai para o servidor. Vale para todos os papéis.</p>
+          <div className="mesa-instalar ajuda-instalar" aria-labelledby="ajuda-inst-t">
+            <p className="ap-p"><b id="ajuda-inst-t">Instalar o app</b></p>
+            {pwa.instalado ? (
+              <p className="ap-note" role="status">O Mestral já está aberto como app neste aparelho.</p>
+            ) : (
+              <>
+                <p className="ap-note" role="status">
+                  {pwa.instalavel ? 'Este navegador permite instalar o Mestral como app com um toque.' : instrucoesInstalacao()}
+                  {pwa.instalacaoDispensada ? ' (Convite dispensado neste aparelho — pode voltar a ele aqui.)' : ''}
+                </p>
+                <div className="ajuda-acoes">
+                  {pwa.instalavel ? <button type="button" className="ms-btn ms-btn--secundario" onClick={() => instalarApp()}>Instalar app</button> : null}
+                  {pwa.instalacaoDispensada ? (
+                    <button type="button" className="ms-btn ms-btn--secundario" onClick={() => { religarInstalacao(); toast('Convite de instalação religado na Mesa.', { tipo: 'info' }) }}>
+                      Mostrar de novo o convite na Mesa
+                    </button>
+                  ) : null}
+                </div>
+              </>
+            )}
+            <p className="ap-note">Instalado, o Mestral abre numa janela própria e o que já foi carregado continua legível offline. Para remover: desinstale o app e use «Limpar dados do site» no navegador.</p>
+          </div>
         </section>
         <section className="ms-cartao ajuda-sec">
           <h2 className="ap-h3">Rever apontamentos</h2>

@@ -441,3 +441,10 @@ html.tema-trocando *, html.tema-trocando *::before, html.tema-trocando *::after{
 /* no desktop, o dock some; no mobile, abas somem (regras já do layout aprovado) */
 @media (max-width: 899px){ .ms-dock{ padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); } }
 .app-corpo{ -webkit-overflow-scrolling: touch; }
+
+/* cartão de instalação do PWA (Mesa) + bloco «Instalar o app» (Ajuda) */
+.mesa-instalar{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.mesa-instalar__topo{ display: flex; align-items: flex-start; justify-content: space-between; gap: var(--esp-2); }
+.mesa-instalar__topo .ms-cartao__titulo{ display: flex; align-items: center; gap: var(--esp-2); margin: 0; }
+.mesa-instalar .ms-proximo-passo__acoes{ margin-top: var(--esp-1); }
+.ajuda-instalar{ padding-top: var(--esp-2); border-top: 1px solid var(--cor-linha); }

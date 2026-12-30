@@ -4,6 +4,7 @@
   "description": "Mesa online de D&D 5e 2024 (SRD 5.2.1) em pt-BR: feed ao vivo, fichas, combate, caderno e biblioteca.",
   "lang": "pt-BR",
   "dir": "ltr",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
