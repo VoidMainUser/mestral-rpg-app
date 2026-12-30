@@ -1,137 +1,160 @@
-# Mestral RPG — reconstrução UI-driven (Fase A · UX concluída + Fase B · em andamento)
+# Mestral RPG — reconstrução UI-driven (Fase B entregue e publicada)
 
-**Estado atual:** **Fase B em andamento** — Gate 0 aprovado pelo dono (29/12/2026) e Fase A (UX) concluída, com o ajuste do card S (splash da marca) incorporado. A arquitetura da Fase B está fechada em
-[`app\docs\fase-b\`](C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b) (`arquitetura.md`, `contrato-api.md`, `modelo-dados.md`, `plano-implementacao.md`, `deploy-fly.md`, `paridade-escopo.md`) e as decisões novas em `decisoes\ADR-0010…ADR-0015`. O código de produção nasce em `app\` (`app\server` + `app\web`) pelos cards B2–B6; o relatório do Gate 0 está em
-[`gate-0\relatorio.md`](C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-0\relatorio.md).
+**Estado atual:** **Fase B entregue e publicada** (2026-12-29). O app reconstruído em `app\` (`app\server` + `app\web`) está no ar em produção, com o repositório publicado e a `main` sincronizada. O relatório final está em [`gate-1\relatorio.md`](C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\relatorio.md). A Fase A (UX) e o Gate 0 (aprovado pelo dono, com o splash da marca do card S) estão preservados em `ux\`, `decisoes\`, `evidencia\` e `gate-0\`.
 
-- **O que é:** pacote de UX para reconstruir, do zero e a partir da interface, a mesa online de
-  D&D 5e 2024 (SRD 5.2.1) em pt-BR — mestre + jogadores, celular 360×800 primeiro e desktop 1280×720.
-- **Regra da reconstrução:** o app original (`C:\Users\jonna\Documents\mestral-rpg-app`) foi lido
-  **somente** no servidor / docs permitidos (inventário em `ux\00`), **somente leitura**; a interface
-  atual do original (`web\`), designs anteriores e relatórios de terceiros **não** foram consultados.
-- **Fase A sem código de produção:** HTMLs autocontidos, offline, sem CDN, sem fontes externas. A Fase B (em andamento) cria o app em `app\` — ver `app\docs\fase-b\`.
-- **Remoto:** nenhum. Repositório git local em `main` (ver `CONTRIBUTING.md`).
+| Onde | Endereço |
+|---|---|
+| **Produção (Fly.io)** | **https://mestral-rpg.fly.dev** — app `mestral-rpg`, região `iad`, release `v3`, banco novo em `/data/fase-b/mestral.db` (schema `013-death-save-events.sql`); o DB antigo `/data/mestral.db` segue intacto |
+| **Repositório (GitHub)** | **https://github.com/VoidMainUser/mestral-rpg-app** — público, branch `main` (HEAD local publicado) |
+| **Relatório final da Fase B** | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\relatorio.md` |
+| **Gate final (B6)** | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\revisao-final.md` |
+
+- **O que é:** mesa online de D&D 5e 2024 (SRD 5.2.1) em pt-BR — mestre + jogadores, celular 360×800 primeiro e desktop 1280×720 — reconstruída **a partir da interface aprovada** na Fase A.
+- **Regra da reconstrução:** o app original (`C:\Users\jonna\Documents\mestral-rpg-app`) foi lido **somente** no servidor / docs permitidos (inventário em `ux\00`), **somente leitura**; a interface atual do original (`web\`), designs anteriores e relatórios de terceiros **não** foram consultados.
+- **Produção preserva o primeiro acesso:** `https://mestral-rpg.fly.dev` abre em `/primeiro-acesso` (`setupRequired: true`); a conta mestra é criada pelo dono.
+
+---
+
+## Como rodar local e como testar
+
+### Rodar o app
+
+```bash
+cd C:/Users/jonna/Documents/mestral-rpg-ui-driven/app
+npm install                 # workspaces server + web (Node >= 22)
+npm run build               # Vite + ícones + service worker -> app/web/dist
+npm start                   # servidor em http://localhost:3000 (serve dist + /api + /ws)
+```
+
+Desenvolvimento com hot reload (dois terminais):
+
+```bash
+npm run dev                 # servidor na :3000
+npm run dev:web             # Vite na :5173 com proxy /api e /ws -> :3000
+```
+
+Variáveis do servidor: `PORT` (padrão 3000), `HOST`, `DATA_DIR` (padrão `./data`), `DB_PATH`, `UPLOADS_DIR`, `BACKUPS_DIR`, `COOKIE_SECURE`, `NODE_ENV=production` (aplica CSP/headers). Para base descartável, aponte `DATA_DIR` para um diretório temporário.
+
+### Testar
+
+```bash
+cd C:/Users/jonna/Documents/mestral-rpg-ui-driven/app
+npm test                    # server: 18 arquivos · 105/105 testes; web: 10 arquivos · 97/97 testes
+npm run smoke               # fluxo real: health, setup, campanha, WS subscribe, rolagem -> SMOKE OK
+```
+
+Revalidação e2e (Chromium/Playwright, 1280×720 e 360×800) — o harness está em `evidencia\fase-b\pos-correcoes-frontend\`:
+
+```bash
+cd C:/Users/jonna/Documents/mestral-rpg-ui-driven/evidencia/fase-b/pos-correcoes-frontend
+python revalidacao.py 1280  # e depois 360, com DATA_DIR novo (ver correcoes-frontend.md §4)
+```
+
+### Abrir o protótipo da Fase A (opcional, referência visual)
+
+```bash
+python3 -m http.server 8123 --directory C:/Users/jonna/Documents/mestral-rpg-ui-driven/ux/07-prototipo
+# abra http://localhost:8123/index.html
+```
+
+---
+
+## Mapa de pastas
+
+| Caminho | O que contém |
+|---|---|
+| `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server` | Servidor de produção — Fastify 5 + SQLite WAL, migrações 001–013, 75 rotas HTTP + `/ws`, catálogo SRD, testes (105) |
+| `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\web` | Interface de produção — React 19 + Vite 8 + PWA sem biblioteca, 36 rotas + 404, tema claro, splash, offline/outbox, testes (97) e `dist\` |
+| `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs` | Documentação da Fase B (`fase-b\`: arquitetura, contrato de API, modelo de dados, plano, paridade, segurança, implementação servidor/web, deploy) |
+| `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\` | Fase A — inventário, pesquisa, jornadas, arquitetura de informação, wireframes, design system, mockups, protótipo, critérios de aceite, revisão crítica, morte, V/D, splash |
+| `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\` | ADRs 0001–0015 (Fase A: 0001–0009; Fase B: 0010–0015) |
+| `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\` | Evidência da Fase A (`\`) e da Fase B (`fase-b\`: QA B4, correções BF/FF, GitHub, Fly, prints) |
+| `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-0\` | Relatório do Gate 0 (UX aprovada, 13 itens, decisões do dono) |
+| `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\` | `revisao-final.md` (gate final B6) e `relatorio.md` (relatório final da Fase B) |
+| `app\fly.toml` · `app\Dockerfile` · `app\.dockerignore` · `app\litestream.yml` | Configuração de deploy no Fly.io (o deploy roda de `app\`: `fly deploy --remote-only -a mestral-rpg`) |
 
 ---
 
 ## O que revisar primeiro (ordem recomendada para o dono)
 
-1. **Relatório do Gate 0** — `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-0\relatorio.md`
-   (o que foi entregue, o que ficou aberto, decisões que precisam de você, pedido de aprovação,
-   completude dos 13 itens do briefing e contagens).
-2. **Protótipo, nos dois viewports** — abra em **1280×720** e **360×800** (celular primeiro) com o
-   comando abaixo; use o botão **Roteiro** (12 paradas) e o painel **Demo** (papel · rede · estado ·
-   aparência) para percorrer a noite de jogo: primeiro uso → convite → mesa → ficha → combate →
-   biblioteca → caderno → export/import → offline → tema claro. Guia de rotas e do que é simulado:
-   `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\07-prototipo\README.md`.
-3. **Jornadas e Arquitetura de informação** — `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\02-jornadas.md`
-   (J01–J16) e `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\03-arquitetura-informacao.md`
-   (5 abas, matriz GM × jogador, estados, ajuda, medidas 360×800).
-4. **Critérios e evidência** — `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\08-criterios-aceite.md`
-   (AC-001…AC-106 + roteiro P-01…P-64), a revisão crítica
-   `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\09-revisao-critica.md`, as correções
-   `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\correcoes-pos-revisao.md` e os
-   prints/validações em `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\`.
+1. **Relatório final da Fase B** — `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\relatorio.md` (entregas e commits, deploy, paridade/qualidade, testes reais, aberto/não verificado, decisões pendentes, tabela dos 13 itens + novos).
+2. **App em produção** — abra **https://mestral-rpg.fly.dev** em 1280×720 e 360×800; a tela de primeiro acesso cria a conta mestra (preservada para você).
+3. **Gate final da Fase B (B6)** — `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\revisao-final.md` (o que o revisor independente achou e como BF/FF resolveram).
+4. **Paridade final** — `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\paridade-final.md` (23 linhas: OK 20 · PARCIAL 3 · FALHA 0) e evidência em `evidencia\fase-b\resumo-validacao.md`, `correcoes-backend.md`, `correcoes-frontend.md`, `pos-correcoes-frontend\`.
+5. **Deploy e repositório** — `evidencia\fase-b\fly-deploy.md` e `evidencia\fase-b\github-push.md`.
+6. **Fase A / UX (referência visual)** — protótipo em `ux\07-prototipo\` (comando acima), jornadas em `ux\02-jornadas.md`, arquitetura de informação em `ux\03-arquitetura-informacao.md`, critérios em `ux\08-criterios-aceite.md` (AC-001…AC-106) e revisão crítica em `ux\09-revisao-critica.md`.
+7. **Gate 0** — `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-0\relatorio.md`.
 
-### Comando exato para abrir o protótipo
+Outros HTMLs do pacote UX (cada um com README próprio):
 
 ```bash
-python3 -m http.server 8123 --directory C:/Users/jonna/Documents/mestral-rpg-ui-driven/ux/07-prototipo
-```
-
-Depois abra: **http://localhost:8123/index.html**
-
-- A porta `8123` é a sugestão do guia; qualquer porta livre serve (troque nos dois lugares).
-- Abrir `index.html` direto por `file://` também funciona (nada usa módulos nem `fetch`), mas sirva
-  por HTTP para reproduzir o comportamento de produção. Nenhuma requisição de rede é feita ao abrir.
-- Primeira abertura: cai em `#/campanhas` com dados de exemplo («Crônicas do Vale»). Para começar do
-  zero: barra do protótipo → **Demo → Zerar (primeiro uso)**.
-
-### Outros HTMLs do pacote (cada um tem README próprio)
-
-```bash
-# Wireframes lo-fi (58 telas × 2 viewports) — A4
+# Wireframes lo-fi — A4
 python3 -m http.server 8104 --directory C:/Users/jonna/Documents/mestral-rpg-ui-driven/ux/04-wireframes
-# Design system «Vela e tinta» (tokens, C1–C23, tema claro) — A5/T
+# Design system «Vela e tinta» — A5/T
 python3 -m http.server 8105 --directory C:/Users/jonna/Documents/mestral-rpg-ui-driven/ux/05-design-system
-# Mockups hi-fi (25 telas-chave × 2 viewports = 50 quadros) — A6
+# Mockups hi-fi — A6
 python3 -m http.server 8106 --directory C:/Users/jonna/Documents/mestral-rpg-ui-driven/ux/06-mockups
 ```
 
 ---
 
+## Decisões do dono pendentes (pós-deploy)
+
+1. **Criar a conta mestra de produção** em https://mestral-rpg.fly.dev/primeiro-acesso (preservado de propósito pelo deploy).
+2. **Migrar ou não os dados antigos** de `/data/mestral.db` (schema 012) para `/data/fase-b/mestral.db` (schema 013) — decisão à parte, exige script próprio.
+3. **Backup externo e alerta:** habilitar Litestream (`app\litestream.yml`, já apontando para o DB novo, desligado por padrão) / workflow de backup (`FLY_API_TOKEN` no GitHub) e o alerta `MestralOOM` no Grafana.
+
+---
+
 ## Índice de artefatos (caminhos absolutos)
 
-### Relatório e controle
+### Fase B — produção e relatórios
 
 | Artefato | Caminho absoluto |
 |---|---|
-| Relatório do Gate 0 (pedido de aprovação) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-0\relatorio.md` |
+| **Relatório final da Fase B (BFin)** | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\relatorio.md` |
+| Gate final B6 (R2-01…R2-17) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\revisao-final.md` |
+| Relatório do Gate 0 | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-0\relatorio.md` |
 | Convenção de commits / fluxo | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\CONTRIBUTING.md` |
-| Log da inicialização do git (card G3) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\git-init-log.md` |
-
-### Fase A — UX (`ux\`)
-
-| Card | Artefato | Caminho absoluto |
-|---|---|---|
-| A1 | Inventário funcional verificado do original | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\00-inventario-funcional.md` |
-| A2 | Pesquisa, personas, princípios e cortes | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\01-pesquisa.md` |
-| A2 | Jornadas — roteiro de uma noite de jogo (J01–J16) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\02-jornadas.md` |
-| A3 | Arquitetura de informação (5 abas, fluxo, ajuda, estados) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\03-arquitetura-informacao.md` |
-| A4 | Wireframes lo-fi anotados (58 telas, incl. S0 splash) + README | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\04-wireframes\index.html` · `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\04-wireframes\README.md` |
-| A5/T | Design system «Vela e tinta» (tokens, C1–C23, tema claro) + README | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\05-design-system\index.html` · `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\05-design-system\README.md` |
-| A6 | Mockups hi-fi (25 telas × 2 viewports = 50 quadros; S0/S0C splash) + README | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\06-mockups\index.html` · `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\06-mockups\README.md` |
-| A7 | Protótipo funcional navegável (arquivo único; splash real do card S) + README | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\07-prototipo\index.html` · `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\07-prototipo\README.md` |
-| A8 | Critérios de aceite por tela + roteiro de teste (AC-001…AC-106) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\08-criterios-aceite.md` |
-| A10 | Revisão crítica do pacote (19 achados) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\09-revisao-critica.md` |
-| D | Testes de morte (PV 0) — fluxo e estados | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\10-testes-de-morte.md` |
-| D | Vantagem e desvantagem — fluxo e estados | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\11-vantagem-desvantagem.md` |
-| S | Splashscreen de abertura (web e mobile) com o símbolo da marca — spec | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\12-splashscreen.md` |
-
-### Decisões (`decisoes\`)
-
-| ADR | Caminho absoluto |
-|---|---|
-| ADR-0001 · 5 abas | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0001-abas.md` |
-| ADR-0002 · Ajuda no primeiro uso | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0002-ajuda-primeiro-uso.md` |
-| ADR-0003 · Templates de personagem | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0003-templates-de-personagem.md` |
-| ADR-0004 · Chat e rolagem ao vivo (+ Emenda A11) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0004-chat-e-rolagem-ao-vivo.md` |
-| ADR-0005 · Cortes do «menos é mais» | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0005-cortes-menos-e-mais.md` |
-| ADR-0006 · Direção visual «Vela e tinta» | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0006-direcao-visual.md` |
-| ADR-0007 · Testes de morte (pendente de ratificação) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0007-testes-de-morte.md` |
-| ADR-0008 · Vantagem/desvantagem (pendente de ratificação) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0008-vantagem-desvantagem.md` |
-| ADR-0009 · Tema claro (pendente de ratificação do tom) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0009-tema-claro.md` |
-
-### Evidência e validação (`evidencia\`)
-
-| Artefato | Caminho absoluto |
-|---|---|
-| Resumo da validação A9 (veredito, falha, NV, teardown) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\resumo-validacao.md` |
-| Validação A9 — 1280×720 (104 critérios) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\validacao-1280x720.md` |
-| Validação A9 — 360×800 (104 critérios) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\validacao-360x800.md` |
-| Prints da validação A9 (58 PNG) — 1280×720 (30) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\screenshots\1280x720\` |
-| Prints da validação A9 (58 PNG) — 360×800 (28) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\screenshots\360x800\` |
-| Correções pós-revisão A11 (tabela achado → correção → verificação) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\correcoes-pos-revisao.md` |
-| Revalidação A11 — medições, roteiro P-05…P-13 e 11 prints | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-revisao\notas.md` · `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-revisao\` |
-| Revalidação do card S — splash nos 2 viewports e 2 temas (11 prints + medições) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-splash.md` · `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-splash\` |
-
-### Fase B — produção (`app\docs\fase-b\`)
-
-| Artefato | Caminho absoluto |
-|---|---|
 | Arquitetura (C4, componentes, execução, sessão/auth, PWA, backup, health, limites) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\arquitetura.md` |
-| Contrato de API (76 rotas = 70 herdadas + 6 novas, payloads Zod, erros, WS, audiência) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\contrato-api.md` |
+| Contrato de API (75 rotas HTTP + WS, payloads Zod, erros, audiência) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\contrato-api.md` |
 | Modelo de dados (001–012 + migração 013, índices) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\modelo-dados.md` |
-| Plano de implementação (B2–B6/BF/BG/BFly/BFin, critérios de pronto, mapa 36 rotas + 404) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\plano-implementacao.md` |
-| Deploy Fly + GitHub (fatos lidos do original, sem segredos) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\deploy-fly.md` |
-| Paridade de escopo (matriz inicial escopo herdado → tela → rota → teste) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\paridade-escopo.md` |
-| ADRs da Fase B (0010 arquitetura · 0011 sessão/auth · 0012 convite logado · 0013 morte · 0014 V/D · 0015 deploy) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0010-arquitetura-fase-b.md` … `ADR-0015-deploy-github-fly.md` |
+| Plano de implementação (B2–BFin, critérios de pronto) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\plano-implementacao.md` |
+| Implementação do servidor | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\implementacao-servidor.md` |
+| Implementação da interface web | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\implementacao-web.md` |
+| Paridade de escopo (matriz inicial B1) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\paridade-escopo.md` |
+| **Paridade final (23 linhas, pós-FF)** | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\paridade-final.md` |
+| Segurança (S-01…S-10, matriz das rotas + WS) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\seguranca.md` |
+| Deploy Fly + GitHub (decisões e fatos) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\deploy-fly.md` |
+| Evidência — QA B4 (falhas F1–F7) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\fase-b\resumo-validacao.md` |
+| Evidência — correções backend (BF) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\fase-b\correcoes-backend.md` |
+| Evidência — correções frontend (FF) e revalidação e2e | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\fase-b\correcoes-frontend.md` · `evidencia\fase-b\pos-correcoes-frontend\` |
+| Evidência — publicação no GitHub (BG) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\fase-b\github-push.md` |
+| Evidência — deploy e verificação em produção (BFly) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\fase-b\fly-deploy.md` |
+| Prints da Fase B (111 PNG) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\fase-b\` (`screenshots\` 62 + `pos-correcoes-frontend\` 48 + `retrato-ff.png`) |
+| ADRs da Fase B | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0010-arquitetura-fase-b.md` … `ADR-0015-deploy-github-fly.md` |
 
-### O que ficou para a Fase B (em andamento)
+### Fase A — UX, decisões e evidência
 
-- **Código de produção em `app\`:** `app\server` (B2, Fastify 5 + SQLite WAL, reuso do servidor original + rotas novas) e `app\web` (B3, React 19 + Vite 8 + PWA sem biblioteca, a partir do protótipo aprovado), seguidos de QA (B4), segurança (B5), gate final (B6), correções (BF), GitHub/Fly (BG/BFly) e relatório final (BFin) — ver `app\docs\fase-b\plano-implementacao.md`.
-- **Fora de escopo do produto (ADR-0005):** mapa tático/tabuleiro, áudio/voz/vídeo, dado 3D, push, e-mail/SMTP, multissistema — ver «Propostas futuras» abaixo.
-- **Decisões do Gate 0:** registradas em `gate-0\relatorio.md` §3 (ratificações de ADR-0007/0008/0009 e inclusão do aceite de convite com conta existente — ADR-0012).
+| Artefato | Caminho absoluto |
+|---|---|
+| Inventário funcional verificado do original (A1) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\00-inventario-funcional.md` |
+| Pesquisa, personas, princípios e cortes (A2) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\01-pesquisa.md` |
+| Jornadas J01–J16 (A2) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\02-jornadas.md` |
+| Arquitetura de informação (A3) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\03-arquitetura-informacao.md` |
+| Wireframes lo-fi + README (A4) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\04-wireframes\index.html` · `README.md` |
+| Design system «Vela e tinta» + README (A5/T) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\05-design-system\index.html` · `README.md` |
+| Mockups hi-fi + README (A6) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\06-mockups\index.html` · `README.md` |
+| Protótipo funcional navegável + README (A7) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\07-prototipo\index.html` · `README.md` |
+| Critérios de aceite AC-001…AC-106 (A8) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\08-criterios-aceite.md` |
+| Revisão crítica (A10, 19 achados) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\09-revisao-critica.md` |
+| Testes de morte (D) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\10-testes-de-morte.md` |
+| Vantagem e desvantagem (D) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\11-vantagem-desvantagem.md` |
+| Splashscreen da marca (S) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\12-splashscreen.md` |
+| ADRs 0001–0009 | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0001-abas.md` … `ADR-0009-tema-claro.md` |
+| Evidência A9 (validação, prints) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\resumo-validacao.md` · `evidencia\screenshots\` |
+| Correções pós-revisão A11 | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\correcoes-pos-revisao.md` · `evidencia\pos-revisao\` |
+| Revalidação do splash (card S) | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-splash.md` · `evidencia\pos-splash\` |
 
 ---
 
@@ -140,23 +163,30 @@ python3 -m http.server 8106 --directory C:/Users/jonna/Documents/mestral-rpg-ui-
 | Item | Número |
 |---|---|
 | Abas primárias | 5 (Mesa · Ficha · Combate · Caderno · Biblioteca) |
+| Rotas do app web | 36 rotas + 404 |
 | Telas no protótipo | 36 rotas + 404 |
 | Telas nos wireframes | 58 (× 2 viewports = 116 quadros) |
 | Telas nos mockups | 25 (× 2 = 50 quadros) |
 | ADRs | 15 (ADR-0001…ADR-0009 Fase A + ADR-0010…ADR-0015 Fase B) |
 | Critérios de aceite | 106 (AC-001…AC-106) |
-| Rotas da API na Fase B | 76 HTTP (70 herdadas + 6 novas) + 1 WS (`/ws`) |
-| Achados da revisão A10 | 19 (4 Bloqueador · 9 Atrito · 6 Polimento) — 18 corrigidos, 1 justificado (R-11) |
-| Screenshots em `evidencia\` | 80 PNG (58 em `screenshots\` + 11 em `pos-revisao\` + 11 em `pos-splash\`) |
-| Itens do briefing | 13 → 4 OK · 9 PARCIAL · 0 FALTA (detalhe no relatório do Gate 0) |
+| API | 75 rotas HTTP + 1 WS (`/ws`) |
+| Testes | **server 18 arquivos · 105/105** · **web 10 arquivos · 97/97** |
+| Paridade final (23 linhas) | **OK 20 · PARCIAL 3 · FALHA 0 · SEM TESTE 0** |
+| Achados B4 (F1–F7) | 7 → 7 resolvidos (BF/FF) |
+| Achados B5 (S-01…S-10) | 10 → 10 resolvidos (BF/FF) |
+| Achados B6 (R2-01…R2-17) | 17 → 17 resolvidos (BF/FF) |
+| 13 itens do briefing no app reconstruído | **11 OK · 2 PARCIAL · 0 FALTA** (PARCIAL: convite-logado e reimport pela UI) |
+| Itens novos (morte, V/D, tema claro, splash, convite-logado) | **4 OK · 1 PARCIAL** |
+| Screenshots da Fase B | 111 PNG em `evidencia\fase-b\` |
+| Commits | 32 até o BFly + o commit final deste README/relatório |
 
-**Gate 0:** **aprovado pelo dono.** O ajuste pedido na aprovação — o **splashscreen** com o símbolo da marca (web e mobile) — está em `ux\12-splashscreen.md`, no DS (C23), nos wireframes (S0), nos mockups (S0/S0C), no protótipo (`#splash`) e em AC-106. **Fase B em andamento:** arquitetura, contrato de API, modelo de dados e plano em `app\docs\fase-b\`; ADRs 0010–0015 em `decisoes\`; código de produção em `app\` (pelos cards B2–B6).
+**Gate 0:** aprovado pelo dono (29/12/2026). **Fase B:** entregue e publicada — https://mestral-rpg.fly.dev · https://github.com/VoidMainUser/mestral-rpg-app. **Sem Fase C iniciada.**
 
 ---
 
 ## Propostas futuras (fora do escopo, não implementadas)
 
-> Ideias registradas para o dono decidir um dia; **nada** abaixo está no protótipo, no contrato da Fase B nem nos ADRs implementados. Fonte: `gate-0\relatorio.md` §4 e lacunas declaradas em `ux\11`/`ux\00`.
+> Ideias registradas para o dono decidir um dia; **nada** abaixo está no app, no contrato da Fase B nem nos ADRs implementados. Fonte: `gate-0\relatorio.md` §4 e lacunas declaradas em `ux\11`/`ux\00`.
 
 | Proposta | Por que (uma linha) |
 |---|---|
@@ -188,19 +218,10 @@ python3 -m http.server 8106 --directory C:/Users/jonna/Documents/mestral-rpg-ui-
 
 ## SOURCES (navegação)
 
-- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\arquitetura.md` · `contrato-api.md` · `modelo-dados.md` · `plano-implementacao.md` · `deploy-fly.md` · `paridade-escopo.md`
-  → arquitetura, contrato de API (76 rotas), modelo de dados (migração 013), plano (B2–BFin), deploy Fly/GitHub e matriz de paridade da Fase B.
-- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0010-arquitetura-fase-b.md` … `ADR-0015-deploy-github-fly.md`
-  → decisões da Fase B; ADR-0007/0008/0009 emendados com a ratificação do Gate 0 (29/12/2026).
-- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-0\relatorio.md`
-  → relatório de fechamento do Gate 0: entregas A1–A11, abertos, decisões do dono, fora de escopo, completude dos 13 itens, contagens e higiene.
-- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\07-prototipo\README.md`
-  → rotas, painel Demo, Roteiro de 12 paradas, o que é simulado × real, comando de abertura, splash real e correções do A11.
-- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\08-criterios-aceite.md`
-  → régua de aceite (AC-001…AC-106), métodos de medição, roteiro P-01…P-64, gate de prova da Fase B.
-- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\09-revisao-critica.md`
-  → achados R-01…R-19 e lacunas; origem das correções do A11.
-- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\correcoes-pos-revisao.md`
-  → o que mudou após a revisão, com medição e status de cada achado.
-- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\resumo-validacao.md`
-  → veredito da validação A9, FALHA-1, lista de NÃO VERIFICÁVEIS e teardown.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\relatorio.md` → relatório final da Fase B: entregas e commits, deploy, paridade/qualidade, testes reais, aberto/NV, decisões do dono, tabela dos 13 itens + novos.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\revisao-final.md` → gate final B6 (R2-01…R2-17) e confirmação de fidelidade visual.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\paridade-final.md` · `seguranca.md` · `contrato-api.md` · `arquitetura.md` → matriz de paridade, achados S-*, contrato (75 rotas + WS) e arquitetura.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\fase-b\` → QA B4, correções BF/FF, revalidação e2e, GitHub, Fly e 111 PNG.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server` · `app\web` → código de produção e suítes (105 + 97 testes).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-0\relatorio.md` → Gate 0, decisões ratificadas e 13 itens originais da Fase A.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\` → pacote UX aprovado (protótipo, critérios, revisão, morte, V/D, splash).
