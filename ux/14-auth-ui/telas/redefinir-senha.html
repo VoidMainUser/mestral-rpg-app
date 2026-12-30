@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redefinir senha · Mestral</title>
+<link rel="stylesheet" href="../css/auth-ui.css">
+<script>
+/* tema antes do primeiro paint (ADR-0009): ?tema=claro|escuro > localStorage.mestral.tema */
+(function(){try{
+  var q=new URLSearchParams(location.search).get('tema');
+  var t=q||localStorage.getItem('mestral.tema');
+  if(t==='claro') document.documentElement.setAttribute('data-tema','claro');
+  if(q) localStorage.setItem('mestral.tema', t==='claro'?'claro':'escuro');
+}catch(e){}})();
+</script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden">
+<symbol id="i-dado" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></symbol>
+<symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-sol" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
+<symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+<symbol id="i-seta-esquerda" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-circulo" viewBox="0 0 24 24"><path d="M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z"/></symbol>
+</svg>
+<div class="ms-auth" data-tela="AV-07">
+  <header class="ms-auth-topo">
+    <a class="ms-auth-topo__marca" href="/" aria-label="Mestral — início"><svg class="ms-auth-topo__simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg><span class="ms-auth-topo__nome">Mestral</span></a>
+    <button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" id="btn-tema" aria-label="Tema: claro"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-sol"/></svg></button>
+  </header>
+  <main class="ms-auth__principal">
+    <div class="ms-auth__cartao"><span class="ms-auth__marca"><svg class="ms-auth__marca-simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg><span class="ms-auth__marca-nome">Mestral</span></span><div class="ms-auth__cabeca"><h1 class="ms-auth__titulo" tabindex="-1">Redefinir senha</h1><p class="ms-auth__apoio">Crie uma nova senha para a sua conta. Ao salvar, as outras sessões desta conta serão encerradas.</p></div><form class="ms-auth__form" novalidate><div class="ms-auth__pilha"><div class="ms-campo ms-campo-senha"><label class="ms-campo__rotulo" for="f-nova-senha">Nova senha</label><div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-nova-senha" name="f-nova-senha" type="password" autocomplete="new-password" enterkeyhint="send" minlength="10" maxlength="200" value="" aria-describedby="ajuda-senha"><button type="button" class="ms-campo-senha__alternar" aria-pressed="false" aria-label="Mostrar senha" aria-controls="f-nova-senha">Mostrar</button></div><div class="ms-auth__req" id="ajuda-senha"><ul class="ms-req-senha" aria-label="Requisitos da senha"><li class="ms-req-senha__item"><svg class="ms-icone ms-req-senha__icone" aria-hidden="true" focusable="false"><use href="#i-circulo"/></svg><span>Pelo menos 10 caracteres.</span></li></ul><p class="ms-req-senha__nota">Pode ser uma frase.</p></div></div></div><button type="submit" id="b-salvar" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario">Salvar nova senha</button></form></div>
+    <p class="ms-auth__rodape"><a class="ms-btn-link ms-btn-link--sm" href="/licenca">Licença e créditos</a></p>
+  </main>
+</div>
+<script>
+(function(){
+  /* [Mostrar]/[Ocultar] (C26): alterna type, rótulo e aria-pressed; nunca submete. */
+  Array.prototype.forEach.call(document.querySelectorAll('.ms-campo-senha__alternar'), function(btn){
+    btn.addEventListener('click', function(){
+      var inp = document.getElementById(btn.getAttribute('aria-controls'));
+      if(!inp) return;
+      var mostrar = inp.type === 'password';
+      inp.type = mostrar ? 'text' : 'password';
+      btn.textContent = mostrar ? 'Ocultar' : 'Mostrar';
+      btn.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+      btn.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+    });
+  });
+  /* foco inicial no h1 (tabindex=-1), nunca em campo */
+  var h1 = document.querySelector('h1.ms-auth__titulo');
+  if(h1) h1.focus({preventScroll:true});
+  /* tema */
+  var b = document.getElementById('btn-tema');
+  function pintar(){
+    var claro = document.documentElement.getAttribute('data-tema') === 'claro';
+    b.setAttribute('aria-label', claro ? 'Tema: escuro' : 'Tema: claro');
+    b.innerHTML = '<svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#' + (claro ? 'i-lua' : 'i-sol') + '"/></svg>';
+  }
+  b.addEventListener('click', function(){
+    var claro = document.documentElement.getAttribute('data-tema') === 'claro';
+    if(claro) document.documentElement.removeAttribute('data-tema');
+    else document.documentElement.setAttribute('data-tema', 'claro');
+    try{ localStorage.setItem('mestral.tema', claro ? 'escuro' : 'claro'); }catch(e){}
+    pintar();
+  });
+  pintar();
+  /* requisitos (C27): a marca muda de círculo para ✓ ao passar de 10 caracteres */
+  Array.prototype.forEach.call(document.querySelectorAll('.ms-campo-senha'), function(w){
+    var inp = w.querySelector('input'), item = w.querySelector('.ms-req-senha__item');
+    if(!inp || !item) return;
+    var icone = item.querySelector('use');
+    inp.addEventListener('input', function(){
+      var ok = inp.value.length >= 10;
+      item.classList.toggle('is-ok', ok);
+      if(icone) icone.setAttribute('href', ok ? '#i-check' : '#i-circulo');
+    });
+  });
+})();
+</script>
+</body>
+</html>
