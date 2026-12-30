@@ -82,3 +82,7 @@ C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\08-criterios-aceite.md
  -> AC-106 e P-64
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-splash.md
  -> medições e prints da revalidação
+
+## 6 · Nota de atualização do app instalado (card PU — não muda o splash)
+
+O ciclo de atualização do PWA (service worker novo em espera → aviso «Nova versão disponível» / «Há uma nova versão.» com `aria-live="polite"` → reload único após o usuário confirmar) está descrito em `app\docs\fase-b\pwa-update.md` e medido em `evidencia\pos-fase-b\pwa-update.md`. O aviso usa a mesma família visual de sistema (`.ms-banner`/`.ms-toast`/tokens de superfície e informação) e **não altera** o splashscreen, o C23 nem o fluxo de abertura descritos neste documento.
