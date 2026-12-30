@@ -14,7 +14,12 @@ const DEFAULT_MAX_BUFFERED_BYTES = 1024 * 1024 // fila de saída por socket (1 M
 const DEFAULT_MAX_DROPPED_FRAMES = 5 // quedas consecutivas antes de fechar o lento
 const DEFAULT_CLOSE_GRACE_MS = 1000 // close() do lento → terminate() se não fechar
 // S-06/BF: teto de conexões simultâneas por usuário e por IP no handshake.
-const DEFAULT_MAX_SOCKETS_PER_USER = 5
+// Q1/BETA-J1-03: 5 por usuário era baixo para uso real (abas + celular +
+// tablet) e o beta (6 jornadas na mesma conta) fechava o mestre em 4408;
+// o teto vira 12 por usuário (configurável) e o cliente recebe um frame
+// de erro explicando limite/escopo antes do close. O IP do handshake
+// passa a ser o cliente real atrás do proxy (X-Forwarded-For, BE-01).
+const DEFAULT_MAX_SOCKETS_PER_USER = 12
 const DEFAULT_MAX_SOCKETS_PER_IP = 50
 
 // MEL-20/BE-04 + AR-19/SEC B-06: o sweep de acesso do publish resolve, numa
@@ -65,7 +70,22 @@ function positiveNumberOr(value, fallback, { allowZero = false } = {}) {
   return parsed
 }
 
-export function createHub({ db, wsOptions = {}, logger = null } = {}) {
+// Q1/BETA-J1-03: IP do handshake para o teto por IP. No Fly o peer do socket
+// é o proxy do edge e o IP real vem no FIM do X-Forwarded-For (mesma regra do
+// `trustFlyProxy` em app.js:82-89 — BE-01). Sem XFF cai no peer do socket.
+function clientIpFromRequest(request) {
+  const header = request?.headers?.['x-forwarded-for']
+  if (typeof header === 'string' && header.trim() !== '') {
+    const parts = header.split(',')
+    for (let index = parts.length - 1; index >= 0; index -= 1) {
+      const candidate = parts[index].trim()
+      if (candidate !== '') return candidate
+    }
+  }
+  return request?.socket?.remoteAddress ?? 'unknown'
+}
+
+export function createHub({ db, config = {}, wsOptions = {}, logger = null } = {}) {
   let wss = null
   const clients = new Set()
 
@@ -95,8 +115,14 @@ export function createHub({ db, wsOptions = {}, logger = null } = {}) {
   const maxBufferedBytes = positiveNumberOr(wsOptions.maxBufferedBytes, DEFAULT_MAX_BUFFERED_BYTES)
   const maxDroppedFrames = positiveNumberOr(wsOptions.maxDroppedFrames, DEFAULT_MAX_DROPPED_FRAMES)
   const closeGraceMs = positiveNumberOr(wsOptions.closeGraceMs, DEFAULT_CLOSE_GRACE_MS)
-  const maxSocketsPerUser = positiveNumberOr(wsOptions.maxSocketsPerUser, DEFAULT_MAX_SOCKETS_PER_USER)
-  const maxSocketsPerIp = positiveNumberOr(wsOptions.maxSocketsPerIp, DEFAULT_MAX_SOCKETS_PER_IP)
+  const maxSocketsPerUser = positiveNumberOr(
+    wsOptions.maxSocketsPerUser,
+    positiveNumberOr(config?.wsMaxSocketsPerUser, DEFAULT_MAX_SOCKETS_PER_USER),
+  )
+  const maxSocketsPerIp = positiveNumberOr(
+    wsOptions.maxSocketsPerIp,
+    positiveNumberOr(config?.wsMaxSocketsPerIp, DEFAULT_MAX_SOCKETS_PER_IP),
+  )
 
   let heartbeatTimer = null
   const counters = { droppedFrames: 0, slowClosed: 0, heartbeatTimeouts: 0, publishQueries: 0 }
@@ -356,6 +382,26 @@ export function createHub({ db, wsOptions = {}, logger = null } = {}) {
     wss = new WebSocketServer({ server: httpServer, path: '/ws', maxPayload: WS_MAX_PAYLOAD })
 
     wss.on('connection', (ws, request) => {
+      // Q1/BETA-J1-03: rejeição explícita — sempre com listener de erro (nada
+      // de 'error' sem dono) e, no teto de conexões, um frame `error` antes do
+      // close para o cliente avisar o usuário (limite + escopo) em vez de só
+      // cair em «Sem conexão».
+      const rejectHandshake = (code, reason, detail = null) => {
+        ws.on('error', () => {})
+        if (detail) {
+          try {
+            ws.send(JSON.stringify(detail))
+          } catch {
+            // socket já fechado: o close abaixo ainda informa o código
+          }
+        }
+        try {
+          ws.close(code, reason)
+        } catch {
+          terminateQuietly(ws)
+        }
+      }
+
       const cookies = parseCookieHeader(request.headers.cookie)
       const token = cookies[SESSION_COOKIE]
       const session = token ? stmtSessionLookup.get(sha256Hex(token), new Date().toISOString()) : null
@@ -365,7 +411,7 @@ export function createHub({ db, wsOptions = {}, logger = null } = {}) {
           { component: 'ws', code: 'unauthorized', clients: clients.size },
           'ws_connection_rejected',
         )
-        ws.close(4401, 'unauthorized')
+        rejectHandshake(4401, 'unauthorized')
         return
       }
 
@@ -383,7 +429,7 @@ export function createHub({ db, wsOptions = {}, logger = null } = {}) {
             { component: 'ws', code: 'forbidden_origin', clients: clients.size },
             'ws_connection_rejected',
           )
-          ws.close(4403, 'forbidden_origin')
+          rejectHandshake(4403, 'forbidden_origin')
           return
         }
       }
@@ -393,26 +439,42 @@ export function createHub({ db, wsOptions = {}, logger = null } = {}) {
 
       // S-06/BF: limita sockets simultâneos por usuário e por IP (fecha o
       // excedente com 4408). Rejeitar o novo é mais simples e não derruba a
-      // sessão legítima que já estava conectada.
-      const remoteIp = request.socket?.remoteAddress ?? 'unknown'
+      // sessão legítima que já estava conectada. Q1/BETA-J1-03: só contam
+      // sockets ABERTOS (um socket em fechamento não segura vaga no teto).
+      const remoteIp = clientIpFromRequest(request)
       let socketsOfUser = 0
       let socketsOfIp = 0
       for (const client of clients) {
+        if (client.readyState !== 1) continue
         if (client.user?.id === session.id) socketsOfUser += 1
         if (client.remoteIp === remoteIp) socketsOfIp += 1
       }
-      if (socketsOfUser >= maxSocketsPerUser || socketsOfIp >= maxSocketsPerIp) {
+      const userAtLimit = socketsOfUser >= maxSocketsPerUser
+      const ipAtLimit = socketsOfIp >= maxSocketsPerIp
+      if (userAtLimit || ipAtLimit) {
+        const scope = userAtLimit ? 'user' : 'ip'
+        const limit = userAtLimit ? maxSocketsPerUser : maxSocketsPerIp
         logEvent(
           'warn',
           {
             component: 'ws',
             user_id: session.id,
             code: 'too_many_connections',
+            scope,
+            limit,
             clients: clients.size,
           },
           'ws_connection_rejected',
         )
-        ws.close(4408, 'too_many_connections')
+        rejectHandshake(4408, 'too_many_connections', {
+          type: 'error',
+          code: 'too_many_connections',
+          scope,
+          limit,
+          // O cliente pode avisar «limite de conexões atingido» e reconectar
+          // depois sem alarde; o close 4408 continua sendo o sinal canônico.
+          retryable: true,
+        })
         return
       }
       ws.remoteIp = remoteIp

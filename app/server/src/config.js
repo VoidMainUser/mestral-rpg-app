@@ -65,6 +65,11 @@ export function loadConfig(env = process.env) {
   const healthCacheMs = nonNegativeOr(env.HEALTH_CACHE_MS, 5000)
   const probeRateLimitWindowMs = positiveOr(env.PROBE_RATE_LIMIT_WINDOW_MS, 60000)
   const probeRateLimitPerIp = positiveOr(env.PROBE_RATE_LIMIT_PER_IP, 120)
+  // Q1/BETA-J1-03: teto de sockets WS por usuário/IP configurável por env.
+  // Padrão 12 por usuário (2 abas + celular + tablet + PWA/reloads) e 50 por
+  // IP real do cliente atrás do proxy (X-Forwarded-For).
+  const wsMaxSocketsPerUser = positiveOr(env.WS_MAX_SOCKETS_PER_USER, 12)
+  const wsMaxSocketsPerIp = positiveOr(env.WS_MAX_SOCKETS_PER_IP, 50)
   const logLevel = env.LOG_LEVEL || 'info'
 
   return Object.freeze({
@@ -93,6 +98,8 @@ export function loadConfig(env = process.env) {
     healthCacheMs,
     probeRateLimitWindowMs,
     probeRateLimitPerIp,
+    wsMaxSocketsPerUser,
+    wsMaxSocketsPerIp,
     logLevel,
     bodyLimit: BODY_LIMIT,
     maxUploadBytes: MAX_UPLOAD_BYTES,

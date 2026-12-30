@@ -245,11 +245,13 @@ describe('WebSocket /ws — auth, origem, presenca, audiencia e retomada', () =>
     await sleep(50)
   })
 
-  it('S-06/BF: teto de sockets por usuario no handshake (6o fecha 4408; libera ao fechar)', async () => {
+  it('Q1/BETA-J1-03: teto de sockets por usuario no handshake (12 abertos; 13o fecha 4408 com aviso; libera ao fechar)', async () => {
     const capUser = seedUser(ctx.db, { name: 'Cap' })
     const capTok = sessionFor(ctx.db, capUser.id).token
     const clients = []
-    for (let i = 0; i < 5; i += 1) {
+    // 6 sockets simultâneos da mesma conta (cenário do beta com jornadas em
+    // paralelo, e uso real com várias abas/dispositivos) precisam conectar.
+    for (let i = 0; i < 12; i += 1) {
       const client = openClient({ url: wsUrl, token: capTok })
       await client.ready
       clients.push(client)
@@ -258,6 +260,10 @@ describe('WebSocket /ws — auth, origem, presenca, audiencia e retomada', () =>
     extra.ready.catch(() => {})
     const closePromise = waitClose(extra.ws)
     expect(await closePromise).toBe(4408)
+    // antes do close o servidor avisa o motivo/limite/escopo num frame error
+    await sleep(30)
+    const notice = extra.frames.find((f) => f.type === 'error' && f.code === 'too_many_connections')
+    expect(notice).toMatchObject({ code: 'too_many_connections', scope: 'user', limit: 12, retryable: true })
 
     for (const client of clients) client.ws.close()
     await sleep(100)
