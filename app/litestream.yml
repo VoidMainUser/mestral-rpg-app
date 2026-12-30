@@ -1,0 +1,15 @@
+dbs:
+  # Fase B: replica o banco novo (subpasta isolada), nunca /data/mestral.db.
+  - path: /data/fase-b/mestral.db
+    replica:
+      type: s3
+      bucket: ${LITESTREAM_BUCKET}
+      path: mestral-fase-b
+      endpoint: ${LITESTREAM_ENDPOINT}
+      region: ${LITESTREAM_REGION}
+      access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
+      secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}
+      force-path-style: true
+      sync-interval: 1s
+retention:
+  enabled: true

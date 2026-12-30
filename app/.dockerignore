@@ -1,0 +1,26 @@
+# Dependencias e artefatos locais
+node_modules
+data
+server/data
+coverage
+web/dist
+*.log
+
+# Repositorio e segredos
+.git
+.gitignore
+.env
+.env.*
+
+# Testes, documentacao e arquivos de deploy
+server/test
+server/**/*.test.js
+web/test
+web/src/**/*.test.js
+web/src/**/*.test.jsx
+docs
+README.md
+Dockerfile
+.dockerignore
+fly.toml
+evidencia

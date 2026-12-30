@@ -1,0 +1,39 @@
+app = "mestral-rpg"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "3000"
+  DATA_DIR = "/data"
+  # Fase B: banco/uploads/backups novos em subpasta do volume — o arquivo
+  # antigo /data/mestral.db fica intacto (decisão do dono é separada).
+  DB_PATH = "/data/fase-b/mestral.db"
+  UPLOADS_DIR = "/data/fase-b/uploads"
+  BACKUPS_DIR = "/data/fase-b/backups"
+  COOKIE_SECURE = "true"
+  LOG_LEVEL = "info"
+
+[mounts]
+  source = "mestral_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[http_service.checks]]
+  interval = "30s"
+  timeout = "5s"
+  grace_period = "10s"
+  method = "GET"
+  path = "/api/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
