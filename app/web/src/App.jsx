@@ -39,6 +39,9 @@ const TrocarSenha = lazyNamed(() => import('./screens/Publicas.jsx'), 'TrocarSen
 const Convite = lazyNamed(() => import('./screens/Publicas.jsx'), 'Convite')
 const ConviteAceitar = lazyNamed(() => import('./screens/Publicas.jsx'), 'ConviteAceitar')
 const Licenca = lazyNamed(() => import('./screens/Publicas.jsx'), 'Licenca')
+const Privacidade = lazyNamed(() => import('./screens/Legais.jsx'), 'Privacidade')
+const Termos = lazyNamed(() => import('./screens/Legais.jsx'), 'Termos')
+const Documentos = lazyNamed(() => import('./screens/Legais.jsx'), 'Documentos')
 const Campanhas = lazyNamed(() => import('./screens/Publicas.jsx'), 'Campanhas')
 const Importar = lazyNamed(() => import('./screens/Publicas.jsx'), 'Importar')
 const NaoEncontrada = lazyNamed(() => import('./screens/Publicas.jsx'), 'NaoEncontrada')
@@ -151,6 +154,7 @@ export function App() {
     const titulos = {
       raiz: '', 'primeiro-acesso': 'Primeiro acesso', entrar: 'Entrar', 'redefinir-senha': 'Trocar senha',
       convite: 'Convite', 'convite-aceitar': 'Aceitar convite', licenca: 'Licença e créditos',
+      privacidade: 'Política de Privacidade', termos: 'Termos de Serviço', documentos: 'Documentos',
       campanhas: 'Minhas campanhas', importar: 'Importar campanha', 'nao-encontrada': 'Não encontrada',
       'campanha-shell': (rota.aba || '') + (rota.sub ? ' · ' + rota.sub : ''),
     }
@@ -186,6 +190,9 @@ export function App() {
       case 'convite': return <Convite token={rota.params.token} />
       case 'convite-aceitar': return <ConviteAceitar token={rota.params.token} />
       case 'licenca': return <Licenca />
+      case 'privacidade': return <Privacidade />
+      case 'termos': return <Termos />
+      case 'documentos': return <Documentos />
       case 'campanhas': return <Campanhas />
       case 'importar': return <Importar />
       case 'campanha-shell':

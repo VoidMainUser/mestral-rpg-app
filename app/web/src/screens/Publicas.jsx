@@ -144,6 +144,8 @@ export function Entrar({ query }) {
         <Link to="/redefinir-senha">Trocar senha</Link>
         {voltar && voltar.includes('convite') ? <Link to={voltar}>Voltar ao convite</Link> : null}
         <Link to="/licenca">Licença e créditos</Link>
+        <Link to="/privacidade">Política de Privacidade</Link>
+        <Link to="/termos">Termos de Serviço</Link>
       </div>
       <p className="ap-nota">A senha só é trocada pelo próprio usuário conectado (em «Trocar senha»). O Mestral não envia e-mail nem gera código de redefinição pelo mestre.</p>
       {auth.setupRequired && !auth.erro ? <p className="ap-meta">A mesa ainda não foi configurada. <Link to="/primeiro-acesso">Criar a conta de mestre</Link>.</p> : null}
@@ -474,6 +476,11 @@ export function Licenca() {
                 <h2 className="ms-cartao__titulo">O que é do Mestral</h2>
                 <p className="ap-p">A interface, a direção visual «Vela e tinta», os textos de ajuda e os dados do app são deste projeto. As bibliotecas de NPCs criadas pela mesa são privadas de quem as escreveu.</p>
               </section>
+            </div>
+            <div className="entrar-links">
+              <Link to="/privacidade">Política de Privacidade</Link>
+              <Link to="/termos">Termos de Serviço</Link>
+              <Link to="/documentos">Documentos</Link>
             </div>
             <Link className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" to="/entrar">Voltar para Entrar</Link>
           </>

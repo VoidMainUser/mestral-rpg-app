@@ -3,7 +3,8 @@
 
 export const ROTAS = [
   '/', '/primeiro-acesso', '/entrar', '/redefinir-senha', '/convite/:token',
-  '/convite/:token/aceitar', '/licenca', '/campanhas', '/campanhas/importar',
+  '/convite/:token/aceitar', '/licenca', '/privacidade', '/termos', '/documentos',
+  '/campanhas', '/campanhas/importar',
   '/c/:id/mesa', '/c/:id/ficha', '/c/:id/ficha/novo', '/c/:id/ficha/:fid',
   '/c/:id/ficha/:fid/editar', '/c/:id/combate', '/c/:id/combate/iniciar',
   '/c/:id/caderno', '/c/:id/caderno/notas/nova', '/c/:id/caderno/notas/:nid/editar',
@@ -54,6 +55,9 @@ export function casarRota(pathname, search = '') {
   if (t === 'entrar' && seg.length === 1) { r.nome = 'entrar'; return r }
   if (t === 'redefinir-senha' && seg.length === 1) { r.nome = 'redefinir-senha'; return r }
   if (t === 'licenca' && seg.length === 1) { r.nome = 'licenca'; return r }
+  if (t === 'privacidade' && seg.length === 1) { r.nome = 'privacidade'; return r }
+  if (t === 'termos' && seg.length === 1) { r.nome = 'termos'; return r }
+  if (t === 'documentos' && seg.length === 1) { r.nome = 'documentos'; return r }
   if (t === 'convite' && seg.length >= 2 && seg.length <= 3 && (seg.length === 2 || seg[2] === 'aceitar')) {
     r.nome = seg[2] === 'aceitar' ? 'convite-aceitar' : 'convite'
     r.params = { token: seg[1] }
@@ -90,7 +94,7 @@ export function checarAcesso(r, ctx) {
     if (!setupRequired) return { para: '/entrar?motivo=configurada', aviso: { titulo: 'A mesa já está configurada.', texto: 'Entre com a sua conta.', tipo: 'info' } }
     return null
   }
-  const publicas = ['entrar', 'redefinir-senha', 'convite', 'convite-aceitar', 'licenca', 'nao-encontrada']
+  const publicas = ['entrar', 'redefinir-senha', 'convite', 'convite-aceitar', 'licenca', 'privacidade', 'termos', 'documentos', 'nao-encontrada']
   if (publicas.includes(r.nome)) return null
   if (!user) return { para: '/entrar?voltar=' + encodeURIComponent(caminho || '/') }
   if (r.nome === 'campanhas' || r.nome === 'importar') return null
