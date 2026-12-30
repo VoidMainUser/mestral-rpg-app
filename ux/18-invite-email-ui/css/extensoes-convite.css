@@ -1,0 +1,369 @@
+/* =========================================================================
+   18 · Convite por e-mail — extensões do DS «Vela e tinta» (C42…C50)
+   -------------------------------------------------------------------------
+   Este bloco é concatenado ao ux/14-auth-ui/css/auth-ui.css no build
+   (ver 03-dossiers/gerar_catalogo.py) e vira css/invite-email-ui.css:
+     base  = 110 tokens + C1/C2/C17/C18/C23/C24–C32 (auth-ui.css, literal)
+     aqui  = 1 token novo (--largura-convite-cartao)
+             + blocos do DS que o auth não trazia (C3 seleção, C5 sub-abas,
+               C7 cartão, C13 selo, C16 vazio, C17 lista de esqueleto)
+             + C1 variante «perigo» (contorno destrutivo, para a linha)
+             + os 9 componentes novos do convite (C42…C50)
+   Regras: zero hex fora dos blocos de token (o único data: é o chevron do
+   <select>); zero CDN; alvo ≥ 44; ação 48; foco 2 px com offset 2, nunca
+   removido; claro = sobrescrita dos mesmos tokens em [data-tema="claro"]
+   (nada de componente duplicado).
+   ========================================================================= */
+
+/* =========================================================================
+   TOKEN NOVO (1) — o cartão das telas públicas do convite (prévia/aceite)
+   ========================================================================= */
+:root{
+  --largura-convite-cartao: 560px;   /* C48/C50 · cartão público do convite em ≥ 720 px */
+}
+
+/* =========================================================================
+   C3 · SELEÇÃO (<select> da validade)  [DS, copiado]
+   ========================================================================= */
+.ms-selecao{
+  display: block; width: 100%; min-width: 0; max-width: 100%; min-height: var(--alvo-campo); padding: 0 44px 0 var(--esp-3); margin: 0;
+  background-color: var(--cor-superficie-2); color: var(--cor-texto);
+  border: 1px solid var(--cor-borda-campo); border-radius: var(--raio-md);
+  font-family: var(--fonte-ui); font-size: 16px; font-weight: var(--peso-medio); line-height: 1.4;
+  -webkit-appearance: none; appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c4b79e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 20px 20px;
+  text-overflow: ellipsis;
+}
+html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2375664c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+.ms-selecao:hover:not(:disabled):not(.is-desabilitado){ background-color: var(--cor-superficie-3); }
+.ms-selecao:disabled, .ms-selecao.is-desabilitado{ background-color: var(--cor-fundo); border-style: dashed; border-color: var(--cor-linha-forte); color: var(--cor-texto-desabilitado); cursor: not-allowed; }
+
+/* =========================================================================
+   C5 · SUB-ABAS (Campanha → Membros · Convites · Ajustes)  [DS, copiado]
+   ========================================================================= */
+.ms-subabas{ display: flex; gap: var(--esp-1); }
+.ms-subaba{
+  display: inline-flex; align-items: center; min-height: var(--alvo-min); padding: 0 var(--esp-3);
+  background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: var(--raio-sm) var(--raio-sm) 0 0;
+  color: var(--cor-texto-2); font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-medio); cursor: pointer;
+  white-space: nowrap;
+}
+.ms-subaba:hover, .ms-subaba.is-hover{ color: var(--cor-texto); background: var(--cor-superficie-1); }
+.ms-subaba[aria-selected="true"], .ms-subaba.is-ativa{ color: var(--cor-texto); font-weight: var(--peso-forte); border-bottom-color: var(--cor-primaria); }
+.ms-subaba:disabled, .ms-subaba.is-desabilitado{ color: var(--cor-texto-desabilitado); cursor: not-allowed; }
+
+/* =========================================================================
+   C7 · CARTÃO  [DS, copiado]
+   ========================================================================= */
+.ms-cartao{
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg);
+  padding: var(--esp-4); box-shadow: var(--sombra-1); color: var(--cor-texto);
+}
+.ms-cartao__titulo{ margin: 0 0 var(--esp-1); font-size: var(--t-lg); font-weight: var(--peso-forte); line-height: var(--lh-titulo); color: var(--cor-texto); }
+
+/* =========================================================================
+   C13 · SELO / BADGE (status do convite)  [DS, copiado]
+   -------------------------------------------------------------------------
+   O selo de status NÃO ganha classe nova: usa C13 com o token semântico de
+   cada estado — Pendente (--pendente, tracejado), Aceito (--sucesso),
+   Revogado (--erro), Expirado (--aviso), legado (--neutro). Palavra + cor.
+   ========================================================================= */
+.ms-selo{
+  display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 8px;
+  border-radius: var(--raio-pilula); border: 1px solid var(--cor-linha-forte); background: transparent;
+  font-family: var(--fonte-ui); font-size: var(--t-xs); font-weight: var(--peso-forte); line-height: 1.1;
+  letter-spacing: .02em; white-space: nowrap; color: var(--cor-texto-2);
+}
+.ms-selo svg{ width: 13px; height: 13px; flex: none; }
+.ms-selo--neutro{ border-color: var(--cor-linha-forte); color: var(--cor-texto-2); }
+.ms-selo--sucesso{ background: var(--cor-sucesso-fundo); border-color: var(--cor-sucesso-borda); color: var(--cor-sucesso); }
+.ms-selo--erro{ background: var(--cor-erro-fundo); border-color: var(--cor-erro-borda); color: var(--cor-erro); }
+.ms-selo--aviso{ background: var(--cor-aviso-fundo); border-color: var(--cor-aviso-borda); color: var(--cor-aviso); }
+.ms-selo--info{ background: var(--cor-info-fundo); border-color: var(--cor-info-borda); color: var(--cor-info); }
+.ms-selo--pendente{ border-style: dashed; border-color: var(--cor-borda-campo); color: var(--cor-texto-2); }
+.ms-selo--cache{
+  border-style: dashed; border-color: var(--cor-linha-forte); color: var(--cor-texto);
+  background: repeating-linear-gradient(-45deg, transparent 0 4px, var(--cor-superficie-3) 4px 7px);
+}
+
+/* =========================================================================
+   C16 · ESTADO VAZIO  [DS, copiado]
+   ========================================================================= */
+.ms-vazio{ display: flex; flex-direction: column; align-items: center; gap: var(--esp-3); padding: var(--esp-8) var(--esp-4); text-align: center; color: var(--cor-texto); }
+.ms-vazio__icone{
+  display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  background: var(--cor-superficie-2); border: 1px solid var(--cor-linha-forte); color: var(--cor-texto-2);
+}
+.ms-vazio__icone svg{ width: 28px; height: 28px; }
+.ms-vazio__titulo{ margin: 0; text-wrap: balance; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-vazio__texto{ margin: 0; max-width: 38ch; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-vazio--compacto{ padding: var(--esp-5) var(--esp-3); }
+
+/* =========================================================================
+   C17 · LISTA DE ESQUELETO  [DS, copiado — só a lista]
+   ========================================================================= */
+.ms-esqueleto-lista{ display: flex; flex-direction: column; gap: 6px; padding: var(--esp-3) var(--esp-4); }
+.ms-esqueleto-lista[role="status"]{ background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg); }
+.ms-esqueleto-lista__linha{ display: flex; align-items: center; gap: var(--esp-3); }
+.ms-esqueleto-lista__linha > div{ flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; }
+
+/* =========================================================================
+   C1 · BOTÃO — variante destrutiva  [DS, copiado de ux/16 …extensoes-ds.css]
+   ========================================================================= */
+.ms-btn--destrutivo{ background: var(--cor-destrutivo); border-color: var(--cor-destrutivo-borda); color: var(--cor-texto-sobre-destrutivo); }
+.ms-btn--destrutivo:hover:not(:disabled):not([aria-disabled="true"]), .ms-btn--destrutivo.is-hover{ background: var(--cor-destrutivo-hover); }
+.ms-btn--destrutivo:active:not(:disabled):not([aria-disabled="true"]), .ms-btn--destrutivo.is-pressionado{ background: var(--cor-destrutivo-pressionado); transform: translateY(1px); }
+.ms-btn.is-carregando.ms-btn--destrutivo:hover{ background: var(--cor-destrutivo); }
+
+/* estado congelado de foco (só no catálogo/quadro estático — em produção vale :focus-visible) */
+.ms-btn.is-foco{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+
+/* =========================================================================
+   C1 · BOTÃO — variante «perigo» (contorno destrutivo)  [NOVO, deriva C1]
+   -------------------------------------------------------------------------
+   O [Revogar] da linha é um botão de contorno na cor destrutiva: chama a
+   atenção sem competir com a ação primária da página (enviar convite). O
+   preenchimento destrutivo cheio fica guardado para [Revogar convite], o
+   segundo toque da confirmação inline.
+   ========================================================================= */
+.ms-btn--perigo{ background: transparent; border-color: var(--cor-destrutivo-borda); color: var(--cor-destrutivo-borda); }
+.ms-btn--perigo:hover:not(:disabled):not([aria-disabled="true"]), .ms-btn--perigo.is-hover{ background: var(--cor-erro-fundo); border-color: var(--cor-destrutivo-borda); color: var(--cor-destrutivo-borda); }
+.ms-btn--perigo:active:not(:disabled):not([aria-disabled="true"]), .ms-btn--perigo.is-pressionado{ background: var(--cor-erro-fundo); transform: translateY(1px); }
+
+/* =========================================================================
+   C42 · MOLDURA DA ABA CONVITES (shell da campanha)  [NOVO — deriva o shell]
+   -------------------------------------------------------------------------
+   Cabeçalho do shell (← Campanhas, nome da mesa, Ajuda), faixa «⚙ Campanha»
+   + sub-abas C5 e a coluna de leitura (--largura-coluna 880 px em ≥ 720).
+   Mesmo DOM nos dois viewports. O h1 real é o da página («Convites»).
+   ========================================================================= */
+.ms-campanha{ display: flex; flex-direction: column; min-height: 100%; background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size; }
+.ms-cab{
+  flex: none; display: flex; align-items: center; gap: var(--esp-1); min-height: var(--altura-cabecalho);
+  padding: 0 var(--esp-1) 0 var(--esp-1); background: var(--cor-superficie-1); border-bottom: 1px solid var(--cor-linha);
+}
+.ms-cab .ms-btn--terciario{ text-decoration: none; }
+.ms-cab__voltar{ flex: none; gap: 2px; padding: 0 var(--esp-2) 0 0; color: var(--cor-texto); }
+.ms-cab__voltar svg{ width: 20px; height: 20px; flex: none; }
+.ms-cab__titulo{ flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 2px 0; }
+.ms-cab__titulo b{ font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: 1.15; font-weight: var(--peso-maximo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms-cab__titulo small{ font-size: var(--t-xs); color: var(--cor-texto-2); line-height: 1.3; }
+.ms-cab__ajuda{ flex: none; }
+.ms-cab__faixa{ flex: none; padding: 0 var(--esp-3); background: var(--cor-superficie-1); border-bottom: 1px solid var(--cor-linha); }
+.ms-cab__secao{ display: flex; align-items: center; gap: 6px; margin: 0; padding: var(--esp-2) 0 0; font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-texto-2); }
+.ms-cab__secao svg{ width: 18px; height: 18px; flex: none; color: var(--cor-primaria); }
+.ms-cab__faixa .ms-subabas{ overflow-x: auto; margin-left: calc(var(--esp-3) * -1); }
+.ms-conteudo{ flex: 1 1 auto; padding: var(--esp-4) var(--esp-4) var(--esp-7); }
+.ms-conteudo__col{ width: 100%; max-width: var(--largura-coluna); margin: 0 auto; display: flex; flex-direction: column; gap: var(--esp-4); }
+.ms-pagina__cabeca{ display: flex; flex-direction: column; gap: 6px; }
+.ms-pagina__kicker{ margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte); letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-primaria); }
+.ms-pagina__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: 1.2; font-weight: var(--peso-maximo);
+  letter-spacing: -.005em; color: var(--cor-texto); overflow-wrap: anywhere; outline: none;
+}
+.ms-pagina__titulo:focus-visible{ outline: none; }
+.ms-pagina__meta{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+
+/* =========================================================================
+   C43 · FORMULÁRIO «CONVIDAR POR E-MAIL»  [NOVO]
+   -------------------------------------------------------------------------
+   Cartão (C7) com o e-mail (C2) e o apelido opcional lado a lado em ≥ 720,
+   «Mais opções» (details/summary nativo, 44 de altura) com a validade (C3)
+   e o [Enviar convite] (C1 primário 48). A nota lembra que não há link para
+   copiar. No 360 tudo empilha; o botão é bloco (polegar).
+   ========================================================================= */
+.ms-conv-form{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conv-form__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-conv-form__form{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conv-form__grade{ display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-3); }
+.ms-conv-mais{ border-top: 1px solid var(--cor-linha); }
+.ms-conv-mais__resumo{
+  display: flex; align-items: center; gap: var(--esp-2); min-height: var(--alvo-min); list-style: none; cursor: pointer;
+  font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-texto-2);
+}
+.ms-conv-mais__resumo::-webkit-details-marker{ display: none; }
+.ms-conv-mais__resumo::before{
+  content: ""; flex: none; width: 8px; height: 8px; margin: 0 5px 2px 3px;
+  border-right: 2px solid var(--cor-texto-2); border-bottom: 2px solid var(--cor-texto-2);
+  transform: rotate(-45deg); transition: transform var(--dur-rapida) var(--ease-padrao);
+}
+.ms-conv-mais[open] .ms-conv-mais__resumo::before{ transform: rotate(45deg); }
+.ms-conv-mais__resumo:hover{ color: var(--cor-texto); }
+.ms-conv-mais__corpo{ display: flex; flex-direction: column; gap: 4px; padding: 2px 0 var(--esp-2); max-width: 300px; }
+.ms-conv-form__acoes{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conv-form__acoes .ms-btn{ width: 100%; }
+.ms-conv-form__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+
+/* =========================================================================
+   C44 · BLOCO «CONVITE ENVIADO» UNIFORME  [NOVO — deriva C28/C29]
+   -------------------------------------------------------------------------
+   role="status" (banner de sucesso do C29): mesmo texto, mesma altura e os
+   mesmos botões para e-mail com ou sem conta. Título com o endereço digitado
+   (quebra com overflow-wrap), corpo com a validade e [Enviar outro convite].
+   ========================================================================= */
+.ms-conv-enviado .ms-alerta__titulo{ font-size: var(--t-md); line-height: var(--lh-titulo); }
+.ms-conv-enviado .ms-alerta__acao{ margin-top: var(--esp-2); }
+.ms-conv-enviado .ms-alerta__acao .ms-btn{ min-height: 48px; }
+
+/* =========================================================================
+   C45 · SEÇÃO «CONVITES DESTA MESA»  [NOVO]
+   -------------------------------------------------------------------------
+   h2 + [Atualizar] (44) e uma lista de linhas-cartão (C46). Estados: lista,
+   vazia (C16 dentro de C7), carregando (C17 + aria-busy), erro, offline
+   (banner C29 + selo --cache + ações desabilitadas).
+   ========================================================================= */
+.ms-conv-secao{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conv-lista-cab{ display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3); flex-wrap: wrap; }
+.ms-conv-lista-cab__t{ display: inline-flex; align-items: center; gap: var(--esp-2); flex-wrap: wrap; min-width: 0; }
+.ms-conv-secao__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-conv-lista-cab .ms-btn{ flex: none; font-size: var(--t-sm); padding: 0 var(--esp-3); }
+.ms-conv-lista{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conv-lista__carregando{ margin: 0 0 var(--esp-2); font-size: var(--t-sm); color: var(--cor-texto-2); }
+
+/* =========================================================================
+   C46 · LINHA DE CONVITE  [NOVO]
+   -------------------------------------------------------------------------
+   Cartão com o e-mail em h3 (tabindex=-1 para receber foco depois de revogar),
+   o selo C13 à direita, a nota do GM (quando há), o aviso «o e-mail não saiu»
+   (--cor-aviso, quando emailSent:false) e a meta em --cor-texto-3. As ações
+   ficam numa fileira própria: [Reenviar] (secundário) e [Revogar] (perigo).
+   Em ≥ 720 o corpo fica à esquerda e as ações à direita.
+   ========================================================================= */
+.ms-conv-linha{
+  display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0;
+  padding: var(--esp-3) var(--esp-4); background: var(--cor-superficie-1);
+  border: 1px solid var(--cor-linha); border-radius: var(--raio-md);
+}
+.ms-conv-linha__corpo{ display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ms-conv-linha__topo{ display: flex; align-items: flex-start; justify-content: space-between; gap: var(--esp-2); flex-wrap: wrap; }
+.ms-conv-linha__email{
+  margin: 0; flex: 1 1 auto; min-width: 0; font-family: var(--fonte-ui); font-size: var(--t-md);
+  font-weight: var(--peso-forte); line-height: 1.35; color: var(--cor-texto); overflow-wrap: anywhere; outline: none;
+}
+.ms-conv-linha__email:focus-visible{ outline: none; }
+.ms-conv-linha__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-conv-linha__meta{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+.ms-conv-linha__aviso{ margin: 0; font-size: var(--t-sm); line-height: 1.45; font-weight: var(--peso-forte); color: var(--cor-aviso); overflow-wrap: anywhere; }
+.ms-conv-linha__acoes{ display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.ms-conv-linha__acoes .ms-btn{ flex: 1 1 120px; font-size: var(--t-sm); padding: 0 var(--esp-3); }
+
+/* =========================================================================
+   C47 · CONFIRMAÇÃO INLINE DE REVOGAR  [NOVO]
+   -------------------------------------------------------------------------
+   Sem modal (ED-26): a linha troca as ações por um bloco role="group"
+   aria-label="Confirmar revogação" — a pergunta em negrito, [Revogar convite]
+   (C1 destrutivo, 48) e [Cancelar] (secundário, 44). O foco vai para
+   [Cancelar]; Esc cancela e devolve o foco ao [Revogar] da linha.
+   ========================================================================= */
+.ms-conv-confirmar{
+  display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3);
+  background: var(--cor-erro-fundo); border: 1px solid var(--cor-erro-borda); border-radius: var(--raio-md);
+}
+.ms-conv-confirmar__texto{ margin: 0; font-size: var(--t-sm); line-height: 1.45; font-weight: var(--peso-forte); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-conv-confirmar__acoes{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conv-confirmar__acoes .ms-btn{ width: 100%; font-size: var(--t-sm); }
+.ms-conv-confirmar__acoes .ms-btn--destrutivo{ min-height: 48px; }
+
+/* =========================================================================
+   C48 · CARTÃO DE DADOS DO CONVITE (prévia)  [NOVO — deriva C7]
+   -------------------------------------------------------------------------
+   <dl> Mesa · Seu papel · Para · Validade. No 360 fica sobre --cor-fundo
+   (--cor-superficie-1); em ≥ 720, dentro do cartão da página (S1), sobe para
+   --cor-superficie-2. Rótulo 80 px + valor que quebra (overflow-wrap).
+   ========================================================================= */
+.ms-conv-dados{
+  margin: 0; display: flex; flex-direction: column; padding: 2px var(--esp-4);
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-md);
+}
+.ms-conv-dados__linha{ display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: var(--esp-3); align-items: baseline; padding: var(--esp-3) 0; border-top: 1px solid var(--cor-linha); }
+.ms-conv-dados__linha:first-child{ border-top: 0; }
+.ms-conv-dados__rot{ margin: 0; font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-texto-2); }
+.ms-conv-dados__val{ margin: 0; min-width: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto); overflow-wrap: anywhere; }
+
+/* =========================================================================
+   C49 · AVISO DE SESSÃO NO CONVITE  [NOVO — deriva C28]
+   -------------------------------------------------------------------------
+   Três leituras: (a) conectado como (--info), (b) convite para outro e-mail
+   (--aviso), (c) já membro (usa h1 + apoio). Título é a frase inteira (o
+   leitor de tela lê o aviso), corpo em --cor-texto.
+   ========================================================================= */
+.ms-conv-sessao{
+  display: flex; flex-direction: column; gap: 4px; padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--cor-info-borda); border-left: 4px solid var(--cor-info); border-radius: var(--raio-md);
+  background: var(--cor-info-fundo);
+}
+.ms-conv-sessao__titulo{ margin: 0; font-size: var(--t-md); font-weight: var(--peso-forte); line-height: var(--lh-titulo); color: var(--cor-info); overflow-wrap: anywhere; }
+.ms-conv-sessao__texto{ margin: 0; font-size: var(--t-sm); line-height: var(--lh-corpo); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-conv-sessao--aviso{ border-color: var(--cor-aviso-borda); border-left-color: var(--cor-aviso); background: var(--cor-aviso-fundo); }
+.ms-conv-sessao--aviso .ms-conv-sessao__titulo{ color: var(--cor-aviso); }
+
+/* =========================================================================
+   C50 · TELA DO CONVITE QUE NÃO VALE MAIS  [NOVO — deriva C33]
+   -------------------------------------------------------------------------
+   h1 «Este convite não vale mais», o cartão do motivo, a frase-chave em
+   destaque (--cor-primaria-suave) e as saídas. Variantes: link incompleto
+   (mesmo esqueleto, outro h1/corpo) e logado (só [Ir para Minhas campanhas]).
+   ========================================================================= */
+.ms-conv-final{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conv-final__proximo{
+  margin: 0; padding: var(--esp-3) var(--esp-4); border-radius: var(--raio-md);
+  background: var(--cor-primaria-suave); border: 1px solid var(--cor-primaria); color: var(--cor-texto);
+  font-size: var(--t-md); line-height: var(--lh-corpo); font-weight: var(--peso-forte); overflow-wrap: anywhere;
+}
+.ms-conv-nota{ font-size: var(--t-sm); color: var(--cor-texto-3); }
+
+/* =========================================================================
+   DELTAS — cartão «Próximo passo» (Mesa) e Membros vazios  [NOVO]
+   ========================================================================= */
+.ms-conv-passo{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-conv-passo__kicker{ margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte); letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-primaria); }
+.ms-conv-passo__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-conv-passo__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); }
+.ms-conv-passo__acoes{ margin-top: var(--esp-1); display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.ms-conv-passo__acoes .ms-btn{ flex: 1 1 auto; }
+
+/* =========================================================================
+   >= 720 px — container queries sobre .ms-campanha (GM) e .ms-auth (público)
+   ========================================================================= */
+@container (min-width: 720px){
+  /* GM · shell + coluna */
+  .ms-cab{ padding: 0 var(--esp-4) 0 var(--esp-2); gap: var(--esp-2); }
+  .ms-cab__titulo{ flex-direction: row; align-items: baseline; gap: var(--esp-2); }
+  .ms-cab__faixa{ padding: 0 var(--esp-6); display: flex; align-items: center; gap: var(--esp-5); }
+  .ms-cab__faixa .ms-subabas{ margin-left: 0; flex: 1 1 auto; min-width: 0; }
+  .ms-cab__secao{ padding: 0; white-space: nowrap; }
+  .ms-conteudo{ padding: var(--esp-3) var(--esp-6) var(--esp-7); }
+  .ms-conteudo__col{ gap: var(--esp-4); }
+  .ms-pagina__meta{ max-width: 72ch; }
+  .ms-pagina__titulo{ font-size: var(--t-3xl); line-height: 1.15; }
+  /* C43 */
+  .ms-conv-form{ padding: var(--esp-4) var(--esp-5); }
+  .ms-conv-form__grade{ grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--esp-4); }
+  .ms-conv-form__acoes{ flex-direction: row; align-items: center; gap: var(--esp-4); }
+  .ms-conv-form__acoes .ms-btn{ width: auto; flex: none; min-width: 200px; }
+  .ms-conv-form__nota{ flex: 1 1 220px; }
+  /* C46 · linha horizontal */
+  .ms-conv-linha{ flex-direction: row; align-items: flex-start; gap: var(--esp-4); padding: var(--esp-3) var(--esp-4); }
+  .ms-conv-linha__corpo{ flex: 1 1 0; }
+  .ms-conv-linha__acoes{ flex: none; margin-left: auto; align-self: center; }
+  .ms-conv-linha__acoes .ms-btn{ flex: none; }
+  .ms-conv-linha .ms-conv-confirmar{ flex: 1 1 260px; }
+  .ms-conv-confirmar__acoes{ flex-direction: row; justify-content: flex-start; }
+  .ms-conv-confirmar__acoes .ms-btn{ width: auto; flex: 0 1 auto; }
+  /* delta */
+  .ms-conv-passo__acoes .ms-btn{ flex: none; min-width: 200px; }
+
+  /* Público · cartão de 520 px (C48/C50 usam .ms-conv-cartao) */
+  .ms-conv-publico .ms-auth__principal{ padding: var(--esp-3) var(--esp-5) var(--esp-2); }
+  .ms-conv-publico .ms-auth__cartao.ms-conv-cartao{ max-width: var(--largura-convite-cartao); padding: var(--esp-4) var(--esp-5); }
+  .ms-conv-publico .ms-auth__rodape{ max-width: var(--largura-convite-cartao); }
+  .ms-conv-publico .ms-auth__acoes{ flex-direction: row; align-items: stretch; }
+  .ms-conv-publico .ms-auth__acoes .ms-btn{ flex: 1 1 0; min-width: 0; }
+  .ms-conv-dados{ background: var(--cor-superficie-2); }
+  .ms-conv-cartao .ms-conv-dados__linha{ padding: var(--esp-2) 0; }
+  .ms-conv-cartao .ms-cartao{ background: var(--cor-superficie-2); box-shadow: none; }
+  .ms-conv-cartao .ms-auth__titulo{ font-size: var(--t-2xl); }
+}

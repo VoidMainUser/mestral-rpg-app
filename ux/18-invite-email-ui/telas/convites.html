@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Convites · Crônicas do Vale · Mestral</title>
+<link rel="stylesheet" href="../css/invite-email-ui.css">
+<script>
+/* tema antes do primeiro paint (ADR-0009): ?tema=claro|escuro > localStorage.mestral.tema */
+(function(){try{
+  var q=new URLSearchParams(location.search).get('tema');
+  var t=q||localStorage.getItem('mestral.tema');
+  if(t==='claro') document.documentElement.setAttribute('data-tema','claro');
+  if(q) localStorage.setItem('mestral.tema', t==='claro'?'claro':'escuro');
+}catch(e){}})();
+</script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden">
+<symbol id="i-dado" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></symbol>
+<symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-sol" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
+<symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+<symbol id="i-seta-esquerda" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-circulo" viewBox="0 0 24 24"><path d="M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z"/></symbol>
+<symbol id="i-ajuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 1 1 3.7 2.5c-.7.3-1.1.8-1.1 1.5"/><path d="M12 16.4v.4"/></symbol><symbol id="i-engrenagem" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol><symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.6 7.2l8.4 6 8.4-6"/></symbol><symbol id="i-grupo" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.1a3.2 3.2 0 0 1 0 5.8M17.5 14.4c2 .8 3.5 2.8 3.5 5.6"/></symbol></svg>
+<div class="ms-campanha" data-tela="IV-01"><header class="ms-cab"><a class="ms-btn ms-btn--terciario ms-cab__voltar" href="/campanhas"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"/></svg>Campanhas</a><div class="ms-cab__titulo"><b>Crônicas do Vale</b><small>Mestre</small></div><button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-cab__ajuda" aria-label="Ajuda"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-ajuda"/></svg></button></header><div class="ms-cab__faixa"><p class="ms-cab__secao"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-engrenagem"/></svg>Campanha</p><div class="ms-subabas" role="tablist" aria-label="Seções da campanha"><button type="button" role="tab" class="ms-subaba" aria-selected="false" tabindex="-1">Membros</button><button type="button" role="tab" class="ms-subaba" aria-selected="true">Convites</button><button type="button" role="tab" class="ms-subaba" aria-selected="false" tabindex="-1">Ajustes</button></div></div><main class="ms-conteudo"><div class="ms-conteudo__col"><div class="ms-pagina__cabeca"><p class="ms-pagina__kicker">Campanha · só mestre</p><h1 class="ms-pagina__titulo" tabindex="-1">Convites</h1><p class="ms-pagina__meta">Convide um jogador pelo e-mail. Ele recebe um e-mail com o link para entrar na mesa como Jogador.</p></div><section class="ms-cartao ms-conv-form" aria-labelledby="h-convidar"><h2 class="ms-conv-form__titulo" id="h-convidar">Convidar por e-mail</h2><form class="ms-conv-form__form" novalidate><div class="ms-conv-form__grade"><div class="ms-campo"><label class="ms-campo__rotulo" for="f-email">E-mail do jogador</label><div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-email" name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="send" maxlength="254" placeholder="ana@exemplo.com" value="" required aria-describedby="dica-email"></div><p class="ms-campo__dica" id="dica-email">É para este endereço que o convite vai.</p></div><div class="ms-campo"><label class="ms-campo__rotulo" for="f-apelido">Nome ou apelido (opcional)</label><div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-apelido" name="apelido" type="text" autocomplete="off" maxlength="40" enterkeyhint="send" placeholder="Ana" value="" aria-describedby="dica-apelido"></div><p class="ms-campo__dica" id="dica-apelido">Só você vê na lista — ajuda a lembrar de quem é o e-mail.</p></div></div><details class="ms-conv-mais"><summary class="ms-conv-mais__resumo">Mais opções · vale por 7 dias</summary><div class="ms-conv-mais__corpo"><label class="ms-campo__rotulo" for="f-validade">Validade do convite</label><select class="ms-selecao" id="f-validade" name="validade" aria-describedby="dica-validade"><option value="1">1 dia</option><option value="3">3 dias</option><option value="7" selected>7 dias (padrão)</option></select><p class="ms-campo__dica" id="dica-validade">Depois disso o link do e-mail para de funcionar.</p></div></details><div class="ms-conv-form__acoes"><button type="submit" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco ms-conv-form__enviar">Enviar convite</button><p class="ms-conv-form__nota">O convite vai só para o e-mail acima — não aparece nenhum link aqui para copiar.</p></div></form></section><section class="ms-conv-secao" aria-labelledby="h-lista"><div class="ms-conv-lista-cab"><div class="ms-conv-lista-cab__t"><h2 class="ms-conv-secao__titulo" id="h-lista">Convites desta mesa</h2></div><button type="button" class="ms-btn ms-btn--secundario" aria-label="Atualizar a lista de convites">Atualizar</button></div><ul class="ms-conv-lista"><li class="ms-conv-linha" data-email="ana@exemplo.com" data-meta-id="meta-c1"><div class="ms-conv-linha__corpo"><div class="ms-conv-linha__topo"><h3 class="ms-conv-linha__email" tabindex="-1">ana@exemplo.com</h3><span class="ms-selo ms-selo--pendente">Pendente</span></div><p class="ms-conv-linha__nota">«Ana»</p><p class="ms-conv-linha__meta" id="meta-c1">enviado 30/12, 18:20 · vale até 06/01, 18:20</p></div><div class="ms-conv-linha__acoes"><button type="button" class="ms-btn ms-btn--secundario" aria-label="Reenviar convite para ana@exemplo.com" data-acao="reenviar">Reenviar</button><button type="button" class="ms-btn ms-btn--perigo" aria-label="Revogar convite para ana@exemplo.com" data-acao="revogar">Revogar</button></div></li><li class="ms-conv-linha" data-email="bia@exemplo.com" data-meta-id="meta-c2"><div class="ms-conv-linha__corpo"><div class="ms-conv-linha__topo"><h3 class="ms-conv-linha__email" tabindex="-1">bia@exemplo.com</h3><span class="ms-selo ms-selo--sucesso">Aceito</span></div><p class="ms-conv-linha__meta" id="meta-c2">aceito em 30/12, 19:02 · por Bia</p></div></li><li class="ms-conv-linha" data-email="caio@exemplo.com" data-meta-id="meta-c3"><div class="ms-conv-linha__corpo"><div class="ms-conv-linha__topo"><h3 class="ms-conv-linha__email" tabindex="-1">caio@exemplo.com</h3><span class="ms-selo ms-selo--aviso">Expirado</span></div><p class="ms-conv-linha__meta" id="meta-c3">expirou em 28/12, 09:10</p></div><div class="ms-conv-linha__acoes"><button type="button" class="ms-btn ms-btn--secundario" aria-label="Convidar de novo caio@exemplo.com" data-acao="convidar">Convidar de novo</button></div></li><li class="ms-conv-linha" data-email="davi@exemplo.com" data-meta-id="meta-c4"><div class="ms-conv-linha__corpo"><div class="ms-conv-linha__topo"><h3 class="ms-conv-linha__email" tabindex="-1">davi@exemplo.com</h3><span class="ms-selo ms-selo--erro">Revogado</span></div><p class="ms-conv-linha__meta" id="meta-c4">revogado em 29/12, 16:45</p></div><div class="ms-conv-linha__acoes"><button type="button" class="ms-btn ms-btn--secundario" aria-label="Convidar de novo davi@exemplo.com" data-acao="convidar">Convidar de novo</button></div></li></ul></section></div></main></div>
+<script>
+(function(){
+  var b = document.querySelector('[data-btn-tema]');
+  function pintar(){
+    var claro = document.documentElement.getAttribute('data-tema') === 'claro';
+    if(!b) return;
+    b.setAttribute('aria-label', claro ? 'Tema: escuro' : 'Tema: claro');
+    b.innerHTML = '<svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#' + (claro ? 'i-lua' : 'i-sol') + '"/></svg>';
+  }
+  if(b){
+    b.addEventListener('click', function(){
+      var claro = document.documentElement.getAttribute('data-tema') === 'claro';
+      if(claro) document.documentElement.removeAttribute('data-tema');
+      else document.documentElement.setAttribute('data-tema', 'claro');
+      try{ localStorage.setItem('mestral.tema', claro ? 'escuro' : 'claro'); }catch(e){}
+      pintar();
+    });
+  }
+  pintar();
+  var h1 = document.querySelector('h1');
+  if(h1) h1.focus({preventScroll:true});
+  Array.prototype.forEach.call(document.querySelectorAll('.ms-campo-senha__alternar'), function(btn){
+    btn.addEventListener('click', function(){
+      var inp = document.getElementById(btn.getAttribute('aria-controls'));
+      if(!inp) return;
+      var mostrar = inp.type === 'password';
+      inp.type = mostrar ? 'text' : 'password';
+      btn.textContent = mostrar ? 'Ocultar' : 'Mostrar';
+      btn.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+      btn.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+    });
+  });
+  
+  /* ------- IV-01 vivo: validação local, envio simulado, reenviar/revogar inline ------- */
+  var form = document.querySelector('.ms-conv-form__form');
+  var fEmail = document.getElementById('f-email');
+  var fApelido = document.getElementById('f-apelido');
+  var fVal = document.getElementById('f-validade');
+  var btnEnviar = document.querySelector('.ms-conv-form__enviar');
+  var col = document.querySelector('.ms-conteudo__col');
+  var lista = document.querySelector('.ms-conv-lista');
+  var formCard = document.querySelector('.ms-conv-form');
+  var focoDepoisDoEnvio = null;
+  var timers = {};
+
+  function escHtml(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function erroDoEmail(v){
+    if(!v.trim()) return 'Digite o e-mail do jogador.';
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())) return 'Use um e-mail como nome@exemplo.com.';
+    return '';
+  }
+  function pintarErro(msg){
+    var campo = fEmail.closest('.ms-campo');
+    var antigo = campo.querySelector('.ms-campo__erro');
+    if(antigo) antigo.remove();
+    campo.classList.remove('ms-campo--erro');
+    fEmail.removeAttribute('aria-invalid');
+    fEmail.setAttribute('aria-describedby','dica-email');
+    if(msg){
+      campo.classList.add('ms-campo--erro');
+      fEmail.setAttribute('aria-invalid','true');
+      fEmail.setAttribute('aria-describedby','dica-email erro-email');
+      var p = document.createElement('p');
+      p.className = 'ms-campo__erro'; p.id = 'erro-email';
+      p.innerHTML = '<svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-alerta"/></svg>';
+      p.appendChild(document.createTextNode(msg));
+      campo.appendChild(p);
+    }
+  }
+  function formatarData(d){
+    function z(n){ return n < 10 ? '0' + n : '' + n; }
+    return z(d.getDate()) + '/' + z(d.getMonth()+1) + '/' + d.getFullYear() + ', ' + z(d.getHours()) + ':' + z(d.getMinutes());
+  }
+  function formatarCurta(d){
+    function z(n){ return n < 10 ? '0' + n : '' + n; }
+    return z(d.getDate()) + '/' + z(d.getMonth()+1) + ', ' + z(d.getHours()) + ':' + z(d.getMinutes());
+  }
+  function statusBloco(html){
+    var antigo = document.querySelector('.ms-conv-enviado');
+    if(antigo) antigo.remove();
+    var div = document.createElement('div');
+    div.innerHTML = html;
+    var bloco = div.firstElementChild;
+    formCard.insertAdjacentElement('afterend', bloco);
+    return bloco;
+  }
+  function novaPendente(email, nota, dias, agora){
+    var li = document.createElement('li');
+    li.className = 'ms-conv-linha';
+    var ate = new Date(agora.getTime() + dias * 86400000);
+    var id = 'c' + Date.now();
+    li.innerHTML =
+      '<div class="ms-conv-linha__corpo">' +
+        '<div class="ms-conv-linha__topo">' +
+          '<h3 class="ms-conv-linha__email" tabindex="-1">' + escHtml(email) + '</h3>' +
+          '<span class="ms-selo ms-selo--pendente">Pendente</span>' +
+        '</div>' +
+        (nota ? '<p class="ms-conv-linha__nota">«' + escHtml(nota) + '»</p>' : '') +
+        '<p class="ms-conv-linha__meta" id="meta-' + id + '">enviado ' + formatarCurta(agora) + ' · vale até ' + formatarCurta(ate) + '</p>' +
+      '</div>' +
+      '<div class="ms-conv-linha__acoes">' +
+        '<button type="button" class="ms-btn ms-btn--secundario" data-acao="reenviar" aria-label="Reenviar convite para ' + escHtml(email) + '">Reenviar</button>' +
+        '<button type="button" class="ms-btn ms-btn--perigo" data-acao="revogar" aria-label="Revogar convite para ' + escHtml(email) + '">Revogar</button>' +
+      '</div>';
+    li.setAttribute('data-email', email);
+    li.setAttribute('data-meta-id', 'meta-' + id);
+    lista.insertBefore(li, lista.firstElementChild);
+    return li;
+  }
+
+  if(form){
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var msg = erroDoEmail(fEmail.value);
+      if(msg){ pintarErro(msg); fEmail.focus(); return; }
+      pintarErro('');
+      var email = fEmail.value.trim().toLowerCase();
+      var nota = fApelido.value.trim();
+      var dias = parseInt(fVal.value, 10) || 7;
+      form.setAttribute('aria-busy', 'true');
+      Array.prototype.forEach.call(form.querySelectorAll('input, select, button'), function(c){ c.disabled = true; });
+      btnEnviar.classList.add('is-carregando');
+      btnEnviar.innerHTML = '<span class="ms-auth__enviando"><span class="ms-girando" aria-hidden="true"></span>Enviando…</span>';
+      setTimeout(function(){
+        var agora = new Date();
+        /* coerência com a amostra: 30/12/2026, 20:00 como "agora" */
+        agora = new Date(2026, 11, 30, 20, 0, 0);
+        var ate = new Date(agora.getTime() + dias * 86400000);
+        form.removeAttribute('aria-busy');
+        Array.prototype.forEach.call(form.querySelectorAll('input, select, button'), function(c){ c.disabled = false; });
+        btnEnviar.classList.remove('is-carregando');
+        btnEnviar.textContent = 'Enviar convite';
+        fEmail.value = ''; fApelido.value = '';
+        var bloco = statusBloco(
+          '<div class="ms-alerta ms-alerta--sucesso ms-conv-enviado" role="status">' +
+          '<svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>' +
+          '<div class="ms-alerta__corpo">' +
+          '<p class="ms-alerta__titulo">Convite enviado para ' + escHtml(email) + '</p>' +
+          '<p class="ms-alerta__texto">A pessoa recebe um e-mail com o link para entrar na mesa. O convite vale até ' + formatarData(ate) + '.</p>' +
+          '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-enviar-outro>Enviar outro convite</button></div>' +
+          '</div></div>');
+        var li = novaPendente(email, nota, dias, agora);
+        focoDepoisDoEnvio = bloco.querySelector('[data-enviar-outro]');
+        focoDepoisDoEnvio.addEventListener('click', function(){
+          bloco.remove();
+          fEmail.focus();
+        });
+        focoDepoisDoEnvio.focus();
+      }, 700);
+    });
+  }
+
+  function revogarInline(li){
+    var acoes = li.querySelector('.ms-conv-linha__acoes');
+    var email = li.getAttribute('data-email');
+    var orig = acoes.innerHTML;
+    acoes.innerHTML =
+      '<div class="ms-conv-confirmar" role="group" aria-label="Confirmar revogação">' +
+      '<p class="ms-conv-confirmar__texto">Revogar este convite? O link enviado por e-mail deixa de funcionar.</p>' +
+      '<div class="ms-conv-confirmar__acoes">' +
+      '<button type="button" class="ms-btn ms-btn--destrutivo ms-btn--48" data-acao="confirmar" aria-label="Confirmar revogação do convite para ' + escHtml(email) + '">Revogar convite</button>' +
+      '<button type="button" class="ms-btn ms-btn--secundario" data-acao="cancelar" aria-label="Cancelar revogação do convite para ' + escHtml(email) + '">Cancelar</button>' +
+      '</div></div>';
+    var cancelar = acoes.querySelector('[data-acao="cancelar"]');
+    function cancelarConfirmacao(){
+      li.removeEventListener('keydown', onKey);
+      acoes.innerHTML = orig;
+      li.querySelector('[data-acao="revogar"]').focus();
+    }
+    function onKey(ev){ if(ev.key === 'Escape'){ ev.preventDefault(); cancelarConfirmacao(); } }
+    li.addEventListener('keydown', onKey);
+    cancelar.addEventListener('click', cancelarConfirmacao);
+    acoes.querySelector('[data-acao="confirmar"]').addEventListener('click', function(){
+      var btn = this;
+      btn.disabled = true; btn.classList.add('is-carregando');
+      btn.innerHTML = '<span class="ms-auth__enviando"><span class="ms-girando" aria-hidden="true"></span>Revogando…</span>';
+      setTimeout(function(){
+        li.removeEventListener('keydown', onKey);
+        li.querySelector('.ms-selo').className = 'ms-selo ms-selo--erro';
+        li.querySelector('.ms-selo').textContent = 'Revogado';
+        var meta = li.querySelector('.ms-conv-linha__meta');
+        meta.textContent = 'revogado em 30/12, 20:02';
+        acoes.innerHTML = '<button type="button" class="ms-btn ms-btn--secundario" data-acao="convidar" aria-label="Convidar de novo ' + escHtml(email) + '">Convidar de novo</button>';
+        var status = statusBloco(
+          '<div class="ms-alerta ms-alerta--sucesso ms-conv-enviado" role="status">' +
+          '<svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>' +
+          '<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">Convite revogado.</p></div></div>');
+        li.querySelector('.ms-conv-linha__email').focus();
+      }, 700);
+    });
+    cancelar.focus();
+  }
+
+  function reenviar(li, btn){
+    var email = li.getAttribute('data-email');
+    var metaId = li.getAttribute('data-meta-id');
+    var original = btn.textContent;
+    btn.disabled = true; btn.classList.add('is-carregando');
+    btn.innerHTML = '<span class="ms-auth__enviando"><span class="ms-girando" aria-hidden="true"></span>Reenviando…</span>';
+    setTimeout(function(){
+      btn.classList.remove('is-carregando');
+      var status = statusBloco(
+        '<div class="ms-alerta ms-alerta--sucesso ms-conv-enviado" role="status">' +
+        '<svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>' +
+        '<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">Convite reenviado para ' + escHtml(email) + '.</p></div></div>');
+      var meta = document.getElementById(metaId);
+      var hora = new Date(2026, 11, 30, 20, 2 + 0);
+      meta.textContent = 'enviado 30/12, 20:02 · vale até 06/01, 18:20 · pode reenviar a partir de 20:03';
+      /* cooldown visual de 60 s (não conta por aria-live: só o texto do botão muda) */
+      var fim = 60;
+      btn.setAttribute('aria-describedby', metaId);
+      btn.setAttribute('aria-label', 'Reenviar convite para ' + email + ' — em 0:45');
+      btn.textContent = 'Reenviar em 0:45';
+      btn.disabled = true;
+      var restam = 45;
+      clearInterval(timers[metaId]);
+      timers[metaId] = setInterval(function(){
+        restam -= 1;
+        if(restam <= 0){
+          clearInterval(timers[metaId]);
+          btn.disabled = false;
+          btn.textContent = 'Reenviar';
+          btn.setAttribute('aria-label', 'Reenviar convite para ' + email);
+          btn.removeAttribute('aria-describedby');
+          statusBloco(
+            '<div class="ms-alerta ms-alerta--sucesso ms-conv-enviado" role="status">' +
+            '<svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>' +
+            '<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">Pode reenviar para ' + escHtml(email) + ' de novo.</p></div></div>');
+          return;
+        }
+        var t = restam < 10 ? '0:0' + restam : '0:' + restam;
+        btn.textContent = 'Reenviar em ' + t;
+      }, 1000);
+    }, 600);
+  }
+
+  if(lista){
+    lista.addEventListener('click', function(e){
+      var btn = e.target.closest('button'); if(!btn) return;
+      var li = btn.closest('.ms-conv-linha'); if(!li) return;
+      var acao = btn.getAttribute('data-acao');
+      if(acao === 'revogar') revogarInline(li);
+      else if(acao === 'reenviar') reenviar(li, btn);
+      else if(acao === 'convidar'){
+        fEmail.value = li.getAttribute('data-email') || '';
+        fEmail.focus();
+        fEmail.scrollIntoView({ block: 'center' });
+      }
+    });
+  }
+
+})();
+</script>
+</body>
+</html>
