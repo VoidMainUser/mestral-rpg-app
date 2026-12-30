@@ -50,6 +50,16 @@ cd C:/Users/jonna/Documents/mestral-rpg-ui-driven/evidencia/fase-b/pos-correcoes
 python revalidacao.py 1280  # e depois 360, com DATA_DIR novo (ver correcoes-frontend.md §4)
 ```
 
+Suíte E2E **versionada** (P1, 2026-12-29) — o harness descartável virou projeto em `app/e2e/` (Playwright, servidor efêmero + DB temporário + seed determinístico, 2 projetos: desktop 1280×720 e mobile 360×800):
+
+```bash
+cd C:/Users/jonna/Documents/mestral-rpg-ui-driven/app/e2e
+npm install && npm run e2e:install   # uma vez: deps + Chromium
+npm run e2e                          # build + server efêmero + seed + specs (7 arquivos, 35 testes × 2 projetos) + teardown
+```
+
+Detalhes, variáveis e como adicionar spec: [`app/e2e/README.md`](./app/e2e/README.md). Achados de harness/produto da construção: [`evidencia/pos-fase-b/e2e-achados.md`](./evidencia/pos-fase-b/e2e-achados.md).
+
 ### Abrir o protótipo da Fase A (opcional, referência visual)
 
 ```bash
