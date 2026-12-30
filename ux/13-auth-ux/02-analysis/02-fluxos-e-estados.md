@@ -158,12 +158,12 @@
 
 | E-mail | Assunto | Conteúdo | Link |
 |---|---|---|---|
-| Ativação de cadastro (novo) | «Confirme seu e-mail no Mestral» | remetente **Mestral** `nao-responda@mestral-rpg.com.br`; «Você pediu para criar sua conta. Toque no botão para ativar. Vale por 24 horas e serve uma vez só. Se não foi você, ignore este e-mail.» | `https://<app>/confirmar-email?token=…` |
-| Cadastro com e-mail que **já tem conta** | «Você já tem conta no Mestral» | «Alguém (provavelmente você) tentou criar uma conta com este e-mail, que já existe. Entre com a sua conta ou crie uma nova senha. Se não foi você, ignore este e-mail.» | `https://<app>/entrar` e `…/esqueci-senha` |
-| Redefinição de senha | «Crie uma nova senha no Mestral» | «Recebemos um pedido para criar uma nova senha. O link vale por 30 minutos e serve uma vez só. Ao salvar, as outras sessões da conta serão encerradas. Se não foi você, ignore este e-mail — sua senha continua a mesma.» | `https://<app>/redefinir-senha?token=…` |
-| (conta só-Google, mesmo pedido) | idem | «Sua conta entra pelo Google e ainda não tem senha. Se quiser, crie uma agora; ou continue entrando pelo Google.» (mesmo link — o texto é o mesmo que acima para não revelar o tipo de conta; a frase de «Google» fica fora do e-mail por privacidade — `[D]` **manter só o texto genérico**) | idem |
+| Ativação de cadastro (novo) | «Confirme seu e-mail no Mestral» | remetente **Mestral** `nao-responda@mestral-rpg.com.br`; «Você pediu para criar sua conta. Toque no botão para ativar. Vale por 24 horas e serve uma vez só. Se não foi você, ignore este e-mail.» | `https://mestral-rpg.com.br/confirmar-email?token=…` |
+| Cadastro com e-mail que **já tem conta** | «Você já tem conta no Mestral» | «Alguém (provavelmente você) tentou criar uma conta com este e-mail, que já existe. Entre com a sua conta ou crie uma nova senha. Se não foi você, ignore este e-mail.» | `https://mestral-rpg.com.br/entrar` e `…/esqueci-senha` |
+| Redefinição de senha | «Crie uma nova senha no Mestral» | «Recebemos um pedido para criar uma nova senha. O link vale por 30 minutos e serve uma vez só. Ao salvar, as outras sessões da conta serão encerradas. Se não foi você, ignore este e-mail — sua senha continua a mesma.» | `https://mestral-rpg.com.br/redefinir-senha?token=…` |
+| Conta só-Google (mesmo pedido) | idem («Crie uma nova senha no Mestral») | **mesmo texto genérico** do e-mail de redefinição — não revela se a conta é Google ou tem senha; a pessoa cria a primeira senha pelo mesmo link | `https://mestral-rpg.com.br/redefinir-senha?token=…` |
 
-Regras: sem rastreio/abertura, sem imagens remotas, sem dados da mesa, remetente e URL no domínio `mestral-rpg.com.br` (decisão D-01 do `08`), `Reply-To` desativado (`nao-responda@`). `[D]` — o conteúdo exato do HTML é do U3; aqui vai o texto.
+Regras: sem rastreio/abertura, sem imagens remotas, sem dados da mesa, remetente e URL no domínio canônico **`mestral-rpg.com.br`** (card D1 — `docs\operacao\dominio.md:12-15`; DNS/MX pendentes, D-02), `Reply-To` desativado (`nao-responda@`). `[D]` — o conteúdo exato do HTML é do U3; aqui vai o texto.
 
 SOURCES (NAVEGAÇÃO — ANÁLISE)
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\13-auth-ux\02-analysis\01-mapa-telas-rotas-e-cortes.md

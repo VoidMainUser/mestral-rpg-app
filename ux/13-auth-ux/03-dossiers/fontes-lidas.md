@@ -98,10 +98,17 @@
 | `app\e2e\tests\01-acesso.spec.mjs:5-70` | Testes e2e atuais de acesso: splash, login com senha errada, login correto caindo em Minhas campanhas, primeiro acesso redireciona para entrar, 404, trocar senha logado |
 | `app\server\src\routes\` | 18 arquivos, 75 rotas (`docs\api\referencia.md:3`) — nenhum de e-mail/Google/registro |
 
-## 7 · Domínio de e-mail
+## 7 · Domínio de e-mail e domínio próprio (atualizado em 30/12/2026)
 
-- `mestral-rpg.com.br` **não aparece** em nenhum `.md/.js/.jsx/.toml` do repositório (busca em 2026-12-30, excluindo `node_modules`). O domínio foi informado pela tarefa (dono) e **não há** configuração de e-mail/SMTP/SPF/DKIM no repo.
-- URL atual de produção conhecida: `https://mestral-rpg.fly.dev` (`decisoes\ADR-0015-deploy-github-fly.md:11,19`).
+- **Busca inicial** (antes dos commits `30b9a51`/`09aa699`, 30/12/2026 16:08): `mestral-rpg.com.br` não aparecia em nenhum `.md/.js/.jsx/.toml` do repositório.
+- **Depois desses commits (lidos):**
+  - `docs\operacao\dominio.md:12-15` — «Domínio canônico **`https://mestral-rpg.com.br`** (apex)»; «Alias mantido `https://mestral-rpg.fly.dev`»; «`www` → 301 para o apex»; certificados criados no Fly (`Not verified` até o DNS); `:16` zona DNS do registro.br ainda vazia (registros a digitar pelo dono — §2 do doc: A/AAAA/CNAME + 2 `_acme-challenge`).
+  - `docs\operacao\dominio.md:49` — «**E-mail (MX/SPF/DKIM/DMARC) NÃO entra aqui.** Serão definidos nos cards de e-mail (**Resend**: resgate de senha etc.)…»; `:101` repete «E-mail (Resend: MX/SPF/DKIM/DMARC) virá em cards próprios».
+  - `app\fly.toml:20` — `CANONICAL_ORIGIN = "https://mestral-rpg.com.br"`.
+  - `app\server\src\config.js:74` — leitura do `CANONICAL_ORIGIN` (vazio = desligado).
+  - `app\server\test\dominio.test.js:4-72` — testes de redirect `www→apex` (301 em GET/HEAD fora de `/api`/`/ws`), `mestral-rpg.fly.dev` sem redirect e CSRF com `Origin` nos três hosts.
+  - `docs\operacao\dominio.md:66-73` — CSRF compara `Origin` com `Host` (qualquer host servido funciona); cookies `mestral_sid` host-only (sessão nova no domínio novo), `Secure`, `SameSite=Lax`; nenhum cookie compartilhado entre `.fly.dev` e o domínio novo.
+- **Implicação para o auth v2:** os links dos e-mails nascem em `https://mestral-rpg.com.br/…`; o `redirect_uri` do Google deve ser o do domínio canônico (e o alias, se o e2e rodar em `.fly.dev` — decisão do U4); a CSP `default-src 'self'` continua igual.
 
 SOURCES (NAVEGAÇÃO — DOSSIER)
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\13-auth-ux\03-dossiers\api-auth-hoje.md

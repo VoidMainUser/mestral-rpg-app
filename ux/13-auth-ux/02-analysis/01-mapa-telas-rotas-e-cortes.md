@@ -120,6 +120,8 @@ Rotas que a UX assume (nomes a critério do U4; o comportamento é o que importa
 
 Regras de servidor que a UX exige (não é detalhe de UI): respostas **uniformes** (tempo e corpo) em `signup` e `forgot-password`; token de uso único com hash no banco; callback Google com `state` amarrado à sessão de OAuth; vínculo Google↔conta por **e-mail normalizado (minúsculas, trim) com `email_verified=true`**; callback Google não cria conta quando `setupRequired=true`.
 
+**Origem canônica dos links e do callback (card D1, 30/12/2026):** `https://mestral-rpg.com.br` (apex; `www`→301; `https://mestral-rpg.fly.dev` continua como alias) — `docs\operacao\dominio.md:12-15`; `app\fly.toml:20`. Os links dos e-mails usam `https://mestral-rpg.com.br/…`; o `redirect_uri` do Google é `https://mestral-rpg.com.br/api/auth/google/callback` (registrar também o do alias se o e2e/deploy rodar em `.fly.dev` — U4). Cookies são host-only: sessão aberta em `.fly.dev` não vale no domínio novo (`dominio.md:73`).
+
 ## 7 · O que **não** entra (cortes do v2)
 
 | Corte | Por quê (menos é mais) | O que fica no lugar |

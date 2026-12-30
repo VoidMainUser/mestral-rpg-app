@@ -45,7 +45,7 @@ ux\13-auth-ux\
 - **Não lido (proibido):** `web\` do original `C:\Users\jonna\Documents\mestral-rpg-app\`, designs anteriores, `docs\plano\`, `docs\investigacao\`, `mestral-rpg-app-design`.
 - **Não alterado:** `ux\04…08`, `decisoes\`, `app\`, `docs\`.
 - **Convenção de evidência:** `[V]` = fato lido neste repo (linha em `03-dossiers\fontes-lidas.md`); `[D]` = decisão de design desta análise (U1); `[NV]` = não verificado (teste com pessoas, leitor de tela real, iOS/TalkBack, tempo de resposta e entregabilidade de e-mail).
-- **Domínio `mestral-rpg.com.br`:** informado na tarefa como novo domínio do dono; **não aparece** em nenhum arquivo do repo (busca em 30/12/2026). A URL de produção conhecida no repo é `https://mestral-rpg.fly.dev` (`ADR-0015:11`).
+- **Domínio `mestral-rpg.com.br`:** a operação (commits `30b9a51`/`09aa699`, 30/12/2026) já o definiu como **canônico** do app — `https://mestral-rpg.com.br` (apex), `www`→301, `https://mestral-rpg.fly.dev` como alias; `docs\operacao\dominio.md:12-15`, `app\fly.toml:20`. A zona DNS do registro.br ainda está vazia (registros a digitar pelo dono) e o e-mail (MX/SPF/DKIM/DMARC — rumo Resend, `dominio.md:49`) é card próprio. Evidência em `03-dossiers\fontes-lidas.md` §7.
 - **O que ainda não existe e esta pirâmide pressupõe do U4:** rotas de cadastro público/verificação/recuperação/Google, envio de e-mail e o bloqueio do roteador quando `setupRequired=true` (`01` §6; `03-dossiers\api-auth-hoje.md` §3).
 - **Para os documentos futuros (U3+):** o `ux\08` ainda tem o **AC-054** antigo (código do mestre); este pacote o substitui por `AX-28…AX-30` — a substituição é do U3, não feita aqui.
 
