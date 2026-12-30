@@ -154,6 +154,18 @@
   --z-dialogo: 50;
   --z-toast: 60;
   --z-splash: 70;
+
+  /* ---------- AUTH V2 (U2) — 10 tokens novos (C24, C25) ---------- */
+  --largura-auth-cartao: 440px;
+  --cor-google-fundo: #131314;
+  --cor-google-fundo-hover: #1f1f20;
+  --cor-google-fundo-press: #2a2a2b;
+  --cor-google-borda: #8e918f;
+  --cor-google-texto: #e3e3e3;
+  --cor-google-azul: #4285f4;
+  --cor-google-verde: #34a853;
+  --cor-google-amarelo: #fbbc05;
+  --cor-google-vermelho: #ea4335;
 }
 
 /* =====================================================================
@@ -218,6 +230,13 @@ html[data-tema="claro"]{
   --sombra-1: 0 1px 2px rgba(60,45,20,.16);
   --sombra-2: 0 6px 16px rgba(60,45,20,.20);
   --sombra-3: 0 16px 40px rgba(60,45,20,.24);
+
+  /* ---------- AUTH V2 (U2) — 5 tokens com sobrescrita no claro (C25) ---------- */
+  --cor-google-fundo: #ffffff;
+  --cor-google-fundo-hover: #f8f9fa;
+  --cor-google-fundo-press: #eef0f1;
+  --cor-google-borda: #747775;
+  --cor-google-texto: #1f1e1e;
 }
 
 /* =====================================================================
@@ -1550,6 +1569,246 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
 
 /* troca de tema sem transição de cor (aplicada só durante a troca) */
 html.tema-trocando *, html.tema-trocando *::before, html.tema-trocando *::after{ transition: none !important; }
+/* =========================================================================
+   AUTH V2 (U2) — C17 extras + C24…C32 · copiado de ux/14-auth-ui/css/auth-ui.css
+   ========================================================================= */
+.ms-esqueleto--campo{ height: var(--alvo-campo); border-radius: var(--raio-md); width: 100%; }
+.ms-esqueleto--botao{ height: 48px; border-radius: var(--raio-md); width: 100%; }
+
+/* =========================================================================
+   C24 · TELA + CARTÃO DE AUTH  [NOVO — DS/U2]
+   -------------------------------------------------------------------------
+   Um só DOM nos dois viewports (U1 §2): no 360 a tela é plana sobre
+   --cor-fundo (a marca vive no cabeçalho, 56 px); em >= 720 px a marca
+   desce para o topo do cartão (centrado, --largura-auth-cartao 440 px)
+   e o cabeçalho guarda só o controle de tema. A marca nunca aparece 2×.
+   ========================================================================= */
+.ms-auth{ display: flex; flex-direction: column; min-height: 100dvh; background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size; }
+
+.ms-auth-topo{
+  display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3);
+  min-height: var(--altura-cabecalho); padding: 0 var(--esp-4);
+  background: var(--cor-fundo); border-bottom: 1px solid var(--cor-linha);
+}
+.ms-auth-topo__marca{ display: inline-flex; align-items: center; gap: var(--esp-2); min-height: var(--alvo-min); color: var(--cor-texto); text-decoration: none; }
+.ms-auth-topo__simbolo{
+  width: 24px; height: 24px; flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-auth-topo__nome{ font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo); line-height: 1; letter-spacing: -.01em; }
+.ms-auth-topo__tema{ margin-left: auto; color: var(--cor-texto-2); }
+.ms-auth-topo__tema:hover{ color: var(--cor-texto); background: var(--cor-superficie-1); }
+
+.ms-auth__principal{ flex: 1 1 auto; width: 100%; padding: var(--esp-4) var(--esp-4) var(--esp-4); }
+.ms-auth__cartao{ width: 100%; max-width: var(--largura-auth-cartao); margin: 0 auto; display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__marca{ display: none; align-items: center; gap: var(--esp-2); align-self: flex-start; margin-bottom: var(--esp-1); } /* só em >= 720 px */
+.ms-auth__marca-simbolo{
+  width: 32px; height: 32px; flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-auth__marca-nome{
+  font-family: var(--fonte-titulo); font-size: var(--t-xl); font-weight: var(--peso-maximo); line-height: 1;
+  letter-spacing: -.01em; color: var(--cor-texto);
+}
+.ms-auth__req{ display: flex; flex-direction: column; gap: 2px; }
+.ms-auth__rodape{ margin: var(--esp-3) auto 0; width: 100%; max-width: var(--largura-auth-cartao); text-align: center; }
+
+/* peças de texto do cartão */
+.ms-auth__kicker{
+  margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte);
+  letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-primaria);
+}
+.ms-auth__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); letter-spacing: -.01em; color: var(--cor-texto); text-wrap: balance;
+  outline: none;                                       /* h1 recebe foco programático (tabindex=-1), não é controle */
+}
+.ms-auth__titulo:focus-visible{ outline: none; }
+.ms-auth__apoio{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-auth__apoio b{ color: var(--cor-texto); font-weight: var(--peso-forte); overflow-wrap: anywhere; }
+.ms-auth__cabeca{ display: flex; flex-direction: column; gap: 6px; }
+
+/* formulário */
+.ms-auth__form{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__pilha{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__links{ display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.ms-auth__links--linha{ flex-direction: row; flex-wrap: wrap; gap: 0 var(--esp-4); }
+.ms-auth__linha{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--esp-2); }
+.ms-auth__linha > span{ font-size: var(--t-sm); color: var(--cor-texto-2); }
+
+/* >= 720 px: em container query sobre a própria tela (.ms-auth) — o quadro do
+   catálogo (360/1280) tem largura própria, então a moldura responde à largura da
+   TELA, não à da janela. Em página standalone o container é a viewport. */
+@container (min-width: 720px){
+  .ms-auth-topo__marca{ display: none; }
+  .ms-auth__principal{ padding: var(--esp-4) var(--esp-5) var(--esp-3); display: flex; flex-direction: column; align-items: center; }
+  .ms-auth__cartao{
+    background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg);
+    box-shadow: var(--sombra-2); padding: var(--esp-5); gap: var(--esp-3);
+  }
+  .ms-auth__marca{ display: inline-flex; }
+  .ms-auth__titulo{ font-size: var(--t-3xl); line-height: 1.15; }
+  .ms-auth__rodape{ margin-top: var(--esp-2); }
+  .ms-auth__links{ flex-direction: row; flex-wrap: wrap; gap: 0 var(--esp-4); }
+  .ms-auth__req{ flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 var(--esp-2); }
+  .ms-req-senha__nota{ padding-left: 0; }
+}
+
+/* =========================================================================
+   C25 · BOTÃO «CONTINUAR COM O GOOGLE»  [NOVO]
+   -------------------------------------------------------------------------
+   Diretrizes Google Identity (botão «outlined»): fundo/borda/texto fixados
+   pela marca nos dois temas (tokens --cor-google-*); G em 4 cores oficiais
+   (sprite #i-google, inline — zero requisição externa); raio 4 px
+   (--raio-xs) como no asset oficial; altura 48 (alvo do DS; a diretriz
+   exige ≥ 40); rótulo único «Continuar com o Google» (U1 §0).
+   ========================================================================= */
+.ms-btn-google{
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-3);
+  width: 100%; min-height: var(--alvo-campo); padding: 0 var(--esp-4); margin: 0;
+  background: var(--cor-google-fundo); border: 1px solid var(--cor-google-borda);
+  border-radius: var(--raio-xs); color: var(--cor-google-texto);
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-medio); line-height: 1.1;
+  letter-spacing: .01em; text-align: center; text-decoration: none; white-space: nowrap;
+  cursor: pointer; user-select: none;
+  transition: background-color var(--dur-rapida) var(--ease-padrao), border-color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-btn-google__g{ width: 20px; height: 20px; flex: none; }
+.ms-btn-google__g .g-azul{ fill: var(--cor-google-azul); }
+.ms-btn-google__g .g-verde{ fill: var(--cor-google-verde); }
+.ms-btn-google__g .g-amarelo{ fill: var(--cor-google-amarelo); }
+.ms-btn-google__g .g-vermelho{ fill: var(--cor-google-vermelho); }
+.ms-btn-google:hover:not(:disabled):not([aria-disabled="true"]){ background: var(--cor-google-fundo-hover); }
+.ms-btn-google:active:not(:disabled):not([aria-disabled="true"]){ background: var(--cor-google-fundo-press); transform: translateY(1px); }
+.ms-btn-google:disabled, .ms-btn-google[aria-disabled="true"]{
+  background: var(--cor-superficie-2); border: 1px dashed var(--cor-linha-forte);
+  color: var(--cor-texto-desabilitado); cursor: not-allowed; transform: none;
+}
+.ms-btn-google:disabled .ms-btn-google__g, .ms-btn-google[aria-disabled="true"] .ms-btn-google__g{ opacity: .45; }
+
+/* =========================================================================
+   C26 · CAMPO DE SENHA COM MOSTRAR/OCULTAR  [NOVO — deriva C2]
+   -------------------------------------------------------------------------
+   O botão é TEXTO («Mostrar» / «Ocultar», 13 px/600, --cor-texto-2) com
+   alvo 44×44 dentro do campo; aria-label «Mostrar senha»/«Ocultar senha»
+   + aria-pressed; type="button" (nunca submete).
+   ========================================================================= */
+.ms-campo-senha .ms-campo__entrada{ padding-right: 84px; }
+.ms-campo-senha__alternar{
+  position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: var(--alvo-min); min-height: var(--alvo-min); padding: 0 var(--esp-2); margin: 0;
+  border: 0; border-radius: var(--raio-sm); background: transparent; color: var(--cor-texto-2);
+  font-family: var(--fonte-ui); font-size: var(--t-sm); font-weight: var(--peso-forte); line-height: 1;
+  white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-rapida) var(--ease-padrao), color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-campo-senha__alternar:hover{ background: var(--cor-superficie-3); color: var(--cor-texto); }
+.ms-campo-senha__alternar[aria-pressed="true"]{ color: var(--cor-primaria); }
+.ms-campo-senha__alternar:disabled{ color: var(--cor-texto-desabilitado); cursor: not-allowed; }
+
+/* =========================================================================
+   C27 · LISTA DE REQUISITOS DE SENHA  [NOVO]
+   -------------------------------------------------------------------------
+   U1 §5 / AX-22: UMA regra (10 caracteres; sem símbolo/número/maiúscula;
+   sem medidor de força). O componente reproduz a frase do U1 em 2 partes:
+   item de requisito + nota «Pode ser uma frase.». Estado: círculo vazio →
+   ✓ (forma muda, não só a cor).
+   ========================================================================= */
+.ms-req-senha{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ms-req-senha__item{ display: flex; align-items: flex-start; gap: var(--esp-2); font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); }
+.ms-req-senha__icone{ width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--cor-texto-3); }
+.ms-req-senha__item.is-ok{ color: var(--cor-texto); }
+.ms-req-senha__item.is-ok .ms-req-senha__icone{ color: var(--cor-sucesso); }
+.ms-req-senha__nota{ margin: 0; padding-left: 24px; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); }
+
+/* =========================================================================
+   C28 · ALERTA INLINE DE ERRO  [NOVO — contrato sobre o C18]
+   -------------------------------------------------------------------------
+   role="alert" (1 por erro de ação), tabindex="-1" → recebe foco depois do
+   erro (AX-04); título em 1 linha + texto com o que fazer + ação opcional
+   (.ms-alerta__acao). Variantes: --aviso (conta não ativada), --info.
+   ========================================================================= */
+.ms-alerta--auth{ gap: var(--esp-3); }
+.ms-alerta--auth .ms-alerta__titulo{ font-size: var(--t-md); line-height: var(--lh-titulo); }
+.ms-alerta__texto--unico{ font-size: var(--t-md); }
+.ms-alerta--auth .ms-alerta__acao{ margin-top: var(--esp-2); }
+.ms-alerta--auth .ms-alerta__acao .ms-btn{ min-height: var(--alvo-min); }
+
+/* =========================================================================
+   C29 · BANNER DE STATUS (motivo / sucesso / aviso / cooldown)  [NOVO]
+   -------------------------------------------------------------------------
+   role="status" (aria-live="polite") — nunca recebe foco; a mensagem de
+   motivo fica logo abaixo do h1 (U1 §1). Variante compacta (.ms-alerta--compacto)
+   para o «Link enviado de novo…» e o cooldown.
+   ========================================================================= */
+.ms-alerta--status{ border-left-width: 4px; }
+.ms-alerta--compacto{ padding: var(--esp-2) var(--esp-3); gap: var(--esp-2); }
+.ms-alerta--compacto .ms-alerta__icone{ width: 18px; height: 18px; }
+.ms-alerta--compacto .ms-alerta__texto{ font-size: var(--t-sm); }
+
+/* =========================================================================
+   C30 · BOTÃO-LINK  [NOVO — deriva C1 terciário]
+   -------------------------------------------------------------------------
+   Link de texto com alvo ≥ 44 (padding vertical, não só a linha do texto),
+   sublinhado sempre (não só no hover), cor de ação âmbar (10,10:1 / 5,11:1
+   no fundo; 9,32:1 / 5,99:1 no cartão — pares do DS). Serve para
+   «Esqueci minha senha», «Criar conta», «Voltar a entrar», «Trocar e-mail»…
+   ========================================================================= */
+.ms-btn-link{
+  display: inline-flex; align-items: center; min-height: var(--alvo-min); padding: 0 var(--esp-1); margin: 0;
+  border: 0; border-radius: var(--raio-xs); background: transparent; color: var(--cor-primaria);
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-medio); line-height: 1.3;
+  text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+  cursor: pointer;
+  transition: color var(--dur-rapida) var(--ease-padrao), background-color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-btn-link:hover{ color: var(--cor-primaria-hover); }
+.ms-btn-link:active{ color: var(--cor-primaria-pressionada); }
+.ms-btn-link--forte{ font-weight: var(--peso-forte); }
+.ms-btn-link--sm{ font-size: var(--t-sm); }
+.ms-btn-link--desabilitado, .ms-btn-link:disabled{ color: var(--cor-texto-desabilitado); cursor: not-allowed; text-decoration: none; }
+
+/* =========================================================================
+   C31 · ESTADO «ENVIANDO»  [NOVO — contrato sobre C1 + C17]
+   -------------------------------------------------------------------------
+   Regra do DS: botão = .is-carregando + aria-busy="true" + disabled, com
+   .ms-girando (aria-hidden) + texto de progresso («Entrando…»); o rótulo
+   de repouso não some do DOM — vai para .ms-sr (nome acessível estável).
+   Campos e o botão Google ficam disabled enquanto o envio corre (1 envio).
+   ========================================================================= */
+.ms-auth__enviando{ display: inline-flex; align-items: center; gap: var(--esp-2); }
+.ms-auth__enviando .ms-sr{ position: static !important; width: auto; height: auto; margin: 0; clip: auto; overflow: visible; }
+
+/* esqueleto do cartão (carregando inicial: status/me) */
+.ms-auth__esqueleto{ display: flex; flex-direction: column; gap: var(--esp-3); }
+
+/* =========================================================================
+   C32 · DIVISOR «ou»  [NOVO]
+   -------------------------------------------------------------------------
+   «ou entre com e-mail e senha» (AV-01) / «ou» (AV-02, AV-09): texto
+   centrado entre duas linhas de --cor-linha; o texto NÃO é aria-hidden
+   (é copy visível); as linhas são ::before/::after (decorativas).
+   ========================================================================= */
+.ms-auth-divisor{
+  display: flex; align-items: center; gap: var(--esp-3); margin: 0;
+  font-size: var(--t-sm); line-height: 1.4; color: var(--cor-texto-3); text-align: center;
+}
+.ms-auth-divisor::before, .ms-auth-divisor::after{ content: ""; flex: 1 1 0; height: 1px; background: var(--cor-linha); }
+.ms-auth-divisor span{ flex: 0 1 auto; min-width: 0; }
+
+
+
+/* Protótipo: telas de auth v2 dentro do #app (sem 100dvh duplicado) */
+.app--auth{ overflow: hidden; }
+.app--auth .ms-auth{ flex: 1 1 0; min-height: 0; height: auto; overflow-y: auto; }
+.auth-sim{ margin: -2px 0 0; padding: 2px 8px; border: 1px dashed var(--cor-linha-forte); border-radius: var(--raio-md); font-size: 11px; line-height: 1.35; color: var(--cor-texto-2); }
+.app--auth .ms-auth__principal{ padding-top: 6px; padding-bottom: 0; }
+.app--auth .ms-auth__rodape{ margin-top: 0; }
+.app--auth .ms-auth__acoes{ gap: 8px; }
+.auth-sim__rot{ margin: 0 0 4px; font-size: var(--t-xs); color: var(--cor-texto-3); }
+
 </style>
 </head>
 <body>
@@ -1567,6 +1826,7 @@ html.tema-trocando *, html.tema-trocando *::before, html.tema-trocando *::after{
   <symbol id="i-handout" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h4"/></symbol>
   <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-circulo" viewBox="0 0 24 24"><path d="M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-seta-baixo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
@@ -2577,7 +2837,10 @@ function parseRota() {
   r.tela = seg[0];
   if (seg[0] === 'convite') { r.token = seg[1] || ''; r.aceitar = seg[2] === 'aceitar'; }
   if (seg[0] === 'campanhas' && seg[1] === 'importar') r.tela = 'importar';
+  if (seg[0] === 'criar-conta' && seg[1] === 'enviado') r.tela = 'criar-conta-enviado';
+  if (seg[0] === 'esqueci-senha' && seg[1] === 'enviado') r.tela = 'esqueci-senha-enviado';
   if (seg[0] === 'redefinir-senha') { r.token = q.token || ''; }
+  if (seg[0] === 'confirmar-email') { r.token = q.token || ''; }
   return r;
 }
 function rotaAtual() { return parseRota(); }
@@ -2603,10 +2866,10 @@ function checarAcesso(r) {
     if (S.db.setupFeito) { toast('A mesa já está configurada — entre com sua conta.', { tipo: 'aviso' }); return '#/entrar'; }
     return null;
   }
-  var publicas = ['entrar', 'redefinir-senha', 'convite', 'licenca'];
+  var publicas = ['entrar', 'criar-conta', 'criar-conta-enviado', 'esqueci-senha', 'esqueci-senha-enviado', 'confirmar-email', 'redefinir-senha', 'convite', 'licenca'];
   if (publicas.indexOf(r.tela) >= 0) return null;
   if (!S.db.usuario) return '#/entrar?voltar=' + encodeURIComponent(hashAtual);
-  if (r.tela === 'campanhas' || r.tela === 'importar') return null;
+  if (r.tela === 'campanhas' || r.tela === 'importar' || r.tela === 'trocar-senha') return null;
   /* dentro da campanha */
   var c = campanhaPorId(r.cid);
   if (!c) { toast('Campanha não encontrada.', { tipo: 'erro' }); return '#/campanhas'; }
@@ -2826,7 +3089,8 @@ var ROTEIRO = [
   { n: 9, t: 'Exportar e importar', d: 'Como Mestre: Campanha → Ajustes → Exportar dados (baixa JSON, sem sussurros). Depois Campanhas → Importar campanha com o arquivo baixado (ou o exemplo).', acao: 'rot-export' },
   { n: 10, t: 'Queda de rede, leitura offline, reconexão e PWA', d: 'Na Mesa: abra a Demo e mude a rede para Offline. Envie mensagem e role: ficam «guardadas · aguardando conexão». Volte para Online: reconecta, sincroniza e mostra «Conexão restabelecida.». Instalação: cartão no topo da Mesa.', acao: 'rot-rede' },
   { n: 11, t: 'Ajuda de primeiro uso, dispensar, reabrir e tema', d: 'Apontamentos por aba na 1ª visita («Entendi»); «?» reabre; «Próximo passo» na mesa nova. Em Ajuda → Este dispositivo → Aparência: Escuro (padrão) | Claro, persistido antes do paint.', acao: 'rot-ajuda' },
-  { n: 12, t: 'Splash de abertura (cold start)', d: 'Aparece ao abrir o app (1× por sessão; o botão abaixo revê sem recarregar): símbolo + «Mestral» ao centro, some sozinho em ~1 s ou com toque/clique/Enter/Esc — nunca bloqueia o app. Confira nos dois temas e com prefers-reduced-motion (sem animação).', acao: 'rot-splash' }
+  { n: 12, t: 'Splash de abertura (cold start)', d: 'Aparece ao abrir o app (1× por sessão; o botão abaixo revê sem recarregar): símbolo + «Mestral» ao centro, some sozinho em ~1 s ou com toque/clique/Enter/Esc — nunca bloqueia o app. Confira nos dois temas e com prefers-reduced-motion (sem animação).', acao: 'rot-splash' },
+  { n: 13, t: 'Entrar, criar conta e recuperar a senha (Auth v2)', d: 'Sai para /entrar: «Continuar com o Google» (simulado — fora do protótipo) + e-mail e senha com [Mostrar]. «Criar conta» → «Verifique seu e-mail» (resposta uniforme). «Esqueci minha senha» → «Verifique seu e-mail» → «Abrir o link do e-mail (simulação)» → nova senha → /entrar?motivo=senha.', acao: 'rot-auth' }
 ];
 
 function abrirDemoDialog() {
@@ -2865,7 +3129,7 @@ function abrirDemoDialog() {
   abrirDialogo({ titulo: 'Demonstração do protótipo', corpo: corpo });
 }
 function abrirRoteiroDialog() {
-  var corpo = '<p class="ms-dialogo__texto">O roteiro da noite de jogo inteiro, em 12 paradas. Cada botão prepara os dados de exemplo (quando precisa) e leva à tela do passo. Use a barra <b>Demo</b> para trocar papel, rede e estado.</p>' +
+  var corpo = '<p class="ms-dialogo__texto">O roteiro da noite de jogo inteiro, em 13 paradas. Cada botão prepara os dados de exemplo (quando precisa) e leva à tela do passo. Use a barra <b>Demo</b> para trocar papel, rede e estado.</p>' +
     '<ol class="roteiro-lista">' + ROTEIRO.map(function (p) {
       return '<li class="roteiro-item"><div class="roteiro-item__cab"><span class="roteiro-num">' + p.n + '</span><b>' + esc(p.t) + '</b></div>' +
         '<p class="dp-nota">' + p.d + '</p>' +
@@ -3046,94 +3310,322 @@ function npcPorId(c, id) { for (var i = 0; i < c.npcs.length; i++) if (c.npcs[i]
         campanhas e importar
    ========================================================================= */
 
+/* =========================================================================
+   04 · Telas de entrada — Auth v2 (U1/U2): Google + e-mail/senha, criar conta,
+        esqueci → link enviado, confirmar e-mail, redefinir com token, trocar senha.
+        O Google é SIMULADO / FORA DO PROTÓTIPO (sem backend, sem OAuth).
+   ========================================================================= */
+
+var AUTH_G_SVG = '<svg class="ms-btn-google__g" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path class="g-vermelho" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path class="g-azul" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path class="g-amarelo" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path class="g-verde" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+
+function authStatusHtml(texto, variante, compacto) {
+  var mod = (variante && variante !== 'erro') ? ' ms-alerta--' + variante : '';
+  var icone = variante === 'sucesso' ? 'check' : (variante === 'erro' ? 'alerta' : 'info');
+  return '<div class="ms-alerta ms-alerta--auth' + mod + ' ms-alerta--status' + (compacto ? ' ms-alerta--compacto' : '') + '" role="status" aria-atomic="true">' +
+    '<svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-' + icone + '"></use></svg>' +
+    '<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">' + esc(texto) + '</p></div></div>';
+}
+function authAlertaAcao(titulo, texto, acaoHtml, variante) {
+  var mod = (variante && variante !== 'erro') ? ' ms-alerta--' + variante : '';
+  var icone = variante === 'aviso' ? 'alerta' : 'alerta';
+  return '<div class="ms-alerta ms-alerta--auth' + mod + '" role="alert" tabindex="-1" aria-atomic="true">' +
+    '<svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-' + icone + '"></use></svg>' +
+    '<div class="ms-alerta__corpo">' +
+      (titulo ? '<p class="ms-alerta__titulo">' + esc(titulo) + '</p>' : '') +
+      '<p class="ms-alerta__texto' + (titulo ? '' : ' ms-alerta__texto--unico') + '">' + esc(texto) + '</p>' +
+      (acaoHtml ? '<div class="ms-alerta__acao">' + acaoHtml + '</div>' : '') +
+    '</div></div>';
+}
+function authShell(o) {
+  var claro = temaAtual() === 'claro';
+  var marca = '<span class="ms-auth__marca"><svg class="ms-auth__marca-simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth__marca-nome">Mestral</span></span>';
+  var topo = '<header class="ms-auth-topo">' +
+    '<a class="ms-auth-topo__marca" href="' + (S.db.usuario ? '#/campanhas' : '#/') + '" aria-label="Mestral — início"><svg class="ms-auth-topo__simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth-topo__nome">Mestral</span></a>' +
+    '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Tema: ' + (claro ? 'escuro' : 'claro') + '" data-act="tema-auth"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-' + (claro ? 'lua' : 'sol') + '"></use></svg></button>' +
+    '</header>';
+  var rodape = '<p class="ms-auth__rodape"><a class="ms-btn-link ms-btn-link--sm" href="#/licenca">Licença e créditos</a></p>';
+  return '<div class="app app--auth"><div class="ms-auth">' + topo +
+    '<main class="ms-auth__principal" id="conteudo"><div class="ms-auth__cartao">' + marca +
+      '<div class="ms-auth__cabeca">' + (o.kicker ? '<p class="ms-auth__kicker">' + o.kicker + '</p>' : '') +
+      '<h1 class="ms-auth__titulo" tabindex="-1">' + o.titulo + '</h1>' +
+      (o.apoio ? '<p class="ms-auth__apoio">' + o.apoio + '</p>' : '') + '</div>' +
+      (o.corpo || '') + '</div></main>' + rodape + (o.extra || '') + '</div></div>';
+}
+function authEsqueleto() {
+  return '<div class="ms-auth__esqueleto" role="status" aria-busy="true" aria-label="Carregando"><span class="ms-esqueleto ms-esqueleto--titulo"></span><span class="ms-esqueleto ms-esqueleto--texto"></span><span class="ms-esqueleto ms-esqueleto--campo"></span><span class="ms-esqueleto ms-esqueleto--campo"></span><span class="ms-esqueleto ms-esqueleto--botao"></span><span class="ms-sr">Carregando…</span></div>';
+}
+function authCampo(o) {
+  return '<div class="ms-campo"><label class="ms-campo__rotulo" for="' + o.id + '">' + o.rot + '</label>' +
+    '<div class="ms-campo__controle"><input class="ms-campo__entrada" id="' + o.id + '" name="' + o.name + '" type="' + (o.type || 'text') + '" ' + (o.attrs || '') + (o.valor != null ? ' value="' + esc(o.valor) + '"' : '') + '></div></div>';
+}
+function authSenha(o) {
+  var id = o.id || 'f-senha';
+  var attrs = o.attrs || 'autocomplete="current-password" enterkeyhint="send"';
+  var h = '<div class="ms-campo ms-campo-senha"><label class="ms-campo__rotulo" for="' + id + '">' + (o.rot || 'Senha') + '</label>' +
+    '<div class="ms-campo__controle"><input class="ms-campo__entrada" id="' + id + '" name="' + (o.name || id) + '" type="password" ' + attrs + (o.req ? ' aria-describedby="req-' + id + '" data-input="senha-req"' : '') + '>' +
+    '<button type="button" class="ms-campo-senha__alternar" aria-pressed="false" aria-label="Mostrar senha" aria-controls="' + id + '" data-act="senha-toggle">Mostrar</button></div>';
+  if (o.req) {
+    h += '<div class="ms-auth__req" id="req-' + id + '"><ul class="ms-req-senha" aria-label="Requisitos da senha"><li class="ms-req-senha__item"><svg class="ms-icone ms-req-senha__icone" aria-hidden="true" focusable="false"><use href="#i-circulo"></use></svg><span>Pelo menos 10 caracteres.</span></li></ul><p class="ms-req-senha__nota">Pode ser uma frase.</p></div>';
+  }
+  h += '</div>';
+  return h;
+}
+function authPilha(inner) { return '<div class="ms-auth__pilha">' + inner + '</div>'; }
+function authDivisor(txt) { return '<p class="ms-auth-divisor"><span>' + txt + '</span></p>'; }
+function authGoogleBtn() {
+  return '<button type="button" class="ms-btn-google" data-act="auth-google">' + AUTH_G_SVG + 'Continuar com o Google</button>' +
+    '<p class="auth-sim">Google: simulado — fora do protótipo.</p>' +
+    '<div id="auth-google-msg" hidden></div>';
+}
+function authLinks(arr) {
+  return '<div class="ms-auth__links">' + arr.map(function (x) { return '<a class="ms-btn-link" href="' + x[1] + '">' + x[0] + '</a>'; }).join('') + '</div>';
+}
+function authVoltarInterno(v) {
+  return typeof v === 'string' && v.indexOf('#/') === 0 && v.indexOf('#//') !== 0;
+}
+function authMotivoTexto(m) {
+  var map = {
+    sessao: 'Sua sessão expirou. Entre de novo para continuar.',
+    senha: 'Senha alterada. Entre com a nova senha.',
+    saiu: 'Você saiu. Até a próxima noite de jogo.',
+    configurada: 'A mesa já está configurada. Entre com a sua conta.',
+    confirmado: 'E-mail confirmado. Entre para continuar.'
+  };
+  return map[m] || '';
+}
+function authGoogleErroTexto(e) {
+  var map = {
+    google_cancelado: 'Você cancelou o acesso pelo Google. Tente de novo ou entre com e-mail e senha.',
+    google_falhou: 'Não consegui concluir o acesso pelo Google. Tente de novo ou entre com e-mail e senha.',
+    google_nao_verificado: 'Sua conta do Google não tem e-mail verificado. Verifique no Google e tente de novo, ou entre com e-mail e senha.',
+    google_sem_email: 'O Google não devolveu seu e-mail. Entre com e-mail e senha.',
+    google_indisponivel: 'O acesso pelo Google está indisponível agora. Entre com e-mail e senha.'
+  };
+  return map[e] || '';
+}
+function authMostrarErrosCampos(f, erros) {
+  limparErrosForm(f);
+  f.querySelectorAll('.ms-campo__erro').forEach(function (e) { if (e.parentNode) e.parentNode.removeChild(e); });
+  f.querySelectorAll('.ms-campo').forEach(function (c) { c.classList.remove('ms-campo--erro'); });
+  erros.forEach(function (e) {
+    if (!e.campo) return;
+    var el = f.querySelector('[name="' + e.campo + '"]');
+    if (!el) return;
+    el.setAttribute('aria-invalid', 'true');
+    var wrap = el.closest('.ms-campo');
+    if (wrap) {
+      wrap.classList.add('ms-campo--erro');
+      var p = document.createElement('p');
+      p.className = 'ms-campo__erro';
+      p.id = 'erro-' + el.name;
+      p.innerHTML = '<svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-alerta"></use></svg><span>' + esc(e.msg) + '</span>';
+      var ctrl = wrap.querySelector('.ms-campo__controle') || wrap;
+      if (ctrl && ctrl.parentNode === wrap) wrap.insertBefore(p, ctrl.nextSibling); else wrap.appendChild(p);
+      el.setAttribute('aria-describedby', p.id);
+    }
+  });
+  var prim = erros.filter(function (e) { return e.campo; })[0];
+  if (prim) { var a = f.querySelector('[name="' + prim.campo + '"]'); if (a) try { a.focus(); } catch (e) {} }
+}
+function authErroAcao(f, titulo, texto) {
+  var box = f.querySelector('.form-erros');
+  if (!box) return;
+  box.innerHTML = authAlertaAcao(titulo || '', texto);
+  var el = box.querySelector('[role="alert"]');
+  if (el) try { el.focus(); } catch (e) {}
+}
+function authDemoAtalhos() {
+  var temUsuarios = S.db.usuarios.length > 0;
+  if (!temUsuarios) return '';
+  return '<div class="demo-inline"><span class="ap-nota">Demonstração (atalho):</span>' +
+    '<button type="button" class="ms-btn ms-btn--secundario" data-act="login-demo" data-v="gm">Entrar como mestre</button>' +
+    '<button type="button" class="ms-btn ms-btn--secundario" data-act="login-demo" data-v="rafa">Entrar como jogador (Rafa)</button>' +
+    '<p class="ap-nota">Mestre: <code>voce@exemplo.com</code> · Jogador: <code>rafa@exemplo.com</code> · Senha: <code>mesa-forte-2026</code></p></div>';
+}
+
+/* ---------- AV-08 · /primeiro-acesso ---------- */
 function viewPrimeiroAcesso(r) {
-  var h = '';
   if (UI.demoEstado === 'carregando') {
-    h = '<h1 class="ap-h1">Sua mesa começa aqui</h1><p class="ap-meta">Carregando…</p>' + esqueletoLinhas(4, 'Carregando o formulário');
-  } else if (UI.demoEstado === 'erro') {
-    h = '<h1 class="ap-h1">Sua mesa começa aqui</h1>' +
-      blocoErro('Não consegui falar com o servidor.', 'Para configurar a mesa, conecte-se à internet e tente de novo.');
-  } else {
-    h = '<p class="ap-kicker">Primeiro acesso · 0 usuários</p>' +
-      '<h1 class="ap-h1" tabindex="-1">Sua mesa começa aqui</h1>' +
-      '<p class="ap-meta">Você é o primeiro a chegar: crie a <b>conta de mestre</b>. Depois a mesa guia convite → ficha → primeira rolagem.</p>' +
-      '<form class="form-col" data-form="setup" novalidate>' +
-        '<div class="form-erros" data-erros="setup"></div>' +
-        '<label class="ms-campo"><span class="ms-campo__rotulo">Seu nome</span>' +
-          '<input class="ms-campo__entrada" name="nome" autocomplete="name" maxlength="80" required data-autofoco></label>' +
-        '<label class="ms-campo"><span class="ms-campo__rotulo">E-mail</span>' +
-          '<input class="ms-campo__entrada" name="email" type="email" autocomplete="email" inputmode="email" placeholder="voce@exemplo.com" required></label>' +
-        '<label class="ms-campo"><span class="ms-campo__rotulo">Senha</span>' +
-          '<input class="ms-campo__entrada" name="senha" type="password" autocomplete="new-password" minlength="10" required aria-describedby="senha-dica">' +
-          '<span class="ms-campo__dica" id="senha-dica">Pelo menos 10 caracteres.</span></label>' +
-        '<button type="submit" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco">Criar conta de mestre</button>' +
-        '<p class="ap-nota">Demonstração: os dados ficam só neste navegador. Já tem uma mesa configurada? <a href="#/entrar">Entrar</a>.</p>' +
-      '</form>';
+    return { html: authShell({ kicker: 'Primeiro acesso', titulo: 'Sua mesa começa aqui', corpo: authEsqueleto() }), titulo: 'Primeiro acesso', chaveTela: 'primeiro-acesso' };
   }
-  return { html: pubShell(h), titulo: 'Primeiro acesso', chaveTela: 'primeiro-acesso' };
+  var corpo = '';
+  if (!online()) corpo += authStatusHtml('Para configurar a mesa, conecte-se à internet.', 'info', true);
+  corpo += '<form class="ms-auth__form" data-form="setup" novalidate>' +
+    '<div class="form-erros" data-erros="setup"></div>' +
+    authPilha(
+      authCampo({ id: 'f-nome', name: 'nome', rot: 'Seu nome', attrs: 'autocomplete="name" maxlength="80" placeholder="Ex.: Léo"' }) +
+      authCampo({ id: 'f-email', name: 'email', rot: 'E-mail', type: 'email', attrs: 'inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="next" placeholder="voce@exemplo.com" maxlength="254"' }) +
+      authSenha({ id: 'f-senha', name: 'senha', rot: 'Senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })
+    ) +
+    '<button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario">Criar conta de mestre</button>' +
+    authLinks([['Já tem uma mesa configurada? Entrar', '#/entrar']]) +
+    '</form>';
+  return { html: authShell({ kicker: 'Primeiro acesso', titulo: 'Sua mesa começa aqui', apoio: 'Você é o primeiro a chegar: crie a conta de <b>mestre</b>. Depois a mesa guia convite → ficha → primeira rolagem.', corpo: corpo }), titulo: 'Primeiro acesso', chaveTela: 'primeiro-acesso' };
 }
 
+/* ---------- AV-01 · /entrar ---------- */
 function viewEntrar(r) {
-  var msg = '';
   var q = r.query || {};
-  if (q.motivo === 'configurada') msg = aviso('A mesa já está configurada.', 'Entre com a sua conta.', 'info');
-  else if (q.motivo === 'sessao') msg = aviso('Sua sessão expirou.', 'Entre de novo para continuar.', 'info');
-  else if (q.motivo === 'senha') msg = aviso('Senha alterada.', 'Entre com a nova senha.', 'sucesso');
-  else if (q.motivo === 'saiu') msg = aviso('Você saiu.', 'Até a próxima noite de jogo.', 'info');
-
-  var h = '';
   if (UI.demoEstado === 'carregando') {
-    h = '<h1 class="ap-h1">Entrar</h1>' + esqueletoLinhas(4, 'Carregando');
-  } else if (UI.demoEstado === 'erro') {
-    h = '<h1 class="ap-h1">Entrar</h1>' + blocoErro('Não consegui abrir o login agora.', 'Tente de novo em instantes.');
-  } else {
-    var temUsuarios = S.db.usuarios.length > 0;
-    h = '<p class="ap-kicker">Mestral · D&amp;D 5e 2024</p>' +
-      '<h1 class="ap-h1" tabindex="-1">Entrar na mesa</h1>' + msg +
-      (S.db.setupFeito ? '' : '<p class="ap-meta">A mesa ainda não foi configurada. <a href="#/primeiro-acesso">Criar a conta de mestre</a>.</p>') +
-      '<form class="form-col" data-form="entrar" novalidate>' +
-        '<div class="form-erros" data-erros="entrar"></div>' +
-        '<label class="ms-campo"><span class="ms-campo__rotulo">E-mail</span>' +
-          '<input class="ms-campo__entrada" name="email" type="email" autocomplete="username" inputmode="email" placeholder="voce@exemplo.com" required data-autofoco></label>' +
-        '<label class="ms-campo"><span class="ms-campo__rotulo">Senha</span>' +
-          '<input class="ms-campo__entrada" name="senha" type="password" autocomplete="current-password" required></label>' +
-        '<button type="submit" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco">Entrar</button>' +
-      '</form>' +
-      '<div class="entrar-links"><a href="#/redefinir-senha">Esqueci — preciso de um código do mestre</a>' +
-      (S.db.conviteDe || (q.voltar && q.voltar.indexOf('convite') >= 0) ? '<a href="#/convite/' + esc(convitePendenteToken()) + '">Voltar ao convite</a>' : '') +
-      '<a href="#/licenca">Licença e créditos</a></div>' +
-      (temUsuarios ? '<div class="demo-inline"><span class="ap-nota">Demonstração (atalho):</span>' +
-        '<button type="button" class="ms-btn ms-btn--secundario" data-act="login-demo" data-v="gm">Entrar como mestre</button>' +
-        '<button type="button" class="ms-btn ms-btn--secundario" data-act="login-demo" data-v="rafa">Entrar como jogador (Rafa)</button>' +
-        '<p class="ap-nota">Mestre: <code>voce@exemplo.com</code> · Jogador: <code>rafa@exemplo.com</code> · Senha: <code>mesa-forte-2026</code></p></div>' : '');
+    return { html: authShell({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Entrar na mesa', corpo: authEsqueleto() }), titulo: 'Entrar', chaveTela: 'entrar' };
   }
-  return { html: pubShell(h), titulo: 'Entrar', chaveTela: 'entrar' };
-}
-function convitePendenteToken() {
-  return (S.db.conviteDe && S.db.conviteDe.token) || 'convite-expirado';
+  var corpo = '';
+  var motivo = authMotivoTexto(q.motivo);
+  if (motivo) corpo += authStatusHtml(motivo, (q.motivo === 'senha' || q.motivo === 'confirmado') ? 'sucesso' : 'info', true);
+  if (UI.demoEstado === 'erro') corpo += authAlertaAcao('', 'Não consegui falar com o servidor agora. Tente de novo em instantes.', '');
+  var erroG = authGoogleErroTexto(q.erro);
+  if (erroG) corpo += (q.erro === 'google_cancelado')
+    ? authStatusHtml(erroG, 'info', false)
+    : authAlertaAcao('', erroG, '');
+  if (!online()) corpo += authStatusHtml('Entrar precisa de conexão. Tente de novo quando o sinal voltar.', 'erro', true);
+  corpo += '<div class="ms-auth__acoes">' + authGoogleBtn() + '</div>' +
+    authDivisor('ou entre com e-mail e senha') +
+    '<form class="ms-auth__form" data-form="entrar" novalidate>' +
+      '<div class="form-erros" data-erros="entrar"></div>' +
+      authPilha(
+        authCampo({ id: 'f-email', name: 'email', rot: 'E-mail', type: 'email', attrs: 'inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="next" placeholder="voce@exemplo.com" maxlength="254"' }) +
+        authSenha({ id: 'f-senha', name: 'senha', rot: 'Senha', attrs: 'autocomplete="current-password" enterkeyhint="send"' })
+      ) +
+      '<button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario">Entrar</button>' +
+      authLinks([['Esqueci minha senha', '#/esqueci-senha'], ['Criar conta', '#/criar-conta']].concat(authVoltarInterno(q.voltar) ? [['Voltar ao convite', q.voltar]] : [])) +
+      (S.db.setupFeito ? '' : '<p class="ap-nota">A mesa ainda não foi configurada. <a href="#/primeiro-acesso">Criar a conta de mestre</a>.</p>') +
+    '</form>';
+  return { html: authShell({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Entrar na mesa', corpo: corpo, extra: authDemoAtalhos() }), titulo: 'Entrar', chaveTela: 'entrar' };
 }
 
-function viewRedefinirSenha(r) {
-  var token = r.token || r.query.token || '';
-  var h = '';
-  if (UI.demoEstado === 'carregando') h = '<h1 class="ap-h1">Redefinir senha</h1>' + esqueletoLinhas(3, 'Carregando');
-  else if (UI.demoEstado === 'erro') h = '<h1 class="ap-h1">Redefinir senha</h1>' + blocoErro('Não consegui verificar o código agora.', 'Tente de novo em instantes.');
-  else {
-    h = '<p class="ap-kicker">Sem e-mail</p><h1 class="ap-h1" tabindex="-1">Redefinir senha</h1>' +
-      '<p class="ap-meta">' + (token ? 'Código recebido do mestre. Escolha a nova senha.' :
-        'Peça ao mestre o <b>código</b> (em Campanha → Membros) e abra o link que ele mandar. Sem código não há como redefinir: o Mestral não envia e-mail.') + '</p>' +
-      '<form class="form-col" data-form="redefinir" novalidate>' +
-        '<div class="form-erros" data-erros="redefinir"></div>' +
-        '<label class="ms-campo"><span class="ms-campo__rotulo">Código</span>' +
-          '<input class="ms-campo__entrada codigo-campo" name="codigo" autocomplete="one-time-code" placeholder="ABC-1234" value="' + esc(token) + '" ' + (token ? '' : 'data-autofoco') + ' required></label>' +
-        '<label class="ms-campo"><span class="ms-campo__rotulo">Nova senha</span>' +
-          '<input class="ms-campo__entrada" name="senha" type="password" autocomplete="new-password" minlength="10" required aria-describedby="nova-dica" ' + (token ? 'data-autofoco' : '') + '>' +
-          '<span class="ms-campo__dica" id="nova-dica">Pelo menos 10 caracteres.</span></label>' +
-        '<button type="submit" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco">Redefinir senha</button>' +
-        '<p class="ap-nota"><a href="#/entrar">Voltar para Entrar</a></p>' +
-      '</form>';
+/* ---------- AV-02 · /criar-conta ---------- */
+function viewCriarConta() {
+  if (UI.demoEstado === 'carregando') {
+    return { html: authShell({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Criar conta', corpo: authEsqueleto() }), titulo: 'Criar conta', chaveTela: 'criar-conta' };
   }
-  return { html: pubShell(h), titulo: 'Redefinir senha', chaveTela: 'redefinir-senha' };
+  var corpo = (online() ? '' : authStatusHtml('Criar conta precisa de conexão. Tente de novo quando o sinal voltar.', 'erro', true)) +
+    '<form class="ms-auth__form" data-form="criar-conta" novalidate>' +
+      '<div class="form-erros" data-erros="criar-conta"></div>' +
+      authPilha(
+        authCampo({ id: 'f-nome', name: 'nome', rot: 'Seu nome', attrs: 'autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="80" placeholder="Ex.: Rafa"' }) +
+        authCampo({ id: 'f-email', name: 'email', rot: 'E-mail', type: 'email', attrs: 'inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="next" placeholder="voce@exemplo.com" maxlength="254"' }) +
+        authSenha({ id: 'f-senha', name: 'senha', rot: 'Senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })
+      ) +
+      '<button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario">Criar conta</button>' +
+    '</form>' +
+    authDivisor('ou') +
+    '<div class="ms-auth__acoes">' + authGoogleBtn() + '</div>' +
+    '<div class="ms-auth__links"><span class="ms-auth__linha"><span>Já tem conta?</span><a class="ms-btn-link" href="#/entrar">Entrar</a></span></div>';
+  return { html: authShell({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Criar conta', apoio: 'Sua conta serve para todas as mesas que você jogar ou mestrar.', corpo: corpo }), titulo: 'Criar conta', chaveTela: 'criar-conta' };
+}
+
+/* ---------- AV-03 · /criar-conta/enviado ---------- */
+function viewCriarContaEnviado() {
+  var email = UI.authEmail || S.db.authEmail || '';
+  var corpo = '<form class="ms-auth__form" data-form="reenviar" data-msg="Link enviado de novo. Confira sua caixa de entrada." novalidate>' +
+      '<div class="form-erros" data-erros="reenviar"></div>' +
+      '<button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario">Reenviar link</button>' +
+    '</form>' +
+    authLinks([['Trocar e-mail', '#/criar-conta'], ['Já tenho conta — entrar', '#/entrar']]);
+  return { html: authShell({ kicker: 'Criar conta', titulo: 'Verifique seu e-mail', apoio: 'Mandamos um link para ' + (email ? '<b>' + esc(email) + '</b>' : 'o e-mail que você digitou') + '. Se ele já tem conta no Mestral, o link serve para entrar e criar uma nova senha. O link vale por <b>24 horas</b> e serve <b>uma vez só</b>. Não achou? Olhe em Spam ou Lixo eletrônico.', corpo: corpo }), titulo: 'Verifique seu e-mail', chaveTela: 'criar-conta-enviado' };
+}
+
+/* ---------- AV-04 · /esqueci-senha ---------- */
+function viewEsqueciSenha() {
+  if (UI.demoEstado === 'carregando') {
+    return { html: authShell({ kicker: 'Entrar', titulo: 'Esqueci minha senha', corpo: authEsqueleto() }), titulo: 'Esqueci minha senha', chaveTela: 'esqueci-senha' };
+  }
+  var corpo = (online() ? '' : authStatusHtml('Enviar o link precisa de conexão.', 'erro', true)) +
+    '<form class="ms-auth__form" data-form="esqueci" novalidate>' +
+      '<div class="form-erros" data-erros="esqueci"></div>' +
+      authCampo({ id: 'f-email', name: 'email', rot: 'E-mail', type: 'email', attrs: 'inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="send" placeholder="voce@exemplo.com" maxlength="254"' }) +
+      '<button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario">Enviar link</button>' +
+      authLinks([['Voltar a entrar', '#/entrar']]) +
+    '</form>';
+  return { html: authShell({ kicker: 'Entrar', titulo: 'Esqueci minha senha', apoio: 'Digite o e-mail da sua conta. Mandamos um link para você criar uma nova senha.', corpo: corpo }), titulo: 'Esqueci minha senha', chaveTela: 'esqueci-senha' };
+}
+
+/* ---------- AV-05 · /esqueci-senha/enviado ---------- */
+function viewEsqueciEnviado() {
+  var email = UI.esqueciEmail || '';
+  var tok = S.db.esqueciTokenAtual || 'exemplo-valido';
+  var corpo = '<form class="ms-auth__form" data-form="reenviar" data-msg="Se a conta existir, o link foi enviado de novo." novalidate>' +
+      '<div class="form-erros" data-erros="reenviar"></div>' +
+      '<button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario">Reenviar link</button>' +
+    '</form>' +
+    '<div class="auth-sim"><p class="auth-sim__rot">Simulação do e-mail — o link que chegaria na sua caixa de entrada:</p>' +
+      '<a class="ms-btn-link" href="#/redefinir-senha?token=' + encodeURIComponent(tok) + '">Abrir o link do e-mail (simulação)</a></div>' +
+    authLinks([['Usei outro e-mail', '#/esqueci-senha'], ['Voltar a entrar', '#/entrar']]);
+  return { html: authShell({ kicker: 'Esqueci minha senha', titulo: 'Verifique seu e-mail', apoio: 'Se existir uma conta com ' + (email ? '<b>' + esc(email) + '</b>' : 'esse e-mail') + ', enviamos um link para criar uma nova senha. O link vale por <b>30 minutos</b> e serve <b>uma vez só</b>. Não achou? Olhe em Spam ou Lixo eletrônico.', corpo: corpo }), titulo: 'Verifique seu e-mail', chaveTela: 'esqueci-senha-enviado' };
+}
+
+/* ---------- AV-06 · /confirmar-email?token=… ---------- */
+function viewConfirmarEmail(r) {
+  var token = (r.query && r.query.token) || '';
+  var html;
+  if (!token) {
+    html = authShell({ kicker: 'Confirmar e-mail', titulo: 'Link incompleto', apoio: 'Abra o link do e-mail de novo.',
+      corpo: '<div class="ms-auth__acoes"><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario" href="#/entrar">Ir para Entrar</a></div>' });
+  } else if (token === 'expirado' || token === 'usado' || token === 'invalido') {
+    html = authShell({ kicker: 'Confirmar e-mail', titulo: 'Não deu para confirmar este e-mail', apoio: 'Este link expirou ou já foi usado. Entre com a sua conta; se ainda não ativou, peça outro link ao entrar.',
+      corpo: '<div class="ms-auth__acoes"><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario" href="#/entrar">Ir para Entrar</a><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario" href="#/criar-conta">Criar conta de novo</a></div>' });
+  } else {
+    html = authShell({ kicker: 'Confirmar e-mail', titulo: 'E-mail confirmado', apoio: 'Sua conta está pronta. Boas sessões de jogo.',
+      corpo: '<div class="ms-auth__acoes"><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario" href="' + (S.db.usuario ? '#/campanhas' : '#/entrar?motivo=confirmado') + '">Continuar</a></div>' });
+  }
+  return { html: html, titulo: 'Confirmar e-mail', chaveTela: 'confirmar-email' };
+}
+
+/* ---------- AV-07 · /redefinir-senha?token=… ---------- */
+function authCodigoDeCampanha(token) {
+  var achou = null;
+  S.db.campanhas.forEach(function (c) {
+    var reg = (c.codigos || {})[token];
+    if (reg && !achou) achou = { reg: reg, camp: c };
+  });
+  return achou;
+}
+function viewRedefinirSenha(r) {
+  var q = r.query || {};
+  var token = q.token || '';
+  if (UI.demoEstado === 'carregando') {
+    return { html: authShell({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Redefinir senha', corpo: authEsqueleto() }), titulo: 'Redefinir senha', chaveTela: 'redefinir-senha' };
+  }
+  if (UI.demoEstado === 'erro') {
+    return { html: authShell({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Redefinir senha', corpo: authAlertaAcao('', 'Redefinir senha precisa de conexão.', '<button type="button" class="ms-btn ms-btn--secundario" data-act="tentar-de-novo">Tentar de novo</button>') }), titulo: 'Redefinir senha', chaveTela: 'redefinir-senha' };
+  }
+  var reset = (S.db.resetTokens || {})[token];
+  var cod = token ? authCodigoDeCampanha(token) : null;
+  var valido = !!(reset || cod || token === 'exemplo-valido');
+  if (!token) {
+    return { html: authShell({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Link incompleto', apoio: 'Abra o link do e-mail de novo, ou peça um novo.',
+      corpo: '<div class="ms-auth__acoes"><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario" href="#/esqueci-senha">Pedir novo link</a><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario" href="#/entrar">Voltar a entrar</a></div>' }), titulo: 'Redefinir senha', chaveTela: 'redefinir-senha' };
+  }
+  if (!valido) {
+    return { html: authShell({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Este link não vale mais', apoio: 'Ele expirou ou já foi usado. Peça um novo link para criar a sua senha.',
+      corpo: '<div class="ms-auth__acoes"><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario" href="#/esqueci-senha">Pedir novo link</a><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario" href="#/entrar">Voltar a entrar</a></div>' }), titulo: 'Redefinir senha', chaveTela: 'redefinir-senha' };
+  }
+  var corpo = '<form class="ms-auth__form" data-form="redefinir" data-token="' + esc(token) + '" novalidate>' +
+      '<div class="form-erros" data-erros="redefinir"></div>' +
+      authPilha(authSenha({ id: 'f-senha', name: 'senha', rot: 'Nova senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })) +
+      '<button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario">Salvar nova senha</button>' +
+    '</form>';
+  return { html: authShell({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Redefinir senha', apoio: 'Crie uma nova senha para a sua conta. Ao salvar, as outras sessões desta conta serão encerradas.', corpo: corpo }), titulo: 'Redefinir senha', chaveTela: 'redefinir-senha' };
+}
+
+/* ---------- AV-10 · /trocar-senha (conta autenticada) ---------- */
+function viewTrocarSenha() {
+  var u = usuarioAtual();
+  if (!u) return { html: pubShell('<h1 class="ap-h1">Trocar senha</h1>'), titulo: 'Trocar senha', chaveTela: 'trocar-senha' };
+  if (u.soGoogle || !u.senha) {
+    return { html: authShell({ kicker: 'Sua conta · ' + esc(u.nome), titulo: 'Trocar senha', apoio: 'Sua conta entra pelo Google e ainda não tem senha. Para criar uma, use «Esqueci minha senha» — mandamos um link no seu e-mail.',
+      corpo: '<div class="ms-auth__acoes"><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario" href="#/esqueci-senha">Ir para Esqueci minha senha</a></div>' }), titulo: 'Trocar senha', chaveTela: 'trocar-senha' };
+  }
+  var corpo = (online() ? '' : authStatusHtml('Trocar senha precisa de conexão.', 'erro', true)) +
+    '<form class="ms-auth__form" data-form="trocar-senha" novalidate>' +
+      '<div class="form-erros" data-erros="trocar-senha"></div>' +
+      authPilha(
+        authSenha({ id: 'f-atual', name: 'atual', rot: 'Senha atual', attrs: 'autocomplete="current-password" enterkeyhint="next"' }) +
+        authSenha({ id: 'f-nova', name: 'nova', rot: 'Nova senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })
+      ) +
+      '<button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario">Trocar senha</button>' +
+    '</form>';
+  return { html: authShell({ kicker: 'Sua conta · ' + esc(u.nome), titulo: 'Trocar senha', apoio: 'Confirme a senha atual e escolha a nova. Ao salvar, as outras sessões desta conta serão encerradas.', corpo: corpo }), titulo: 'Trocar senha', chaveTela: 'trocar-senha' };
 }
 
 function viewConvite(r) {
@@ -3182,7 +3674,7 @@ function viewConvite(r) {
       '<div class="conv-linha"><span class="ap-up">Na mesa</span><span>' + membrosResumo(c) + '</span></div>' +
     '</div>' +
     (logadoFora
-      ? aviso('Você já está na sua conta', 'Conectado como <b>' + esc(sess.nome) + '</b> (' + esc(sess.email) + '). Este convite vale para uma <b>conta nova</b> nesta mesa: o Mestral ainda não junta um convite à conta que já existe.', 'info') +
+      ? aviso('Conectado como ' + esc(sess.nome) + ' (' + esc(sess.email) + ').', 'Este convite vale para uma <b>conta nova</b> nesta mesa: o Mestral ainda não junta um convite à conta que já existe.', 'info') +
         '<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="#/convite/' + encodeURIComponent(inv.token) + '/aceitar">Entrar nesta mesa</a>' +
         '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/campanhas">Ir para Minhas campanhas</a>' +
         '<p class="ap-nota">«Entrar nesta mesa» tenta o aceite com a sua conta e mostra o limite com uma saída: uma mensagem pronta para o mestre. O caminho completo (aceitar convite já dentro da conta) exige uma rota nova no servidor — decisão do dono.</p>'
@@ -3202,6 +3694,7 @@ function membrosResumo(c) {
 }
 
 function viewConviteAceitar(r) {
+  var authTela = false;
   var ach = acharConvite(r.token);
   var inv = ach ? ach.convite : null;
   var c = ach ? ach.campanha : null;
@@ -3228,23 +3721,26 @@ function viewConviteAceitar(r) {
       '<p class="ap-meta">Ele expirou, foi usado ou foi revogado. Peça um novo link ao mestre.</p>' +
       '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/entrar">Já tenho conta — entrar</a>'), titulo: 'Convite', chaveTela: 'convite-aceitar' };
   } else {
-    h = '<p class="ap-kicker">Passo 2 de 2</p>' +
-      '<h1 class="ap-h1" tabindex="-1">Entrar em «' + esc(c.nome) + '»</h1>' +
-      '<p class="ap-meta">O aceite <b>cria uma conta nova</b> nesta mesa (papel Jogador). Depois do cadastro você cai direto na Mesa; a Ficha vazia ensina a criar o personagem.</p>' +
-      '<form class="form-col" data-form="aceitar" data-token="' + esc(inv.token) + '" novalidate>' +
+    authTela = true;
+    h = authShell({
+      kicker: 'Convite · aceitar',
+      titulo: 'Entrar em «' + esc(c.nome) + '»',
+      apoio: 'O convite cria uma <b>conta nova</b> nesta mesa. Se você já tem conta no Mestral, entre com ela e toque em «Entrar nesta mesa».',
+      corpo: '<form class="ms-auth__form" data-form="aceitar" data-token="' + esc(inv.token) + '" novalidate>' +
         '<div class="form-erros" data-erros="aceitar"></div>' +
-        '<label class="ms-campo"><span class="ms-campo__rotulo">Seu nome</span>' +
-          '<input class="ms-campo__entrada" name="nome" autocomplete="name" maxlength="80" required data-autofoco></label>' +
-        '<label class="ms-campo"><span class="ms-campo__rotulo">E-mail</span>' +
-          '<input class="ms-campo__entrada" name="email" type="email" autocomplete="email" inputmode="email" placeholder="voce@exemplo.com" required></label>' +
-        '<label class="ms-campo"><span class="ms-campo__rotulo">Senha</span>' +
-          '<input class="ms-campo__entrada" name="senha" type="password" autocomplete="new-password" minlength="10" required aria-describedby="aceite-dica">' +
-          '<span class="ms-campo__dica" id="aceite-dica">Pelo menos 10 caracteres.</span></label>' +
-        '<button type="submit" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco">Aceitar convite e entrar</button>' +
-        '<p class="ap-nota"><a href="#/convite/' + esc(inv.token) + '">Voltar à prévia do convite</a></p>' +
-      '</form>';
+        authPilha(
+          authCampo({ id: 'f-nome', name: 'nome', rot: 'Seu nome', attrs: 'autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="80" placeholder="Ex.: Rafa"' }) +
+          authCampo({ id: 'f-email', name: 'email', rot: 'E-mail', type: 'email', attrs: 'inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="next" placeholder="voce@exemplo.com" maxlength="254"' }) +
+          authSenha({ id: 'f-senha', name: 'senha', rot: 'Senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })
+        ) +
+        '<button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario">Aceitar convite e entrar</button>' +
+      '</form>' +
+      authDivisor('ou') +
+      '<div class="ms-auth__acoes">' + authGoogleBtn() + '</div>' +
+      '<div class="ms-auth__links"><span class="ms-auth__linha"><span>Já tem conta?</span><a class="ms-btn-link" href="#/entrar?voltar=' + encodeURIComponent('#/convite/' + inv.token) + '">Entrar</a></span><a class="ms-btn-link" href="#/convite/' + esc(inv.token) + '">Voltar para a prévia</a></div>'
+    });
   }
-  return { html: pubShell(h), titulo: 'Aceitar convite', chaveTela: 'convite-aceitar' };
+  return { html: authTela ? h : pubShell(h), titulo: 'Aceitar convite', chaveTela: 'convite-aceitar' };
 }
 
 function viewLicenca(r) {
@@ -5232,6 +5728,11 @@ function viewAjuda(r) {
         '<h2 class="ap-h3">Glossário de mesa</h2>' +
         '<dl class="ap-gloss">' + GLOSSARIO.map(function (g) { return '<div><dt>' + esc(g[0]) + '</dt><dd>' + esc(g[1]) + '</dd></div>'; }).join('') + '</dl></section>' +
       '<section class="ms-cartao ajuda-sec">' +
+        '<h2 class="ap-h3">Sua conta</h2>' +
+        '<p class="ap-p">Troque a senha da sua conta. Ao salvar, as outras sessões desta conta serão encerradas.</p>' +
+        '<a class="ms-btn ms-btn--secundario ms-btn--48" href="#/trocar-senha">Trocar senha</a>' +
+        '<p class="ap-note">Sua conta entra pelo Google? A tela «Trocar senha» mostra o caminho para criar uma senha pelo e-mail.</p></section>' +
+      '<section class="ms-cartao ajuda-sec">' +
         '<h2 class="ap-h3">Licença e créditos</h2>' +
         '<p class="ap-p">SRD 5.2.1 © Wizards of the Coast LLC · CC BY 4.0. Mestral não é afiliado à Wizards of the Coast.</p>' +
         '<a class="ms-btn ms-btn--secundario" href="#/licenca">Abrir Licença e créditos</a>' +
@@ -5262,7 +5763,13 @@ function montarTela(r) {
   switch (r.tela) {
     case 'primeiro-acesso': return viewPrimeiroAcesso(r);
     case 'entrar': return viewEntrar(r);
+    case 'criar-conta': return viewCriarConta(r);
+    case 'criar-conta-enviado': return viewCriarContaEnviado(r);
+    case 'esqueci-senha': return viewEsqueciSenha(r);
+    case 'esqueci-senha-enviado': return viewEsqueciEnviado(r);
+    case 'confirmar-email': return viewConfirmarEmail(r);
     case 'redefinir-senha': return viewRedefinirSenha(r);
+    case 'trocar-senha': return viewTrocarSenha(r);
     case 'convite': return r.aceitar ? viewConviteAceitar(r) : viewConvite(r);
     case 'licenca': return viewLicenca(r);
     case 'campanhas': return viewCampanhas(r);
@@ -5314,15 +5821,17 @@ function focar(sel) { var el = document.querySelector(sel); if (el) { try { el.f
 
 /* ------------------------------------------------------------- autenticação */
 F.setup = function (f) {
-  if (!online()) { mostrarErrosForm(f, [{ msg: 'Para configurar a mesa, conecte-se à internet.' }]); return; }
-  var nome = valor(f, 'nome'), email = valor(f, 'email'), senha = valor(f, 'senha');
+  if (!online()) { authErroAcao(f, '', 'Para configurar a mesa, conecte-se à internet.'); return; }
+  var nome = valor(f, 'nome'), email = valor(f, 'email').toLowerCase(), senha = valor(f, 'senha');
   var erros = [];
-  if (nome.length < 2 || nome.length > 80) erros.push({ campo: 'nome', msg: 'Digite seu nome (2 a 80 caracteres).' });
-  if (!emailValido(email)) erros.push({ campo: 'email', msg: 'Digite um e-mail válido (ex.: voce@exemplo.com).' });
+  if (nome.length < 2) erros.push({ campo: 'nome', msg: nome ? 'O nome precisa de pelo menos 2 caracteres.' : 'Digite seu nome.' });
+  else if (nome.length > 80) erros.push({ campo: 'nome', msg: 'O nome pode ter até 80 caracteres.' });
+  if (!email) erros.push({ campo: 'email', msg: 'Digite seu e-mail.' });
+  else if (!emailValido(email)) erros.push({ campo: 'email', msg: 'Use um e-mail como nome@exemplo.com.' });
   if (senha.length < 10) erros.push({ campo: 'senha', msg: 'A senha precisa de pelo menos 10 caracteres.' });
-  if (erros.length) { mostrarErrosForm(f, erros); return; }
-  if (S.db.setupFeito) { mostrarErrosForm(f, [{ msg: 'A mesa já está configurada — entre com sua conta.' }]); return; }
-  S.db.usuarios.push({ id: 'u-gm', nome: nome, email: email.toLowerCase(), senha: senha });
+  if (erros.length) { authMostrarErrosCampos(f, erros); return; }
+  if (S.db.setupFeito) { authErroAcao(f, 'A mesa já está configurada.', 'Entre com a sua conta.'); return; }
+  S.db.usuarios.push({ id: 'u-gm', nome: nome, email: email, senha: senha });
   S.db.setupFeito = true; S.db.usuario = 'u-gm'; S.db.demoPapel = 'gm';
   salvar();
   toast('Conta de mestre criada. Agora crie a sua primeira campanha.', { tipo: 'sucesso' });
@@ -5330,15 +5839,16 @@ F.setup = function (f) {
 };
 
 F.entrar = function (f) {
-  if (!online()) { mostrarErrosForm(f, [{ msg: 'Entrar precisa de conexão.' }]); return; }
+  if (!online()) { authErroAcao(f, '', 'Entrar precisa de conexão. Tente de novo quando o sinal voltar.'); return; }
   var email = valor(f, 'email').toLowerCase(), senha = valor(f, 'senha');
   var erros = [];
   if (!email) erros.push({ campo: 'email', msg: 'Digite seu e-mail.' });
+  else if (!emailValido(email)) erros.push({ campo: 'email', msg: 'Use um e-mail como nome@exemplo.com.' });
   if (!senha) erros.push({ campo: 'senha', msg: 'Digite sua senha.' });
-  if (erros.length) { mostrarErrosForm(f, erros); return; }
+  if (erros.length) { authMostrarErrosCampos(f, erros); return; }
   var u = S.db.usuarios.filter(function (x) { return String(x.email).toLowerCase() === email && x.senha === senha; })[0];
   if (!u) {
-    mostrarErrosForm(f, [{ campo: 'email', msg: 'E-mail ou senha não conferem.' }, { campo: 'senha', msg: 'E-mail ou senha não conferem.' }]);
+    authErroAcao(f, 'Não foi possível entrar', 'E-mail ou senha não conferem. Confira e tente de novo.');
     return;
   }
   S.db.usuario = u.id;
@@ -5346,7 +5856,7 @@ F.entrar = function (f) {
   salvar();
   toast('Bem-vindo de volta, ' + u.nome + '.', { tipo: 'sucesso' });
   var q = parseRota().query;
-  if (q.voltar && q.voltar.indexOf('#/') === 0) { location.hash = q.voltar; }
+  if (q.voltar && q.voltar.indexOf('#/') === 0 && q.voltar.indexOf('#//') !== 0) { location.hash = q.voltar; }
   else if (S.db.conviteDe && S.db.conviteDe.token) { var tk = S.db.conviteDe.token; S.db.conviteDe = null; salvar(); navegarPara('#/convite/' + tk); }
   else navegarPara('#/campanhas');
 };
@@ -5360,28 +5870,130 @@ H['login-demo'] = function (el) {
   navegarPara('#/campanhas');
 };
 
-F.redefinir = function (f) {
-  if (!online()) { mostrarErrosForm(f, [{ msg: 'Redefinir senha precisa de conexão.' }]); return; }
-  var codigo = valor(f, 'codigo').toUpperCase(), senha = valor(f, 'senha');
+F['criar-conta'] = function (f) {
+  if (!online()) { authErroAcao(f, '', 'Criar conta precisa de conexão. Tente de novo quando o sinal voltar.'); return; }
+  var nome = valor(f, 'nome'), email = valor(f, 'email').toLowerCase(), senha = valor(f, 'senha');
   var erros = [];
-  if (!codigo) erros.push({ campo: 'codigo', msg: 'Digite o código que o mestre te passou.' });
-  if (senha.length < 10) erros.push({ campo: 'senha', msg: 'A nova senha precisa de pelo menos 10 caracteres.' });
-  if (erros.length) { mostrarErrosForm(f, erros); return; }
-  var achou = null, camp = null;
-  S.db.campanhas.forEach(function (c) {
-    var reg = (c.codigos || {})[codigo];
-    if (reg && !achou) { achou = reg; camp = c; }
-  });
-  if (!achou || new Date(achou.expiraEm).getTime() < Date.now()) {
-    mostrarErrosForm(f, [{ campo: 'codigo', msg: 'Código inválido ou expirado. Peça um novo ao mestre.' }]);
-    return;
+  if (nome.length < 2) erros.push({ campo: 'nome', msg: nome ? 'O nome precisa de pelo menos 2 caracteres.' : 'Digite seu nome.' });
+  else if (nome.length > 80) erros.push({ campo: 'nome', msg: 'O nome pode ter até 80 caracteres.' });
+  if (!email) erros.push({ campo: 'email', msg: 'Digite seu e-mail.' });
+  else if (!emailValido(email)) erros.push({ campo: 'email', msg: 'Use um e-mail como nome@exemplo.com.' });
+  if (senha.length < 10) erros.push({ campo: 'senha', msg: 'A senha precisa de pelo menos 10 caracteres.' });
+  if (erros.length) { authMostrarErrosCampos(f, erros); return; }
+  /* resposta uniforme: exista ou não a conta, a tela seguinte é sempre «Verifique seu e-mail» */
+  if (!S.db.usuarios.some(function (x) { return String(x.email).toLowerCase() === email; })) {
+    S.db.usuarios.push({ id: uid('u'), nome: nome, email: email, senha: senha });
   }
-  var u = S.db.usuarios.filter(function (x) { return x.id === achou.uid; })[0];
-  if (!u) { mostrarErrosForm(f, [{ campo: 'codigo', msg: 'Código inválido ou expirado. Peça um novo ao mestre.' }]); return; }
-  u.senha = senha; delete camp.codigos[codigo];
-  S.db.usuario = u.id; S.db.demoPapel = 'player'; S.db.ativaId = camp.id; salvar();
-  toast('Senha alterada. Você já está na sua conta.', { tipo: 'sucesso' });
-  navegarPara('#/c/' + camp.id + '/mesa');
+  UI.authEmail = email; S.db.authEmail = email; salvar();
+  navegarPara('#/criar-conta/enviado');
+};
+
+F['esqueci'] = function (f) {
+  if (!online()) { authErroAcao(f, '', 'Enviar o link precisa de conexão.'); return; }
+  var email = valor(f, 'email').toLowerCase();
+  var erros = [];
+  if (!email) erros.push({ campo: 'email', msg: 'Digite o e-mail da sua conta.' });
+  else if (!emailValido(email)) erros.push({ campo: 'email', msg: 'Use um e-mail como nome@exemplo.com.' });
+  if (erros.length) { authMostrarErrosCampos(f, erros); return; }
+  var token = 'ex' + Math.random().toString(36).slice(2, 10);
+  S.db.resetTokens = S.db.resetTokens || {};
+  S.db.resetTokens[token] = email;
+  S.db.esqueciTokenAtual = token;
+  UI.esqueciEmail = email;
+  salvar();
+  navegarPara('#/esqueci-senha/enviado');
+};
+
+F['reenviar'] = function (f) {
+  var box = f.querySelector('.form-erros');
+  if (!online()) { if (box) box.innerHTML = authStatusHtml('Reenviar link precisa de conexão.', 'erro', true); return; }
+  if (box) box.innerHTML = authStatusHtml(f.getAttribute('data-msg') || 'Link enviado de novo. Confira sua caixa de entrada.', 'sucesso', true);
+  var btn = f.querySelector('button[type="submit"]');
+  if (btn && !btn.disabled) {
+    var n = 30;
+    btn.disabled = true;
+    btn.textContent = 'Reenviar em ' + n + ' s';
+    var t = setInterval(function () {
+      n--;
+      if (n <= 0) { clearInterval(t); btn.disabled = false; btn.textContent = 'Reenviar link'; return; }
+      btn.textContent = 'Reenviar em ' + n + ' s';
+    }, 1000);
+  }
+};
+
+F.redefinir = function (f) {
+  if (!online()) { authErroAcao(f, '', 'Redefinir senha precisa de conexão.'); return; }
+  var token = f.dataset.token || '';
+  var senha = valor(f, 'senha');
+  if (senha.length < 10) { authMostrarErrosCampos(f, [{ campo: 'senha', msg: 'A senha precisa de pelo menos 10 caracteres.' }]); return; }
+  var email = (S.db.resetTokens || {})[token];
+  if (email) {
+    var u = S.db.usuarios.filter(function (x) { return String(x.email).toLowerCase() === email; })[0];
+    if (u) u.senha = senha;
+    delete S.db.resetTokens[token];
+    if (S.db.esqueciTokenAtual === token) S.db.esqueciTokenAtual = null;
+  } else {
+    /* compatibilidade: código do mestre (Campanha → Membros) ainda vale como token do link */
+    var achou = authCodigoDeCampanha(token);
+    if (achou && achou.reg && new Date(achou.reg.expiraEm).getTime() >= Date.now()) {
+      var u2 = S.db.usuarios.filter(function (x) { return x.id === achou.reg.uid; })[0];
+      if (u2) { u2.senha = senha; delete achou.camp.codigos[token]; }
+    }
+  }
+  salvar();
+  navegarPara('#/entrar?motivo=senha');
+};
+
+F['trocar-senha'] = function (f) {
+  if (!online()) { authErroAcao(f, '', 'Trocar senha precisa de conexão.'); return; }
+  var u = usuarioAtual();
+  if (!u) { navegarPara('#/entrar?voltar=' + encodeURIComponent('#/trocar-senha')); return; }
+  var atual = valor(f, 'atual'), nova = valor(f, 'nova');
+  var erros = [];
+  if (!atual) erros.push({ campo: 'atual', msg: 'Digite a senha atual.' });
+  else if (atual !== u.senha) erros.push({ campo: 'atual', msg: 'Senha atual incorreta.' });
+  if (nova.length < 10) erros.push({ campo: 'nova', msg: 'A senha precisa de pelo menos 10 caracteres.' });
+  if (erros.length) { authMostrarErrosCampos(f, erros); return; }
+  u.senha = nova; salvar();
+  toast('Senha alterada. As outras sessões desta conta foram encerradas.', { tipo: 'sucesso' });
+  navegarPara('#/campanhas');
+};
+
+H['senha-toggle'] = function (el) {
+  var inp = document.getElementById(el.getAttribute('aria-controls'));
+  if (!inp) return;
+  var mostrar = inp.type === 'password';
+  inp.type = mostrar ? 'text' : 'password';
+  el.textContent = mostrar ? 'Ocultar' : 'Mostrar';
+  el.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+  el.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+};
+
+I['senha-req'] = function (el) {
+  var req = document.getElementById('req-' + el.id);
+  if (!req) return;
+  var ok = String(el.value || '').length >= 10;
+  var item = req.querySelector('.ms-req-senha__item');
+  if (!item) return;
+  item.classList.toggle('is-ok', ok);
+  var use = item.querySelector('use');
+  if (use) {
+    var alvo = ok ? '#i-check' : '#i-circulo';
+    if (use.getAttribute('href') !== alvo) use.setAttribute('href', alvo);
+  }
+};
+
+H['auth-google'] = function () {
+  var box = document.getElementById('auth-google-msg');
+  if (!box) return;
+  box.hidden = false;
+  if (!online()) { box.innerHTML = authStatusHtml('Continuar com o Google precisa de conexão.', 'erro', true); return; }
+  box.innerHTML = authStatusHtml('Acesso pelo Google: simulado — fora do protótipo. No app real, daqui sai um redirect de topo para o Google e a volta por /api/auth/google/callback. Use e-mail e senha para entrar no protótipo.', 'info', true);
+};
+
+H['tema-auth'] = function () {
+  definirTema(temaAtual() === 'claro' ? 'escuro' : 'claro');
+  render();
 };
 
 F.aceitar = function (f) {
@@ -6675,6 +7287,15 @@ H['rot-rede'] = function () {
   S.db.demoRede = 'offline'; S.db.cacheHora = horaAgora(); UI.reconectadoAte = 0;
   salvar(); fecharTodosDialogos(); navegarPara('#/c/cr/mesa');
   toast('Offline simulado: envie mensagem e role (vão para a fila); depois reconecte na barra Demo.', { tipo: 'info' });
+};
+H['rot-auth'] = function () {
+  fecharTodosDialogos();
+  S.db.usuario = null;
+  S.db.demoPapel = 'visitante';
+  UI.esqueciEmail = 'rafa@exemplo.com';
+  S.db.esqueciTokenAtual = 'exemplo-valido';
+  salvar();
+  navegarPara('#/entrar');
 };
 H['rot-ajuda'] = function () {
   garantirCampanhaDemo();

@@ -1,7 +1,7 @@
 # 06 · Mockups hi-fi — Card A6
 
 Arquivo único: **`index.html`** (HTML + CSS + JS inline; sem build, sem CDN, sem fontes externas; roda offline).
-**25 telas-chave × 2 viewports = 50 quadros** com viewport literal — **360×800** (celular, desenhado primeiro) e **1280×720** (desktop) — consumindo os **tokens e as classes `.ms-*`** do design system A5/T («Vela e tinta»), **nos dois temas**: **escuro é o padrão**, claro é opção do dispositivo (ADR-0009).
+**52 telas-chave × 2 viewports = 104 quadros** com viewport literal — **360×800** (celular, desenhado primeiro) e **1280×720** (desktop) — consumindo os **tokens e as classes `.ms-*`** do design system A5/T («Vela e tinta»), **nos dois temas**: **escuro é o padrão**, claro é opção do dispositivo (ADR-0009).
 
 ## Como abrir
 
@@ -15,7 +15,7 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/06-mockups/index.html`
 ## O que tem na página
 
 - **Como ler e medir** — o que significa cada quadro (viewport, 1:1 em px CSS, alvos, foco) e a legenda dos chips de cada tela (**título · estado · ação principal** + tema).
-- **Índice** — 25 telas com link direto para a tela e para o quadro **360×800** e o **1280×720** (100 links).
+- **Índice** — 52 telas com link direto para a tela e para o quadro **360×800** e o **1280×720** (208 links).
 - **Telas** — uma seção por tela, com código (o mesmo dos wireframes A4 quando existe), papel, os três chips de leitura em ~5 s, a razão de desenho e dois quadros rotulados (`QUADRO 1 · 360×800 · celular` e `QUADRO 2 · 1280×720 · desktop`).
 - **Conferência** — o que foi medido no navegador e o que ficou «Não verificado».
 
@@ -63,6 +63,33 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/06-mockups/index.html`
 | E-OFF | Offline / reconexão — cache, fila e «guardada · aguardando conexão» | Jogador | escuro |
 | E-DLG | Diálogo destrutivo — excluir campanha com o nome digitado | Mestre | escuro |
 
+## Auth v2 (U3 — U1/U2 aplicados)
+
+O grupo **Auth v2** acrescenta **27 telas** (54 quadros) sobre os tokens e classes do DS — `C24` tela + cartão de auth, `C25` botão «Continuar com o Google», `C26` campo de senha com [Mostrar]/[Ocultar], `C27` requisitos, `C28` alerta inline, `C29` banner de status, `C30` botão-link, `C31` «enviando» e `C32` divisor «ou» — mais os 10 tokens novos (`--largura-auth-cartao`, `--cor-google-*`; 5 com sobrescrita no claro).
+
+| Código | Tela | Tema |
+|---|---|---|
+| AV-01 | Entrar na mesa — Google + e-mail e senha | escuro |
+| AV-02 | Criar conta — 3 campos + requisito único | escuro |
+| AV-03 | Verifique seu e-mail — link enviado do cadastro | escuro |
+| AV-04 | Esqueci minha senha — 1 campo | escuro |
+| AV-05 | Verifique seu e-mail — link de nova senha | escuro |
+| AV-06 | Confirmar e-mail — deep link (carregando) | escuro |
+| AV-07 | Redefinir senha — link válido (1 campo + [Mostrar] + requisito) | escuro |
+| AV-08 | Primeiro acesso — setup do 1º mestre (sem Google) | escuro |
+| AV-09 | Aceitar convite — criar conta nova (Google + 3 campos) | escuro |
+| AV-10 | Trocar senha — conta autenticada | escuro |
+| AV-01E · F · G · H · O · R · V | Entrar — 401 · 403 conta não ativada · 429 · erro do Google · offline · rede/5xx · `?voltar=` | escuro |
+| AV-02E | Criar conta — erro de campo (3 campos + requisito pendente) | escuro |
+| AV-06E | Confirmar e-mail — link expirado/usado | escuro |
+| AV-07E | Redefinir senha — «Este link não vale mais» (sem campos) | escuro |
+| AV-09E | Aceitar convite — e-mail já tem conta (409) | escuro |
+| AV-09S | Convite — prévia com sessão («Conectado como…» + [Entrar nesta mesa]) | escuro |
+| AV-10E | Trocar senha — conta só-Google (sem campos) | escuro |
+| AV-01C · AV-02C · AV-04C · AV-07C | Entrar, Criar conta, Esqueci e Redefinir no **tema claro** | **claro** |
+
+Os quadros de auth são **o mesmo DOM** de `ux\14-auth-ui`: em 360 a tela é plana (marca no cabeçalho de 56 px) e em 1280 vira cartão de 440 px — a troca é a `@container (min-width: 720px)` sobre `.ms-auth` (`container-type: inline-size`), não `@media`. 15 dos 54 quadros rolam dentro da moldura (telas de 3 campos e estados com alerta); 0 escapam para o lado.
+
 **Elenco de exemplo (consistente com A4):** campanha «Crônicas do Vale»; mestre «Você»; jogadores Léo (Tomo, Mago 1), Nina (Yara, Ladina 1) e Rafa (Lira, Guerreira 1, PV 9/12, CA 16, iniciativa +2); combate «Emboscada na estrada» (Rodada 2 · Turno 1/5 · Lira atual · próximo Goblin A); sessão «A cripta de Valen» (28/12/2026).
 
 ## Cobertura de morte e V/D (A11 · R-16)
@@ -78,9 +105,9 @@ Os quadros hi-fi **não** trazem o turno do caído (C7–C11) nem a folha em PV 
 
 ## Conferência (Chrome headless 1440×1000, 390×844, 360×800)
 
-- **50 quadros** medidos com `getBoundingClientRect()`: 25 com 360×800 e 25 com 1280×720 exatos (1:1); **0 elementos escapam** das laterais do quadro; **0 recursos externos**.
+- **104 quadros** medidos com `getBoundingClientRect()`: 52 com 360×800 e 52 com 1280×720 exatos (1:1); **0 elementos escapam** das laterais do quadro; **0 recursos externos**. Os 54 quadros do Auth v2 têm 415 controles, **0 abaixo de 44 px**, e 0 rolagem horizontal (15 rolam só na vertical dentro da moldura).
 - **0 rolagem horizontal da página** em 1440, 390 e 360 px nas três opções do harness.
-- **Contraste AA (texto)**: 1.302 nós por tema — escuro mínimo **5,44:1**, claro mínimo **5,33:1**, **0 falhas** (< 4,5:1); isentos: desabilitado/esqueleto/pendentes e os 8 nós sobre `background-image` (hachura de cache, chevron do select).
+- **Contraste AA (texto)**: 2.449 nós por tema na varredura de 2026-12-30 (inclui o Auth v2) — escuro mínimo **4,50:1**, claro mínimo **5,11:1**, **0 falhas** (< 4,5:1); isentos: desabilitado/esqueleto/pendentes e os nós sobre `background-image` (hachura de cache, chevron do select).
 - **Alvos ≥ 44 px**: 749 controles/linhas medidos; menor lado **44 px**, **0 abaixo** (inclui harness).
 - **Rolagem interna de propósito**: 11 quadros cortam conteúdo abaixo da dobra (feed da Mesa em M1/M3 nos dois viewports, Ajuda/Ficha/template/editor/Convites/Ajustes/diálogo em 360) — neles `.ap-rolar` recebe máscara de 26 px no rodapé; os outros 39 cabem inteiros (os 4 quadros do Splash S0/S0C cabem inteiros).
 - **Harness**: viewport com persistência; tema por quadro (50 grupos / 100 botões) troca o fundo computado do frame `rgb(18,16,13)` ↔ `rgb(236,227,208)` e o `aria-pressed`; 100 links no índice; JS validado com `node --check`.

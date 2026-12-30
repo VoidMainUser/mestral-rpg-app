@@ -1,12 +1,14 @@
 # 04 · Wireframes lo-fi anotados — Card A4
 
 Arquivo único: **`index.html`** (HTML + CSS + JS inline; sem build, sem CDN, sem fontes externas; roda offline).
-Cobre **58 telas** nos dois viewports — **360×800** (celular, desenhado primeiro) e **1280×720** (desktop) —, cada uma com anotações de **em ~5 s** (título · estado · ação principal), **ordem de foco (Tab)**, **comportamento**, **segundo nível · fora desta tela**, os **quatro estados** (vazio · carregando · erro · offline), **360×800 · alvos · acessibilidade** e **próximas telas** (links para a tela seguinte do fluxo).
+Cobre **67 telas** nos dois viewports — **360×800** (celular, desenhado primeiro) e **1280×720** (desktop) —, cada uma com anotações de **em ~5 s** (título · estado · ação principal), **ordem de foco (Tab)**, **comportamento**, **segundo nível · fora desta tela**, os **quatro estados** (vazio · carregando · erro · offline), **360×800 · alvos · acessibilidade** e **próximas telas** (links para a tela seguinte do fluxo).
 As 9 telas acrescentadas pelo card D (extensão do dono) estão marcadas no índice: **C7–C11** (testes de morte no combate: turno do caído, mestre, estável, morta, cura revertendo), **F7** (Ficha em PV 0 fora do combate), **F8** (Ficha com o Dado Vantagem/Desvantagem), **M10** (folha Expressão com o bloco Dado) e **M11** (Mesa com V/D, cancelamento e teste de morte no feed) — ver `ux/10-testes-de-morte.md`, `ux/11-vantagem-desvantagem.md`, `decisoes/ADR-0007`, `decisoes/ADR-0008`. A folha Expressão (M4) e os Padrões P1/P2/P7 foram atualizados.
+
+O bloco **Entrada** foi reformado pelo **Auth v2** (U1/U2/U3): as telas E2–E5 e E8–E11 seguem AV-01…AV-10 e as folhas de estado E12, E17 e E18 mostram erro de campo, erro de ação, 429, 403, offline, link expirado e contagem do reenvio — nos dois viewports, com as mesmas anotações (5 s · foco · comportamento · quatro estados).
 
 Na mesma página: **Padrões** (P1–P7: cartões do feed, compositor e chips, ajuda de primeiro uso, banners, abas e badges, medidas/foco/erro, o que não existe) e **Decisões A4** (escolhas de desenho da folha, o que ficou de fora e a rastreabilidade direção do dono → tela).
 
-**Card T (tema claro, ADR-0009):** o app ganhou tema claro **opcional** — o **escuro continua o padrão**. O controle vive em **Ajuda → «Este dispositivo» → Aparência** (A1, atualizada nos dois viewports): segmented **Escuro | Claro**, 44+ px por opção, `aria-pressed`, persistido no dispositivo (`localStorage · mestral.tema`) e aplicado antes do paint; não vai para o servidor. Sem tela nova (continuam 57 + S0 do card S = 58): o wireframe segue **lo-fi cinza** — o tema não colore o desenho. O alternador **Tema (prévia)** da barra fixa clareia só o harness e mostra o controle de A1 no estado escolhido + a anotação; G3 (Ajustes) registra que tema não é ajuste de campanha.
+**Card T (tema claro, ADR-0009):** o app ganhou tema claro **opcional** — o **escuro continua o padrão**. O controle vive em **Ajuda → «Este dispositivo» → Aparência** (A1, atualizada nos dois viewports): segmented **Escuro | Claro**, 44+ px por opção, `aria-pressed`, persistido no dispositivo (`localStorage · mestral.tema`) e aplicado antes do paint; não vai para o servidor. Sem tela nova (continuam 66 + S0 do card S = 67): o wireframe segue **lo-fi cinza** — o tema não colore o desenho. O alternador **Tema (prévia)** da barra fixa clareia só o harness e mostra o controle de A1 no estado escolhido + a anotação; G3 (Ajustes) registra que tema não é ajuste de campanha.
 
 ## Como abrir
 
@@ -31,15 +33,24 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/04-wireframes/index.ht
 
 | id | Tela | Rota | Papel | Tipo |
 |---|---|---|---|---|
-| E1 | Primeiro acesso — setup do mestre | `/primeiro-acesso` | Mestre (0 usuários no servidor) | Tela |
-| E2 | Entrar | `/entrar` | Público | Tela |
-| E3 | Redefinir senha | `/redefinir-senha` | Público | Tela |
-| E4 | Convite — prévia pública | `/convite/:token` | Visitante (sem conta) | Tela |
-| E5 | Convite — aceitar e criar a conta | `/convite/:token/aceitar` | Visitante (sem conta) | Tela |
-| E6 | Licença e créditos | `/licenca` | Público | Tela |
-| E7 | Minhas campanhas | `/campanhas` | Autenticado | Tela |
-| E8 | Criar campanha (folha) | `/campanhas` → Criar campanha | Autenticado | Folha |
-| E9 | Importar campanha | `/campanhas/importar` | Autenticado | Tela |
+| E1 | Primeiro acesso — setup do mestre (AV-08; sem Google, com [Mostrar] e regra 10+) | `/primeiro-acesso` | Mestre (setupRequired, sem «0 usuários») | Tela |
+| E2 | Entrar na mesa — Google + e-mail/senha (AV-01) | `/entrar` | Público | Tela |
+| E3 | Criar conta (AV-02) | `/criar-conta` | Público | Tela |
+| E4 | Verifique seu e-mail — cadastro (AV-03) | `/criar-conta/enviado` | Público | Tela |
+| E5 | Esqueci minha senha (AV-04) | `/esqueci-senha` | Público | Tela |
+| E6 | Verifique seu e-mail — nova senha (AV-05) | `/esqueci-senha/enviado` | Público | Tela |
+| E7 | Confirmar e-mail — deep link do cadastro (AV-06) | `/confirmar-email?token=…` | Público | Tela |
+| E8 | Redefinir senha — link do e-mail (AV-07) | `/redefinir-senha?token=…` | Público | Tela |
+| E9 | Convite — prévia pública (com sessão: «Conectado como…» + Entrar nesta mesa) | `/convite/:token` | Visitante (sem conta) ou conta ativa | Tela |
+| E10 | Convite — aceitar e entrar (AV-09; Google + 3 campos) | `/convite/:token/aceitar` | Visitante (sem conta) | Tela |
+| E11 | Trocar senha (AV-10; conta autenticada, só-Google sem campos) | `/trocar-senha` | Autenticado | Tela |
+| E12 | Entrar — estados (motivo · erro de campo · 401 · 403 · 429 · erro do Google · offline · ?voltar=) | `/entrar` (estados de AV-01) | Público | Estado |
+| E13 | Licença e créditos | `/licenca` | Público | Tela |
+| E14 | Minhas campanhas | `/campanhas` | Autenticado | Tela |
+| E15 | Criar campanha (folha) | `/campanhas` → Criar campanha | Autenticado | Folha |
+| E16 | Importar campanha | `/campanhas/importar` | Autenticado | Tela |
+| E17 | Criar conta e «link enviado» — estados (erro de campo · requisito ok · enviando · rede/5xx · offline · cooldown) | `/criar-conta` → `/criar-conta/enviado` | Público | Estado |
+| E18 | Redefinir senha — estados do link (conferindo · válido · expirado/usado · sem token · offline) | `/redefinir-senha?token=…` | Público | Estado |
 | M1 | Mesa — a noite acontece aqui | `/c/:id/mesa` | Mestre | Tela |
 | M2 | Mesa nova — «Próximo passo» + apontamento | `/c/:id/mesa` | Mestre (mesa nova) | Estado |
 | M3 | Mesa — o jogador vê o mesmo feed, filtrado | `/c/:id/mesa` | Jogador | Tela |
@@ -105,7 +116,7 @@ P1 cartões do feed (8 tipos + pendentes + rejeição) · P2 compositor em 2 lin
 
 ## Conferência
 
-- Aberto em Chrome headless (159) em 1440×1000, 390×844 e 360×800 (CDP, 1×): **58 seções, 116 quadros** (58 × 2 viewports), **58 links no índice**, nenhum recurso externo, nenhum `undefined`/`NaN`, nenhum transbordo horizontal no documento (1440/390/360). Overflow vertical só onde há rolagem indicada por «▾ rola».
+- Aberto em Chrome headless (159) em 1440×1000, 390×844 e 360×800 (CDP, 1×): **67 seções, 134 quadros** (67 × 2 viewports), **67 links no índice**, nenhum recurso externo, nenhum `undefined`/`NaN`, nenhum transbordo horizontal no documento (1440/390/360). Overflow vertical só onde há rolagem indicada por «▾ rola».
 - JS validado com `node --check`; alternância de viewport testada por clique e por teclado (1/2/3), com persistência em `localStorage`.
 - **Card T:** A1 desenha «Este dispositivo → Aparência» (Escuro padrão | Claro) nos dois viewports; o alternador «Tema (prévia)» clareia o harness, mantém o quadro do wireframe branco/cinza (fundo computado do `.frame` = `#ffffff` nos dois estados), troca o estado do controle desenhado em A1 (44 px de altura por opção) e atualiza o selo e a anotação; clicar de novo em «Escuro» volta ao harness padrão. Sem rolagem horizontal em 360 px com o alternador na barra.
 - 1440 px: quadro desktop em 1:1; janelas menores: reduzido proporcionalmente (legenda informa a escala).

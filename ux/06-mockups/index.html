@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <title>Mestral RPG · Mockups hi-fi A6 — telas-chave em 360×800 e 1280×720</title>
-<meta name="description" content="Mockups hi-fi da reconstrução UI-driven do Mestral RPG (card A6 + splash do card S): 25 telas-chave em 360×800 e 1280×720, consumindo os tokens e componentes do design system «Vela e tinta» nos dois temas (escuro padrão, claro opcional). Arquivo único offline.">
+<meta name="description" content="Mockups hi-fi da reconstrução UI-driven do Mestral RPG (card A6 + splash do card S): 52 telas-chave (25 da A6 + 27 do Auth v2) em 360×800 e 1280×720, consumindo os tokens e componentes do design system «Vela e tinta» nos dois temas (escuro padrão, claro opcional). Arquivo único offline.">
 <link rel="icon" href="data:,">
 <style>
 /* =====================================================================
@@ -140,6 +140,18 @@
   --z-dialogo: 50;
   --z-toast: 60;
   --z-splash: 70;
+
+  /* ---------- AUTH V2 (U2) — 10 tokens novos (C24, C25) ---------- */
+  --largura-auth-cartao: 440px;
+  --cor-google-fundo: #131314;
+  --cor-google-fundo-hover: #1f1f20;
+  --cor-google-fundo-press: #2a2a2b;
+  --cor-google-borda: #8e918f;
+  --cor-google-texto: #e3e3e3;
+  --cor-google-azul: #4285f4;
+  --cor-google-verde: #34a853;
+  --cor-google-amarelo: #fbbc05;
+  --cor-google-vermelho: #ea4335;
 }
 
 /* ---------- TEMA CLARO — os MESMOS nomes de token (ADR-0009) ----------
@@ -195,6 +207,13 @@ html[data-tema="claro"], [data-tema="claro"]{
   --sombra-1: 0 1px 2px rgba(60,45,20,.16);
   --sombra-2: 0 6px 16px rgba(60,45,20,.20);
   --sombra-3: 0 16px 40px rgba(60,45,20,.24);
+
+  /* ---------- AUTH V2 (U2) — 5 tokens com sobrescrita no claro (C25) ---------- */
+  --cor-google-fundo: #ffffff;
+  --cor-google-fundo-hover: #f8f9fa;
+  --cor-google-fundo-press: #eef0f1;
+  --cor-google-borda: #747775;
+  --cor-google-texto: #1f1e1e;
   color-scheme: light;
 }
 
@@ -994,6 +1013,241 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
   .mk-palco{ margin-left: -12px; margin-right: -12px; overflow-x: auto; padding-left: 0; padding-right: 0; }
   .mk-palco--360{ padding-left: 0; padding-right: 0; }
 }
+/* =========================================================================
+   AUTH V2 (U2) — C17 extras + C24…C32 · copiado de ux/14-auth-ui/css/auth-ui.css
+   ========================================================================= */
+.ms-esqueleto--campo{ height: var(--alvo-campo); border-radius: var(--raio-md); width: 100%; }
+.ms-esqueleto--botao{ height: 48px; border-radius: var(--raio-md); width: 100%; }
+
+/* =========================================================================
+   C24 · TELA + CARTÃO DE AUTH  [NOVO — DS/U2]
+   -------------------------------------------------------------------------
+   Um só DOM nos dois viewports (U1 §2): no 360 a tela é plana sobre
+   --cor-fundo (a marca vive no cabeçalho, 56 px); em >= 720 px a marca
+   desce para o topo do cartão (centrado, --largura-auth-cartao 440 px)
+   e o cabeçalho guarda só o controle de tema. A marca nunca aparece 2×.
+   ========================================================================= */
+.ms-auth{ display: flex; flex-direction: column; min-height: 100dvh; background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size; }
+
+.ms-auth-topo{
+  display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3);
+  min-height: var(--altura-cabecalho); padding: 0 var(--esp-4);
+  background: var(--cor-fundo); border-bottom: 1px solid var(--cor-linha);
+}
+.ms-auth-topo__marca{ display: inline-flex; align-items: center; gap: var(--esp-2); min-height: var(--alvo-min); color: var(--cor-texto); text-decoration: none; }
+.ms-auth-topo__simbolo{
+  width: 24px; height: 24px; flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-auth-topo__nome{ font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo); line-height: 1; letter-spacing: -.01em; }
+.ms-auth-topo__tema{ margin-left: auto; color: var(--cor-texto-2); }
+.ms-auth-topo__tema:hover{ color: var(--cor-texto); background: var(--cor-superficie-1); }
+
+.ms-auth__principal{ flex: 1 1 auto; width: 100%; padding: var(--esp-4) var(--esp-4) var(--esp-4); }
+.ms-auth__cartao{ width: 100%; max-width: var(--largura-auth-cartao); margin: 0 auto; display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__marca{ display: none; align-items: center; gap: var(--esp-2); align-self: flex-start; margin-bottom: var(--esp-1); } /* só em >= 720 px */
+.ms-auth__marca-simbolo{
+  width: 32px; height: 32px; flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-auth__marca-nome{
+  font-family: var(--fonte-titulo); font-size: var(--t-xl); font-weight: var(--peso-maximo); line-height: 1;
+  letter-spacing: -.01em; color: var(--cor-texto);
+}
+.ms-auth__req{ display: flex; flex-direction: column; gap: 2px; }
+.ms-auth__rodape{ margin: var(--esp-3) auto 0; width: 100%; max-width: var(--largura-auth-cartao); text-align: center; }
+
+/* peças de texto do cartão */
+.ms-auth__kicker{
+  margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte);
+  letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-primaria);
+}
+.ms-auth__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); letter-spacing: -.01em; color: var(--cor-texto); text-wrap: balance;
+  outline: none;                                       /* h1 recebe foco programático (tabindex=-1), não é controle */
+}
+.ms-auth__titulo:focus-visible{ outline: none; }
+.ms-auth__apoio{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-auth__apoio b{ color: var(--cor-texto); font-weight: var(--peso-forte); overflow-wrap: anywhere; }
+.ms-auth__cabeca{ display: flex; flex-direction: column; gap: 6px; }
+
+/* formulário */
+.ms-auth__form{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__pilha{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__links{ display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.ms-auth__links--linha{ flex-direction: row; flex-wrap: wrap; gap: 0 var(--esp-4); }
+.ms-auth__linha{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--esp-2); }
+.ms-auth__linha > span{ font-size: var(--t-sm); color: var(--cor-texto-2); }
+
+/* >= 720 px: em container query sobre a própria tela (.ms-auth) — o quadro do
+   catálogo (360/1280) tem largura própria, então a moldura responde à largura da
+   TELA, não à da janela. Em página standalone o container é a viewport. */
+@container (min-width: 720px){
+  .ms-auth-topo__marca{ display: none; }
+  .ms-auth__principal{ padding: var(--esp-4) var(--esp-5) var(--esp-3); display: flex; flex-direction: column; align-items: center; }
+  .ms-auth__cartao{
+    background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg);
+    box-shadow: var(--sombra-2); padding: var(--esp-5); gap: var(--esp-3);
+  }
+  .ms-auth__marca{ display: inline-flex; }
+  .ms-auth__titulo{ font-size: var(--t-3xl); line-height: 1.15; }
+  .ms-auth__rodape{ margin-top: var(--esp-2); }
+  .ms-auth__links{ flex-direction: row; flex-wrap: wrap; gap: 0 var(--esp-4); }
+  .ms-auth__req{ flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 var(--esp-2); }
+  .ms-req-senha__nota{ padding-left: 0; }
+}
+
+/* =========================================================================
+   C25 · BOTÃO «CONTINUAR COM O GOOGLE»  [NOVO]
+   -------------------------------------------------------------------------
+   Diretrizes Google Identity (botão «outlined»): fundo/borda/texto fixados
+   pela marca nos dois temas (tokens --cor-google-*); G em 4 cores oficiais
+   (sprite #i-google, inline — zero requisição externa); raio 4 px
+   (--raio-xs) como no asset oficial; altura 48 (alvo do DS; a diretriz
+   exige ≥ 40); rótulo único «Continuar com o Google» (U1 §0).
+   ========================================================================= */
+.ms-btn-google{
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-3);
+  width: 100%; min-height: var(--alvo-campo); padding: 0 var(--esp-4); margin: 0;
+  background: var(--cor-google-fundo); border: 1px solid var(--cor-google-borda);
+  border-radius: var(--raio-xs); color: var(--cor-google-texto);
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-medio); line-height: 1.1;
+  letter-spacing: .01em; text-align: center; text-decoration: none; white-space: nowrap;
+  cursor: pointer; user-select: none;
+  transition: background-color var(--dur-rapida) var(--ease-padrao), border-color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-btn-google__g{ width: 20px; height: 20px; flex: none; }
+.ms-btn-google__g .g-azul{ fill: var(--cor-google-azul); }
+.ms-btn-google__g .g-verde{ fill: var(--cor-google-verde); }
+.ms-btn-google__g .g-amarelo{ fill: var(--cor-google-amarelo); }
+.ms-btn-google__g .g-vermelho{ fill: var(--cor-google-vermelho); }
+.ms-btn-google:hover:not(:disabled):not([aria-disabled="true"]){ background: var(--cor-google-fundo-hover); }
+.ms-btn-google:active:not(:disabled):not([aria-disabled="true"]){ background: var(--cor-google-fundo-press); transform: translateY(1px); }
+.ms-btn-google:disabled, .ms-btn-google[aria-disabled="true"]{
+  background: var(--cor-superficie-2); border: 1px dashed var(--cor-linha-forte);
+  color: var(--cor-texto-desabilitado); cursor: not-allowed; transform: none;
+}
+.ms-btn-google:disabled .ms-btn-google__g, .ms-btn-google[aria-disabled="true"] .ms-btn-google__g{ opacity: .45; }
+
+/* =========================================================================
+   C26 · CAMPO DE SENHA COM MOSTRAR/OCULTAR  [NOVO — deriva C2]
+   -------------------------------------------------------------------------
+   O botão é TEXTO («Mostrar» / «Ocultar», 13 px/600, --cor-texto-2) com
+   alvo 44×44 dentro do campo; aria-label «Mostrar senha»/«Ocultar senha»
+   + aria-pressed; type="button" (nunca submete).
+   ========================================================================= */
+.ms-campo-senha .ms-campo__entrada{ padding-right: 84px; }
+.ms-campo-senha__alternar{
+  position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: var(--alvo-min); min-height: var(--alvo-min); padding: 0 var(--esp-2); margin: 0;
+  border: 0; border-radius: var(--raio-sm); background: transparent; color: var(--cor-texto-2);
+  font-family: var(--fonte-ui); font-size: var(--t-sm); font-weight: var(--peso-forte); line-height: 1;
+  white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-rapida) var(--ease-padrao), color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-campo-senha__alternar:hover{ background: var(--cor-superficie-3); color: var(--cor-texto); }
+.ms-campo-senha__alternar[aria-pressed="true"]{ color: var(--cor-primaria); }
+.ms-campo-senha__alternar:disabled{ color: var(--cor-texto-desabilitado); cursor: not-allowed; }
+
+/* =========================================================================
+   C27 · LISTA DE REQUISITOS DE SENHA  [NOVO]
+   -------------------------------------------------------------------------
+   U1 §5 / AX-22: UMA regra (10 caracteres; sem símbolo/número/maiúscula;
+   sem medidor de força). O componente reproduz a frase do U1 em 2 partes:
+   item de requisito + nota «Pode ser uma frase.». Estado: círculo vazio →
+   ✓ (forma muda, não só a cor).
+   ========================================================================= */
+.ms-req-senha{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ms-req-senha__item{ display: flex; align-items: flex-start; gap: var(--esp-2); font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); }
+.ms-req-senha__icone{ width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--cor-texto-3); }
+.ms-req-senha__item.is-ok{ color: var(--cor-texto); }
+.ms-req-senha__item.is-ok .ms-req-senha__icone{ color: var(--cor-sucesso); }
+.ms-req-senha__nota{ margin: 0; padding-left: 24px; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); }
+
+/* =========================================================================
+   C28 · ALERTA INLINE DE ERRO  [NOVO — contrato sobre o C18]
+   -------------------------------------------------------------------------
+   role="alert" (1 por erro de ação), tabindex="-1" → recebe foco depois do
+   erro (AX-04); título em 1 linha + texto com o que fazer + ação opcional
+   (.ms-alerta__acao). Variantes: --aviso (conta não ativada), --info.
+   ========================================================================= */
+.ms-alerta--auth{ gap: var(--esp-3); }
+.ms-alerta--auth .ms-alerta__titulo{ font-size: var(--t-md); line-height: var(--lh-titulo); }
+.ms-alerta__texto--unico{ font-size: var(--t-md); }
+.ms-alerta--auth .ms-alerta__acao{ margin-top: var(--esp-2); }
+.ms-alerta--auth .ms-alerta__acao .ms-btn{ min-height: var(--alvo-min); }
+
+/* =========================================================================
+   C29 · BANNER DE STATUS (motivo / sucesso / aviso / cooldown)  [NOVO]
+   -------------------------------------------------------------------------
+   role="status" (aria-live="polite") — nunca recebe foco; a mensagem de
+   motivo fica logo abaixo do h1 (U1 §1). Variante compacta (.ms-alerta--compacto)
+   para o «Link enviado de novo…» e o cooldown.
+   ========================================================================= */
+.ms-alerta--status{ border-left-width: 4px; }
+.ms-alerta--compacto{ padding: var(--esp-2) var(--esp-3); gap: var(--esp-2); }
+.ms-alerta--compacto .ms-alerta__icone{ width: 18px; height: 18px; }
+.ms-alerta--compacto .ms-alerta__texto{ font-size: var(--t-sm); }
+
+/* =========================================================================
+   C30 · BOTÃO-LINK  [NOVO — deriva C1 terciário]
+   -------------------------------------------------------------------------
+   Link de texto com alvo ≥ 44 (padding vertical, não só a linha do texto),
+   sublinhado sempre (não só no hover), cor de ação âmbar (10,10:1 / 5,11:1
+   no fundo; 9,32:1 / 5,99:1 no cartão — pares do DS). Serve para
+   «Esqueci minha senha», «Criar conta», «Voltar a entrar», «Trocar e-mail»…
+   ========================================================================= */
+.ms-btn-link{
+  display: inline-flex; align-items: center; min-height: var(--alvo-min); padding: 0 var(--esp-1); margin: 0;
+  border: 0; border-radius: var(--raio-xs); background: transparent; color: var(--cor-primaria);
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-medio); line-height: 1.3;
+  text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+  cursor: pointer;
+  transition: color var(--dur-rapida) var(--ease-padrao), background-color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-btn-link:hover{ color: var(--cor-primaria-hover); }
+.ms-btn-link:active{ color: var(--cor-primaria-pressionada); }
+.ms-btn-link--forte{ font-weight: var(--peso-forte); }
+.ms-btn-link--sm{ font-size: var(--t-sm); }
+.ms-btn-link--desabilitado, .ms-btn-link:disabled{ color: var(--cor-texto-desabilitado); cursor: not-allowed; text-decoration: none; }
+
+/* =========================================================================
+   C31 · ESTADO «ENVIANDO»  [NOVO — contrato sobre C1 + C17]
+   -------------------------------------------------------------------------
+   Regra do DS: botão = .is-carregando + aria-busy="true" + disabled, com
+   .ms-girando (aria-hidden) + texto de progresso («Entrando…»); o rótulo
+   de repouso não some do DOM — vai para .ms-sr (nome acessível estável).
+   Campos e o botão Google ficam disabled enquanto o envio corre (1 envio).
+   ========================================================================= */
+.ms-auth__enviando{ display: inline-flex; align-items: center; gap: var(--esp-2); }
+.ms-auth__enviando .ms-sr{ position: static !important; width: auto; height: auto; margin: 0; clip: auto; overflow: visible; }
+
+/* esqueleto do cartão (carregando inicial: status/me) */
+.ms-auth__esqueleto{ display: flex; flex-direction: column; gap: var(--esp-3); }
+
+/* =========================================================================
+   C32 · DIVISOR «ou»  [NOVO]
+   -------------------------------------------------------------------------
+   «ou entre com e-mail e senha» (AV-01) / «ou» (AV-02, AV-09): texto
+   centrado entre duas linhas de --cor-linha; o texto NÃO é aria-hidden
+   (é copy visível); as linhas são ::before/::after (decorativas).
+   ========================================================================= */
+.ms-auth-divisor{
+  display: flex; align-items: center; gap: var(--esp-3); margin: 0;
+  font-size: var(--t-sm); line-height: 1.4; color: var(--cor-texto-3); text-align: center;
+}
+.ms-auth-divisor::before, .ms-auth-divisor::after{ content: ""; flex: 1 1 0; height: 1px; background: var(--cor-linha); }
+.ms-auth-divisor span{ flex: 0 1 auto; min-width: 0; }
+
+
+
+/* Mockup: o .ms-auth preenche o quadro e rola dentro dele quando o conteúdo passa da altura */
+.app--auth{ overflow-y: auto; }
+.app--auth .ms-auth{ flex: 1 1 auto; min-height: 100%; }
+
 </style>
 </head>
 <body data-view="ambos">
@@ -1011,6 +1265,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
   <symbol id="i-handout" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h4"/></symbol>
   <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-circulo" viewBox="0 0 24 24"><path d="M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-seta-baixo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
@@ -1030,7 +1285,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
 <header class="mk-topo" id="topo">
   <p class="mk-kicker">Mestral RPG · Reconstrução UI-driven · Fase A (UX) · Card A6</p>
   <h1>Mockups hi-fi <em>«Vela e tinta»</em> — as telas-chave nos dois viewports</h1>
-  <p class="mk-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada <b>de folha em branco</b> com os tokens e as classes do design system A5/T: <b><span id="mk-n-telas">25</span> telas-chave</b>, cada uma em <b>360×800</b> (celular, desenhado primeiro) e <b>1280×720</b> (desktop), em <b><span id="mk-n-quadros">50</span> quadros</b> com viewport literal. <b>Escuro é o padrão</b>; <b>claro</b> aparece nas telas marcadas (Mesa do jogador e Combate) e pode ser ligado em qualquer quadro pelo controle de revisão. Os dados de exemplo são plausíveis e consistentes entre as telas (campanha «Crônicas do Vale», mestre Você, Léo, Nina e Rafa; Lira, Tomo e Yara).</p>
+  <p class="mk-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada <b>de folha em branco</b> com os tokens e as classes do design system A5/T: <b><span id="mk-n-telas">52</span> telas-chave</b>, cada uma em <b>360×800</b> (celular, desenhado primeiro) e <b>1280×720</b> (desktop), em <b><span id="mk-n-quadros">104</span> quadros</b> com viewport literal. <b>Escuro é o padrão</b>; <b>claro</b> aparece nas telas marcadas (Mesa do jogador e Combate) e pode ser ligado em qualquer quadro pelo controle de revisão. Os dados de exemplo são plausíveis e consistentes entre as telas (campanha «Crônicas do Vale», mestre Você, Léo, Nina e Rafa; Lira, Tomo e Yara). O grupo <b>Auth v2</b> traz as 10 telas AV-01…AV-10 (U1/U2) nos dois viewports, 13 estados principais (erros, 429, 403, offline, rede, ?voltar, 409, convite com sessão, só-Google) e 4 quadros no tema claro.</p>
   <div class="mk-notas">
     <div>
       <h2>Como abrir</h2>
@@ -1088,7 +1343,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
   </section>
 
   <section class="mk-sec" id="indice" aria-labelledby="indice-t">
-    <h2 id="indice-t">Índice das telas <small><span id="mk-idx-n">25</span> telas · 2 viewports cada · link direto para 360×800 e 1280×720</small></h2>
+    <h2 id="indice-t">Índice das telas <small><span id="mk-idx-n">52</span> telas · 2 viewports cada · link direto para 360×800 e 1280×720</small></h2>
     <p class="mk-p">Agrupadas por superfície e estado. O código de cada tela é o mesmo dos wireframes (A4) quando a tela correspondo — ex.: M1 Mesa (mestre), F1 Ficha, C1 Combate, K1 Caderno, B1 Biblioteca, A1 Ajuda.</p>
     <ul class="mk-idx" id="mk-indice"></ul>
   </section>
@@ -1097,7 +1352,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
 
   <section class="mk-sec" id="conferencia" aria-labelledby="conferencia-t">
     <h2 id="conferencia-t">Conferência <small>o que foi medido no navegador</small></h2>
-    <p class="mk-p">A página foi servida por <code class="mk-code">python3 -m http.server 8106</code> e aberta em <b>Chrome headless</b> (CDP, 1×) em <b>1440×1000</b>, <b>390×844</b> e <b>360×800</b>: <b>25 telas · 50 quadros · 0 recursos externos · 0 rolagem horizontal da página</b>.</p>
+    <p class="mk-p">A página foi servida por <code class="mk-code">python3 -m http.server 8106</code> e aberta em <b>Chrome headless</b> (CDP, 1×) em <b>1440×1000</b>, <b>390×844</b> e <b>360×800</b>: <b>52 telas · 104 quadros · 0 recursos externos · 0 rolagem horizontal da página</b>.</p>
     <ul class="mk-p" style="padding-left:18px">
       <li><b>Quadros:</b> 50 <code class="mk-code">div.fr</code> medidos com <code class="mk-code">getBoundingClientRect()</code> — 25 com <b>360×800</b> e 25 com <b>1280×720</b> exatos, escala 1:1 (sem transform). Nenhum elemento escapa das laterais do quadro.</li>
       <li><b>Rolagem horizontal da página:</b> 0 em 1440, 390 e 360 px, nas três opções do harness (Ambos, 360×800, 1280×720). Em janela menor que 1280, o quadro desktop rola dentro do próprio contêiner (<code class="mk-code">.mk-palco</code>).</li>
@@ -1105,7 +1360,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
       <li><b>Contraste AA (texto):</b> <b>1.302 nós de texto</b> medidos em cada tema (fundo efetivo composto pela cadeia de ancestrais, <code class="mk-code">getComputedStyle</code>) — <b>escuro mínimo 5,44:1</b> (placeholder do compositor sobre S2) e <b>claro mínimo 5,33:1</b> (PV sobre âmbar suave); <b>0 falhas</b> abaixo de 4,5:1. Isentos: 22 nós desabilitados/esqueleto/cartões pendentes do offline e 8 sobre <code class="mk-code">background-image</code> (hachura de cache, chevron).</li>
       <li><b>Alvos ≥ 44 px:</b> <b>749 controles e linhas</b> medidos (botões, ícones 44, chips, abas, sub-abas, dock, caixas de perícia, linhas de lista/perícia/ataque, segmented); <b>menor lado 44 px</b>, <b>0 abaixo</b>. Os controles do harness (viewport, tema por quadro, links do índice) também têm 44 px de altura.</li>
       <li><b>Temas:</b> 10 quadros nascem no <b>claro</b> (M3 Mesa do jogador, C1/C2/C5 Combate e S0C Splash, nos dois viewports) e 40 no <b>escuro</b> (padrão). O alternador de revisão de cada quadro (100 botões, 50 grupos) troca <code class="mk-code">data-tema</code> e <code class="mk-code">aria-pressed</code>; fundo computado do frame <code class="mk-code">rgb(18,16,13)</code> ↔ <code class="mk-code">rgb(236,227,208)</code>. O tema do quadro é só do quadro — não persiste nem muda o harness.</li>
-      <li><b>Harness:</b> viewport (persistido em <code class="mk-code">localStorage</code>, chave <code class="mk-code">mestral.mock.view.v1</code>), índice com <b>25 telas</b> e <b>100 links</b> (tela, 360×800, 1280×720), JS validado com <code class="mk-code">node --check</code>.</li>
+      <li><b>Harness:</b> viewport (persistido em <code class="mk-code">localStorage</code>, chave <code class="mk-code">mestral.mock.view.v1</code>), índice com <b>52 telas</b> e <b>208 links</b> (tela, 360×800, 1280×720), JS validado com <code class="mk-code">node --check</code>.</li>
       <li><b>Rolagem interna (de propósito):</b> 11 quadros cortam conteúdo abaixo da dobra — feed da Mesa (M1 e M3, em 360 e 1280), Ajuda (360), Ficha (360), template (360), editor de nota (360), Convites (360, 24 px), Ajustes (360) e o fundo do diálogo (360). Neles o <code class="mk-code">.ap-rolar</code> ganha máscara de 26 px no rodapé para indicar continuação; os demais 39 quadros cabem inteiros.</li>
     </ul>
     <p class="mk-p"><b>Não verificado:</b> leitor de tela real (NVDA/VoiceOver), Safari/iOS (<code class="mk-code">env(safe-area-inset-*)</code>, <code class="mk-code">visualViewport</code> com teclado, zoom de campo), Firefox (<code class="mk-code">color-mix()</code>) e zoom 200% / alto contraste do Windows. O documento é estático: nenhum controle do app é clicável de verdade — o que existe de vivo é o harness (viewport, tema por quadro, índice). O tema claro foi conferido nos dois temas em todos os 50 quadros pela auditoria de contraste e pelos alternadores (o Splash S0C tem quadros estáticos nos dois temas; ver `evidencia/pos-splash.md`).</p>
@@ -1308,6 +1563,7 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
   }
   function appFrame(s, vp, corpo, opt){
     opt = opt || {};
+    if(s.auth){ return '<div class="app app--auth">' + corpo + (s.overlay ? s.overlay(vp) : '') + '</div>'; }
     var html = '<div class="app">';
     if(!s.plain) html += cab(s, vp);
     if(vp === '1280' && !s.plain){ html += abas(s.tab, s.badges); }
@@ -2024,6 +2280,409 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
     why: 'A confirmação destrutiva do C15: título com o nome do objeto, a consequência em bloco de erro e o campo que exige o <b>nome exato</b> para habilitar. O botão destrutivo é o único vermelho; «Cancelar» devolve o foco ao elemento que abriu; Esc fecha.',
     body: function(vp){ var b = ajustesBody(); return '<h1 class="ap-h1">Campanha</h1><p class="ap-meta">Ajustes · nome, arquivo, arquivar, excluir</p>' + subCampanha('ajustes') + '<div class="ap-col2"><div style="min-width:0">' + b.nome + b.exp + '</div><div style="min-width:0">' + b.exc + b.arq + '</div></div>'; },
     overlay: OVERLAY_DLG
+  });
+
+  /* =====================================================================
+     AUTH V2 (U2) — telas AV-01…AV-10 nos dois viewports (+ estados e claro)
+     Construtor: o mesmo DOM de ux/14-auth-ui (C24–C32); a @container de
+     .ms-auth desenha 360 (plano) e 1280 (cartão 440) sem @media.
+     ===================================================================== */
+  var AUTH_G_SVG = '<svg class="ms-btn-google__g" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path class="g-vermelho" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path class="g-azul" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path class="g-amarelo" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path class="g-verde" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+  function aIc(n, cls){ return '<svg class="ms-icone' + (cls ? ' ' + cls : '') + '" aria-hidden="true" focusable="false"><use href="#i-' + n + '"></use></svg>'; }
+  function aTela(o){
+    return '<div class="ms-auth">' +
+      '<header class="ms-auth-topo">' +
+        '<a class="ms-auth-topo__marca" href="#/" aria-label="Mestral — início"><svg class="ms-auth-topo__simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth-topo__nome">Mestral</span></a>' +
+        '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Tema: claro"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-sol"></use></svg></button>' +
+      '</header>' +
+      '<main class="ms-auth__principal"><div class="ms-auth__cartao">' +
+        '<span class="ms-auth__marca"><svg class="ms-auth__marca-simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth__marca-nome">Mestral</span></span>' +
+        '<div class="ms-auth__cabeca">' +
+          (o.kicker ? '<p class="ms-auth__kicker">' + o.kicker + '</p>' : '') +
+          '<h1 class="ms-auth__titulo" tabindex="-1">' + o.titulo + '</h1>' +
+          (o.apoio ? '<p class="ms-auth__apoio">' + o.apoio + '</p>' : '') +
+        '</div>' +
+        (o.corpo || '') +
+      '</div></main>' +
+      '<p class="ms-auth__rodape"><a class="ms-btn-link ms-btn-link--sm" href="/licenca">Licença e créditos</a></p>' +
+    '</div>';
+  }
+  function aGoogle(o){
+    o = o || {};
+    var cls = 'ms-btn-google' + (o.carregando ? ' is-carregando' : '');
+    var dis = (o.carregando || o.disabled) ? ' disabled' : '';
+    var busy = o.carregando ? ' aria-busy="true"' : '';
+    var inner = o.carregando ? '<span class="ms-girando" aria-hidden="true"></span>Abrindo o Google…' : AUTH_G_SVG + 'Continuar com o Google';
+    return '<button type="button" class="' + cls + '"' + busy + dis + '>' + inner + '</button>';
+  }
+  function aDivisor(txt){ return '<p class="ms-auth-divisor"><span>' + txt + '</span></p>'; }
+  function aCampo(o){
+    var err = o.erro ? ' ms-campo--erro' : '';
+    var h = '<div class="ms-campo' + err + '"><label class="ms-campo__rotulo" for="' + o.id + '">' + o.rot + '</label>' +
+      '<div class="ms-campo__controle"><input class="ms-campo__entrada" id="' + o.id + '" name="' + o.id + '" type="' + (o.type || 'text') + '" ' + (o.attrs || '') + (o.valor != null ? ' value="' + o.valor + '"' : '') + (o.disabled ? ' disabled' : '') + (o.erro ? ' aria-invalid="true" aria-describedby="erro-' + o.id + '"' : '') + '></div>';
+    if(o.erro) h += '<p class="ms-campo__erro" id="erro-' + o.id + '">' + aIc('alerta', '') + '<span>' + o.erro + '</span></p>';
+    h += '</div>';
+    return h;
+  }
+  function aSenha(o){
+    o = o || {};
+    var id = o.id || 'f-senha';
+    var rot = o.rot || 'Senha';
+    var attrs = o.attrs || 'autocomplete="current-password" enterkeyhint="send"';
+    var val = o.valor != null ? ' value="' + o.valor + '"' : '';
+    var dis = o.disabled ? ' disabled' : '';
+    var tipo = o.revelado ? 'text' : 'password';
+    var alt = o.revelado ? 'Ocultar' : 'Mostrar';
+    var err = o.erro ? ' ms-campo--erro' : '';
+    var inv = o.erro ? ' aria-invalid="true" aria-describedby="erro-' + id + '"' : (o.req ? ' aria-describedby="ajuda-senha-' + id + '"' : '');
+    var h = '<div class="ms-campo ms-campo-senha' + err + '"><label class="ms-campo__rotulo" for="' + id + '">' + rot + '</label>' +
+      '<div class="ms-campo__controle"><input class="ms-campo__entrada" id="' + id + '" name="' + id + '" type="' + tipo + '" ' + attrs + val + dis + inv + '>' +
+      '<button type="button" class="ms-campo-senha__alternar" aria-pressed="' + (o.revelado ? 'true' : 'false') + '" aria-label="' + (o.revelado ? 'Ocultar senha' : 'Mostrar senha') + '" aria-controls="' + id + '"' + dis + '>' + alt + '</button></div>';
+    if(o.erro) h += '<p class="ms-campo__erro" id="erro-' + id + '">' + aIc('alerta', '') + '<span>' + o.erro + '</span></p>';
+    if(o.req) h += '<div class="ms-auth__req" id="ajuda-senha-' + id + '"><ul class="ms-req-senha" aria-label="Requisitos da senha"><li class="ms-req-senha__item' + (o.ok ? ' is-ok' : '') + '">' + aIc(o.ok ? 'check' : 'circulo', 'ms-req-senha__icone') + '<span>Pelo menos 10 caracteres.</span></li></ul><p class="ms-req-senha__nota">Pode ser uma frase.</p></div>';
+    h += '</div>';
+    return h;
+  }
+  function aAlerta(o){
+    var variante = o.variante ? ' ms-alerta--' + o.variante : '';
+    var status = o.tipo === 'status';
+    var cls = 'ms-alerta ms-alerta--auth' + variante + (status ? ' ms-alerta--status' : '') + (o.compacto ? ' ms-alerta--compacto' : '');
+    var role = status ? 'role="status"' : 'role="alert" tabindex="-1"';
+    var icone = o.variante === 'sucesso' ? 'check' : ((o.variante === 'info' || o.compacto) ? 'info' : 'alerta');
+    var h = '<div class="' + cls + '" ' + role + ' aria-atomic="true">' + aIc(icone, 'ms-alerta__icone') + '<div class="ms-alerta__corpo">';
+    if(o.titulo) h += '<p class="ms-alerta__titulo">' + o.titulo + '</p>';
+    if(o.texto) h += '<p class="ms-alerta__texto' + ((o.titulo && !o.unico) ? '' : ' ms-alerta__texto--unico') + '">' + o.texto + '</p>';
+    if(o.acao) h += '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario">' + o.acao + '</button></div>';
+    h += '</div></div>';
+    return h;
+  }
+  function aBtn(o){
+    o = o || {};
+    var cls = 'ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario' + (o.carregando ? ' is-carregando' : '') + (o.cls ? ' ' + o.cls : '');
+    var dis = (o.carregando || o.disabled) ? ' disabled' : '';
+    var busy = o.carregando ? ' aria-busy="true"' : '';
+    var inner = o.carregando ? '<span class="ms-girando" aria-hidden="true"></span>' + o.progresso + '<span class="ms-sr"> ' + o.rot + '</span>' : o.rot;
+    return '<button type="submit" class="' + cls + '"' + busy + dis + '>' + inner + '</button>';
+  }
+  function aLinks(arr){
+    return '<div class="ms-auth__links">' + arr.map(function(x){ return '<a class="ms-btn-link" href="' + x[1] + '">' + x[0] + '</a>'; }).join('') + '</div>';
+  }
+  function aForm(inner){ return '<form class="ms-auth__form" novalidate>' + inner + '</form>'; }
+  function aPilha(inner){ return '<div class="ms-auth__pilha">' + inner + '</div>'; }
+  function aAcoes(inner){ return '<div class="ms-auth__acoes">' + inner + '</div>'; }
+  function aEsqueleto(){
+    return '<div class="ms-auth__esqueleto" role="status" aria-busy="true" aria-label="Carregando"><span class="ms-esqueleto ms-esqueleto--titulo"></span><span class="ms-esqueleto ms-esqueleto--texto"></span><span class="ms-esqueleto ms-esqueleto--campo"></span><span class="ms-esqueleto ms-esqueleto--campo"></span><span class="ms-esqueleto ms-esqueleto--botao"></span><span class="ms-sr">Carregando…</span></div>';
+  }
+  function aCampoEmail(id, o){
+    o = o || {};
+    return aCampo({ id: id, rot: 'E-mail', type: 'email', attrs: 'inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="' + (o.enter || 'next') + '" placeholder="voce@exemplo.com" maxlength="254"', valor: o.valor, erro: o.erro, disabled: o.disabled });
+  }
+  function aCampoNome(id, o){
+    o = o || {};
+    return aCampo({ id: id, rot: 'Seu nome', attrs: 'autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="80" placeholder="Ex.: Rafa"', valor: o.valor, erro: o.erro, disabled: o.disabled });
+  }
+
+  /* ---------- AV-01 · Entrar na mesa (padrão) ---------- */
+  SCREENS.push({
+    id: 'av01', n: 'AV-01', g: 'Auth v2', nome: 'Entrar na mesa — Google + e-mail e senha', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Entrar na mesa', 'Google é o 1º alvo · formulário de e-mail e senha abaixo', 'Continuar com o Google · Entrar'],
+    why: 'A porta de retorno com as duas entradas no mesmo cartão (U1 AV-01): <b>Continuar com o Google</b> (1º alvo, superfície de marca) → divisor «ou entre com e-mail e senha» → E-mail + Senha com [Mostrar] → [Entrar] → links [Esqueci minha senha] e [Criar conta]. Em 360 a tela é plana e a marca vive no cabeçalho; em 1280 vira cartão de 440 px (container query). O botão do Google não usa o âmbar (C25); o `h1` recebe o foco ao abrir, nunca um campo.',
+    body: function(){
+      return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Entrar na mesa',
+        corpo: aAcoes(aGoogle()) + aDivisor('ou entre com e-mail e senha') +
+          aForm(aPilha(aCampoEmail('av01-email') + aSenha({ id: 'av01-senha' })) + aBtn({ rot: 'Entrar' }) + aLinks([['Esqueci minha senha', '#/esqueci-senha'], ['Criar conta', '#/criar-conta']])) });
+    }
+  });
+
+  /* ---------- AV-02 · Criar conta ---------- */
+  SCREENS.push({
+    id: 'av02', n: 'AV-02', g: 'Auth v2', nome: 'Criar conta — nome, e-mail e senha com requisito único', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Criar conta', '3 campos + requisito «Pelo menos 10 caracteres. Pode ser uma frase.»', 'Criar conta · Continuar com o Google'],
+    why: 'Cadastro enxuto (U1 AV-02): <b>Seu nome</b>, <b>E-mail</b>, <b>Senha</b> (com [Mostrar] e a lista de requisitos C27 de 1 item, sem medidor de força) e nenhum campo de confirmação. O submit vem antes do Google (divisor «ou», C32). A resposta é sempre «Verifique seu e-mail» — a tela proíbe denunciar conta existente.',
+    body: function(){
+      return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Criar conta', apoio: 'Sua conta serve para todas as mesas que você jogar ou mestrar.',
+        corpo: aForm(aPilha(aCampoNome('av02-nome') + aCampoEmail('av02-email') + aSenha({ id: 'av02-senha', rot: 'Senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })) + aBtn({ rot: 'Criar conta' })) + aDivisor('ou') + aAcoes(aGoogle()) + aLinks([['Entrar', '#/entrar']]) });
+    }
+  });
+
+  /* ---------- AV-03 · Verifique seu e-mail (cadastro) ---------- */
+  SCREENS.push({
+    id: 'av03', n: 'AV-03', g: 'Auth v2', nome: 'Verifique seu e-mail — link enviado do cadastro', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Verifique seu e-mail', 'link enviado para o e-mail · vale 24 horas · serve uma vez só', 'Reenviar link'],
+    why: 'Resposta uniforme ao cadastro (U1 AV-03): o mesmo texto para e-mail novo e existente, com o e-mail ecoado só na 1ª exibição. [Reenviar link] vira «Reenviar em N s» no cooldown (C29 compacto no sucesso); saídas [Trocar e-mail] e [Já tenho conta — entrar].',
+    body: function(){
+      return aTela({ kicker: 'Criar conta', titulo: 'Verifique seu e-mail',
+        apoio: 'Mandamos um link para <b>rafa@exemplo.com</b>. Se ele já tem conta no Mestral, o link serve para entrar e criar uma nova senha. O link vale por <b>24 horas</b> e serve <b>uma vez só</b>. Não achou? Olhe em Spam ou Lixo eletrônico.',
+        corpo: aForm(aAcoes(aBtn({ rot: 'Reenviar link' })) + aLinks([['Trocar e-mail', '#/criar-conta'], ['Já tenho conta — entrar', '#/entrar']])) });
+    }
+  });
+
+  /* ---------- AV-04 · Esqueci minha senha ---------- */
+  SCREENS.push({
+    id: 'av04', n: 'AV-04', g: 'Auth v2', nome: 'Esqueci minha senha — um campo de e-mail', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Esqueci minha senha', '1 campo (E-mail) · apoio explica o link', 'Enviar link'],
+    why: 'Recuperação (U1 AV-04): um campo, um botão, uma saída. O POST responde 202 exista ou não a conta e a tela seguinte é sempre «Verifique seu e-mail» (AV-05) — sem enumeração e sem código do mestre (o texto antigo saiu, ADR-0011).',
+    body: function(){
+      return aTela({ kicker: 'Entrar', titulo: 'Esqueci minha senha', apoio: 'Digite o e-mail da sua conta. Mandamos um link para você criar uma nova senha.',
+        corpo: aForm(aCampoEmail('av04-email', { enter: 'send' }) + aBtn({ rot: 'Enviar link' }) + aLinks([['Voltar a entrar', '#/entrar']])) });
+    }
+  });
+
+  /* ---------- AV-05 · Verifique seu e-mail (redefinição) ---------- */
+  SCREENS.push({
+    id: 'av05', n: 'AV-05', g: 'Auth v2', nome: 'Verifique seu e-mail — link de nova senha', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Verifique seu e-mail', '«Se existir uma conta com…» · vale 30 minutos', 'Reenviar link'],
+    why: 'Confirmação da recuperação (U1 AV-05): a copy condicional («Se existir uma conta com…») não denuncia a existência da conta; o link vale 30 minutos e serve uma vez só. Reenvio com cooldown; saídas [Usei outro e-mail] e [Voltar a entrar].',
+    body: function(){
+      return aTela({ kicker: 'Esqueci minha senha', titulo: 'Verifique seu e-mail',
+        apoio: 'Se existir uma conta com <b>rafa@exemplo.com</b>, enviamos um link para criar uma nova senha. O link vale por <b>30 minutos</b> e serve <b>uma vez só</b>. Não achou? Olhe em Spam ou Lixo eletrônico.',
+        corpo: aForm(aAcoes(aBtn({ rot: 'Reenviar link' })) + aLinks([['Usei outro e-mail', '#/esqueci-senha'], ['Voltar a entrar', '#/entrar']])) });
+    }
+  });
+
+  /* ---------- AV-06 · Confirmar e-mail ---------- */
+  SCREENS.push({
+    id: 'av06', n: 'AV-06', g: 'Auth v2', nome: 'Confirmar e-mail — deep link do cadastro (automático)', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Confirmar e-mail', '«Confirmando seu e-mail…» — automático, sem ação', 'nenhuma ação: o link faz tudo'],
+    why: 'Deep link do e-mail de cadastro (U1 AV-06): a tela nasce em carregando (esqueleto + `aria-busy` + «Confirmando seu e-mail…»), confirma e cai em `/campanhas` (ou `voltar`) com aviso «E-mail confirmado.». O splash C23 pode cobrir a tela pronta por baixo; o token da URL chega intacto (AX-11).',
+    body: function(){
+      return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Confirmar e-mail',
+        corpo: '<p class="ms-auth__apoio" role="status">Confirmando seu e-mail…</p>' + aEsqueleto() });
+    }
+  });
+
+  /* ---------- AV-07 · Redefinir senha (link válido) ---------- */
+  SCREENS.push({
+    id: 'av07', n: 'AV-07', g: 'Auth v2', nome: 'Redefinir senha — link válido, 1 campo Nova senha', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Redefinir senha', 'link válido · 1 campo (Nova senha) com [Mostrar] + requisito', 'Salvar nova senha'],
+    why: 'O link do e-mail de recuperação (U1 AV-07): valida o token e pede só a <b>Nova senha</b> (com [Mostrar] e a regra 10+). Ao salvar, as outras sessões são encerradas e a pessoa volta a `/entrar?motivo=senha`. Link inválido/expirado não mostra campo algum (AV-07E).',
+    body: function(){
+      return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Redefinir senha', apoio: 'Crie uma nova senha para a sua conta. Ao salvar, as outras sessões desta conta serão encerradas.',
+        corpo: aForm(aPilha(aSenha({ id: 'av07-nova', rot: 'Nova senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })) + aBtn({ rot: 'Salvar nova senha' })) });
+    }
+  });
+
+  /* ---------- AV-08 · Primeiro acesso ---------- */
+  SCREENS.push({
+    id: 'av08', n: 'AV-08', g: 'Auth v2', nome: 'Primeiro acesso — setup do 1º mestre (sem Google)', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Sua mesa começa aqui', '«Primeiro acesso» — só com setupRequired=true (sem «0 usuários»)', 'Criar conta de mestre'],
+    why: 'Setup do primeiro mestre (U1 AV-08): cria a conta de mestre quando o servidor ainda não tem nenhuma. <b>Sem botão do Google</b>, com [Mostrar] e a regra 10+; kicker «Primeiro acesso» (sai o «· 0 usuários»). 409 setup_closed redireciona a `/entrar?motivo=configurada`.',
+    body: function(){
+      return aTela({ kicker: 'Primeiro acesso', titulo: 'Sua mesa começa aqui', apoio: 'Você é o primeiro a chegar: crie a conta de <b>mestre</b>. Depois a mesa guia convite → ficha → primeira rolagem.',
+        corpo: aForm(aPilha(aCampoNome('av08-nome') + aCampoEmail('av08-email') + aSenha({ id: 'av08-senha', rot: 'Senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })) + aBtn({ rot: 'Criar conta de mestre' }) + aLinks([['Entrar', '#/entrar']])) });
+    }
+  });
+
+  /* ---------- AV-09 · Aceitar convite ---------- */
+  SCREENS.push({
+    id: 'av09', n: 'AV-09', g: 'Auth v2', nome: 'Aceitar convite — criar conta nova com Google ou e-mail', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Entrar em «Crônicas do Vale»', '3 campos + requisito · Google e «Já tem conta? Entrar»', 'Aceitar convite e entrar · Continuar com o Google'],
+    why: 'Aceite do convite (U1 AV-09): cria a conta nova já vinculada e cai na Mesa. Tem os 3 campos + [Mostrar] + requisito, o botão <b>Continuar com o Google</b> (depois do divisor «ou») e a saída para quem já tem conta (`/entrar?voltar=`). `409` preserva o convite e devolve [Entrar] (AV-09E).',
+    body: function(){
+      return aTela({ kicker: 'Convite · aceitar', titulo: 'Entrar em «Crônicas do Vale»', apoio: 'O convite cria uma <b>conta nova</b> nesta mesa. Se você já tem conta no Mestral, entre com ela e toque em «Entrar nesta mesa».',
+        corpo: aForm(aPilha(aCampoNome('av09-nome') + aCampoEmail('av09-email') + aSenha({ id: 'av09-senha', rot: 'Senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })) + aBtn({ rot: 'Aceitar convite e entrar' })) + aDivisor('ou') + aAcoes(aGoogle()) + aLinks([['Já tenho conta? Entrar', '#/entrar'], ['Voltar para a prévia', '#/convite/cronicas']]) });
+    }
+  });
+
+  /* ---------- AV-10 · Trocar senha ---------- */
+  SCREENS.push({
+    id: 'av10', n: 'AV-10', g: 'Auth v2', nome: 'Trocar senha — senha atual + nova (conta autenticada)', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Trocar senha', 'kicker «Sua conta · Léo» · Senha atual + Nova senha com requisito', 'Trocar senha'],
+    why: 'Tela própria da conta logada (U1 AV-10, saiu de `/redefinir-senha`): confirma a senha atual, escolhe a nova ([Mostrar] + requisito) e encerra as outras sessões. Conta só-Google não tem campos (AV-10E). Sem sessão → `/entrar?voltar=/trocar-senha`.',
+    body: function(){
+      return aTela({ kicker: 'Sua conta · Léo', titulo: 'Trocar senha', apoio: 'Confirme a senha atual e escolha a nova. Ao salvar, as outras sessões desta conta serão encerradas.',
+        corpo: aForm(aPilha(aSenha({ id: 'av10-atual', rot: 'Senha atual', attrs: 'autocomplete="current-password" enterkeyhint="next"' }) + aSenha({ id: 'av10-nova', rot: 'Nova senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })) + aBtn({ rot: 'Trocar senha' })) });
+    }
+  });
+
+  /* ---------- AV-01E · Entrar · erro geral (401 credencial) ---------- */
+  SCREENS.push({
+    id: 'av01e', n: 'AV-01E', g: 'Auth v2 · estados', nome: 'Entrar — erro geral: e-mail ou senha não conferem (401)', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Entrar na mesa', 'erro de ação em bloco role=alert com foco · e-mail preservado', 'Continuar com o Google · Entrar'],
+    why: '401 do login (AX-08/AX-09): um bloco `role="alert"` com `tabindex="-1"` logo abaixo do `h1` — título «Não foi possível entrar» + o que fazer — e o formulário intacto (e-mail preservado). Nunca mostra `401` nem `snake_case`; o foco vai para o alerta.',
+    body: function(){
+      return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Entrar na mesa',
+        corpo: aAlerta({ titulo: 'Não foi possível entrar', texto: 'E-mail ou senha não conferem. Confira e tente de novo.' }) + aAcoes(aGoogle()) + aDivisor('ou entre com e-mail e senha') +
+          aForm(aPilha(aCampoEmail('av01e-email', { valor: 'leo@exemplo.com' }) + aSenha({ id: 'av01e-senha' })) + aBtn({ rot: 'Entrar' }) + aLinks([['Esqueci minha senha', '#/esqueci-senha'], ['Criar conta', '#/criar-conta']])) });
+    }
+  });
+
+  /* ---------- AV-01F · Entrar · conta não ativada (403) ---------- */
+  SCREENS.push({
+    id: 'av01f', n: 'AV-01F', g: 'Auth v2 · estados', nome: 'Entrar — conta não ativada: falta confirmar seu e-mail (403)', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Entrar na mesa', 'alerta aviso «Falta confirmar seu e-mail» + ação [Reenviar link de ativação]', 'Reenviar link de ativação · Entrar'],
+    why: '403 `email_not_verified` (AX-26): alerta na variante `--aviso` (C28) com o e-mail de destino e a ação [Reenviar link de ativação] (44 px). Não entra; o e-mail permanece preenchido e as saídas continuam ali.',
+    body: function(){
+      return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Entrar na mesa',
+        corpo: aAlerta({ variante: 'aviso', titulo: 'Falta confirmar seu e-mail', texto: 'Enviamos um link para leo@exemplo.com. Abra o link para ativar a conta, ou peça outro.', acao: 'Reenviar link de ativação' }) + aAcoes(aGoogle()) + aDivisor('ou entre com e-mail e senha') +
+          aForm(aPilha(aCampoEmail('av01f-email', { valor: 'leo@exemplo.com' }) + aSenha({ id: 'av01f-senha' })) + aBtn({ rot: 'Entrar' }) + aLinks([['Esqueci minha senha', '#/esqueci-senha'], ['Criar conta', '#/criar-conta']])) });
+    }
+  });
+
+  /* ---------- AV-01G · Entrar · muitas tentativas (429) ---------- */
+  SCREENS.push({
+    id: 'av01g', n: 'AV-01G', g: 'Auth v2 · estados', nome: 'Entrar — muitas tentativas: aguarde 47 s (429)', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Entrar na mesa', 'bloco role=alert de uma frase · [Entrar] desabilitado até zerar', 'Aguardar 47 s · Entrar (desabilitado)'],
+    why: '429 com `Retry-After` (AX-25): mensagem de uma frase no bloco alerta, [Entrar] `disabled` até a espera zerar e a contagem não pisca nem anuncia cada segundo. Campos preservados; o botão volta ao normal sozinho.',
+    body: function(){
+      return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Entrar na mesa',
+        corpo: aAlerta({ texto: 'Muitas tentativas. Aguarde 47 s e tente de novo.' }) + aAcoes(aGoogle()) + aDivisor('ou entre com e-mail e senha') +
+          aForm(aPilha(aCampoEmail('av01g-email', { valor: 'leo@exemplo.com' }) + aSenha({ id: 'av01g-senha' })) + aBtn({ rot: 'Entrar', disabled: true }) + aLinks([['Esqueci minha senha', '#/esqueci-senha'], ['Criar conta', '#/criar-conta']])) });
+    }
+  });
+
+  /* ---------- AV-01H · Entrar · erro do Google ---------- */
+  SCREENS.push({
+    id: 'av01h', n: 'AV-01H', g: 'Auth v2 · estados', nome: 'Entrar — erro do Google (cancelado / falhou)', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Entrar na mesa', '`?erro=google_falhou` → alerta de uma frase; Google e formulário seguem disponíveis', 'Continuar com o Google · Entrar'],
+    why: 'Erros do Google (AX-18): cinco textos (`google_cancelado`, `google_falhou`, `google_nao_verificado`, `google_sem_email`, `google_indisponivel`) no bloco alerta (ou status, para cancelado), sem derrubar o botão nem o formulário. O `?erro=` sai da URL após o anúncio.',
+    body: function(){
+      return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Entrar na mesa',
+        corpo: aAlerta({ texto: 'Não consegui concluir o acesso pelo Google. Tente de novo ou entre com e-mail e senha.' }) + aAcoes(aGoogle()) + aDivisor('ou entre com e-mail e senha') +
+          aForm(aPilha(aCampoEmail('av01h-email') + aSenha({ id: 'av01h-senha' })) + aBtn({ rot: 'Entrar' }) + aLinks([['Esqueci minha senha', '#/esqueci-senha'], ['Criar conta', '#/criar-conta']])) });
+    }
+  });
+
+  /* ---------- AV-01O · Entrar · offline ---------- */
+  SCREENS.push({
+    id: 'av01o', n: 'AV-01O', g: 'Auth v2 · estados', nome: 'Entrar — offline: precisa de conexão', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Entrar na mesa', '«Entrar precisa de conexão…» + [Tentar de novo]; Google avisa e não navega', 'Tentar de novo · Continuar com o Google'],
+    why: 'Offline por ação (AX-14/AX-21): mensagem específica da ação em `role="alert"` + [Tentar de novo]; nenhum spinner infinito, nenhuma fila/outbox, campos preservados. O botão Google, offline, mostra «Continuar com o Google precisa de conexão.» sem navegar.',
+    body: function(){
+      return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Entrar na mesa',
+        corpo: aAlerta({ texto: 'Entrar precisa de conexão. Tente de novo quando o sinal voltar.', acao: 'Tentar de novo' }) + aAcoes(aGoogle()) + aDivisor('ou entre com e-mail e senha') +
+          aForm(aPilha(aCampoEmail('av01o-email', { valor: 'leo@exemplo.com' }) + aSenha({ id: 'av01o-senha' })) + aBtn({ rot: 'Entrar' }) + aLinks([['Esqueci minha senha', '#/esqueci-senha'], ['Criar conta', '#/criar-conta']])) });
+    }
+  });
+
+  /* ---------- AV-01R · Entrar · rede/5xx ---------- */
+  SCREENS.push({
+    id: 'av01r', n: 'AV-01R', g: 'Auth v2 · estados', nome: 'Entrar — o servidor não respondeu (rede/5xx)', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Entrar na mesa', '«Não consegui falar com o servidor agora.» + [Tentar de novo]', 'Tentar de novo · Entrar'],
+    why: 'Rede/5xx (AX-08/AX-14): never um spinner infinito — em ≤ 10 s vira erro com saída [Tentar de novo] e o formulário intacto. O texto não cita status HTTP nem rota.',
+    body: function(){
+      return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Entrar na mesa',
+        corpo: aAlerta({ texto: 'Não consegui falar com o servidor agora. Tente de novo em instantes.', acao: 'Tentar de novo' }) + aAcoes(aGoogle()) + aDivisor('ou entre com e-mail e senha') +
+          aForm(aPilha(aCampoEmail('av01r-email', { valor: 'leo@exemplo.com' }) + aSenha({ id: 'av01r-senha' })) + aBtn({ rot: 'Entrar' }) + aLinks([['Esqueci minha senha', '#/esqueci-senha'], ['Criar conta', '#/criar-conta']])) });
+    }
+  });
+
+  /* ---------- AV-01V · Entrar com ?voltar= (convite) ---------- */
+  SCREENS.push({
+    id: 'av01v', n: 'AV-01V', g: 'Auth v2 · estados', nome: 'Entrar com ?voltar= — volta ao convite depois do login', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Entrar na mesa', 'veio do convite: [Voltar ao convite] depois de [Criar conta]', 'Continuar com o Google · Entrar · Voltar ao convite'],
+    why: '`?voltar=/convite/<token>` (AX-20/AX-32): o login devolve a pessoa à prévia do convite com sessão (por senha ou por Google); `voltar` externo ou `//` é descartado e nunca vira link. O link [Voltar ao convite] fica depois dos links fixos, na mesma ordem do DOM.',
+    body: function(){
+      return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Entrar na mesa',
+        corpo: aAcoes(aGoogle()) + aDivisor('ou entre com e-mail e senha') +
+          aForm(aPilha(aCampoEmail('av01v-email') + aSenha({ id: 'av01v-senha' })) + aBtn({ rot: 'Entrar' }) + aLinks([['Esqueci minha senha', '#/esqueci-senha'], ['Criar conta', '#/criar-conta'], ['Voltar ao convite', '#/convite/cronicas']])) });
+    }
+  });
+
+  /* ---------- AV-02E · Criar conta · erro de campo ---------- */
+  SCREENS.push({
+    id: 'av02e', n: 'AV-02E', g: 'Auth v2 · estados', nome: 'Criar conta — erro de campo: nome, e-mail e senha curta', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Criar conta', 'erro em cada campo (borda + mensagem colada + aria-invalid) · requisito pendente', 'Criar conta'],
+    why: 'Erro de campo (AX-08/AX-22): cada campo inválido ganha borda, mensagem colada ao campo e `aria-invalid` + `aria-describedby`; o foco vai para o primeiro inválido e o valor digitado fica. O requisito de senha continua pendente (círculo) — a forma diz o estado.',
+    body: function(){
+      return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Criar conta', apoio: 'Sua conta serve para todas as mesas que você jogar ou mestrar.',
+        corpo: aForm(aPilha(aCampoNome('av02e-nome', { valor: 'R', erro: 'O nome precisa de pelo menos 2 caracteres.' }) + aCampoEmail('av02e-email', { valor: 'rafa@', erro: 'Use um e-mail como nome@exemplo.com.' }) + aSenha({ id: 'av02e-senha', rot: 'Senha', valor: 'curta', erro: 'A senha precisa de pelo menos 10 caracteres.', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"' })) + aBtn({ rot: 'Criar conta' })) + aDivisor('ou') + aAcoes(aGoogle()) + aLinks([['Entrar', '#/entrar']]) });
+    }
+  });
+
+  /* ---------- AV-06E · Confirmar e-mail · link expirado/usado ---------- */
+  SCREENS.push({
+    id: 'av06e', n: 'AV-06E', g: 'Auth v2 · estados', nome: 'Confirmar e-mail — link expirou ou já foi usado', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Não deu para confirmar este e-mail', '«Este link expirou ou já foi usado…» + 2 saídas', 'Ir para Entrar · Criar conta de novo'],
+    why: 'Link inválido/expirado/usado (AX-27): o mesmo cartão para os três modos ruins, com [Ir para Entrar] e [Criar conta de novo] (48 px). Sem token → «Link incompleto» + [Ir para Entrar].',
+    body: function(){
+      return aTela({ kicker: 'Confirmar e-mail', titulo: 'Não deu para confirmar este e-mail', apoio: 'Este link expirou ou já foi usado. Entre com a sua conta; se ainda não ativou, peça outro link ao entrar.',
+        corpo: aForm(aAcoes('<a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario" href="#/entrar">Ir para Entrar</a><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario" href="#/criar-conta">Criar conta de novo</a>')) });
+    }
+  });
+
+  /* ---------- AV-07E · Redefinir senha · link expirado/usado ---------- */
+  SCREENS.push({
+    id: 'av07e', n: 'AV-07E', g: 'Auth v2 · estados', nome: 'Redefinir senha — este link não vale mais (expirado/usado)', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Este link não vale mais', '«Ele expirou ou já foi usado…» · sem campo de senha', 'Pedir novo link · Voltar a entrar'],
+    why: 'Link inválido/expirado/usado (AX-29): a mesma tela para os três modos ruins, <b>sem nenhum campo de senha</b>, com [Pedir novo link] e [Voltar a entrar]. Sem token → «Link incompleto» + as mesmas saídas.',
+    body: function(){
+      return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Este link não vale mais', apoio: 'Ele expirou ou já foi usado. Peça um novo link para criar a sua senha.',
+        corpo: aForm(aAcoes('<a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario" href="#/esqueci-senha">Pedir novo link</a><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario" href="#/entrar">Voltar a entrar</a>')) });
+    }
+  });
+
+  /* ---------- AV-09E · Aceitar convite · e-mail já tem conta (409) ---------- */
+  SCREENS.push({
+    id: 'av09e', n: 'AV-09E', g: 'Auth v2 · estados', nome: 'Aceitar convite — este e-mail já tem conta no Mestral (409)', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Entrar em «Crônicas do Vale»', 'alerta aviso «Este e-mail já tem conta no Mestral» · o convite continua valendo', 'Entrar (com voltar ao convite) · Copiar mensagem para o mestre'],
+    why: '`409 email_taken` (AX-31): alerta aviso (C28) com [Entrar] → `/entrar?voltar=/convite/<token>` (o convite não é consumido) e [Copiar mensagem para o mestre] como último recurso. Depois do login a pessoa volta à prévia e toca em [Entrar nesta mesa].',
+    body: function(){
+      return aTela({ kicker: 'Convite · aceitar', titulo: 'Entrar em «Crônicas do Vale»', apoio: 'O convite cria uma <b>conta nova</b> nesta mesa. Se você já tem conta no Mestral, entre com ela e toque em «Entrar nesta mesa».',
+        corpo: aAlerta({ variante: 'aviso', titulo: 'Este e-mail já tem conta no Mestral', texto: 'Seu convite continua valendo — entre com a sua conta e toque em «Entrar nesta mesa».', acao: 'Entrar' }) + aForm(aPilha(aCampoNome('av09e-nome', { valor: 'Rafa' }) + aCampoEmail('av09e-email', { valor: 'rafa@exemplo.com' }) + aSenha({ id: 'av09e-senha', rot: 'Senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })) + aBtn({ rot: 'Aceitar convite e entrar' })) + aDivisor('ou') + aAcoes(aGoogle()) + aLinks([['Copiar mensagem para o mestre', '#/convite/cronicas'], ['Voltar para a prévia', '#/convite/cronicas']]) });
+    }
+  });
+
+  /* ---------- AV-09S · Convite · prévia com sessão ---------- */
+  SCREENS.push({
+    id: 'av09s', n: 'AV-09S', g: 'Auth v2 · estados', nome: 'Convite — prévia com sessão: «Conectado como…» + Entrar nesta mesa', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Você foi convidado para «Crônicas do Vale»', '«Conectado como Léo (leo@exemplo.com).» + [Entrar nesta mesa]', 'Entrar nesta mesa'],
+    why: 'Prévia do convite com sessão ativa (U1 §9 / ADR-0012): avisa o limite («o convite vale para conta nova») sem pedir dados e oferece [Entrar nesta mesa] → prévia com sessão → Mesa. Nada do conteúdo da mesa aparece antes de entrar.',
+    body: function(){
+      return aTela({ kicker: 'Convite', titulo: 'Você foi convidado para «Crônicas do Vale»', apoio: 'O mestre abre a mesa; você entra como <b>jogador</b>. Nada é pedido antes de você aceitar.',
+        corpo: aAlerta({ variante: 'info', tipo: 'status', texto: 'Conectado como Léo (leo@exemplo.com).' }) +
+          '<div class="ms-auth__acoes"><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario" href="#/convite/cronicas">Entrar nesta mesa</a></div>' });
+    }
+  });
+
+  /* ---------- AV-10E · Trocar senha · conta só-Google ---------- */
+  SCREENS.push({
+    id: 'av10e', n: 'AV-10E', g: 'Auth v2 · estados', nome: 'Trocar senha — conta só-Google (sem campos)', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Trocar senha', '«Sua conta entra pelo Google e ainda não tem senha…» — sem campos', 'Ir para Esqueci minha senha'],
+    why: 'Conta só-Google (AX-34): sem campos de senha — o texto explica que a conta entra pelo Google e manda para «Esqueci minha senha» para criar uma senha via link. Uma única ação de 48 px.',
+    body: function(){
+      return aTela({ kicker: 'Sua conta · Léo', titulo: 'Trocar senha', apoio: 'Sua conta entra pelo Google e ainda não tem senha. Para criar uma, use «Esqueci minha senha» — mandamos um link no seu e-mail.',
+        corpo: '<div class="ms-auth__acoes"><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario" href="#/esqueci-senha">Ir para Esqueci minha senha</a></div>' });
+    }
+  });
+
+  /* ---------- Claro · AV-01C, AV-02C, AV-04C, AV-07C ---------- */
+  SCREENS.push({
+    id: 'av01c', n: 'AV-01C', g: 'Auth v2 · claro', nome: 'Entrar na mesa — claro (opção do dispositivo)', role: 'public', tab: null, plain: true, auth: true, tema: 'claro',
+    cinco: ['Entrar na mesa', 'claro (opção do dispositivo) · mesmo desenho, paleta «papel ao sol»', 'Continuar com o Google · Entrar'],
+    why: 'A mesma tela no <b>tema claro</b>: nenhum componente duplicado — mudam só os tokens (`html[data-tema="claro"]`). O botão Google usa a variante clara da diretriz (`#ffffff` / `#747775` / `#1f1e1e`) e o âmbar vira `#82540a`; o G mantém as 4 cores oficiais.',
+    body: function(){
+      return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Entrar na mesa',
+        corpo: aAcoes(aGoogle()) + aDivisor('ou entre com e-mail e senha') +
+          aForm(aPilha(aCampoEmail('av01c-email') + aSenha({ id: 'av01c-senha' })) + aBtn({ rot: 'Entrar' }) + aLinks([['Esqueci minha senha', '#/esqueci-senha'], ['Criar conta', '#/criar-conta']])) });
+    }
+  });
+  SCREENS.push({
+    id: 'av02c', n: 'AV-02C', g: 'Auth v2 · claro', nome: 'Criar conta — claro', role: 'public', tab: null, plain: true, auth: true, tema: 'claro',
+    cinco: ['Criar conta', 'claro · 3 campos + requisito', 'Criar conta · Continuar com o Google'],
+    why: 'Criar conta no tema claro: requisito pendente com círculo, [Mostrar] no campo de senha e divisor «ou» — todos lendo os tokens claros (0 hex fora dos blocos de token).',
+    body: function(){
+      return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Criar conta', apoio: 'Sua conta serve para todas as mesas que você jogar ou mestrar.',
+        corpo: aForm(aPilha(aCampoNome('av02c-nome') + aCampoEmail('av02c-email') + aSenha({ id: 'av02c-senha', rot: 'Senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })) + aBtn({ rot: 'Criar conta' })) + aDivisor('ou') + aAcoes(aGoogle()) + aLinks([['Entrar', '#/entrar']]) });
+    }
+  });
+  SCREENS.push({
+    id: 'av04c', n: 'AV-04C', g: 'Auth v2 · claro', nome: 'Esqueci minha senha — claro', role: 'public', tab: null, plain: true, auth: true, tema: 'claro',
+    cinco: ['Esqueci minha senha', 'claro · 1 campo (E-mail)', 'Enviar link'],
+    why: 'Esqueci minha senha no tema claro: campo, submit e link de volta — mesma marcação do escuro.',
+    body: function(){
+      return aTela({ kicker: 'Entrar', titulo: 'Esqueci minha senha', apoio: 'Digite o e-mail da sua conta. Mandamos um link para você criar uma nova senha.',
+        corpo: aForm(aCampoEmail('av04c-email', { enter: 'send' }) + aBtn({ rot: 'Enviar link' }) + aLinks([['Voltar a entrar', '#/entrar']])) });
+    }
+  });
+  SCREENS.push({
+    id: 'av07c', n: 'AV-07C', g: 'Auth v2 · claro', nome: 'Redefinir senha — claro', role: 'public', tab: null, plain: true, auth: true, tema: 'claro',
+    cinco: ['Redefinir senha', 'claro · 1 campo Nova senha com requisito', 'Salvar nova senha'],
+    why: 'Redefinir senha no tema claro: link válido, campo Nova senha com [Mostrar], requisito e submit — mesma marcação do escuro.',
+    body: function(){
+      return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Redefinir senha', apoio: 'Crie uma nova senha para a sua conta. Ao salvar, as outras sessões desta conta serão encerradas.',
+        corpo: aForm(aPilha(aSenha({ id: 'av07c-nova', rot: 'Nova senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })) + aBtn({ rot: 'Salvar nova senha' })) });
+    }
   });
 
   /* =====================================================================

@@ -108,19 +108,38 @@ O que muda entre Mestre e Jogador é **a ação dentro da aba** (botões de mest
 ### 2.1 Raiz (fora do shell)
 
 ```
-ENTRADA — sem barra de abas
+ENTRADA — sem barra de abas (Auth v2 — U1/U3; C24…C32 no DS, AV-01…AV-10)
 ┌───────────────────────────────────────────────────────────────────────────┐
 │  /  (roteador de entrada: consulta GET /api/auth/status e a sessão)       │
 │   ├── sem sessão + setupRequired=true ──► /primeiro-acesso                │
 │   ├── sem sessão + setupRequired=false ─► /entrar                         │
 │   └── com sessão ───────────────────────► /campanhas                      │
 │                                                                           │
+│  AUTH V2 — telas públicas de conta                                        │
+│  /entrar ──┬─[Continuar com o Google]─► accounts.google.com ─►            │
+│            │   /api/auth/google/callback ─► voltar | /campanhas           │
+│            ├─[Entrar][200 + cookie mestral_sid]──► /campanhas             │
+│            │   (ou ?voltar= interno; externo/`//` é descartado)           │
+│            ├─[Criar conta]─────────────► /criar-conta                     │
+│            ├─[Esqueci minha senha]─────► /esqueci-senha                   │
+│            └─?motivo=sessao|senha|saiu|configurada|confirmado             │
+│              ?erro=google_*  ·  ?voltar=/convite/:token                   │
+│  /criar-conta ─────────[202 sempre]──► /criar-conta/enviado (vale 24 h)   │
+│  /esqueci-senha ───────[202 sempre]──► /esqueci-senha/enviado (30 min)    │
+│  /confirmar-email?token=… ─[200]──► /campanhas (ou voltar)                │
+│       └─ expirado/usado → «Não deu para confirmar este e-mail»            │
+│  /redefinir-senha?token=… ─[200]──► /entrar?motivo=senha                  │
+│       ├─ sem token → «Link incompleto» · expirado/usado → «Este link não vale mais»
 │  /primeiro-acesso ──[201]──► /campanhas                                   │
-│  /entrar ───────────[200]──► /campanhas ──(voltarPara=convite)──► /convite│
-│  /convite/:token ──► /convite/:token/aceitar ──[201]──► /c/:id/mesa      │
-│  /redefinir-senha?token=… ──[200]──► /campanhas                           │
-│  /licenca (pública, sem login; link no rodapé de /campanhas, na Ajuda e  │
-│            no detalhe do Catálogo)                                        │
+│       └─ 409 setup_closed → /entrar?motivo=configurada                    │
+│  /convite/:token ──► /convite/:token/aceitar ──[201]──► /c/:id/mesa       │
+│       ├─ sem sessão: [Aceitar convite] · [Já tenho conta — entrar]        │
+│       │   → /entrar?voltar=/convite/:token                                │
+│       └─ com sessão: «Conectado como {nome} ({e-mail}).»                  │
+│           + [Entrar nesta mesa]                                            │
+│  /trocar-senha (autenticada; Ajuda → Sua conta) ──[200]──► /campanhas     │
+│       └─ sem sessão → /entrar?voltar=/trocar-senha                        │
+│  /licenca · /privacidade · /termos (públicas, sem login; /documentos é o índice)
 │                                                                           │
 │  /campanhas ──(abrir)──► /c/:campanhaId/mesa                              │
 │       ├── Criar campanha (nome só) ──► /c/:id/mesa                        │
@@ -128,6 +147,22 @@ ENTRADA — sem barra de abas
 │                               └─[200 deduped]──► /c/:existente/mesa       │
 └───────────────────────────────────────────────────────────────────────────┘
 ```
+
+**Rotas públicas de conta (Auth v2 — decisão do U1, aplicada aos artefatos pelo U3):**
+
+| Rota | Tela | Papel | Observação |
+|---|---|---|---|
+| `/entrar` | AV-01 · Entrar na mesa | público | Google (1º alvo) + e-mail/senha; `?motivo=`, `?erro=google_*`, `?voltar=` interno |
+| `/criar-conta` | AV-02 · Criar conta | público | 3 campos (Seu nome, E-mail, Senha) + requisito 10+; 202 **sempre** → `/criar-conta/enviado` |
+| `/criar-conta/enviado` | AV-03 · Verifique seu e-mail (cadastro) | público | link vale **24 h**; reenvio com cooldown; [Trocar e-mail] · [Já tenho conta — entrar] |
+| `/esqueci-senha` | AV-04 · Esqueci minha senha | público | 1 campo; 202 sempre → `/esqueci-senha/enviado` |
+| `/esqueci-senha/enviado` | AV-05 · Verifique seu e-mail (nova senha) | público | link vale **30 min**; [Usei outro e-mail] · [Voltar a entrar] |
+| `/confirmar-email?token=…` | AV-06 · Confirmar e-mail | público (deep link) | confirma e cai em `/campanhas` (ou `voltar`) com «E-mail confirmado.»; expirado/usado → estado próprio; sem token → «Link incompleto» |
+| `/redefinir-senha?token=…` | AV-07 · Redefinir senha | público (deep link) | 1 campo Nova senha; sem token → «Link incompleto»; expirado/usado → «Este link não vale mais» (sem campos de senha); sucesso → `/entrar?motivo=senha` |
+| `/primeiro-acesso` | AV-08 · Setup do 1º mestre | só com `setupRequired=true` | **sem** Google; kicker «Primeiro acesso» (sai «· 0 usuários»); 409 → `/entrar?motivo=configurada` |
+| `/convite/:token` · `/convite/:token/aceitar` | AV-09 · Convite (prévia + aceite) | público | aceite com Google + 3 campos; `409 email_taken` mantém o convite e devolve `/entrar?voltar=/convite/:token`; com sessão, a prévia diz «Conectado como…» + [Entrar nesta mesa] |
+| `/trocar-senha` | AV-10 · Trocar senha | autenticado | Ajuda → Sua conta → [Trocar senha]; conta só-Google sem campos; sem sessão → `/entrar?voltar=/trocar-senha`; `/redefinir-senha` **não** mostra mais troca de senha logado |
+| `/licenca` · `/privacidade` · `/termos` · `/documentos` | licença, privacidade, termos e índice | público | páginas públicas sem login (LGPD/SRD); links no rodapé das telas de auth e de campanhas |
 
 ### 2.2 Shell da campanha — `/c/:campanhaId/*`
 
@@ -283,15 +318,19 @@ BANNERS TRANSVERSAIS (abaixo do cabeçalho, acima do conteúdo; nunca bloqueiam)
 
 | Rota | Tela | Papel |
 |---|---|---|
-| `/primeiro-acesso` | Setup do mestre: Sua mesa começa aqui (Nome, E-mail, Senha ≥10, «Criar conta de mestre») | só quando 0 usuários |
-| `/entrar` | Entrar (E-mail, Senha, «Esqueci — preciso de um código do mestre» → `/redefinir-senha`) | público |
-| `/redefinir-senha` | Código + nova senha; sem token → instrução («peça ao mestre em Campanha → Membros») | público |
-| `/convite/:token` → `/convite/:token/aceitar` | Prévia (nome da mesa, papel jogador, validade, «Já tenho conta — entrar») e aceite (Nome, E-mail, Senha; «O convite cria uma conta nova nesta mesa») | público |
+| `/primeiro-acesso` | Setup do mestre (AV-08): Sua mesa começa aqui (Seu nome, E-mail, Senha ≥10 com [Mostrar] e requisito; «Criar conta de mestre»; **sem Google**) | só quando `setupRequired=true` |
+| `/entrar` | Entrar na mesa (AV-01): **Continuar com o Google** (1º alvo) · divisor «ou entre com e-mail e senha» · E-mail + Senha com [Mostrar] · [Entrar] · [Esqueci minha senha] · [Criar conta] · [Voltar ao convite] (`?voltar=`) | público |
+| `/criar-conta` · `/criar-conta/enviado` | Criar conta (AV-02: 3 campos + requisito) → Verifique seu e-mail (AV-03: link 24 h, Reenviar, Trocar e-mail, Já tenho conta — entrar) | público |
+| `/esqueci-senha` · `/esqueci-senha/enviado` | Esqueci minha senha (AV-04: 1 campo) → Verifique seu e-mail (AV-05: link 30 min, Reenviar, Usei outro e-mail, Voltar a entrar) | público |
+| `/confirmar-email?token=…` | Confirmar e-mail (AV-06): carregando → sucesso → campanhas; expirado/usado → «Não deu para confirmar este e-mail»; sem token → «Link incompleto» | público (deep link) |
+| `/redefinir-senha?token=…` | Redefinir senha (AV-07): Nova senha + [Mostrar] + requisito → `/entrar?motivo=senha`; sem token → «Link incompleto»; expirado/usado → «Este link não vale mais» | público (deep link) |
+| `/convite/:token` → `/convite/:token/aceitar` | Prévia (mesa, papel, validade, «Já tenho conta — entrar»; com sessão «Conectado como…» + [Entrar nesta mesa]) e aceite (AV-09: Nome, E-mail, Senha com [Mostrar] + requisito · [Aceitar convite e entrar] · divisor «ou» · Google · [Já tem conta? Entrar]) | público |
+| `/trocar-senha` | Trocar senha (AV-10): Senha atual + Nova senha com [Mostrar] e requisito; conta só-Google sem campos; em Ajuda → Sua conta | autenticado |
 | `/licenca` | Licença e créditos (SRD 5.2.1, CC BY 4.0, atribuição) | público |
 | `/campanhas` | Minhas campanhas: cartões (nome, papel, status, selo «Arquivada»), **Criar campanha** (nome só), **Importar campanha**, conta («Léo · e-mail · **Sair**»), link Licença | autenticado |
 | `/campanhas/importar` | Importar: escolher arquivo ≤ 8 MiB, o que acontece (campanha **nova**, importador **mestre**, membros sem conta ignorados), «Importar» → resumo + Abrir | autenticado |
 
-**Sair:** único lugar = `/campanhas` (conta). Sair limpa o que está guardado no aparelho e a fila; se há N itens na fila, avisa antes [V 00 §5.8]. Não existe tela de troca de senha autenticada [V lacuna 00 §8] e ela **não é desenhada**.
+**Sair:** único lugar = `/campanhas` (conta). Sair limpa o que está guardado no aparelho e a fila; se há N itens na fila, avisa antes [V 00 §5.8]. A troca de senha autenticada existe desde o Auth v2 em `/trocar-senha` (AV-10, Ajuda → Sua conta); `/redefinir-senha` passou a ser só o deep link do e-mail (com token).
 
 ---
 
@@ -382,7 +421,10 @@ O estado ao vivo «puxa» para a Mesa: `hp` e eventos `combat` no feed têm atal
 | **Jogador (retorno)** | `/entrar` → `/campanhas` (cartões com papel; «Arquivada» quando for o caso) → cartão → **`/c/:id/mesa`** | sempre abre na Mesa (é onde a noite está); a Ficha fica a 1 toque |
 | **Mestre (retorno)** | `/entrar` → `/campanhas` → cartão → **`/c/:id/mesa`** | idem; o «?» está a 1 toque |
 | **Importador** (qualquer autenticado) | `/campanhas` → **Importar campanha** → `/campanhas/importar` → `201` → **`/c/:novoId/mesa`** como Mestre (dedupe → campanha existente) | importação sempre cria campanha nova e o importador é mestre [V 00 §5.7] |
-| **Jogador com código de reset** | `/redefinir-senha?token=…` → sessão nova → `/campanhas` → Mesa | o código é entregue por fora pelo mestre [V 00 §2.17]; a sessão nova já cai logada |
+| **Recuperação de senha (link do e-mail)** | `/entrar` → [Esqueci minha senha] → `/esqueci-senha` → `/esqueci-senha/enviado` → link do e-mail → `/redefinir-senha?token=…` → `/entrar?motivo=senha` → `/campanhas` → Mesa | o link é a prova de posse do e-mail; vale 30 min e uma vez só; a resposta é uniforme (não denuncia conta). O código do mestre (Campanha → Membros) segue aceito como token legado |
+| **Cadastro novo (e-mail e senha)** | `/entrar` → [Criar conta] → `/criar-conta` → `/criar-conta/enviado` → link do e-mail → `/confirmar-email?token=…` → `/campanhas` (ou `voltar`) | resposta uniforme para e-mail novo e existente; o link confirma o e-mail e abre a sessão |
+| **Entrada pelo Google** | `/entrar` (ou `/criar-conta`, `/convite/:token/aceitar`) → [Continuar com o Google] → `accounts.google.com` → `/api/auth/google/callback` → `voltar` interno | redirect de topo, sem popup e sem script de terceiros; `voltar` externo/`//` é descartado |
+| **Conta que quer trocar a senha** | Ajuda → Sua conta → [Trocar senha] → `/trocar-senha` → `/campanhas` | tela autenticada; conta só-Google não tem campos e é mandada para «Esqueci minha senha» |
 | **Qualquer pessoa** | `/licenca` (pública) | licença CC BY 4.0 acessível sem login [V 00 §5.9] |
 | **Sessão expirada / revogada (4401)** | qualquer tela → `/entrar?motivo=sessao` («Sua sessão expirou. Entre de novo.»); se havia fila, avisa «N itens guardados serão perdidos ao sair» antes de limpar [D/ V 00 §5.8] | não há estado «meio logado» |
 
@@ -398,9 +440,15 @@ Cache disponível offline [V 00 §5.8]: `GET /api/campaigns` e `GET /api/campaig
 
 | Tela | Vazio | Carregando | Erro | Offline |
 |---|---|---|---|---|
-| `/primeiro-acesso` | n/a (se `setupRequired:false` → `/entrar` com «A mesa já está configurada — entre com sua conta») | esqueleto dos 3 campos enquanto `auth/status` responde; botão desabilitado | validação local (nome 2–80, e-mail, senha 10–200); `409 setup_closed` → vira «Entrar»; `429` → espere; falha de rede → «Não consegui falar com o servidor» | «Para configurar a mesa, conecte-se à internet» (não cacheada) |
-| `/entrar` | n/a; links: «Redefinir senha» e «Voltar ao convite» (se veio de um) | esqueleto; botão «Entrando…» | `401 invalid_credentials` → «E-mail ou senha não conferem» (`role=alert`); `429` → «Muitas tentativas. Tente de novo em N s»; campos vazios → local | «Entrar precisa de conexão» (sem sessão não há cache de entrada) |
-| `/redefinir-senha` | sem token → instrução: «Peça ao mestre o código (Campanha → Membros)» + campos Código e Nova senha | esqueleto; «Enviando…» | `404 reset_invalid` → «Código inválido ou expirado. Peça um novo ao mestre»; `429` (10/min) → espere; senha < 10 → campo | «Redefinir senha precisa de conexão» |
+| `/primeiro-acesso` (AV-08) | n/a (se `setupRequired=false` → `/entrar?motivo=configurada`) | esqueleto dos 3 campos enquanto `auth/status` responde; botão «Criando conta…» desabilitado | validação local (nome 2–80, e-mail, senha ≥ 10); `409 setup_closed` → `/entrar?motivo=configurada`; `429` → espere; rede → «Não consegui falar com o servidor agora. Tente de novo em instantes.» | «Para configurar a mesa, conecte-se à internet.» |
+| `/entrar` (AV-01) | n/a; links [Esqueci minha senha], [Criar conta] e [Voltar ao convite] (só com `?voltar=`) | esqueleto do cartão; «Entrando…» (campos + Google desabilitados) ou «Abrindo o Google…» | erro de campo inline; `401` → alerta «Não foi possível entrar» + «E-mail ou senha não conferem. Confira e tente de novo.»; `403` → aviso «Falta confirmar seu e-mail» + [Reenviar link de ativação]; `429` → «Muitas tentativas. Aguarde N s e tente de novo.»; `?erro=google_*` → 5 textos; `?motivo=` → faixa `role=status` | «Entrar precisa de conexão. Tente de novo quando o sinal voltar.» + [Tentar de novo]; Google: «Continuar com o Google precisa de conexão.» sem navegar |
+| `/criar-conta` (AV-02) | n/a — formulário limpo; requisito em círculo vazio | esqueleto; «Criando conta…» | erro de campo (nome 2–80, e-mail, senha ≥ 10) com foco no 1º inválido; `429`; rede → «Não consegui criar sua conta agora. Tente de novo em instantes.» | «Criar conta precisa de conexão. Tente de novo quando o sinal voltar.» |
+| `/criar-conta/enviado` (AV-03) | n/a — confirmação com o e-mail ecoado (some após F5) | «Reenviando…» | `429` no reenvio → «Espere N s para pedir outro link.»; sucesso → «Link enviado de novo. Confira sua caixa de entrada.» | «Reenviar link precisa de conexão.» |
+| `/esqueci-senha` (AV-04) | n/a — 1 campo | esqueleto; «Enviando…» | erro de campo (vazio/formato); `429`; rede → «Não consegui enviar o link agora. Tente de novo em instantes.» | «Enviar o link precisa de conexão.» |
+| `/esqueci-senha/enviado` (AV-05) | n/a — copy condicional («Se existir uma conta com…») | «Reenviando…» | `429`; sucesso → «Se a conta existir, o link foi enviado de novo.» | «Reenviar link precisa de conexão.» |
+| `/confirmar-email` (AV-06) | sem token → «Link incompleto» + [Ir para Entrar] | esqueleto + `aria-busy` + «Confirmando seu e-mail…» | `token` inválido/expirado/usado → «Não deu para confirmar este e-mail» + [Ir para Entrar] · [Criar conta de novo]; rede/5xx → [Tentar de novo] | «Confirmar e-mail precisa de conexão. Abra o link de novo quando a internet voltar.» |
+| `/redefinir-senha` (AV-07) | sem token → «Link incompleto» + [Pedir novo link] · [Voltar a entrar]; expirado/usado → «Este link não vale mais» (sem campos) | «Conferindo o link…» (esqueleto + `aria-busy`); «Salvando…» | senha < 10 inline; `429`; rede → «Não consegui salvar a nova senha agora. Tente de novo em instantes.» | «Redefinir senha precisa de conexão.» + [Tentar de novo] no carregamento do link |
+| `/trocar-senha` (AV-10) | conta só-Google → mensagem + [Ir para Esqueci minha senha] (sem campos) | «Salvando…» | «Senha atual incorreta.» inline + foco; nova < 10; `429` | «Trocar senha precisa de conexão.» |
 | `/convite/:token` (prévia) | sem token → «Link de convite incompleto. Peça um novo ao mestre» | esqueleto do cartão (mesa, papel, validade) | `404 invite_invalid` → «Este convite não vale mais (expirou, foi usado ou foi revogado). Peça um novo link ao mestre» + «Já tenho conta — entrar» | «O convite precisa de conexão para ser conferido» (não cacheado) |
 | `/convite/:token/aceitar` | n/a | «Criando sua conta…» | `409 email_taken` → «Este e-mail já tem conta. Use Entrar e peça um novo convite ao mestre»; `404 invite_invalid` (venceu no meio — servidor desfaz o usuário) → mesma mensagem da prévia; `429`; validação local | «O aceite precisa de conexão» |
 | `/licenca` | n/a | esqueleto do texto | «Não consegui carregar a licença agora» + «Tentar de novo» | «Licença e créditos precisa de conexão» (rota fora do cache) |
@@ -633,10 +681,14 @@ Regra de posição: **título e estado no topo** (fixos); **ação principal no 
 |---|---|---|
 | `/` | roteador de entrada (§2.1) | todos |
 | `/primeiro-acesso` | Setup do mestre | somente 0 usuários |
-| `/entrar` | Login | público |
-| `/redefinir-senha` (`?token=`) | Redefinir senha | público |
-| `/convite/:token` · `/convite/:token/aceitar` | Prévia e aceite | público |
-| `/licenca` | Licença e créditos | público |
+| `/entrar` (`?motivo=`, `?erro=`, `?voltar=`) | Entrar na mesa (AV-01) | público |
+| `/criar-conta` · `/criar-conta/enviado` | Criar conta (AV-02) · Verifique seu e-mail (AV-03) | público |
+| `/esqueci-senha` · `/esqueci-senha/enviado` | Esqueci minha senha (AV-04) · Verifique seu e-mail (AV-05) | público |
+| `/confirmar-email` (`?token=`) | Confirmar e-mail (AV-06) | público (deep link) |
+| `/redefinir-senha` (`?token=`) | Redefinir senha (AV-07) | público (deep link) |
+| `/convite/:token` · `/convite/:token/aceitar` | Prévia e aceite (AV-09) | público |
+| `/trocar-senha` | Trocar senha (AV-10) | autenticado |
+| `/licenca` · `/privacidade` · `/termos` · `/documentos` | Licença e créditos · Privacidade · Termos · índice de documentos | público |
 | `/campanhas` · `/campanhas/importar` | Minhas campanhas · Importar | autenticado |
 | `/c/:id/mesa` | **Mesa** (aba 1; padrão ao abrir a campanha) | membro |
 | `/c/:id/ficha` · `/ficha/novo` · `/ficha/:fid` · `/ficha/:fid/editar` | **Ficha** (aba 2) + 2º nível | membro (editar: dono/mestre) |

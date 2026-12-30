@@ -148,6 +148,18 @@
   --z-dialogo: 50;
   --z-toast: 60;
   --z-splash: 70;
+
+  /* ---------- AUTH V2 (U2) — 10 tokens novos (C24, C25) ---------- */
+  --largura-auth-cartao: 440px;
+  --cor-google-fundo: #131314;
+  --cor-google-fundo-hover: #1f1f20;
+  --cor-google-fundo-press: #2a2a2b;
+  --cor-google-borda: #8e918f;
+  --cor-google-texto: #e3e3e3;
+  --cor-google-azul: #4285f4;
+  --cor-google-verde: #34a853;
+  --cor-google-amarelo: #fbbc05;
+  --cor-google-vermelho: #ea4335;
 }
 
 /* =====================================================================
@@ -212,6 +224,13 @@ html[data-tema="claro"]{
   --sombra-1: 0 1px 2px rgba(60,45,20,.16);
   --sombra-2: 0 6px 16px rgba(60,45,20,.20);
   --sombra-3: 0 16px 40px rgba(60,45,20,.24);
+
+  /* ---------- AUTH V2 (U2) — 5 tokens com sobrescrita no claro (C25) ---------- */
+  --cor-google-fundo: #ffffff;
+  --cor-google-fundo-hover: #f8f9fa;
+  --cor-google-fundo-press: #eef0f1;
+  --cor-google-borda: #747775;
+  --cor-google-texto: #1f1e1e;
 }
 
 /* =====================================================================
@@ -1120,6 +1139,245 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
   .ms-splash, .ms-splash .ms-marca, .ms-splash.is-saindo{ animation: none; }
 }
 
+/* =========================================================================
+   AUTH V2 (U2) — C17 extras + C24…C32 · copiado de ux/14-auth-ui/css/auth-ui.css
+   ========================================================================= */
+.ms-esqueleto--campo{ height: var(--alvo-campo); border-radius: var(--raio-md); width: 100%; }
+.ms-esqueleto--botao{ height: 48px; border-radius: var(--raio-md); width: 100%; }
+
+/* =========================================================================
+   C24 · TELA + CARTÃO DE AUTH  [NOVO — DS/U2]
+   -------------------------------------------------------------------------
+   Um só DOM nos dois viewports (U1 §2): no 360 a tela é plana sobre
+   --cor-fundo (a marca vive no cabeçalho, 56 px); em >= 720 px a marca
+   desce para o topo do cartão (centrado, --largura-auth-cartao 440 px)
+   e o cabeçalho guarda só o controle de tema. A marca nunca aparece 2×.
+   ========================================================================= */
+.ms-auth{ display: flex; flex-direction: column; min-height: 100dvh; background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size; }
+
+.ms-auth-topo{
+  display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3);
+  min-height: var(--altura-cabecalho); padding: 0 var(--esp-4);
+  background: var(--cor-fundo); border-bottom: 1px solid var(--cor-linha);
+}
+.ms-auth-topo__marca{ display: inline-flex; align-items: center; gap: var(--esp-2); min-height: var(--alvo-min); color: var(--cor-texto); text-decoration: none; }
+.ms-auth-topo__simbolo{
+  width: 24px; height: 24px; flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-auth-topo__nome{ font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo); line-height: 1; letter-spacing: -.01em; }
+.ms-auth-topo__tema{ margin-left: auto; color: var(--cor-texto-2); }
+.ms-auth-topo__tema:hover{ color: var(--cor-texto); background: var(--cor-superficie-1); }
+
+.ms-auth__principal{ flex: 1 1 auto; width: 100%; padding: var(--esp-4) var(--esp-4) var(--esp-4); }
+.ms-auth__cartao{ width: 100%; max-width: var(--largura-auth-cartao); margin: 0 auto; display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__marca{ display: none; align-items: center; gap: var(--esp-2); align-self: flex-start; margin-bottom: var(--esp-1); } /* só em >= 720 px */
+.ms-auth__marca-simbolo{
+  width: 32px; height: 32px; flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-auth__marca-nome{
+  font-family: var(--fonte-titulo); font-size: var(--t-xl); font-weight: var(--peso-maximo); line-height: 1;
+  letter-spacing: -.01em; color: var(--cor-texto);
+}
+.ms-auth__req{ display: flex; flex-direction: column; gap: 2px; }
+.ms-auth__rodape{ margin: var(--esp-3) auto 0; width: 100%; max-width: var(--largura-auth-cartao); text-align: center; }
+
+/* peças de texto do cartão */
+.ms-auth__kicker{
+  margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte);
+  letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-primaria);
+}
+.ms-auth__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); letter-spacing: -.01em; color: var(--cor-texto); text-wrap: balance;
+  outline: none;                                       /* h1 recebe foco programático (tabindex=-1), não é controle */
+}
+.ms-auth__titulo:focus-visible{ outline: none; }
+.ms-auth__apoio{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-auth__apoio b{ color: var(--cor-texto); font-weight: var(--peso-forte); overflow-wrap: anywhere; }
+.ms-auth__cabeca{ display: flex; flex-direction: column; gap: 6px; }
+
+/* formulário */
+.ms-auth__form{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__pilha{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__links{ display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.ms-auth__links--linha{ flex-direction: row; flex-wrap: wrap; gap: 0 var(--esp-4); }
+.ms-auth__linha{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--esp-2); }
+.ms-auth__linha > span{ font-size: var(--t-sm); color: var(--cor-texto-2); }
+
+/* >= 720 px: em container query sobre a própria tela (.ms-auth) — o quadro do
+   catálogo (360/1280) tem largura própria, então a moldura responde à largura da
+   TELA, não à da janela. Em página standalone o container é a viewport. */
+@container (min-width: 720px){
+  .ms-auth-topo__marca{ display: none; }
+  .ms-auth__principal{ padding: var(--esp-4) var(--esp-5) var(--esp-3); display: flex; flex-direction: column; align-items: center; }
+  .ms-auth__cartao{
+    background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg);
+    box-shadow: var(--sombra-2); padding: var(--esp-5); gap: var(--esp-3);
+  }
+  .ms-auth__marca{ display: inline-flex; }
+  .ms-auth__titulo{ font-size: var(--t-3xl); line-height: 1.15; }
+  .ms-auth__rodape{ margin-top: var(--esp-2); }
+  .ms-auth__links{ flex-direction: row; flex-wrap: wrap; gap: 0 var(--esp-4); }
+  .ms-auth__req{ flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 var(--esp-2); }
+  .ms-req-senha__nota{ padding-left: 0; }
+}
+
+/* =========================================================================
+   C25 · BOTÃO «CONTINUAR COM O GOOGLE»  [NOVO]
+   -------------------------------------------------------------------------
+   Diretrizes Google Identity (botão «outlined»): fundo/borda/texto fixados
+   pela marca nos dois temas (tokens --cor-google-*); G em 4 cores oficiais
+   (sprite #i-google, inline — zero requisição externa); raio 4 px
+   (--raio-xs) como no asset oficial; altura 48 (alvo do DS; a diretriz
+   exige ≥ 40); rótulo único «Continuar com o Google» (U1 §0).
+   ========================================================================= */
+.ms-btn-google{
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-3);
+  width: 100%; min-height: var(--alvo-campo); padding: 0 var(--esp-4); margin: 0;
+  background: var(--cor-google-fundo); border: 1px solid var(--cor-google-borda);
+  border-radius: var(--raio-xs); color: var(--cor-google-texto);
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-medio); line-height: 1.1;
+  letter-spacing: .01em; text-align: center; text-decoration: none; white-space: nowrap;
+  cursor: pointer; user-select: none;
+  transition: background-color var(--dur-rapida) var(--ease-padrao), border-color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-btn-google__g{ width: 20px; height: 20px; flex: none; }
+.ms-btn-google__g .g-azul{ fill: var(--cor-google-azul); }
+.ms-btn-google__g .g-verde{ fill: var(--cor-google-verde); }
+.ms-btn-google__g .g-amarelo{ fill: var(--cor-google-amarelo); }
+.ms-btn-google__g .g-vermelho{ fill: var(--cor-google-vermelho); }
+.ms-btn-google:hover:not(:disabled):not([aria-disabled="true"]){ background: var(--cor-google-fundo-hover); }
+.ms-btn-google:active:not(:disabled):not([aria-disabled="true"]){ background: var(--cor-google-fundo-press); transform: translateY(1px); }
+.ms-btn-google:disabled, .ms-btn-google[aria-disabled="true"]{
+  background: var(--cor-superficie-2); border: 1px dashed var(--cor-linha-forte);
+  color: var(--cor-texto-desabilitado); cursor: not-allowed; transform: none;
+}
+.ms-btn-google:disabled .ms-btn-google__g, .ms-btn-google[aria-disabled="true"] .ms-btn-google__g{ opacity: .45; }
+
+/* =========================================================================
+   C26 · CAMPO DE SENHA COM MOSTRAR/OCULTAR  [NOVO — deriva C2]
+   -------------------------------------------------------------------------
+   O botão é TEXTO («Mostrar» / «Ocultar», 13 px/600, --cor-texto-2) com
+   alvo 44×44 dentro do campo; aria-label «Mostrar senha»/«Ocultar senha»
+   + aria-pressed; type="button" (nunca submete).
+   ========================================================================= */
+.ms-campo-senha .ms-campo__entrada{ padding-right: 84px; }
+.ms-campo-senha__alternar{
+  position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: var(--alvo-min); min-height: var(--alvo-min); padding: 0 var(--esp-2); margin: 0;
+  border: 0; border-radius: var(--raio-sm); background: transparent; color: var(--cor-texto-2);
+  font-family: var(--fonte-ui); font-size: var(--t-sm); font-weight: var(--peso-forte); line-height: 1;
+  white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-rapida) var(--ease-padrao), color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-campo-senha__alternar:hover{ background: var(--cor-superficie-3); color: var(--cor-texto); }
+.ms-campo-senha__alternar[aria-pressed="true"]{ color: var(--cor-primaria); }
+.ms-campo-senha__alternar:disabled{ color: var(--cor-texto-desabilitado); cursor: not-allowed; }
+
+/* =========================================================================
+   C27 · LISTA DE REQUISITOS DE SENHA  [NOVO]
+   -------------------------------------------------------------------------
+   U1 §5 / AX-22: UMA regra (10 caracteres; sem símbolo/número/maiúscula;
+   sem medidor de força). O componente reproduz a frase do U1 em 2 partes:
+   item de requisito + nota «Pode ser uma frase.». Estado: círculo vazio →
+   ✓ (forma muda, não só a cor).
+   ========================================================================= */
+.ms-req-senha{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ms-req-senha__item{ display: flex; align-items: flex-start; gap: var(--esp-2); font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); }
+.ms-req-senha__icone{ width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--cor-texto-3); }
+.ms-req-senha__item.is-ok{ color: var(--cor-texto); }
+.ms-req-senha__item.is-ok .ms-req-senha__icone{ color: var(--cor-sucesso); }
+.ms-req-senha__nota{ margin: 0; padding-left: 24px; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); }
+
+/* =========================================================================
+   C28 · ALERTA INLINE DE ERRO  [NOVO — contrato sobre o C18]
+   -------------------------------------------------------------------------
+   role="alert" (1 por erro de ação), tabindex="-1" → recebe foco depois do
+   erro (AX-04); título em 1 linha + texto com o que fazer + ação opcional
+   (.ms-alerta__acao). Variantes: --aviso (conta não ativada), --info.
+   ========================================================================= */
+.ms-alerta--auth{ gap: var(--esp-3); }
+.ms-alerta--auth .ms-alerta__titulo{ font-size: var(--t-md); line-height: var(--lh-titulo); }
+.ms-alerta__texto--unico{ font-size: var(--t-md); }
+.ms-alerta--auth .ms-alerta__acao{ margin-top: var(--esp-2); }
+.ms-alerta--auth .ms-alerta__acao .ms-btn{ min-height: var(--alvo-min); }
+
+/* =========================================================================
+   C29 · BANNER DE STATUS (motivo / sucesso / aviso / cooldown)  [NOVO]
+   -------------------------------------------------------------------------
+   role="status" (aria-live="polite") — nunca recebe foco; a mensagem de
+   motivo fica logo abaixo do h1 (U1 §1). Variante compacta (.ms-alerta--compacto)
+   para o «Link enviado de novo…» e o cooldown.
+   ========================================================================= */
+.ms-alerta--status{ border-left-width: 4px; }
+.ms-alerta--compacto{ padding: var(--esp-2) var(--esp-3); gap: var(--esp-2); }
+.ms-alerta--compacto .ms-alerta__icone{ width: 18px; height: 18px; }
+.ms-alerta--compacto .ms-alerta__texto{ font-size: var(--t-sm); }
+
+/* =========================================================================
+   C30 · BOTÃO-LINK  [NOVO — deriva C1 terciário]
+   -------------------------------------------------------------------------
+   Link de texto com alvo ≥ 44 (padding vertical, não só a linha do texto),
+   sublinhado sempre (não só no hover), cor de ação âmbar (10,10:1 / 5,11:1
+   no fundo; 9,32:1 / 5,99:1 no cartão — pares do DS). Serve para
+   «Esqueci minha senha», «Criar conta», «Voltar a entrar», «Trocar e-mail»…
+   ========================================================================= */
+.ms-btn-link{
+  display: inline-flex; align-items: center; min-height: var(--alvo-min); padding: 0 var(--esp-1); margin: 0;
+  border: 0; border-radius: var(--raio-xs); background: transparent; color: var(--cor-primaria);
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-medio); line-height: 1.3;
+  text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+  cursor: pointer;
+  transition: color var(--dur-rapida) var(--ease-padrao), background-color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-btn-link:hover{ color: var(--cor-primaria-hover); }
+.ms-btn-link:active{ color: var(--cor-primaria-pressionada); }
+.ms-btn-link--forte{ font-weight: var(--peso-forte); }
+.ms-btn-link--sm{ font-size: var(--t-sm); }
+.ms-btn-link--desabilitado, .ms-btn-link:disabled{ color: var(--cor-texto-desabilitado); cursor: not-allowed; text-decoration: none; }
+
+/* =========================================================================
+   C31 · ESTADO «ENVIANDO»  [NOVO — contrato sobre C1 + C17]
+   -------------------------------------------------------------------------
+   Regra do DS: botão = .is-carregando + aria-busy="true" + disabled, com
+   .ms-girando (aria-hidden) + texto de progresso («Entrando…»); o rótulo
+   de repouso não some do DOM — vai para .ms-sr (nome acessível estável).
+   Campos e o botão Google ficam disabled enquanto o envio corre (1 envio).
+   ========================================================================= */
+.ms-auth__enviando{ display: inline-flex; align-items: center; gap: var(--esp-2); }
+.ms-auth__enviando .ms-sr{ position: static !important; width: auto; height: auto; margin: 0; clip: auto; overflow: visible; }
+
+/* esqueleto do cartão (carregando inicial: status/me) */
+.ms-auth__esqueleto{ display: flex; flex-direction: column; gap: var(--esp-3); }
+
+/* =========================================================================
+   C32 · DIVISOR «ou»  [NOVO]
+   -------------------------------------------------------------------------
+   «ou entre com e-mail e senha» (AV-01) / «ou» (AV-02, AV-09): texto
+   centrado entre duas linhas de --cor-linha; o texto NÃO é aria-hidden
+   (é copy visível); as linhas são ::before/::after (decorativas).
+   ========================================================================= */
+.ms-auth-divisor{
+  display: flex; align-items: center; gap: var(--esp-3); margin: 0;
+  font-size: var(--t-sm); line-height: 1.4; color: var(--cor-texto-3); text-align: center;
+}
+.ms-auth-divisor::before, .ms-auth-divisor::after{ content: ""; flex: 1 1 0; height: 1px; background: var(--cor-linha); }
+.ms-auth-divisor span{ flex: 0 1 auto; min-width: 0; }
+
+
+/* =========================================================================
+   C1–C32 · ESTADOS CONGELADOS (SÓ DOCUMENTO DO DS) para C24…C32
+   ========================================================================= */
+.ms-btn-google.is-hover{ background: var(--cor-google-fundo-hover); }
+.ms-btn-google.is-pressionado{ background: var(--cor-google-fundo-press); transform: translateY(1px); }
+.ms-btn-link.is-hover{ color: var(--cor-primaria-hover); }
+.ms-btn-link.is-pressionado{ color: var(--cor-primaria-pressionada); }
+.ms-auth__esqueleto .ms-esqueleto{ animation: none; }
+
 </style>
 </head>
 <body>
@@ -1135,6 +1393,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
   <symbol id="i-handout" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h4"/></symbol>
   <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-circulo" viewBox="0 0 24 24"><path d="M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-seta-baixo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
@@ -1154,7 +1413,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
 <header class="ds-topo" id="topo">
   <p class="ds-kicker">Mestral RPG · Reconstrução UI-driven · Fase A (UX) · Card A5</p>
   <h1>Direção visual <em>«Vela e tinta»</em> — design system</h1>
-  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. <b>O escuro é o padrão</b>; o <b>tema claro</b> («papel ao sol») é opção do dispositivo e usa <b>os mesmos tokens</b>, sobrescritos em <code>[data-tema="claro"]</code> — ADR-0009. Aqui estão os <b><span data-total-tokens>100</span> tokens</b>, os <b><span data-total-componentes>23</span> componentes com todos os estados</b>, o <b>contraste AA medido nos dois temas</b> e os <b>alvos ≥ 44 px</b> que o frontend e os mockups (A6) vão consumir.</p>
+  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. <b>O escuro é o padrão</b>; o <b>tema claro</b> («papel ao sol») é opção do dispositivo e usa <b>os mesmos tokens</b>, sobrescritos em <code>[data-tema="claro"]</code> — ADR-0009. Aqui estão os <b><span data-total-tokens>100</span> tokens</b>, os <b><span data-total-componentes>23</span> componentes com todos os estados</b>, o <b>contraste AA medido nos dois temas</b> os <b>alvos ≥ 44 px</b> e os <b>9 componentes do Auth v2</b> (C24–C32: cartão de auth, botão Google, campo de senha com revelar, requisitos, alerta, banner de status, botão-link, «enviando» e divisor) que o frontend e os mockups (A6) vão consumir.</p>
 
   <div class="ds-nota">
     <div>
@@ -1169,7 +1428,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
         <li><a href="#direcao">Direção</a> — a amostra 360×800 da Mesa e a paleta.</li>
         <li><a href="#contraste">Contraste AA</a> — razões <b>medidas no navegador</b>.</li>
         <li><a href="#alvos">Alvos</a> — medidas reais dos componentes (≥ 44 px).</li>
-        <li><a href="#componentes">Componentes</a> — 23 fichas com estados + anatomia (C22 = controle de tema; C23 = marca e splash).</li>
+        <li><a href="#componentes">Componentes</a> — 32 fichas com estados + anatomia (C22 = controle de tema; C23 = marca e splash; C24–C32 = Auth v2).</li>
         <li><a href="#tema">Tema claro</a> — tokens em 2.11, contraste nos dois temas em 3 e o C22/C23 em 5.</li>
       </ul>
     </div>
@@ -1178,7 +1437,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
       <p>Vem de <code>ux/03-arquitetura-informacao.md</code> (abas, ajuda, estados), <code>ux/04-wireframes</code> (P1–P7) e ADR-0001..0005. Folha em branco: nada da interface original foi olhado. Fase A: sem código de produção. A direção está em <code>decisoes/ADR-0006-direcao-visual.md</code> e o tema claro em <code>decisoes/ADR-0009-tema-claro.md</code>.</p>
     </div>
   </div>
-  <p class="ds-base">Data: 2026-12-29 · <span data-total-tokens>100</span> tokens (escuro = <code>:root</code>; claro = sobrescrita de 44 em <code>[data-tema="claro"]</code>) · <span data-total-componentes>23</span> componentes · seções: Direção · Tokens · Contraste AA · Alvos · Componentes · Como consumir · Verificação. · <b>Tema desta página:</b> use o alternador na barra fixa (padrão = escuro).</p>
+  <p class="ds-base">Data: 2026-12-29 · <span data-total-tokens>100</span> tokens (escuro = <code>:root</code>; claro = sobrescrita de 49 em <code>[data-tema="claro"]</code>) · <span data-total-componentes>23</span> componentes · seções: Direção · Tokens · Contraste AA · Alvos · Componentes · Como consumir · Verificação. · <b>Tema desta página:</b> use o alternador na barra fixa (padrão = escuro).</p>
 </header>
 
 <nav class="ds-nav" aria-label="Índice do design system">
@@ -1298,7 +1557,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
           <span class="ms-dock__item"><svg class="ms-icone" aria-hidden="true"><use href="#i-biblioteca"/></svg>Biblioteca</span>
         </div>
       </div>
-      <figcaption class="ds-fig__legenda"><b>Amostra 360×800</b> (1:1; só uma amostra de direção — as telas completas são do card A6). Os componentes usados aqui estão nas fichas C1–C23 (o tema troca a paleta, não o desenho).</figcaption>
+      <figcaption class="ds-fig__legenda"><b>Amostra 360×800</b> (1:1; só uma amostra de direção — as telas completas são do card A6). Os componentes usados aqui estão nas fichas C1–C32 (o tema troca a paleta, não o desenho).</figcaption>
     </figure>
 
     <div>
@@ -1335,7 +1594,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
 <section id="tokens" class="ds-secao" aria-labelledby="tokens-t">
   <h2 id="tokens-t">2 · Tokens — valores nomeados em CSS custom properties</h2>
   <p class="ds-p">Todos os valores vivem no <code>:root</code> deste arquivo (<b><span data-total-tokens>100</span> tokens</b>, contados pelo próprio JS). Componentes e mockups consomem <b>só tokens</b> — nenhum hex solto fora do <code>:root</code> (nem no tema claro). Nomes em pt-BR; <code>--esp-*</code> multiplica 4 px; <code>--t-*</code> é a escala tipográfica.</p>
-  <p class="ds-p"><b>Dois temas, os mesmos nomes:</b> o <code>:root</code> é o <b>escuro (padrão)</b>; <code>html[data-tema="claro"]</code> sobrescreve <b>44 dos 100 tokens</b> (cor e sombra — tipografia, espaço, raio, movimento, medidas e camadas são iguais nos dois). As tabelas 2.1–2.5 mostram os valores do <b>escuro</b>; a <a href="#tema-claro">2.11</a> lista a sobrescrita do <b>claro</b> lado a lado. Nenhum componente é duplicado — todo <code>.ms-*</code> lê os mesmos nomes.</p>
+  <p class="ds-p"><b>Dois temas, os mesmos nomes:</b> o <code>:root</code> é o <b>escuro (padrão)</b>; <code>html[data-tema="claro"]</code> sobrescreve <b>49 dos 110 tokens</b> (cor e sombra — tipografia, espaço, raio, movimento, medidas e camadas são iguais nos dois). As tabelas 2.1–2.5 mostram os valores do <b>escuro</b>; a <a href="#tema-claro">2.11</a> lista a sobrescrita do <b>claro</b> lado a lado. Nenhum componente é duplicado — todo <code>.ms-*</code> lê os mesmos nomes.</p>
 
   <h3 class="ds-sub">2.1 · Cor — superfícies e estrutura</h3>
   <div class="ds-tabela-rolagem">
@@ -1550,11 +1809,11 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
   </div>
   <p class="ds-p" style="font-size:var(--t-sm)">Ponto de virada mobile → desktop: <b>768 px</b> (o menor tablet em retrato). É uma <i>media query</i> fixa — CSS não aceita custom property em <code>@media</code> —, não um token.</p>
 
-  <h3 class="ds-sub" id="tema-claro">2.11 · Tema claro — sobrescrita dos mesmos tokens (44 de 100)</h3>
+  <h3 class="ds-sub" id="tema-claro">2.11 · Tema claro — sobrescrita dos mesmos tokens (49 de 110)</h3>
   <p class="ds-p">O tema claro não é um segundo design: é o bloco <code>html[data-tema="claro"]{ … }</code> no topo deste arquivo, com os <b>mesmos nomes</b> do <code>:root</code> (escuro = padrão). Muda só cor e sombra: <b>papel quente</b> no lugar da tinta (fundo <code>#ece3d0</code> → cartão <code>#faf5e9</code> → campo <code>#fffcf4</code> → pressionado <code>#e4d9c1</code>), tinta escura no lugar do pergaminho, <b>âmbar fundo</b> <code>#82540a</code> (o âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel: só 1,73:1) com texto <code>#fffdf7</code>, luar profundo <code>#1f5f99</code> no foco, trio semântico em tons escuros sobre fundos tingidos claros e os 6 participantes em tons profundos. Hover/pressionado do primário escurecem (em vez de clarear) e o destrutivo é o mesmo lacre <code>#b23a31</code>. Aplicação: <code>data-tema="claro"</code> no <code>&lt;html&gt;</code>, antes do paint, só por escolha do dispositivo (C22, ADR-0009).</p>
   <div class="ds-tabela-rolagem">
     <table class="ds-tabela">
-      <caption>Tokens sobrescritos em <code>html[data-tema="claro"]</code> — 44 de 100 (os outros 56 são iguais nos dois temas)</caption>
+      <caption>Tokens sobrescritos em <code>html[data-tema="claro"]</code> — 49 de 110 (os outros 61 são iguais nos dois temas)</caption>
       <thead><tr><th>Token</th><th>Escuro (<code>:root</code>, padrão)</th><th>Claro (<code>[data-tema="claro"]</code>)</th><th>Uso</th></tr></thead>
       <tbody>
         <tr><td class="ds-token">--cor-fundo</td><td class="num">#12100d</td><td class="num">#ece3d0</td><td class="mut">Fundo do app</td></tr>
@@ -1608,19 +1867,40 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
 
 <!-- ============================================================ 3 · CONTRASTE -->
 <section id="contraste" class="ds-secao" aria-labelledby="contraste-t">
+
+  <h3 class="ds-sub" id="tokens-auth">2.12 · Tokens do Auth v2 — 10 novos (C24, C25), 5 com sobrescrita no claro</h3>
+  <p class="ds-p">A camada de auth (U2) acrescentou <b>10 tokens</b> e <b>nenhum outro</b>: a medida do cartão (<code>--largura-auth-cartao</code>) e a superfície de <b>marca</b> do botão Google (<code>--cor-google-*</code> — fundo, hover, pressionado, borda e texto + as 4 cores oficiais do logotipo). Os 5 tokens de superfície do Google têm sobrescrita no claro; as 4 cores do G e a largura do cartão não mudam com o tema. O resto (superfícies, texto, erro/aviso/info/sucesso, foco, alvos, raios, sombras, tipografia, movimento) continua vindo dos tokens do DS.</p>
+  <div class="ds-tabela-rolagem">
+    <table class="ds-tabela">
+      <thead><tr><th>Token</th><th>Escuro (<code>:root</code>)</th><th>Claro (<code>[data-tema="claro"]</code>)</th><th>Uso</th></tr></thead>
+      <tbody>
+        <tr><td><span class="ds-swatch" style="background:var(--cor-google-fundo);border:1px solid var(--cor-linha-forte)"></span><span class="ds-token">--largura-auth-cartao</span></td><td class="num">440px</td><td class="num">440px</td><td class="mut">C24 · largura máxima do cartão em ≥ 720 px (não muda com o tema)</td></tr>
+        <tr><td><span class="ds-swatch" style="background:var(--cor-google-fundo);border:1px solid var(--cor-linha-forte)"></span><span class="ds-token">--cor-google-fundo</span></td><td class="num">#131314</td><td class="num">#ffffff</td><td class="mut">C25 · fundo do botão (diretriz Google Identity, variante <i>outlined</i>)</td></tr>
+        <tr><td><span class="ds-swatch" style="background:var(--cor-google-fundo-hover);border:1px solid var(--cor-linha-forte)"></span><span class="ds-token">--cor-google-fundo-hover</span></td><td class="num">#1f1f20</td><td class="num">#f8f9fa</td><td class="mut">C25 · hover</td></tr>
+        <tr><td><span class="ds-swatch" style="background:var(--cor-google-fundo-press);border:1px solid var(--cor-linha-forte)"></span><span class="ds-token">--cor-google-fundo-press</span></td><td class="num">#2a2a2b</td><td class="num">#eef0f1</td><td class="mut">C25 · pressionado</td></tr>
+        <tr><td><span class="ds-swatch" style="background:var(--cor-google-borda)"></span><span class="ds-token">--cor-google-borda</span></td><td class="num">#8e918f</td><td class="num">#747775</td><td class="mut">C25 · borda 1 px (limite do componente: ≥ 3:1 contra o cartão e o fundo)</td></tr>
+        <tr><td><span class="ds-swatch" style="background:var(--cor-google-texto)"></span><span class="ds-token">--cor-google-texto</span></td><td class="num">#e3e3e3</td><td class="num">#1f1e1e</td><td class="mut">C25 · rótulo «Continuar com o Google»</td></tr>
+        <tr><td><span class="ds-swatch" style="background:var(--cor-google-azul)"></span><span class="ds-token">--cor-google-azul</span></td><td class="num">#4285f4</td><td class="num">#4285f4</td><td class="mut">C25 · G (4 cores oficiais do logotipo; não mudam com o tema; isento de AA)</td></tr>
+        <tr><td><span class="ds-swatch" style="background:var(--cor-google-verde)"></span><span class="ds-token">--cor-google-verde</span></td><td class="num">#34a853</td><td class="num">#34a853</td><td class="mut">C25 · G</td></tr>
+        <tr><td><span class="ds-swatch" style="background:var(--cor-google-amarelo)"></span><span class="ds-token">--cor-google-amarelo</span></td><td class="num">#fbbc05</td><td class="num">#fbbc05</td><td class="mut">C25 · G</td></tr>
+        <tr><td><span class="ds-swatch" style="background:var(--cor-google-vermelho)"></span><span class="ds-token">--cor-google-vermelho</span></td><td class="num">#ea4335</td><td class="num">#ea4335</td><td class="mut">C25 · G</td></tr>
+      </tbody>
+    </table>
+  </div>
+
   <h2 id="contraste-t">3 · Contraste AA — medido, não estimado</h2>
   <p class="ds-p"><b>Como foi medido:</b> cada linha tem uma amostra renderizada com as duas cores reais (<code>color</code> e <code>background-color</code> computados pelo navegador). O JS desta página lê <code>getComputedStyle</code> dessa amostra, aplica a fórmula de luminância relativa da WCAG 2.x (sRGB) e escreve a razão e o veredito na tabela ao abrir. Os valores abaixo já foram conferidos numa medição real (Chrome headless 158, 1440×1000) e são recalculados a cada carregamento. Limites: <b>4,5:1 para texto</b> (3:1 para texto grande ≥ 24 px ou ≥ 19 px negrito) e <b>3:1 para componentes e estados de UI</b> (borda de campo, anel de foco, borda de alerta, indicador de aba).</p>
   <div class="ds-resumo" aria-label="Resumo da medição de contraste">
     <div><span>Escuro · menor razão de texto (AA)</span><b id="resumo-min-texto-escuro">4,68</b></div>
     <div><span>Escuro · menor razão de UI</span><b id="resumo-min-ui-escuro">3,19</b></div>
-    <div><span>Escuro · pares medidos</span><b id="resumo-total-pares-escuro">53</b></div>
+    <div><span>Escuro · pares medidos</span><b id="resumo-total-pares-escuro">60</b></div>
     <div><span>Escuro · falhas</span><b id="resumo-falhas-escuro">0</b></div>
     <div><span>Claro · menor razão de texto (AA)</span><b id="resumo-min-texto-claro">4,92</b></div>
     <div><span>Claro · menor razão de UI</span><b id="resumo-min-ui-claro">3,56</b></div>
-    <div><span>Claro · pares medidos</span><b id="resumo-total-pares-claro">53</b></div>
+    <div><span>Claro · pares medidos</span><b id="resumo-total-pares-claro">60</b></div>
     <div><span>Claro · falhas</span><b id="resumo-falhas-claro">0</b></div>
   </div>
-  <p class="ds-p" style="font-size:var(--t-sm)">O JS mede a tabela <b>duas vezes</b> no carregamento: com a página no escuro e com <code>data-tema="claro"</code> (e devolve o tema escolhido pelo usuário em seguida). No <b>escuro</b>, o menor par de texto é <b>texto terciário sobre S3</b> (4,68:1) e o menor de UI é a <b>borda de informação sobre cartão</b> (3,19:1). No <b>claro</b>, o menor par de texto é <b>texto sobre destrutivo em hover</b> (4,92:1 — o lacre é o mesmo nos dois temas, com texto branco) e o menor de UI é a <b>borda de aviso sobre cartão</b> (3,56:1); o texto desabilitado continua isento (3,35:1 no claro, 4,07:1 no escuro). Os dois temas têm <b>53 pares, 0 falhas</b>.</p>
+  <p class="ds-p" style="font-size:var(--t-sm)">O JS mede a tabela <b>duas vezes</b> no carregamento: com a página no escuro e com <code>data-tema="claro"</code> (e devolve o tema escolhido pelo usuário em seguida). No <b>escuro</b>, o menor par de texto é <b>texto terciário sobre S3</b> (4,68:1) e o menor de UI é a <b>borda de informação sobre cartão</b> (3,19:1). No <b>claro</b>, o menor par de texto é <b>texto sobre destrutivo em hover</b> (4,92:1 — o lacre é o mesmo nos dois temas, com texto branco) e o menor de UI é a <b>borda de aviso sobre cartão</b> (3,56:1); o texto desabilitado continua isento (3,35:1 no claro, 4,07:1 no escuro). Os dois temas têm <b>60 pares, 0 falhas</b>.</p>
 
   <h3 class="ds-sub">3.1 · Texto (limite 4,5:1)</h3>
   <div class="ds-tabela-rolagem">
@@ -1668,7 +1948,9 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
         <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-primaria);background:var(--cor-participante-5)">Aa</span>Texto sobre avatar (Ocre)</td><td class="ds-col-token"><code>--cor-texto-sobre-primaria</code> / <code>--cor-participante-5</code></td><td class="num" data-razao="escuro">12,27</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">7,14</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
         <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-primaria);background:var(--cor-participante-6)">Aa</span>Texto sobre avatar (Coral)</td><td class="ds-col-token"><code>--cor-texto-sobre-primaria</code> / <code>--cor-participante-6</code></td><td class="num" data-razao="escuro">9,26</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">6,53</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
         <tr data-contraste data-min="3" data-isento><td><span class="ds-amostra" style="color:var(--cor-texto-desabilitado);background:var(--cor-superficie-2)">Aa</span>Texto desabilitado sobre campo (isento de AA)</td><td class="ds-col-token"><code>--cor-texto-desabilitado</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">4,07</td><td><span class="ds-veredito isento" data-veredito="escuro">isento</span></td><td class="num" data-razao="claro">3,35</td><td><span class="ds-veredito isento" data-veredito="claro">isento</span></td></tr>
-      </tbody>
+              <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-google-texto);background:var(--cor-google-fundo)">Aa</span>Google: rótulo sobre a superfície do botão (C25)</td><td class="ds-col-token"><code>--cor-google-texto</code> / <code>--cor-google-fundo</code></td><td class="num" data-razao="escuro">14,47</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">16,63</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-google-texto);background:var(--cor-google-fundo-hover)">Aa</span>Google: rótulo em hover (C25)</td><td class="ds-col-token"><code>--cor-google-texto</code> / <code>--cor-google-fundo-hover</code></td><td class="num" data-razao="escuro">12,83</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">15,78</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+</tbody>
     </table>
   </div>
 
@@ -1689,7 +1971,12 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
         <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-aviso-borda);background:var(--cor-superficie-1)">Aa</span>Borda de aviso sobre cartão</td><td class="ds-col-token"><code>--cor-aviso-borda</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">3,67</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">3,56</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
         <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-sucesso-borda);background:var(--cor-superficie-1)">Aa</span>Borda de sucesso sobre cartão</td><td class="ds-col-token"><code>--cor-sucesso-borda</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">3,59</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">3,85</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
         <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-info-borda);background:var(--cor-superficie-1)">Aa</span>Borda de informação sobre cartão</td><td class="ds-col-token"><code>--cor-info-borda</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">3,19</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">4,01</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
-      </tbody>
+              <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-google-borda);background:var(--cor-superficie-1)">Aa</span>Google: borda do botão sobre cartão (S1) (C25)</td><td class="ds-col-token"><code>--cor-google-borda</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">5,50</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">4,16</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-google-borda);background:var(--cor-fundo)">Aa</span>Google: borda do botão sobre fundo (360) (C25)</td><td class="ds-col-token"><code>--cor-google-borda</code> / <code>--cor-fundo</code></td><td class="num" data-razao="escuro">5,97</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">3,55</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3" data-isento><td><span class="ds-amostra" style="color:var(--cor-google-fundo);background:var(--cor-superficie-1)">Aa</span>Google: superfície do botão sobre cartão (S1) — isento: o limite é a borda (C25)</td><td class="ds-col-token"><code>--cor-google-fundo</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">1,06</td><td><span class="ds-veredito ok" data-veredito="escuro">isento</span></td><td class="num" data-razao="claro">1,09</td><td><span class="ds-veredito ok" data-veredito="claro">isento</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-sucesso);background:var(--cor-superficie-1)">Aa</span>Requisito cumprido: ✓ sobre cartão (S1) (C27)</td><td class="ds-col-token"><code>--cor-sucesso</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">10,13</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓ (AAA)</span></td><td class="num" data-razao="claro">5,98</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3" data-isento><td><span class="ds-amostra" style="color:var(--cor-linha);background:var(--cor-superficie-1)">Aa</span>Linha do divisor «ou» sobre cartão (S1) — decorativa (C32)</td><td class="ds-col-token"><code>--cor-linha</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">1,47</td><td><span class="ds-veredito ok" data-veredito="escuro">isento</span></td><td class="num" data-razao="claro">1,51</td><td><span class="ds-veredito ok" data-veredito="claro">isento</span></td></tr>
+</tbody>
     </table>
   </div>
   <p class="ds-p" style="font-size:var(--t-sm)"><b>Não verificado / fora desta tabela:</b> contraste sobre retrato de personagem (o DS não usa imagem), sobre conteúdo dinâmico do usuário em cores livres (notas são texto puro) e estados <code>:hover</code> reais de dispositivos sem mouse. O botão destrutivo mede 6,68:1 de borda e 5,93:1 de texto sobre o preenchimento no escuro (5,45:1 de borda no claro); em hover, 4,92:1 nos dois (ainda AA). O anel de foco <code>#1f5f99</code> do claro fica em 5,22:1 no fundo, 6,12:1 em S1 e 6,49:1 em S2. A coluna «Claro» da tabela só é lida do navegador com o tema claro aplicado — o JS alterna o atributo e restaura o tema escolhido antes de pintar.</p>
@@ -1729,7 +2016,12 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
         <tr data-alvo-linha="apontamento-entendi"><td>«Entendi» do apontamento</td><td class="mut">C19</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
         <tr data-alvo-linha="barra-acao"><td>Barra de ação primária (Rolar)</td><td class="mut">C21</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
         <tr data-alvo-linha="tema-opcao"><td>Opção do controle de tema</td><td class="mut">C22 · «Escuro» / «Claro»</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
-      </tbody>
+              <tr data-alvo-linha="auth-tema"><td>Botão de tema do auth</td><td class="mut">C24 · «Tema: claro»</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="google"><td>Botão «Continuar com o Google»</td><td class="mut">C25 · altura 48, largura do cartão</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="senha-alternar"><td>Botão de senha «Mostrar»/«Ocultar» (texto)</td><td class="mut">C26 · dentro do campo</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="alerta-acao"><td>Ação do alerta inline</td><td class="mut">C28 · «Reenviar link de ativação»</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="botao-link"><td>Botão-link</td><td class="mut">C30 · «Esqueci minha senha»</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+</tbody>
     </table>
   </div>
   <p class="ds-p" style="font-size:var(--t-sm)"><b>No celular (360×800):</b> cabeçalho 56 + área segura; compositor 2 × 48 + respiro; barra de ação 48; dock 56 + <code>env(safe-area-inset-bottom)</code> com 5 itens de 72 px. O botão «Rolar» do compositor é a barra de ação do polegar. O campo tem 16 px de fonte (sem zoom forçado no iOS). O teclado virtual sobe o compositor via <code>visualViewport</code> e recolhe o dock. O controle de tema (C22) ocupa a largura do cartão em Ajuda → Aparência: duas opções de 48 px de altura por 44 px de largura mínima, uma ao lado da outra.</p>
@@ -3515,6 +3807,639 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
   </details>
 </article>
 
+
+<!-- C24 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c24" aria-labelledby="c24-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C24</p>
+    <h3 id="c24-t">Tela + cartão de auth</h3>
+    <p class="ds-comp__desc">A moldura de todas as telas públicas de conta (<code>.ms-auth</code>): cabeçalho de 56 px com a marca (360) ou só o tema (≥ 720), coluna central com o cartão (<code>--largura-auth-cartao</code> 440 px em ≥ 720) e o rodapé «Licença e créditos». <b>Um só DOM, dois viewports:</b> a troca é uma <code>@container (min-width: 720px)</code> sobre <code>.ms-auth</code> (<code>container-type: inline-size</code>) — nunca <code>@media</code> (num quadro de mockup a janela é maior que o quadro). A marca nunca aparece 2×: no 360 ela vive no cabeçalho; no ≥ 720 desce para o topo do cartão. O cartão não é centralizado verticalmente (o topo fica estável entre telas). Foco ao abrir: o <code>h1</code> (<code>tabindex="-1"</code>), nunca um campo.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C24 · tela e cartão de auth em dois viewports">
+    <div style="max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">360 px · tela plana sobre o fundo; marca no cabeçalho (56 px) · botão de tema 44×44</span>
+      <div class="ms-auth" style="width:360px;max-width:100%;min-height:0;border:1px solid var(--cor-linha);border-radius:var(--raio-md);overflow:hidden;margin-top:6px">
+        <header class="ms-auth-topo">
+          <a class="ms-auth-topo__marca" href="#c24" aria-label="Mestral — início"><svg class="ms-auth-topo__simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth-topo__nome">Mestral</span></a>
+          <button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Tema: claro" data-medir="auth-tema"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-sol"></use></svg></button>
+        </header>
+        <main class="ms-auth__principal">
+          <div class="ms-auth__cartao">
+            <span class="ms-auth__marca"><svg class="ms-auth__marca-simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth__marca-nome">Mestral</span></span>
+            <div class="ms-auth__cabeca">
+              <p class="ms-auth__kicker">Mestral · D&amp;D 5e 2024</p>
+              <p class="ms-auth__titulo" role="heading" aria-level="2" tabindex="-1">Entrar na mesa</p>
+              <p class="ms-auth__apoio">Sua conta serve para todas as mesas que você jogar ou mestrar.</p>
+            </div>
+          </div>
+          <p class="ms-auth__rodape"><a class="ms-btn-link ms-btn-link--sm" href="#c24">Licença e créditos</a></p>
+        </main>
+      </div>
+    </div>
+    <div style="max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">≥ 720 px · a mesma marcação vira cartão de 440 px (fundo S1, borda, raio lg, sombra 2, padding 20) — container query</span>
+      <div class="ms-auth" style="width:720px;max-width:100%;min-height:0;border:1px solid var(--cor-linha);border-radius:var(--raio-md);overflow:hidden;margin-top:6px">
+        <header class="ms-auth-topo">
+          <a class="ms-auth-topo__marca" href="#c24" aria-label="Mestral — início"><svg class="ms-auth-topo__simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth-topo__nome">Mestral</span></a>
+          <button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Tema: claro"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-sol"></use></svg></button>
+        </header>
+        <main class="ms-auth__principal">
+          <div class="ms-auth__cartao">
+            <span class="ms-auth__marca"><svg class="ms-auth__marca-simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth__marca-nome">Mestral</span></span>
+            <div class="ms-auth__cabeca">
+              <p class="ms-auth__kicker">Mestral · D&amp;D 5e 2024</p>
+              <p class="ms-auth__titulo" role="heading" aria-level="2" tabindex="-1">Entrar na mesa</p>
+              <p class="ms-auth__apoio">Sua conta serve para todas as mesas que você jogar ou mestrar.</p>
+            </div>
+          </div>
+          <p class="ms-auth__rodape"><a class="ms-btn-link ms-btn-link--sm" href="#c24">Licença e créditos</a></p>
+        </main>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C24 · Tela + cartão de auth</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ms-auth"&gt;                    &lt;!-- container-type: inline-size --&gt;
+  &lt;header class="ms-auth-topo"&gt;      &lt;!-- 56 px: marca (360) + tema (44×44) --&gt;
+  &lt;main class="ms-auth__principal"&gt;
+    &lt;div class="ms-auth__cartao"&gt;    &lt;!-- 440 px; vira cartão em ≥ 720 --&gt;
+      &lt;span class="ms-auth__marca"&gt; #i-dado 32 + «Mestral» 20
+      &lt;div class="ms-auth__cabeca"&gt; kicker + h1 + apoio
+      … estado · Google · divisor · form · links …
+    &lt;/div&gt;
+    &lt;p class="ms-auth__rodape"&gt;&lt;a class="ms-btn-link ms-btn-link--sm"
+      href="/licenca"&gt;Licença e créditos&lt;/a&gt;&lt;/p&gt;
+  &lt;/main&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li><code>&lt;html lang="pt-BR"&gt;</code>; o <code>title</code> da rota muda por tela («Entrar · Mestral», …).</li>
+        <li>Marca = <code>a[aria-label="Mestral — início"]</code> com o nome visível; tema = <code>button[aria-label="Tema: claro"|"Tema: escuro"]</code>.</li>
+        <li>O <code>h1</code> tem <code>tabindex="-1"</code> e recebe <code>focus({preventScroll:true})</code> ao abrir a rota; <code>.ms-auth__titulo:focus-visible{outline:none}</code> (destino de foco, não controle).</li>
+        <li><code>@container (min-width:720px)</code> troca a moldura; <b>nunca</b> <code>@media</code> (quadro de mockup tem largura própria).</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>Ordem: marca → tema → h1 → estado → Google → campos → [Mostrar] → submit → links → Licença. DOM = visual.</li>
+        <li>Nenhum campo com <code>autofocus</code>; sem armadilha de foco; Skip-link global do app (fora do auth não há abas).</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-auth</code>, <code>.ms-auth-topo</code> (+ <code>__marca</code>, <code>__simbolo</code>, <code>__nome</code>, <code>__tema</code>), <code>.ms-auth__principal</code>, <code>.ms-auth__cartao</code>, <code>.ms-auth__marca</code> (+ <code>-simbolo</code>, <code>-nome</code>), <code>.ms-auth__kicker</code>, <code>.ms-auth__titulo</code>, <code>.ms-auth__apoio</code>, <code>.ms-auth__cabeca</code>, <code>.ms-auth__rodape</code>.</li>
+        <li>Tokens: <code>--largura-auth-cartao</code> (novo), <code>--cor-fundo</code>, <code>--cor-superficie-1</code>, <code>--cor-linha</code>, <code>--raio-lg</code>, <code>--sombra-2</code>, <code>--altura-cabecalho</code>, <code>--t-xs…--t-3xl</code>, <code>--fonte-titulo</code>, <code>--esp-1…--esp-5</code>.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C25 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c25" aria-labelledby="c25-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C25</p>
+    <h3 id="c25-t">Botão «Continuar com o Google»</h3>
+    <p class="ds-comp__desc">Superfície de <b>marca</b> do provedor (Google Identity, variante <i>outlined</i>), não a cor de ação do produto: fundo/borda/texto vêm dos tokens <code>--cor-google-*</code> (escuro <code>#131314</code> / <code>#8e918f</code> / <code>#e3e3e3</code>; claro <code>#ffffff</code> / <code>#747775</code> / <code>#1f1e1e</code>). O <b>G é SVG inline</b> de 4 <code>&lt;path&gt;</code> (não <code>&lt;use&gt;</code>: seletor CSS não entra na shadow tree) com as 4 cores oficiais — zero requisição a <code>accounts.google.com</code>. Raio <b>4 px</b> (<code>--raio-xs</code>, como no asset oficial — única exceção de raio do pacote), altura <b>48</b>, largura total, rótulo único «Continuar com o Google» em 3 telas (AV-01, AV-02, AV-09). Redirect de topo, sem popup e sem script de terceiros. Ocupado: «Abrindo o Google…» + <code>aria-busy</code>.</p>
+  </div>
+  <div class="ds-palco" role="group" aria-label="Estados do botão Google">
+    <div class="ds-estado" style="width:320px">
+      <span class="ds-estado__rotulo">repouso</span>
+      <button type="button" class="ms-btn-google" data-medir="google"><svg class="ms-btn-google__g" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path class="g-vermelho" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path class="g-azul" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path class="g-amarelo" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path class="g-verde" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuar com o Google</button>
+    </div>
+    <div class="ds-estado" style="width:320px">
+      <span class="ds-estado__rotulo">hover (congelado)</span>
+      <span class="ms-btn-google is-hover" aria-hidden="true"><svg class="ms-btn-google__g" viewBox="0 0 48 48"><path class="g-vermelho" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path class="g-azul" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path class="g-amarelo" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path class="g-verde" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuar com o Google</span>
+    </div>
+    <div class="ds-estado" style="width:320px">
+      <span class="ds-estado__rotulo">pressionado (congelado)</span>
+      <span class="ms-btn-google is-pressionado" aria-hidden="true"><svg class="ms-btn-google__g" viewBox="0 0 48 48"><path class="g-vermelho" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path class="g-azul" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path class="g-amarelo" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path class="g-verde" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuar com o Google</span>
+    </div>
+    <div class="ds-estado" style="width:320px">
+      <span class="ds-estado__rotulo">carregando · «Abrindo o Google…» (aria-busy, disabled)</span>
+      <button type="button" class="ms-btn-google is-carregando" aria-busy="true" disabled><span class="ms-girando" aria-hidden="true"></span>Abrindo o Google…</button>
+    </div>
+    <div class="ds-estado" style="width:320px">
+      <span class="ds-estado__rotulo">desabilitado</span>
+      <button type="button" class="ms-btn-google" disabled><svg class="ms-btn-google__g" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path class="g-vermelho" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path class="g-azul" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path class="g-amarelo" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path class="g-verde" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuar com o Google</button>
+    </div>
+  </div>
+  <div class="ds-vivo">
+    <p class="ds-vivo__rotulo">Ao vivo — foco, teclado e o nome acessível (o texto visível é o nome)</p>
+    <div class="ds-vivo__linha">
+      <button type="button" class="ms-btn-google" style="max-width:320px" id="c25-vivo"><svg class="ms-btn-google__g" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path class="g-vermelho" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path class="g-azul" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path class="g-amarelo" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path class="g-verde" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuar com o Google</button>
+    </div>
+    <p class="ds-vivo__saida" id="c25-saida" role="status" aria-live="polite">Tab alcança o botão; Enter/Espaço acionam; em produção o clique inicia um redirect de topo (sem popup). Offline: «Continuar com o Google precisa de conexão.» — sem navegar.</p>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C25 · Botão «Continuar com o Google»</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;button type="button" class="ms-btn-google"&gt;
+  &lt;svg class="ms-btn-google__g" viewBox="0 0 48 48" aria-hidden="true"&gt;
+    &lt;path class="g-vermelho" … /&gt;&lt;path class="g-azul" … /&gt;
+    &lt;path class="g-amarelo" … /&gt;&lt;path class="g-verde" … /&gt;
+  &lt;/svg&gt;
+  Continuar com o Google
+&lt;/button&gt;
+&lt;!-- ocupado: class="ms-btn-google is-carregando" aria-busy="true" disabled
+     + &lt;span class="ms-girando" aria-hidden="true"&gt;&lt;/span&gt; Abrindo o Google… --&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li>Nome acessível = texto visível «Continuar com o Google»; o G é decorativo (<code>aria-hidden</code>). Nunca trocar por «Entrar com Google»/«Login social».</li>
+        <li>Carregando: <code>aria-busy="true"</code> + <code>disabled</code> + texto «Abrindo o Google…»; em produção é o único botão que usa o estado de carregamento do Google.</li>
+        <li>Offline: mensagem em <code>role="status"</code> junto ao botão e nenhuma navegação.</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>Anel 2 px (<code>--cor-foco</code>, offset 2) nos dois temas; 1º alvo de Tab em AV-01; Enter/Espaço acionam.</li>
+        <li>Sem popup e sem script de terceiros: redirect de topo para <code>accounts.google.com</code> e volta por <code>/api/auth/google/callback</code> (AX-17).</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-btn-google</code>, <code>.ms-btn-google__g</code> (+ <code>.g-azul</code> <code>.g-verde</code> <code>.g-amarelo</code> <code>.g-vermelho</code>), <code>.is-carregando</code>.</li>
+        <li>Tokens: <code>--cor-google-fundo</code>, <code>--cor-google-fundo-hover</code>, <code>--cor-google-fundo-press</code>, <code>--cor-google-borda</code>, <code>--cor-google-texto</code>, <code>--cor-google-azul/verde/amarelo/vermelho</code>, <code>--raio-xs</code>, <code>--alvo-campo</code>.</li>
+        <li>Contraste: rótulo 14,47:1 (escuro) / 16,63:1 (claro); borda × cartão 5,50:1 / 4,16:1. O G é logotipo → isento (WCAG 1.4.3).</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C26 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c26" aria-labelledby="c26-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C26</p>
+    <h3 id="c26-t">Campo de senha com mostrar/ocultar</h3>
+    <p class="ds-comp__desc">Deriva o C2: o input de senha ganha, <b>dentro do campo</b>, um botão de <b>TEXTO</b> («Mostrar»/«Ocultar», 13 px/600) com alvo <b>44×44</b> (<code>--alvo-min</code>), <code>aria-label</code> «Mostrar senha»/«Ocultar senha» + <code>aria-pressed</code> + <code>aria-controls</code>. O nome acessível contém o texto visível (SC 2.5.3). <code>type="button"</code> — <b>nunca submete</b>. Presente em todo campo de senha (login, cadastro, redefinir, trocar, aceite, setup); <b>sem</b> campo de confirmação e <b>sem</b> medidor de força. Input com <code>padding-right: 84px</code> para o texto não colidir.</p>
+  </div>
+  <div class="ds-palco" role="group" aria-label="Estados do campo de senha">
+    <div class="ds-estado" style="width:320px">
+      <span class="ds-estado__rotulo">vazio · «Mostrar» (aria-pressed=false)</span>
+      <div class="ms-campo ms-campo-senha">
+        <label class="ms-campo__rotulo" for="c26-a">Senha</label>
+        <div class="ms-campo__controle">
+          <input class="ms-campo__entrada" id="c26-a" type="password" autocomplete="current-password" enterkeyhint="send" placeholder="••••••••••">
+          <button type="button" class="ms-campo-senha__alternar" aria-pressed="false" aria-label="Mostrar senha" aria-controls="c26-a" data-medir="senha-alternar">Mostrar</button>
+        </div>
+      </div>
+    </div>
+    <div class="ds-estado" style="width:320px">
+      <span class="ds-estado__rotulo">revelado · «Ocultar» (aria-pressed=true, type=text)</span>
+      <div class="ms-campo ms-campo-senha">
+        <label class="ms-campo__rotulo" for="c26-b">Senha</label>
+        <div class="ms-campo__controle">
+          <input class="ms-campo__entrada" id="c26-b" type="text" autocomplete="current-password" enterkeyhint="send" value="mesa longa 24">
+          <button type="button" class="ms-campo-senha__alternar" aria-pressed="true" aria-label="Ocultar senha" aria-controls="c26-b">Ocultar</button>
+        </div>
+      </div>
+    </div>
+    <div class="ds-estado" style="width:320px">
+      <span class="ds-estado__rotulo">erro · borda + mensagem colada (aria-invalid, aria-describedby)</span>
+      <div class="ms-campo ms-campo-senha ms-campo--erro">
+        <label class="ms-campo__rotulo" for="c26-c">Nova senha</label>
+        <div class="ms-campo__controle">
+          <input class="ms-campo__entrada" id="c26-c" type="password" autocomplete="new-password" value="curta" aria-invalid="true" aria-describedby="c26-c-erro">
+          <button type="button" class="ms-campo-senha__alternar" aria-pressed="false" aria-label="Mostrar senha" aria-controls="c26-c">Mostrar</button>
+        </div>
+        <p class="ms-campo__erro" id="c26-c-erro"><svg class="ms-icone" aria-hidden="true"><use href="#i-alerta"></use></svg><span>A senha precisa de pelo menos 10 caracteres.</span></p>
+      </div>
+    </div>
+    <div class="ds-estado" style="width:320px">
+      <span class="ds-estado__rotulo">desabilitado (durante o envio) · foco congelado</span>
+      <div class="ms-campo ms-campo-senha">
+        <label class="ms-campo__rotulo" for="c26-d">Senha</label>
+        <div class="ms-campo__controle">
+          <input class="ms-campo__entrada is-foco" id="c26-d" type="password" autocomplete="current-password" disabled placeholder="••••••••••">
+          <button type="button" class="ms-campo-senha__alternar" aria-pressed="false" aria-label="Mostrar senha" aria-controls="c26-d" disabled>Mostrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ds-vivo">
+    <p class="ds-vivo__rotulo">Ao vivo — digite e alterne o tipo com o botão (Tab → Mostrar → Enter/Espaço)</p>
+    <div class="ds-vivo__linha">
+      <div class="ms-campo ms-campo-senha" style="width:320px">
+        <label class="ms-campo__rotulo" for="c26-vivo">Senha</label>
+        <div class="ms-campo__controle">
+          <input class="ms-campo__entrada" id="c26-vivo" type="password" autocomplete="current-password" enterkeyhint="send" placeholder="••••••••••">
+          <button type="button" class="ms-campo-senha__alternar" id="c26-vivo-btn" aria-pressed="false" aria-label="Mostrar senha" aria-controls="c26-vivo">Mostrar</button>
+        </div>
+      </div>
+    </div>
+    <p class="ds-vivo__saida" id="c26-saida" role="status" aria-live="polite">Senha oculta (type=password) · botão «Mostrar» (aria-pressed=false).</p>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C26 · Campo de senha com mostrar/ocultar</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ms-campo ms-campo-senha"&gt;
+  &lt;label class="ms-campo__rotulo" for="f-senha"&gt;Senha&lt;/label&gt;
+  &lt;div class="ms-campo__controle"&gt;
+    &lt;input class="ms-campo__entrada" id="f-senha" type="password"
+           autocomplete="current-password" enterkeyhint="send"&gt;
+    &lt;button type="button" class="ms-campo-senha__alternar"
+            aria-pressed="false" aria-label="Mostrar senha"
+            aria-controls="f-senha"&gt;Mostrar&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li><code>aria-label</code> alterna «Mostrar senha» ↔ «Ocultar senha»; <code>aria-pressed</code> false ↔ true; <code>aria-controls</code> aponta o input.</li>
+        <li>Nova senha: <code>autocomplete="new-password" minlength="10"</code>; login: <code>current-password</code> sem <code>minlength</code>.</li>
+        <li>Erro: <code>aria-invalid="true"</code> + <code>aria-describedby</code> apontando a mensagem colada (e o bloco de requisitos quando existe).</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>Tab campo → botão (DOM = visual); Enter/Espaço no botão alternam <code>type</code> + rótulo + <code>aria-pressed</code>; o botão é <code>type="button"</code>.</li>
+        <li>Alvo 44×44, <code>right: 2px</code>, centralizado no campo de 48; anel 2 px cabe dentro do campo.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-campo.ms-campo-senha</code>, <code>.ms-campo-senha__alternar</code>.</li>
+        <li>Tokens: <code>--alvo-min</code>, <code>--cor-texto-2</code>, <code>--cor-superficie-3</code>, <code>--cor-primaria</code> (pressionado), <code>--cor-texto-desabilitado</code>.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C27 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c27" aria-labelledby="c27-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C27</p>
+    <h3 id="c27-t">Lista de requisitos de senha</h3>
+    <p class="ds-comp__desc">Uma regra só: <b>Pelo menos 10 caracteres.</b> + a nota <b>Pode ser uma frase.</b> (a frase do U1 em duas partes), em <code>ul[aria-label="Requisitos da senha"]</code>. Sem símbolo/número/maiúscula e <b>sem medidor de força</b> (AX-22). O estado muda de <b>forma</b>, não só de cor: círculo vazio (<code>#i-circulo</code>, <code>--cor-texto-3</code>) → ✓ (<code>#i-check</code>, <code>--cor-sucesso</code>) + texto principal. O bloco inteiro é o <code>aria-describedby</code> do campo de senha.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="Estados dos requisitos de senha">
+    <div class="ds-largura-360">
+      <span class="ds-estado__rotulo">pendente (9 caracteres) — círculo vazio + texto secundário</span>
+      <div class="ms-auth__req" style="margin-top:6px">
+        <ul class="ms-req-senha" aria-label="Requisitos da senha">
+          <li class="ms-req-senha__item"><svg class="ms-icone ms-req-senha__icone" aria-hidden="true"><use href="#i-circulo"></use></svg><span>Pelo menos 10 caracteres.</span></li>
+        </ul>
+        <p class="ms-req-senha__nota">Pode ser uma frase.</p>
+      </div>
+    </div>
+    <div class="ds-largura-360">
+      <span class="ds-estado__rotulo">cumprido (10+ caracteres, ex.: «mesa longa») — ✓ + texto principal</span>
+      <div class="ms-auth__req" style="margin-top:6px">
+        <ul class="ms-req-senha" aria-label="Requisitos da senha">
+          <li class="ms-req-senha__item is-ok"><svg class="ms-icone ms-req-senha__icone" aria-hidden="true"><use href="#i-check"></use></svg><span>Pelo menos 10 caracteres.</span></li>
+        </ul>
+        <p class="ms-req-senha__nota">Pode ser uma frase.</p>
+      </div>
+    </div>
+    <div class="ds-largura-420">
+      <span class="ds-estado__rotulo">≥ 720 px — item + nota na mesma linha (economia vertical)</span>
+      <div class="ms-auth__req" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 8px;margin-top:6px">
+        <ul class="ms-req-senha" aria-label="Requisitos da senha">
+          <li class="ms-req-senha__item is-ok"><svg class="ms-icone ms-req-senha__icone" aria-hidden="true"><use href="#i-check"></use></svg><span>Pelo menos 10 caracteres.</span></li>
+        </ul>
+        <p class="ms-req-senha__nota" style="padding-left:0">Pode ser uma frase.</p>
+      </div>
+    </div>
+  </div>
+  <div class="ds-vivo">
+    <p class="ds-vivo__rotulo">Ao vivo — digite no campo: o requisito vira ✓ ao passar de 10 caracteres (anúncio 1× em role=status)</p>
+    <div class="ds-vivo__linha">
+      <div style="width:340px;max-width:100%">
+        <div class="ms-campo ms-campo-senha">
+          <label class="ms-campo__rotulo" for="c27-vivo">Nova senha</label>
+          <div class="ms-campo__controle">
+            <input class="ms-campo__entrada" id="c27-vivo" type="password" autocomplete="new-password" minlength="10" aria-describedby="c27-ajuda">
+            <button type="button" class="ms-campo-senha__alternar" aria-pressed="false" aria-label="Mostrar senha" aria-controls="c27-vivo">Mostrar</button>
+          </div>
+        </div>
+        <div class="ms-auth__req" id="c27-ajuda">
+          <ul class="ms-req-senha" aria-label="Requisitos da senha">
+            <li class="ms-req-senha__item" id="c27-item"><svg class="ms-icone ms-req-senha__icone" aria-hidden="true"><use href="#i-circulo"></use></svg><span>Pelo menos 10 caracteres.</span></li>
+          </ul>
+          <p class="ms-req-senha__nota">Pode ser uma frase.</p>
+        </div>
+      </div>
+    </div>
+    <p class="ds-vivo__saida" id="c27-saida" role="status" aria-live="polite">Pendente: menos de 10 caracteres.</p>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C27 · Requisitos de senha</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ms-auth__req" id="ajuda-senha"&gt;
+  &lt;ul class="ms-req-senha" aria-label="Requisitos da senha"&gt;
+    &lt;li class="ms-req-senha__item"&gt;          &lt;!-- .is-ok quando cumpre --&gt;
+      &lt;svg class="ms-icone ms-req-senha__icone" aria-hidden="true"&gt;
+        &lt;use href="#i-circulo"&gt;&lt;/use&gt;&lt;/svg&gt;  &lt;!-- #i-check quando cumpre --&gt;
+      &lt;span&gt;Pelo menos 10 caracteres.&lt;/span&gt;
+    &lt;/li&gt;
+  &lt;/ul&gt;
+  &lt;p class="ms-req-senha__nota"&gt;Pode ser uma frase.&lt;/p&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li>O bloco é o <code>aria-describedby</code> do input de senha; <code>ul[aria-label]</code> dá contexto ao leitor de tela.</li>
+        <li>A passagem para cumprido é anunciada <b>uma vez</b> em <code>role="status"</code> («Pelo menos 10 caracteres — ok»), nunca a cada tecla.</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>Não é focável; sem controles dentro. Em ≥ 720 px a nota fica na mesma linha do item.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-req-senha</code>, <code>.ms-req-senha__item</code> (+ <code>.is-ok</code>), <code>.ms-req-senha__icone</code>, <code>.ms-req-senha__nota</code>, <code>.ms-auth__req</code>.</li>
+        <li>Tokens: <code>--cor-texto-2</code>, <code>--cor-texto-3</code>, <code>--cor-sucesso</code>, <code>--cor-texto</code>.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C28 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c28" aria-labelledby="c28-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C28</p>
+    <h3 id="c28-t">Alerta inline de erro (auth)</h3>
+    <p class="ds-comp__desc">Contrato de <b>erro de ação</b> sobre o C18: <b>1 <code>role="alert"</code> por erro</b>, com <code>tabindex="-1"</code> + <code>aria-atomic="true"</code> → <b>recebe o foco</b> depois do erro (AX-04), logo abaixo do <code>h1</code> (e do motivo). Título em 1 linha (<code>--t-md</code>) + texto com o que fazer + ação opcional (<code>.ms-alerta__acao</code>). Para mensagens de uma frase (429, erro do Google, rede) usa-se só <code>.ms-alerta__texto--unico</code>. Variantes: erro (padrão) · <code>--aviso</code> (conta não ativada) · <code>--info</code>. Erro de <b>campo</b> não usa este bloco (usa <code>.ms-campo__erro</code>).</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="Estados do alerta inline de erro">
+    <div class="ds-largura-480">
+      <span class="ds-estado__rotulo">erro com título + o que fazer (401 credencial) · role=alert, tabindex=-1</span>
+      <div class="ms-alerta ms-alerta--auth" role="alert" tabindex="-1" aria-atomic="true" style="margin-top:6px">
+        <svg class="ms-icone ms-alerta__icone" aria-hidden="true"><use href="#i-alerta"></use></svg>
+        <div class="ms-alerta__corpo">
+          <p class="ms-alerta__titulo">Não foi possível entrar</p>
+          <p class="ms-alerta__texto">E-mail ou senha não conferem. Confira e tente de novo.</p>
+        </div>
+      </div>
+    </div>
+    <div class="ds-largura-480">
+      <span class="ds-estado__rotulo">aviso com ação (403 conta não ativada) · [Reenviar link de ativação]</span>
+      <div class="ms-alerta ms-alerta--auth ms-alerta--aviso" role="alert" tabindex="-1" aria-atomic="true" style="margin-top:6px">
+        <svg class="ms-icone ms-alerta__icone" aria-hidden="true"><use href="#i-alerta"></use></svg>
+        <div class="ms-alerta__corpo">
+          <p class="ms-alerta__titulo">Falta confirmar seu e-mail</p>
+          <p class="ms-alerta__texto">Enviamos um link para leo@exemplo.com. Abra o link para ativar a conta, ou peça outro.</p>
+          <div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario" data-medir="alerta-acao">Reenviar link de ativação</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="ds-largura-480">
+      <span class="ds-estado__rotulo">erro de uma frase (429) · botão desabilitado até zerar</span>
+      <div class="ms-alerta ms-alerta--auth" role="alert" tabindex="-1" aria-atomic="true" style="margin-top:6px">
+        <svg class="ms-icone ms-alerta__icone" aria-hidden="true"><use href="#i-alerta"></use></svg>
+        <div class="ms-alerta__corpo">
+          <p class="ms-alerta__texto ms-alerta__texto--unico">Muitas tentativas. Aguarde 47 s e tente de novo.</p>
+        </div>
+      </div>
+    </div>
+    <div class="ds-largura-480">
+      <span class="ds-estado__rotulo">erro do Google / rede (uma frase, <code>--info</code> não: é erro) · formulário intacto</span>
+      <div class="ms-alerta ms-alerta--auth" role="alert" tabindex="-1" aria-atomic="true" style="margin-top:6px">
+        <svg class="ms-icone ms-alerta__icone" aria-hidden="true"><use href="#i-alerta"></use></svg>
+        <div class="ms-alerta__corpo">
+          <p class="ms-alerta__texto ms-alerta__texto--unico">Não consegui concluir o acesso pelo Google. Tente de novo ou entre com e-mail e senha.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C28 · Alerta inline de erro</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ms-alerta ms-alerta--auth" role="alert"
+     tabindex="-1" aria-atomic="true"&gt;
+  &lt;svg class="ms-icone ms-alerta__icone" aria-hidden="true"&gt;
+    &lt;use href="#i-alerta"&gt;&lt;/use&gt;&lt;/svg&gt;
+  &lt;div class="ms-alerta__corpo"&gt;
+    &lt;p class="ms-alerta__titulo"&gt;Não foi possível entrar&lt;/p&gt;
+    &lt;p class="ms-alerta__texto"&gt;E-mail ou senha não conferem. Confira e tente de novo.&lt;/p&gt;
+    &lt;div class="ms-alerta__acao"&gt;         &lt;!-- opcional --&gt;
+      &lt;button class="ms-btn ms-btn--secundario"&gt;Reenviar link de ativação&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li>1 <code>role="alert"</code> por erro de ação; <code>tabindex="-1"</code> para receber foco; <code>aria-atomic="true"</code>.</li>
+        <li>Mensagem de uma frase: só <code>p.ms-alerta__texto--unico</code> (sem título inventado).</li>
+        <li>Nunca mostra código HTTP, <code>snake_case</code>, rota ou stack; o resto do formulário fica intacto (e-mail preservado).</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>Após o erro, o bloco recebe o foco (tabindex=-1) e o próximo Tab vai para a ação/primeiro controle seguinte.</li>
+        <li>Ação do alerta com alvo ≥ 44 (<code>min-height: var(--alvo-min)</code>).</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-alerta.ms-alerta--auth</code> (+ <code>--aviso</code>, <code>--info</code>), <code>.ms-alerta__icone</code>, <code>__corpo</code>, <code>__titulo</code>, <code>__texto</code> (+ <code>--unico</code>), <code>__acao</code>.</li>
+        <li>Tokens: <code>--cor-erro</code>, <code>--cor-erro-fundo</code>, <code>--cor-erro-borda</code>, <code>--cor-aviso*</code>, <code>--cor-info*</code>, <code>--raio-md</code>, <code>--alvo-min</code>.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C29 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c29" aria-labelledby="c29-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C29</p>
+    <h3 id="c29-t">Banner de status (motivo · sucesso · aviso · cooldown)</h3>
+    <p class="ds-comp__desc">Faixa <code>role="status"</code> (<code>aria-live="polite"</code>), <b>sem <code>tabindex</code></b> — <b>nunca recebe foco</b> (AX-04/AX-09). Usos: mensagens de <code>?motivo=…</code> logo abaixo do <code>h1</code> (sessão, senha, saiu, mesa configurada, e-mail confirmado), sucesso do reenvio («Link enviado de novo. Confira sua caixa de entrada.»), cooldown («Reenviar em N s») e offline. <code>--compacto</code> = 1 linha (padding 8/12, ícone 18) para textos curtos. A contagem regressiva anuncia só o início e o «pode pedir de novo».</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="Estados do banner de status">
+    <div class="ds-largura-480">
+      <span class="ds-estado__rotulo">motivo (info compacto) · ?motivo=sessao — role=status, sem foco</span>
+      <div class="ms-alerta ms-alerta--auth ms-alerta--info ms-alerta--status ms-alerta--compacto" role="status" aria-atomic="true" style="margin-top:6px">
+        <svg class="ms-icone ms-alerta__icone" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">Sua sessão expirou. Entre de novo para continuar.</p></div>
+      </div>
+    </div>
+    <div class="ds-largura-480">
+      <span class="ds-estado__rotulo">sucesso (compacto) · reenvio de link</span>
+      <div class="ms-alerta ms-alerta--auth ms-alerta--sucesso ms-alerta--status ms-alerta--compacto" role="status" aria-atomic="true" style="margin-top:6px">
+        <svg class="ms-icone ms-alerta__icone" aria-hidden="true"><use href="#i-check"></use></svg>
+        <div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">Link enviado de novo. Confira sua caixa de entrada.</p></div>
+      </div>
+    </div>
+    <div class="ds-largura-480">
+      <span class="ds-estado__rotulo">aviso · motivo=configurada (com título e texto)</span>
+      <div class="ms-alerta ms-alerta--auth ms-alerta--aviso ms-alerta--status" role="status" aria-atomic="true" style="margin-top:6px">
+        <svg class="ms-icone ms-alerta__icone" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div class="ms-alerta__corpo">
+          <p class="ms-alerta__titulo">A mesa já está configurada.</p>
+          <p class="ms-alerta__texto">Entre com a sua conta.</p>
+        </div>
+      </div>
+    </div>
+    <div class="ds-largura-480">
+      <span class="ds-estado__rotulo">cooldown · botão desabilitado + linha role=status</span>
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin-top:6px">
+        <button type="button" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco is-desabilitado" aria-disabled="true" disabled>Reenviar em 47 s</button>
+        <p class="ms-alerta__texto" role="status" style="font-size:var(--t-sm);color:var(--cor-texto-2)">Reenviar em 47 s</p>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C29 · Banner de status</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ms-alerta ms-alerta--auth ms-alerta--info
+            ms-alerta--status ms-alerta--compacto"
+     role="status" aria-atomic="true"&gt;
+  &lt;svg class="ms-icone ms-alerta__icone" aria-hidden="true"&gt;
+    &lt;use href="#i-info"&gt;&lt;/use&gt;&lt;/svg&gt;
+  &lt;div class="ms-alerta__corpo"&gt;
+    &lt;p class="ms-alerta__texto ms-alerta__texto--unico"&gt;
+      Sua sessão expirou. Entre de novo para continuar.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li><code>role="status"</code> + <code>aria-live="polite"</code> (implícito), <code>aria-atomic="true"</code>, sem <code>tabindex</code>: nunca recebe foco.</li>
+        <li>Cooldown: status junto do botão desabilitado; anuncia o início e o «pode pedir de novo», não cada segundo.</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>Não é focável e não entra na ordem de Tab.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-alerta--info</code>, <code>--sucesso</code>, <code>--aviso</code> + <code>.ms-alerta--status</code> (+ <code>--compacto</code>).</li>
+        <li>Tokens: <code>--cor-info*</code>, <code>--cor-sucesso*</code>, <code>--cor-aviso*</code>, <code>--cor-texto</code>, <code>--raio-md</code>.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C30 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c30" aria-labelledby="c30-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C30</p>
+    <h3 id="c30-t">Botão-link</h3>
+    <p class="ds-comp__desc">Link de texto com <b>alvo ≥ 44</b> (<code>--alvo-min</code>) — a área de toque é o botão inteiro, não só a linha do texto — e sublinhado <b>permanente</b> (<code>text-underline-offset: 3px</code>), cor de ação âmbar. Serve para «Esqueci minha senha», «Criar conta», «Voltar a entrar», «Trocar e-mail», «Usei outro e-mail», «Já tenho conta — entrar», «Voltar ao convite», «Ir para Esqueci minha senha» e o rodapé «Licença e créditos» (<code>--sm</code>). <code>&lt;a&gt;</code> para navegação, <code>&lt;button&gt;</code> para ação — nunca <code>div</code> com <code>onclick</code>. Em 360 os links de <code>.ms-auth__links</code> empilham; em ≥ 720 ficam numa linha (mesma ordem).</p>
+  </div>
+  <div class="ds-palco" role="group" aria-label="Estados do botão-link">
+    <div class="ds-estado">
+      <span class="ds-estado__rotulo">repouso (<code>&lt;a&gt;</code>)</span>
+      <a class="ms-btn-link" href="#c30" data-medir="botao-link">Esqueci minha senha</a>
+    </div>
+    <div class="ds-estado">
+      <span class="ds-estado__rotulo">hover (congelado)</span>
+      <span class="ms-btn-link is-hover" aria-hidden="true">Esqueci minha senha</span>
+    </div>
+    <div class="ds-estado">
+      <span class="ds-estado__rotulo">pressionado (congelado)</span>
+      <span class="ms-btn-link is-pressionado" aria-hidden="true">Esqueci minha senha</span>
+    </div>
+    <div class="ds-estado">
+      <span class="ds-estado__rotulo">forte · <code>--sm</code> (rodapé)</span>
+      <a class="ms-btn-link ms-btn-link--forte" href="#c30">Criar conta</a>
+      <a class="ms-btn-link ms-btn-link--sm" href="#c30">Licença e créditos</a>
+    </div>
+    <div class="ds-estado">
+      <span class="ds-estado__rotulo">desabilitado (<code>button disabled</code>)</span>
+      <button type="button" class="ms-btn-link" disabled>Trocar e-mail</button>
+    </div>
+  </div>
+  <div class="ds-vivo">
+    <p class="ds-vivo__rotulo">Ao vivo — foco via Tab e ativação por Enter/Espaço</p>
+    <div class="ds-vivo__linha">
+      <a class="ms-btn-link" href="#c30" id="c30-vivo">Esqueci minha senha</a>
+      <a class="ms-btn-link" href="#c30">Criar conta</a>
+    </div>
+    <p class="ds-vivo__saida" id="c30-saida" role="status" aria-live="polite">Dois links de 44 px de altura; o foco desenha o anel de 2 px ao redor do alvo inteiro.</p>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C30 · Botão-link</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;a class="ms-btn-link" href="/esqueci-senha"&gt;Esqueci minha senha&lt;/a&gt;
+&lt;button type="button" class="ms-btn-link"&gt;Trocar e-mail&lt;/button&gt;
+&lt;a class="ms-btn-link ms-btn-link--sm" href="/licenca"&gt;Licença e créditos&lt;/a&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li><code>&lt;a href&gt;</code> para navegação; <code>&lt;button&gt;</code> para ação; nunca <code>div</code>/<code>span</code> clicável.</li>
+        <li>O nome acessível é o texto visível (sem <code>aria-label</code> extra).</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>Foco visível 2 px nos dois temas; <code>min-height: 44</code> + <code>padding: 0 4px</code>; links vizinhos com folga ≥ 8 px.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-btn-link</code> (+ <code>--sm</code>, <code>--forte</code>, <code>--desabilitado</code>).</li>
+        <li>Tokens: <code>--cor-primaria</code>, <code>--cor-primaria-hover</code>, <code>--cor-primaria-pressionada</code>, <code>--alvo-min</code>, <code>--cor-texto-desabilitado</code>.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C31 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c31" aria-labelledby="c31-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C31</p>
+    <h3 id="c31-t">Estado «enviando»</h3>
+    <p class="ds-comp__desc">Contrato sobre C1 + C17: um envio por vez. O botão que disparou vira <code>.is-carregando</code> + <code>aria-busy="true"</code> + <code>disabled</code> e troca o rótulo pelo <b>texto de progresso</b> com o giro decorativo (<code>.ms-girando</code>, <code>aria-hidden</code>) ao lado: «Entrando…» · «Criando conta…» · «Enviando…» · «Salvando…» · «Reenviando…». O rótulo de repouso fica no DOM em <code>.ms-sr</code> (nome acessível estável). Enquanto o envio corre: <b>campos <code>disabled</code></b>, botão Google <code>disabled</code> (só ele usa «Abrindo o Google…») e os links de saída continuam visíveis. O carregamento inicial do cartão usa <code>.ms-auth__esqueleto</code> (<code>role="status"</code> + <code>aria-label="Carregando"</code> + <code>aria-busy="true"</code>). Nenhum spinner infinito: rede/5xx vira erro em ≤ 10 s com saída.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="Estados de enviando">
+    <div class="ds-largura-480">
+      <span class="ds-estado__rotulo">botão primário enviando · «Entrando…» (aria-busy, disabled, giro decorativo + rótulo em .ms-sr)</span>
+      <button type="button" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario is-carregando" aria-busy="true" disabled style="margin-top:6px"><span class="ms-girando" aria-hidden="true"></span>Entrando…<span class="ms-sr"> Entrar</span></button>
+    </div>
+    <div class="ds-largura-480">
+      <span class="ds-estado__rotulo">campos desabilitados durante o envio (rótulo visível, borda tracejada)</span>
+      <div class="ms-campo ms-campo-senha">
+        <label class="ms-campo__rotulo" for="c31-f">Senha</label>
+        <div class="ms-campo__controle">
+          <input class="ms-campo__entrada" id="c31-f" type="password" value="mesa longa 24" autocomplete="current-password" disabled>
+          <button type="button" class="ms-campo-senha__alternar" aria-pressed="false" aria-label="Mostrar senha" aria-controls="c31-f" disabled>Mostrar</button>
+        </div>
+      </div>
+    </div>
+    <div class="ds-largura-480">
+      <span class="ds-estado__rotulo">carregando inicial do cartão · esqueleto com role=status + aria-busy + «Carregando…»</span>
+      <div class="ms-auth__esqueleto" role="status" aria-busy="true" aria-label="Carregando" style="margin-top:6px">
+        <span class="ms-esqueleto ms-esqueleto--titulo"></span>
+        <span class="ms-esqueleto ms-esqueleto--texto"></span>
+        <span class="ms-esqueleto ms-esqueleto--campo"></span>
+        <span class="ms-esqueleto ms-esqueleto--botao"></span>
+        <span class="ms-sr">Carregando…</span>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C31 · Estado «enviando»</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco
+        ms-btn--primario is-carregando"
+        aria-busy="true" disabled&gt;
+  &lt;span class="ms-girando" aria-hidden="true"&gt;&lt;/span&gt;
+  Entrando…&lt;span class="ms-sr"&gt; Entrar&lt;/span&gt;
+&lt;/button&gt;
+
+&lt;div class="ms-auth__esqueleto" role="status" aria-busy="true"
+     aria-label="Carregando"&gt;
+  &lt;span class="ms-esqueleto ms-esqueleto--campo"&gt;&lt;/span&gt; …
+  &lt;span class="ms-sr"&gt;Carregando…&lt;/span&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li><code>aria-busy="true"</code> + <code>disabled</code> no botão; texto de progresso visível; o rótulo de repouso fica em <code>.ms-sr</code>.</li>
+        <li>Esqueleto: <code>role="status"</code> + <code>aria-label="Carregando"</code> + <code>aria-busy="true"</code>.</li>
+        <li>O estado é dito por texto + giro, não pela cor (disabled é isento de AA como controle inativo).</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>O foco permanece onde estava; campos e botões ficam <code>disabled</code>; <code>prefers-reduced-motion</code> transforma o giro em anel estático.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.is-carregando</code>, <code>.ms-girando</code>, <code>.ms-sr</code>, <code>.ms-auth__esqueleto</code>, <code>.ms-esqueleto--campo</code>, <code>.ms-esqueleto--botao</code>.</li>
+        <li>Tokens: <code>--cor-superficie-3</code>, <code>--cor-texto-desabilitado</code>, <code>--cor-primaria</code>, <code>--alvo-campo</code>, <code>--raio-md</code>.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C32 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c32" aria-labelledby="c32-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C32</p>
+    <h3 id="c32-t">Divisor «ou»</h3>
+    <p class="ds-comp__desc">Texto centrado entre duas linhas de <code>--cor-linha</code> (as linhas são <code>::before</code>/<code>::after</code> decorativas; o texto <b>não</b> é <code>aria-hidden</code> — é copy visível, lida na ordem do DOM). AV-01: «ou entre com e-mail e senha» (entre o Google e o formulário). AV-02 e AV-09: «ou» (entre o submit e o Google). Sem <code>role="separator"</code>.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="Estados do divisor">
+    <div class="ds-largura-420">
+      <span class="ds-estado__rotulo">AV-01 · «ou entre com e-mail e senha»</span>
+      <p class="ms-auth-divisor" style="margin-top:6px"><span>ou entre com e-mail e senha</span></p>
+    </div>
+    <div class="ds-largura-420">
+      <span class="ds-estado__rotulo">AV-02 / AV-09 · «ou»</span>
+      <p class="ms-auth-divisor" style="margin-top:6px"><span>ou</span></p>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C32 · Divisor «ou»</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;p class="ms-auth-divisor"&gt;&lt;span&gt;ou entre com e-mail e senha&lt;/span&gt;&lt;/p&gt;</code></pre></div>
+      <div><h4>ARIA</h4><ul>
+        <li>Texto visível e lido na ordem do DOM; sem <code>role="separator"</code>; as linhas são decorativas (isertas).</li>
+      </ul></div>
+      <div><h4>Foco e teclado</h4><ul>
+        <li>Não é focável e não é controle.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-auth-divisor</code>.</li>
+        <li>Tokens: <code>--cor-linha</code>, <code>--cor-texto-3</code>, <code>--t-sm</code>.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
 </section>
 
 <!-- ============================================================ 6 · CONSUMO -->
@@ -3569,6 +4494,7 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
         <tr><td>Ajuda de primeiro uso</td><td class="mut"><code>.ms-proximo-passo</code> + <code>.ms-passos</code> + <code>.ms-apontamento</code> (C19)</td></tr>
         <tr><td>Ajuda → «Este dispositivo» → Aparência (tema claro)</td><td class="mut"><code>.ms-tema</code> + <code>.ms-tema__opcao</code> (C22) num cartão; estado em <code>html[data-tema="claro"]</code> aplicado antes do paint</td></tr>
         <tr><td>Abertura: splash de cold start (web e mobile)</td><td class="mut"><code>.ms-splash</code> + <code>.ms-marca</code> + <code>.ms-marca__simbolo</code> (<code>#i-dado</code>) + <code>.ms-marca__nome</code> «Mestral» (C23) · <code>--splash-duracao</code> · <code>--splash-simbolo</code> · <code>--z-splash</code> · 1× por sessão (<code>sessionStorage.mestral.splash.visto</code>)</td></tr>
+        <tr><td>Auth v2 — telas públicas de conta (AV-01…AV-10)</td><td class="mut"><code>.ms-auth</code> + cartão (<code>.ms-auth__cartao</code>, C24) · <code>.ms-btn-google</code> (C25) · <code>.ms-campo-senha</code> (C26) · <code>.ms-req-senha</code> (C27) · <code>.ms-alerta--auth</code> (C28/C29) · <code>.ms-btn-link</code> (C30) · <code>.is-carregando</code>/<code>.ms-auth__esqueleto</code> (C31) · <code>.ms-auth-divisor</code> (C32) — CSS em <code>ux\14-auth-ui\css\auth-ui.css</code> (fonte única) e telas em <code>ux\04-wireframes</code> E1–E18, <code>ux\06-mockups</code> AV-01…AV-10 e <code>ux\07-prototipo</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -3606,20 +4532,21 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
   <p class="ds-p"><b>Como este arquivo foi conferido:</b> servido por <code>python3 -m http.server</code> e aberto em <b>Chrome headless 159</b> em três larguras — <b>1440×1000</b> (desktop), <b>390×844</b> e <b>360×800</b> (emulação de dispositivo via CDP, 1×) — com o JS executando e recarga sem cache a cada ajuste. Contraste e alvos são calculados no próprio arquivo (<code>getComputedStyle</code> e <code>getBoundingClientRect</code>), <b>nos dois temas</b>: o JS mede com a página no escuro, repete com <code>data-tema="claro"</code> e devolve o tema escolhido na sequência. Os números foram lidos do navegador para o registro do card (<code>window.__medicao</code>).</p>
   <div class="ds-resumo" aria-label="Resumo da verificação">
     <div><span>Tokens no <code>:root</code></span><b data-total-tokens>97</b></div>
-    <div><span>Componentes (C1–C23)</span><b data-total-componentes>23</b></div>
-    <div><span>Pares de contraste por tema</span><b>53 × 2</b></div>
-    <div><span>Alvos medidos por tema</span><b>18 × 2</b></div>
+    <div><span>Componentes (C1–C32)</span><b data-total-componentes>32</b></div>
+    <div><span>Pares de contraste por tema</span><b>60 × 2</b></div>
+    <div><span>Alvos medidos por tema</span><b>23 × 2</b></div>
     <div><span>Recursos externos</span><b>0</b></div>
   </div>
   <ul class="ds-lista-solta">
-    <li><b>Contraste — escuro:</b> 53 pares medidos no navegador; <b>0 falhas</b>; menor razão de texto <b>4,68:1</b> (texto terciário sobre S3); menor razão de UI <b>3,19:1</b> (borda de informação sobre cartão); desabilitado isento em 4,07:1.</li>
-    <li><b>Contraste — claro:</b> os mesmos 53 pares com <code>html[data-tema="claro"]</code>; <b>0 falhas</b>; menor razão de texto <b>4,92:1</b> (texto sobre destrutivo em hover; o lacre é o mesmo nos dois temas); menor razão de UI <b>3,56:1</b> (borda de aviso sobre cartão); desabilitado isento em 3,35:1. O âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel (1,73:1) — por isso o claro usa âmbar fundo <code>#82540a</code> (5,11:1 no fundo, 6,41:1 de texto claro sobre ele).</li>
-    <li><b>Alvos:</b> 18 elementos medidos com <code>getBoundingClientRect()</code> em cada tema; menor lado <b>44 px</b> (C22 «Claro»: 89×44); <b>0 abaixo</b> do mínimo nos dois temas. No dock de 360 px: 5 × 72 × 56.</li>
+    <li><b>Contraste — escuro:</b> 60 pares medidos no navegador (53 do DS + 7 do Auth v2); <b>0 falhas</b>; menor razão de texto <b>4,68:1</b> (texto terciário sobre S3); menor razão de UI <b>3,19:1</b> (borda de informação sobre cartão); desabilitado isento em 4,07:1; Google: rótulo 14,47:1 e borda 5,50:1 / 5,97:1.</li>
+    <li><b>Contraste — claro:</b> os mesmos 60 pares com <code>html[data-tema="claro"]</code>; <b>0 falhas</b>; menor razão de texto <b>4,92:1</b> (texto sobre destrutivo em hover; o lacre é o mesmo nos dois temas); menor razão de UI <b>3,56:1</b> (borda de aviso sobre cartão); desabilitado isento em 3,35:1. O âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel (1,73:1) — por isso o claro usa âmbar fundo <code>#82540a</code> (5,11:1 no fundo, 6,41:1 de texto claro sobre ele).</li>
+    <li><b>Alvos:</b> 23 elementos medidos com <code>getBoundingClientRect()</code> em cada tema (18 do DS + 5 do Auth v2: tema 44×44, Google 48, [Mostrar] 44×44, ação do alerta 44 e botão-link 44); menor lado <b>44 px</b>; <b>0 abaixo</b> do mínimo nos dois temas. No dock de 360 px: 5 × 72 × 56.</li>
     <li><b>Tema claro e C22:</b> clicar «Claro» na barra fixa ou no C22 troca <code>data-tema</code> no <code>&lt;html&gt;</code> (fundo computado <code>rgb(236,227,208)</code>), migra <code>aria-pressed</code> nos dois controles e grava <code>localStorage.mestral.tema="claro"</code>; setas ←/→ movem e selecionam; recarregando com o mesmo perfil a página já vem com <code>&lt;html data-tema="claro"&gt;</code> (script do <code>&lt;head&gt;</code>, antes do paint) e os controles sincronizados. Sem escolha salva, o padrão é o escuro. Nada de <code>prefers-color-scheme</code> automático.</li>
     <li><b>Sem recursos externos:</b> nenhuma requisição fora do próprio arquivo; CSS, JS e sprite SVG inline; fontes do sistema; o único <code>data:</code> é o chevron do <code>&lt;select&gt;</code>.</li>
     <li><b>Layout:</b> sem rolagem horizontal no documento em 1440, 390 e 360 px, nos dois temas (barra fixa com o alternador de tema cabe em 360: 62 px de altura, botões 90×44 e 81×44); tabelas e blocos de código rolam dentro do próprio contêiner quando não cabem; o compositor de duas linhas cabe em 360 px sem quebrar (48 + 48).</li>
     <li><b>JS:</b> <code>node --check</code> sem erros; botão carrega e volta; campo valida e limpa o erro; chips anunciam o valor; abas trocam <code>aria-current</code>; sub-abas respondem a ←/→/Home/End; dock troca de aba e o badge «3 novas» limpa; diálogo nativo abre com foco no campo, habilita com o nome exato, fecha e devolve o foco; toast de sucesso some sozinho (~6 s), erro fica com «Tentar de novo»; «Entendi» dispensa o apontamento; «Rolar» mostra «Rolando…» (sem total) e vira o cartão oficial; o controle de tema troca a página e persiste.</li>
     <li><b><code>prefers-reduced-motion</code>:</b> emulada via CDP (<code>Emulation.setEmulatedMedia</code>): giro e pulso do esqueleto param e as transições caem para 0,01 ms.</li>
+    <li><b>C24–C32 · Auth v2 (U2):</b> 9 fichas novas, todas com os estados: cartão de auth (C24), botão «Continuar com o Google» (C25), senha com [Mostrar] (C26), requisitos (C27), alerta inline (C28), banner de status (C29), botão-link (C30), «enviando» (C31) e divisor «ou» (C32). O C26 e o C27 têm demonstração viva no documento; os 10 tokens novos estão em 2.12 e as 5 sobrescritas do claro em 2.11.</li>
     <li><b>C23 · marca e splash:</b> hexágono = <code>#i-dado</code> (mesmos <code>path</code> do sprite) + wordmark «Mestral» em <code>--fonte-titulo</code> <code>--t-3xl</code>; símbolo em <code>--cor-primaria</code> sobre <code>--cor-fundo</code> (10,10:1 escuro · 5,11:1 claro, pares já medidos na tabela 3); canais do símbolo ≥ 3:1 nos dois temas. Splash: <code>--splash-duracao: 1000ms</code>, 1× por sessão, dispensável (toque/clique/Enter/Esc/Espaço), <code>prefers-reduced-motion</code> sem animação — revalidado no protótipo (<code>evidencia/pos-splash.md</code>).</li>
   </ul>
   <h3 class="ds-sub">Não verificado (e por quê)</h3>
@@ -4231,6 +5158,45 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
       });
     }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
     secoes.forEach(function(s){ if(s){ obs.observe(s); } });
+  })();
+
+
+  /* ---------- 16 · C26 · campo de senha com mostrar/ocultar ---------- */
+  (function(){
+    var btn = document.getElementById('c26-vivo-btn');
+    var inp = document.getElementById('c26-vivo');
+    if(!btn || !inp){ return; }
+    btn.addEventListener('click', function(){
+      var mostrar = inp.type === 'password';
+      inp.type = mostrar ? 'text' : 'password';
+      btn.textContent = mostrar ? 'Ocultar' : 'Mostrar';
+      btn.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+      btn.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+      saida('c26-saida', mostrar
+        ? 'Senha revelada (type=text) · botão «Ocultar» (aria-pressed=true).'
+        : 'Senha oculta (type=password) · botão «Mostrar» (aria-pressed=false).');
+    });
+  })();
+
+  /* ---------- 17 · C27 · requisitos de senha (uma regra, sem medidor) ---------- */
+  (function(){
+    var inp = document.getElementById('c27-vivo');
+    var item = document.getElementById('c27-item');
+    if(!inp || !item){ return; }
+    var icone = item.querySelector('use');
+    var jaAnunciou = false;
+    inp.addEventListener('input', function(){
+      var ok = inp.value.length >= 10;
+      item.classList.toggle('is-ok', ok);
+      if(icone){ icone.setAttribute('href', ok ? '#i-check' : '#i-circulo'); }
+      if(ok && !jaAnunciou){
+        jaAnunciou = true;
+        saida('c27-saida', 'Pelo menos 10 caracteres — ok.');
+      } else if(!ok && jaAnunciou){
+        jaAnunciou = false;
+        saida('c27-saida', 'Pendente: menos de 10 caracteres.');
+      }
+    });
   })();
 
   document.documentElement.setAttribute('data-ds-pronto', 'sim');

@@ -40,7 +40,7 @@ No topo de todas as telas há uma faixa de 56 px com dois botões — **Demo** (
 | **Abertura (splash)** | **Rever splash (cold start)** | Reexibe o splash de abertura sem recarregar (o real aparece só ao abrir o app, 1× por sessão — `sessionStorage · mestral.splash.visto`). Some em ~1 s ou com toque/clique/Enter/Esc. |
 | **Eventos e dados** | Simular «nova versão» · Simular fala de outro jogador · Oferta de instalação · Reiniciar dados de exemplo · Zerar (primeiro uso) | Demonstram banner de nova versão, evento de outro membro chegando, banner de instalação do PWA, reset e estado inicial de primeira vez. |
 
-### Roteiro (12 passos)
+### Roteiro (13 passos)
 
 Abre um diálogo com o roteiro da noite em 12 paradas; cada botão prepara os dados (quando precisa) e leva à tela do passo:
 
@@ -56,20 +56,27 @@ Abre um diálogo com o roteiro da noite em 12 paradas; cada botão prepara os da
 10. **Queda de rede, leitura offline, reconexão e PWA** — Demo → Offline → enviar/rolar → Online; cartão de instalação no topo da Mesa.
 11. **Ajuda de primeiro uso, dispensar, reabrir e tema** — apontamentos por aba, «?» reabre, «Próximo passo» na mesa nova, Aparência (Escuro padrão · Claro) em Ajuda → Este dispositivo.
 12. **Splash de abertura (cold start)** — rever o splash real: símbolo (hexágono `#i-dado`) + «Mestral» ao centro, fundo do tema do dispositivo, auto-dispensa ≤ ~1,2 s, toque/clique/Enter/Esc dispensam, `prefers-reduced-motion` sem animação; o app continua montado por baixo (nunca bloqueia).
+13. **Entrar, criar conta e recuperar a senha (Auth v2)** — sai para `#/entrar`: «Continuar com o Google» (simulado — fora do protótipo) + e-mail e senha com [Mostrar]. «Criar conta» → «Verifique seu e-mail» (resposta uniforme, com ou sem conta). «Esqueci minha senha» → «Verifique seu e-mail» → «Abrir o link do e-mail (simulação)» → nova senha → `#/entrar?motivo=senha`. `#/redefinir-senha?token=expirado` e sem token mostram «Este link não vale mais» / «Link incompleto». Ajuda → Sua conta → [Trocar senha] abre `#/trocar-senha`.
 
 ---
 
 ## Índice de telas e rotas
 
-A rota vive no hash (`#/...`), é recarregável e o botão voltar do navegador funciona. Rota desconhecida cai em **404** («Página não encontrada» + «Ir para Minhas campanhas»). Total: **36 rotas + 404**.
+A rota vive no hash (`#/...`), é recarregável e o botão voltar do navegador funciona. Rota desconhecida cai em **404** («Página não encontrada» + «Ir para Minhas campanhas»). Total: **42 rotas + 404**.
 
 ### Acesso e campanhas (shell público, sem abas)
 
 | Rota | Tela |
 |---|---|
-| `#/primeiro-acesso` | Setup do mestre (E1): nome, e-mail, senha com força aceitável; validação inline + resumo. |
-| `#/entrar` | Login (E3) com erro de credenciais, «Esqueci a senha», links de Licença e atalhos de demonstração (entrar como mestre / como jogador). |
-| `#/redefinir-senha` | Novo password com código de 6 caracteres (30 min); aceita `?codigo=`. |
+| `#/primeiro-acesso` | Setup do mestre (AV-08): kicker «Primeiro acesso» (sem «0 usuários»), 3 campos + [Mostrar] + requisito 10+, **sem Google**; validação inline no campo e alerta para erro de ação. |
+| `#/entrar` | Entrar na mesa (AV-01): «Continuar com o Google» (**simulado — fora do protótipo**, mostra aviso), divisor «ou entre com e-mail e senha», E-mail + Senha com [Mostrar], [Entrar], [Esqueci minha senha], [Criar conta], `?motivo=` (sessao/senha/saiu/configurada/confirmado), `?erro=google_*`, `?voltar=` interno (link [Voltar ao convite]) e atalhos de demonstração. |
+| `#/criar-conta` | Criar conta (AV-02): 3 campos, requisito único ao vivo, submit antes do Google; 202 sempre → `#/criar-conta/enviado`. |
+| `#/criar-conta/enviado` | Verifique seu e-mail (AV-03): link enviado (24 h), [Reenviar link] com cooldown de 30 s, [Trocar e-mail] e [Já tenho conta — entrar]. |
+| `#/esqueci-senha` | Esqueci minha senha (AV-04): 1 campo E-mail → 202 → `#/esqueci-senha/enviado`. |
+| `#/esqueci-senha/enviado` | Verifique seu e-mail (AV-05): copy condicional (30 min), [Reenviar link], [Usei outro e-mail], [Voltar a entrar] e a simulação «Abrir o link do e-mail» → `#/redefinir-senha?token=…`. |
+| `#/confirmar-email?token=…` | Deep link do cadastro (AV-06): `token=expirado/usado/invalido` → «Não deu para confirmar este e-mail»; sem token → «Link incompleto»; válido → «E-mail confirmado» + [Continuar]. |
+| `#/redefinir-senha?token=…` | Redefinir senha (AV-07): token do e-mail (gerado em `#/esqueci-senha`) ou `exemplo-valido` → 1 campo Nova senha + [Mostrar] + requisito → `#/entrar?motivo=senha`; `expirado`/`usado`/desconhecido → «Este link não vale mais»; sem token → «Link incompleto». Aceita também o código do mestre (Campanha → Membros) como token. |
+| `#/trocar-senha` | Trocar senha (AV-10, conta autenticada; Ajuda → Sua conta): senha atual + nova com [Mostrar] e requisito; senha atual incorreta → inline; conta só-Google → mensagem + [Ir para Esqueci minha senha]. Sem sessão → `#/entrar?voltar=/trocar-senha`. |
 | `#/convite/:token` | Prévia do convite (E4): campanha, quem convidou, validade, papel; inválido/expirado/revogado têm estado próprio; **com sessão ativa** (conta de fora da mesa) avisa o limite e oferece «Entrar nesta mesa». |
 | `#/convite/:token/aceitar` | Aceite (E5): criar conta (nome, e-mail, senha) e entrar; e-mail já existente é barrado com dica + «Copiar mensagem para o mestre» (nome da mesa); com sessão ativa, mostra o limite honesto e a mesma saída. |
 | `#/licenca` | Licença e créditos (SRD 5.2.1 · CC BY 4.0; o crédito é link de texto, não carrega nada). |
@@ -139,7 +146,7 @@ Abrir destino (Para: a mesa / Sussurro para … / Sussurro para o mestre), Dado 
 2. **Rede**: **Demo → Rede → Offline/Online**. Em Offline, o botão do topo mostra `Demo · <papel> · Offline` e a Mesa exibe o selo «guardado no aparelho · HH:mm».
 3. **Estados**: **Demo → Estado da tela atual** → `Carregando` / `Erro` / `Vazio` (esqueleto, alerta com «Tentar de novo», vazio com CTA).
 4. **Dados**: **Demo → Reiniciar dados de exemplo** (volta ao estado do início) ou **Zerar (primeiro uso)** (cai em `#/primeiro-acesso` com tudo vazio). O **Roteiro** já deixa cada passo no papel certo.
-5. **Conta**: para testar login/redefinição de senha use `#/entrar` (demo: «Entrar como mestre»/«Entrar como jogador», ou o e-mail/senha de exemplo exibidos) e «Esqueci a senha» → código → nova senha.
+5. **Conta**: para testar login use `#/entrar` (demo: «Entrar como mestre»/«Entrar como jogador», ou o e-mail/senha de exemplo exibidos). Para criar conta, `#/criar-conta`; para recuperar a senha, `#/esqueci-senha` → «Verifique seu e-mail» → «Abrir o link do e-mail (simulação)» → nova senha; para trocar a senha logado, Ajuda → Sua conta → [Trocar senha].
 
 ---
 
@@ -148,7 +155,7 @@ Abrir destino (Para: a mesa / Sussurro para … / Sussurro para o mestre), Dado 
 | Item | No protótipo | No app real |
 |---|---|---|
 | Servidor, banco, API | **Não existe.** Tudo roda em memória + `localStorage` (`mestral.proto.v1`) | API Node + Postgres; o servidor é a verdade |
-| Login / contas | Simulado: usuários de exemplo guardados no próprio `localStorage` (senhas em texto, visíveis se abrir o DevTools). Sem e-mail, sem SMTP, sem recuperação real | Sessão real, convite/reset por e-mail |
+| Login / contas | Simulado: usuários de exemplo guardados no próprio `localStorage` (senhas em texto, visíveis se abrir o DevTools). Sem e-mail, sem SMTP; a recuperação é simulada com um token local e o «link do e-mail» é um atalho da tela («Abrir o link do e-mail (simulação)»). **Google: simulado — fora do protótipo** (o botão só explica; não abre popup nem navega) | Sessão real, convite/reset por e-mail, OAuth Google com redirect de topo |
 | Retrato do personagem | Simulado: a imagem escolhida em **Editar ficha → Retrato** é lida com `FileReader` (valida tipo e ≤ 2 MiB), guardada como data URL no `localStorage` e exibida no avatar; sem upload real | `PUT`/`DELETE` da imagem no servidor (≤ 2 MiB), membro lê, não-membro 404, some no DELETE do personagem |
 | Rolagem | `Math.random` no cliente, com a **mesma sintaxe** (`NdS+mod`, `kh1`/`kl1`), mesma regra de CD/veredito e cartões | Rolagem determinística/auditável no servidor (`POST /rolls`), com `requestId` idempotente |
 | Sussurro | “Expira em ~30 dias e não vai para o backup” é texto informativo | Expiração real e exclusão do export |
@@ -166,6 +173,13 @@ Abrir destino (Para: a mesa / Sussurro para … / Sussurro para o mestre), Dado 
 Fora de escopo do produto (não existem aqui, por decisão do dono — ADR-0005): mapa tático/tabuleiro, áudio/voz/vídeo, dado 3D, push, e-mail/SMTP, multissistema. Também **não** há: compartilhamento de ficha por link, upload de arquivos **além do retrato do personagem** (R-03: PNG/JPEG/WebP ≤ 2 MiB; no protótipo vira data URL no `localStorage`, no app real é upload no servidor) e qualquer código de produção (`app/` não foi criada — Fase A).
 
 ---
+
+## Auth v2 no protótipo (U3 — U1/U2 aplicados)
+
+- **Rotas novas (6):** `#/criar-conta`, `#/criar-conta/enviado`, `#/esqueci-senha`, `#/esqueci-senha/enviado`, `#/confirmar-email`, `#/trocar-senha`; reescritas `#/entrar`, `#/redefinir-senha`, `#/primeiro-acesso` e o aceite de convite (`#/convite/:token/aceitar`). Total **42 rotas + 404**.
+- **Marcação:** `authShell()` usa as classes de `ux\14-auth-ui\css\auth-ui.css` (`.ms-auth`, `.ms-auth__cartao`, `.ms-auth-topo`, `.ms-btn-google`, `.ms-campo-senha`, `.ms-req-senha`, `.ms-alerta`, `.ms-esqueleto`…) e os 10 tokens novos; a troca 360 ↔ cartão é `@container (min-width:720px)`.
+- **Simulado:** o Google é **simulado — fora do protótipo** (o botão exibe aviso e não navega); a redefinição é um token local (`#/esqueci-senha` gera `#/redefinir-senha?token=…`, e `?token=exemplo-valido` já funciona); o «link do e-mail» é o atalho «Abrir o link do e-mail (simulação)»; o cooldown do reenvio é de 30 s; o código do mestre (Campanha → Membros) continua aceito como token em `#/redefinir-senha`.
+- **Medido (Chromium headless, 360×800 e 1280×720, 2 temas):** 0 erro, 0 overflow; 0 controles < 44 px em `#/entrar`, `#/criar-conta`, `#/criar-conta/enviado`, `#/esqueci-senha`, `#/esqueci-senha/enviado`, `#/redefinir-senha?token=exemplo-valido`, `#/confirmar-email?token=expirado`, `#/primeiro-acesso`, `#/trocar-senha`; contraste de texto mínimo 6,53:1 (escuro) e 5,11:1 (claro).
 
 ## Conferência (o que foi medido)
 

@@ -451,7 +451,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
   <h1>Wireframes lo-fi anotados
     <span class="h1-sub">Mestral RPG — mesa online de D&amp;D 5e (2024, SRD 5.2.1) em pt-BR · Mestre e jogadores</span>
   </h1>
-  <p class="lead">Todas as telas dos fluxos da Fase A — <b><span data-total-telas>58</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). <b>Tema claro existe e é opcional</b>: o escuro é o padrão e o controle vive em <b>Ajuda → Este dispositivo → Aparência</b> (A1), com a escolha persistindo no dispositivo — ADR-0009. Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
+  <p class="lead">Todas as telas dos fluxos da Fase A — <b><span data-total-telas>67</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). <b>Tema claro existe e é opcional</b>: o escuro é o padrão e o controle vive em <b>Ajuda → Este dispositivo → Aparência</b> (A1), com a escolha persistindo no dispositivo — ADR-0009. Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
   <div class="howto">
     <div>
       <h2>Como alternar o viewport</h2>
@@ -472,7 +472,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
     </div>
     <div>
       <h2>Telas cobertas</h2>
-      <p>O <a href="#indice">índice navegável</a> agrupa as telas por superfície: <b>Entrada</b> (setup do mestre, entrar, redefinir senha, convite — prévia e aceite, licença, minhas campanhas, criar, importar), <b>Mesa</b>, <b>Ficha</b> (folha, vazia, fichas da mesa, PV, editor, template), <b>Combate</b>, <b>Caderno</b> (notas, sessões, crônica), <b>Biblioteca</b> (catálogo, registro, NPCs da mesa, minha biblioteca, NPC, editor, compartilhar), <b>Campanha</b> (membros, convites, ajustes) e <b>Ajuda</b>.</p>
+      <p>O <a href="#indice">índice navegável</a> agrupa as telas por superfície: <b>Entrada</b> — o <b>Auth v2</b> (primeiro acesso, entrar com Google + e-mail/senha, criar conta, «verifique seu e-mail» do cadastro e da redefinição, confirmar e-mail, esqueci minha senha, redefinir senha com token, convite — prévia e aceite, trocar senha) com as folhas de estado em <b>E12 · E17 · E18</b>, mais licença, minhas campanhas, criar e importar —, <b>Mesa</b>, <b>Ficha</b> (folha, vazia, fichas da mesa, PV, editor, template), <b>Combate</b>, <b>Caderno</b> (notas, sessões, crônica), <b>Biblioteca</b> (catálogo, registro, NPCs da mesa, minha biblioteca, NPC, editor, compartilhar), <b>Campanha</b> (membros, convites, ajustes) e <b>Ajuda</b>.</p>
       <p>As peças repetidas estão em <a href="#padroes">Padrões</a>: os 8 cartões do feed, compositor, ajuda de primeiro uso, banners e medidas. As escolhas de desenho desta folha e o que ficou de fora estão em <a href="#decisoes">Decisões A4</a>.</p>
     </div>
   </div>
@@ -1288,121 +1288,301 @@ S({
   next: [['e1', 'E1 · Setup do mestre'], ['e3', 'E3 · Entrar'], ['e7', 'E7 · Minhas campanhas']]
 });
 
-/* ---------- E1 ---------- */
+/* ---------- peças do auth v2 no desenho lo-fi ---------- */
+const wfCampo = (rot, ph, opts) => {
+  opts = opts || {};
+  return '<div><div class="fld' + (opts.erro ? ' fld--err' : '') + '"><small>' + rot + '</small>' +
+    '<div class="r bet" style="gap:6px"><span class="' + (opts.valor ? 't16' : 'ph') + '">' + (opts.valor || ph) + '</span>' +
+    (opts.senha ? '<span class="t12" style="font-weight:700;text-decoration:underline;white-space:nowrap">' + (opts.mostrar ? 'Ocultar' : 'Mostrar') + '</span>' : '') +
+    '</div></div>' +
+    (opts.erro ? '<div class="fld-msg">' + opts.erro + '</div>' : '') +
+    (opts.dica ? '<div class="fld-hint">' + opts.dica + '</div>' : '') + '</div>';
+};
+const wfGoogle = (rot) => '<span class="b b--s b--48 b--f" style="width:100%">' + (rot || 'Continuar com o Google') + '</span>';
+const wfDivisor = (txt) => '<div class="r" style="gap:8px;align-items:center"><span style="flex:1 1 0;border-top:1.5px solid #b9b8b4"></span><span class="t12 mut2">' + txt + '</span><span style="flex:1 1 0;border-top:1.5px solid #b9b8b4"></span></div>';
+const wfRequisito = (ok) => '<div class="fld-hint" style="display:flex;gap:6px;align-items:flex-start;font-size:12px"><span>' + (ok ? '✓' : '○') + '</span><span>Pelo menos 10 caracteres.' + (ok ? ' <b>ok</b>' : '') + '<br>Pode ser uma frase.</span></div>';
+const wfAlerta = (titulo, texto, extra) => '<div class="note" style="border-style:solid;border-color:#1b1b1b;background:#fff"><b>' + titulo + '</b><div class="t12" style="margin-top:2px">' + texto + '</div>' + (extra || '') + '</div>';
+const wfAlertaUnico = (texto, extra) => '<div class="note" style="border-style:solid;border-color:#1b1b1b;background:#fff"><div class="t13" style="font-weight:600">' + texto + '</div>' + (extra || '') + '</div>';
+const wfStatus = (txt) => '<div class="note t12"><b>Sua sessão expirou.</b> ' + txt + '</div>';
+const wfEsq = (rot, ph) => '<div><div class="fld"><small>' + rot + '</small><div class="r" style="align-items:center"><span class="ph">' + ph + '</span></div></div></div>';
+
+/* ============================================================
+   E · ENTRADA E AUTH V2 (fora do shell) — E1…E18
+   ============================================================ */
+
+/* ---------- E1 · Primeiro acesso (AV-08) ---------- */
 S({
   id: 'e1', n: 'E1', g: 'Entrada', k: 'tela', mode: 'auth',
   t: 'Primeiro acesso — setup do mestre', c: 'Setup do mestre',
-  r: '/primeiro-acesso', w: 'Mestre · 0 usuários no servidor',
-  why: 'Só existe quando o servidor ainda não tem nenhuma conta: cria a conta de mestre. Não é login.',
+  r: '/primeiro-acesso', w: 'Mestre · 0 usuários no servidor (setupRequired)',
+  why: 'Só existe quando o servidor ainda não tem nenhuma conta: cria a conta de mestre. Não é login e <b>não tem botão do Google</b> (corte U1 §7). Com <code>setupRequired=true</code>, todas as outras rotas de auth redirecionam para cá.',
   body: () =>
     '<p class="up">Primeiro acesso</p>' +
     '<h1 class="t22">Sua mesa começa aqui</h1>' +
-    '<p class="t14 mut">Esta é a conta de <b>mestre</b> da sua mesa. Os jogadores entram depois, por convite — não há cadastro aberto.</p>' +
+    '<p class="t14 mut">Você é o primeiro a chegar: crie a conta de <b>mestre</b>. Depois a mesa guia convite → ficha → primeira rolagem.</p>' +
     '<div class="col g10">' +
-      '<div><div class="fld"><small>Seu nome</small><span class="ph">Ex.: Léo</span></div><div class="fld-hint">2 a 80 caracteres</div></div>' +
-      '<div class="fld"><small>E-mail</small><span class="ph">voce@exemplo.com</span></div>' +
-      '<div><div class="fld"><small>Senha</small><span class="ph">••••••••••</span></div><div class="fld-hint">pelo menos 10 caracteres</div></div>' +
+      wfCampo('Seu nome', 'Ex.: Léo', { dica: '2 a 80 caracteres' }) +
+      wfCampo('E-mail', 'voce@exemplo.com') +
+      wfCampo('Senha', '••••••••••', { senha: true, dica: 'Pelo menos 10 caracteres. Pode ser uma frase.' }) +
     '</div>' +
     '<span class="b b--p b--48">Criar conta de mestre</span>' +
-    '<p class="t12 mut2" style="text-align:center">Ao criar, você entra direto nas suas campanhas.</p>' +
-    '<div class="r bet"><span class="b b--g t13">Já tem uma mesa configurada? Entrar</span></div>',
-  five: ['«Sua mesa começa aqui»', '«Primeiro acesso» — só com 0 usuários', 'Criar conta de mestre'],
-  focus: ['«Pular para o conteúdo» (só aparece ao focar)', 'Seu nome → E-mail → Senha (16 px, rótulo acima)', 'Criar conta de mestre (desabilitado enquanto o status responde)', '«Já tem uma mesa configurada? Entrar» → Licença e créditos'],
+    '<p class="t12 mut2">Já tem uma mesa configurada? <span class="b--g t13">Entrar</span></p>' +
+    '<div class="note t12"><b>Fora desta tela:</b> sem Google, sem confirmação por e-mail; a conta entra direto nas suas campanhas.</div>',
+  five: ['«Sua mesa começa aqui»', '«Primeiro acesso» — só com <code>setupRequired=true</code> (sem «0 usuários»)', 'Criar conta de mestre'],
+  focus: ['Seu nome → E-mail → Senha → [Mostrar]', 'Criar conta de mestre', '«Já tem uma mesa configurada? Entrar»', 'Licença e créditos'],
   beh: [
     'Uma tela = um propósito: criar a conta de mestre. Sem campos de mesa, endereço ou cartão; o nome da campanha vem depois.',
-    'Validação local no campo (nome 2–80, e-mail, senha 10–200) antes de enviar: foco no primeiro campo com problema + aria-invalid + mensagem colada.',
-    '201 abre a sessão e cai em /campanhas, já no vazio «Criar campanha». Não pede para «entrar de novo».',
-    '409 setup_closed: a tela vira «Entrar» e explica «A mesa já está configurada — entre com sua conta».',
-    'Sem login social, sem e-mail de confirmação, sem termos que exijam rolagem.'
+    'Validação local no campo (nome 2–80, e-mail, senha ≥ 10) com foco no primeiro inválido + <code>aria-invalid</code>.',
+    '201 abre a sessão e cai em <code>/campanhas</code>, já no vazio «Criar campanha». Não pede para «entrar de novo».',
+    '<b>409</b> (setup fechado no meio) → <code>/entrar?motivo=configurada</code> com «A mesa já está configurada. Entre com a sua conta.».',
+    'Senha nova tem [Mostrar] e a regra única de 10 caracteres (AX-22); sem campo de confirmação; sem medidor de força.'
   ],
-  second: 'Criar a campanha, convidar e criar a primeira ficha ficam em /campanhas → Mesa com o cartão «Próximo passo» (E7 → M2).',
+  second: 'Criar a campanha, convidar e criar a primeira ficha ficam em /campanhas → Mesa com o cartão «Próximo passo» (E14 → M2).',
+  marks: [['1', 'Senha com o botão de TEXTO «Mostrar» (44×44, dentro do campo, aria-pressed)'], ['2', 'Ajuda única de senha: «Pelo menos 10 caracteres. Pode ser uma frase.»']],
   st: [
     'n/a — só existe com 0 usuários; com mesa configurada o roteador manda para «Entrar».',
-    'Esqueleto dos 3 campos enquanto auth/status responde; botão desabilitado.',
-    'Validação local (nome 2–80, e-mail, senha ≥ 10). Falha de rede → «Não consegui falar com o servidor» + Tentar de novo. 429 → «Espere N s».',
-    '«Para configurar a mesa, conecte-se à internet» (a tela não é cacheada).'
+    'Esqueleto dos 3 campos e botão «Criando conta…» desabilitado enquanto o status/me responde.',
+    'Validação local (nome 2–80, e-mail, senha ≥ 10); falha de rede → «Não consegui falar com o servidor agora. Tente de novo em instantes.»; 429 → «Muitas tentativas. Aguarde N s…».',
+    '«Para configurar a mesa, conecte-se à internet.»'
   ],
-  mob: [A.alvoSemAbas, A.campo, A.foco, A.teclado],
-  next: [['e7', 'E7 · Minhas campanhas'], ['e2', 'E2 · Entrar']]
+  mob: [A.alvoSemAbas, A.campo, A.foco, 'Pixels de senha: campo de 48 px e texto 16 px; o botão Mostrar cabe dentro do campo (padding-right 84).', A.teclado],
+  next: [['e14', 'E14 · Minhas campanhas'], ['e2', 'E2 · Entrar']]
 });
 
-/* ---------- E2 ---------- */
+/* ---------- E2 · Entrar (AV-01) ---------- */
 S({
   id: 'e2', n: 'E2', g: 'Entrada', k: 'tela', mode: 'auth',
-  t: 'Entrar', c: 'Entrar',
+  t: 'Entrar na mesa — Google + e-mail e senha', c: 'Entrar',
   r: '/entrar', w: 'Público',
-  why: 'Porta de retorno de mestres e jogadores. Também recebe a sessão expirada (?motivo=sessao).',
+  why: 'Porta de retorno de mestres e jogadores. Duas entradas no mesmo cartão: <b>Continuar com o Google</b> (1º alvo) e o formulário de e-mail e senha; abaixo, [Esqueci minha senha] e [Criar conta]. Recebe <code>?motivo=</code> (sessão expirada, senha alterada, saiu, mesa configurada, e-mail confirmado), <code>?erro=</code> do Google e <code>?voltar=</code> do convite.',
   body: () =>
-    '<p class="up">Entrar</p>' +
-    '<h1 class="t22">Sua mesa está esperando</h1>' +
+    '<p class="up">Mestral · D&amp;D 5e 2024</p>' +
+    '<h1 class="t22">Entrar na mesa</h1>' +
+    wfGoogle('Continuar com o Google') +
+    wfDivisor('ou entre com e-mail e senha') +
     '<div class="col g10">' +
-      '<div class="fld"><small>E-mail</small><span class="ph">voce@exemplo.com</span></div>' +
-      '<div class="fld"><small>Senha</small><span class="ph">••••••••••</span></div>' +
+      wfCampo('E-mail', 'voce@exemplo.com') +
+      wfCampo('Senha', '••••••••••', { senha: true }) +
     '</div>' +
     '<span class="b b--p b--48">Entrar</span>' +
-    '<div class="r bet"><span class="b b--g t13">Esqueci a senha — preciso de um código do mestre</span></div>' +
-    '<p class="t12 mut2">Não há e-mail de recuperação: quem gera o código é o mestre (Campanha → Membros).</p>' +
-    '<span class="b b--g t13" style="align-self:flex-start">← Voltar ao convite</span>',
-  five: ['«Sua mesa está esperando»', 'formulário limpo (ou faixa «Sua sessão expirou. Entre de novo.»)', 'Entrar'],
-  focus: ['E-mail → Senha', 'Entrar', '«Esqueci a senha — preciso de um código do mestre»', '«Voltar ao convite» (só quando veio de um convite)', 'Licença e créditos'],
+    '<div class="col g4"><span class="b b--g t13" style="align-self:flex-start;min-height:44px">Esqueci minha senha</span><span class="b b--g t13" style="align-self:flex-start;min-height:44px">Criar conta</span></div>',
+  five: ['«Entrar na mesa»', 'Google como 1ª ação; formulário abaixo; motivo em faixa de status quando há', 'Continuar com o Google (1º alvo) · Entrar (submit)'],
+  focus: ['h1 (tabindex=-1) ao abrir', 'Continuar com o Google', 'E-mail → Senha → [Mostrar]', 'Entrar', 'Esqueci minha senha', 'Criar conta', 'Voltar ao convite (só com ?voltar=) → Licença e créditos'],
   beh: [
-    '401 → «E-mail ou senha não conferem» (role=alert; foco no campo, senha limpa); 429 → «Muitas tentativas. Tente de novo em N s».',
-    'Quem veio do convite: «Voltar ao convite» devolve à prévia (E4). A conta existente não aceita convite pelo link — a tela diz o caminho.',
-    'Sessão expirada (4401) chega com ?motivo=sessao → faixa «Sua sessão expirou. Entre de novo.» acima do formulário. Se havia fila: «N itens guardados serão perdidos ao sair».',
-    '«Entrar» vira «Entrando…» e desabilita (1 toque = 1 envio); Enter no campo de senha envia.',
-    'Depois de entrar, cai em /campanhas, exceto quando há convite pendente (volta para o convite).'
+    'Google: redirect de topo, sem popup e sem script de terceiros (AX-17); ocupado → «Abrindo o Google…» com <code>aria-busy</code> e formulário travado; offline → «Continuar com o Google precisa de conexão.» sem navegar.',
+    '401 (credencial) → bloco <code>role=alert</code> «Não foi possível entrar» + «E-mail ou senha não conferem. Confira e tente de novo.»; e-mail preservado; foco no alerta.',
+    '403 (conta não ativada) → alerta «Falta confirmar seu e-mail» + [Reenviar link de ativação]; 429 → «Muitas tentativas. Aguarde N s e tente de novo.» com [Entrar] desabilitado até zerar.',
+    'Motivos em faixa <code>role=status</code> abaixo do h1: sessão expirada, senha alterada, saiu, mesa já configurada, e-mail confirmado — sem receber foco.',
+    'Depois de entrar: <code>voltar</code> interno (só caminho do app) ou <code>/campanhas</code>; <code>voltar</code> externo/`//` é descartado.',
+    'Nenhum botão nasce desabilitado por campo vazio (validação só no submit/blur); 1 envio por vez («Entrando…»).'
   ],
-  second: 'Criar conta não existe aqui: a primeira conta nasce no setup (E1) e as demais por convite (E5).',
+  second: 'Criar conta vive em E3 (/criar-conta); recuperar a senha em E5 (/esqueci-senha); trocar a senha logado em E11 (/trocar-senha).',
+  marks: [['1', 'Botão Google = superfície de marca (não usa o âmbar da ação); raio 4 px; altura 48'], ['2', '[Mostrar] é TEXTO, 44×44, dentro do campo'], ['3', 'Links ficam DEPOIS do submit (DOM = visual, ordem de foco AX-04)']],
   st: [
-    'n/a (formulário); links: «Redefinir senha» e «Voltar ao convite».',
-    'Esqueleto dos 2 campos; botão «Entrando…» desabilitado.',
-    '«E-mail ou senha não conferem»; 429 com a espera; campos vazios: validação local com foco no campo.',
-    '«Entrar precisa de conexão» (sem sessão não há cache de entrada).'
+    'Links de saída sempre presentes; campos vazios mostram placeholder — estado vazio é o formulário limpo.',
+    'Esqueleto do cartão; botão «Entrando…» (giro + texto) e campos/Google desabilitados.',
+    'Erro de campo (borda + mensagem colada, foco no 1º inválido); erro geral 401; 403; 429; erro do Google (5 textos).',
+    '«Entrar precisa de conexão. Tente de novo quando o sinal voltar.» + [Tentar de novo]; Google mostra a sua mensagem e não navega.'
   ],
-  mob: [A.alvoSemAbas, A.campo, A.foco, 'Faixa de sessão expirada com role=status acima do formulário; o foco vai para o campo E-mail.'],
-  next: [['e3', 'E3 · Redefinir senha'], ['e7', 'E7 · Minhas campanhas'], ['e4', 'E4 · Convite (prévia)']]
+  mob: [A.alvoSemAbas, A.campo, A.foco, 'Google 48 px de largura total no topo; links empilham em 360 (44 cada) e viram linha em ≥ 720 (mesma ordem).', A.teclado],
+  next: [['e3', 'E3 · Criar conta'], ['e5', 'E5 · Esqueci minha senha'], ['e8', 'E8 · Redefinir senha'], ['e14', 'E14 · Minhas campanhas'], ['e9', 'E9 · Convite (prévia)']]
 });
 
-/* ---------- E3 ---------- */
+/* ---------- E3 · Criar conta (AV-02) ---------- */
 S({
   id: 'e3', n: 'E3', g: 'Entrada', k: 'tela', mode: 'auth',
-  t: 'Redefinir senha', c: 'Redefinir senha',
-  r: '/redefinir-senha', w: 'Público',
-  why: 'Sem e-mail de recuperação: o jogador digita o código que o mestre gerou e escolhe uma senha nova.',
+  t: 'Criar conta', c: 'Criar conta',
+  r: '/criar-conta', w: 'Público',
+  why: 'Cadastro enxuto: 3 campos (Seu nome, E-mail, Senha) e uma regra de senha visível — sem confirmação e sem medidor de força. A resposta é sempre «Verifique seu e-mail» (E4), exista ou não a conta (sem enumeração, AX-23).',
   body: () =>
-    '<p class="up">Redefinir senha</p>' +
-    '<h1 class="t22">Escolha uma senha nova</h1>' +
-    '<div class="note"><b>O código vem do mestre.</b> Peça a ele em <b>Campanha → Membros → Gerar código</b>. Vale 30 minutos.</div>' +
-    '<div class="fld"><small>Código</small><span class="ph">O código que o mestre te deu</span></div>' +
-    '<div><div class="fld"><small>Nova senha</small><span class="ph">••••••••••</span></div><div class="fld-hint">pelo menos 10 caracteres</div></div>' +
-    '<span class="b b--p b--48">Redefinir e entrar</span>' +
-    '<div class="r bet"><span class="b b--g t13">Não tenho código — pedir ao mestre</span></div>',
-  five: ['«Redefinir senha»', 'formulário limpo; instrução de onde vem o código', 'Redefinir e entrar'],
-  focus: ['Código → Nova senha', 'Redefinir e entrar', '«Não tenho código — pedir ao mestre» → Licença e créditos'],
+    '<p class="up">Mestral · D&amp;D 5e 2024</p>' +
+    '<h1 class="t22">Criar conta</h1>' +
+    '<p class="t14 mut">Sua conta serve para todas as mesas que você jogar ou mestrar.</p>' +
+    '<div class="col g10">' +
+      wfCampo('Seu nome', 'Ex.: Rafa') +
+      wfCampo('E-mail', 'voce@exemplo.com') +
+      wfCampo('Senha', '••••••••••', { senha: true }) +
+      wfRequisito(false) +
+    '</div>' +
+    '<span class="b b--p b--48">Criar conta</span>' +
+    wfDivisor('ou') +
+    wfGoogle('Continuar com o Google') +
+    '<p class="t12 mut2">Já tem conta? <span class="b--g t13">Entrar</span></p>',
+  five: ['«Criar conta»', '3 campos + regra única de senha; sem confirmação', 'Criar conta · alternativa Continuar com o Google'],
+  focus: ['h1 ao abrir', 'Seu nome → E-mail → Senha → [Mostrar]', 'Criar conta', 'Continuar com o Google', 'Entrar → Licença e créditos'],
   beh: [
-    'Com ?token=… o código já vem preenchido e os campos são Código + Nova senha. Sem token, a tela mostra a instrução («Peça ao mestre o código — Campanha → Membros») e os mesmos campos.',
-    '200 abre a sessão nova (a antiga é encerrada) → /campanhas.',
-    '404 reset_invalid → «Código inválido ou expirado. Peça um novo ao mestre»; senha < 10 → erro no campo.',
-    'Só o mestre gera código, só para jogador, com validade de 30 min (5–1440 min em 「Ajustar validade」).',
-    '429 (10/min) → «Espere N s».'
+    'Criar conta habilitado desde o início; validação no submit: nome (2–80), e-mail, senha ≥ 10 — mensagem colada ao campo + foco no primeiro inválido.',
+    'Senha de 10 caracteres com espaço é aceita («Pode ser uma frase.»); 9 caracteres → «A senha precisa de pelo menos 10 caracteres.».',
+    '202 → <b>sempre</b> /criar-conta/enviado (E4), com e-mail novo ou já existente: texto e layout idênticos; nenhuma sessão é aberta.',
+    'Nenhuma frase denuncia existência de conta («já cadastrado» não existe aqui).',
+    'Ocupado: «Criando conta…», campos + Google desabilitados; 429 → espera; rede/5xx → «Não consegui criar sua conta agora. Tente de novo em instantes.».'
   ],
-  second: 'Gerar código e mostrar «Copiar» vivem em Campanha → Membros (G1). O mestre não redefine a própria senha por aqui (lacuna declarada — não desenhado).',
+  second: 'O link do e-mail cai em /confirmar-email (E7). O que a conta pode fazer depois fica em Minhas campanhas (E14).',
+  marks: [['1', '3 campos; sem «confirmar senha»'], ['2', 'Lista de requisitos: 1 item (círculo → ✓) + nota «Pode ser uma frase.»'], ['3', 'Divisor «ou» separa o submit do botão Google (ordem do DOM: submit → Google)']],
   st: [
-    'Sem token → instrução de onde pedir o código + campos.',
-    'Esqueleto; botão «Enviando…».',
-    '«Código inválido ou expirado. Peça um novo ao mestre»; senha curta no campo; 429.',
-    '«Redefinir senha precisa de conexão».'
+    'Formulário limpo com placeholders; requisito em círculo vazio.',
+    'Esqueleto do cartão; botão «Criando conta…» + campos desabilitados.',
+    'Erro de campo inline (nome/e-mail/senha) com foco no 1º inválido; erro geral de rede/5xx; 429.',
+    '«Criar conta precisa de conexão. Tente de novo quando o sinal voltar.»'
   ],
-  mob: [A.alvoSemAbas, A.campo, A.foco, A.teclado],
-  next: [['e2', 'E2 · Entrar'], ['g1', 'G1 · Campanha · Membros']]
+  mob: [A.alvoSemAbas, A.campo, A.foco, '3 campos + requisito + submit + divisor + Google empilham em 360; submit fica em ~463 px (dentro dos 800).', A.teclado],
+  next: [['e4', 'E4 · Verifique seu e-mail (cadastro)'], ['e2', 'E2 · Entrar'], ['e8', 'E8 · Redefinir senha']]
 });
 
-/* ---------- E4 ---------- */
+/* ---------- E4 · Verifique seu e-mail — cadastro (AV-03) ---------- */
 S({
-  id: 'e4', n: 'E4', g: 'Entrada', k: 'tela', mode: 'auth', wide: true,
+  id: 'e4', n: 'E4', g: 'Entrada', k: 'tela', mode: 'auth',
+  t: 'Verifique seu e-mail — link enviado (cadastro)', c: 'Verifique seu e-mail',
+  r: '/criar-conta/enviado', w: 'Público',
+  why: 'Resposta uniforme ao cadastro (e-mail novo ou existente): «Mandamos um link para {e-mail}… O link vale por 24 horas e serve uma vez só.». O e-mail só aparece na 1ª exibição; depois de F5, a copy não o cita.',
+  body: () =>
+    '<p class="up">Criar conta</p>' +
+    '<h1 class="t22">Verifique seu e-mail</h1>' +
+    '<p class="t14 mut">Mandamos um link para <b>rafa@exemplo.com</b>. Se ele já tem conta no Mestral, o link serve para entrar e criar uma nova senha. O link vale por <b>24 horas</b> e serve <b>uma vez só</b>. Não achou? Olhe em Spam ou Lixo eletrônico.</p>' +
+    '<span class="b b--p b--48">Reenviar link</span>' +
+    '<div class="col g4"><span class="b b--g t13" style="align-self:flex-start;min-height:44px">Trocar e-mail</span><span class="b b--g t13" style="align-self:flex-start;min-height:44px">Já tenho conta — entrar</span></div>' +
+    '<div class="note t12"><b>Cooldown:</b> depois de reenviar, o botão vira «Reenviar em 47 s» desabilitado e volta ao fim; sucesso em faixa <code>role=status</code>: «Link enviado de novo. Confira sua caixa de entrada.».</div>',
+  five: ['«Verifique seu e-mail»', 'link enviado para o e-mail digitado · vale 24 horas · serve 1×', 'Reenviar link'],
+  focus: ['h1 ao abrir', 'Reenviar link', 'Trocar e-mail', 'Já tenho conta — entrar → Licença e créditos'],
+  beh: [
+    'Sem campo de e-mail: a tela é de confirmação. O e-mail ecoado some após F5 (copy sem e-mail).',
+    'Reenviar: 1 envio por vez («Reenviando…»); cooldown «Reenviar em N s» (role=status, anuncia só o início e o fim); 429 → «Espere N s para pedir outro link.».',
+    '[Trocar e-mail] → /criar-conta (campos preenchidos); [Já tenho conta — entrar] → /entrar.',
+    'Nada aqui denuncia se a conta já existia; a copy é a mesma para os dois casos.'
+  ],
+  second: 'O link chega no e-mail e abre /confirmar-email (E7).',
+  st: [
+    'Sem e-mail em memória (F5): copy sem o endereço — «Mandamos um link para o e-mail que você digitou.».',
+    '«Reenviando…» (botão desabilitado) e cooldown «Reenviar em N s».',
+    '429 no reenvio → «Espere N s para pedir outro link.»; sucesso → faixa de status.',
+    '«Reenviar link precisa de conexão.»'
+  ],
+  mob: [A.alvoSemAbas, A.foco, 'Texto com o e-mail quebra sem estourar (overflow-wrap:anywhere); links empilham (44 cada).'],
+  next: [['e7', 'E7 · Confirmar e-mail'], ['e2', 'E2 · Entrar'], ['e3', 'E3 · Criar conta']]
+});
+
+/* ---------- E5 · Esqueci minha senha (AV-04) ---------- */
+S({
+  id: 'e5', n: 'E5', g: 'Entrada', k: 'tela', mode: 'auth',
+  t: 'Esqueci minha senha', c: 'Esqueci minha senha',
+  r: '/esqueci-senha', w: 'Público',
+  why: 'Um campo (E-mail) + [Enviar link]. A resposta é sempre «Verifique seu e-mail» (E6) e o POST responde 202 exista ou não a conta — sem enumeração (AX-28).',
+  body: () =>
+    '<p class="up">Entrar</p>' +
+    '<h1 class="t22">Esqueci minha senha</h1>' +
+    '<p class="t14 mut">Digite o e-mail da sua conta. Mandamos um link para você criar uma nova senha.</p>' +
+    wfCampo('E-mail', 'voce@exemplo.com') +
+    '<span class="b b--p b--48">Enviar link</span>' +
+    '<div class="col g4"><span class="b b--g t13" style="align-self:flex-start;min-height:44px">Voltar a entrar</span></div>',
+  five: ['«Esqueci minha senha»', '1 campo (E-mail) · apoio explica o link', 'Enviar link'],
+  focus: ['h1 ao abrir', 'E-mail', 'Enviar link', 'Voltar a entrar → Licença e créditos'],
+  beh: [
+    'Enviar link com e-mail válido → <b>sempre</b> /esqueci-senha/enviado (E6); POST 202 nos dois casos; nenhuma sessão aberta.',
+    'Erros de campo: «Digite o e-mail da sua conta.» e «Use um e-mail como nome@exemplo.com.» (foco + aria-invalid).',
+    'Ocupado: «Enviando…» desabilitado; 429 → «Muitas tentativas. Aguarde N s e tente de novo.»; rede/5xx → «Não consegui enviar o link agora. Tente de novo em instantes.».',
+    'Sem código do mestre — o texto antigo «peço um código ao mestre» saiu (ADR-0011).'
+  ],
+  second: 'O link do e-mail abre /redefinir-senha?token=… (E8).',
+  st: ['Formulário limpo com placeholder.', '«Enviando…» + campo desabilitado.', 'Erro de campo (vazio/formato) e erro geral (rede/5xx); 429.', '«Enviar o link precisa de conexão.»'],
+  mob: [A.alvoSemAbas, A.campo, A.foco, 'Submit em ~252 px do topo; «Voltar a entrar» empilhado abaixo (44).'],
+  next: [['e6', 'E6 · Verifique seu e-mail (redefinição)'], ['e2', 'E2 · Entrar'], ['e8', 'E8 · Redefinir senha']]
+});
+
+/* ---------- E6 · Verifique seu e-mail — redefinição (AV-05) ---------- */
+S({
+  id: 'e6', n: 'E6', g: 'Entrada', k: 'tela', mode: 'auth',
+  t: 'Verifique seu e-mail — link de nova senha', c: 'Verifique seu e-mail',
+  r: '/esqueci-senha/enviado', w: 'Público',
+  why: 'Confirmação da recuperação: «Se existir uma conta com {e-mail}, enviamos um link para criar uma nova senha. O link vale por 30 minutos e serve uma vez só.». Reenvio com cooldown e os mesmos links de saída.',
+  body: () =>
+    '<p class="up">Esqueci minha senha</p>' +
+    '<h1 class="t22">Verifique seu e-mail</h1>' +
+    '<p class="t14 mut">Se existir uma conta com <b>rafa@exemplo.com</b>, enviamos um link para criar uma nova senha. O link vale por <b>30 minutos</b> e serve <b>uma vez só</b>. Não achou? Olhe em Spam ou Lixo eletrônico.</p>' +
+    '<span class="b b--p b--48">Reenviar link</span>' +
+    '<div class="col g4"><span class="b b--g t13" style="align-self:flex-start;min-height:44px">Usei outro e-mail</span><span class="b b--g t13" style="align-self:flex-start;min-height:44px">Voltar a entrar</span></div>' +
+    '<div class="note t12"><b>Cooldown:</b> «Reenviar em 47 s»; sucesso: «Se a conta existir, o link foi enviado de novo.» (<code>role=status</code>).</div>',
+  five: ['«Verifique seu e-mail»', '«Se existir uma conta com…» · vale 30 minutos', 'Reenviar link'],
+  focus: ['h1 ao abrir', 'Reenviar link', 'Usei outro e-mail', 'Voltar a entrar → Licença e créditos'],
+  beh: [
+    'Copy condicional («Se existir uma conta com…»); após F5, sem o e-mail: «Se existir uma conta com esse e-mail…».',
+    'Reenviar: ocupado «Reenviando…»; cooldown «Reenviar em N s»; 429 → «Muitas tentativas. Aguarde N s e tente de novo.».',
+    '[Usei outro e-mail] → /esqueci-senha (E5); [Voltar a entrar] → /entrar (E2).'
+  ],
+  second: 'O link abre /redefinir-senha?token=… (E8).',
+  st: ['Sem e-mail em memória (F5) → copy sem o endereço.', '«Reenviando…» + cooldown.', '429 e sucesso do reenvio em faixa de status.', '«Reenviar link precisa de conexão.»'],
+  mob: [A.alvoSemAbas, A.foco, 'Copy quebra sem estourar; links empilhados (44 cada).'],
+  next: [['e8', 'E8 · Redefinir senha'], ['e2', 'E2 · Entrar'], ['e5', 'E5 · Esqueci minha senha']]
+});
+
+/* ---------- E7 · Confirmar e-mail (AV-06) ---------- */
+S({
+  id: 'e7', n: 'E7', g: 'Entrada', k: 'tela', mode: 'auth',
+  t: 'Confirmar e-mail — deep link do cadastro', c: 'Confirmar e-mail',
+  r: '/confirmar-email?token=…', w: 'Público (deep link do e-mail)',
+  why: 'Deep link do e-mail de cadastro: confirma o e-mail e cai em <code>/campanhas</code> (ou <code>voltar</code>) com sessão. O splash (C23) pode cobrir a tela enquanto ela já está montada por baixo (AX-11); o token da URL chega intacto.',
+  body: () =>
+    '<p class="up">Mestral · D&amp;D 5e 2024</p>' +
+    '<h1 class="t22">Confirmar e-mail</h1>' +
+    '<p class="t14 mut">Confirmando seu e-mail…</p>' +
+    '<div class="col g6"><div class="card card--dash" style="min-height:48px"><span class="t13 mut2">esqueleto · título</span></div><div class="card card--dash" style="min-height:48px"><span class="t13 mut2">esqueleto · campo</span></div><div class="card card--dash" style="min-height:48px"><span class="t13 mut2">esqueleto · botão</span></div></div>' +
+    '<div class="note t12"><b>Estados desta tela:</b> carregando (acima) → sucesso «E-mail confirmado» · «Sua conta está pronta. Boas sessões de jogo.» + [Continuar]; link expirado/usado → E8 (mesmo cartão «Este link não vale mais»); sem token → «Link incompleto». Sem ação no estado normal (automático).</div>',
+  five: ['«Confirmar e-mail»', '«Confirmando seu e-mail…» (automático, sem ação)', 'nenhuma ação — o link faz tudo; erro → [Ir para Entrar] · [Criar conta de novo]'],
+  focus: ['h1 ao abrir', 'Sem controles no estado automático; nos estados de erro: [Ir para Entrar] e [Criar conta de novo] (ou [Voltar a entrar])'],
+  beh: [
+    'Token válido → confirma e redireciona para /campanhas (ou voltar) com sessão e aviso «E-mail confirmado.».',
+    'Token inválido/expirado/usado → «Não deu para confirmar este e-mail» + «Este link expirou ou já foi usado. Entre com a sua conta; se ainda não ativou, peça outro link ao entrar.» + [Ir para Entrar] + [Criar conta de novo].',
+    'Sem token → «Link incompleto» · «Abra o link do e-mail de novo.» + [Ir para Entrar].',
+    'Offline → «Confirmar e-mail precisa de conexão. Abra o link de novo quando a internet voltar.» + [Tentar de novo]; esqueleto com aria-busy + «Confirmando seu e-mail…».'
+  ],
+  second: 'Depois de confirmar, a próxima tela é Minhas campanhas (E14) ou o destino de `voltar`.',
+  st: ['Sem token → «Link incompleto».', 'Esqueleto + aria-busy + «Confirmando seu e-mail…».', 'Link expirado/usado/inválido → cartão com 2 saídas; rede/5xx com [Tentar de novo].', '«Confirmar e-mail precisa de conexão…» + [Tentar de novo].'],
+  mob: [A.alvoSemAbas, A.foco, 'Sem teclado; os botões dos estados de erro têm 48 px e ficam visíveis nos primeiros 400 px.'],
+  next: [['e14', 'E14 · Minhas campanhas'], ['e8', 'E8 · Redefinir senha'], ['e2', 'E2 · Entrar']]
+});
+
+/* ---------- E8 · Redefinir senha (AV-07) ---------- */
+S({
+  id: 'e8', n: 'E8', g: 'Entrada', k: 'tela', mode: 'auth',
+  t: 'Redefinir senha — link do e-mail', c: 'Redefinir senha',
+  r: '/redefinir-senha?token=…', w: 'Público (deep link do e-mail)',
+  why: 'O link do e-mail de recuperação: valida o token, pede só a <b>Nova senha</b> (com [Mostrar] e a regra de 10+) e salva. Sem token → «Link incompleto»; token expirado/usado → «Este link não vale mais». <b>Nenhum campo de senha</b> aparece quando o link não vale.',
+  body: () =>
+    '<p class="up">Mestral · D&amp;D 5e 2024</p>' +
+    '<h1 class="t22">Redefinir senha</h1>' +
+    '<p class="t14 mut">Crie uma nova senha para a sua conta. Ao salvar, as outras sessões desta conta serão encerradas.</p>' +
+    '<div class="col g10">' +
+      wfCampo('Nova senha', '••••••••••', { senha: true }) +
+      wfRequisito(false) +
+    '</div>' +
+    '<span class="b b--p b--48">Salvar nova senha</span>',
+  five: ['«Redefinir senha»', 'link válido · 1 campo (Nova senha) com [Mostrar] e regra 10+', 'Salvar nova senha'],
+  focus: ['h1 ao abrir', 'Nova senha → [Mostrar]', 'Salvar nova senha → Licença e créditos'],
+  beh: [
+    'Ao abrir: esqueleto «Conferindo o link…» (aria-busy) enquanto valida; link válido → o formulário acima.',
+    'Salvar: ocupado «Salvando…»; sucesso → /entrar?motivo=senha com «Senha alterada. Entre com a nova senha.» (role=status).',
+    'Senha < 10 → «A senha precisa de pelo menos 10 caracteres.» inline + foco; a senha antiga deixa de funcionar e o mesmo link não vale mais.',
+    'Sem token → «Link incompleto» + «Abra o link do e-mail de novo, ou peça um novo.» + [Pedir novo link] + [Voltar a entrar].',
+    'Token inválido/expirado/usado → «Este link não vale mais» + «Ele expirou ou já foi usado. Peça um novo link para criar a sua senha.» + [Pedir novo link] + [Voltar a entrar].',
+    'Rede/5xx no envio → «Não consegui salvar a nova senha agora. Tente de novo em instantes.» (campo preservado); offline → «Redefinir senha precisa de conexão.».'
+  ],
+  second: 'Pedir novo link → /esqueci-senha (E5). Depois de salvar, a pessoa entra em /entrar (E2). Trocar a senha já logado é E11.',
+  marks: [['1', 'Sem campo antigo e sem «confirmar senha»; só a nova senha']],
+  st: [
+    'Sem token → «Link incompleto» (não é formulário).',
+    '«Conferindo o link…» (esqueleto + aria-busy); no envio, «Salvando…».',
+    'Erro de campo (senha < 10); link expirado/usado (sem campo); erro geral de rede/5xx.',
+    '«Redefinir senha precisa de conexão.» + [Tentar de novo] no carregamento do link.'
+  ],
+  mob: [A.alvoSemAbas, A.campo, A.foco, 'Submit em ~296 px do topo; o cartão de link inválido mostra as 2 saídas (48 px) sem campos.', A.teclado],
+  next: [['e2', 'E2 · Entrar'], ['e5', 'E5 · Esqueci minha senha'], ['e11', 'E11 · Trocar senha']]
+});
+
+/* ---------- E9 · Convite — prévia pública (sem sessão / com sessão) ---------- */
+S({
+  id: 'e9', n: 'E9', g: 'Entrada', k: 'tela', mode: 'auth', wide: true,
   t: 'Convite — prévia pública', c: 'Convite · prévia',
-  r: '/convite/:token', w: 'Visitante (sem conta)',
-  why: 'Mostra a mesa, o papel e a validade antes de pedir qualquer dado. O convite é o único caminho de entrada do jogador.',
+  r: '/convite/:token', w: 'Visitante (sem conta) ou conta já ativa',
+  why: 'Mostra a mesa, o papel e a validade antes de pedir qualquer dado. O convite é o único caminho de entrada do jogador. <b>Com sessão ativa</b> avisa «Conectado como {nome} ({e-mail}).» e oferece [Entrar nesta mesa] (ADR-0012).',
   body: () =>
     '<p class="up">Convite</p>' +
     '<h1 class="t22">Você foi convidado para «Crônicas do Vale»</h1>' +
@@ -1414,72 +1594,136 @@ S({
     '</div>' +
     '<span class="b b--p b--48">Aceitar convite</span>' +
     '<span class="b b--s b--48">Já tenho conta — entrar</span>' +
-    '<p class="t12 mut2">O convite cria uma conta nova. Se você já tem conta no Mestral, entre e peça um link novo ao mestre.</p>',
-  five: ['«Você foi convidado para «Crônicas do Vale»»', '«Válido até 31/12, 20:00» · papel Jogador', 'Aceitar convite'],
-  focus: ['Aceitar convite', 'Já tenho conta — entrar', 'Licença e créditos'],
+    '<div class="note t12"><b>Sem sessão:</b> «Já tenho conta — entrar» → <code>/entrar?voltar=%2Fconvite%2Ftoken</code> (AX-32). <b>Com sessão:</b> «Conectado como Léo (leo@exemplo.com).» + [Entrar nesta mesa] → aceite com sessão.</div>',
+  five: ['«Você foi convidado para «Crônicas do Vale»»', '«Válido até 31/12, 20:00» · papel Jogador', 'Aceitar convite (sem sessão) · Entrar nesta mesa (com sessão)'],
+  focus: ['Aceitar convite / Entrar nesta mesa', 'Já tenho conta — entrar (sem sessão)', 'Licença e créditos'],
   beh: [
     'A prévia é pública e não pede nada: mesa, papel e validade (data/hora local legível).',
-    '«Aceitar convite» → /convite/:token/aceitar (E5). «Já tenho conta — entrar» → /entrar → /campanhas: o servidor não aceita convite para quem já está logado (lacuna declarada); a tela manda pedir um link novo ao mestre.',
-    'Com sessão ativa (conta de fora da mesa), a prévia avisa o limite («o convite vale para conta nova») e troca os botões por «Entrar nesta mesa» → /convite/:token/aceitar, que mostra o limite com saída «Copiar mensagem para o mestre» + «Ir para Minhas campanhas» (A11/R-04).',
-    'Link inválido ou expirado: «Este convite não vale mais (expirou, foi usado ou foi revogado). Peça um novo link ao mestre» + «Já tenho conta — entrar».',
-    'Sem token na URL: «Link de convite incompleto. Peça um novo ao mestre».',
-    'Não há campo de e-mail em lugar nenhum: convite é link, não convite por e-mail (corte).'
+    '«Aceitar convite» → /convite/:token/aceitar (E10). «Já tenho conta — entrar» → /entrar com <code>voltar</code> ao convite — depois do login (senha ou Google) a pessoa volta à prévia com sessão e toca em [Entrar nesta mesa].',
+    'Com sessão ativa (conta de fora da mesa): «Conectado como {nome} ({e-mail}).» + [Entrar nesta mesa]; a prévia continua sem conteúdo da mesa.',
+    'Link inválido/expirado/revogado: «Este convite não vale mais (expirou, foi usado ou foi revogado). Peça um novo link ao mestre.» + [Já tenho conta — entrar].',
+    'Sem token na URL: «Link de convite incompleto. Peça um novo ao mestre.».'
   ],
   second: 'Quem convida e revoga é o mestre, em Campanha → Convites (G2). O jogador não vê essa tela.',
   st: [
     'Sem token → «Link de convite incompleto. Peça um novo ao mestre».',
     'Esqueleto do cartão (mesa, papel, validade).',
     '«Este convite não vale mais (expirou, foi usado ou foi revogado). Peça um novo link ao mestre» + «Já tenho conta — entrar».',
-    '«O convite precisa de conexão para ser conferido» (convite não é cacheado).'
+    '«O convite precisa de conexão para ser conferido» (convite não é guardado no aparelho).'
   ],
   mob: [A.alvoSemAbas, 'Botões primário e secundário empilhados, 48 de altura, no terço de baixo.', A.foco, 'Título quebra em duas linhas em 360 px sem cortar o nome da mesa.'],
-  next: [['e5', 'E5 · Convite · aceitar'], ['e2', 'E2 · Entrar'], ['g2', 'G2 · Campanha · Convites']]
+  next: [['e10', 'E10 · Convite · aceitar'], ['e2', 'E2 · Entrar'], ['g2', 'G2 · Campanha · Convites']]
 });
 
-/* ---------- E5 ---------- */
+/* ---------- E10 · Convite — aceitar e entrar (AV-09) ---------- */
 S({
-  id: 'e5', n: 'E5', g: 'Entrada', k: 'tela', mode: 'auth',
-  t: 'Convite — aceitar e criar a conta', c: 'Convite · aceite',
+  id: 'e10', n: 'E10', g: 'Entrada', k: 'tela', mode: 'auth',
+  t: 'Convite — aceitar e entrar', c: 'Convite · aceite',
   r: '/convite/:token/aceitar', w: 'Visitante (sem conta)',
-  why: 'Cria a conta nova já vinculada ao convite e cai direto na Mesa — sem passar pela lista de campanhas.',
+  why: 'Cria a conta nova já vinculada ao convite e cai direto na Mesa. Tem 3 campos + [Mostrar], a regra de senha, o botão <b>Continuar com o Google</b> e a saída «Já tenho conta? Entrar». <code>409</code> (e-mail já tem conta) preserva o convite e devolve [Entrar] com <code>voltar</code>.',
   body: () =>
     '<p class="up">Convite · aceitar</p>' +
-    '<h1 class="t22">Criar sua conta</h1>' +
-    '<p class="t14 mut">Convite para <b>Crônicas do Vale</b>. O convite cria uma <b>conta nova</b> nesta mesa.</p>' +
+    '<h1 class="t22">Entrar em «Crônicas do Vale»</h1>' +
+    '<p class="t14 mut">O convite cria uma <b>conta nova</b> nesta mesa. Se você já tem conta no Mestral, entre com ela e toque em «Entrar nesta mesa».</p>' +
     '<div class="col g10">' +
-      '<div class="fld"><small>Seu nome</small><span class="ph">Ex.: Rafa</span></div>' +
-      '<div class="fld"><small>E-mail</small><span class="ph">voce@exemplo.com</span></div>' +
-      '<div><div class="fld"><small>Senha</small><span class="ph">••••••••••</span></div><div class="fld-hint">pelo menos 10 caracteres</div></div>' +
+      wfCampo('Seu nome', 'Ex.: Rafa') +
+      wfCampo('E-mail', 'voce@exemplo.com') +
+      wfCampo('Senha', '••••••••••', { senha: true }) +
+      wfRequisito(false) +
     '</div>' +
-    '<span class="b b--p b--48">Aceitar e entrar na mesa</span>' +
-    '<p class="t12 mut2" style="text-align:center">Ao aceitar, você cai direto na <b>Mesa</b> da campanha — não passa pela lista.</p>' +
-    '<span class="b b--g t13" style="align-self:flex-start">← Voltar para a prévia</span>',
-  five: ['«Criar sua conta»', '«Convite para Crônicas do Vale · conta nova»', 'Aceitar e entrar na mesa'],
-  focus: ['Seu nome → E-mail → Senha', 'Aceitar e entrar na mesa', '«Voltar para a prévia» → Licença e créditos'],
+    '<span class="b b--p b--48">Aceitar convite e entrar</span>' +
+    wfDivisor('ou') +
+    wfGoogle('Continuar com o Google') +
+    '<p class="t12 mut2">Já tem conta? <span class="b--g t13">Entrar</span> · <span class="b--g t13">Voltar para a prévia</span></p>',
+  five: ['«Entrar em «Crônicas do Vale»»', '«O convite cria uma conta nova» · 3 campos + Google', 'Aceitar convite e entrar · Continuar com o Google'],
+  focus: ['h1 ao abrir', 'Seu nome → E-mail → Senha → [Mostrar]', 'Aceitar convite e entrar', 'Continuar com o Google', 'Já tenho conta? Entrar → Licença e créditos'],
   beh: [
-    '201 cria a conta e a sessão → /c/:id/mesa, com a faixa «Você entrou na mesa de Crônicas do Vale» e os apontamentos de primeiro uso na Mesa e na Ficha.',
-    '409 email_taken → «Este e-mail já tem conta. Use Entrar e peça um novo convite ao mestre» + saída «Copiar mensagem para o mestre» (nome da mesa no texto) (A11/R-04).',
-    '404 invite_invalid (venceu no meio do preenchimento) → mesma mensagem da prévia; o servidor desfaz a conta criada.',
-    '«Voltar para a prévia» preserva o token.',
-    'O convite nasce com papel Jogador; não há escolha de papel no aceite.'
+    '201 cria a conta e a sessão → /convite/:token (prévia com sessão) → [Entrar nesta mesa] → Mesa, com «Você entrou na mesa de «Crônicas do Vale»» e os apontamentos de primeiro uso.',
+    '409 (e-mail já tem conta) → alerta «Este e-mail já tem conta no Mestral» + «Seu convite continua valendo — entre com a sua conta e toque em «Entrar nesta mesa».» + [Entrar] → /entrar?voltar=/convite/:token + [Copiar mensagem para o mestre]. O convite <b>não</b> é consumido.',
+    '404 (convite venceu no meio do preenchimento) → mesma mensagem da prévia; o servidor desfaz a conta criada.',
+    'Continuar com o Google → callback cria/vincula a conta e volta à prévia com sessão (mesmo fluxo do 409).',
+    'Ocupado: «Entrando…»; campos + Google desabilitados; offline → «O aceite precisa de conexão.».'
   ],
   second: 'Criar personagem e rolar já são a Mesa/Ficha (o apontamento de primeiro uso aparece depois de entrar).',
-  st: [
-    'n/a',
-    '«Criando sua conta…» (botão desabilitado).',
-    '409 e-mail já cadastrado; 404 convite inválido; 429; validação local no campo.',
-    '«O aceite precisa de conexão».'
-  ],
-  mob: [A.alvoSemAbas, A.campo, A.foco, A.teclado],
-  next: [['m3', 'M3 · Mesa (jogador)'], ['e4', 'E4 · Convite · prévia'], ['f2', 'F2 · Ficha vazia (jogador)']]
+  st: ['n/a', '«Entrando…» (campos e Google desabilitados).', '409 e-mail já tem conta (com [Entrar]); 404 convite inválido; 429; validação local no campo.', '«O aceite precisa de conexão.».'],
+  mob: [A.alvoSemAbas, A.campo, A.foco, '3 campos + requisito + submit + divisor + Google; submit em ~519 px (dentro dos 800).', A.teclado],
+  next: [['m3', 'M3 · Mesa (jogador)'], ['e9', 'E9 · Convite · prévia'], ['f2', 'F2 · Ficha vazia (jogador)']]
 });
 
-/* ---------- E6 ---------- */
+/* ---------- E11 · Trocar senha (AV-10) ---------- */
 S({
-  id: 'e6', n: 'E6', g: 'Entrada', k: 'tela', mode: 'auth', wide: true,
+  id: 'e11', n: 'E11', g: 'Entrada', k: 'tela', mode: 'auth',
+  t: 'Trocar senha — conta autenticada', c: 'Trocar senha',
+  r: '/trocar-senha', w: 'Autenticado (Mestre ou Jogador)',
+  why: 'Saiu de /redefinir-senha e virou tela própria, logada: confirma a senha atual, escolhe a nova (com [Mostrar] e a regra 10+) e encerra as outras sessões. Conta só-Google não tem campos: mostra o caminho «Esqueci minha senha».',
+  body: () =>
+    '<p class="up">Sua conta · Léo</p>' +
+    '<h1 class="t22">Trocar senha</h1>' +
+    '<p class="t14 mut">Confirme a senha atual e escolha a nova. Ao salvar, as outras sessões desta conta serão encerradas.</p>' +
+    '<div class="col g10">' +
+      wfCampo('Senha atual', '••••••••••', { senha: true }) +
+      wfCampo('Nova senha', '••••••••••', { senha: true }) +
+      wfRequisito(false) +
+    '</div>' +
+    '<span class="b b--p b--48">Trocar senha</span>' +
+    '<div class="note t12"><b>Conta só-Google:</b> sem campos — «Sua conta entra pelo Google e ainda não tem senha. Para criar uma, use «Esqueci minha senha» — mandamos um link no seu e-mail.» + [Ir para Esqueci minha senha].</div>',
+  five: ['«Trocar senha»', 'kicker «Sua conta · Léo» · 2 campos (atual + nova)', 'Trocar senha'],
+  focus: ['h1 ao abrir', 'Senha atual → [Mostrar]', 'Nova senha → [Mostrar]', 'Trocar senha → Licença e créditos'],
+  beh: [
+    'Sem sessão → /entrar?voltar=/trocar-senha (volta para cá depois do login).',
+    'Senha atual errada → «Senha atual incorreta.» inline no campo + foco; nova < 10 → «A senha precisa de pelo menos 10 caracteres.».',
+    'Sucesso → aviso «Senha alterada. As outras sessões desta conta foram encerradas.»; a nova senha entra, a antiga não.',
+    'Conta só-Google (hasPassword=false) → mensagem + [Ir para Esqueci minha senha] → /esqueci-senha (E5), sem campos.',
+    'Ocupado: «Salvando…»; offline → «Trocar senha precisa de conexão.».'
+  ],
+  second: 'Acesso pela Ajuda → Conta → [Trocar senha]. A recuperação por e-mail é E5/E8.',
+  st: ['Formulário limpo (ou a mensagem de conta só-Google).', '«Salvando…» + campos desabilitados.', '«Senha atual incorreta.»; nova < 10; 429; erro geral.', '«Trocar senha precisa de conexão.».'],
+  mob: [A.alvoSemAbas, A.campo, A.foco, '2 campos + requisito + submit em ~426 px; links em 44 px.', A.teclado],
+  next: [['e2', 'E2 · Entrar'], ['e5', 'E5 · Esqueci minha senha']]
+});
+
+/* ---------- E12 · Entrar — estados (folha de estados de AV-01) ---------- */
+S({
+  id: 'e12', n: 'E12', g: 'Entrada', k: 'estado', mode: 'auth', more: true,
+  t: 'Entrar — estados de erro, espera e offline', c: 'Entrar · estados',
+  r: '/entrar → ?motivo · ?erro · ?voltar · 401 · 403 · 429', w: 'Público',
+  why: 'Os estados que mudam o corpo de E2: o que aparece, onde, e o que recebe foco. Erro de campo fica colado ao campo; erro de ação é um bloco <code>role=alert</code> com <code>tabindex=-1</code> (recebe foco) logo abaixo do h1; motivo/sucesso é <code>role=status</code> (nunca recebe foco).',
+  body: () =>
+    '<p class="up">Entrar · estados</p>' +
+    '<h1 class="t22">Os estados de «Entrar na mesa»</h1>' +
+    '<div class="note t12"><b>A · motivo (?motivo=)</b> — faixa <code>role=status</code> sob o h1: «Sua sessão expirou. Entre de novo para continuar.» · «Senha alterada. Entre com a nova senha.» · «Você saiu. Até a próxima noite de jogo.» · «A mesa já está configurada. Entre com a sua conta.» · «E-mail confirmado. Entre para continuar.»</div>' +
+    wfStatus('Entre de novo para continuar.') +
+    '<div class="col g6">' +
+      wfCampo('E-mail', 'leo@exemplo.com', { valor: 'leo@', erro: 'Use um e-mail como nome@exemplo.com.' }) +
+      wfCampo('Senha', '••••••••••', { senha: true, erro: 'Digite sua senha.' }) +
+    '</div>' +
+    wfAlerta('Não foi possível entrar', 'E-mail ou senha não conferem. Confira e tente de novo.', '<div class="t12 mut2">401 · foco no bloco · e-mail preservado</div>') +
+    wfAlerta('Falta confirmar seu e-mail', 'Enviamos um link para leo@exemplo.com. Abra o link para ativar a conta, ou peça outro.', '<div class="r" style="margin-top:4px"><span class="b b--s">Reenviar link de ativação</span></div>') +
+    wfAlertaUnico('Muitas tentativas. Aguarde 47 s e tente de novo.', '<div class="t12 mut2">429 · [Entrar] desabilitado até zerar; contagem não pisca nem anuncia cada segundo</div>') +
+    wfAlertaUnico('Não consegui concluir o acesso pelo Google. Tente de novo ou entre com e-mail e senha.', '<div class="t12 mut2">erro do Google · botão e formulário continuam disponíveis</div>') +
+    wfAlertaUnico('Entrar precisa de conexão. Tente de novo quando o sinal voltar.', '<div class="t12 mut2">offline · [Tentar de novo]; Google: «Continuar com o Google precisa de conexão.»</div>') +
+    '<div class="note t12"><b>B · ?voltar= (convite):</b> link [Voltar ao convite] depois de [Criar conta]; só caminho interno do app; externo/`//` é descartado.</div>' +
+    '<div class="note t12"><b>C · enviando:</b> «Entrando…» (giro + texto, aria-busy) ou «Abrindo o Google…»; campos, [Mostrar] e o outro botão desabilitados; links visíveis.</div>',
+  five: ['«Entrar · estados»', 'erro de campo · 401 · 403 · 429 · erro do Google · offline · motivo · ?voltar=', 'cada estado tem saída nomeada (Tentar de novo, Reenviar link, Entrar)'],
+  focus: ['erro de campo → foco no 1º campo inválido', 'erro de ação → foco no bloco role=alert', 'motivo/sucesso → NÃO recebe foco (role=status)', 'enviando → foco fica onde estava'],
+  beh: [
+    'Um <code>role=alert</code> por erro de ação; nenhum código HTTP, snake_case ou stack no texto visível (AX-08).',
+    'Erro de campo usa <code>.ms-campo__erro</code> + aria-invalid + aria-describedby; nunca o bloco de alerta.',
+    'O formulário fica intacto depois do erro: e-mail preservado; senha pode ser re-digitada.',
+    'Cada erro tem uma saída: [Tentar de novo], [Reenviar link de ativação], [Entrar] (quando a espera zera) ou o próprio formulário.'
+  ],
+  second: 'Os mesmos blocos valem para Criar conta (E17) e Redefinir senha (E18).',
+  st: ['n/a (folha de estados).', '«Enviando…» no botão que disparou + campos desabilitados.', '401, 403, 429, erro do Google e rede/5xx como blocos distintos.', 'Mensagem específica da ação + [Tentar de novo] (≤ 10 s; nunca spinner infinito).'],
+  mob: [A.alvoSemAbas, A.foco, 'Blocos de alerta ocupam a largura do cartão; ação do alerta com 44 px de altura mínima; texto quebra sem estourar.'],
+  next: [['e2', 'E2 · Entrar'], ['e17', 'E17 · Criar conta — estados'], ['e18', 'E18 · Redefinir senha — estados']]
+});
+
+/* ---------- E13 · Licença e créditos ---------- */
+S({
+  id: 'e13', n: 'E13', g: 'Entrada', k: 'tela', mode: 'auth', wide: true,
   t: 'Licença e créditos', c: 'Licença e créditos',
   r: '/licenca', w: 'Público',
-  why: 'Página pública com a atribuição do SRD 5.2.1 (CC BY 4.0). Acessível sem login, pela Ajuda, pelo rodapé de campanhas e pelo registro do catálogo.',
+  why: 'Página pública com a atribuição do SRD 5.2.1 (CC BY 4.0). Acessível sem login, pela Ajuda, pelo rodapé de campanhas e pelo registro do catálogo — e pelo rodapé de todas as telas de auth.',
   body: () =>
     '<p class="up">Licença e créditos</p>' +
     '<h1 class="t22">Licença e créditos</h1>' +
@@ -1496,12 +1740,12 @@ S({
     '<p class="t12 mut2">Página pública: abre sem login. Também alcançável pelo rodapé de «Minhas campanhas», pela Ajuda e pelo registro do catálogo.</p>' +
     '<span class="b b--s b--48" style="align-self:flex-start">← Voltar</span>',
   five: ['«Licença e créditos»', 'SRD 5.2.1 · CC BY 4.0', 'ler e «Voltar» (link da licença CC BY 4.0)'],
-  focus: ['Texto de atribuição (leitura)', 'link CC BY 4.0', 'Voltar', 'Licença e créditos??'],
+  focus: ['Texto de atribuição (leitura)', 'link CC BY 4.0', 'Voltar'],
   beh: [
     'Pública, sem login; a mesma tela serve para quem vem do app e para quem chega pelo link.',
-    'O texto vem de /api/catalog/license e não é cacheado offline.',
+    'O texto vem de /api/catalog/license e não é guardado offline.',
     'Sem logos de terceiros e sem link quebrado: a atribuição CC BY 4.0 é o conteúdo.',
-    'O rodapé de «Minhas campanhas», a Ajuda e o registro do catálogo apontam para cá.'
+    'O rodapé de «Minhas campanhas», a Ajuda, o registro do catálogo e o rodapé das telas de auth apontam para cá.'
   ],
   second: 'n/a',
   st: [
@@ -1511,12 +1755,12 @@ S({
     '«Licença e créditos precisa de conexão».'
   ],
   mob: ['Coluna única, texto com medida confortável; links com alvo ≥ 44 px.', 'Sem rolagem horizontal; «Voltar» no fim do conteúdo e o voltar do telefone funcionam.'],
-  next: [['e7', 'E7 · Minhas campanhas'], ['a1', 'A1 · Ajuda']]
+  next: [['e14', 'E14 · Minhas campanhas'], ['a1', 'A1 · Ajuda']]
 });
 
-/* ---------- E7 ---------- */
+/* ---------- E14 · Minhas campanhas ---------- */
 S({
-  id: 'e7', n: 'E7', g: 'Entrada', k: 'tela', mode: 'plain', top: plainTopCampanhas,
+  id: 'e14', n: 'E14', g: 'Entrada', k: 'tela', mode: 'plain', top: plainTopCampanhas,
   t: 'Minhas campanhas', c: 'Minhas campanhas',
   r: '/campanhas', w: 'Autenticado (Mestre ou Jogador)',
   why: 'Lista das campanhas por papel + criar + importar + conta (Sair). É a única tela com «Sair».',
@@ -1537,8 +1781,8 @@ S({
   beh: [
     'Tocar num cartão abre a campanha sempre na Mesa (/c/:id/mesa).',
     'Selo «Arquivada» é textual e não bloqueia: a campanha continua abrindo; só o mestre reabre em Ajustes (G3).',
-    '«Criar campanha» pede só o nome (folha E8); o sistema (D&D 5e 2024) e o papel Mestre já vêm definidos.',
-    '«Importar campanha» (E9) cria sempre uma campanha nova como Mestre; nunca sobrescreve nem mescla.',
+    '«Criar campanha» pede só o nome (folha E15); o sistema (D&D 5e 2024) e o papel Mestre já vêm definidos.',
+    '«Importar campanha» (E16) cria sempre uma campanha nova como Mestre; nunca sobrescreve nem mescla.',
     '«Sair» é o único lugar de sair da conta: limpa o que está guardado no aparelho e a fila; com itens na fila avisa «N itens guardados serão perdidos ao sair».'
   ],
   second: 'Dentro da campanha: as 5 abas e, para o mestre, Campanha (⚙) → Membros · Convites · Ajustes. O jogador não tem ⚙.',
@@ -1549,12 +1793,12 @@ S({
     'última lista guardada no aparelho com selo «guardado no aparelho · HH:mm»; «Criar campanha» e «Importar» dizem «precisa de conexão»; «Abrir mesa» ainda entra pelo que está guardado no aparelho.'
   ],
   mob: [A.alvoSemAbas, A.foco, 'Cartões com 56+ de altura, largura toda, seta › à direita (não é o único indicador: o nome é o rótulo).', 'Barra «Criar campanha» (48) acima das abas — o polegar; sem abas aqui (fora do shell).'],
-  next: [['e8', 'E8 · Criar campanha'], ['e9', 'E9 · Importar campanha'], ['m1', 'M1 · Mesa (mestre)'], ['m3', 'M3 · Mesa (jogador)']]
+  next: [['e15', 'E15 · Criar campanha'], ['e16', 'E16 · Importar campanha'], ['m1', 'M1 · Mesa (mestre)'], ['m3', 'M3 · Mesa (jogador)']]
 });
 
-/* ---------- E8 (folha sobre E7) ---------- */
+/* ---------- E15 · Criar campanha (folha sobre E14) ---------- */
 S({
-  id: 'e8', n: 'E8', g: 'Entrada', k: 'folha', mode: 'plain', top: plainTopCampanhas,
+  id: 'e15', n: 'E15', g: 'Entrada', k: 'folha', mode: 'plain', top: plainTopCampanhas,
   t: 'Criar campanha (folha)', c: 'Criar campanha',
   r: '/campanhas → Criar campanha', w: 'Autenticado',
   why: 'O formulário é um só campo: o nome. Sistema e papel Mestre já vêm definidos.',
@@ -1591,12 +1835,12 @@ S({
     '«Criar campanha precisa de conexão» — o botão permanece e explica.'
   ],
   mob: ['Folha inferior com campo de 48 px e texto 16 px; teclado sobe a folha sobre o visualViewport — campo e botões visíveis.', 'Botões de 48; «×» 44×44; foco inicial no campo Nome; Esc fecha e devolve o foco.', A.foco],
-  next: [['m2', 'M2 · Mesa · mesa nova (Próximo passo)'], ['e7', 'E7 · Minhas campanhas']]
+  next: [['m2', 'M2 · Mesa · mesa nova (Próximo passo)'], ['e14', 'E14 · Minhas campanhas']]
 });
 
-/* ---------- E9 ---------- */
+/* ---------- E16 · Importar campanha ---------- */
 S({
-  id: 'e9', n: 'E9', g: 'Entrada', k: 'tela', mode: 'plain', top: plainTopVoltar('Importar campanha'),
+  id: 'e16', n: 'E16', g: 'Entrada', k: 'tela', mode: 'plain', top: plainTopVoltar('Importar campanha'),
   t: 'Importar campanha', c: 'Importar campanha',
   r: '/campanhas/importar', w: 'Autenticado (qualquer papel)',
   why: 'Restaura um backup JSON: cria sempre uma campanha nova com você como Mestre. Usado depois da noite ou para trocar de servidor.',
@@ -1635,7 +1879,70 @@ S({
     '«Importar precisa de conexão».'
   ],
   mob: [A.alvoSemAbas, A.foco, 'Seletor de arquivo nativo do sistema; depois de escolher, o nome e o tamanho do arquivo aparecem no lugar de «Nenhum arquivo escolhido».'],
-  next: [['g3', 'G3 · Campanha · Ajustes (exportar)'], ['e7', 'E7 · Minhas campanhas'], ['m1', 'M1 · Mesa (mestre)']]
+  next: [['g3', 'G3 · Campanha · Ajustes (exportar)'], ['e14', 'E14 · Minhas campanhas'], ['m1', 'M1 · Mesa (mestre)']]
+});
+
+/* ---------- E17 · Criar conta — estados (AV-02/AV-03) ---------- */
+S({
+  id: 'e17', n: 'E17', g: 'Entrada', k: 'estado', mode: 'auth', more: true,
+  t: 'Criar conta e «link enviado» — estados', c: 'Criar conta · estados',
+  r: '/criar-conta → /criar-conta/enviado', w: 'Público',
+  why: 'Estados de AV-02 (erro de campo, requisito cumprido, enviando, erro geral) e de AV-03 (cooldown do reenvio, sucesso do reenvio, e-mail após F5). O requisito muda de <b>forma</b> (círculo → ✓), não só de cor.',
+  body: () =>
+    '<p class="up">Criar conta · estados</p>' +
+    '<h1 class="t22">Os estados de «Criar conta»</h1>' +
+    '<div class="col g10">' +
+      wfCampo('Seu nome', 'Ex.: Rafa', { valor: 'R', erro: 'O nome precisa de pelo menos 2 caracteres.' }) +
+      wfCampo('E-mail', 'voce@exemplo.com', { erro: 'Use um e-mail como nome@exemplo.com.' }) +
+      wfCampo('Senha', '••••••••••', { senha: true, erro: 'A senha precisa de pelo menos 10 caracteres.' }) +
+    '</div>' +
+    '<div class="note t12"><b>requisito cumprido:</b> ✓ Pelo menos 10 caracteres. <b>ok</b> — anunciado 1× em <code>role=status</code> («Pelo menos 10 caracteres — ok»), não a cada tecla.</div>' +
+    wfAlertaUnico('Não consegui criar sua conta agora. Tente de novo em instantes.', '<div class="t12 mut2">rede/5xx · campos preservados</div>') +
+    wfAlertaUnico('Criar conta precisa de conexão. Tente de novo quando o sinal voltar.', '<div class="t12 mut2">offline · [Tentar de novo]</div>') +
+    '<div class="note t12"><b>Criando conta…</b> — botão com giro + texto (aria-busy), campos e Google desabilitados.</div>' +
+    '<div class="note t12"><b>Link enviado (AV-03):</b> 202 sempre (conta nova ou existente) → «Verifique seu e-mail» (E4). <b>Cooldown:</b> botão «Reenviar em 47 s» desabilitado + linha <code>role=status</code>; <b>sucesso:</b> «Link enviado de novo. Confira sua caixa de entrada.»; <b>429:</b> «Espere N s para pedir outro link.»; <b>F5:</b> copy sem o e-mail.</div>',
+  five: ['«Criar conta · estados»', 'erros de campo · requisito ok · enviando · rede/5xx · offline · cooldown do reenvio', 'cada estado deixa uma saída: campo corrigível, [Tentar de novo] ou [Reenviar link]'],
+  focus: ['erro de campo → foco no 1º inválido', 'erro de ação → foco no bloco role=alert', 'cooldown → foco permanece no botão; status não recebe foco'],
+  beh: [
+    'Validação só no submit/blur; nenhum botão desabilitado por campo vazio; sem balão nativo (<code>novalidate</code>).',
+    'Erro de campo: borda + mensagem colada + aria-describedby + foco; o valor digitado fica.',
+    'Sem enumeração: o resultado é sempre E4, com texto e layout idênticos para e-mail novo e existente.',
+    'Cooldown do reenvio anuncia só o início e o «pode pedir de novo» (AX-09).'
+  ],
+  second: 'Confirmar o e-mail é E7; entrar é E2.',
+  st: ['Formulário limpo; requisito em círculo vazio.', '«Criando conta…» e «Reenviando…».', 'Erro de campo; erro geral de rede/5xx; 429; cooldown.', '«Criar conta precisa de conexão.» / «Reenviar link precisa de conexão.».'],
+  mob: [A.alvoSemAbas, A.campo, A.foco, 'Mensagens de erro empurram o conteúdo sem sobrepor botões; alvos 44/48.'],
+  next: [['e3', 'E3 · Criar conta'], ['e4', 'E4 · Verifique seu e-mail'], ['e12', 'E12 · Entrar — estados']]
+});
+
+/* ---------- E18 · Redefinir senha — estados (AV-07) ---------- */
+S({
+  id: 'e18', n: 'E18', g: 'Entrada', k: 'estado', mode: 'auth', more: true,
+  t: 'Redefinir senha — estados do link', c: 'Redefinir · estados',
+  r: '/redefinir-senha?token=… → conferindo · válido · expirado · sem token', w: 'Público',
+  why: 'O ciclo do link de recuperação: «Conferindo o link…» (esqueleto + aria-busy), link válido (formulário), <b>link expirado/usado</b> e <b>sem token</b> — sempre uma tela sem campos de senha quando o link não vale, com 2 saídas.',
+  body: () =>
+    '<p class="up">Redefinir senha · estados</p>' +
+    '<h1 class="t22">Os estados do link de nova senha</h1>' +
+    '<div class="note t12"><b>1 · Conferindo o link…</b> — esqueleto do cartão, <code>aria-busy</code>, sem campos ainda.</div>' +
+    '<div class="col g6"><div class="card card--dash" style="min-height:44px"><span class="t13 mut2">esqueleto · título</span></div><div class="card card--dash" style="min-height:44px"><span class="t13 mut2">esqueleto · campo</span></div></div>' +
+    '<div class="note t12"><b>2 · Link válido</b> — E8: 1 campo Nova senha + [Mostrar] + requisito 10+ + [Salvar nova senha]; ocupado «Salvando…»; sucesso → /entrar?motivo=senha.</div>' +
+    '<div class="note" style="border-style:solid;border-color:#1b1b1b;background:#fff"><b>Este link não vale mais</b><div class="t13">Ele expirou ou já foi usado. Peça um novo link para criar a sua senha.</div><div class="r" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="b b--p b--48">Pedir novo link</span><span class="b b--s b--48">Voltar a entrar</span></div><div class="t12 mut2" style="margin-top:4px">token inválido · expirado · já usado — mesma tela, sem campo de senha</div></div>' +
+    '<div class="note" style="border-style:solid;border-color:#1b1b1b;background:#fff"><b>Link incompleto</b><div class="t13">Abra o link do e-mail de novo, ou peça um novo.</div><div class="r" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="b b--p b--48">Pedir novo link</span><span class="b b--s b--48">Voltar a entrar</span></div><div class="t12 mut2" style="margin-top:4px">/redefinir-senha sem token</div></div>' +
+    wfAlertaUnico('Redefinir senha precisa de conexão.', '<div class="t12 mut2">offline no carregamento do link · [Tentar de novo]; no envio: «Não consegui salvar a nova senha agora. Tente de novo em instantes.»</div>'),
+  five: ['«Redefinir · estados»', 'conferindo · válido · expirado/usado · sem token · offline', 'Pedir novo link · Voltar a entrar · Tentar de novo'],
+  focus: ['conferindo → nada focável além do h1', 'válido → Nova senha → [Mostrar] → Salvar', 'expirado/sem token → h1 recebe foco; saídas de 48 px'],
+  beh: [
+    'O splash (C23) pode cobrir a tela; o <code>token</code> da URL chega intacto e é conferido no carregamento (AX-11).',
+    'Token inválido, expirado ou já usado → exatamente a mesma tela «Este link não vale mais».',
+    'Sem token → «Link incompleto»; nunca um formulário disfarçado.',
+    'Offline: mensagem própria + [Tentar de novo]; com a rede de volta, o link é revalidado.',
+    'Sucesso → /entrar?motivo=senha; a senha antiga e o link não funcionam mais (AX-30).'
+  ],
+  second: 'Pedir novo link → E5 (/esqueci-senha); voltar a entrar → E2 (/entrar).',
+  st: ['Sem token → «Link incompleto».', '«Conferindo o link…» (esqueleto + aria-busy).', 'Link expirado/usado · erro geral ao salvar · offline.', '«Redefinir senha precisa de conexão.» + [Tentar de novo].'],
+  mob: [A.alvoSemAbas, A.campo, A.foco, '2 botões de 48 px empilhados nos estados de link inválido; sem rolagem horizontal com token longo.'],
+  next: [['e8', 'E8 · Redefinir senha'], ['e5', 'E5 · Esqueci minha senha'], ['e12', 'E12 · Entrar — estados']]
 });
 
 /* ============================================================
@@ -3596,7 +3903,7 @@ S({
     '«Convites precisam de conexão» (rota não cacheada).'
   ],
   mob: [A.alvo, 'Link em caixa monoespaçada que quebra linha (nunca rola de lado); botão Copiar com 44+ ao lado ou abaixo.', 'Barra «Gerar link de convite» (48) no polegar; o aviso de cópia única é texto forte, não tooltip.', A.foco],
-  next: [['e4', 'E4 · Convite (prévia)'], ['g1', 'G1 · Membros']]
+  next: [['e9', 'E9 · Convite (prévia)'], ['g1', 'G1 · Membros']]
 });
 
 /* ---------- G3 ---------- */
@@ -3644,7 +3951,7 @@ S({
     '«Ajustes precisam de conexão»; export não é cacheado.'
   ],
   mob: [A.alvo, 'Ações destrutivas com texto quebra em linha e o botão fica desabilitado até o nome bater; campos de 48 com 16 px.', 'Cada seção com sua consequência escrita em texto normal (sem tooltip).', A.foco],
-  next: [['e9', 'E9 · Importar campanha'], ['g1', 'G1 · Membros'], ['e7', 'E7 · Minhas campanhas']]
+  next: [['e16', 'E16 · Importar campanha'], ['g1', 'G1 · Membros'], ['e14', 'E14 · Minhas campanhas']]
 });
 
 /* ---------- A1 ---------- */
@@ -3719,7 +4026,7 @@ S({
     'Funciona offline; «Licença e créditos» diz «precisa de conexão».'
   ],
   mob: [A.alvo, 'Cartões de leitura em coluna única; botões de 44+; nada de acordeão escondido.', '«Aparência»: segmented Escuro | Claro com 44 px de altura por opção, largura total do cartão, acima da dobra; estado por aria-pressed + preenchimento escuro + texto (nunca só cor).', '«Glossário» em lista de termos (dt/dd) legível por leitor de tela.', A.foco],
-  next: [['e6', 'E6 · Licença e créditos'], ['m2', 'M2 · Mesa nova («Próximo passo»)'], ['m1', 'M1 · Mesa (mestre)']]
+  next: [['e13', 'E13 · Licença e créditos'], ['m2', 'M2 · Mesa nova («Próximo passo»)'], ['m1', 'M1 · Mesa (mestre)']]
 });
 
 /* ---------------- boot ---------------- */

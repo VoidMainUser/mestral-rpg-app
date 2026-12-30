@@ -21,10 +21,10 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/05-design-system/index
 ## O que revisar em 1 minuto
 
 - **1 · Direção** — a amostra 360×800 da Mesa, a paleta (com os dois hex por cor) e o que a direção recusa.
-- **2 · Tokens** — **100 custom properties** no `:root` (escuro); **2.11** lista os **44 tokens sobrescritos** no claro (superfícies, texto, ação, foco, semântica, participantes, sombras).
-- **3 · Contraste AA** — **53 pares medidos no navegador em cada tema**: escuro mínimo de texto **4,68:1** e de UI **3,19:1**; claro mínimo de texto **4,92:1** e de UI **3,56:1**; **0 falhas** nos dois.
-- **4 · Alvos ≥ 44 px** — **18 componentes medidos** com `getBoundingClientRect()` nos dois temas; menor lado **44 px**, 0 abaixo.
-- **5 · Componentes (C1–C23)** — palco de estados (normal · hover · focus-visible · pressionado · desabilitado · carregando · erro · vazio), exemplos vivos e anatomia (`<details>`: estrutura, `aria`, foco, teclado, consumo). **C22 = controle de tema** (Escuro | Claro); **C23 = marca «Vela e tinta» + splash de abertura** (o hexágono do `#i-dado` + «Mestral», cold start, 1× por sessão, dispensa ≤ ~1 s / toque / Enter / Esc, `prefers-reduced-motion`, SVG exportável do ícone PWA).
+- **2 · Tokens** — **110 custom properties** no `:root` (escuro = 100 do DS + 10 do Auth v2); **2.11** lista os **49 tokens sobrescritos** no claro (44 do DS + 5 do Google) e **2.12** os 10 tokens novos do Auth v2 (`--largura-auth-cartao` e `--cor-google-*`).
+- **3 · Contraste AA** — **60 pares medidos no navegador em cada tema** (53 do DS + 7 do Auth v2: rótulo/hover do Google, borda e superfície do botão, requisito ✓, linha do divisor): escuro mínimo de texto **4,68:1** e de UI **3,19:1**; claro mínimo de texto **4,92:1** e de UI **3,56:1**; **0 falhas** nos dois.
+- **4 · Alvos ≥ 44 px** — **23 componentes medidos** com `getBoundingClientRect()` nos dois temas (18 do DS + 5 do Auth v2); menor lado **44 px**, 0 abaixo.
+- **5 · Componentes (C1–C32)** — palco de estados (normal · hover · focus-visible · pressionado · desabilitado · carregando · erro · vazio), exemplos vivos e anatomia (`<details>`: estrutura, `aria`, foco, teclado, consumo). **C22 = controle de tema** (Escuro | Claro); **C23 = marca «Vela e tinta» + splash de abertura**; **C24–C32 = Auth v2** (tela + cartão de auth, botão «Continuar com o Google», campo de senha com [Mostrar], requisitos, alerta inline, banner de status, botão-link, «enviando» e divisor «ou») — CSS de origem em `ux/14-auth-ui/css/auth-ui.css`.
 - **6 · Como consumir** — prefixos, 10 regras, mapa de composição para os mockups (A6), onde cada estado nasce e **6.5** a receita do tema claro (copiar os dois blocos de token + script antes do paint + C22 em Ajuda).
 - **7 · Verificação** — o que foi medido (nos dois temas) em Chrome headless e o que ficou «Não verificado».
 
@@ -44,6 +44,11 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/05-design-system/index
 | C10 | Feed — sussurro | C21 | Compositor da Mesa (composição de 2 linhas) |
 | C11 | Feed — rolagem (sem CD, CD, privada, pendente, fila, erro) | C22 | Controle de tema (Escuro \| Claro) |
 | C12 | Feed — handout, nota, sessão, combate, PV | **C23** | **Marca e splash de abertura** (cold start) — spec em `ux/12-splashscreen.md` |
+| **C24** | **Tela + cartão de auth** (container query 720 px) | **C25** | **Botão «Continuar com o Google»** (marca; G inline) |
+| **C26** | **Campo de senha com mostrar/ocultar** (texto, 44×44) | **C27** | **Lista de requisitos de senha** (10+; círculo → ✓) |
+| **C28** | **Alerta inline de erro** (role=alert, tabindex=-1) | **C29** | **Banner de status** (motivo/sucesso/aviso/cooldown; role=status) |
+| **C30** | **Botão-link** (alvo ≥ 44, sublinhado permanente) | **C31** | **Estado «enviando»** (giro + texto, aria-busy, esqueleto) |
+| **C32** | **Divisor «ou»** | | |
 
 ## Base, escopo e limites
 
