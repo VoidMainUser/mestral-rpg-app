@@ -46,7 +46,7 @@ describe('páginas legais públicas', () => {
     const h2 = [...container.querySelectorAll('h2')].map((e) => e.textContent)
     expect(h2.length).toBeGreaterThanOrEqual(8)
     const texto = container.textContent
-    for (const termo of ['LGPD', 'Fly.io', 'Google', 'Resend', 'mestral_sid', 'Argon2id', 'hash', '30 dias', 'Vigente em ' + VIGENCIA, 'Seus direitos']) {
+    for (const termo of ['LGPD', 'Fly.io', 'Google', 'Resend', 'mestral_sid', 'Argon2id', 'hash', '30 dias', 'Vigente em ' + VIGENCIA, 'Seus direitos', 'Sua conta → Excluir minha conta', '90 dias', 'excluir a sua conta pelo próprio app']) {
       expect(texto, termo).toContain(termo)
     }
     expect(screen.getByRole('heading', { level: 1 }).closest('main')).not.toBeNull()
@@ -66,7 +66,7 @@ describe('páginas legais públicas', () => {
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Termos de Serviço'))
     expect(container.querySelectorAll('h1')).toHaveLength(1)
     const texto = container.textContent
-    for (const termo of ['Uso aceitável', 'seu', 'System Reference Document 5.2.1', 'CC BY 4.0', 'não é afiliado', 'Wizards of the Coast', 'como está', 'Alterações', 'Vigente em ' + VIGENCIA]) {
+    for (const termo of ['Uso aceitável', 'seu', 'System Reference Document 5.2.1', 'CC BY 4.0', 'não é afiliado', 'Wizards of the Coast', 'como está', 'Alterações', 'Vigente em ' + VIGENCIA, 'Excluir minha conta']) {
       expect(texto, termo).toContain(termo)
     }
     expect(container.querySelector('a[href="/privacidade"]')).not.toBeNull()

@@ -109,12 +109,13 @@ export function Privacidade() {
 
       <section className="ms-cartao">
         <h2 className="ms-cartao__titulo">6. Retenção e encerramento</h2>
-        <p className="ap-p">Os dados da conta e das campanhas ficam guardados enquanto a sua conta existir. Sessões expiradas ou revogadas são apagadas em cerca de 7 dias; sussurros são apagados do servidor após 30 dias. Apagar uma campanha apaga o conteúdo dela em cascata. Para encerrar a conta e pedir a exclusão dos seus dados, use o canal de contato abaixo.</p>
+        <p className="ap-p">Os dados da conta e das campanhas ficam guardados enquanto a sua conta existir. Sessões expiradas ou revogadas são apagadas em cerca de 7 dias; sussurros são apagados do servidor após 30 dias. Apagar uma campanha apaga o conteúdo dela em cascata.</p>
+        <p className="ap-p"><b>Excluir a sua conta:</b> você pode excluir a conta pelo próprio app, em <b>Sua conta → Excluir minha conta</b> (a «Sua conta» fica em Minhas campanhas e na Ajuda). A exclusão é <b>imediata</b> e não tem volta: apagamos a sua conta (nome, e-mail, senha e acesso pelo Google), os seus personagens e fichas, a sua biblioteca de NPCs, os convites que você criou, as suas mensagens, sussurros e rolagens nas mesas em que você é jogador, e você sai de todos os aparelhos. Nas mesas em que você é <b>mestre</b>, a mesa continua para os outros participantes com o novo mestre que você escolher, e o seu nome nesses lugares vira «Conta excluída»; se você era o único membro, a mesa inteira é apagada. O que não é apagado: os dados das outras pessoas nas mesas que continuam e as cópias de segurança do servidor, que expiram sozinhas em até 90 dias e não servem para trazer a sua conta de volta. Depois de excluir, não guardamos o seu nome nem o seu e-mail: sobram só registros técnicos de funcionamento e segurança, sem os seus dados. Você pode criar uma conta nova com o mesmo e-mail quando quiser — ela começa vazia.</p>
       </section>
 
       <section className="ms-cartao">
         <h2 className="ms-cartao__titulo">7. Seus direitos (LGPD)</h2>
-        <p className="ap-p">A Lei nº 13.709/2018 (LGPD) garante a você: confirmação da existência de tratamento; acesso; correção de dados incompletos ou desatualizados; anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desconformidade; portabilidade; eliminação dos dados tratados com consentimento; informação sobre compartilhamento; e revogação do consentimento quando aplicável. Você pode corrigir nome e e-mail e trocar a senha dentro do app, e exportar o conteúdo das campanhas das quais é mestre pelo próprio app.</p>
+        <p className="ap-p">A Lei nº 13.709/2018 (LGPD) garante a você: confirmação da existência de tratamento; acesso; correção de dados incompletos ou desatualizados; anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desconformidade; portabilidade; eliminação dos dados tratados com consentimento; informação sobre compartilhamento; e revogação do consentimento quando aplicável. Você pode corrigir nome e e-mail e trocar a senha dentro do app, <b>excluir a sua conta pelo próprio app</b> (Sua conta → Excluir minha conta), e exportar o conteúdo das campanhas das quais é mestre pelo próprio app.</p>
         <p className="ap-p"><b>Contato do responsável:</b> {CONTATO_PENDENTE}. Enquanto o canal oficial não for publicado, não há endereço de contato — nenhum e-mail foi inventado nesta página; ele será publicado aqui assim que o responsável o definir.</p>
       </section>
 
@@ -156,7 +157,7 @@ export function Termos() {
 
       <section className="ms-cartao">
         <h2 className="ms-cartao__titulo">6. Encerramento</h2>
-        <p className="ap-p">Você pode encerrar o uso a qualquer momento. Podemos suspender ou encerrar contas que violem estes termos ou coloquem o serviço em risco, avisando quando possível. Para pedir o encerramento da conta e a exclusão dos dados, veja a <Link to="/privacidade">Política de Privacidade</Link>.</p>
+        <p className="ap-p">Você pode encerrar o uso a qualquer momento e <b>excluir a sua conta pelo próprio app</b>, em <b>Sua conta → Excluir minha conta</b> — o que é apagado, o que continua com os outros participantes e as cópias de segurança estão descritos na <Link to="/privacidade">Política de Privacidade</Link>. Podemos suspender ou encerrar contas que violem estes termos ou coloquem o serviço em risco, avisando quando possível.</p>
       </section>
 
       <section className="ms-cartao">
