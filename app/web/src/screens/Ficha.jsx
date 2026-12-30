@@ -4,7 +4,7 @@ import { Avatar, BlocoErro, Campo, Contador3x3, Dialogo, EsqueletoLinhas, Icon, 
 import { useCampanha } from '../context/CampaignContext.jsx'
 import { navegar } from '../router.js'
 import { buscarFicha, buscarFichaResumo } from '../ficha/api.js'
-import { ATTRS, ATTR_ABBR, ATTR_NOME, PERICIAS, CONDICAO_POR_ID, classeTexto, especieTexto, antecedenteTexto, estadoMorteTexto, seloEstadoMorte, sinal, exprDeAtaque, textoModoDado, pvTexto } from '../ficha/dados.js'
+import { ATTRS, ATTR_ABBR, ATTR_NOME, PERICIAS, CONDICAO_POR_ID, classeTexto, especieTexto, antecedenteTexto, estadoMorteTexto, seloEstadoMorte, sinal, exprDeAtaque, textoModoDado, modoDado, pvTexto } from '../ficha/dados.js'
 import { mensagemErro, novoRequestId, post } from '../api.js'
 import { Link } from '../components/ui.jsx'
 
@@ -139,9 +139,12 @@ export function FichaFolha({ fid }) {
   const camp = useCampanha()
   const toast = useToast()
   const { dados, carregando, erro, recarregar, atualizar } = useRecurso(() => buscarFicha(fid, camp.uid), [fid, camp.uid])
-  const [modo, setModo] = useState('normal')
+  /* J3-01: Vantagem e Desvantagem são alternáveis de forma independente; as duas marcadas
+     se cancelam (rolagem normal 1d20) e o cancelamento é anunciado (AC-076 / ADR-0008). */
+  const [vd, setVd] = useState({ v: false, d: false })
   const [cd, setCd] = useState(null)
   const [dlgPv, setDlgPv] = useState(false)
+  const [confirmarCura, setConfirmarCura] = useState(null)
   const [dlgCd, setDlgCd] = useState(false)
   const [cdRasc, setCdRasc] = useState('')
   const [valorPv, setValorPv] = useState('')
@@ -227,13 +230,26 @@ export function FichaFolha({ fid }) {
     } finally { setOcupado(false) }
   }
 
-  async function aplicarPv(op) {
+  function validarPv(op) {
     const n = Math.round(Number(valorPv))
     if (!Number.isFinite(n) || n < 0 || n > 999 || (op !== 'temp' && n === 0) || (op === 'temp' && n < 0)) {
       setErroPv(op === 'temp' ? 'Informe 0–999.' : 'Informe um número de 1 a 999.')
-      return
+      return null
     }
+    return n
+  }
+
+  /* J3-04: curar (ou descansar) uma ficha Morta/Estável/Caída a traz de volta à consciência
+     — é um ato pesado e pede confirmação explícita antes de apagar o estado de morte. */
+  function aplicarPv(op) {
+    const n = validarPv(op)
+    if (n == null) return
     if (!camp.onlineParaEscrita) { setErroPv('Dano, cura e PV temporários precisam de conexão (não entram na fila).'); return }
+    if (op === 'heal' && estado !== 'conscious') { setConfirmarCura({ op: 'heal', n }); return }
+    executarPv(op, n)
+  }
+
+  async function executarPv(op, n) {
     setOcupado(true); setErroPv('')
     try {
       const r = await post('/api/campaigns/' + camp.cid + '/characters/' + fid + '/hp', { op, amount: n, requestId: novoRequestId() })
@@ -248,7 +264,7 @@ export function FichaFolha({ fid }) {
     } finally { setOcupado(false) }
   }
 
-  async function descansoLongo() {
+  async function descontarDescanso() {
     if (!camp.onlineParaEscrita) { toast('Descanso precisa de conexão.', { tipo: 'erro' }); return }
     try {
       const r = await post('/api/campaigns/' + camp.cid + '/characters/' + fid + '/hp', { op: 'heal', amount: 999, requestId: novoRequestId() })
@@ -260,8 +276,15 @@ export function FichaFolha({ fid }) {
     } catch (err) { toast(mensagemErro(err), { tipo: 'erro' }) }
   }
 
+  function descansoLongo() {
+    if (!camp.onlineParaEscrita) { toast('Descanso precisa de conexão.', { tipo: 'erro' }); return }
+    if (estado !== 'conscious') { setConfirmarCura({ op: 'descanso', n: 999 }); return }
+    descontarDescanso()
+  }
+
   const hp = derived.hp
   const estado = hp.deathState
+  const { modo, cancelado: canceladoVd } = modoDado(vd)
   const voltarPara = camp.gm ? '/c/' + camp.cid + '/ficha' : (camp.personagens.filter((f) => f.ownerUserId === camp.uid).length > 1 ? '/c/' + camp.cid + '/ficha' : '/c/' + camp.cid + '/mesa')
   const voltarTxt = camp.gm ? 'Fichas da mesa' : (camp.personagens.filter((f) => f.ownerUserId === camp.uid).length > 1 ? 'Minhas fichas' : 'Mesa')
   const attrs = derived.abilities || {}
@@ -310,9 +333,11 @@ export function FichaFolha({ fid }) {
           <p className="ap-nota">Fora de combate não há cobrança automática: o botão é a ação explícita. No combate, o teste é cobrado no turno do caído.</p>
           {editavel ? (
             <div className="ms-proximo-passo__acoes">
-              <button type="button" className="ms-btn ms-btn--primario ms-btn--48" onClick={rolarTesteMorte} disabled={ocupado}>
-                <Icon n="dado" s={18} />Rolar teste de morte (1d20)
-              </button>
+              {estado === 'dying' ? (
+                <button type="button" className="ms-btn ms-btn--primario ms-btn--48" onClick={rolarTesteMorte} disabled={ocupado}>
+                  <Icon n="dado" s={18} />Rolar teste de morte (1d20)
+                </button>
+              ) : null}
               <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={() => { setValorPv(''); setErroPv(''); setDlgPv(true) }}>Abrir dano/cura</button>
             </div>
           ) : null}
@@ -352,10 +377,15 @@ export function FichaFolha({ fid }) {
 
       <section className="ficha-dado-sec" aria-label="Dado das rolagens da ficha">
         <div className="ms-tema ap-seg ficha-dado" role="group" aria-label={'Dado para ataques, perícias e salvaguardas' + (modo === 'normal' ? '' : ' (' + modo + ')')}>
-          {[['normal', 'Normal'], ['vantagem', 'Vantagem'], ['desvantagem', 'Desvantagem']].map(([v, nome]) => (
-            <button key={v} type="button" className="ms-tema__opcao" onClick={() => setModo(v)} aria-pressed={modo === v ? 'true' : 'false'}>{nome}</button>
-          ))}
+          <button type="button" className="ms-tema__opcao" data-vd="normal" onClick={() => setVd({ v: false, d: false })} aria-pressed={!vd.v && !vd.d ? 'true' : 'false'}>Normal</button>
+          <button type="button" className="ms-tema__opcao" data-vd="vantagem" onClick={() => setVd((x) => ({ ...x, v: !x.v }))} aria-pressed={vd.v ? 'true' : 'false'}>Vantagem</button>
+          <button type="button" className="ms-tema__opcao" data-vd="desvantagem" onClick={() => setVd((x) => ({ ...x, d: !x.d }))} aria-pressed={vd.d ? 'true' : 'false'}>Desvantagem</button>
         </div>
+        {canceladoVd ? (
+          <p className="ap-nota" role="status" data-vd-status="cancelado">
+            <Selo tipo="ms-selo--aviso">Cancelado</Selo> Vantagem + Desvantagem se cancelam: a rolagem sai normal (1d20). Toque em «Normal» para limpar as duas.
+          </p>
+        ) : null}
         <p className="ap-nota">
           Vale para ataques, perícias e salvaguardas (dano não tem V/D). Toque numa linha para rolar no feed da Mesa.{' '}
           <button type="button" className={'ms-chip' + (cd != null ? ' ms-chip--ligado' : '')} onClick={() => { setCdRasc(cd != null ? String(cd) : ''); setDlgCd(true) }}>CD {cd != null ? cd : '—'}</button>
@@ -470,7 +500,7 @@ export function FichaFolha({ fid }) {
             <div className="ms-cartao ficha-morte">
               <p className="ap-p"><b>{estadoMorteTexto(estado)}.</b> {estado === 'dying' ? (camp.combate ? 'No combate, o teste é cobrado no turno do caído.' : 'Fora de combate não há cobrança automática: role quando a mesa pedir.') : estado === 'stable' ? 'Para de testar. Cura > 0 ou dano voltam a Caída.' : 'Estado final até o mestre reverter ou alguém curar.'}</p>
               <Contador3x3 sucessos={sheet.hp.deathSaves.successes} falhas={sheet.hp.deathSaves.failures} />
-              {editavel ? (
+              {editavel && estado === 'dying' ? (
                 <div className="ms-proximo-passo__acoes">
                   <button type="button" className="ms-btn ms-btn--primario ms-btn--48" onClick={rolarTesteMorte} disabled={ocupado}><Icon n="dado" s={18} />Rolar teste de morte (1d20)</button>
                 </div>
@@ -492,6 +522,29 @@ export function FichaFolha({ fid }) {
           <Campo rotulo="Quanto? (dano, cura ou PV temporário)" erro={erroPv}>
             <input className="ms-campo__entrada" id="pv-valor" name="valor" type="number" inputMode="numeric" min="0" max="999" step="1" value={valorPv} onChange={(e) => setValorPv(e.target.value)} autoFocus />
           </Campo>
+          {confirmarCura ? (
+            <div className="ms-alerta ms-alerta--aviso" role="alert" data-confirm={confirmarCura.op}>
+              <Icon n="alerta" s={20} />
+              <div className="ms-alerta__corpo">
+                <p className="ms-alerta__titulo">{confirmarCura.op === 'descanso' ? 'Descanso longo traz de volta?' : 'Trazer de volta com cura?'}</p>
+                <p className="ms-alerta__texto">
+                  {confirmarCura.op === 'descanso'
+                    ? 'O descanso longo dá PV cheios e devolve a consciência na hora — os testes de morte são zerados e o estado de morte se perde.'
+                    : 'Curar ' + confirmarCura.n + ' PV zera os testes de morte e devolve a consciência na hora — o estado de morte se perde.'}
+                </p>
+                <div className="ms-alerta__acao">
+                  <button type="button" className="ms-btn ms-btn--secundario" onClick={() => setConfirmarCura(null)}>Cancelar</button>
+                  <button type="button" className="ms-btn ms-btn--primario" disabled={ocupado} onClick={() => {
+                    const c = confirmarCura
+                    setConfirmarCura(null)
+                    if (!c) return
+                    if (c.op === 'descanso') descontarDescanso()
+                    else executarPv('heal', c.n)
+                  }}>{confirmarCura.op === 'descanso' ? 'Descansar e trazer de volta' : 'Curar e trazer de volta'}</button>
+                </div>
+              </div>
+            </div>
+          ) : null}
           <div className="ficha-pv__botoes">
             <button type="button" className="ms-btn ms-btn--primario" onClick={() => aplicarPv('damage')} disabled={ocupado}>Aplicar dano</button>
             <button type="button" className="ms-btn ms-btn--secundario" onClick={() => aplicarPv('heal')} disabled={ocupado}>Curar</button>

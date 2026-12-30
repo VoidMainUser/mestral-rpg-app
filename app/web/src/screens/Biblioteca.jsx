@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { CampaignShell, Apontamento, VoltarLink } from '../components/Shells.jsx'
 import { BlocoErro, Caixa, Campo, Dialogo, EsqueletoLinhas, Icon, Selo, SubAbas, Vazio, useRecurso, useToast } from '../components/ui.jsx'
 import { useCampanha } from '../context/CampaignContext.jsx'
@@ -30,6 +30,17 @@ function textoNpc(valor) {
   return String(valor)
 }
 
+/* BETA-J4-01: a API devolve { statblock: { id, name, statblock: { ac, hp, abilities, … }, createdAt, updatedAt } }.
+   O documento do NPC (CA/PV/atributos/etc.) é o `statblock` interno; o objeto externo é o registro. */
+function docDoNpc(dados) {
+  const s = dados?.statblock
+  if (!s) return null
+  if (s.statblock && typeof s.statblock === 'object') {
+    return { ...s.statblock, id: s.id, name: s.name || s.statblock.name || '', createdAt: s.createdAt, updatedAt: s.updatedAt }
+  }
+  return s
+}
+
 function CamposNpc({ npc, campos }) {
   const linhas = []
   for (const k of campos) {
@@ -37,7 +48,7 @@ function CamposNpc({ npc, campos }) {
     const v = npc[k]
     if (v == null || v === '' || (Array.isArray(v) && !v.length)) continue
     if (k === 'tags') {
-      linhas.push(<div key={k}><dt>{CAMPO_ROTULO[k] || k}</dt><dd>{v.map((t) => <span key={t} className="ficha-chip">{t}</span>)}</dd></div>)
+      linhas.push(<div key={k}><dt>{CAMPO_ROTULO[k] || k}</dt><dd>{v.map((t, i) => <Fragment key={t}>{i > 0 ? ' ' : null}<span className="ficha-chip">{t}</span></Fragment>)}</dd></div>)
     } else if (Array.isArray(v) && v.length && typeof v[0] === 'object') {
       linhas.push(<div key={k}><dt>{CAMPO_ROTULO[k] || k}</dt><dd>{v.map((it, i) => <div key={i}><b>{it.name}</b>{it.description ? ' — ' + it.description : ''}</div>)}</dd></div>)
     } else {
@@ -472,7 +483,7 @@ export function NpcDetalhe({ nid }) {
   const mesaRes = useRecurso(() => get('/api/campaigns/' + camp.cid + '/statblocks'), [camp.cid])
   const [share, setShare] = useState(false)
   const [ocupado, setOcupado] = useState(false)
-  const n = dados?.statblock
+  const n = docDoNpc(dados)
   const sh = (mesaRes.dados?.statblocks || []).find((s) => s.id === nid)
   async function duplicar() {
     setOcupado(true)
@@ -591,7 +602,8 @@ export function NpcEditor({ nid }) {
   useEffect(() => {
     if (f) return
     if (nid && !dados) return
-    const n = nid ? dados.statblock : vaziaStatblock()
+    const n = nid ? docDoNpc(dados) : vaziaStatblock()
+    if (!n) return
     setF({
       name: n.name || '', description: n.description || '', ac: String(n.ac), hp: String(n.hp), hitDice: n.hitDice || '', speed: n.speed || '',
       challengeRating: n.challengeRating || '', abilities: { ...n.abilities }, savingThrows: n.savingThrows || '', skills: n.skills || '',
@@ -639,7 +651,7 @@ export function NpcEditor({ nid }) {
       <VoltarLink to={'/c/' + camp.cid + '/biblioteca/minha' + (nid ? '/' + nid : '')}>{nid ? 'NPC' : 'Minha biblioteca'}</VoltarLink>
       <SubBiblioteca ativo="minha" />
       <p className="ap-kicker">{nid ? 'Meu NPC' : 'Novo NPC · privado até compartilhar'}</p>
-      <h1 className="ap-h1" tabIndex={-1}>{nid ? dados.statblock.name : 'Novo NPC'}</h1>
+      <h1 className="ap-h1" tabIndex={-1}>{nid ? (dados?.statblock?.name || f.name || 'NPC') : 'Novo NPC'}</h1>
       {erroForm ? <div className="ms-alerta" role="alert"><Icon n="alerta" s={20} /><div className="ms-alerta__corpo"><p className="ms-alerta__titulo">Confira os campos</p><p className="ms-alerta__texto">{erroForm}</p></div></div> : null}
       <form className="form-col" onSubmit={salvar} noValidate>
         <section className="tpl-sec">

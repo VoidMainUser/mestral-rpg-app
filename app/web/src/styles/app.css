@@ -462,3 +462,8 @@ html.tema-trocando *, html.tema-trocando *::before, html.tema-trocando *::after{
 .ms-aviso-versao > svg{ width: 18px; height: 18px; flex: none; color: var(--cor-info); }
 .ms-aviso-versao__texto{ flex: 1 1 120px; min-width: 0; }
 .ms-aviso-versao .ms-btn{ flex: none; }
+
+/* Q2/BETA-J4-02: chips de etiqueta na projeção do NPC mantêm separação no texto e no visual */
+.npc-dl dd .ficha-chip{ margin: 0 4px 4px 0; }
+/* Q2/BETA-J5-04: Aparência (tema) também no cabeçalho das telas públicas */
+.pub-tema{ flex: none; margin-left: 4px; }

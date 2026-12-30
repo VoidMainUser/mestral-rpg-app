@@ -8,6 +8,20 @@ import { buscarFichaResumo } from '../ficha/api.js'
 import { get, post, patch, del, mensagemErro, novoRequestId } from '../api.js'
 import { Link } from '../components/ui.jsx'
 
+/* J3-05: o snapshot do combate só tem o total; a auditoria (d20 + modificador) está no
+   evento `combat`/`combatant_updated` do feed (público), que o cliente já carrega. */
+function auditoriaIniciativa(eventos, cbt) {
+  const evs = eventos || []
+  for (let i = evs.length - 1; i >= 0; i--) {
+    const ev = evs[i]
+    const p = ev?.payload
+    if (ev?.type !== 'combat' || p?.action !== 'combatant_updated' || p?.combatantId !== cbt.id) continue
+    if (p.die == null || p.modifier == null || p.initiative !== cbt.initiative) continue
+    return '(d20 ' + p.die + ' ' + sinal(p.modifier) + ')'
+  }
+  return ''
+}
+
 export function Combate() {
   const camp = useCampanha()
   const toast = useToast()
@@ -169,6 +183,7 @@ export function Combate() {
             <span className="cb-conds cb-conds--ficha"><span className="ap-note">Da ficha:</span> {f.conditions.map((cn) => <span key={cn.id} className="ficha-chip ficha-chip--magia">{cn.label}</span>)}</span>
           ) : null
           const caido = !!(f && f.hp.current <= 0)
+          const auditoria = auditoriaIniciativa(camp.eventos, cbt)
           const nome = camp.gm ? (
             <button type="button" className="cb-nome" onClick={() => { setCidSel(cbt.id); setDlg('combatente') }} aria-label={'Abrir combatente ' + cbt.name}>{cbt.name}</button>
           ) : <span className="cb-nome cb-nome--txt">{cbt.name}</span>
@@ -181,7 +196,7 @@ export function Combate() {
                   {f ? <span className="ap-note"> · de {f.ownerUserId === camp.uid ? 'Você' : (camp.membros.find((m) => m.userId === f.ownerUserId)?.name || 'Alguém')}</span> : null}
                   {selos}
                 </span>
-                <span className="cb-sub">Iniciativa <b>{cbt.initiative}</b>{f ? ' · CA ' + f.ac : ''}</span>
+                <span className="cb-sub">Iniciativa <b>{cbt.initiative}</b>{auditoria ? ' ' + auditoria : ''}{f ? ' · CA ' + f.ac : ''}</span>
                 {condTracker || condFicha ? <span className="cb-conds-linha">{condTracker}{condFicha}</span> : null}
                 {f && f.hp.current <= 0 ? (
                   <span className="cb-sub cb-sub--morte">
@@ -344,6 +359,7 @@ function PvCombate({ camp, fid, onFechar }) {
   const [valor, setValor] = useState('')
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
+  const [confirmar, setConfirmar] = useState(null)
   useEffect(() => {
     let vivo = true
     get('/api/characters/' + fid + '/sheet').then((d) => { if (vivo) setFicha(d) }).catch((err) => { if (vivo) setErro(mensagemErro(err)) })
@@ -352,10 +368,7 @@ function PvCombate({ camp, fid, onFechar }) {
   if (!ficha) return <p className="ap-nota">{erro || 'Carregando…'}</p>
   const hp = ficha.derived.hp
   const estado = hp.deathState
-  async function aplicar(op) {
-    const n = Math.round(Number(valor))
-    if (!Number.isFinite(n) || n < 0 || n > 999 || ((op !== 'temp' && n === 0) || (op === 'temp' && n < 0))) { setErro('Informe um número válido.'); return }
-    if (!camp.onlineParaEscrita) { setErro('Dano, cura e PV temporários precisam de conexão.'); return }
+  async function executar(op, n) {
     setOcupado(true); setErro('')
     try {
       const r = await post('/api/campaigns/' + camp.cid + '/characters/' + fid + '/hp', { op, amount: n, requestId: novoRequestId() })
@@ -365,6 +378,14 @@ function PvCombate({ camp, fid, onFechar }) {
       onFechar()
     } catch (err) { setErro(mensagemErro(err)) } finally { setOcupado(false) }
   }
+  function aplicar(op) {
+    const n = Math.round(Number(valor))
+    if (!Number.isFinite(n) || n < 0 || n > 999 || ((op !== 'temp' && n === 0) || (op === 'temp' && n < 0))) { setErro('Informe um número válido.'); return }
+    if (!camp.onlineParaEscrita) { setErro('Dano, cura e PV temporários precisam de conexão.'); return }
+    /* J3-04: curar uma ficha Morta/Estável/Caída traz de volta — confirmação explícita */
+    if (op === 'heal' && estado !== 'conscious') { setConfirmar(n); return }
+    executar(op, n)
+  }
   return (
     <div className="ficha-pv">
       <div className="ficha-pv__estado"><b>{ficha.character.name}</b> · PV <b className="mono">{hp.current + '/' + hp.max.value}</b>{hp.temp > 0 ? ' (+' + hp.temp + ' temp.)' : ''} {estado !== 'conscious' ? <Selo tipo={seloEstadoMorte(estado)}>{estadoMorteTexto(estado)}</Selo> : null}</div>
@@ -372,6 +393,19 @@ function PvCombate({ camp, fid, onFechar }) {
       <Campo rotulo="Quanto? (dano, cura ou PV temporário)" erro={erro}>
         <input className="ms-campo__entrada" type="number" inputMode="numeric" min="0" max="999" value={valor} onChange={(e) => setValor(e.target.value)} autoFocus />
       </Campo>
+      {confirmar != null ? (
+        <div className="ms-alerta ms-alerta--aviso" role="alert" data-confirm="heal">
+          <Icon n="alerta" s={20} />
+          <div className="ms-alerta__corpo">
+            <p className="ms-alerta__titulo">Trazer de volta com cura?</p>
+            <p className="ms-alerta__texto"><b>{ficha.character.name}</b> está <b>{estadoMorteTexto(estado)}</b> (PV 0). Curar {confirmar} PV zera os testes de morte e devolve a consciência na hora.</p>
+            <div className="ms-alerta__acao">
+              <button type="button" className="ms-btn ms-btn--secundario" onClick={() => setConfirmar(null)}>Cancelar</button>
+              <button type="button" className="ms-btn ms-btn--primario" disabled={ocupado} onClick={() => { const n = confirmar; setConfirmar(null); executar('heal', n) }}>Curar e trazer de volta</button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       <div className="ficha-pv__botoes">
         <button type="button" className="ms-btn ms-btn--primario" onClick={() => aplicar('damage')} disabled={ocupado}>Aplicar dano</button>
         <button type="button" className="ms-btn ms-btn--secundario" onClick={() => aplicar('heal')} disabled={ocupado}>Curar</button>

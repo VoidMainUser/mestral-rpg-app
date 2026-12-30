@@ -172,7 +172,9 @@ self.addEventListener('fetch', (event) => {
     if (apiCacheavel(url.pathname)) event.respondWith(redeApi(req))
     return
   }
-  if (url.pathname === '/sw.js' || url.pathname === '/tema.js') return
+  if (url.pathname === '/sw.js') return
+  /* BETA-J5-02: /tema.js está no precache e é servido do cache — offline a splash
+     precisa dele para sair (antes este caminho ia direto à rede e prendia o splash). */
   if (req.mode === 'navigate') {
     event.respondWith(navegacao(req))
     return

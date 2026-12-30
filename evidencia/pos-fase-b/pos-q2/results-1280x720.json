@@ -1,0 +1,130 @@
+{
+  "viewport": "1280x720",
+  "checks": [
+    {
+      "id": "A1",
+      "name": "Mesa online abre com SW controlando e sem banner offline",
+      "ok": "OK",
+      "evidence": "0"
+    },
+    {
+      "id": "J3-01",
+      "name": "V+D marcadas se cancelam (1d20 normal) com aviso visível",
+      "ok": "OK",
+      "evidence": "Rolar Salvaguarda de Força (1d20+2) (proficiente)"
+    },
+    {
+      "id": "J3-02",
+      "name": "Ficha Morta não oferece «Rolar teste de morte»",
+      "ok": "OK",
+      "evidence": "botões=0"
+    },
+    {
+      "id": "J3-04",
+      "name": "Curar ficha Morta pede confirmação (não ressuscita direto)",
+      "ok": "OK",
+      "evidence": "Trazer de volta com cura?Curar 5 PV zera os testes de morte e devolve a consciência na hora — o estado de morte se perde.CancelarCurar e trazer de volta"
+    },
+    {
+      "id": "J3-04b",
+      "name": "Confirmar a cura traz de volta (consciente)",
+      "ok": "OK",
+      "evidence": ""
+    },
+    {
+      "id": "J4-01a",
+      "name": "Detalhe do NPC guardado mostra CA/PV/atributos",
+      "ok": "OK",
+      "evidence": "CA 17 PV 21 Dados de vida 6d6 Deslocamento walk 30 ft. Atributos FOR 10 · DES 15 · CON 10 · INT 10 ·"
+    },
+    {
+      "id": "J4-01b",
+      "name": "Editor abre com CA/PV/atributos preenchidos do monstro guardado",
+      "ok": "OK",
+      "evidence": "ac=17 hp=21 for=10"
+    },
+    {
+      "id": "J3-03",
+      "name": "Centro do botão resolve para o próprio botão (1280x720)",
+      "ok": "OK",
+      "evidence": "Rolar iniciativas e começar"
+    },
+    {
+      "id": "J5-01a",
+      "name": "Limite do canal ao vivo mostra banner de LIMITE (não «Sem conexão»)",
+      "ok": "OK",
+      "evidence": "Limite do canal ao vivo atingido. Esta conta já tem 12 conexões ao vivo abertas. Você continua lendo e pode salvar e enviar normalmente; o a"
+    },
+    {
+      "id": "J5-01b",
+      "name": "«Salvar nota» habilitado mesmo com o canal ao vivo limitado",
+      "ok": "OK",
+      "evidence": "enabled=true"
+    },
+    {
+      "id": "J5-01c",
+      "name": "Nota salva (HTTP ok) com o canal ao vivo limitado",
+      "ok": "OK",
+      "evidence": "heading=Q2 nota limite 1280x720"
+    },
+    {
+      "id": "J5-01d",
+      "name": "«Gerar convite» funciona e mostra o link com o canal ao vivo limitado",
+      "ok": "OK",
+      "evidence": "http://127.0.0.1:58375/convite/0N74JUBjeNrA5vetAD6BNHX9edCuSFDHBufPFLT69pU"
+    },
+    {
+      "id": "J5-02a",
+      "name": "Reload offline a frio mantém a Mesa (splash sai, feed do cache)",
+      "ok": "OK",
+      "evidence": "url=http://127.0.0.1:58375/c/0f378b14-4761-4b32-9efc-02d2d280da8b/mesa"
+    },
+    {
+      "id": "J5-02b",
+      "name": "Boot offline mostra o banner com aviso e «Tentar reconectar» (sem texto de setup)",
+      "ok": "OK",
+      "evidence": "banner=true botao=true setup=0"
+    },
+    {
+      "id": "J1-04",
+      "name": "Convites offline mantêm a lista guardada e só bloqueiam gerar/revogar",
+      "ok": "OK",
+      "evidence": "linhas=1 nota=true gerarDisabled=true"
+    },
+    {
+      "id": "J5-04",
+      "name": "Aparência (tema claro) alcançável sem sessão em /entrar",
+      "ok": "OK",
+      "evidence": "data-tema=claro"
+    }
+  ],
+  "shots": [
+    "1280x720-01-mesa-online-sw.png",
+    "1280x720-02-ficha-vd-cancelado.png",
+    "1280x720-03-ficha-morta-sem-teste.png",
+    "1280x720-04-ficha-morta-confirmar-cura.png",
+    "1280x720-05-biblioteca-npc-detalhe.png",
+    "1280x720-06-biblioteca-npc-editar-preenchido.png",
+    "1280x720-07-convites-online.png",
+    "1280x720-08-iniciar-combate.png",
+    "1280x720-09-nota-editor-banner-limite.png",
+    "1280x720-10-nota-salva-banner-limite.png",
+    "1280x720-11-convite-gerado-banner-limite.png",
+    "1280x720-12-mesa-offline-reload-frio.png",
+    "1280x720-13-convites-offline-lista.png",
+    "1280x720-14-entrar-tema-claro.png"
+  ],
+  "consoleErrors": [
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "WebSocket connection to 'ws://127.0.0.1:58375/ws' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "pageErrors": [],
+  "summary": {
+    "total": 16,
+    "ok": 16,
+    "falhas": 0
+  }
+}

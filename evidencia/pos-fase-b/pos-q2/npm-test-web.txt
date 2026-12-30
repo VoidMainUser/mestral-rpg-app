@@ -1,0 +1,13 @@
+
+> @mestral/web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/jonna/Documents/mestral-rpg-ui-driven/app/web
+
+
+ Test Files  13 passed (13)
+      Tests  125 passed (125)
+   Start at  05:46:33
+   Duration  5.74s (environment 74%, setup 21%, tests 3%, transform 2%, import 1%, worker 1%)
+

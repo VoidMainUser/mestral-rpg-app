@@ -1,0 +1,114 @@
+# Q2 · Correções de frontend/PWA do beta + regressões e2e
+
+- **Card:** t_7d7b5f21 (Q2) · **Data:** 2026-12-30 · **Repo:** `C:\Users\jonna\Documents\mestral-rpg-ui-driven` (`main`, HEAD anterior `0a7ec0a`; inclui `9db5a79` do Q1)
+- **Escopo:** `app\web\` (código, SW, testes), `app\e2e\` (specs/helpers), `evidencia\pos-fase-b\correcoes-q2-frontend.md` + `evidencia\pos-fase-b\pos-q2\` (revalidação e prints). `app\server\` **não** foi tocado; original `mestral-rpg-app` não lido/alterado.
+- **Entrada:** `evidencia\beta\00-index.md` + `relatorio-beta.md` + `jornadas\*.md`; `evidencia\pos-fase-b\correcoes-q1-backend.md` (o que o Q1 marcou «→ Q2»); `evidencia\fase-b\correcoes-frontend.md` (FF anteriores); `evidencia\pos-fase-b\ci-primeira-execucao.md` (falha e2e 69/70 do CI); `app\web`, `app\e2e`.
+- **Sem redesenho:** só estados, avisos, confirmações e correções de comportamento sobre o DS/protótipo existentes.
+
+## Resultado dos testes (execução real)
+
+| Suíte | Antes | Depois | Observação |
+|---|---|---|---|
+| `app/web` · `npm test` (`vitest run`) | 12 arquivos · 118 passed · 0 failed | **13 arquivos · 125 passed · 0 failed** | +1 arquivo (`test/beta-q2.test.jsx`, 7 casos) |
+| `app/web` · `npm run build` | ok · SW `280ebe24820b` (pré-Q2) | **ok** · SW `5918d715dd99` · 22 arquivos no precache · sem aviso de chunk | `dist/` gerado no build pós-correções |
+| `app/e2e` · `npm run e2e` (2 projetos × 42 testes) | 70 execuções (35×2) · CI 69/70 na 1ª run (flaky 05-combate) | **84 executadas · 84 passed · 0 failed** (ver §5) | +1 spec (`08-beta-q2.spec.mjs`, 7 testes × 2) + `05-combate` estabilizado |
+| Revalidação Chromium real (`pos-q2\revalidar-q2.mjs`) | — | **1280×720: 16/16 checagens OK · 360×800: 16/16 OK** · 14 prints por viewport · 0 `pageerror` | `results-1280x720.json`, `results-360x800.json` |
+| `app/server` (regressão; não editado) | 20 arquivos · 111 passed | não reexecutado (escopo do Q2 é web/e2e; `e2e` sobe o servidor de verdade e o exercita) | `app/server` intocado |
+
+## 1 · Tabela de achados (24 de produto: 1 já no Q1, 19 do Q2, 4 do Q1/Q2)
+
+Status: **corrigido** (frontend/PWA) · **justificado** (não é defeito / por desenho / não reproduzível, com motivo) · **→ backend**. Causas citam o arquivo:linha **de antes da correção** (quando aplicável) e a correção cita o trecho **novo**.
+
+### Bloqueadores (4)
+
+| ID | Classe | Causa (arquivo:linha antes) | Correção | Teste que cobre | Status |
+|---|---|---|---|---|---|
+| **BETA-J1-03** | Bloqueador | servidor/WS — corrigido no **Q1** (`ws.js` teto 5→12/usuário, XFF, frame `error` antes do 4408) | — (Q1) + cliente trata o frame (§ BETA-J5-01) | `app/server/test/ws.test.js`, `ws-limits.test.js` (Q1) + `beta-q2.test.jsx` (frame no cliente) | **corrigido no Q1** |
+| **BETA-J5-01** | Bloqueador | 1) `CampaignContext.jsx:206` `onlineParaEscrita` exigia `ws==='online'/'conectando'`; 2) `CampaignContext.jsx:342` `online` derivado do WS → `Shells.jsx:106` banner «Sem conexão» com HTTP 200; 3) `ws.js:47` ignorava o frame `error too_many_connections` do Q1 (close 4408 virava só «reconectando»); 4) `Campanha.jsx:150-159` escondia a tela de Convites inteira quando `!onlineParaEscrita` (link recém-gerado sumia, 1 convite perdido); 5) `CampaignContext.jsx:269,297,354` `operacaoRede(ws)` enfileirava/prendia mensagens com «ao vivo» em reconexão (BETA-J2-02) | `CampaignContext.jsx:220` `onlineParaEscrita = navOnline` (rede do navegador; WS nunca bloqueia escrita); `:45` `navOnline` + `:192` `onError(frame)` → `wsAviso`; `:223` `reconectar()`; `operacaoRede()` sem WS (tenta POST e só enfileira em falha real); `ws.js:54-60` frame `error` → `avisar('limite')` + `onError`, `:114` `reconectar()` zera backoff; `Shells.jsx:125-200` banners separados (`sem-rede` / `limite` com escopo+limite do frame / `reconectando`), todos com botão; `Campanha.jsx:124-160` lista sempre renderizada, `novo` nunca some | `test/beta-q2.test.jsx` («escrita não é bloqueada pelo WS», «frame de erro e close 4408», «onlineParaEscrita true em reconexão»); e2e `08-beta-q2` «limite do canal ao vivo não é Sem conexão e não bloqueia Salvar nota nem Gerar convite» (2 viewports); revalidação J5-01a–d | **corrigido** |
+| **BETA-J5-02** | Bloqueador | 1) `AuthContext.jsx:52-54` `catch` de `iniciar()` setava `setupRequired: true` em erro de rede → `/entrar` mostrava «A mesa ainda não foi configurada»; 2) `sw-template.js:175` `if (url.pathname === '/sw.js' \|\| url.pathname === '/tema.js') return` — `/tema.js` está no precache mas ia direto à rede; offline ele falhava e o timer da splash (`public/tema.js`) nunca rodava → splash presa | `AuthContext.jsx:64-74` em erro `offline`: restaura o snapshot local de sessão (`api.js:83-101` `mestral.sessao.v1`: `user`/`campanhas`/`setupRequired`, salvo no boot/login em `AuthContext.jsx:60,101`, limpo no logout/401 em `limparLocal`), nunca marca `setupRequired` por erro de rede; `:80-88` revalida ao voltar `online`; `Publicas.jsx:121-134` aviso honesto «Sem conexão» + «Tentar de novo» no lugar do texto de setup; `sw-template.js:175-178` só `/sw.js` passa direto — `/tema.js` cai no `cacheFirst` do precache (`:183` `PRECACHE.includes`). `CampaignProvider.leitura` já lê cache local de campanha/eventos/ficha | `test/beta-q2.test.jsx` (boot offline sem/com snapshot, snapshot salvo e limpo no 401); e2e `08-beta-q2` «reload offline a frio abre a Mesa do cache (sem splash preso, sem não configurada)» (2 viewports, SW real + CDP offline); revalidação J5-02a/b | **corrigido** |
+| **J3-03** | Bloqueador (360) | `Combate.jsx:478` botão submit — nenhum overlay/z-index no layout (`app.css` shell em flex; dock `flex:none` irmão do scroll). O beta (harness CDP do instrumento) reportou o toque caindo em `LABEL/INPUT` do título. **Não reproduzido** em Chromium/Playwright real com `isMobile+hasTouch` 360×800: `elementFromPoint` no centro devolve o próprio botão e `tap()` inicia o combate; em 1280 `click()` idem. Sem correção de layout necessária (mudar o botão sem causa seria redesenho) | — (sem defeito reproduzível; mantido o mesmo botão/form) | e2e novo `08-beta-q2` «Rolar iniciativas e começar recebe o toque/clique no centro e inicia o combate» (mobile usa `tap()`, desktop `click()`, checa `elementFromPoint`); revalidação J3-03 nos dois viewports | **justificado** (não reproduzido; regressão e2e adicionada) |
+
+### Atritos (13)
+
+| ID | Classe | Causa (arquivo:linha antes) | Correção | Teste que cobre | Status |
+|---|---|---|---|---|---|
+| **BETA-J1-04** | Atrito | `Campanha.jsx:150-159` `if (!camp.onlineParaEscrita) return <Vazio/>` escondia lista e botões; loader sem cache (`:124`) | `Campanha.jsx:124-140` carrega convites por `get` e guarda `invites:<cid>` (`guardarCache`); offline lê `lerCache`; a tela continua com a lista em leitura + nota `off-nota` (`:176` `[data-offline="convites"]`) e só gerar/revogar exigem rede (`:164` disabled, `:154` guarda) | e2e `08-beta-q2` (offline SPA → Convites lista guardada + botão desabilitado); revalidação J1-04 | **corrigido** |
+| **BETA-J1-06** | Atrito | catálogo SRD 5.2.1 tem 4 antecedentes (`catalog-data.js:113`) — Q1 justificou; a tela não dizia que é recorte SRD | `FichaForm.jsx:140` nota «Recorte do SRD 5.2.1: o catálogo traz 4 antecedentes (Acolyte, Artisan, Charlatan, Criminal).» | `ficha.test.js` (4 antecedentes) + revalidação visual | **justificado** (não é bug; catálogo íntegro — Q1) + nota na UI |
+| **BETA-J2-02** | Atrito | mesma raiz do BETA-J5-01 (WS reconectando → banner e escrita presa) + `operacaoRede(ws)` mandava para fila/prendia mesmo com HTTP ok (`CampaignContext.jsx:269`) | `CampaignContext.jsx:220,353-357` escrita e envio dependem só da rede do navegador; banner `reconectando` explica que ler/salvar/enviar seguem funcionando; `enviarMensagem` tenta POST e só enfileira em `err.offline` (`:273-300`, inclusive sussurro) | `beta-q2.test.jsx`; e2e `08-beta-q2` (nota/convite com WS limitado); e2e `07` offline fila→reconexão segue verde | **corrigido** |
+| **BETA-J2-03** | Atrito | servidor investigado no Q1 (`auth.js`, `housekeeping.js`): sessão estável, nada revoga sem logout; cookie 30 d | — (nenhuma mudança) | `beta-q1.test.js` (Q1) | **justificado** (Q1: sessão estável no servidor; artefato de harness) |
+| **J3-01** | Atrito | `Ficha.jsx:142,354-358` segmented exclusivo (`setModo(v)`) substituía V por D; sem estado combinado | `ficha/dados.js:160-168` `modoDado(vd)` (V+D → `normal` + `cancelado`); `Ficha.jsx:287` usa; `:427-435` três botões independentes (`aria-pressed`, `data-vd`) e aviso `role="status"` `[data-vd-status="cancelado"]` «Vantagem + Desvantagem se cancelam: 1d20 normal»; «Normal» limpa as duas | `beta-q2.test.jsx` (modoDado + exprD20); e2e `08-beta-q2` «Vantagem + Desvantagem se cancelam» (2 viewports); revalidação J3-01 | **corrigido** |
+| **J3-02** | Atrito | `Ficha.jsx:311-315,473-477` botão «Rolar teste de morte» aparecia para qualquer `estado !== 'conscious'` (Morta/Estável) | `Ficha.jsx:336,503` botão só quando `estado === 'dying'` (o texto do estado terminal já explica que para de testar/o mestre reverte); combate já só oferecia em `dying` (`Combate.jsx:86`) | e2e `08-beta-q2` «ficha Morta não oferece teste de morte» (2 viewports); revalidação J3-02 | **corrigido** |
+| **J3-04** | Atrito | `Ficha.jsx:230-249` e `Combate.jsx:355-367` `heal` aplicava direto; contrato: cura > 0 volta consciente de Caída/Estável/Morta (`contrato-api §`; `hp.js`) | `Ficha.jsx:249-283` `aplicarPv` valida e, se `op==='heal'` com `estado !== 'conscious'`, pede confirmação inline (`:524-548` `[data-confirm="heal"]` «Curar e trazer de volta», cancelar mantém o estado); descanso longo idem (`:280-284`); `Combate.jsx:357-406` mesma confirmação inline no diálogo «Cuidar · PV» | e2e `08-beta-q2` «curar pede confirmação (cancelar mantém Morta; confirmar volta consciente)» (2 viewports); e2e `05` atualizado (confirma no fluxo normal); revalidação J3-04/04b | **corrigido** |
+| **BETA-J4-01** | Atrito | `Biblioteca.jsx:468-476` (`NpcDetalhe`) e `:587-595` (`NpcEditor`) usavam `dados.statblock` como documento plano; a API devolve `{ statblock: { id, name, statblock: {ac,hp,abilities,…} } }` (Q1 digest §4) | `Biblioteca.jsx:33-44` `docDoNpc()` normaliza o envelope (usado em `:486` NpcDetalhe e `:605` NpcEditor); lista/detalhe/editor leem CA/PV/atributos do documento interno | e2e `08-beta-q2` «monstro guardado abre com CA/PV/atributos no editor» (2 viewports); revalidação J4-01a/b (ac=17 hp=21 for=10) | **corrigido** |
+| **BETA-J4-03** | Atrito | mesma raiz do BETA-J5-01/J2-02 (banner e botões presos ao WS) | mesma correção (`CampaignContext.jsx:220`; banners separados) — Ajustes/Caderno/Sessões não ficam mais presos a um WS reconectando | `beta-q2.test.jsx`; e2e `08-beta-q2`; `07` (sessão/Caderno) verde | **corrigido** |
+| **BETA-J4-04** | Atrito | import sempre cria campanha nova por desenho (`transfer.route.js`; contrato §2.15) | — | e2e `07` (round-trip) | **justificado** (por desenho — Q1) |
+| **BETA-J5-03** | Atrito | prompt nativo do SO não observado no navegador automatizado; instalabilidade provada (`Page.getInstallabilityErrors=[]`) | — (sem defeito de app) | `pwa-instalacao.test.js` (web) + e2e (SW/registro) | **justificado** (ambiente; reteste em navegador real segue pendente) |
+| **BETA-J5-04** | Atrito | `Shells.jsx:15-32` `PublicShell` sem qualquer controle de tema; `Ajuda.jsx` só dentro da campanha (`/c/:id/ajuda`) | `Shells.jsx:16-30` `BotaoTema` (lua/sol, alterna `mestral.tema` via `definirTema`, `aria-label` «Mudar para o tema claro/escuro») incluído no cabeçalho público (`:44`) — `/entrar`, `/convite`, `/licenca`, `/campanhas` trocam o tema sem sessão | e2e `08-beta-q2` «Aparência alcançável sem sessão em /entrar» (2 viewports); revalidação J5-04 | **corrigido** |
+| **BETA-J5-05** | Atrito | `Shells.jsx:106-113` banner «Sem conexão» sem ação; `CampaignContext` sem forma de forçar reconexão | `CampaignContext.jsx:223-229` `reconectar()` (força WS sem backoff, relê campanha e ressincroniza); `Shells.jsx:137-163` botões «Tentar reconectar» (sem rede) e «Tentar de novo» (limite do canal ao vivo) | e2e `08-beta-q2` (banner `sem-rede`/`limite` com botão, 2 viewports); `beta-q2.test.jsx` («Tentar reconectar» abre socket novo); revalidação J5-02b | **corrigido** |
+
+### Polimentos (7)
+
+| ID | Classe | Causa (arquivo:linha antes) | Correção | Teste que cobre | Status |
+|---|---|---|---|---|---|
+| **BETA-J1-01** | Polimento | `Campanhas` (`Publicas.jsx:47-70,95-101`) tinha `Sair` só no cartão da conta ao fim de `/campanhas` | `Ajuda.jsx:107-117` seção «Conta» com «Sair da conta» (`auth.sair()` → `/entrar?motivo=saiu`) e «Trocar senha» — acessível em 2 toques de qualquer aba | e2e (Ajuda renderiza; `03`/`01` fluxos de conta) + revalidação visual | **corrigido** |
+| **BETA-J1-02** | Polimento | reset só autenticado por decisão de segurança (BF/S-01; `password-change.route.js`) | — | — | **justificado** (decisão de segurança — Q1) |
+| **J3-05** | Polimento | `Combate.jsx:184` mostrava só `Iniciativa <b>n</b>`; o snapshot só persiste o total, mas o evento `combat/combatant_updated` do feed guarda `die` e `modifier` (`combat.route.js:405-418`, `combat.js:485-486,518-519`) | `Combate.jsx:11-23` `auditoriaIniciativa(eventos, cbt)` lê o evento público mais recente do combatente que casa com a iniciativa atual; `:186-187` mostra `Iniciativa 15 (d20 13 +2)` (sem DTO novo) | e2e `05`/`08` (painel renderiza); manual/revalidação visual | **corrigido** (cliente, sem mudança de DTO) |
+| **BETA-J4-02** | Polimento | `Biblioteca.jsx:39-40` chips de etiquetas sem separador no texto/DOM | `Biblioteca.jsx:51` renderiza `{' '}` entre chips (`Fragment`) + `app.css:467` `.npc-dl dd .ficha-chip{ margin: 0 4px 4px 0 }` | e2e `08-beta-q2` (projeção do jogador contém `mata\s+emboscada`) | **corrigido** |
+| **BETA-J5-06** | Polimento | `index.html:62-68` splash mostra só símbolo+wordmark; o texto «Abrindo o Mestral…» é `.ms-sr` **por decisão do DS** (`ux\12-splashscreen.md`: acessibilidade por `aria-label` + `.ms-sr`, «nada de slogan/moldura») | — (adicionar indicador visível seria redesenho do splash aprovado; `--splash-duracao` 1 s ≤ teto 1,2 s do AC-106) | `tema.test.js` (script/splash), e2e `07` (splash some); prints `j5`/revalidação | **justificado** (por desenho/DS — ux\12) |
+| **BETA-J5-07** | Polimento | frame único; nada no logout/login/401 toca `localStorage.mestral.tema` (`AuthContext.limparLocal` limpa cache/fila/ajuda/SW, não o tema; `theme.js` só grava em `definirTema`) | — (não reproduzido; `main.jsx:10` reaplica o tema salvo no boot e `/tema.js` antes do paint) | e2e `07` (claro persiste no reload) + e2e `08` (alternância sem sessão) + revalidação (tema aplicado em `/entrar`) | **justificado** (não reproduzido; sem escrita concorrente no tema) |
+| **BETA-J5-08** | Polimento | 1 frame no beta; no app o dock é irmão flex (`app.css:69` `.app-dock{flex:none}`, sem `position:fixed`), o corpo rola (`:64-67`) com `padding-bottom`; `.app-barra` também `flex:none` (`:70`) | — (não reproduzido; sem sobreposição em 720p/800 — prints de Ajuda e demais telas nos dois viewports) | revalidação (16/16 nos 2 viewports, sem sobreposição/overflow) | **justificado** (não reproduzido; layout flex sem barra fixa sobre o corpo) |
+
+### Fora das contagens (transparência)
+
+| ID | Causa | Status |
+|---|---|---|
+| BETA-J1-05 | token truncado em log da ferramenta de teste (harness) | **justificado** (não é bug) |
+| BETA-J2-01 | cofre vazio no P4; resolvido nas Jornadas | **justificado** (resolvido) |
+
+**Totais (24 achados de produto):** **14 corrigidos** no Q2 · **9 justificados** (com motivo acima) · **0 → backend** · 1 (BETA-J1-03) já corrigido no Q1. Nenhum Bloqueador/Atrito de frontend aberto sem justificativa. **Q1 digest:** itens 1 (frame WS de limite tratado no cliente), 2 (limites novos refletidos no banner), 3 (boot offline), 4 (statblock aninhado), 5 (J3-02/J3-04), 6 (J3-01 V+D), 7 (J3-05 pelo feed) endereçados; item 8 (docs de contrato «5 sockets») fica para o Q3/owner (doc não é destino deste card).
+
+## 2 · Regressões e2e adicionadas (`app\e2e\tests\08-beta-q2.spec.mjs`, roda nos 2 viewports)
+
+1. **BETA-J5-01/J2-02/J4-03** — WebSocket simulado entregando `error too_many_connections` (limit 12) e fechando 4408 com HTTP saudável: banner `limite` (não `sem-rede`/«Sem conexão»), «Salvar nota» habilitado e salva, «Gerar convite» gera e mostra `#invite-link`.
+2. **BETA-J5-02/BETA-J1-04** — contexto com Service Worker real: Mesa online → SW controla + caches → `Network.emulateNetworkConditions offline` → reload a frio → continua em `/c/:id/mesa`, `#splash` escondida, feed do cache visível, banner `sem-rede` + «Tentar reconectar», sem «A mesa ainda não foi configurada» e sem `/entrar`; navegação SPA para Convites offline mostra a lista guardada e «Gerar link» desabilitado.
+3. **J3-03** — `/combate/iniciar`: centro do botão resolve para o próprio botão (`elementFromPoint`); mobile usa `tap()`, desktop `click()`; combate inicia (lista «Ordem de iniciativa»).
+4. **J3-01** — ficha: Vantagem+Desvantagem marcadas → `aria-pressed=true` nas duas, aviso `[data-vd-status="cancelado"]` («se cancelam»), `aria-label` da Salvaguarda em `1d20` (sem `2d20k`); «Normal» limpa.
+5. **J3-02/J3-04** — ficha levada a Morta (dano 999 via API): «Morta (3 falhas)», 0 botões «Rolar teste de morte»; «Curar 5» → caixa `data-confirm="heal"` («zera os testes de morte»); Cancelar mantém Morta; confirmar traz de volta (PV 5) e some `.ficha-morte`.
+6. **BETA-J4-01/J4-02** — catálogo → Goblin Boss → guardar → Minha biblioteca → Editar: `input[name=ac]`, `[name=hp]`, `[aria-label=FOR]` > 0 (CA/PV/atributos preenchidos); NPC criado por API com tags `mata, emboscada` compartilhadas só `name+tags`; projeção do jogador tem `mata\s+emboscada` (separa no texto).
+7. **BETA-J5-04** — anônimo em `/entrar`: botão «Mudar para o tema claro» → `html[data-tema="claro"]`; alterna de volta.
+
+## 3 · Regressão do CI (`05-combate.spec.mjs`, falha 69/70 da run 52704964674 e 68/70 da 52706641750)
+
+- **Diagnóstico (reproduzido localmente, 2/2 projetos):** o teste era flaky por **corrida de tempo no harness**, não bug de servidor:
+  1. `await expect(getByText(/Caída|0\//)).toBeVisible()` casava já com o texto antigo `10/10` (contém `0/`) antes de o dano ser aplicado/recarregado — a espera era satisfeita cedo demais;
+  2. o laço `for 6 × (click().catch + waitForTimeout(600))` avançava turno às cegas: com o dano ainda em voo, o clique em «Próximo turno» caía depois de a barra virar «Rolar por…/Pular turno do caído» e era engolido pelo `.catch`, ate o laço terminar sem ver o banner (o teste tem 2-3 combatentes porque `04-ficha-vd` cria outra ficha; ordem aleatória). No CI lento o orçamento de 60 s estourava no meio.
+- **Correção no spec (sem mudar app/servidor):** espera real de PV 0 pelo botão `PV de <nome>: 0/…` + selo `Caída`; laço limitado por `totalCombatentes + 1` com `expect.poll` esperando **ou** o banner do caído **ou** «Próximo turno» habilitado, clique só quando habilitado e espera do `.cb-estado` mudar; `test.setTimeout(120_000)`; cura pelo fluxo novo confirma (`[data-confirm="heal"]` inline) com helper. `05-combate` isolado: **6/6 passed** (1,4 min) e verde nas corridas completas (ver §5).
+
+## 4 · Revalidação em Chromium real (prints em `pos-q2\{1280x720,360x800}\`)
+
+- **Harness:** `evidencia/pos-fase-b/pos-q2/revalidar-q2.mjs` (Playwright/Node; sobe `app/server` produção em porta efêmera com `DATA_DIR` temporário, semeia mestre+campanha+convite+ficha, roda e remove tudo). **16 checagens por viewport, 16/16 OK nos dois** (`results-1280x720.json`, `results-360x800.json`), **0 pageerror**, **14 prints por viewport**.
+- **Cobriu:** mesa online com SW; V/D cancelado; ficha Morta sem teste + confirmação de cura + retorno consciente; detalhe/editor de NPC guardado do catálogo (CA 17/PV 21/FOR 10); convites online; iniciar combate (`elementFromPoint` = botão); limite do canal ao vivo (banner de limite, «Salvar nota» habilitado e nota salva, convite gerado com link); reload offline a frio (Mesa, feed do cache, banner sem-rede + «Tentar reconectar», sem texto de setup); Convites offline com lista e gerar desabilitado; `/entrar` com tema claro via botão público.
+
+## 5 · Suíte e2e (execução real)
+
+- **Corrida 1 (pós-correções, antes de estabilizar o 05):** 84 execuções → 82 passed / 2 failed (`05-combate` nos 2 projetos — diagnóstico e correção no §3).
+- **Corrida 2 (05 corrigido, completa):** **84 executadas · 84 passed · 0 failed** (3,8 min, Windows local).
+- **Corrida 3 (estabilidade, completa):** **84 executadas · 84 passed · 0 failed** (3,8 min) — log em `pos-q2/e2e-run2.txt`. `05-combate` isolado também verde (6/6, 1,4 min). Duas corridas completas consecutivas verdes → estável para o Q3 rodar o CI.
+
+## 6 · Higiene / git
+
+- **Arquivos alterados (`app/web`):** `src/api.js`, `src/ws.js`, `src/context/AuthContext.jsx`, `src/context/CampaignContext.jsx`, `src/components/Shells.jsx`, `src/screens/Publicas.jsx`, `src/screens/Campanha.jsx`, `src/screens/Ficha.jsx`, `src/screens/Combate.jsx`, `src/screens/Biblioteca.jsx`, `src/screens/FichaForm.jsx`, `src/screens/Ajuda.jsx`, `src/ficha/dados.js`, `src/styles/app.css`, `sw/sw-template.js`, `test/beta-q2.test.jsx` (novo), `dist/` (build).
+- **Arquivos alterados (`app/e2e`):** `tests/08-beta-q2.spec.mjs` (novo), `tests/05-combate.spec.mjs` (estabilidade + confirmação de cura).
+- **Evidência:** `evidencia/pos-fase-b/correcoes-q2-frontend.md`, `evidencia/pos-fase-b/pos-q2/` (`revalidar-q2.mjs`, `results-1280x720.json`, `results-360x800.json`, `1280x720/*.png`, `360x800/*.png`).
+- **Não tocados:** `app/server/` (nenhum arquivo), `app/docs/` (nota do Q1 sobre «5 sockets/usuário» segue para Q3/owner), docs de `evidencia/beta/` e `evidencia/fase-b/` (leitura apenas), original `mestral-rpg-app`.
+- **Commits locais (sem push — o Q3 empurra):** `fix(web): correcoes dos achados do beta` e `test(e2e): regressoes dos achados do beta`.
+- `?? .tmp-p3-pyramid/` é pré-existente (P3), não tocado.
+
+SOURCES
+- `evidencia\beta\00-index.md`, `relatorio-beta.md`, `jornadas\j1..j5.md` → lista de achados e evidências
+- `evidencia\pos-fase-b\correcoes-q1-backend.md` → digest «→ Q2» e status Q1
+- `evidencia\pos-fase-b\ci-primeira-execucao.md` → falha e2e 69/70 (05-combate)
+- `evidencia\fase-b\correcoes-frontend.md` → FF anteriores (fila por conta, cache SW, tema/contraste)
+- `app\web\src\**`, `app\web\sw\sw-template.js`, `app\e2e\tests\**` → código e specs alterados
+- `evidencia\pos-fase-b\pos-q2\results-*.json` → checagens e prints da revalidação
+- `ux\11-vantagem-desvantagem.md`, `ux\12-splashscreen.md` → regra V+D e desenho do splash (justificativas)

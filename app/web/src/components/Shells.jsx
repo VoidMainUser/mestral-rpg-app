@@ -5,11 +5,29 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { useCampanha } from '../context/CampaignContext.jsx'
 import { apontamentoDispensado, dispensarApontamento, APONTAMENTOS } from '../help.js'
 import { lerEstadoPWA, assinarPWA, aplicarAtualizacao } from '../pwa.js'
+import { temaAtual, definirTema } from '../theme.js'
 
 export function usePWA() {
   const [st, setSt] = useState(lerEstadoPWA())
   useEffect(() => assinarPWA(setSt), [])
   return st
+}
+
+/* BETA-J5-04: a Aparência (Escuro | Claro) vale também sem sessão — botão no cabeçalho público. */
+export function BotaoTema() {
+  const [tema, setTema] = useState(() => temaAtual())
+  const claro = tema === 'claro'
+  return (
+    <button
+      type="button"
+      className="ms-btn ms-btn--terciario ms-btn--icone pub-tema"
+      onClick={() => setTema(definirTema(claro ? 'escuro' : 'claro'))}
+      aria-label={claro ? 'Mudar para o tema escuro' : 'Mudar para o tema claro'}
+      title={claro ? 'Tema claro — toque para escuro' : 'Tema escuro — toque para claro'}
+    >
+      <Icon n={claro ? 'sol' : 'lua'} s={20} />
+    </button>
+  )
 }
 
 export function PublicShell({ children, direita, largo }) {
@@ -23,6 +41,7 @@ export function PublicShell({ children, direita, largo }) {
         </Link>
         <span className="pub-cab__esp"></span>
         {direita}
+        <BotaoTema />
       </header>
       <main className="pub-corpo" id="conteudo">
         <div className={'pub-col' + (largo ? ' pub-col--largo' : '')}>{children}</div>
@@ -103,17 +122,40 @@ function Banners() {
   const pwa = usePWA()
   const [adiado, setAdiado] = useState(false)
   const reconectado = camp.reconectadoAte && Date.now() < camp.reconectadoAte
-  if (!camp.online) {
-    return (
-      <div className="app-banner ms-banner" role="status">
-        <Icon n="alerta" s={18} />
-        <div className="ms-banner__corpo"><b>Sem conexão.</b> Você continua vendo o que já carregou; mensagens, sussurros e rolagens ficam na fila.</div>
-      </div>
-    )
-  }
+  const semRede = !camp.online
+  const aviso = camp.wsAviso
+  const limite = aviso?.code === 'too_many_connections' || camp.ws === 'limite'
+  /* BETA-J5-01: «Sem conexão» só quando a rede do navegador está fora — o canal ao vivo
+     (WS) tem aviso próprio e NUNCA bloqueia leitura, envio ou salvamento. */
+  const canalRuim = !semRede && !camp.aoVivo && ['reconectando', 'limite', 'expirado', 'proibido'].includes(camp.ws)
   return (
     <>
-      {reconectado ? (
+      {semRede ? (
+        <div className="app-banner ms-banner" role="status" data-banner="sem-rede">
+          <Icon n="alerta" s={18} />
+          <div className="ms-banner__corpo"><b>Sem conexão.</b> Você continua vendo o que já carregou; mensagens, sussurros e rolagens ficam na fila.</div>
+          <div className="ms-banner__acoes"><button type="button" className="ms-btn ms-btn--secundario" onClick={() => camp.reconectar()}>Tentar reconectar</button></div>
+        </div>
+      ) : limite ? (
+        <div className="app-banner ms-banner ms-banner--aviso" role="status" data-banner="limite">
+          <Icon n="alerta" s={18} />
+          <div className="ms-banner__corpo">
+            <b>Limite do canal ao vivo atingido.</b>{' '}
+            {aviso?.limit
+              ? (aviso.scope === 'ip' ? 'Esta rede já tem ' + aviso.limit + ' conexões ao vivo abertas.' : 'Esta conta já tem ' + aviso.limit + ' conexões ao vivo abertas.')
+              : 'O servidor recusou uma conexão ao vivo extra.'}{' '}
+            Você continua lendo e pode salvar e enviar normalmente; o ao vivo volta sozinho.
+          </div>
+          <div className="ms-banner__acoes"><button type="button" className="ms-btn ms-btn--secundario" onClick={() => camp.reconectar()}>Tentar de novo</button></div>
+        </div>
+      ) : canalRuim ? (
+        <div className="app-banner ms-banner ms-banner--aviso" role="status" data-banner="reconectando">
+          <Icon n="alerta" s={18} />
+          <div className="ms-banner__corpo"><b>Ao vivo reconectando…</b> Ler, salvar e enviar continuam funcionando normalmente.</div>
+          <div className="ms-banner__acoes"><button type="button" className="ms-btn ms-btn--secundario" onClick={() => camp.reconectar()}>Tentar reconectar</button></div>
+        </div>
+      ) : null}
+      {reconectado && semRede === false ? (
         <div className="app-banner ms-banner ms-banner--sucesso" role="status">
           <Icon n="check" s={18} />
           <div className="ms-banner__corpo"><b>Conexão restabelecida.</b> Sincronizando os itens guardados…</div>

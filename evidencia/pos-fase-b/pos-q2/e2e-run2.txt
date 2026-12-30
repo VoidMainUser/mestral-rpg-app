@@ -1,0 +1,94 @@
+
+> @mestral/e2e@0.1.0 e2e
+> playwright test
+
+[e2e] servidor em http://127.0.0.1:53728 (pid 32744) data=C:\Users\jonna\AppData\Local\Temp\mestral-e2e-aXSPsm campanha=d25091b7-182f-437c-92cc-ba0f1236b5b8 ficha=c9a9b4f4-b878-45c2-a1d8-6f3fded6b5cf
+
+Running 84 tests using 1 worker
+
+[1/84] [desktop-1280x720] › tests\01-acesso.spec.mjs:6:3 › acesso e splash › splash some sozinho em ≤1,2 s e não reaparece na mesma sessão
+[2/84] [desktop-1280x720] › tests\01-acesso.spec.mjs:21:3 › acesso e splash › splash fecha com Escape (dispensável por teclado)
+[3/84] [desktop-1280x720] › tests\01-acesso.spec.mjs:31:3 › acesso e splash › login com senha errada mostra erro legível e não entra
+[4/84] [desktop-1280x720] › tests\01-acesso.spec.mjs:41:3 › acesso e splash › login pela UI entra e cai em Minhas campanhas; teclado Tab/Enter
+[5/84] [desktop-1280x720] › tests\01-acesso.spec.mjs:53:3 › acesso e splash › primeiro acesso com mesa já configurada redireciona para entrar
+[6/84] [desktop-1280x720] › tests\01-acesso.spec.mjs:59:3 › acesso e splash › rota desconhecida mostra 404 com saída para campanhas
+[7/84] [desktop-1280x720] › tests\01-acesso.spec.mjs:67:3 › acesso e splash › trocar senha: senha atual errada é recusada (logado)
+[8/84] [desktop-1280x720] › tests\02-convites.spec.mjs:15:3 › convites › GM gera link (token 1×), prévia pública mostra mesa/papel sem feed
+[9/84] [desktop-1280x720] › tests\02-convites.spec.mjs:34:3 › convites › revogar invalida o token (prévia vira “não vale mais”)
+[10/84] [desktop-1280x720] › tests\02-convites.spec.mjs:45:3 › convites › aceite logado de outra conta entra na mesa (/join)
+[11/84] [desktop-1280x720] › tests\02-convites.spec.mjs:56:3 › convites › aceite com conta nova a partir do link cai direto na Mesa
+[12/84] [desktop-1280x720] › tests\03-mesa.spec.mjs:13:3 › mesa ao vivo › mensagem pública aparece no feed do GM e do jogador
+[13/84] [desktop-1280x720] › tests\03-mesa.spec.mjs:23:3 › mesa ao vivo › rolagem com CD mostra veredito; sem CD mostra total
+[14/84] [desktop-1280x720] › tests\03-mesa.spec.mjs:35:3 › mesa ao vivo › expressão inválida é rejeitada de forma legível (não trava a mesa)
+[15/84] [desktop-1280x720] › tests\03-mesa.spec.mjs:48:3 › mesa ao vivo › sussurro do GM chega ao jogador destinatário e não vaza para terceiro
+[16/84] [desktop-1280x720] › tests\03-mesa.spec.mjs:65:3 › mesa ao vivo › rolagem privada do GM só aparece para o GM
+[17/84] [desktop-1280x720] › tests\03-mesa.spec.mjs:76:3 › mesa ao vivo › filtro do feed e retomada após reload (histórico persiste)
+[18/84] [desktop-1280x720] › tests\04-ficha-vd.spec.mjs:6:3 › ficha, template e V/D › template de 5 escolhas cria ficha jogável (GM) e editável
+[19/84] [desktop-1280x720] › tests\04-ficha-vd.spec.mjs:26:3 › ficha, template e V/D › ficha semeada abre com PV/CA/atributos e rola da folha
+[20/84] [desktop-1280x720] › tests\04-ficha-vd.spec.mjs:40:3 › ficha, template e V/D › Vantagem na Mesa (2d20kh1) mostra o dado descartado
+[21/84] [desktop-1280x720] › tests\04-ficha-vd.spec.mjs:52:3 › ficha, template e V/D › cancelar diálogo de expressão não rola nada (V+D = 1d20 fica para o ato)
+[22/84] [desktop-1280x720] › tests\04-ficha-vd.spec.mjs:63:3 › ficha, template e V/D › fichaDefines: ficha alheia é leitura para quem não é dono nem GM (via API negada ao visitante)
+[23/84] [desktop-1280x720] › tests\05-combate.spec.mjs:19:3 › combate e testes de morte › iniciar das fichas, turno, condição, dano→caído, pular, cura e encerrar
+[24/84] [desktop-1280x720] › tests\05-combate.spec.mjs:111:3 › combate e testes de morte › morte fora de combate: dano=PV → Caída, rolar teste marca 3×3 (dono)
+[25/84] [desktop-1280x720] › tests\05-combate.spec.mjs:152:3 › combate e testes de morte › iniciar combate sem fichas mostra vazio que ensina (campanha nova via API)
+[26/84] [desktop-1280x720] › tests\06-privacidade.spec.mjs:8:3 › privacidade por papel › nota Só-mestre não aparece ao jogador; Pública aparece; handout público no feed
+[27/84] [desktop-1280x720] › tests\06-privacidade.spec.mjs:43:3 › privacidade por papel › rota GM digitada redireciona o jogador para a Mesa com aviso
+[28/84] [desktop-1280x720] › tests\06-privacidade.spec.mjs:50:3 › privacidade por papel › API: jogador recebe 403/404 em rotas GM e nota gm_only; visitante nada
+[29/84] [desktop-1280x720] › tests\06-privacidade.spec.mjs:92:3 › privacidade por papel › API: privateNotes nunca volta na projeção compartilhada do NPC
+[30/84] [desktop-1280x720] › tests\07-biblioteca-tema-offline.spec.mjs:6:3 › biblioteca, caderno, transferência › catálogo busca Goblin, abre registro com crédito e guarda na biblioteca do GM
+[31/84] [desktop-1280x720] › tests\07-biblioteca-tema-offline.spec.mjs:27:3 › biblioteca, caderno, transferência › sessão registrada pelo GM aparece na crônica (jogador lê)
+[32/84] [desktop-1280x720] › tests\07-biblioteca-tema-offline.spec.mjs:40:3 › biblioteca, caderno, transferência › export baixa JSON v2 sem sussurros e import recria a campanha (round-trip UI)
+[33/84] [desktop-1280x720] › tests\07-biblioteca-tema-offline.spec.mjs:70:3 › tema, offline e teclado › tema claro em Ajuda → Aparência persiste no reload
+[34/84] [desktop-1280x720] › tests\07-biblioteca-tema-offline.spec.mjs:83:3 › tema, offline e teclado › Esc fecha diálogo e devolve o foco ao gatilho
+[35/84] [desktop-1280x720] › tests\07-biblioteca-tema-offline.spec.mjs:97:3 › tema, offline e teclado › offline enfileira mensagem e reconexão entrega 1× (sem duplicar)
+[36/84] [desktop-1280x720] › tests\08-beta-q2.spec.mjs:77:3 › Q2 · achados do beta (frontend/PWA) › BETA-J5-01/J2-02/J4-03: limite do canal ao vivo não é «Sem conexão» e não bloqueia Salvar nota nem Gerar convite
+[37/84] [desktop-1280x720] › tests\08-beta-q2.spec.mjs:110:3 › Q2 · achados do beta (frontend/PWA) › BETA-J5-02/BETA-J1-04: reload offline a frio abre a Mesa do cache (sem splash preso, sem «não configurada») e Convites mantém a lista
+[38/84] [desktop-1280x720] › tests\08-beta-q2.spec.mjs:156:3 › Q2 · achados do beta (frontend/PWA) › J3-03: «Rolar iniciativas e começar» recebe o toque/clique no centro e inicia o combate
+[39/84] [desktop-1280x720] › tests\08-beta-q2.spec.mjs:185:3 › Q2 · achados do beta (frontend/PWA) › J3-01: Vantagem + Desvantagem marcadas se cancelam (1d20 normal) com aviso visível
+[40/84] [desktop-1280x720] › tests\08-beta-q2.spec.mjs:210:3 › Q2 · achados do beta (frontend/PWA) › J3-02/J3-04: ficha Morta não oferece teste de morte e curar pede confirmação (e volta consciente)
+[41/84] [desktop-1280x720] › tests\08-beta-q2.spec.mjs:254:3 › Q2 · achados do beta (frontend/PWA) › BETA-J4-01/BETA-J4-02: monstro guardado do catálogo abre com CA/PV/atributos e etiquetas compartilhadas mantêm separação
+[42/84] [desktop-1280x720] › tests\08-beta-q2.spec.mjs:308:3 › Q2 · achados do beta (frontend/PWA) › BETA-J5-04: Aparência (tema) alcançável sem sessão em /entrar
+[43/84] [mobile-360x800] › tests\01-acesso.spec.mjs:6:3 › acesso e splash › splash some sozinho em ≤1,2 s e não reaparece na mesma sessão
+[44/84] [mobile-360x800] › tests\01-acesso.spec.mjs:21:3 › acesso e splash › splash fecha com Escape (dispensável por teclado)
+[45/84] [mobile-360x800] › tests\01-acesso.spec.mjs:31:3 › acesso e splash › login com senha errada mostra erro legível e não entra
+[46/84] [mobile-360x800] › tests\01-acesso.spec.mjs:41:3 › acesso e splash › login pela UI entra e cai em Minhas campanhas; teclado Tab/Enter
+[47/84] [mobile-360x800] › tests\01-acesso.spec.mjs:53:3 › acesso e splash › primeiro acesso com mesa já configurada redireciona para entrar
+[48/84] [mobile-360x800] › tests\01-acesso.spec.mjs:59:3 › acesso e splash › rota desconhecida mostra 404 com saída para campanhas
+[49/84] [mobile-360x800] › tests\01-acesso.spec.mjs:67:3 › acesso e splash › trocar senha: senha atual errada é recusada (logado)
+[50/84] [mobile-360x800] › tests\02-convites.spec.mjs:15:3 › convites › GM gera link (token 1×), prévia pública mostra mesa/papel sem feed
+[51/84] [mobile-360x800] › tests\02-convites.spec.mjs:34:3 › convites › revogar invalida o token (prévia vira “não vale mais”)
+[52/84] [mobile-360x800] › tests\02-convites.spec.mjs:45:3 › convites › aceite logado de outra conta entra na mesa (/join)
+[53/84] [mobile-360x800] › tests\02-convites.spec.mjs:56:3 › convites › aceite com conta nova a partir do link cai direto na Mesa
+[54/84] [mobile-360x800] › tests\03-mesa.spec.mjs:13:3 › mesa ao vivo › mensagem pública aparece no feed do GM e do jogador
+[55/84] [mobile-360x800] › tests\03-mesa.spec.mjs:23:3 › mesa ao vivo › rolagem com CD mostra veredito; sem CD mostra total
+[56/84] [mobile-360x800] › tests\03-mesa.spec.mjs:35:3 › mesa ao vivo › expressão inválida é rejeitada de forma legível (não trava a mesa)
+[57/84] [mobile-360x800] › tests\03-mesa.spec.mjs:48:3 › mesa ao vivo › sussurro do GM chega ao jogador destinatário e não vaza para terceiro
+[58/84] [mobile-360x800] › tests\03-mesa.spec.mjs:65:3 › mesa ao vivo › rolagem privada do GM só aparece para o GM
+[59/84] [mobile-360x800] › tests\03-mesa.spec.mjs:76:3 › mesa ao vivo › filtro do feed e retomada após reload (histórico persiste)
+[60/84] [mobile-360x800] › tests\04-ficha-vd.spec.mjs:6:3 › ficha, template e V/D › template de 5 escolhas cria ficha jogável (GM) e editável
+[61/84] [mobile-360x800] › tests\04-ficha-vd.spec.mjs:26:3 › ficha, template e V/D › ficha semeada abre com PV/CA/atributos e rola da folha
+[62/84] [mobile-360x800] › tests\04-ficha-vd.spec.mjs:40:3 › ficha, template e V/D › Vantagem na Mesa (2d20kh1) mostra o dado descartado
+[63/84] [mobile-360x800] › tests\04-ficha-vd.spec.mjs:52:3 › ficha, template e V/D › cancelar diálogo de expressão não rola nada (V+D = 1d20 fica para o ato)
+[64/84] [mobile-360x800] › tests\04-ficha-vd.spec.mjs:63:3 › ficha, template e V/D › fichaDefines: ficha alheia é leitura para quem não é dono nem GM (via API negada ao visitante)
+[65/84] [mobile-360x800] › tests\05-combate.spec.mjs:19:3 › combate e testes de morte › iniciar das fichas, turno, condição, dano→caído, pular, cura e encerrar
+[66/84] [mobile-360x800] › tests\05-combate.spec.mjs:111:3 › combate e testes de morte › morte fora de combate: dano=PV → Caída, rolar teste marca 3×3 (dono)
+[67/84] [mobile-360x800] › tests\05-combate.spec.mjs:152:3 › combate e testes de morte › iniciar combate sem fichas mostra vazio que ensina (campanha nova via API)
+[68/84] [mobile-360x800] › tests\06-privacidade.spec.mjs:8:3 › privacidade por papel › nota Só-mestre não aparece ao jogador; Pública aparece; handout público no feed
+[69/84] [mobile-360x800] › tests\06-privacidade.spec.mjs:43:3 › privacidade por papel › rota GM digitada redireciona o jogador para a Mesa com aviso
+[70/84] [mobile-360x800] › tests\06-privacidade.spec.mjs:50:3 › privacidade por papel › API: jogador recebe 403/404 em rotas GM e nota gm_only; visitante nada
+[71/84] [mobile-360x800] › tests\06-privacidade.spec.mjs:92:3 › privacidade por papel › API: privateNotes nunca volta na projeção compartilhada do NPC
+[72/84] [mobile-360x800] › tests\07-biblioteca-tema-offline.spec.mjs:6:3 › biblioteca, caderno, transferência › catálogo busca Goblin, abre registro com crédito e guarda na biblioteca do GM
+[73/84] [mobile-360x800] › tests\07-biblioteca-tema-offline.spec.mjs:27:3 › biblioteca, caderno, transferência › sessão registrada pelo GM aparece na crônica (jogador lê)
+[74/84] [mobile-360x800] › tests\07-biblioteca-tema-offline.spec.mjs:40:3 › biblioteca, caderno, transferência › export baixa JSON v2 sem sussurros e import recria a campanha (round-trip UI)
+[75/84] [mobile-360x800] › tests\07-biblioteca-tema-offline.spec.mjs:70:3 › tema, offline e teclado › tema claro em Ajuda → Aparência persiste no reload
+[76/84] [mobile-360x800] › tests\07-biblioteca-tema-offline.spec.mjs:83:3 › tema, offline e teclado › Esc fecha diálogo e devolve o foco ao gatilho
+[77/84] [mobile-360x800] › tests\07-biblioteca-tema-offline.spec.mjs:97:3 › tema, offline e teclado › offline enfileira mensagem e reconexão entrega 1× (sem duplicar)
+[78/84] [mobile-360x800] › tests\08-beta-q2.spec.mjs:77:3 › Q2 · achados do beta (frontend/PWA) › BETA-J5-01/J2-02/J4-03: limite do canal ao vivo não é «Sem conexão» e não bloqueia Salvar nota nem Gerar convite
+[79/84] [mobile-360x800] › tests\08-beta-q2.spec.mjs:110:3 › Q2 · achados do beta (frontend/PWA) › BETA-J5-02/BETA-J1-04: reload offline a frio abre a Mesa do cache (sem splash preso, sem «não configurada») e Convites mantém a lista
+[80/84] [mobile-360x800] › tests\08-beta-q2.spec.mjs:156:3 › Q2 · achados do beta (frontend/PWA) › J3-03: «Rolar iniciativas e começar» recebe o toque/clique no centro e inicia o combate
+[81/84] [mobile-360x800] › tests\08-beta-q2.spec.mjs:185:3 › Q2 · achados do beta (frontend/PWA) › J3-01: Vantagem + Desvantagem marcadas se cancelam (1d20 normal) com aviso visível
+[82/84] [mobile-360x800] › tests\08-beta-q2.spec.mjs:210:3 › Q2 · achados do beta (frontend/PWA) › J3-02/J3-04: ficha Morta não oferece teste de morte e curar pede confirmação (e volta consciente)
+[83/84] [mobile-360x800] › tests\08-beta-q2.spec.mjs:254:3 › Q2 · achados do beta (frontend/PWA) › BETA-J4-01/BETA-J4-02: monstro guardado do catálogo abre com CA/PV/atributos e etiquetas compartilhadas mantêm separação
+[84/84] [mobile-360x800] › tests\08-beta-q2.spec.mjs:308:3 › Q2 · achados do beta (frontend/PWA) › BETA-J5-04: Aparência (tema) alcançável sem sessão em /entrar
+[e2e] teardown: servidor 32744 encerrado, dataDir C:\Users\jonna\AppData\Local\Temp\mestral-e2e-aXSPsm removido
+  84 passed (3.8m)

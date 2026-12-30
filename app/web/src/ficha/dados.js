@@ -158,6 +158,13 @@ export function exprDeAtaque(expr, modo) {
   return exprD20(bonus, modo)
 }
 export function textoModoDado(modo) { return modo === 'vantagem' ? ' com vantagem' : modo === 'desvantagem' ? ' com desvantagem' : '' }
+/* J3-01/ADR-0008: Vantagem e Desvantagem são alternáveis de forma independente; marcadas as
+   duas, se cancelam e a rolagem senta em 1d20 normal (com aviso visível). */
+export function modoDado(vd) {
+  const v = !!(vd && vd.v)
+  const d = !!(vd && vd.d)
+  return { modo: v && d ? 'normal' : v ? 'vantagem' : d ? 'desvantagem' : 'normal', cancelado: v && d }
+}
 
 const IDS_MAGIA = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 

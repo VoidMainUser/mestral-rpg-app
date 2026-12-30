@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { CampaignShell, VoltarLink, ABAS, usePWA } from '../components/Shells.jsx'
 import { Icon, useToast } from '../components/ui.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
 import { useCampanha, lerProximoDispensado, religarProximo } from '../context/CampaignContext.jsx'
+import { navegar } from '../router.js'
 import { temaAtual, definirTema } from '../theme.js'
 import { GLOSSARIO, apontamentoDispensado, religarApontamento } from '../help.js'
 import { instalarApp, religarInstalacao, instrucoesInstalacao } from '../pwa.js'
@@ -9,6 +11,7 @@ import { Link } from '../components/ui.jsx'
 
 export function Ajuda() {
   const camp = useCampanha()
+  const auth = useAuth()
   const toast = useToast()
   const pwa = usePWA()
   const [tema, setTema] = useState(() => temaAtual())
@@ -24,6 +27,11 @@ export function Ajuda() {
     const t = definirTema(novo)
     setTema(t)
     toast(t === 'claro' ? 'Claro selecionado — vale só neste aparelho.' : 'Escuro selecionado (padrão) — vale só neste aparelho.', { tipo: 'info' })
+  }
+
+  async function sair() {
+    await auth.sair()
+    navegar('/entrar?motivo=saiu')
   }
 
   return (
@@ -95,6 +103,15 @@ export function Ajuda() {
           <dl className="ap-gloss">
             {GLOSSARIO.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}
           </dl>
+        </section>
+        <section className="ms-cartao ajuda-sec" id="conta">
+          <h2 className="ap-h3">Conta</h2>
+          <p className="ap-p"><b>{auth.user?.name || 'Sua conta'}</b>{auth.user?.email ? ' · ' + auth.user.email : ''}</p>
+          <div className="ajuda-acoes">
+            <Link className="ms-btn ms-btn--secundario ms-btn--48" to="/redefinir-senha"><Icon n="chave" s={18} />Trocar senha</Link>
+            <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={sair}><Icon n="sair" s={18} />Sair da conta</button>
+          </div>
+          <p className="ap-note">Sair também está em Minhas campanhas (cartão da conta, ao abrir o avatar) — aqui fica ao alcance de um toque em qualquer aba.</p>
         </section>
         <section className="ms-cartao ajuda-sec">
           <h2 className="ap-h3">Licença e créditos</h2>

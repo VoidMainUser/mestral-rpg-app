@@ -4,7 +4,7 @@ import { Avatar, BlocoErro, Campo, Dialogo, EsqueletoLinhas, Icon, Selo, SubAbas
 import { useCampanha } from '../context/CampaignContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { navegar } from '../router.js'
-import { get, post, patch, del, mensagemErro, novoRequestId } from '../api.js'
+import { get, post, patch, del, mensagemErro, novoRequestId, guardarCache, lerCache } from '../api.js'
 import { Link } from '../components/ui.jsx'
 
 function dataBR(iso) {
@@ -121,7 +121,22 @@ export function Convites() {
   const [novo, setNovo] = useState(null)
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
-  const { dados, carregando, erro: erroLista, recarregar } = useRecurso(() => get('/api/campaigns/' + camp.cid + '/invites'), [camp.cid])
+  /* BETA-J1-04 (+ J5-01): a lista de convites fica guardada no aparelho e continua
+     legível offline; só gerar/revogar exigem conexão. O link recém-criado («novo»)
+     nunca some por mudança do estado de conexão. */
+  const { dados, carregando, erro: erroLista, recarregar } = useRecurso(async () => {
+    try {
+      const d = await get('/api/campaigns/' + camp.cid + '/invites')
+      guardarCache(camp.uid, 'invites:' + camp.cid, d)
+      return d
+    } catch (err) {
+      if (err.offline) {
+        const c = lerCache(camp.uid, 'invites:' + camp.cid)
+        if (c) return c.data
+      }
+      throw err
+    }
+  }, [camp.cid, camp.uid])
   const lista = (dados?.invites || []).slice().reverse()
 
   async function gerar() {
@@ -136,6 +151,7 @@ export function Convites() {
     } catch (err) { setErro(mensagemErro(err)) } finally { setOcupado(false) }
   }
   async function revogar(inv) {
+    if (!camp.onlineParaEscrita) { toast('Revogar convite precisa de conexão.', { tipo: 'erro' }); return }
     setOcupado(true); setErro('')
     try { await del('/api/campaigns/' + camp.cid + '/invites/' + inv.id); toast('Convite revogado.', { tipo: 'info' }); recarregar() }
     catch (err) { setErro(mensagemErro(err)) } finally { setOcupado(false) }
@@ -147,16 +163,6 @@ export function Convites() {
     toast('Não consegui copiar sozinho. Selecione o link e copie à mão (Ctrl+C).', { tipo: 'erro' })
   }
 
-  if (!camp.onlineParaEscrita) {
-    return (
-      <CampaignShell aba="campanha">
-        <SubCampanha ativo="convites" />
-        <p className="ap-kicker">Campanha · só mestre</p>
-        <h1 className="ap-h1" tabIndex={-1}>Convites</h1>
-        <div className="ms-cartao"><Vazio icone="info" titulo="Convites precisam de conexão" texto="O token do convite só existe no servidor — não fica guardado no aparelho; não dá para gerar nem revogar offline." /></div>
-      </CampaignShell>
-    )
-  }
   const link = novo ? window.location.origin + '/convite/' + novo.token : ''
 
   return (
@@ -169,6 +175,7 @@ export function Convites() {
           <p className="ap-meta">Link com prévia pública, papel Jogador e validade. O link aparece <b>uma só vez</b>.</p>
         </div>
       </div>
+      {!camp.onlineParaEscrita ? <p className="ap-nota off-nota" data-offline="convites"><Icon n="info" s={14} /> Sem conexão: esta é a última lista guardada no aparelho. Ler funciona; gerar e revogar convites precisam de conexão.</p> : null}
       {erro ? <div className="ms-alerta" role="alert"><Icon n="alerta" s={20} /><div className="ms-alerta__corpo"><p className="ms-alerta__titulo">Não foi possível</p><p className="ms-alerta__texto">{erro}</p></div></div> : null}
       {novo ? (
         <div className="ms-cartao convite-novo" role="status">
@@ -192,10 +199,13 @@ export function Convites() {
             </select>
           </Campo>
         </details>
-        <button type="button" className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" onClick={gerar} disabled={ocupado}><Icon n="mais" s={18} />Gerar link de convite</button>
+        <button type="button" className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" onClick={gerar} disabled={ocupado || !camp.onlineParaEscrita}><Icon n="mais" s={18} />Gerar link de convite</button>
       </section>
       {carregando ? <EsqueletoLinhas n={4} rotulo="Carregando os convites" />
-        : erroLista && !dados ? <BlocoErro titulo="Não consegui carregar os convites." texto="Tente de novo em instantes." onTentar={recarregar} />
+        : erroLista && !dados && erroLista.offline ? (
+          <div className="ms-cartao"><Vazio icone="info" titulo="Convites precisam de conexão" texto="O token do convite só existe no servidor — não fica guardado no aparelho; não dá para gerar nem revogar offline." /></div>
+        )
+          : erroLista && !dados ? <BlocoErro titulo="Não consegui carregar os convites." texto="Tente de novo em instantes." onTentar={recarregar} />
           : !lista.length ? (
             <div className="ms-cartao"><Vazio icone="info" titulo="Nenhum convite ainda" texto="Gere um link e mande no grupo da mesa. O padrão é 72 horas, papel Jogador." /></div>
           ) : (
@@ -211,7 +221,7 @@ export function Convites() {
                     </span>
                     <span className="ms-lista__fim">
                       {seloSt}
-                      {st === 'valido' ? <button type="button" className="ms-btn ms-btn--destrutivo" onClick={() => revogar(inv)} disabled={ocupado}>Revogar</button> : null}
+                      {st === 'valido' ? <button type="button" className="ms-btn ms-btn--destrutivo" onClick={() => revogar(inv)} disabled={ocupado || !camp.onlineParaEscrita}>Revogar</button> : null}
                     </span>
                   </li>
                 )

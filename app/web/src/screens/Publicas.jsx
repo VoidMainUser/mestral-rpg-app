@@ -120,7 +120,16 @@ export function Entrar({ query }) {
       <p className="ap-kicker">Mestral · D&amp;D 5e 2024</p>
       <h1 className="ap-h1" tabIndex={-1}>Entrar na mesa</h1>
       {msg ? <Aviso titulo={msg.t} texto={msg.x} tipo={msg.tipo} /> : null}
-      {auth.setupRequired === false && !auth.carregando && auth.user === null && !auth.campanhas.length ? null : null}
+      {auth.erro?.offline && !auth.user ? (
+        <div className="ms-alerta ms-alerta--aviso" role="status" data-boot="offline">
+          <Icon n="alerta" s={20} />
+          <div className="ms-alerta__corpo">
+            <p className="ms-alerta__titulo">Sem conexão</p>
+            <p className="ms-alerta__texto">Não consegui confirmar sua sessão agora. Se você já estava conectado, abra a mesa de novo quando a rede voltar — nada foi perdido.</p>
+            <div className="ms-alerta__acao"><button type="button" className="ms-btn ms-btn--secundario" onClick={() => auth.recarregar()}>Tentar de novo</button></div>
+          </div>
+        </div>
+      ) : null}
       <form className="form-col" onSubmit={enviar} noValidate>
         {erro ? <div className="ms-alerta" role="alert"><Icon n="alerta" s={20} /><div className="ms-alerta__corpo"><p className="ms-alerta__titulo">Não foi possível entrar</p><p className="ms-alerta__texto">{erro}</p></div></div> : null}
         <Campo rotulo="E-mail">
@@ -137,7 +146,7 @@ export function Entrar({ query }) {
         <Link to="/licenca">Licença e créditos</Link>
       </div>
       <p className="ap-nota">A senha só é trocada pelo próprio usuário conectado (em «Trocar senha»). O Mestral não envia e-mail nem gera código de redefinição pelo mestre.</p>
-      {auth.setupRequired ? <p className="ap-meta">A mesa ainda não foi configurada. <Link to="/primeiro-acesso">Criar a conta de mestre</Link>.</p> : null}
+      {auth.setupRequired && !auth.erro ? <p className="ap-meta">A mesa ainda não foi configurada. <Link to="/primeiro-acesso">Criar a conta de mestre</Link>.</p> : null}
     </PublicShell>
   )
 }
@@ -495,7 +504,7 @@ export function Campanhas() {
     ev?.preventDefault()
     setErroForm('')
     if (!nome.trim()) { setErroForm('Dê um nome à campanha.'); return }
-    if (!auth.online !== false && typeof navigator !== 'undefined' && navigator.onLine === false) { setErroForm('Criar campanha precisa de conexão.'); return }
+    if (auth.online === false) { setErroForm('Criar campanha precisa de conexão.'); return }
     setOcupado(true)
     try {
       const r = await post('/api/campaigns', { name: nome.trim().slice(0, 120), requestId: novoRequestId() })
@@ -511,7 +520,7 @@ export function Campanhas() {
   }
 
   const minhas = auth.campanhas || []
-  const offline = typeof navigator !== 'undefined' && navigator.onLine === false
+  const offline = auth.online === false || !!erro?.offline
   const direita = u ? (
     <button type="button" className="pub-cab__conta" onClick={() => contaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })} aria-label={'Sua conta: ' + u.name}>
       <Avatar nome={u.name} cor={5} />
@@ -599,7 +608,7 @@ export function Importar() {
   const [erro, setErro] = useState('')
   const [resultado, setResultado] = useState(null)
   const [ocupado, setOcupado] = useState(false)
-  const offline = typeof navigator !== 'undefined' && navigator.onLine === false
+  const offline = auth.online === false || (typeof navigator !== 'undefined' && navigator.onLine === false)
 
   async function importar(ev) {
     ev.preventDefault()

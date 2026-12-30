@@ -40,6 +40,10 @@ export function CampaignProvider({ cid, children }) {
     carregando: true, erro: null, campanha: null, membros: [], personagens: [], combate: null,
     eventos: [], lastSeq: 0, hasMore: false, presenca: [], ws: 'conectando', cachedAt: null,
     fila: lerFila(uid), reconectadoAte: 0, carregandoAnteriores: false,
+    /* BETA-J5-01/J2-02/J4-03: «online» é a rede do navegador (fonte da verdade para escrever);
+       o WS é só o canal ao vivo («aoVivo»/«ws») e nunca bloqueia escrita nem vira «Sem conexão». */
+    navOnline: typeof navigator === 'undefined' || navigator.onLine !== false,
+    wsAviso: null,
   })
   const ref = useRef(estado)
   ref.current = estado
@@ -181,8 +185,15 @@ export function CampaignProvider({ cid, children }) {
         setEstado((s) => {
           const reconectou = status === 'online' && wsJaOnline.current
           if (status === 'online') wsJaOnline.current = true
-          return { ...s, ws: status, ...(reconectou ? { reconectadoAte: Date.now() + 6000 } : {}) }
+          const wsAviso = status === 'online' ? null : s.wsAviso
+          return { ...s, ws: status, wsAviso, ...(reconectou ? { reconectadoAte: Date.now() + 6000 } : {}) }
         })
+      },
+      onError: (frame) => {
+        setEstado((s) => ({
+          ...s,
+          wsAviso: frame && frame.code ? { code: frame.code, scope: frame.scope || null, limit: frame.limit ?? null } : { code: 'erro_ws' },
+        }))
       },
       onSubscribed: () => { sincronizarAposSubscribed() },
       onUnauthorized: () => { window.dispatchEvent(new CustomEvent('mestral:nao-autorizado')) },
@@ -194,16 +205,27 @@ export function CampaignProvider({ cid, children }) {
   /* reconexão de rede do navegador */
   useEffect(() => {
     function online() {
-      setEstado((s) => ({ ...s, reconectadoAte: Date.now() + 6000 }))
+      setEstado((s) => ({ ...s, navOnline: true, wsAviso: null, reconectadoAte: Date.now() + 6000 }))
+      try { wsRef.current?.reconectar?.() } catch { /* ignora */ }
       sincronizarAposSubscribed()
     }
-    function offline() { setEstado((s) => ({ ...s, ws: 'sem-rede' })) }
+    function offline() { setEstado((s) => ({ ...s, navOnline: false, ws: 'sem-rede' })) }
     window.addEventListener('online', online)
     window.addEventListener('offline', offline)
     return () => { window.removeEventListener('online', online); window.removeEventListener('offline', offline) }
   }, [sincronizarAposSubscribed])
 
-  const onlineParaEscrita = estado.ws === 'online' || (typeof navigator !== 'undefined' && navigator.onLine && estado.ws === 'conectando')
+  /* Escrita depende da rede do navegador, não do canal ao vivo (BETA-J5-01): servidor ok =
+     ação liberada; se o POST falhar por rede, a rolagem/mensagem cai na fila e o resto avisa. */
+  const onlineParaEscrita = estado.navOnline
+
+  /* «Tentar reconectar» do banner (BETA-J5-05): força o WS, relê a mesa e ressincroniza. */
+  const reconectar = useCallback(() => {
+    setEstado((s) => ({ ...s, wsAviso: null, navOnline: typeof navigator === 'undefined' || navigator.onLine !== false }))
+    try { wsRef.current?.reconectar?.() } catch { /* ignora */ }
+    carregar()
+    sincronizarAposSubscribed()
+  }, [carregar, sincronizarAposSubscribed])
 
   /* drenar fila quando a conexão volta — só a fila da conta conectada (S-02/B6) */
   const drenar = useCallback(async () => {
@@ -266,15 +288,22 @@ export function CampaignProvider({ cid, children }) {
     const texto = String(body || '').trim()
     if (!texto) return null
     const id = novoRequestId()
-    const condition = operacaoRede(estado.ws)
+    const condition = operacaoRede()
     if (destino && destino !== 'mesa') {
       if (!condition) {
         if (enfileirarItem({ id, campaignId: cid, tipo: 'sussurro', payload: { body: texto, recipientUserId: destino }, autorId: uid, autorNome: auth.user?.name, hora: horaAgora() }).ok) return { queued: true }
         throw new ApiError(0, 'offline', 'fila cheia')
       }
-      const r = await post('/api/campaigns/' + cid + '/whispers', { body: texto, recipientUserId: destino, requestId: id })
-      anexarEvento(r.event)
-      return { event: r.event }
+      try {
+        const r = await post('/api/campaigns/' + cid + '/whispers', { body: texto, recipientUserId: destino, requestId: id })
+        anexarEvento(r.event)
+        return { event: r.event }
+      } catch (err) {
+        if (err.offline) {
+          if (enfileirarItem({ id, campaignId: cid, tipo: 'sussurro', payload: { body: texto, recipientUserId: destino }, autorId: uid, autorNome: auth.user?.name, hora: horaAgora() }).ok) return { queued: true }
+        }
+        throw err
+      }
     }
     if (!condition) {
       if (enfileirarItem({ id, campaignId: cid, tipo: 'mensagem', payload: { body: texto }, autorId: uid, autorNome: auth.user?.name, hora: horaAgora() }).ok) return { queued: true }
@@ -294,7 +323,7 @@ export function CampaignProvider({ cid, children }) {
 
   const rolar = useCallback(async ({ expression, dc = null, visibility = 'public' }) => {
     const id = novoRequestId()
-    const condition = operacaoRede(estado.ws)
+    const condition = operacaoRede()
     if (!condition) {
       if (enfileirarItem({ id, campaignId: cid, tipo: 'rolagem', payload: { expression, dc, visibility }, autorId: uid, autorNome: auth.user?.name, hora: horaAgora() }).ok) return { queued: true }
       throw new ApiError(0, 'offline', 'fila cheia')
@@ -339,20 +368,22 @@ export function CampaignProvider({ cid, children }) {
 
   const valor = useMemo(() => ({
     ...estado, cid, uid, usuario: auth.user, papel, gm,
-    online: estado.ws === 'online' || estado.ws === 'conectando',
+    online: estado.navOnline,
+    aoVivo: estado.ws === 'online',
     onlineParaEscrita,
     eventosVisiveis: eventosVisiveis(estado.eventos, { user: auth.user, role: papel }),
     anexarEvento, recarregarCombate, recarregarPersonagens, recarregarCampanha, recarregar: carregar,
-    enviarMensagem, rolar, carregarAnteriores, drenar,
+    enviarMensagem, rolar, carregarAnteriores, drenar, reconectar,
     maxFila: OUTBOX_MAX,
-  }), [estado, cid, uid, auth.user, papel, gm, onlineParaEscrita, anexarEvento, recarregarCombate, recarregarPersonagens, recarregarCampanha, carregar, enviarMensagem, rolar, carregarAnteriores, drenar])
+  }), [estado, cid, uid, auth.user, papel, gm, onlineParaEscrita, anexarEvento, recarregarCombate, recarregarPersonagens, recarregarCampanha, carregar, enviarMensagem, rolar, carregarAnteriores, drenar, reconectar])
 
   return <CampCtx.Provider value={valor}>{children}</CampCtx.Provider>
 }
 
-function operacaoRede(ws) {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false
-  return ws === 'online' || ws === 'conectando' || ws === 'reconectando'
+/* BETA-J2-02: mensagem/rolagem tentam o POST sempre que o navegador diz haver rede —
+   o WS «reconectando» não transforma envio online em fila; só falha de rede enfileira. */
+function operacaoRede() {
+  return typeof navigator === 'undefined' || navigator.onLine !== false
 }
 
 export function horaAgora() {

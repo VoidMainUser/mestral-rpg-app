@@ -80,6 +80,24 @@ export function limparCacheLocal(userId) {
   } catch { /* ignora */ }
 }
 
+/* Snapshot de sessão (BETA-J5-02): último usuário/campanhas vistos neste aparelho para o
+   boot offline reabrir a mesa sem rede. Não guarda senha nem token — só o mesmo retrato
+   que o cache de leitura já mantém; é apagado no logout e no 401 como o resto. */
+const CHAVE_SESSAO = 'mestral.sessao.v1'
+export function guardarSessaoLocal(s) {
+  if (!s) return
+  try { localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ setupRequired: !!s.setupRequired, user: s.user || null, campanhas: s.campanhas || [], em: new Date().toISOString() })) } catch { /* ignora */ }
+}
+export function lerSessaoLocal() {
+  try {
+    const v = JSON.parse(localStorage.getItem(CHAVE_SESSAO) || 'null')
+    return v && typeof v === 'object' ? v : null
+  } catch { return null }
+}
+export function limparSessaoLocal() {
+  try { localStorage.removeItem(CHAVE_SESSAO) } catch { /* ignora */ }
+}
+
 /* --------- fetch JSON --------- */
 export async function api(path, { method = 'GET', body, headers = {}, signal, requestId, noAuthRedirect = false } = {}) {
   const h = { Accept: 'application/json', ...headers }

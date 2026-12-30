@@ -137,6 +137,7 @@ export function FichaNovo() {
               {ANTECEDENTES.map((x) => <option key={x.id} value={x.id}>{x.nome + ' (' + x.pt + ')'}</option>)}
             </select>
           </Campo>
+          <p className="ap-nota" data-antecedentes="srd">Recorte do SRD 5.2.1: o catálogo traz {ANTECEDENTES.length} antecedentes ({ANTECEDENTES.map((x) => x.nome).join(', ')}).</p>
           {bg ? <p className="ap-nota">Bônus de atributo <b>+2 em {ATTR_NOME[bg.attrs[0]]} e +1 em {ATTR_NOME[bg.attrs[1]]}</b> · talento de origem <b>{bg.feat}</b> · perícias fixas: <b>{bg.skills.map((s) => PERICIAS.find((p) => p.id === s)?.nome).join(', ')}</b>.</p> : null}
         </section>
         <section className="tpl-sec">
