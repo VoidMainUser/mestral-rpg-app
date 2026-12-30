@@ -1,0 +1,111 @@
+# Domínio próprio `mestral-rpg.com.br` — Fly.io + registro.br
+
+> Fonte dos valores abaixo: saída **real** de `flyctl ips list`, `flyctl certs setup` e `flyctl certs show` do app `mestral-rpg` em 30/12/2026 (v0.5.38). Nada aqui foi inventado. Registro da execução: `evidencia/pos-fase-b/dominio-dns.md`.
+
+## 1 · Situação
+
+| Item | Valor |
+|---|---|
+| App Fly | `mestral-rpg` (região `iad`, volume `mestral_data`) |
+| IPv4 (shared) | `66.241.124.142` |
+| IPv6 (dedicated) | `2a09:8280:1::272:b3c9:0` |
+| Domínio canônico | **`https://mestral-rpg.com.br`** (apex) |
+| Alias mantido | `https://mestral-rpg.fly.dev` (continua servindo; PWAs instalados, smoke e e2e apontam para ele) |
+| `www` | `https://www.mestral-rpg.com.br` → **301** para o apex (GET/HEAD; ver §4) |
+| Certificados TLS | `mestral-rpg.com.br` e `www.mestral-rpg.com.br` **criados no Fly** (`flyctl certs add`), status `Not verified` até os registros DNS existirem |
+| Zona DNS (registro.br) | vazia — os registros da §2 serão digitados manualmente pelo dono |
+
+Certificados criados (saída de `flyctl certs list -a mestral-rpg`):
+
+```
+HOSTNAME                       SOURCE     STATUS
+mestral-rpg.com.br             Fly        Not verified
+www.mestral-rpg.com.br         Fly        Not verified
+```
+
+O certificado `*.fly.dev` do edge não foi tocado.
+
+## 2 · Registros a digitar no registro.br (ZONA DNS · modo avançado)
+
+No painel do registro.br: **ZONA DNS** → modo **avançado** → digitar cada linha abaixo → **SALVAR ALTERAÇÕES**.
+O nome é relativo a `mestral-rpg.com.br` (o painel mostra o nome completo ao lado).
+
+| TIPO | NOME | DADOS | Para quê |
+|---|---|---|---|
+| `A` | `@` (ou vazio / `mestral-rpg.com.br`) | `66.241.124.142` | IPv4 (shared ingress) do app Fly — tráfego do apex |
+| `AAAA` | `@` (ou vazio / `mestral-rpg.com.br`) | `2a09:8280:1::272:b3c9:0` | IPv6 (dedicated ingress) do app Fly — tráfego do apex; também dispensa o TXT de posse |
+| `CNAME` | `www` | `gndlrlk.mestral-rpg.fly.dev` | Aponta `www.mestral-rpg.com.br` para o app (alvo recomendado pelo `fly certs setup`; `mestral-rpg.fly.dev` resolve para os mesmos IPs e também funcionaria) |
+| `CNAME` | `_acme-challenge` | `mestral-rpg.com.br.gndlrlk.flydns.net` | Validação ACME (DNS-01) do certificado do apex — pedido literal do `fly certs setup mestral-rpg.com.br` |
+| `CNAME` | `_acme-challenge.www` | `www.mestral-rpg.com.br.gndlrlk.flydns.net` | Validação ACME (DNS-01) do certificado do `www` — pedido literal do `fly certs setup www.mestral-rpg.com.br` |
+
+Notas:
+
+- **Total: 5 registros** (`A`, `AAAA`, 3 × `CNAME`).
+- Se o formulário do registro.br exigir ponto final nos destinos `CNAME`, use `gndlrlk.mestral-rpg.fly.dev.`, `mestral-rpg.com.br.gndlrlk.flydns.net.` e `www.mestral-rpg.com.br.gndlrlk.flydns.net.` — é o mesmo destino.
+- Os dois `_acme-challenge` são o que o Fly pediu para emitir o certificado **antes** de o tráfego apontar para o app. Mantenha-os: com eles a emissão ocorre assim que o DNS propagar, sem esperar visita ao site.
+- **Não** crie `CNAME` no apex (`@`): o registro.br não permite CNAME na raiz e o apex usa `A` + `AAAA`.
+- **Opcional:** `TXT _fly-ownership` → `app-gndlrlk`. O próprio Fly diz que só é necessário sem IPv6 ou atrás de CDN/proxy; como o `AAAA` será cadastrado, **não é necessário** aqui.
+- **TTL:** o padrão do registro.br é 3600 s (1 h). O Fly recomenda TTL baixo na migração, mas não é obrigatório; mudanças podem levar de **minutos a algumas horas** para propagar (cache dos resolvedores). Só depois disso o `flyctl certs check` tende a passar.
+- **E-mail (MX/SPF/DKIM/DMARC) NÃO entra aqui.** Serão definidos nos cards de e-mail (Resend: resgate de senha etc.) e convivem com os registros acima — nada desta tabela conflita com MX/TXT em `@`, `send`, `_dmarc` etc.
+- Não há registro `CAA` por enquanto; se um dia for adicionado, precisa liberar a emissão Let's Encrypt que o Fly usa.
+
+## 3 · O que já está configurado no Fly
+
+| Item | Comando | Resultado em 30/12/2026 |
+|---|---|---|
+| IPs | `flyctl ips list -a mestral-rpg` | `v4 66.241.124.142 (shared)` · `v6 2a09:8280:1::272:b3c9:0 (dedicated)` |
+| Cert apex | `flyctl certs add mestral-rpg.com.br -a mestral-rpg` | `Certificate created` — status `Not verified` |
+| Cert www | `flyctl certs add www.mestral-rpg.com.br -a mestral-rpg` | `Certificate created` — status `Not verified` |
+| Env | `app/fly.toml` `[env]` | `CANONICAL_ORIGIN = "https://mestral-rpg.com.br"` (não é segredo; não há secret novo) |
+| Release | `flyctl releases -a mestral-rpg` | `v7 complete` (imagem `deployment-01MB45GA2FYZJPXV1RNDR03SR2`), health `1 total, 1 passing` |
+
+O `flyctl certs show` de ambos retorna `Status = Not verified` com o aviso padrão de `AAAA`—esperado, porque o DNS do registro.br ainda está vazio.
+
+## 4 · Como o app aceita o domínio novo (e o canônico)
+
+- **Validação de origem (CSRF):** o app não usa allowlist fixa — compara o **host** do header `Origin` com o header `Host` (`app/server/src/auth.js:11` `isOriginAllowed`, `app/server/src/app.js:125` `checkMutationOrigin`, handshake WS em `app/server/src/ws.js:418-432`). Como o Fly preserva `Host`, `https://mestral-rpg.com.br` e `https://www.mestral-rpg.com.br` já são aceitos para escrita `/api/*` sem remover `https://mestral-rpg.fly.dev` (host-equality é mais estrita que allowlist: qualquer domínio servido pelo app passa a funcionar automaticamente).
+- **Sem links absolutos:** não há `PUBLIC_URL`/`BASE_URL` nem URL absoluta embutida no servidor/web; convite/links são relativos e `manifest`/`start_url` do PWA são relativos. Nada a migrar.
+- **Canônico e redirect:** `CANONICAL_ORIGIN` (`app/fly.toml` `[env]`) liga o redirect `www → apex`:
+  - `GET`/`HEAD` em `www.mestral-rpg.com.br` (fora de `/api` e `/ws`) → **301** `Location: https://mestral-rpg.com.br<mesmo caminho e query>` (`app/server/src/app.js:199-218`).
+  - `/api/*` e `/ws` **nunca** redirecionam (um 301 em POST quebraria a checagem `Origin` vs `Host`; o WS segue no host que o usuário abriu).
+  - `mestral-rpg.fly.dev` **não** redireciona — fica como alias (PWA já instalado em `.fly.dev` continua válido; smoke/e2e continuam passando).
+  - Sem `CANONICAL_ORIGIN` o recurso fica desligado (comportamento anterior).
+- **Cookies:** `mestral_sid` é host-only, `HttpOnly; Secure; SameSite=Lax`; sessão aberta em `www` é válida em `www` e a navegação normal cai no apex após o 301 (o usuário faz login no apex). Nenhum cookie é compartilhado entre `.fly.dev` e o domínio novo (sessão nova no domínio novo — esperado).
+- Testes: `app/server/test/dominio.test.js` cobre redirect (301 com caminho/query), não-redirect de apex/`fly.dev`/`/api/health`, desligamento sem env e CSRF com `Origin` nos três hosts.
+
+## 5 · Como verificar depois (quando os registros estiverem no ar)
+
+```bash
+# 1) Propagação do DNS (server 8.8.8.8 para não pegar cache local)
+nslookup mestral-rpg.com.br 8.8.8.8          # deve mostrar 66.241.124.142 e 2a09:8280:1::272:b3c9:0
+nslookup www.mestral-rpg.com.br 8.8.8.8      # deve chegar aos mesmos IPs (via CNAME gndlrlk...)
+nslookup -type=cname _acme-challenge.mestral-rpg.com.br 8.8.8.8
+nslookup -type=cname _acme-challenge.www.mestral-rpg.com.br 8.8.8.8
+
+# 2) Validação/emissão do certificado no Fly (sem -a é aceito; com -a é explícito)
+flyctl certs check mestral-rpg.com.br -a mestral-rpg
+flyctl certs check www.mestral-rpg.com.br -a mestral-rpg
+flyctl certs list -a mestral-rpg             # esperado: Status = Issued nos dois
+
+# 3) HTTP/HTTPS de ponta a ponta
+curl -Is https://mestral-rpg.com.br | head -15            # 200 + HTML; TLS válido (sem -k)
+curl -Is https://www.mestral-rpg.com.br | head -15        # 301 -> https://mestral-rpg.com.br/
+curl -sS https://mestral-rpg.com.br/api/health            # {"status":"ok",...}
+curl -Is https://mestral-rpg.fly.dev | head -5            # 200 (alias continua)
+```
+
+> Pela decisão do card D1, a emissão do certificado **não** é verificada agora: o dono adiciona os registros depois e a conferência fica para o card de deploy do auth.
+
+## 6 · Observações operacionais
+
+- **E-mail** (Resend: MX/SPF/DKIM/DMARC) virá em cards próprios; nada nesta tabela o bloqueia.
+- **Rollback do código do redirect:** remover `CANONICAL_ORIGIN` do `[env]` (ou reverter `app/server/src/app.js`, `config.js`, `test/dominio.test.js`) — sem impacto em dados/volume.
+- **Novo domínio futuro:** basta `flyctl certs add <fqdn> -a mestral-rpg`, adicionar DNS e, se quiser, apontar `CANONICAL_ORIGIN`; a validação de origem já aceita qualquer host servido pelo app.
+
+SOURCES
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-fase-b\dominio-dns.md` — registro da execução (comandos e saídas reais de IPs, certs, deploy v7, testes)
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\docs\operacao\runbook.md` — operação geral do app no Fly
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\fly.toml` — config do app (`CANONICAL_ORIGIN`, volume, healthcheck)
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server\src\app.js` — redirect www→apex e checagem de Origin
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server\src\config.js` — leitura de `CANONICAL_ORIGIN`
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server\test\dominio.test.js` — testes do domínio próprio

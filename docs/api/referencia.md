@@ -6,17 +6,17 @@
 
 | Item | Regra real | Evidência |
 |---|---|---|
-| Base | Mesma origem, prefixo `/api`, sem CORS | `app/server/src/app.js:199-203` |
+| Base | Mesma origem, prefixo `/api`, sem CORS | `app/server/src/app.js:218-222` |
 | Sessão | Cookie `mestral_sid`, HttpOnly, SameSite=Lax, Secure em produção, `Path=/`, Max-Age = `SESSION_TTL_DAYS` (padrão 30 d) | `app/server/src/auth.js:5`, `:197-205`; `app/server/src/config.js:38` |
 | Sem sessão | `401 { "error": "unauthorized" }` | `app/server/src/auth.js:169-175` |
 | Autorização de campanha | Não-membro/campanha inexistente → `404 campaign_not_found`; papel insuficiente → `403 forbidden`; recurso com dono (dono ou GM) fora de `:campaignId` → `404 not_found` (não vaza existência) | `app/server/src/access.js:15-19`, `:32-41`, `:69-73` |
 | Papéis | `gm` \| `player` (fixos); convite é sempre `player` | `app/server/src/access.js:27`; `app/server/src/routes/invites.route.js:93`, `:180` |
-| Erros | Corpo `{ "error": "<codigo_snake_case>" }` (+ `message`/`issues`/`current` quando indicado); 4xx de validação → `invalid_input` (413 → `payload_too_large`); 5xx → `internal_error` | `app/server/src/app.js:263-286` |
+| Erros | Corpo `{ "error": "<codigo_snake_case>" }` (+ `message`/`issues`/`current` quando indicado); 4xx de validação → `invalid_input` (413 → `payload_too_large`); 5xx → `internal_error` | `app/server/src/app.js:282-305` |
 | Idempotência | `requestId` no corpo **ou** header `x-request-id` (`[A-Za-z0-9._-]{1,64}`; corpo vence); escopo `(dono, escopo, requestId)`; retry → `200` com o registro existente, sem novo evento | `app/server/src/request-id.js:1-22`, `:58`, `:84-95`; `app/server/src/routes/campaigns.route.js:59-75` |
 | Concorrência | `ETag: "<updatedAt>"` + `Last-Modified`; `If-Match`/`If-None-Match` ou `expectedUpdatedAt` no corpo; divergência → `409 {error:"conflict", message, currentVersion, current}`; `If-None-Match` igual → `304`; sem pré-condição = último-escreve-vence | `app/server/src/concurrency.js:39`, `:63-116` |
 | Limites de corpo | 16 KiB padrão; 64 KiB nas rotas marcadas; 8 MiB no import; retrato ≤ 2 MiB; excesso → `413 payload_too_large` | `app/server/src/config.js:5-6`; `app/server/src/transfer/format.js:19` |
 | Rate limit (escritas) | IP 600/min, usuário 300/min, família sensível 120/min, import 20/usuário + 40/IP por 10 min; login 5/min por `ip:email`; health/metrics 120/min por IP → `429 too_many_requests` + `Retry-After` | `app/server/src/config.js:55-67`; `app/server/src/write-limit.js:1-22`, `:74-119`; `app/server/src/routes/auth.route.js:38`, `:60-65` |
-| CSRF/Origin | Toda escrita `/api/*` com `Origin` divergente do `Host` → `403 forbidden`; em produção `Origin` ausente → `403` (dev/teste aceita ausência); GET/HEAD isentos | `app/server/src/app.js:111-139`, `:199-203` |
+| CSRF/Origin | Toda escrita `/api/*` com `Origin` divergente do `Host` → `403 forbidden`; em produção `Origin` ausente → `403` (dev/teste aceita ausência); GET/HEAD isentos | `app/server/src/app.js:111-139`, `:218-222` |
 | Segredos de senha | Senha 10–200 chars (setup/convite/troca); login aceita 1–200 só para verificar | `app/server/src/passwords.js:5-9`; `app/server/src/routes/auth.route.js:16-25` |
 
 Legenda de auth: **pública** = sem sessão · **auth** = sessão válida (`requireAuth`) · **membro/GM** = sessão + membership/papel na campanha (`requireMember`/`requireGm`, `access.js:48-65`) · **dono ou GM** = `canManageOwnedResource` (`access.js:69-73`) · **GM-usuário** = usuário com papel `gm` em alguma campanha (`isGmUser`, usado pela biblioteca).
