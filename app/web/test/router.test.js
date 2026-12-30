@@ -10,10 +10,11 @@ function rota(path) {
   return casarRota(u.pathname, u.search)
 }
 
-describe('casarRota — as 36 rotas + 404 do protótipo', () => {
+describe('casarRota — as 36 rotas do protótipo + as 3 públicas de documentos + 404', () => {
   const esperado = [
     ['/', 'raiz'], ['/primeiro-acesso', 'primeiro-acesso'], ['/entrar', 'entrar'], ['/redefinir-senha', 'redefinir-senha'],
     ['/convite/abc', 'convite'], ['/convite/abc/aceitar', 'convite-aceitar'], ['/licenca', 'licenca'],
+    ['/privacidade', 'privacidade'], ['/termos', 'termos'], ['/documentos', 'documentos'],
     ['/campanhas', 'campanhas'], ['/campanhas/importar', 'importar'],
     ['/c/c1/mesa', 'campanha-shell'], ['/c/c1/ficha', 'campanha-shell'], ['/c/c1/ficha/novo', 'campanha-shell'],
     ['/c/c1/ficha/f1', 'campanha-shell'], ['/c/c1/ficha/f1/editar', 'campanha-shell'], ['/c/c1/combate', 'campanha-shell'],
@@ -28,8 +29,8 @@ describe('casarRota — as 36 rotas + 404 do protótipo', () => {
     ['/c/c1/campanha', 'campanha-shell'], ['/c/c1/campanha/convites', 'campanha-shell'],
     ['/c/c1/campanha/ajustes', 'campanha-shell'], ['/c/c1/ajuda', 'campanha-shell'],
   ]
-  it('reconhece as 36 rotas', () => {
-    expect(ROTAS.length).toBe(36)
+  it('reconhece as 36 rotas + privacidade, termos e documentos', () => {
+    expect(ROTAS.length).toBe(39)
     for (const [path, nome] of esperado) expect(casarRota(new URL(path, 'http://x').pathname).nome, path).toBe(nome)
   })
   it('rota desconhecida cai em 404', () => {
@@ -62,7 +63,7 @@ describe('checarAcesso — guards por papel (nenhum controle do GM visível a jo
     expect(r.para).toMatch(/^\/entrar\?motivo=configurada/)
   })
   it('rotas públicas não pedem sessão', () => {
-    for (const p of ['/entrar', '/redefinir-senha', '/licenca', '/convite/tok', '/convite/tok/aceitar']) {
+    for (const p of ['/entrar', '/redefinir-senha', '/licenca', '/privacidade', '/termos', '/documentos', '/convite/tok', '/convite/tok/aceitar']) {
       expect(checarAcesso(rota(p), ctxAnon), p).toBeNull()
     }
   })
