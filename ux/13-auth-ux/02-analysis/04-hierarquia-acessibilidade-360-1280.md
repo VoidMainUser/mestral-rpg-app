@@ -49,11 +49,10 @@
 │  ┌──────────────────────────────────────┐  │
 │  │ ••••••••••••                 [Mostrar]│  │ 48  botão interno 44×44
 │  └──────────────────────────────────────┘  │
-│  Esqueci minha senha                       │ 44  link (toque)
-│                                            │
 │  ┌──────────────────────────────────────┐  │
 │  │                Entrar                │  │ 48  submit do formulário
 │  └──────────────────────────────────────┘  │
+│  Esqueci minha senha                       │ 44  link (toque)
 │  Criar conta                               │ 44  link
 │  (Voltar ao convite — só quando há voltar) │ 44
 │                                            │
@@ -62,6 +61,8 @@
 ```
 
 Ordem de tabulação (DOM = visual): skip-link → marca → tema → **h1** → (mensagem) → **[Continuar com o Google]** → E-mail → Senha → [Mostrar] → [Entrar] → [Esqueci minha senha] → [Criar conta] → [Voltar ao convite] → [Licença e créditos].
+
+> **Ajuste FIX0/REV-10 (ordem de foco × ASCII):** prevalece a ordem de tabulação acima — **os links [Esqueci minha senha] e [Criar conta] ficam depois do [Entrar] no DOM e no visual** (DOM = visual, AX-04). O desenho ASCII desta seção foi corrigido para refletir isso; o Tab medido no protótipo (`#/entrar`, 360×800) confere com a lista: Google → E-mail → Senha → [Mostrar] → [Entrar] → [Esqueci minha senha] → [Criar conta].
 
 ### AV-02 `/criar-conta` (3 campos)
 

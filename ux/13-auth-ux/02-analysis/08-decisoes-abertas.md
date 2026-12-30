@@ -14,6 +14,8 @@
 | **D-06** | Vincular automaticamente o Google a uma conta que já existe com o mesmo e-mail (verificado pelo Google), mantendo a senha antiga? | **Sim, vincular automático** — e-mail verificado pelo Google prova a posse; evita beco de «e-mail já existe» e conta duplicada | exigir a senha atual para vincular (mais seguro contra e-mail comprometido, mas vira beco para quem esqueceu a senha) | **bloqueia U4** |
 | **D-07** | Botão Google também no Setup do 1º mestre (`/primeiro-acesso`)? | **Não** — o setup segue só com nome + e-mail + senha (bootstrap de 1 conta é transação única); o dono vincula o Google depois entrando com ele | incluir «Continuar com o Google» no setup (mais uma forma de fechar o bootstrap; +1 caminho de teste) | não |
 
+**Decisões de UX fechadas após a revisão R0 (FIX0/REV-10):** a ordem de foco de AV-01 é a **ordem de tabulação** — `[Continuar com o Google]` → E-mail → Senha → `[Mostrar]` → `[Entrar]` → `[Esqueci minha senha]` → `[Criar conta]`; os links ficam **depois** do submit e o desenho ASCII do U1 §2 (`04-hierarquia…md`) foi corrigido para bater com o DOM (DOM = visual, AX-04). O Tab medido no protótipo confere.
+
 **Nada mais está em aberto.** O que é decisão de UX já está fechado em `01`–`06` (redirect-only, vínculo automático, senha 10 sem composição, sem confirmação de senha, sem 2FA/magic link/CAPTCHA/outros provedores, `join` não automático no convite, «Trocar senha» em `/trocar-senha`, domínio do remetente, prazos 30 min / 24 h). **D-01 já foi respondida pela operação (card D1)** — `https://mestral-rpg.com.br` é o canônico; restam ao dono só D-02 (credenciais/DNS do e-mail — rumo Resend já registrado) e a escolha entre as recomendações de D-03…D-07.
 
 SOURCES (NAVEGAÇÃO — ANÁLISE)

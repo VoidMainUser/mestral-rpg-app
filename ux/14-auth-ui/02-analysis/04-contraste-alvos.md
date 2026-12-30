@@ -100,7 +100,7 @@
 | AV-06 | 72 | — | automático (sem ação) — o esqueleto/estado é a ação |
 | AV-07 | 72 | 296 | 1 campo antes do submit |
 | AV-08 | 96 | 509 | 3 campos antes do submit (U1 §2) |
-| AV-09 | 72 | 519 | 3 campos antes do submit (U1 §2) |
+| AV-09 | 72 | 225 (Google) · 609 (submit) | Google é a 1ª ação (FIX0/REV-07); 3 campos antes do submit: o botão fica em 609 px, dentro dos 800 |
 | AV-10 | 96 | 426 | 2 campos antes do submit |
 
 ## 5 · Rolagem interna das molduras 1:1
@@ -127,7 +127,7 @@
 | `fr-av-01-erro-429-1280` | +11 px |
 
 - **Em 360** todos os estados padrão cabem em 800 px (AV-01 800, AV-02 ~800). A dobra de AX-01 (título + estado + ação) fica sempre nos primeiros ~300 px.
-- **Em 1280×720** o cartão de AV-01 padrão cabe inteiro (527 px). AV-02 (834 px), AV-08 (767 px) e AV-09 (865 px) passam de 720 px — achado §6.4-2 do handoff (o U1 precisa decidir entre aceitar a rolagem ou mudar a ordem dos campos).
+- **Em 1280×720** o cartão de AV-01 padrão cabe inteiro (527 px). AV-02 (834 px), AV-08 (767 px) e AV-09 (857 px, depois do reordenamento REV-07) passam de 720 px — achado §6.4-2 do handoff (o U1 precisa decidir entre aceitar a rolagem ou mudar a ordem dos campos).
 - **Não há rolagem horizontal** em nenhum quadro (`scrollWidth <= clientWidth` em todos) nem na página do catálogo (`1440 = 1440`).
 
 ## 6 · Verificação das amostras standalone (`telas\*.html`)

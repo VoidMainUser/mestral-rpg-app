@@ -49,7 +49,7 @@ Nenhuma dessas linhas é dica de primeiro uso: são **verdade de operação** (c
 | Nunca viu o app, entrou por convite | Prévia (mesa, papel, validade) → [Aceitar convite] → formulário com a frase do convite e 3 campos → Mesa. Sem texto de tutorial. |
 | Quer criar conta sem convite | Em `/entrar`, link [Criar conta] ao lado de [Esqueci minha senha]. |
 | Só lembra do Google | Botão [Continuar com o Google] é a 1ª ação de `/entrar`. |
-| Esqueceu a senha | Link [Esqueci minha senha] logo abaixo do campo Senha. |
+| Esqueceu a senha | Link [Esqueci minha senha], logo depois do [Entrar] (ordem de foco do auth v2 — REV-10). |
 | Chega por link de e-mail (cadastro ou senha) | A tela diz o estado e uma saída ([Ir para Entrar] / [Pedir novo link]) — sem beco. |
 
 ## 5 · Ajuda pós-entrada que muda (só o mínimo)

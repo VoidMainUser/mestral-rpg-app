@@ -862,9 +862,9 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
 .ms-proximo-passo__kicker{ margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte); letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-aviso); }
 .ms-proximo-passo__conta{ font-size: var(--t-sm); color: var(--cor-texto-2); font-variant-numeric: tabular-nums; }
 .ms-passos{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.ms-passos li{ display: flex; align-items: flex-start; gap: var(--esp-2); font-size: var(--t-sm); color: var(--cor-texto-3); line-height: 1.4; }
+.ms-passos li{ display: flex; align-items: flex-start; gap: var(--esp-2); font-size: var(--t-sm); color: var(--cor-texto-2); line-height: 1.4; }
 .ms-passos li svg{ width: 16px; height: 16px; flex: none; margin-top: 2px; }
-.ms-passos li.is-feito{ text-decoration: line-through; color: var(--cor-texto-3); }
+.ms-passos li.is-feito{ text-decoration: line-through; color: var(--cor-texto-2); }
 .ms-passos li.is-feito svg{ color: var(--cor-sucesso); }
 .ms-passos li.is-atual{ color: var(--cor-texto); font-weight: var(--peso-forte); font-size: var(--t-md); }
 .ms-proximo-passo__titulo{ margin: 0; text-wrap: balance; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
@@ -2199,7 +2199,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
       <tbody>
         <tr><td class="ds-token">--fonte-titulo</td><td class="mut" style="font-family:var(--fonte-titulo)">Georgia, Iowan Old Style, Palatino…</td><td class="mut">Títulos de tela e de bloco, handout, cartão «Próximo passo», título de diálogo</td></tr>
         <tr><td class="ds-token">--fonte-ui</td><td class="mut">system-ui, Segoe UI, Roboto…</td><td class="mut">Toda a interface: corpo, botões, rótulos, chips</td></tr>
-        <tr><td class="ds-token">--fonte-dado</td><td class="mut" style="font-family:var(--fonte-dado)">ui-monospace, Consolas…</td><td class="mut">Expressão e total da rolagem, hora, contagem, código do mestre</td></tr>
+        <tr><td class="ds-token">--fonte-dado</td><td class="mut" style="font-family:var(--fonte-dado)">ui-monospace, Consolas…</td><td class="mut">Expressão e total da rolagem, hora, contagem, valores numéricos</td></tr>
         <tr><td class="ds-token">--peso-normal · --peso-medio · --peso-forte · --peso-maximo</td><td class="num">400 · 500 · 600 · 700</td><td class="mut">400 corpo · 500 abas/terciário · 600 botões, títulos de cartão, selos · 700 títulos de tela, total</td></tr>
         <tr><td class="ds-token">--lh-apertada · --lh-titulo · --lh-corpo · --lh-leitura</td><td class="num">1.2 · 1.3 · 1.5 · 1.65</td><td class="mut">1.2 display e total · 1.3 títulos · 1.5 corpo e mensagens · 1.65 textarea e leitura longa (notas, SRD)</td></tr>
         <tr><td class="ds-token">--esp-letra-kicker</td><td class="num">0.08em</td><td class="mut">Só em kickers de 12 px em caixa-alta</td></tr>

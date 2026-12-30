@@ -32,7 +32,7 @@
 | **AV-06** | `/confirmar-email` | Confirmar e-mail | carregando · sucesso · link expirado/usado · sem token | automático (sem ação) |
 | **AV-07** | `/redefinir-senha?token=…` | Redefinir senha | conferindo o link · válido (padrão) · enviando · erro de campo · link expirado/usado · sem token · erro geral | Salvar nova senha · Pedir novo link |
 | **AV-08** | `/primeiro-acesso` | Sua mesa começa aqui | padrão · erro de campo | Criar conta de mestre (**sem Google**) |
-| **AV-09** | `/convite/:token/aceitar` | Entrar em «X» | padrão · e-mail já tem conta (409) | Aceitar convite e entrar |
+| **AV-09** | `/convite/:token/aceitar` | Entrar em «X» | padrão · e-mail já tem conta (409) | Continuar com o Google (1º alvo) → Aceitar convite e entrar (FIX0/REV-07) |
 | **AV-10** | `/trocar-senha` | Trocar senha | padrão · senha atual incorreta · conta só-Google | Trocar senha |
 
 **Cada estado existe nos 2 viewports e nos 2 temas** (84 molduras no catálogo; o alternador Escuro | Claro troca todos os quadros ou um só).
@@ -72,12 +72,12 @@
 | AV-06 | 72 | — | automático (sem ação) — o esqueleto/estado é a ação |
 | AV-07 | 72 | 296 | 1 campo antes do submit |
 | AV-08 | 96 | 509 | 3 campos antes do submit (U1 §2) |
-| AV-09 | 72 | 519 | 3 campos antes do submit (U1 §2) |
+| AV-09 | 72 | 225 (Google) · 609 (submit) | Google é a 1ª ação (FIX0/REV-07); 3 campos antes do submit: o botão fica em 609 px, dentro dos 800 |
 | AV-10 | 96 | 426 | 2 campos antes do submit |
 
 - `h1` sempre entre 72 e 96 px do topo da tela (nunca abaixo de 100 px).
 - Em AV-01 a 1ª ação (Google) começa em **142 px** — título, estado e ação cabem folgados antes dos 400 px.
-- Nas telas de **3 campos** (AV-02, AV-06→não, AV-08, AV-09) o submit vem **depois dos campos** por ordem do próprio U1 §2, então ele começa entre 463 e 519 px; fica **inteiro dentro dos 800 px** (sem rolar no estado padrão). A regra «topo < 400 px» do AX-01 só é alcançável com ≤ 2 campos — achado §6.4-2 do handoff.
+- Nas telas de **3 campos** (AV-02, AV-08, AV-09) o submit vem **depois dos campos** por ordem do próprio U1 §2, então ele começa entre 463 e 609 px (AV-09 em 609 px, já com o Google em primeiro — FIX0/REV-07); fica **inteiro dentro dos 800 px** (sem rolar no estado padrão). A regra «topo < 400 px» do AX-01 só é alcançável com ≤ 2 campos — achado §6.4-2 do handoff.
 - Em 1280×720 o cartão de AV-01 cabe inteiro (527 px); as 3 telas de 3 campos passam de 720 px (ver §4 da `04-contraste-alvos.md`).
 
 ## 4 · Ordem de foco e teclado (resumo por tela)
@@ -88,7 +88,7 @@
 - **AV-04:** `h1` → E-mail → [Enviar link] → [Voltar a entrar] → Licença.
 - **AV-07 (válido):** `h1` → Nova senha → [Mostrar] → [Salvar nova senha] → Licença.
 - **AV-08:** `h1` → Seu nome → E-mail → Senha → [Mostrar] → [Criar conta de mestre] → Entrar → Licença.
-- **AV-09:** `h1` → Seu nome → E-mail → Senha → [Mostrar] → [Aceitar convite e entrar] → [Continuar com o Google] → Já tenho conta — entrar → Licença.
+- **AV-09:** `h1` → [Continuar com o Google] → Seu nome → E-mail → Senha → [Mostrar] → [Aceitar convite e entrar] → Já tenho conta — entrar → Licença. *(Ordem alinhada ao G1/G2 no FIX0/REV-07: Google é a 1ª ação e o 1º alvo, como AV-01; medido no `telas/aceite-convite.html` em 360×800 e 1280×720, 2 temas.)*
 - **AV-10:** `h1` → Senha atual → Nova senha → [Mostrar] → [Trocar senha] → Licença.
 
 Regras: **DOM = visual**; nenhum campo com `autofocus`; `h1[tabindex="-1"]` recebe foco na entrada da rota; após erro de campo o foco vai ao primeiro inválido, após erro de ação ao bloco `role="alert"`; Enter em qualquer campo envia (`enterkeyhint` do U1 §3); [Mostrar] com Enter/Espaço alterna sem enviar.

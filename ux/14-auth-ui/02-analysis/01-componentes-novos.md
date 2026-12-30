@@ -215,7 +215,7 @@ div.ms-alerta.ms-alerta--auth[role=alert][tabindex=-1][aria-atomic=true]
 **Regras**
 
 - `[D]` Texto centrado entre duas linhas de `--cor-linha`; o texto **não** é `aria-hidden` (é copy visível). `--cor-texto-3`, `--t-sm`.
-- AV-01: «ou entre com e-mail e senha» (entre o Google e o formulário). AV-02 e AV-09: «ou» (entre o submit e o Google).
+- AV-01 e **AV-09**: «ou entre com e-mail e senha» / «ou crie sua conta com e-mail e senha» (**entre o Google e o formulário** — AV-09 alinhado ao G1/G2 no FIX0/REV-07, igual a AV-01). AV-02: «ou» (entre o submit e o Google).
 - Sem `role="separator"` (o texto é conteúdo, lido na ordem do DOM).
 - `[V]` Texto 6,02:1 no escuro e 6,61:1 no claro (sobre o cartão); 6,53:1 / 5,64:1 sobre o fundo. As linhas (`--cor-linha`) são decorativas e isentas (1,47–1,59:1) — a informação é o texto.
 

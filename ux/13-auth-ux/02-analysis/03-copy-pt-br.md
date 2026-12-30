@@ -35,7 +35,7 @@
 | Campo 1 | Rótulo **E-mail** · `placeholder="voce@exemplo.com"` · `autocomplete="username"` `type="email"` `inputmode="email"` `autocapitalize="none"` `spellcheck="false"` `enterkeyhint="next"` |
 | Campo 2 | Rótulo **Senha** · `autocomplete="current-password"` `enterkeyhint="send"` · dentro: [Mostrar] (`aria-label="Mostrar senha"` → `"Ocultar senha"`, `aria-pressed`) |
 | Botão do formulário | **[Entrar]** · ocupado: «Entrando…» |
-| Link 1 (logo abaixo da Senha) | [Esqueci minha senha] → `/esqueci-senha` |
+| Link 1 (depois do botão [Entrar], na ordem do DOM = visual — REV-10) | [Esqueci minha senha] → `/esqueci-senha` |
 | Link 2 | [Criar conta] → `/criar-conta` |
 | Link 3 (só com `voltar` de convite/rota) | [Voltar ao convite] (ou [Voltar para onde estava]) → `voltar` |
 | Rodapé | [Licença e créditos] → `/licenca` |

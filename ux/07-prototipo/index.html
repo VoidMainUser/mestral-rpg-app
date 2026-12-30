@@ -862,9 +862,9 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
 .ms-proximo-passo__kicker{ margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte); letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-aviso); }
 .ms-proximo-passo__conta{ font-size: var(--t-sm); color: var(--cor-texto-2); font-variant-numeric: tabular-nums; }
 .ms-passos{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.ms-passos li{ display: flex; align-items: flex-start; gap: var(--esp-2); font-size: var(--t-sm); color: var(--cor-texto-3); line-height: 1.4; }
+.ms-passos li{ display: flex; align-items: flex-start; gap: var(--esp-2); font-size: var(--t-sm); color: var(--cor-texto-2); line-height: 1.4; }
 .ms-passos li svg{ width: 16px; height: 16px; flex: none; margin-top: 2px; }
-.ms-passos li.is-feito{ text-decoration: line-through; color: var(--cor-texto-3); }
+.ms-passos li.is-feito{ text-decoration: line-through; color: var(--cor-texto-2); }
 .ms-passos li.is-feito svg{ color: var(--cor-sucesso); }
 .ms-passos li.is-atual{ color: var(--cor-texto); font-weight: var(--peso-forte); font-size: var(--t-md); }
 .ms-proximo-passo__titulo{ margin: 0; text-wrap: balance; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
@@ -1332,7 +1332,6 @@ textarea.ms-area{ min-height: 96px; padding: 10px 12px; line-height: var(--lh-co
 textarea.ms-area--alta{ min-height: 190px; line-height: var(--lh-leitura); }
 .ms-campo__entrada[aria-invalid="true"], .ms-selecao[aria-invalid="true"]{ border-color: var(--cor-erro); box-shadow: inset 0 0 0 1px var(--cor-erro); }
 .codigo-campo{ font-family: var(--fonte-dado); letter-spacing: .08em; text-transform: uppercase; }
-.codigo-grande{ margin: 4px 0; text-align: center; font-family: var(--fonte-dado); font-size: 34px; font-weight: var(--peso-maximo); letter-spacing: .12em; color: var(--cor-primaria); }
 .ms-busca .ms-campo__entrada{ padding-left: 42px; }
 .ms-busca .ms-campo__controle > svg{ position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--cor-texto-3); pointer-events: none; }
 .cat-busca{ display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); align-items: end; }
@@ -3025,7 +3024,6 @@ function construirDemo() {
         criadoEm: iso(AGORA - 12 * 86400000), enviadoEm: null, lastSentAt: null,
         expiraEm: iso(AGORA + 2 * 86400000), resendAvailableAt: null, aceitoEm: null, revogadoEm: null, emailSent: false, legado: true }
     ],
-    codigos: {},
     personagens: [lira, tomo, yara],
     combate: {
       id: 'cb1', titulo: 'Emboscada na estrada', rodada: 2, turnoIdx: 0,
@@ -3044,7 +3042,7 @@ function construirDemo() {
   var arquivada = {
     id: 'mk', nome: 'As minas de Kharak', sistema: 'D&D 5e 2024 · SRD 5.2.1', criadaEm: iso(AGORA - 60 * 86400000),
     arquivada: true, nova: false, proximoDispensado: true,
-    membros: [membros[0]], convites: [], codigos: {}, personagens: [], combate: null,
+    membros: [membros[0]], convites: [], personagens: [], combate: null,
     eventos: [], seq: 0, vistoSeq: 0, notas: [], sessoes: [], npcs: []
   };
 
@@ -4125,14 +4123,6 @@ function viewConfirmarEmail(r) {
 }
 
 /* ---------- AV-07 · /redefinir-senha?token=… ---------- */
-function authCodigoDeCampanha(token) {
-  var achou = null;
-  S.db.campanhas.forEach(function (c) {
-    var reg = (c.codigos || {})[token];
-    if (reg && !achou) achou = { reg: reg, camp: c };
-  });
-  return achou;
-}
 function viewRedefinirSenha(r) {
   var q = r.query || {};
   var token = q.token || '';
@@ -4143,8 +4133,7 @@ function viewRedefinirSenha(r) {
     return { html: authShell({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Redefinir senha', corpo: authAlertaAcao('', 'Redefinir senha precisa de conexão.', '<button type="button" class="ms-btn ms-btn--secundario" data-act="tentar-de-novo">Tentar de novo</button>') }), titulo: 'Redefinir senha', chaveTela: 'redefinir-senha' };
   }
   var reset = (S.db.resetTokens || {})[token];
-  var cod = token ? authCodigoDeCampanha(token) : null;
-  var valido = !!(reset || cod || token === 'exemplo-valido');
+  var valido = !!(reset || token === 'exemplo-valido');
   if (!token) {
     return { html: authShell({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Link incompleto', apoio: 'Abra o link do e-mail de novo, ou peça um novo.',
       corpo: '<div class="ms-auth__acoes"><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario" href="#/esqueci-senha">Pedir novo link</a><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario" href="#/entrar">Voltar a entrar</a></div>' }), titulo: 'Redefinir senha', chaveTela: 'redefinir-senha' };
@@ -6212,7 +6201,7 @@ function viewMembros(r) {
   corpo += '<div class="cab-tela"><div><p class="ap-kicker">Campanha · só mestre</p><h1 class="ap-h1" tabindex="-1">Membros</h1>' +
     '<p class="ap-meta">' + c.membros.length + ' ' + (c.membros.length === 1 ? 'membro' : 'membros') + ' · 1 mestre · ' + players.length + ' ' + (players.length === 1 ? 'jogador' : 'jogadores') + '</p></div>' +
     '<a class="ms-btn ms-btn--secundario ms-btn--48" href="#/c/' + c.id + '/campanha/convites">Ir para Convites</a></div>' +
-    (!online() ? '<p class="ap-nota off-nota">' + ic('info', 14) + ' Sem conexão: membros guardados no aparelho. Gerar código e remover precisam de conexão.</p>' : '');
+    (!online() ? '<p class="ap-nota off-nota">' + ic('info', 14) + ' Sem conexão: membros guardados no aparelho. Remover precisa de conexão.</p>' : '');
 
   if (demo === 'vazio' || !players.length) {
     corpo += '<div class="ms-cartao">' + vazioHTML('grupo', 'Só você nesta mesa', 'Convide seus jogadores pelo e-mail para a mesa.',
@@ -6226,11 +6215,10 @@ function viewMembros(r) {
       '<span class="ms-lista__principal"><span class="ms-lista__titulo">' + esc(m.nome === 'Você' && !eu ? 'Mestre' : m.nome) + (eu ? ' (você)' : '') + '</span>' +
       '<span class="ms-lista__meta">' + (ehgm ? 'Mestre' : 'Jogador') + ' · desde ' + dataBR(m.desde) + (personagensDoUsuario(c, m.id).length ? ' · ' + personagensDoUsuario(c, m.id).map(function (f) { return f.nome; }).join(', ') : '') + '</span></span>' +
       '<span class="ms-lista__fim membro-acoes">' +
-        (!ehgm ? '<button type="button" class="ms-btn ms-btn--secundario" data-act="gerar-codigo" data-uid="' + m.id + '">' + ic('chave', 18) + 'Código de redefinição</button>' +
-          '<button type="button" class="ms-btn ms-btn--destrutivo" data-act="remover-membro" data-uid="' + m.id + '">Remover</button>' : selo('Mestre', 'ms-selo--neutro')) +
+        (!ehgm ? '<button type="button" class="ms-btn ms-btn--destrutivo" data-act="remover-membro" data-uid="' + m.id + '">Remover</button>' : selo('Mestre', 'ms-selo--neutro')) +
       '</span></li>';
   }).join('') + '</ul>' +
-    '<p class="ap-nota">Remover um jogador: «O personagem dele fica na campanha; ele perde o acesso». O mestre não aparece com «Remover» para si mesmo. O código de redefinição vale 30 min, aparece uma só vez e só para jogadores.</p>';
+    '<p class="ap-nota">Remover um jogador: «O personagem dele fica na campanha; ele perde o acesso». O mestre não aparece com «Remover» para si mesmo. A senha do jogador se recupera pelo link do e-mail («Esqueci minha senha») — não existe código do mestre.</p>';
   return { html: shell(c, r, { aba: 'campanha', corpo: corpo }), titulo: 'Campanha · Membros', chaveTela: 'campanha' };
 }
 
@@ -6810,7 +6798,7 @@ function contaExportHTML(imp) {
       h += '<p class="ms-conta-sec__texto">Em «' + esc(m.nome) + '», você pode baixar a mesa inteira em JSON, como em Ajustes.</p>' +
         '<button type="button" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario ms-btn--quebra" data-act="conta-exportar" data-id="' + esc(m.id) + '">Exportar «' + esc(m.nome) + '» (JSON)</button>';
     });
-    h += '<p class="ms-nota">Não vão: sussurros, convites, senhas e códigos.</p>';
+    h += '<p class="ms-nota">Não vão: sussurros, convites e senhas.</p>';
     if (jog.length) h += '<p class="ms-conta-sec__texto">Nas mesas em que você é jogador, suas mensagens e sua ficha não têm download — copie da Mesa ou da Ficha antes de excluir, se quiser guardar.</p>';
   } else {
     h += '<p class="ms-conta-sec__texto">Suas mensagens e a sua ficha não têm download. Se quiser guardar algo, copie da Mesa ou da Ficha antes de excluir.</p>';
@@ -7309,13 +7297,6 @@ F.redefinir = function (f) {
     if (u) u.senha = senha;
     delete S.db.resetTokens[token];
     if (S.db.esqueciTokenAtual === token) S.db.esqueciTokenAtual = null;
-  } else {
-    /* compatibilidade: código do mestre (Campanha → Membros) ainda vale como token do link */
-    var achou = authCodigoDeCampanha(token);
-    if (achou && achou.reg && new Date(achou.reg.expiraEm).getTime() >= Date.now()) {
-      var u2 = S.db.usuarios.filter(function (x) { return x.id === achou.reg.uid; })[0];
-      if (u2) { u2.senha = senha; delete achou.camp.codigos[token]; }
-    }
   }
   salvar();
   navegarPara('#/entrar?motivo=senha');
@@ -7468,7 +7449,7 @@ F['criar-campanha'] = function (f) {
     id: uid('c'), nome: nome.slice(0, 80), sistema: 'D&D 5e 2024 · SRD 5.2.1', criadaEm: agoraISO(),
     arquivada: false, nova: true, proximoDispensado: false,
     membros: [{ id: u.id, nome: u.nome, papel: 'gm', desde: hojeISO() }],
-    convites: [], codigos: {}, personagens: [], combate: null, eventos: [], seq: 0, vistoSeq: 0,
+    convites: [], personagens: [], combate: null, eventos: [], seq: 0, vistoSeq: 0,
     notas: [], sessoes: [], npcs: []
   };
   S.db.campanhas.push(c); S.db.ativaId = c.id; salvar();
@@ -7555,7 +7536,7 @@ function importarTexto(txt, f) {
     id: uid('imp'), nome: (cd.nome || 'Campanha importada').slice(0, 80) + (cd.nome ? '' : ' (importada)'), sistema: cd.sistema || 'D&D 5e 2024 · SRD 5.2.1',
     criadaEm: agoraISO(), arquivada: false, nova: false, proximoDispensado: true,
     membros: [{ id: u.id, nome: u.nome, papel: 'gm', desde: hojeISO() }],
-    convites: [], codigos: {},
+    convites: [],
     personagens: Array.isArray(cd.personagens) ? cd.personagens : [],
     combate: null,
     eventos: Array.isArray(cd.eventos) ? cd.eventos : [],
@@ -8483,26 +8464,6 @@ H['remover-share'] = function (el) {
 };
 
 /* ------------------------------------------------------------- Campanha: membros, convites, ajustes */
-H['gerar-codigo'] = function (el) {
-  var c = campanhaAtiva(), uidAlvo = el.dataset.uid;
-  if (!online()) { toast('Gerar código precisa de conexão.', { tipo: 'erro' }); return; }
-  var m = c.membros.filter(function (x) { return x.id === uidAlvo; })[0];
-  if (!m || m.papel !== 'player') { toast('Só é possível gerar código para jogadores.', { tipo: 'erro' }); return; }
-  var letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  var gerar = function (n) { var s = ''; for (var i = 0; i < n; i++) s += letras[Math.floor(Math.random() * letras.length)]; return s; };
-  var codigo = gerar(3) + '-' + gerar(4);
-  c.codigos = c.codigos || {}; c.codigos[codigo] = { uid: uidAlvo, expiraEm: agoraMaisHoras(0.5) };
-  salvar();
-  var corpo = '<p class="ms-dialogo__texto">Código de redefinição para <b>' + esc(m.nome) + '</b>. Vale 30 minutos (até ' + dataHoraBR(c.codigos[codigo].expiraEm) + ') e aparece <b>uma só vez</b>.</p>' +
-    '<p class="codigo-grande" aria-label="Código ' + codigo + '">' + codigo + '</p>' +
-    '<div class="ms-dialogo__acoes">' +
-    '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="copiar-codigo" data-code="' + codigo + '">' + ic('copiar', 18) + 'Copiar código</button>' +
-    '<button type="button" class="ms-btn ms-btn--primario ms-btn--48" data-act="abrir-redefinir" data-code="' + codigo + '">Abrir tela de redefinição</button>' +
-    '</div><p class="ap-nota">Entregue o código por fora (a mesa não envia e-mail). O jogador abre Redefinir senha, digita o código e escolhe a nova senha.</p>';
-  abrirDialogo({ titulo: 'Código de redefinição', corpo: corpo, folha: true });
-};
-H['copiar-codigo'] = function (el) { copiarTexto(el.dataset.code); };
-H['abrir-redefinir'] = function (el) { fecharTodosDialogos(); navegarPara('#/redefinir-senha?token=' + encodeURIComponent(el.dataset.code)); };
 H['remover-membro'] = function (el) {
   var c = campanhaAtiva(), m = c.membros.filter(function (x) { return x.id === el.dataset.uid; })[0];
   if (!m) return;
@@ -8870,7 +8831,7 @@ H['exportar-dialog'] = function () {
   abrirDialogo({ titulo: 'Exportar dados da campanha', corpo:
     '<p class="ms-dialogo__texto">Baixa um arquivo JSON <code>mestral-campaign</code> v2 da campanha <b>' + esc(campanhaAtiva().nome) + '</b>.</p>' +
     '<ul class="ficha-lista-txt"><li><b>Vai:</b> campanha, membros (sem senhas), fichas, notas (inclusive <b>Só mestre</b>), sessões, NPCs com os compartilhamentos e eventos do feed.</li>' +
-    '<li><b>Não vai:</b> sussurros, convites, códigos de redefinição e senhas.</li>' +
+    '<li><b>Não vai:</b> sussurros, convites e senhas.</li>' +
     '<li><b>Contém notas privadas:</b> guarde o arquivo com cuidado.</li></ul>' +
     '<div class="ms-dialogo__acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="fechar-dialogo">Cancelar</button>' +
     '<button type="button" class="ms-btn ms-btn--primario ms-btn--48" data-act="exportar-baixar">' + ic('seta-baixo', 18) + 'Baixar JSON</button></div>', folha: true });

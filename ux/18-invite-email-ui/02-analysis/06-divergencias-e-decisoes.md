@@ -29,7 +29,7 @@ O G1 (F-07 b / §4.3 / §1) define **`[Entrar nesta mesa]` como ação primária
 
 ## 5 · `[D]` Ordem do aceite (IV-04): Google primeiro
 
-O G1 §1 e §2.5 põem `[Continuar com o Google]` como **1ª ação/1º alvo**; o `ux\14-auth-ui\telas\aceite-convite.html` (U2) tinha o formulário **antes** do botão Google. Aqui vale o G1/AV-01: `h1` → **Google (48)** → divisor «ou crie sua conta com e-mail e senha» → **Seu nome → E-mail → Senha** → `[Aceitar convite e entrar]` → `Já tem conta? Entrar` → `Voltar à prévia do convite`. O G3 deve alinhar `ux\06` (mockup do AV-09) a esta ordem; o `ux\14` não foi alterado por este card.
+O G1 §1 e §2.5 põem `[Continuar com o Google]` como **1ª ação/1º alvo**; o `ux\14-auth-ui\telas\aceite-convite.html` (U2) tinha o formulário **antes** do botão Google. Aqui vale o G1/AV-01: `h1` → **Google (48)** → divisor «ou crie sua conta com e-mail e senha» → **Seu nome → E-mail → Senha** → `[Aceitar convite e entrar]` → `Já tem conta? Entrar` → `Voltar à prévia do convite`. O G3 alinhou `ux\06` (mockup AV-09) a esta ordem e o **FIX0/REV-07** alinhou também `ux\14-auth-ui\telas\aceite-convite.html` (Google primeiro, divisor «ou crie sua conta com e-mail e senha»; medido 360×800 e 1280×720 nos 2 temas: 0 erro, 0 overflow, alvos ≥ 44).
 
 ## 6 · Sem modal (mantido) e onde ficam os alertas
 
