@@ -787,3 +787,76 @@ describe('FIX-S/SA-05/SA-06/SA-08/SA-09/SM-03 — polimentos baratos', () => {
     }
   })
 })
+
+// U9 — o freio de login por ip+e-mail (FIX-S/SA-02, 5/min) é a fonte do flake
+// 01-acesso no e2e (5+ logins do mesmo gm em <60 s entre specs). O limite
+// ganhou override por env só para o harness; o default precisa continuar 5.
+describe('U9 · login 5/min por ip+e-mail e override do harness e2e', () => {
+  it('5 tentativas do mesmo ip+e-mail → 6ª 429 com Retry-After; outro IP passa', async () => {
+    const ctx = await createTestContext({ env: MAIL_ENV })
+    try {
+      await createUser(ctx.db, {
+        email: 'limite@exemplo.com',
+        name: 'Limite',
+        password: 'senha-limite-1234',
+      })
+      for (let i = 0; i < 5; i += 1) {
+        const res = await call(
+          ctx,
+          'POST',
+          '/api/auth/login',
+          { email: 'limite@exemplo.com', password: 'senha-errada-xx' },
+          { remoteAddress: '10.22.0.1' },
+        )
+        expect(res.statusCode, `req ${i}`).toBe(401)
+      }
+      const limited = await call(
+        ctx,
+        'POST',
+        '/api/auth/login',
+        { email: 'limite@exemplo.com', password: 'senha-limite-1234' },
+        { remoteAddress: '10.22.0.1' },
+      )
+      expect(limited.statusCode).toBe(429)
+      expect(limited.json().error).toBe('too_many_requests')
+      expect(Number(limited.headers['retry-after'])).toBeGreaterThanOrEqual(1)
+      const outroIp = await call(
+        ctx,
+        'POST',
+        '/api/auth/login',
+        { email: 'limite@exemplo.com', password: 'senha-limite-1234' },
+        { remoteAddress: '10.22.0.2' },
+      )
+      expect(outroIp.statusCode).toBe(200)
+    } finally {
+      await ctx.cleanup()
+    }
+  })
+
+  it('AUTH_LOGIN_RATE_LIMIT_PER_KEY sobe o limite (harness e2e); default segue 5', async () => {
+    expect(loadConfig({ NODE_ENV: 'production' }).authLoginRateLimitPerKey).toBe(5)
+    expect(
+      loadConfig({ NODE_ENV: 'e2e', AUTH_LOGIN_RATE_LIMIT_PER_KEY: '100000' }).authLoginRateLimitPerKey,
+    ).toBe(100000)
+    const ctx = await createTestContext({ env: { ...MAIL_ENV, AUTH_LOGIN_RATE_LIMIT_PER_KEY: '100000' } })
+    try {
+      await createUser(ctx.db, {
+        email: 'limite2@exemplo.com',
+        name: 'Limite Dois',
+        password: 'senha-limite-1234',
+      })
+      for (let i = 0; i < 6; i += 1) {
+        const res = await call(
+          ctx,
+          'POST',
+          '/api/auth/login',
+          { email: 'limite2@exemplo.com', password: 'senha-errada-xx' },
+          { remoteAddress: '10.22.0.3' },
+        )
+        expect(res.statusCode, `req ${i}`).toBe(401)
+      }
+    } finally {
+      await ctx.cleanup()
+    }
+  })
+})

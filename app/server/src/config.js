@@ -146,6 +146,10 @@ export function loadConfig(env = process.env) {
   // 30/min por IP (contrato-auth §1.1). Configurável para os testes de rota.
   const authRateLimitPerIp = positiveOr(env.AUTH_RATE_LIMIT_PER_IP, 30)
   const authRateLimitWindowMs = positiveOr(env.AUTH_RATE_LIMIT_WINDOW_MS, 60000)
+  // FIX-S/SA-02 (login): 5 tentativas/min por ip+e-mail. Configurável SÓ para
+  // o harness e2e (faz muito mais logins por minuto que um humano); em
+  // produção fica o padrão 5.
+  const authLoginRateLimitPerKey = positiveOr(env.AUTH_LOGIN_RATE_LIMIT_PER_KEY, 5)
   const logLevel = env.LOG_LEVEL || 'info'
 
   return Object.freeze({
@@ -192,6 +196,7 @@ export function loadConfig(env = process.env) {
     emailEnabled,
     authRateLimitPerIp,
     authRateLimitWindowMs,
+    authLoginRateLimitPerKey,
     bodyLimit: BODY_LIMIT,
     maxUploadBytes: MAX_UPLOAD_BYTES,
   })

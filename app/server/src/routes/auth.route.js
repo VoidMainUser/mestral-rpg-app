@@ -134,7 +134,12 @@ const LOGIN_ACCOUNT_MAX_KEYS = 10000
 export default async function authRoutes(app, { ctx }) {
   const { db, config, logger = null, mailer, googleVerifier } = ctx
   const googleReplayGuard = ctx.googleReplayGuard ?? null
-  const loginLimiter = createFixedWindowLimiter({ windowMs: 60000, max: 5 })
+  // 5/min por ip+e-mail (FIX-S/SA-02); `authLoginRateLimitPerKey` só sobe no
+  // harness e2e (default 5 = produção).
+  const loginLimiter = createFixedWindowLimiter({
+    windowMs: 60000,
+    max: config.authLoginRateLimitPerKey ?? 5,
+  })
   const registerLimiter = createFixedWindowLimiter({ windowMs: 60000, max: 10 })
   const registerResendLimiter = createFixedWindowLimiter({ windowMs: 60000, max: 3 })
   const forgotLimiter = createFixedWindowLimiter({ windowMs: 60000, max: 10 })

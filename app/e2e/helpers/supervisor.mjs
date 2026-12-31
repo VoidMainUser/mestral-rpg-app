@@ -18,8 +18,13 @@ const child = spawn(process.execPath, [entry], {
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || 'e2e-stub-client.apps.googleusercontent.com',
     // O e2e faz muito mais chamadas de auth por minuto que um humano; o bucket
     // por IP (30/min, configurável) sobe só no harness. Os limites por rota
-    // (login 5/min ip:email etc.) continuam valendo como em produção.
+    // continuam valendo como em produção, exceto o login por ip+e-mail (5/min)
+    // que sobe aqui para não colidir entre specs (FIX-S/SA-02).
     AUTH_RATE_LIMIT_PER_IP: process.env.AUTH_RATE_LIMIT_PER_IP || '100000',
+    // FIX-S/SA-02: o login tem 5/min por ip+e-mail (fonte do flake 01-acesso
+    // no e2e, que faz 5+ logins do mesmo gm em <60 s entre specs);
+    // no harness sobe, em produção fica 5.
+    AUTH_LOGIN_RATE_LIMIT_PER_KEY: process.env.AUTH_LOGIN_RATE_LIMIT_PER_KEY || '100000',
   },
   stdio: 'ignore',
   detached: true,
