@@ -38,14 +38,17 @@ html[data-tema="claro"], [data-tema="claro"]{
 .ms-auth-topo{
   flex: none;
   display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3);
-  min-height: var(--altura-cabecalho); padding: 0 var(--esp-4);
+  /* FIX-IB5/REV18-04: folga da safe-area no topo (mesmo padrão de .pub-cab/.app-cab) */
+  min-height: calc(var(--altura-cabecalho) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) var(--esp-4) 0;
   background: var(--cor-fundo); border-bottom: 1px solid var(--cor-linha);
 }
 .ms-auth-topo__marca{ display: inline-flex; align-items: center; gap: var(--esp-2); min-height: var(--alvo-min); color: var(--cor-texto); text-decoration: none; }
 .ms-auth-topo__simbolo{ width: 24px; height: 24px; flex: none; color: var(--cor-primaria); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ms-auth-topo__nome{ font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo); line-height: 1; letter-spacing: -.01em; }
 .ms-auth-topo .pub-tema{ margin-left: auto; color: var(--cor-texto-2); }
-.ms-auth__principal{ flex: 1 1 0; min-height: 0; width: 100%; padding: var(--esp-4); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; scroll-padding-bottom: 24px; }
+/* FIX-IB5/REV18-04: padding inferior soma a safe-area (home indicator em iOS; o app usa viewport-fit=cover) */
+.ms-auth__principal{ flex: 1 1 0; min-height: 0; width: 100%; padding: var(--esp-4) var(--esp-4) calc(var(--esp-4) + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; scroll-padding-bottom: 24px; }
 .ms-auth__cartao{ width: 100%; max-width: var(--largura-auth-cartao); margin: 0 auto; display: flex; flex-direction: column; gap: var(--esp-3); }
 .ms-auth__cartao--largo{ max-width: var(--largura-conta-cartao); }
 .ms-auth__marca{ display: none; align-items: center; gap: var(--esp-2); align-self: flex-start; margin-bottom: var(--esp-1); }
@@ -76,7 +79,7 @@ main#conteudo:focus-visible{ outline: 2px solid var(--cor-foco); outline-offset:
 
 @container (min-width: 720px){
   .ms-auth-topo__marca{ display: none; }
-  .ms-auth__principal{ padding: var(--esp-4) var(--esp-5) var(--esp-3); display: flex; flex-direction: column; align-items: center; }
+  .ms-auth__principal{ padding: var(--esp-4) var(--esp-5) calc(var(--esp-3) + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; }
   .ms-auth__cartao{ background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg); box-shadow: var(--sombra-2); padding: var(--esp-5); gap: var(--esp-3); }
   .ms-auth__marca{ display: inline-flex; }
   .ms-auth__titulo{ font-size: var(--t-3xl); line-height: 1.15; }

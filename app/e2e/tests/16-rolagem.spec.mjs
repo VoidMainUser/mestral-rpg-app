@@ -1,4 +1,10 @@
-// IB5 · ROLAGEM DE TODAS AS TELAS (TO-25…TO-29)
+// IB5 · ROLAGEM DAS TELAS (TO-25…TO-29) — FIX-IB5/REV18-01…03
+//
+// Cobertura (ROTAS em app/web/src/router.js = 50 padrões):
+//   - 48 padrões renderizáveis medidos (26 anon/gm sem repetir + 21 gm + 11 player);
+//   - /setup e /primeiro-acesso são redirects (router.js checarAcesso) e não entram;
+//   - `player /c/:id/ficha` é redirect para `/c/:id/ficha/:fid` (Ficha.jsx:26) quando
+//     o jogador tem 1 ficha — a linha do jogador mede direto `/c/:id/ficha/:fid`.
 //
 // Varredura rota × viewport (projeto) × tema (escuro/claro) com conteúdo que
 // estoura a altura, e verifica o contrato «um shell, um viewport, um scroller»:
@@ -14,8 +20,11 @@
 //
 // A varredura é registrada em .ib5-rolagem/rolagem.jsonl (uma linha por
 // rota × projeto × tema; pasta ignorada no git), que vira a tabela da evidência.
+// FIX-IB5/REV18-03: o arquivo é limpo por projeto no início de cada teste do spec
+// (desktop e mobile rodam em workers separados e escrevem no mesmo arquivo) e cada
+// linha leva `run` (timestamp) + `ts` — nada de dado append-only de corridas antigas.
 import { test, expect, dismissSplash, gotoRetry, criarContaVerificada, esperarMail } from '../helpers/fixtures.mjs'
-import { appendFileSync, existsSync, mkdirSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -23,6 +32,18 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const APP_ROOT = resolve(HERE, '..', '..')
 const OUT_DIR = join(resolve(HERE, '..'), '.ib5-rolagem')
 const OUT_JSONL = join(OUT_DIR, 'rolagem.jsonl')
+const RUN = new Date().toISOString()
+
+/* Descarta as linhas do projeto atual daquele tipo (de corridas/retries anteriores)
+   e mantém as demais (outro projeto / outra parte do mesmo run). */
+function limparProjeto(projeto, tipo) {
+  if (!existsSync(OUT_DIR)) mkdirSync(OUT_DIR, { recursive: true })
+  if (!existsSync(OUT_JSONL)) { writeFileSync(OUT_JSONL, ''); return }
+  const resto = readFileSync(OUT_JSONL, 'utf8').split('\n').filter(Boolean).filter((l) => {
+    try { const j = JSON.parse(l); return j.projeto !== projeto || (j.tipo || 'sweep') !== tipo } catch { return false }
+  })
+  writeFileSync(OUT_JSONL, resto.length ? resto.join('\n') + '\n' : '')
+}
 
 /* ---------------------------------------------------------------- medição no navegador */
 function medirNoNavegador() {
@@ -32,6 +53,11 @@ function medirNoNavegador() {
   if (!main) return { ok: false, motivo: 'sem <main id="conteudo">', estourou: false }
   const visivel = (el) => {
     if (el.closest('.ms-sr, .sr, .ms-sprite, [hidden]')) return false
+    // FIX-IB5/REV18-01: conteúdo dentro de <details> fechado (ex.: «Mais opções» do
+    // editor de nota, seções do editor de ficha) continua com getBoundingClientRect,
+    // mas não é renderizado — sem checkVisibility() ele virava «último elemento»
+    // fantasma e reprovava a tela por um bottom que o scroller não tem.
+    if (typeof el.checkVisibility === 'function' && !el.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true })) return false
     const r = el.getBoundingClientRect()
     if (r.width < 1 || r.height < 1) return false
     const s = getComputedStyle(el)
@@ -178,7 +204,58 @@ async function prepararCenario(request, state) {
     const put = await request.put(`${state.baseURL}/api/characters/${fid}/sheet`, { headers: h, data: { sheet, expectedUpdatedAt: (await criada.json()).character.updatedAt } })
     expect([200, 409], await put.text()).toContain(put.status())
   } catch (e) { console.warn('[ib5] seed ficha falhou:', e.message) }
-  return { gm, cid, fid, ids }
+  // FIX-IB5/REV18-01: ids para as telas de detalhe/edição do caderno e da biblioteca
+  // (sessão, nota vinculada à sessão e NPC próprio compartilhado com a mesa).
+  let sid = null
+  let notaNid = null
+  let npcNid = null
+  try {
+    const ses = await request.post(`${state.baseURL}/api/campaigns/${cid}/sessions`, {
+      headers: h,
+      data: {
+        title: 'Sessão Rolagem — a cripta do norte',
+        date: '2026-12-30',
+        summary: Array.from({ length: 6 }, (_, i) => `Ato ${i + 1}: o grupo atravessa o corredor alagado da cripta, ouve passos na escuridão e encontra uma porta selada com runas antigas.`).join('\n\n'),
+        requestId: `rol-ses-${tag}`,
+      },
+    })
+    if (ses.status() === 201) sid = (await ses.json()).session.id
+    else console.warn('[ib5] seed sessão:', ses.status(), await ses.text())
+    const nota = await request.post(`${state.baseURL}/api/campaigns/${cid}/notes`, {
+      headers: h,
+      data: {
+        title: 'Nota Rolagem — segredo da cripta',
+        body: Array.from({ length: 8 }, (_, i) => `Parágrafo ${i + 1}: a nota longa do mestre sobre a cripta, com pistas, armadilhas e o nome verdadeiro do vilão que o grupo ainda não descobriu.`).join('\n\n'),
+        visibility: 'public',
+        sessionId: sid,
+        tags: ['rolagem', 'cripta'],
+        requestId: `rol-nota-${tag}`,
+      },
+    })
+    if (nota.status() === 201) notaNid = (await nota.json()).note.id
+    else console.warn('[ib5] seed nota:', nota.status(), await nota.text())
+    const npc = await request.post(`${state.baseURL}/api/statblocks`, {
+      headers: h,
+      data: {
+        requestId: `rol-npc-${tag}`,
+        statblock: {
+          schemaVersion: 1, name: 'Aranha da Cripta', description: 'NPC de rolagem criado pelo seed do spec 16.',
+          ac: 12, hp: 7, hitDice: '2d8', speed: '9 m',
+          abilities: { str: 10, dex: 14, con: 10, int: 4, wis: 10, cha: 6 },
+          savingThrows: '', skills: '', senses: '', languages: '', challengeRating: '1/4',
+          traits: [], actions: [], reactions: [], legendaryActions: [], spellcasting: '', privateNotes: '', tags: ['cripta'],
+        },
+      },
+    })
+    if (npc.status() === 201) {
+      npcNid = (await npc.json()).statblock.id
+      const share = await request.put(`${state.baseURL}/api/campaigns/${cid}/statblocks/${npcNid}/share`, {
+        headers: h, data: { fields: ['name', 'tags'] },
+      })
+      if (!share.ok()) console.warn('[ib5] share NPC:', share.status(), await share.text())
+    } else console.warn('[ib5] seed NPC:', npc.status(), await npc.text())
+  } catch (e) { console.warn('[ib5] seed caderno/biblioteca falhou:', e.message) }
+  return { gm, cid, fid, ids, sid, notaNid, npcNid }
 }
 
 function rotasDe(cen, state) {
@@ -189,7 +266,9 @@ function rotasDe(cen, state) {
       ['/', '/'],
       ['/entrar', '/entrar'],
       ['/criar-conta', '/criar-conta'],
+      ['/criar-conta/enviado', '/criar-conta/enviado'],
       ['/esqueci-senha', '/esqueci-senha'],
+      ['/esqueci-senha/enviado', '/esqueci-senha/enviado'],
       ['/confirmar-email', '/confirmar-email?token=invalido'],
       ['/redefinir-senha', '/redefinir-senha?token=invalido'],
       ['/licenca', '/licenca'],
@@ -212,13 +291,25 @@ function rotasDe(cen, state) {
       ['/c/:id/ficha', c('/ficha')],
       ['/c/:id/ficha/:fid', cen.fid ? c('/ficha/' + cen.fid) : null],
       ['/c/:id/ficha/novo', c('/ficha/novo')],
+      ['/c/:id/ficha/:fid/editar', cen.fid ? c('/ficha/' + cen.fid + '/editar') : null],
       ['/c/:id/combate', c('/combate')],
+      ['/c/:id/combate/iniciar', c('/combate/iniciar')],
       ['/c/:id/caderno (notas)', c('/caderno')],
+      ['/c/:id/caderno/notas/nova', c('/caderno/notas/nova')],
+      ['/c/:id/caderno/notas/:nid', cen.notaNid ? c('/caderno/notas/' + cen.notaNid) : null],
+      ['/c/:id/caderno/notas/:nid/editar', cen.notaNid ? c('/caderno/notas/' + cen.notaNid + '/editar') : null],
       ['/c/:id/caderno/sessoes', c('/caderno/sessoes')],
       ['/c/:id/caderno/sessoes/nova', c('/caderno/sessoes/nova')],
+      ['/c/:id/caderno/sessoes/:sid', cen.sid ? c('/caderno/sessoes/' + cen.sid) : null],
+      ['/c/:id/caderno/sessoes/:sid/editar', cen.sid ? c('/caderno/sessoes/' + cen.sid + '/editar') : null],
       ['/c/:id/biblioteca', c('/biblioteca')],
+      ['/c/:id/biblioteca/catalogo/:tipo/:slug', c('/biblioteca/catalogo/monsters/aboleth')],
       ['/c/:id/biblioteca/npcs-da-mesa', c('/biblioteca/npcs-da-mesa')],
+      ['/c/:id/biblioteca/npcs-da-mesa/:nid', cen.npcNid ? c('/biblioteca/npcs-da-mesa/' + cen.npcNid) : null],
       ['/c/:id/biblioteca/minha', c('/biblioteca/minha')],
+      ['/c/:id/biblioteca/minha/novo', c('/biblioteca/minha/novo')],
+      ['/c/:id/biblioteca/minha/:nid', cen.npcNid ? c('/biblioteca/minha/' + cen.npcNid) : null],
+      ['/c/:id/biblioteca/minha/:nid/editar', cen.npcNid ? c('/biblioteca/minha/' + cen.npcNid + '/editar') : null],
       ['/c/:id/campanha (Membros)', c('/campanha')],
       ['/c/:id/campanha/convites', c('/campanha/convites')],
       ['/c/:id/campanha/ajustes', c('/campanha/ajustes')],
@@ -228,7 +319,9 @@ function rotasDe(cen, state) {
       ['/conta (jogador)', '/conta'],
       ['/campanhas (jogador)', '/campanhas'],
       ['/c/:id/mesa (jogador)', cb('/mesa')],
-      ['/c/:id/ficha (jogador)', cb('/ficha')],
+      // FIX-IB5/REV18-01: `/c/:id/ficha` do jogador com 1 ficha é redirect para
+      // `/c/:id/ficha/:fid` (Ficha.jsx:26) — a linha mede o destino real, sem duplicar.
+      ['/c/:id/ficha/:fid (jogador)', state.characterId ? cb('/ficha/' + state.characterId) : cb('/ficha')],
       ['/c/:id/combate (jogador)', cb('/combate')],
       ['/c/:id/caderno (jogador)', cb('/caderno')],
       ['/c/:id/biblioteca (jogador)', cb('/biblioteca')],
@@ -240,13 +333,13 @@ function rotasDe(cen, state) {
 }
 
 /* ---------------------------------------------------------------- varredura */
-test.describe('IB5 · rolagem em todas as telas', () => {
+test.describe('IB5 · rolagem das telas (48 padrões renderizáveis + 2 redirects de router.js)', () => {
   test('varredura rota × viewport × tema (360×800 e 1280×720)', async ({ browser, request, state }, testInfo) => {
-    test.setTimeout(600_000)
+    test.setTimeout(900_000)
     const projeto = testInfo.project.name
+    limparProjeto(projeto, 'sweep')
     const cen = await prepararCenario(request, state)
     const rotas = rotasDe(cen, state)
-    if (!existsSync(OUT_DIR)) mkdirSync(OUT_DIR, { recursive: true })
     const falhas = []
     const atores = [
       ['anon', null],
@@ -274,9 +367,15 @@ test.describe('IB5 · rolagem em todas as telas', () => {
             await irSpa(page, path)
           }
           const temaAgora = await page.evaluate(() => document.documentElement.getAttribute('data-tema') || 'escuro')
+          // R-06: a rota nova começa no topo do scroller do shell (antes de medir/rolar)
+          const scrollInicial = await page.evaluate(() => {
+            const m = document.querySelector('main#conteudo')
+            return m ? Math.round(m.scrollTop) : 0
+          })
+          if (i > 0 && scrollInicial !== 0) falhas.push(`${projeto} ${temaAgora} ${ator} ${nome} (${path}): herda scrollTop=${scrollInicial} da tela anterior`)
           const m = await page.evaluate(medirNoNavegador)
           const urlFinal = await page.evaluate(() => location.pathname + location.search)
-          const linha = { projeto, tema: temaAgora, ator, nome, path, urlFinal, ...m }
+          const linha = { run: RUN, ts: new Date().toISOString(), projeto, tema: temaAgora, ator, nome, path, urlFinal, scrollInicial, ...m }
           appendFileSync(OUT_JSONL, JSON.stringify(linha) + '\n')
           console.log('IB5ROLO ' + JSON.stringify({ p: projeto, tema: temaAgora, ator, nome, ok: m.ok, sh: m.scrollers[0]?.sh ?? m.mainSh, ch: m.scrollers[0]?.ch ?? m.mainCh, estourou: m.estourou, falhas: m.falhas }))
           if (!m.ok) falhas.push(`${projeto} ${temaAgora} ${ator} ${nome} (${path} → ${urlFinal}): ${m.falhas.join(' | ')}`)
@@ -290,7 +389,7 @@ test.describe('IB5 · rolagem em todas as telas', () => {
   test('acessibilidade /conta: skip-link → #conteudo focável, h1 com foco visível, Tab até o último controle', async ({ browser, request, state }, testInfo) => {
     test.setTimeout(120_000)
     const conta = await criarContaVerificada(request, state, { email: `rol-tab-${Date.now()}@e2e.local`, name: 'Conta Tab' })
-    if (!existsSync(OUT_DIR)) mkdirSync(OUT_DIR, { recursive: true })
+    limparProjeto(testInfo.project.name, 'a11y')
     for (const tema of ['escuro', 'claro']) {
       const ctx = await browser.newContext({ baseURL: state.baseURL, serviceWorkers: 'block', viewport: testInfo.project.use.viewport, isMobile: testInfo.project.name.startsWith('mobile'), hasTouch: testInfo.project.name.startsWith('mobile') })
       await ctx.addCookies([{ name: 'mestral_sid', value: conta.cookie.split('=')[1], url: state.baseURL }])
@@ -304,11 +403,22 @@ test.describe('IB5 · rolagem em todas as telas', () => {
       const link = await page.evaluate(() => {
         const m = document.querySelector('main#conteudo')
         const l = document.querySelector('.ms-skip-link')
-        return { mainTab: m?.getAttribute('tabindex'), skipHref: l?.getAttribute('href'), h1FocoVisivel: document.querySelector('h1')?.matches(':focus-visible') }
+        const h1 = document.querySelector('h1')
+        const s = h1 ? getComputedStyle(h1) : null
+        return {
+          mainTab: m?.getAttribute('tabindex'), skipHref: l?.getAttribute('href'),
+          h1FocoVisivel: h1?.matches(':focus-visible'),
+          h1Outline: s ? s.outlineStyle + ' ' + s.outlineWidth : '',
+          h1Focado: document.activeElement === h1,
+        }
       })
       expect(link.mainTab, '#conteudo precisa de tabindex=-1').toBe('-1')
       expect(link.skipHref).toBe('#conteudo')
-      expect(link.h1FocoVisivel, 'foco programático do h1 no load não pinta anel').toBe(false)
+      expect(link.h1Focado, 'o h1 recebe o foco no load (anúncio do leitor de tela)').toBe(true)
+      // FIX-IB5/REV18-05: o anel no load não é controlado por opção de focus(); ele
+      // segue a heurística de modalidade (:focus-visible). O contrato é: sem
+      // :focus-visible não há anel; com :focus-visible o anel aparece.
+      expect(link.h1Outline.startsWith('none'), 'anel do h1 no load deve ser exatamente o de :focus-visible (' + link.h1Outline + ')').toBe(!link.h1FocoVisivel)
       // caminho real de teclado: o h1 recebe o foco no load; Shift+Tab volta pelo DOM até o skip-link
       await page.evaluate(() => { document.querySelector('.ms-auth__titulo').focus() })
       let primeiro = { cls: '' }
@@ -341,7 +451,10 @@ test.describe('IB5 · rolagem em todas as telas', () => {
         return { focoVisivel: el.matches(':focus-visible'), outline: s.outlineStyle + ' ' + s.outlineWidth, focado: document.activeElement === el }
       })
       expect(h1.focado).toBe(true)
-      if (h1.focoVisivel) expect(h1.outline.startsWith('none'), 'h1 com :focus-visible precisa de outline visível: ' + h1.outline).toBe(false)
+      // FIX-IB5/REV18-02: asserção estrita — se :focus-visible deixar de casar no
+      // teclado, o teste falha (antes era `if (h1.focoVisivel) expect(...)`).
+      expect(h1.focoVisivel, 'h1 precisa casar :focus-visible no teclado').toBe(true)
+      expect(h1.outline.startsWith('none'), 'h1 com :focus-visible precisa de outline visível: ' + h1.outline).toBe(false)
 
       // Tab até o último controle: rola o scroller e mantém o foco dentro da área visível
       await page.evaluate(() => { const el = document.querySelector('.ms-auth__titulo'); el.focus(); })
@@ -364,7 +477,9 @@ test.describe('IB5 · rolagem em todas as telas', () => {
         })
         if (!f) continue
         vistos.push(f)
-        if (/Termos de Serviço|Minhas campanhas/i.test(f.txt) && f.topScroller > 0) chegouUltimo = true
+        // FIX-IB5/REV18-02: «Minhas campanhas» é o ÚLTIMO focável (Conta.jsx:144);
+        // «Termos de Serviço» é o penúltimo e parava o teste cedo demais.
+        if (/Minhas campanhas/i.test(f.txt) && f.topScroller > 0) chegouUltimo = true
         expect(f.dentro, `foco fora da área visível (${tema} ${f.txt})`).toBe(true)
         if (chegouUltimo) break
       }
@@ -373,7 +488,7 @@ test.describe('IB5 · rolagem em todas as telas', () => {
         const m = document.querySelector('.ms-auth__principal')
         return { sh: m.scrollHeight, ch: m.clientHeight, top: m.scrollTop, skipMainTab: document.querySelector('main#conteudo').getAttribute('tabindex') }
       })
-      appendFileSync(OUT_JSONL, JSON.stringify({ tipo: 'a11y', projeto: testInfo.project.name, tema, rota: '/conta', skipLinkFoco: alvo, h1, h1AnelNoLoad: link.h1FocoVisivel, tabAteRodape: true, scroll: sc }) + '\n')
+      appendFileSync(OUT_JSONL, JSON.stringify({ run: RUN, ts: new Date().toISOString(), tipo: 'a11y', projeto: testInfo.project.name, tema, rota: '/conta', skipLinkFoco: alvo, h1, h1AnelNoLoad: link.h1FocoVisivel, tabAteRodape: true, scroll: sc }) + '\n')
       console.log('IB5A11Y ' + JSON.stringify({ p: testInfo.project.name, tema, alvo, h1, sc }))
       await ctx.close()
     }

@@ -10,9 +10,12 @@ export function AuthShell({ kicker, titulo, apoio, children, rodape = true, larg
   useEffect(() => {
     const el = h1Ref.current
     if (el && typeof el.focus === 'function') {
-      /* IB5/REV16-06: foco programático para leitor de tela não pinta anel no
-         título; quando o foco vem do teclado (:focus-visible) o outline aparece. */
-      try { el.focus({ preventScroll: true, focusVisible: false }) } catch { /* ignora */ }
+      /* IB5/REV16-06 + FIX-IB5/REV18-05: foco programático no h1 para o leitor de
+         tela anunciar a tela. Se o anel aparece no load depende da heurística de
+         modalidade do navegador (não de `focusVisible` em focus(), que é opção
+         experimental sem efeito neste Chromium); `:focus-visible` em auth.css
+         garante o anel quando o foco vem do teclado. */
+      try { el.focus({ preventScroll: true }) } catch { /* ignora */ }
     }
   }, [titulo])
   return (

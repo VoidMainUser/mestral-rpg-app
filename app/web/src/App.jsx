@@ -161,6 +161,10 @@ export function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0)
+    // FIX-IB5/REV18-01 (R-06): zerar o scroller do shell ao trocar de rota. Telas
+    // irmãs que reutilizam o mesmo componente (ex.: /caderno/notas/:nid →
+    // /caderno/notas/:nid/editar, mesma key) não remontam e herdavam o scrollTop.
+    document.querySelectorAll('main#conteudo').forEach((el) => { el.scrollTop = 0 })
     const feed = document.getElementById('feed-mesa')
     if (feed) feed.scrollTop = feed.scrollHeight
     const titulos = {

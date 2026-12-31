@@ -52,6 +52,27 @@ describe('IB5 — contrato de rolagem dos shells', () => {
     expect(bloco(appCss, '.mesa-feed')).toMatch(/overflow-y:\s*auto/)
   })
 
+  it('FIX-IB5/REV18-04: o AuthShell soma as safe-areas (topo no cabeçalho, rodapé no scroller e no @container)', () => {
+    const topo = bloco(authCss, '.ms-auth-topo')
+    expect(topo).toMatch(/env\(safe-area-inset-top/)
+    const principal = bloco(authCss, '.ms-auth__principal')
+    expect(principal).toMatch(/env\(safe-area-inset-bottom/)
+    // o bloco @container também precisa somar a safe-area inferior
+    const container = authCss.slice(authCss.indexOf('@container (min-width: 720px)'))
+    expect(container).toMatch(/\.ms-auth__principal\{[^}]*env\(safe-area-inset-bottom/)
+  })
+
+  it('FIX-IB5/REV18-05: o foco do h1 no load não usa a opção experimental focusVisible', () => {
+    const authSrc = readFileSync(resolve(WEB, 'src/components/auth.jsx'), 'utf8')
+    expect(authSrc).not.toMatch(/focusVisible\s*:/)
+    expect(authSrc).toMatch(/preventScroll:\s*true/)
+  })
+
+  it('FIX-IB5/REV18-01 (R-06): trocar de rota zera o scrollTop do scroller do shell', () => {
+    const appSrc = readFileSync(resolve(WEB, 'src/App.jsx'), 'utf8')
+    expect(appSrc).toMatch(/querySelectorAll\('main#conteudo'\)[\s\S]{0,120}scrollTop\s*=\s*0/)
+  })
+
   it('R14/REV16-06: alvo do skip-link é focável e o h1 não esconde o foco no teclado', () => {
     const { container } = render(
       <AuthShell titulo="Sua conta">
