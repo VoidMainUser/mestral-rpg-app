@@ -46,8 +46,8 @@
 - **Dono:** ui (DS/landing) · ux (AC-001).
 
 **REV8-06 · Polimento · Dono: frontend**
-- **Evidência:** no carregamento do wireframe em Chromium (1280×720, tema escuro), o console registrou **1 erro** («Failed to load resource: …404») — os demais artefatos (DS, mockups, protótipo nas rotas CM) tiveram **0** erros de console/página na mesma medição. Não isolei a URL do recurso (o probe registrou só o texto), então não afirmo que é favicon: é resíduo a identificar, não regressão funcional (95 telas/190 quadros renderizam, 0 `undefined`).
-- **Correção mínima:** reproduzir com Network aberto no `04`, nomear o recurso 404 e corrigir o caminho/placeholder (se for o favicon vazio que o AC-023 admite, declarar `data:` como nos demais heads). Registrar o resultado na evidência do FIX.
+- **Evidência:** no carregamento do wireframe em Chromium (1280×720, tema escuro), o console registrou **1 erro** («Failed to load resource: …404») — os demais artefatos (DS, mockups, protótipo nas rotas CM) tiveram **0** erros de console/página na mesma medição. O recurso foi identificado no log do servidor local do probe: **`/favicon.ico`** — o head do `04` não declara o `<link rel="icon" href="data:…">` vazio que os demais heads trazem, então o navegador pede o favicon na raiz e recebe 404. Não é regressão funcional (95 telas/190 quadros renderizam, 0 `undefined`).
+- **Correção mínima:** declarar o favicon `data:` vazio no head do wireframe (mesmo literal dos outros três artefatos). Registrar o resultado na evidência do FIX.
 - **Dono:** frontend.
 
 ## 3 · O que entrou certo (não reabrir)
@@ -63,7 +63,7 @@
 ## 4 · HEAD revisado e o que não foi verificado
 
 - **HEAD:** `db9924e` («docs(ux): minha conta, membros e sessao expirada nos artefatos») — o commit do M3, filho de `3c725c6` (R6b/FIX7). Árvore limpa exceto `.tmp-p3-pyramid/` untracked de terceiro (não tocado). O filho **X** (`t_da12cb56`) depende deste card e é o destino natural do REV8-01 (incl. `ux\02:800,811-812`) e do REV8-03.
-- **Não verificado:** leitor de tela real (NVDA/JAWS/VoiceOver/TalkBack) — `aria-describedby`/`role=status` conferidos no DOM e por teclado, sem AT; Safari/iOS, Firefox, zoom 200% e alto contraste do Windows (só Chromium); contraste pixel a pixel dos 232 quadros dos mockups e dos palcos do DS além das páginas medidas aqui (os números 88 pares/59 alvos do DS e 26 quadros CM dos mockups são os da evidência do M3, conferidos por contagem/presença, não remedidos nó a nó); acerto fino de dobras em 360 (h1/1ª ação) tela a tela — conferi overflow/alvos/títulos/foco nas rotas CM do protótipo; rede real (`401`/`4401`/`409`/`429` de servidor, callback Google/`voltar`, `set-password` do U4), validadores externos de OG e `<head>` servido em produção — são U4/U5/U6, e o protótipo simula sucesso local; a URL exata do 404 de console do REV8-06 (registrado o erro, não o recurso).
+- **Não verificado:** leitor de tela real (NVDA/JAWS/VoiceOver/TalkBack) — `aria-describedby`/`role=status` conferidos no DOM e por teclado, sem AT; Safari/iOS, Firefox, zoom 200% e alto contraste do Windows (só Chromium); contraste pixel a pixel dos 232 quadros dos mockups e dos palcos do DS além das páginas medidas aqui (os números 88 pares/59 alvos do DS e 26 quadros CM dos mockups são os da evidência do M3, conferidos por contagem/presença, não remedidos nó a nó); acerto fino de dobras em 360 (h1/1ª ação) tela a tela — conferi overflow/alvos/títulos/foco nas rotas CM do protótipo; rede real (`401`/`4401`/`409`/`429` de servidor, callback Google/`voltar`, `set-password` do U4), validadores externos de OG e `<head>` servido em produção — são U4/U5/U6, e o protótipo simula sucesso local.
 
 SOURCES (NAVEGAÇÃO — REVISÃO)
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-fase-b\conta-membros-artefatos.md
