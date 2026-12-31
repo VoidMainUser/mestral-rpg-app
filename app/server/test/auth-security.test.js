@@ -16,7 +16,7 @@ describe('auth, sessao, CSRF/Origin e headers de seguranca', () => {
     const body = res.json()
     expect(body.status).toBe('ok')
     expect(body.db).toEqual({ ok: true, readonly: false, writable: true })
-    expect(body.schemaVersion).toBe('013-death-save-events.sql')
+    expect(body.schemaVersion).toBe('014-auth-v2.sql')
     expect(typeof body.rssMb).toBe('number')
     expect(res.headers['cache-control']).toBe('no-store')
     expect(res.headers['x-content-type-options']).toBe('nosniff')
@@ -38,7 +38,10 @@ describe('auth, sessao, CSRF/Origin e headers de seguranca', () => {
 
   it('setup: 201 + cookie httpOnly/SameSite=Lax; segundo setup 409; status e me', async () => {
     const before = await ctx.app.inject({ method: 'GET', url: '/api/auth/status' })
-    expect(before.json()).toEqual({ setupRequired: true })
+    expect(before.json()).toEqual({
+      setupRequired: true,
+      providers: { google: false, email: false },
+    })
 
     const setup = await ctx.app.inject({
       method: 'POST',
@@ -63,12 +66,17 @@ describe('auth, sessao, CSRF/Origin e headers de seguranca', () => {
     expect(again.json().error).toBe('setup_closed')
 
     const status = await ctx.app.inject({ method: 'GET', url: '/api/auth/status' })
-    expect(status.json()).toEqual({ setupRequired: false })
+    expect(status.json()).toEqual({
+      setupRequired: false,
+      providers: { google: false, email: false },
+    })
 
     const cookie = setCookie.split(';')[0]
     const me = await ctx.app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie } })
     expect(me.statusCode).toBe(200)
     expect(me.json().user.name).toBe('Mestre')
+    expect(me.json().user).toMatchObject({ hasPassword: true, hasGoogle: false })
+    expect(me.json().user).not.toHaveProperty('role')
 
     const noAuth = await ctx.app.inject({ method: 'GET', url: '/api/auth/me' })
     expect(noAuth.statusCode).toBe(401)

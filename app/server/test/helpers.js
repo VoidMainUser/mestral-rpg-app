@@ -8,11 +8,11 @@ import { buildApp } from '../src/app.js'
 import { createSession } from '../src/auth.js'
 import { defaultSheet } from '../src/sheet-schema.js'
 
-export async function createTestContext({ env = {}, rng } = {}) {
+export async function createTestContext({ env = {}, rng, googleVerifier, mailer } = {}) {
   const dataDir = mkdtempSync(join(tmpdir(), 'mestral-test-'))
   const config = loadConfig({ DATA_DIR: dataDir, NODE_ENV: 'test', ...env })
   const db = openDb(config.dbPath)
-  const app = await buildApp({ db, config, logger: null, rng })
+  const app = await buildApp({ db, config, logger: null, rng, googleVerifier, mailer })
   await app.ready()
   return {
     dataDir,
@@ -39,9 +39,35 @@ export function seedUser(db, { email = `u-${randomUUID()}@example.com`, name = '
   const id = randomUUID()
   const createdAt = new Date().toISOString()
   db.prepare(
-    'INSERT INTO users (id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)',
-  ).run(id, email.toLowerCase(), name, 'not-a-real-hash', createdAt)
+    `INSERT INTO users (id, email, name, password_hash, email_verified_at, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+  ).run(id, email.toLowerCase(), name, 'not-a-real-hash', createdAt, createdAt)
   return { id, email: email.toLowerCase(), name }
+}
+
+// Auth v2: os e-mails de registro/forgot são agendados com setImmediate; este
+// helper espera o outbox do mailer stub processar o que foi enfileirado.
+export async function flushMails() {
+  await new Promise((resolve) => setImmediate(resolve))
+  await new Promise((resolve) => setImmediate(resolve))
+}
+
+export function outbox(app) {
+  return app.mailer?.outbox?.() ?? []
+}
+
+export function lastMailTo(app, email) {
+  const messages = outbox(app).filter((m) => m.to === email)
+  return messages[messages.length - 1] ?? null
+}
+
+export function extractToken(mail, pattern = /[?&]token=([A-Za-z0-9_-]+)/) {
+  const match = pattern.exec(mail?.text ?? '')
+  return match ? match[1] : null
+}
+
+export function extractInviteToken(mail) {
+  return extractToken(mail, /\/convite\/([A-Za-z0-9_-]+)/)
 }
 
 export function sessionFor(db, userId) {

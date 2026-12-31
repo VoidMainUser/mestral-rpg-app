@@ -4,7 +4,9 @@ import { searchCatalog } from '../src/catalog.js'
 import {
   authHeaders,
   createTestContext,
+  extractInviteToken,
   jsonHeaders,
+  outbox,
   seedCampaign,
   seedCharacter,
   seedUser,
@@ -18,7 +20,12 @@ describe('cobertura das rotas herdadas restantes (sucesso + erro)', () => {
   let campaignId
 
   beforeAll(async () => {
-    ctx = await createTestContext()
+    ctx = await createTestContext({
+      env: {
+        MAIL_FROM: 'Mestral RPG <nao-responda@mestral-rpg.com.br>',
+        MAIL_LINK_BASE: 'https://mestral-rpg.com.br',
+      },
+    })
     gm = seedUser(ctx.db, { name: 'GM' })
     p1 = seedUser(ctx.db, { name: 'P1' })
     outsider = seedUser(ctx.db, { name: 'Fora' })
@@ -81,39 +88,79 @@ describe('cobertura das rotas herdadas restantes (sucesso + erro)', () => {
   })
 
   it('convites: lista/revoga/previa/aceite (novo usuario, email_taken e erros)', async () => {
+    const email1 = 'convite-1@example.com'
     const created = await call('POST', `/api/campaigns/${campaignId}/invites`, gmTok, {
-      expiresInHours: 24,
+      email: 'Convite-1@Example.com',
+      note: 'Bruno',
+      expiresInDays: 2,
       requestId: 'inv-idem-1',
     })
     expect(created.statusCode).toBe(201)
     const invite = created.json().invite
     expect(invite.role).toBe('player')
-    expect(invite.token).toBeTruthy()
+    expect(invite.email).toBe(email1)
+    expect(invite.note).toBe('Bruno')
+    expect(invite.status).toBe('pending')
+    // DI-01: o token NÃO volta na resposta — só no e-mail (mailer stub)
+    expect(invite.token).toBeUndefined()
+    expect(invite.emailSent).toBe(true)
+    const mail1 = outbox(ctx.app).filter((m) => m.to === email1).pop()
+    expect(mail1.subject).toContain('convidou você para a mesa «Mesa Cobertura»')
+    expect(mail1.text).toContain('https://')
+    const token1 = extractInviteToken(mail1)
+    expect(token1).toBeTruthy()
+
+    // retry idempotente (mesmo requestId) → 200, mesmo convite, sem novo e-mail
+    const mailsBefore = outbox(ctx.app).length
     const retry = await call('POST', `/api/campaigns/${campaignId}/invites`, gmTok, {
-      expiresInHours: 24,
+      email: email1,
       requestId: 'inv-idem-1',
     })
     expect(retry.statusCode).toBe(200)
     expect(retry.json().invite.id).toBe(invite.id)
-    expect(retry.json().invite.token).toBeNull()
+    expect(retry.json().emailSent).toBe(false)
+    expect(outbox(ctx.app).length).toBe(mailsBefore)
+
+    // mesmo e-mail pendente → 200 duplicate:true sem e-mail novo
+    const dup = await call('POST', `/api/campaigns/${campaignId}/invites`, gmTok, {
+      email: email1,
+    })
+    expect(dup.statusCode).toBe(200)
+    expect(dup.json().duplicate).toBe(true)
+    expect(dup.json().invite.id).toBe(invite.id)
 
     const list = await call('GET', `/api/campaigns/${campaignId}/invites`, gmTok)
     expect(list.statusCode).toBe(200)
-    expect(list.json().invites.some((i) => i.id === invite.id)).toBe(true)
+    expect(list.json().invites.some((i) => i.id === invite.id && i.status === 'pending')).toBe(true)
     expect((await call('GET', `/api/campaigns/${campaignId}/invites`, p1Tok)).statusCode).toBe(403)
 
     const revoke = await call('DELETE', `/api/campaigns/${campaignId}/invites/${invite.id}`, gmTok)
     expect(revoke.statusCode).toBe(204)
-    const afterRevoke = await call('GET', `/api/invites/${invite.token}`, null)
+    const afterRevoke = await call('GET', `/api/invites/${token1}`, null)
     expect(afterRevoke.statusCode).toBe(404)
     expect(afterRevoke.json().error).toBe('invite_invalid')
     expect((await call('DELETE', `/api/campaigns/${campaignId}/invites/nao-existe`, gmTok)).statusCode).toBe(404)
 
-    const second = await call('POST', `/api/campaigns/${campaignId}/invites`, gmTok, {})
-    const token = second.json().invite.token
+    const second = await call('POST', `/api/campaigns/${campaignId}/invites`, gmTok, {
+      email: 'convite-2@example.com',
+    })
+    expect(second.statusCode).toBe(201)
+    const token = extractInviteToken(
+      outbox(ctx.app).filter((m) => m.to === 'convite-2@example.com').pop(),
+    )
+    expect(token).toBeTruthy()
     const preview = await call('GET', `/api/invites/${token}`, null)
     expect(preview.statusCode).toBe(200)
-    expect(preview.json()).toMatchObject({ campaignName: 'Mesa Cobertura', role: 'player' })
+    expect(preview.json()).toMatchObject({
+      campaignName: 'Mesa Cobertura',
+      role: 'player',
+      inviterName: 'GM',
+      emailMasked: 'c•••@example.com',
+      legacyLinkOnly: false,
+      sessionEmailMatches: null,
+      alreadyMember: null,
+      campaignId: null,
+    })
 
     const badAccept = await call('POST', `/api/invites/${token}/accept`, null, {
       email: 'nao-e-email',
@@ -140,6 +187,7 @@ describe('cobertura das rotas herdadas restantes (sucesso + erro)', () => {
     expect(accept.json().campaignId).toBe(campaignId)
     expect(accept.headers['set-cookie']).toContain('mestral_sid=')
     expect(accept.json().user.email).toContain('@example.com')
+    expect(accept.json().user).toMatchObject({ hasPassword: true, hasGoogle: false })
 
     const invalidToken = await call('POST', '/api/invites/invalido/accept', null, {
       email: 'x@example.com',

@@ -5,7 +5,9 @@ import {
   addMember,
   authHeaders,
   createTestContext,
+  extractInviteToken,
   jsonHeaders,
+  outbox,
   seedCampaign,
   seedCharacter,
   seedUser,
@@ -40,7 +42,9 @@ describe('Fase B: aceite de convite com conta existente (/join) e remocao de ret
   let campaignId
 
   beforeAll(async () => {
-    ctx = await createTestContext()
+    ctx = await createTestContext({
+      env: { MAIL_FROM: 'Mestral RPG <nao-responda@mestral-rpg.com.br>' },
+    })
     gm = seedUser(ctx.db, { name: 'GM' })
     p1 = seedUser(ctx.db, { name: 'P1' })
     p2 = seedUser(ctx.db, { name: 'P2' })
@@ -56,15 +60,23 @@ describe('Fase B: aceite de convite com conta existente (/join) e remocao de ret
     await ctx.cleanup()
   })
 
+  let inviteSeq = 0
   async function createInvite() {
+    inviteSeq += 1
+    const email = `convite-${inviteSeq}@example.com`
     const res = await ctx.app.inject({
       method: 'POST',
       url: `/api/campaigns/${campaignId}/invites`,
       headers: jsonHeaders(gmTok),
-      payload: {},
+      payload: { email },
     })
     expect(res.statusCode).toBe(201)
-    return res.json().invite
+    const invite = res.json().invite
+    // O token NÃO vai na resposta (DI-01): lê do mailer stub (link do e-mail).
+    const mail = outbox(ctx.app).filter((m) => m.to === email).pop()
+    const token = extractInviteToken(mail)
+    expect(token).toBeTruthy()
+    return { ...invite, token }
   }
 
   it('join: 401 sem sessao, 404 invite invalido, 200 cria membership e consome o convite sem evento', async () => {

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { createTestContext, jsonHeaders } from './helpers.js'
+import { createTestContext, extractInviteToken, jsonHeaders, outbox } from './helpers.js'
 
 describe('S-05/BF: health/metrics com cache e limite por IP', () => {
   it('cacheia o probe de escrita e aplica 429 + Retry-After na cota por IP', async () => {
@@ -9,7 +9,7 @@ describe('S-05/BF: health/metrics com cache e limite por IP', () => {
     try {
       const first = await ctx.app.inject({ method: 'GET', url: '/api/health' })
       expect(first.statusCode).toBe(200)
-      expect(first.json().schemaVersion).toBe('013-death-save-events.sql')
+      expect(first.json().schemaVersion).toBe('014-auth-v2.sql')
 
       // muda o banco: o cache de 60s mantém o valor antigo (prova o cache)
       ctx.db
@@ -17,7 +17,7 @@ describe('S-05/BF: health/metrics com cache e limite por IP', () => {
         .run(new Date().toISOString())
       const second = await ctx.app.inject({ method: 'GET', url: '/api/health' })
       expect(second.statusCode).toBe(200)
-      expect(second.json().schemaVersion).toBe('013-death-save-events.sql')
+      expect(second.json().schemaVersion).toBe('014-auth-v2.sql')
 
       const third = await ctx.app.inject({ method: 'GET', url: '/api/health' })
       expect(third.statusCode).toBe(200)
@@ -46,7 +46,7 @@ describe('S-05/BF: health/metrics com cache e limite por IP', () => {
     const ctx = await createTestContext({ env: { HEALTH_CACHE_MS: '0' } })
     try {
       const first = await ctx.app.inject({ method: 'GET', url: '/api/health' })
-      expect(first.json().schemaVersion).toBe('013-death-save-events.sql')
+      expect(first.json().schemaVersion).toBe('014-auth-v2.sql')
       ctx.db
         .prepare("INSERT INTO schema_migrations (name, applied_at) VALUES ('999-sem-cache.sql', ?)")
         .run(new Date().toISOString())
@@ -61,7 +61,9 @@ describe('S-05/BF: health/metrics com cache e limite por IP', () => {
 describe('S-09/BF: schemas Zod estritos rejeitam chave extra com 400', () => {
   let ctx
   beforeAll(async () => {
-    ctx = await createTestContext()
+    ctx = await createTestContext({
+      env: { MAIL_FROM: 'Mestral RPG <nao-responda@mestral-rpg.com.br>' },
+    })
   })
   afterAll(async () => {
     await ctx.cleanup()
@@ -150,10 +152,13 @@ describe('S-09/BF: schemas Zod estritos rejeitam chave extra com 400', () => {
       method: 'POST',
       url: `/api/campaigns/${cid}/invites`,
       headers: jsonHeaders(null, auth),
-      payload: {},
+      payload: { email: 'convidado@example.com' },
     })
     expect(invite.statusCode).toBe(201)
-    const token = invite.json().invite.token
+    expect(invite.json().invite).not.toHaveProperty('token')
+    const mail = outbox(ctx.app).filter((m) => m.to === 'convidado@example.com').pop()
+    const token = extractInviteToken(mail)
+    expect(token).toBeTruthy()
 
     const acceptBad = await ctx.app.inject({
       method: 'POST',

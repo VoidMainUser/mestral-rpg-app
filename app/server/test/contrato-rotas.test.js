@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createTestContext } from './helpers.js'
 
-// 75 rotas do contrato-api.md §2 (69 herdadas) + §3 (6 novas).
+// 87 rotas HTTP registradas no Fastify (75 pré-auth-v2 + 12 do auth v2, U4
+// contrato-auth.md §2). O asset estático `/og/mestral-rpg-1200x630.png` não é
+// rota do Fastify (servido por @fastify/static a partir do build do web, U6).
 // BF/S-01: as 2 rotas de reset delegado saíram e entrou 1 troca autenticada
 // (`POST /api/auth/change-password`).
 const ROUTES = [
@@ -91,6 +93,19 @@ const ROUTES = [
   ['GET', '/api/metrics'],
   // Troca de senha (1) — S-01/BF (reset delegado removido)
   ['POST', '/api/auth/change-password'],
+  // Auth v2 (U4/U5) — 12 rotas novas
+  ['POST', '/api/auth/set-password'],
+  ['POST', '/api/auth/register'],
+  ['POST', '/api/auth/register/resend'],
+  ['POST', '/api/auth/verify-email'],
+  ['POST', '/api/auth/forgot-password'],
+  ['POST', '/api/auth/reset-password'],
+  ['POST', '/api/auth/google'],
+  ['GET', '/api/auth/account/impact'],
+  ['POST', '/api/auth/account/delete'],
+  ['POST', '/api/campaigns/:campaignId/invites/:inviteId/resend'],
+  ['POST', '/api/campaigns/:campaignId/transfer-gm'],
+  ['DELETE', '/api/campaigns/:campaignId/memberships/me'],
   // Novas da Fase B (6)
   ['POST', '/api/invites/:token/join'],
   ['POST', '/api/campaigns/:campaignId/characters/:characterId/hp'],
@@ -100,7 +115,7 @@ const ROUTES = [
   ['DELETE', '/api/campaigns/:campaignId/characters/:characterId/portrait'],
 ]
 
-describe('contrato — 75 rotas HTTP registradas', () => {
+describe('contrato — 87 rotas HTTP registradas', () => {
   let ctx
   beforeAll(async () => {
     ctx = await createTestContext()
@@ -109,13 +124,13 @@ describe('contrato — 75 rotas HTTP registradas', () => {
     await ctx.cleanup()
   })
 
-  it('a lista do contrato tem 75 entradas (69 herdadas + 6 novas)', () => {
-    expect(ROUTES).toHaveLength(75)
+  it('a lista do contrato tem 87 entradas (75 herdadas + 12 do auth v2)', () => {
+    expect(ROUTES).toHaveLength(87)
     const unique = new Set(ROUTES.map(([method, url]) => `${method} ${url}`))
-    expect(unique.size).toBe(75)
+    expect(unique.size).toBe(87)
   })
 
-  it('todas as 75 rotas existem no Fastify registrado', () => {
+  it('todas as 87 rotas existem no Fastify registrado', () => {
     const missing = ROUTES.filter(([method, url]) => !ctx.app.hasRoute({ method, url }))
     expect(missing).toEqual([])
   })

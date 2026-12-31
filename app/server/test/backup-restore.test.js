@@ -65,7 +65,7 @@ describe('backup e restore (scripts permitidos)', () => {
       expect(check.prepare('SELECT COUNT(*) AS n FROM users').get().n).toBe(1)
       expect(check.prepare('SELECT name FROM campaigns').get().name).toBe('Mesa')
       expect(check.prepare('SELECT name FROM schema_migrations ORDER BY name DESC LIMIT 1').get().name).toBe(
-        '013-death-save-events.sql',
+        '014-auth-v2.sql',
       )
     } finally {
       check.close()

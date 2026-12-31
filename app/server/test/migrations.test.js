@@ -13,19 +13,32 @@ function tempDbPath() {
   return join(dir, 'mestral.db')
 }
 
+function applyMigrationsUntil(db, count) {
+  db.exec('CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)')
+  const files = readdirSync(MIGRATIONS_DIR).filter((n) => n.endsWith('.sql')).sort().slice(0, count)
+  for (const file of files) {
+    db.exec(readFileSync(join(MIGRATIONS_DIR, file), 'utf8'))
+    db.prepare('INSERT INTO schema_migrations (name, applied_at) VALUES (?, ?)').run(
+      file,
+      new Date().toISOString(),
+    )
+  }
+  return files
+}
+
 afterEach(() => {
   while (tempDirs.length > 0) {
     rmSync(tempDirs.pop(), { recursive: true, force: true })
   }
 })
 
-describe('migracoes 001..013', () => {
-  it('aplica todas do zero, registra 013 e passa integrity_check/foreign_key_check', () => {
+describe('migracoes 001..014', () => {
+  it('aplica todas do zero, registra 014 e passa integrity_check/foreign_key_check', () => {
     const db = openDb(tempDbPath())
     try {
       const files = readdirSync(MIGRATIONS_DIR).filter((name) => name.endsWith('.sql')).sort()
-      expect(files.length).toBe(13)
-      expect(files[files.length - 1]).toBe('013-death-save-events.sql')
+      expect(files.length).toBe(14)
+      expect(files[files.length - 1]).toBe('014-auth-v2.sql')
       const applied = db
         .prepare('SELECT name FROM schema_migrations ORDER BY name')
         .all()
@@ -66,6 +79,17 @@ describe('migracoes 001..013', () => {
       ]) {
         expect(indexes).toContain(name)
       }
+      // tabelas novas da 014
+      const tables = db
+        .prepare("SELECT name FROM sqlite_master WHERE type='table'")
+        .all()
+        .map((row) => row.name)
+      expect(tables).toEqual(expect.arrayContaining(['user_identities', 'auth_tokens']))
+      const inviteIndexes = db
+        .prepare("SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='invites'")
+        .all()
+        .map((row) => row.name)
+      expect(inviteIndexes).toContain('idx_invites_pending_email')
     } finally {
       db.close()
     }
@@ -75,15 +99,7 @@ describe('migracoes 001..013', () => {
     const dbPath = tempDbPath()
     const db12 = new Database(dbPath)
     db12.pragma('journal_mode = WAL')
-    db12.exec('CREATE TABLE schema_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)')
-    const files = readdirSync(MIGRATIONS_DIR).filter((n) => n.endsWith('.sql')).sort().slice(0, 12)
-    for (const file of files) {
-      db12.exec(readFileSync(join(MIGRATIONS_DIR, file), 'utf8'))
-      db12.prepare('INSERT INTO schema_migrations (name, applied_at) VALUES (?, ?)').run(
-        file,
-        new Date().toISOString(),
-      )
-    }
+    applyMigrationsUntil(db12, 12)
     const now = new Date().toISOString()
     db12
       .prepare("INSERT INTO users (id, email, name, password_hash, created_at) VALUES ('u1','a@b.c','A','x',?)")
@@ -127,10 +143,10 @@ describe('migracoes 001..013', () => {
       expect(Number(next.lastInsertRowid)).toBe(4)
       expect(db13.pragma('integrity_check', { simple: true })).toBe('ok')
       const applied = db13.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get()
-      expect(applied.n).toBe(13)
+      expect(applied.n).toBe(14)
       // migrate de novo e no-op
       migrate(db13)
-      expect(db13.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(13)
+      expect(db13.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(14)
     } finally {
       db13.close()
     }
@@ -142,11 +158,172 @@ describe('migracoes 001..013', () => {
     a.close()
     const b = openDb(dbPath)
     try {
-      expect(b.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(13)
+      expect(b.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(14)
       expect(b.pragma('journal_mode', { simple: true }).toLowerCase()).toBe('wal')
       expect(b.pragma('busy_timeout', { simple: true })).toBe(5000)
     } finally {
       b.close()
+    }
+  })
+
+  it('014 sobre banco ja migrado ate 013 COM DADOS: preserva ids/sequencia, backfill email_verified_at, convites legados e FKs de exclusao', () => {
+    const dbPath = tempDbPath()
+    const db13 = new Database(dbPath)
+    db13.pragma('journal_mode = WAL')
+    db13.pragma('foreign_keys = ON')
+    const files = applyMigrationsUntil(db13, 13)
+    expect(files[files.length - 1]).toBe('013-death-save-events.sql')
+    const now = '2026-12-01T12:00:00.000Z'
+    db13
+      .prepare(
+        "INSERT INTO users (id, email, name, password_hash, created_at) VALUES ('u1','Ana@Exemplo.com','Ana','hash-antigo',?)",
+      )
+      .run(now)
+    db13
+      .prepare(
+        "INSERT INTO users (id, email, name, password_hash, created_at) VALUES ('u2','bruno@exemplo.com','Bruno','hash-b',?)",
+      )
+      .run(now)
+    db13
+      .prepare(
+        "INSERT INTO campaigns (id, name, system, status, created_at, updated_at) VALUES ('c1','Mesa','dnd5e-2024','active',?,?)",
+      )
+      .run(now, now)
+    db13
+      .prepare(
+        "INSERT INTO memberships (campaign_id, user_id, role, joined_at) VALUES ('c1','u1','gm',?), ('c1','u2','player',?)",
+      )
+      .run(now, now)
+    const insertEvent = db13.prepare(
+      `INSERT INTO events (id, campaign_id, type, visibility, actor_user_id, payload_json, created_at)
+       VALUES (?, 'c1', 'message', 'public', 'u1', '{"body":"oi"}', ?)`,
+    )
+    insertEvent.run(1, now)
+    insertEvent.run(2, now)
+    db13
+      .prepare(
+        `INSERT INTO rolls (id, campaign_id, user_id, expression, result_json, visibility, event_id, created_at)
+         VALUES ('r1', 'c1', 'u1', '1d20', '{"total":10}', 'public', 1, ?)`,
+      )
+      .run(now)
+    db13
+      .prepare(
+        `INSERT INTO messages (id, campaign_id, user_id, body, event_id, created_at)
+         VALUES ('m1', 'c1', 'u1', 'oi', 1, ?)`,
+      )
+      .run(now)
+    db13
+      .prepare(
+        `INSERT INTO notes (id, campaign_id, title, body, visibility, tags_json, position, created_by, created_at, updated_at)
+         VALUES ('n1', 'c1', 'Nota', 'texto', 'public', '[]', 0, 'u1', ?, ?)`,
+      )
+      .run(now, now)
+    db13
+      .prepare(
+        `INSERT INTO campaign_sessions (id, campaign_id, title, date, summary, created_by, created_at, updated_at)
+         VALUES ('s1', 'c1', 'Sessao', '2026-12-01', '', 'u1', ?, ?)`,
+      )
+      .run(now, now)
+    db13
+      .prepare(
+        `INSERT INTO combat_sessions (id, campaign_id, title, status, round, current_turn, created_by, created_at, updated_at)
+         VALUES ('cs1', 'c1', 'Combate', 'ended', 1, 0, 'u1', ?, ?)`,
+      )
+      .run(now, now)
+    db13
+      .prepare(
+        `INSERT INTO invites (id, campaign_id, created_by, role, token_hash, expires_at, created_at)
+         VALUES ('i1', 'c1', 'u1', 'player', 'hash-convite-antigo', '2027-01-01T00:00:00.000Z', ?)`,
+      )
+      .run(now)
+    db13.close()
+
+    const db = openDb(dbPath)
+    try {
+      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(14)
+      expect(db.pragma('integrity_check', { simple: true })).toBe('ok')
+      expect(db.pragma('foreign_key_check')).toEqual([])
+
+      // users: backfill email_verified_at = created_at (contas antigas ja verificadas)
+      const users = db
+        .prepare('SELECT id, email, password_hash AS hash, email_verified_at AS verified FROM users ORDER BY id')
+        .all()
+      expect(users).toEqual([
+        { id: 'u1', email: 'Ana@Exemplo.com', hash: 'hash-antigo', verified: now },
+        { id: 'u2', email: 'bruno@exemplo.com', hash: 'hash-b', verified: now },
+      ])
+      // email unico NOCASE
+      expect(() =>
+        db
+          .prepare(
+            "INSERT INTO users (id, email, name, password_hash, email_verified_at, created_at) VALUES ('u3','ana@exemplo.com','Outra','h',?,?)",
+          )
+          .run(now, now),
+      ).toThrow()
+
+      // dados preservados
+      expect(db.prepare('SELECT COUNT(*) AS n FROM events').get().n).toBe(2)
+      expect(db.prepare("SELECT seq FROM sqlite_sequence WHERE name='events'").get().seq).toBe(2)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM rolls').get().n).toBe(1)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM messages').get().n).toBe(1)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM notes').get().n).toBe(1)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM campaign_sessions').get().n).toBe(1)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM combat_sessions').get().n).toBe(1)
+      // convite legado fica com email NULL (= legacy_link_only)
+      const invite = db
+        .prepare('SELECT email, note, last_sent_at AS lastSentAt FROM invites WHERE id = ?')
+        .get('i1')
+      expect(invite).toEqual({ email: null, note: null, lastSentAt: null })
+
+      // user_identities: unico por (provider, provider_sub) e por (user, provider)
+      const insertIdentity = db.prepare(
+        `INSERT INTO user_identities (id, user_id, provider, provider_sub, email, created_at)
+         VALUES (?, ?, 'google', ?, 'x@exemplo.com', ?)`,
+      )
+      insertIdentity.run('id1', 'u1', 'sub-1', now)
+      expect(() => insertIdentity.run('id2', 'u2', 'sub-1', now)).toThrow()
+      expect(() => insertIdentity.run('id3', 'u1', 'sub-2', now)).toThrow()
+
+      // auth_tokens: hash unico
+      const insertToken = db.prepare(
+        `INSERT INTO auth_tokens (id, user_id, purpose, token_hash, expires_at, created_at)
+         VALUES (?, ?, ?, ?, '2026-12-31T00:00:00.000Z', ?)`,
+      )
+      insertToken.run('t1', 'u1', 'password_reset', 'hash-tok', now)
+      expect(() => insertToken.run('t2', 'u2', 'email_verify', 'hash-tok', now)).toThrow()
+
+      // idx_invites_pending_email: 2 pendentes iguais -> erro; expirado revogado + novo -> ok
+      const insertInvite = db.prepare(
+        `INSERT INTO invites (id, campaign_id, created_by, role, token_hash, expires_at, created_at, email)
+         VALUES (?, 'c1', 'u1', 'player', ?, '2027-01-01T00:00:00.000Z', ?, ?)`,
+      )
+      insertInvite.run('i2', 'hash-2', now, 'jogador@exemplo.com')
+      expect(() => insertInvite.run('i3', 'hash-3', now, 'JOGADOR@exemplo.com')).toThrow()
+      db.prepare('UPDATE invites SET revoked_at = ? WHERE id = ?').run(now, 'i2')
+      expect(() => insertInvite.run('i3', 'hash-3', now, 'jogador@exemplo.com')).not.toThrow()
+
+      // FKs de exclusao: DELETE FROM users anonimiza autoria (SET NULL) e nao bloqueia
+      db.prepare(
+        `INSERT INTO sessions (id, user_id, token_hash, created_at, expires_at, last_seen_at)
+         VALUES ('sess1', 'u1', 'th', ?, '2099-01-01T00:00:00.000Z', ?)`,
+      ).run(now, now)
+      db.prepare('DELETE FROM users WHERE id = ?').run('u1')
+      expect(db.prepare('SELECT COUNT(*) AS n FROM users WHERE id = ?').get('u1').n).toBe(0)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM sessions').get().n).toBe(0)
+      expect(db.prepare("SELECT COUNT(*) AS n FROM user_identities WHERE user_id = 'u1'").get().n).toBe(0)
+      expect(db.prepare("SELECT COUNT(*) AS n FROM auth_tokens WHERE user_id = 'u1'").get().n).toBe(0)
+      const orphanEvents = db
+        .prepare("SELECT COUNT(*) AS n FROM events WHERE campaign_id = 'c1' AND actor_user_id IS NULL")
+        .get().n
+      expect(orphanEvents).toBe(2)
+      expect(db.prepare("SELECT COUNT(*) AS n FROM rolls WHERE user_id IS NULL").get().n).toBe(1)
+      expect(db.prepare("SELECT COUNT(*) AS n FROM notes WHERE created_by IS NULL").get().n).toBe(1)
+      expect(db.prepare("SELECT COUNT(*) AS n FROM campaign_sessions WHERE created_by IS NULL").get().n).toBe(1)
+      expect(db.prepare("SELECT COUNT(*) AS n FROM combat_sessions WHERE created_by IS NULL").get().n).toBe(1)
+      expect(db.prepare("SELECT COUNT(*) AS n FROM messages WHERE user_id IS NULL").get().n).toBe(0)
+      expect(db.pragma('foreign_key_check')).toEqual([])
+    } finally {
+      db.close()
     }
   })
 })
