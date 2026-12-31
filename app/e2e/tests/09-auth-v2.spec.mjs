@@ -49,11 +49,14 @@ test.describe('auth v2 — cadastro, confirmação e recuperação', () => {
   })
 
   test('esqueci minha senha → link enviado uniforme → redefinir → login com a nova senha', async ({ browser, request, state }, testInfo) => {
+    testInfo.setTimeout(180_000)
     const vp = testInfo.project.use.viewport
     const email = `reset-${Date.now()}@e2e.local`
-    // conta verificada sem token recente: cria por convite (o cooldown de 60 s do
-    // forgot-password é derivado do último auth_token emitido; register+verify
-    // imediatos fariam o forgot devolver 429 — comportamento real do servidor).
+    // FIX-S (SA3-01/SA-01) + REV10-01: o aceite por convite com e-mail cria conta
+    // PENDENTE e emite um verify_email; a confirmação zera a senha do aceite (a pessoa
+    // define a nova pelo link do e-mail) e o forgot-password respeita 60 s desde o último
+    // auth_token emitido. Então: aceita → confirma pelo link do stub → espera o cooldown
+    // → pede o link pela UI. (Antes do FIX-S o aceite nascia verificado e sem token.)
     const tmp = await request.post(`${state.baseURL}/api/campaigns`, {
       headers: { cookie: state.gm.cookie, 'content-type': 'application/json', origin: state.baseURL },
       data: { name: 'Mesa Reset ' + Date.now(), requestId: 'reset-camp-' + Date.now() },
@@ -61,11 +64,20 @@ test.describe('auth v2 — cadastro, confirmação e recuperação', () => {
     expect(tmp.status(), await tmp.text()).toBe(201)
     const tmpId = (await tmp.json()).campaign.id
     const { path: convPath } = await convidarPorEmail(request, state, tmpId, email)
+    const aceiteEm = Date.now()
     const acc = await request.post(`${state.baseURL}/api/invites/${convPath.split('/convite/')[1]}/accept`, {
       headers: { 'content-type': 'application/json', origin: state.baseURL },
       data: { email, name: 'Reset E2E', password: 'senha-antiga-e2e-123' },
     })
     expect(acc.status(), await acc.text()).toBe(201)
+    const vmail = await esperarMail(request, state, { to: email, template: 'verify_email' })
+    const ver = await request.post(`${state.baseURL}/api/auth/verify-email`, {
+      headers: { 'content-type': 'application/json', origin: state.baseURL },
+      data: { token: vmail.token },
+    })
+    expect(ver.status(), await ver.text()).toBe(200)
+    const cooldown = Math.max(0, 62_000 - (Date.now() - aceiteEm))
+    if (cooldown > 0) await new Promise((r) => setTimeout(r, cooldown))
     const conta = { email, password: 'senha-antiga-e2e-123' }
     const ctx = await novoCtx(browser, state, vp)
     const page = await ctx.newPage()
@@ -91,7 +103,8 @@ test.describe('auth v2 — cadastro, confirmação e recuperação', () => {
     await page.getByLabel('Senha', { exact: true }).fill('senha-nova-e2e-456')
     await page.getByRole('button', { name: /^Entrar$/ }).click()
     await expect(page.getByRole('heading', { name: 'Minhas campanhas' })).toBeVisible({ timeout: 15_000 })
-    // U7-A1: reabrir o mesmo link já usado (neste aparelho) mostra «não vale mais» sem formulário
+    // U7-A1/FIX-W2: reabrir o mesmo link já usado mostra «não vale mais» sem formulário
+    // (quem responde agora é o GET de verificação do FIX-W1, não o localStorage)
     await gotoRetry(page, '/conta', {})
     await dismissSplash(page)
     await page.getByRole('button', { name: /^Sair$/ }).click()
@@ -101,27 +114,71 @@ test.describe('auth v2 — cadastro, confirmação e recuperação', () => {
     await expect(page.getByRole('heading', { name: 'Este link não vale mais' })).toBeVisible({ timeout: 15_000 })
     await expect(page.getByLabel('Nova senha')).toHaveCount(0)
     await ctx.close()
+
+    // U7-A1/FIX-W2: o MESMO link reaberto em OUTRO contexto (aparelho novo, sem localStorage
+    // nem cookie) também cai em «Este link não vale mais» ANTES de qualquer campo de senha.
+    const ctx2 = await novoCtx(browser, state, vp)
+    const page2 = await ctx2.newPage()
+    await gotoRetry(page2, mail.path, {})
+    await dismissSplash(page2)
+    await expect(page2.getByRole('heading', { name: 'Este link não vale mais' })).toBeVisible({ timeout: 15_000 })
+    await expect(page2.getByLabel('Nova senha')).toHaveCount(0)
+    await expect(page2.getByRole('link', { name: 'Pedir novo link' })).toBeVisible()
+    await ctx2.close()
   })
 
   test('token inválido/expirado: redefinir e confirmar mostram a tela de link inválido', async ({ page }) => {
-    // U7-A1: token de formato inválido nem mostra o formulário
+    // U7-A1/FIX-W2: token de formato inválido nem mostra o formulário (nem chama a verificação)
     await gotoRetry(page, '/redefinir-senha?token=lixo123', {})
     await dismissSplash(page)
     await expect(page.getByRole('heading', { name: 'Este link não vale mais' })).toBeVisible({ timeout: 15_000 })
     await expect(page.getByLabel('Nova senha')).toHaveCount(0)
 
+    // Token de formato válido porém inexistente/expirado: o GET de verificação responde
+    // { valido: false } na montagem → «Este link não vale mais» ANTES do formulário, sem campo de senha.
     await gotoRetry(page, '/redefinir-senha?token=' + 'a'.repeat(43), {})
     await dismissSplash(page)
-    await expect(page.getByRole('heading', { name: 'Redefinir senha' })).toBeVisible({ timeout: 15_000 })
-    await page.getByLabel('Nova senha').fill('frase-invalida-123')
-    await page.getByRole('button', { name: 'Salvar nova senha' }).click()
     await expect(page.getByRole('heading', { name: 'Este link não vale mais' })).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByLabel('Nova senha')).toHaveCount(0)
     await page.getByRole('link', { name: 'Pedir novo link' }).first().click()
     await expect(page.getByRole('heading', { name: 'Esqueci minha senha' })).toBeVisible({ timeout: 15_000 })
 
     await gotoRetry(page, '/confirmar-email?token=' + 'b'.repeat(43), {})
     await dismissSplash(page)
     await expect(page.getByRole('heading', { name: 'Não deu para confirmar este e-mail' })).toBeVisible({ timeout: 15_000 })
+  })
+
+  test('redefinir: confere o link na montagem — «Conferindo o link…» (aria-busy) sem campo de senha', async ({ page }) => {
+    // Segura a resposta da verificação para observar o estado de conferência (AX-29).
+    let liberar
+    const solta = new Promise((r) => { liberar = r })
+    await page.route('**/api/auth/reset-password/*/verify', async (route) => {
+      await solta
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ valido: false, motivo: 'expirado' }) })
+    })
+    await gotoRetry(page, '/redefinir-senha?token=' + 'a'.repeat(43), {})
+    await dismissSplash(page)
+    const status = page.getByRole('status').filter({ hasText: 'Conferindo o link…' })
+    await expect(status).toBeVisible({ timeout: 10_000 })
+    await expect(status).toHaveAttribute('aria-busy', 'true')
+    await expect(status).toHaveAttribute('aria-live', 'polite')
+    await expect(page.getByLabel('Nova senha')).toHaveCount(0)
+    liberar()
+    await expect(page.getByRole('heading', { name: 'Este link não vale mais' })).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByLabel('Nova senha')).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Pedir novo link' })).toBeVisible()
+  })
+
+  test('redefinir: erro de rede ao conferir o link mostra [Tentar de novo] e não abre o formulário', async ({ page }) => {
+    await page.route('**/api/auth/reset-password/*/verify', (route) => route.abort('failed'))
+    await gotoRetry(page, '/redefinir-senha?token=' + 'a'.repeat(43), {})
+    await dismissSplash(page)
+    await expect(page.getByText('Redefinir senha precisa de conexão.')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByLabel('Nova senha')).toHaveCount(0)
+    await page.unroute('**/api/auth/reset-password/*/verify')
+    await page.getByRole('button', { name: 'Tentar de novo' }).click()
+    await expect(page.getByRole('heading', { name: 'Este link não vale mais' })).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByLabel('Nova senha')).toHaveCount(0)
   })
 
   test('cadastro de e-mail que já tem conta é uniforme (mesma tela; e-mail existing_account sem link de ativação)', async ({ browser, request, state }) => {

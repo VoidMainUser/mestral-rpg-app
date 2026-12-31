@@ -139,37 +139,106 @@ describe('Criar conta / Esqueci / Redefinir', () => {
     expect(screen.getByRole('heading', { name: 'Link incompleto' })).toBeTruthy()
   })
 
-  it('Redefinir com token inválido (410) mostra «Este link não vale mais»', async () => {
-    stubBoot((u) => (u === '/api/auth/reset-password' ? resposta(410, { error: 'link_invalid' }) : null))
-    await montar(<RedefinirSenha query={{ token: 'x'.repeat(43) }} />)
-    fireEvent.change(screen.getByLabelText('Nova senha'), { target: { value: 'frase-nova-123' } })
+  it('Redefinir com token válido no GET e 410 no envio mostra «Este link não vale mais»', async () => {
+    const token = 'x'.repeat(43)
+    stubBoot((u) => {
+      if (u === '/api/auth/reset-password/' + token + '/verify') return resposta(200, { valido: true })
+      if (u === '/api/auth/reset-password') return resposta(410, { error: 'link_invalid' })
+      return null
+    })
+    await montar(<RedefinirSenha query={{ token }} />)
+    const campo = await screen.findByLabelText('Nova senha')
+    fireEvent.change(campo, { target: { value: 'frase-nova-123' } })
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Salvar nova senha' })) })
     expect(await screen.findByRole('heading', { name: 'Este link não vale mais' })).toBeTruthy()
+    expect(screen.queryByLabelText('Nova senha')).toBeNull()
   })
 
-  /* U7-A1 — token lixo/curto: «não vale mais» ANTES de digitar (sem campo de senha). */
-  it('Redefinir com token de formato inválido mostra «Este link não vale mais» sem o formulário', async () => {
-    stubBoot()
+  /* U7-A1 — token lixo/curto: «não vale mais» ANTES de digitar (sem campo de senha) e sem chamar o GET. */
+  it('Redefinir com token de formato inválido mostra «Este link não vale mais» sem o formulário nem chamar a verificação', async () => {
+    const fetchMock = stubBoot()
     await montar(<RedefinirSenha query={{ token: 'lixo123' }} />)
     expect(screen.getByRole('heading', { name: 'Este link não vale mais' })).toBeTruthy()
     expect(screen.queryByLabelText('Nova senha')).toBeNull()
     expect(screen.getByRole('link', { name: 'Pedir novo link' })).toBeTruthy()
+    expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/verify'))).toBe(false)
   })
 
-  /* U7-A1 — link já usado neste aparelho: reabrir mostra «não vale mais» sem formulário. */
-  it('Redefinir reaberto após sucesso mostra «Este link não vale mais» sem o formulário', async () => {
-    stubBoot((u) => (u === '/api/auth/reset-password' ? resposta(200, { status: 'password_changed' }) : null))
-    const token = 'y'.repeat(43)
+  /* FIX-W2 / AX-29 — a conferência acontece NA MONTAGEM: «Conferindo o link…» com aria-busy/aria-live e sem campos. */
+  it('Redefinir confere o link na montagem: «Conferindo o link…» (aria-busy) e só então o formulário', async () => {
+    const token = 'z'.repeat(43)
+    let liberar
+    const pendente = new Promise((r) => { liberar = r })
+    stubBoot(async (u) => {
+      if (u === '/api/auth/reset-password/' + token + '/verify') { await pendente; return resposta(200, { valido: true }) }
+      return null
+    })
     await montar(<RedefinirSenha query={{ token }} />)
-    fireEvent.change(screen.getByLabelText('Nova senha'), { target: { value: 'frase-nova-123' } })
+    const status = screen.getByRole('status')
+    expect(status.getAttribute('aria-busy')).toBe('true')
+    expect(status.getAttribute('aria-live')).toBe('polite')
+    expect(status.textContent).toContain('Conferindo o link…')
+    expect(screen.queryByLabelText('Nova senha')).toBeNull()
+    await act(async () => { liberar(); await pendente })
+    expect(await screen.findByLabelText('Nova senha')).toBeTruthy()
+    expect(screen.queryByText('Conferindo o link…')).toBeNull()
+  })
+
+  /* FIX-W2 / U7-A1 — token usado em OUTRO aparelho: valido:false no GET → «não vale» sem campo de senha. */
+  it('Redefinir com valido:false (usado/expirado em outro aparelho) mostra «Este link não vale mais» sem campo de senha', async () => {
+    stubBoot((u) => (String(u).endsWith('/verify') ? resposta(200, { valido: false, motivo: 'usado' }) : null))
+    await montar(<RedefinirSenha query={{ token: 'e'.repeat(43) }} />)
+    expect(await screen.findByRole('heading', { name: 'Este link não vale mais' })).toBeTruthy()
+    expect(screen.queryByLabelText('Nova senha')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Pedir novo link' })).toBeTruthy()
+  })
+
+  /* FIX-W2 — rede/timeout na conferência: erro com [Tentar de novo], sem abrir o formulário às cegas. */
+  it('Redefinir: erro de rede ao conferir mostra [Tentar de novo] e não abre o formulário', async () => {
+    const token = 'w'.repeat(43)
+    let falhar = true
+    stubBoot((u) => {
+      if (String(u).endsWith('/verify')) return falhar ? Promise.reject(new TypeError('Failed to fetch')) : resposta(200, { valido: true })
+      return null
+    })
+    await montar(<RedefinirSenha query={{ token }} />)
+    expect(await screen.findByText('Redefinir senha precisa de conexão.')).toBeTruthy()
+    expect(screen.queryByLabelText('Nova senha')).toBeNull()
+    falhar = false
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' })) })
+    expect(await screen.findByLabelText('Nova senha')).toBeTruthy()
+  })
+
+  it('Redefinir: 429 na conferência respeita Retry-After e não abre o formulário', async () => {
+    stubBoot((u) => (String(u).endsWith('/verify') ? resposta(429, { error: 'too_many_requests', retryAfter: 30 }) : null))
+    await montar(<RedefinirSenha query={{ token: 'r'.repeat(43) }} />)
+    expect(await screen.findByText(/Muitas tentativas\. Aguarde 30 s e tente de novo\./)).toBeTruthy()
+    expect(screen.queryByLabelText('Nova senha')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Tentar de novo' }).disabled).toBe(true)
+  })
+
+  /* U7-A1 — reabrir o link já usado: quem responde é o GET (sem localStorage de tokens). */
+  it('Redefinir reaberto após sucesso confere de novo no servidor e mostra «Este link não vale mais» sem o formulário', async () => {
+    const token = 'y'.repeat(43)
+    let usado = false
+    const fetchMock = stubBoot((u) => {
+      if (u === '/api/auth/reset-password/' + token + '/verify') return resposta(200, usado ? { valido: false, motivo: 'usado' } : { valido: true })
+      if (u === '/api/auth/reset-password') { usado = true; return resposta(200, { status: 'password_changed' }) }
+      return null
+    })
+    await montar(<RedefinirSenha query={{ token }} />)
+    const campo = await screen.findByLabelText('Nova senha')
+    fireEvent.change(campo, { target: { value: 'frase-nova-123' } })
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Salvar nova senha' })) })
     await waitFor(() => expect(window.location.pathname).toBe('/entrar'))
+    expect(localStorage.getItem('mestral.reset.usados')).toBeNull()
     // reabre o mesmo link (F5/voltar)
     window.history.replaceState(null, '', '/')
     cleanup()
     await montar(<RedefinirSenha query={{ token }} />)
-    expect(screen.getByRole('heading', { name: 'Este link não vale mais' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Este link não vale mais' })).toBeTruthy()
     expect(screen.queryByLabelText('Nova senha')).toBeNull()
+    expect(fetchMock.mock.calls.filter(([u]) => String(u).endsWith('/verify')).length).toBe(2)
   })
 })
 

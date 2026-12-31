@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from '../components/ui.jsx'
-import { useAuth } from '../context/AuthContext.jsx'
+import { useAuth, comTeto, TETO_BOOT_MS } from '../context/AuthContext.jsx'
 import { useToast } from '../components/ui.jsx'
 import { api, get, post, mensagemErro } from '../api.js'
 import { navegar } from '../router.js'
@@ -592,38 +592,54 @@ export function ConfirmarEmail({ query }) {
 /* =====================================================================
    AV-07 · /redefinir-senha?token=… — Redefinir senha
    ===================================================================== */
-const TOKEN_RE = /^[A-Za-z0-9_-]{20,200}$/
-const CHAVE_TOKENS_USADOS = 'mestral.reset.usados'
+/* FIX-W2 (U7-A1 / AX-29): base64url de 32 bytes = 43 chars — o mesmo formato do
+   servidor (isWellFormedAuthToken, contrato §3.12.1). Lixo é rejeitado aqui, antes
+   de qualquer chamada. */
+const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/
 
-/* U7-A1: tokens de reset já consumidos neste aparelho (após 200 ou 410) — reabrir o
-   mesmo link mostra «Este link não vale mais» antes de digitar. O contrato não tem
-   endpoint de verificação (só POST /api/auth/reset-password, que consome o token),
-   então token válido/expirado só é detectável no envio; formato inválido é pré-validado. */
-function tokenJaUsado(token) {
-  try {
-    const lista = JSON.parse(localStorage.getItem(CHAVE_TOKENS_USADOS) || '[]')
-    return Array.isArray(lista) && lista.includes(token)
-  } catch { return false }
-}
-
-function marcarTokenUsado(token) {
-  try {
-    const lista = JSON.parse(localStorage.getItem(CHAVE_TOKENS_USADOS) || '[]')
-    const arr = (Array.isArray(lista) ? lista : []).filter((x) => x !== token)
-    arr.push(token)
-    localStorage.setItem(CHAVE_TOKENS_USADOS, JSON.stringify(arr.slice(-10)))
-  } catch { /* ignora */ }
+/* O link é conferido NA MONTAGEM pelo GET sem consumo do FIX-W1 (contrato §3.12.1):
+   sempre 200 { valido: true } ou { valido: false, motivo }, nunca consome o token.
+   Cobre também o token expirado/usado em OUTRO aparelho — fecha o U7-A1. O atalho
+   localStorage['mestral.reset.usados'] do FIX-U6 foi removido (o GET o torna
+   redundante e ninguém guarda token em claro no aparelho). */
+function urlVerificarToken(token) {
+  return '/api/auth/reset-password/' + encodeURIComponent(token) + '/verify'
 }
 
 export function RedefinirSenha({ query }) {
   const token = typeof query?.token === 'string' ? query.token : ''
+  const formatoOk = TOKEN_RE.test(token)
+  /* fase: sem-token | conferindo | invalido | form | erro */
+  const [fase, setFase] = useState(() => (!token ? 'sem-token' : formatoOk ? 'conferindo' : 'invalido'))
   const [nova, setNova] = useState('')
   const [erro, setErro] = useState('')
   const [geral, setGeral] = useState(null)
-  const [invalido, setInvalido] = useState(() => !!token && (!TOKEN_RE.test(token) || tokenJaUsado(token)))
+  const [conferirErro, setConferirErro] = useState(null)
+  const [tentativa, setTentativa] = useState(0)
   const [ocupado, setOcupado] = useState(false)
   const [espera, iniciarEspera] = useEspera()
   const novaRef = useRef(null)
+
+  useEffect(() => {
+    if (!token || !formatoOk) return undefined
+    let vivo = true
+    setConferirErro(null)
+    setFase('conferindo')
+    comTeto(TETO_BOOT_MS, (signal) => get(urlVerificarToken(token), { signal, noAuthRedirect: true }))
+      .then((r) => {
+        if (!vivo) return
+        if (r && r.valido === true) { setFase('form'); return }
+        setFase('invalido')
+      })
+      .catch((err) => {
+        if (!vivo) return
+        if (err && err.code === 'too_many_requests') iniciarEspera(err.retryAfter || 60)
+        setConferirErro(err || { code: 'erro' })
+        setFase('erro')
+      })
+    return () => { vivo = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, formatoOk, tentativa])
 
   async function enviar(ev) {
     ev.preventDefault()
@@ -634,10 +650,9 @@ export function RedefinirSenha({ query }) {
     setOcupado(true)
     try {
       await post('/api/auth/reset-password', { token, newPassword: nova }, { noAuthRedirect: true })
-      marcarTokenUsado(token)
       navegar('/entrar?motivo=senha')
     } catch (err) {
-      if (err.code === 'link_invalid') { marcarTokenUsado(token); setInvalido(true) }
+      if (err.code === 'link_invalid') setFase('invalido')
       else if (err.code === 'too_many_requests') { const n = err.retryAfter || 60; iniciarEspera(n); setGeral({ titulo: '', texto: 'Muitas tentativas. Aguarde ' + n + ' s e tente de novo.' }) }
       else if (err.status === 0) setGeral({ titulo: '', texto: 'Redefinir senha precisa de conexão.' })
       else if (err.code === 'invalid_input') setErro('A senha precisa de pelo menos 10 caracteres.')
@@ -645,7 +660,7 @@ export function RedefinirSenha({ query }) {
     } finally { setOcupado(false) }
   }
 
-  if (!token) {
+  if (fase === 'sem-token') {
     return (
       <AuthShell titulo="Link incompleto" apoio="Abra o link do e-mail de novo, ou peça um novo.">
         <div className="ms-auth__acoes">
@@ -656,12 +671,46 @@ export function RedefinirSenha({ query }) {
     )
   }
 
-  if (invalido) {
+  if (fase === 'invalido') {
     return (
       <AuthShell titulo="Este link não vale mais" apoio="Ele expirou ou já foi usado. Peça um novo link para criar a sua senha.">
         <div className="ms-auth__acoes">
           <Link className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" to="/esqueci-senha">Pedir novo link</Link>
           <Link className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" to="/entrar">Voltar a entrar</Link>
+        </div>
+      </AuthShell>
+    )
+  }
+
+  if (fase === 'conferindo') {
+    return (
+      <AuthShell titulo="Redefinir senha">
+        <div className="ms-auth__esqueleto" role="status" aria-busy="true" aria-live="polite" aria-label="Conferindo o link">
+          <p className="ms-auth__apoio">Conferindo o link…</p>
+          <span className="ms-esqueleto ms-esqueleto--campo"></span>
+          <span className="ms-esqueleto ms-esqueleto--botao"></span>
+        </div>
+      </AuthShell>
+    )
+  }
+
+  if (fase === 'erro') {
+    const err = conferirErro || {}
+    const txt = err.status === 0
+      ? 'Redefinir senha precisa de conexão.'
+      : err.code === 'tempo_esgotado'
+        ? 'O servidor demorou para responder. Tente de novo em instantes.'
+        : err.code === 'too_many_requests'
+          ? 'Muitas tentativas. Aguarde ' + (err.retryAfter || espera || 60) + ' s e tente de novo.'
+          : 'Não consegui conferir o link agora. Tente de novo em instantes.'
+    return (
+      <AuthShell titulo="Redefinir senha">
+        <AlertaAuth tipo="erro" texto={txt} foco={false} />
+        <button type="button" className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" onClick={() => setTentativa((t) => t + 1)} disabled={espera > 0}>Tentar de novo</button>
+        {espera > 0 ? <p className="ap-nota" role="status">Aguarde {espera} s para tentar de novo.</p> : null}
+        <div className="ms-auth__links">
+          <Link className="ms-btn-link" to="/esqueci-senha">Pedir novo link</Link>
+          <Link className="ms-btn-link" to="/entrar">Voltar a entrar</Link>
         </div>
       </AuthShell>
     )
