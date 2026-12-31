@@ -70,6 +70,17 @@
 - **MED-5S/TO-02**, leitor de tela real, Safari/iOS, Firefox, alto contraste e zoom 200%: continuam **`[NV]`** (como no IB3/R17); nada visual foi olhado a olho (`vision_analyze` indisponível) — conferência por DOM/geometria/`getComputedStyle`.
 - O **app real** (`app\web`, IB4) não foi tocado; os mockups seguem como referência do IB4.
 
+## 5 · Publicação (GitHub Pages)
+
+- **Commit:** `docs(ux): ajustes da revisao R17 (IB3)` — `ffe2773` (pai `c0b1516`, que já estava no worktree; o push levou `bb10b27..ffe2773` em fast-forward para `origin/main`). Só os 7 artefatos + esta evidência.
+- **Conferido após o build do Pages (HTTP 200 + `sha256` do corpo == `git show HEAD:<path>`):**
+  - `ux/04-wireframes/` — 200 — `8da62f7c9f5821ad…` ✅
+  - `ux/05-design-system/` — 200 — `8aa0576f10ae338c…` ✅
+  - `ux/06-mockups/` — 200 — `a5d7520a59728a1b…` ✅
+  - `ux/07-prototipo/` — 200 — `ef3245a4a1ed7016…` ✅
+  - hub `/` — 200 — `92031ecba7fc9511…` ✅
+- **`pages_ok: true`** (5/5 200 e hash igual ao HEAD da `main`).
+
 ## SOURCES (NAVEGAÇÃO — EVIDÊNCIA)
 
 - `ux\23-revisoes\R17-IB3-topo-artefatos.md` → achados REV19-01…12 e correção mínima
