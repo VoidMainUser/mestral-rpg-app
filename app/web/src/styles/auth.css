@@ -31,8 +31,12 @@ html[data-tema="claro"], [data-tema="claro"]{
 .ms-alerta__texto{ overflow-wrap: anywhere; }
 
 /* C24 · tela + cartão de auth */
-.ms-auth{ display: flex; flex-direction: column; min-height: 100dvh; background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size; }
+/* IB5/TO-25: o AuthShell ocupa a altura do #app (como .app/.pub-*) e o <main>
+   é o único scroller da tela. Antes: min-height:100dvh + __principal sem
+   overflow → o conteúdo era recortado pelo body{overflow:hidden} e não rolava. */
+.ms-auth{ flex: 1 1 0; min-height: 0; height: 100%; display: flex; flex-direction: column; background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size; }
 .ms-auth-topo{
+  flex: none;
   display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3);
   min-height: var(--altura-cabecalho); padding: 0 var(--esp-4);
   background: var(--cor-fundo); border-bottom: 1px solid var(--cor-linha);
@@ -41,7 +45,7 @@ html[data-tema="claro"], [data-tema="claro"]{
 .ms-auth-topo__simbolo{ width: 24px; height: 24px; flex: none; color: var(--cor-primaria); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ms-auth-topo__nome{ font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo); line-height: 1; letter-spacing: -.01em; }
 .ms-auth-topo .pub-tema{ margin-left: auto; color: var(--cor-texto-2); }
-.ms-auth__principal{ flex: 1 1 auto; width: 100%; padding: var(--esp-4); }
+.ms-auth__principal{ flex: 1 1 0; min-height: 0; width: 100%; padding: var(--esp-4); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; scroll-padding-bottom: 24px; }
 .ms-auth__cartao{ width: 100%; max-width: var(--largura-auth-cartao); margin: 0 auto; display: flex; flex-direction: column; gap: var(--esp-3); }
 .ms-auth__cartao--largo{ max-width: var(--largura-conta-cartao); }
 .ms-auth__marca{ display: none; align-items: center; gap: var(--esp-2); align-self: flex-start; margin-bottom: var(--esp-1); }
@@ -51,7 +55,11 @@ html[data-tema="claro"], [data-tema="claro"]{
 .ms-auth__rodape{ margin: var(--esp-3) auto 0; width: 100%; max-width: var(--largura-auth-cartao); text-align: center; }
 .ms-auth__kicker{ margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte); letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-primaria); }
 .ms-auth__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); letter-spacing: -.01em; color: var(--cor-texto); text-wrap: balance; outline: none; overflow-wrap: anywhere; }
-.ms-auth__titulo:focus-visible{ outline: none; }
+/* R14/REV16-06: o alvo do skip-link (#conteudo) recebe foco (tabindex=-1) e o h1
+   mostra foco visível no teclado; o foco programático do mount não desenha borda. */
+.ms-auth .ms-auth__titulo:focus-visible{ outline: 2px solid var(--cor-foco); outline-offset: 4px; border-radius: 4px; }
+main#conteudo:focus{ outline: none; }
+main#conteudo:focus-visible{ outline: 2px solid var(--cor-foco); outline-offset: -3px; }
 .ms-auth__apoio{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
 .ms-auth__apoio b{ color: var(--cor-texto); font-weight: var(--peso-forte); overflow-wrap: anywhere; }
 .ms-auth__cabeca{ display: flex; flex-direction: column; gap: 6px; }

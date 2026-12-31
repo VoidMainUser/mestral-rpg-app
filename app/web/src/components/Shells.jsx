@@ -42,7 +42,7 @@ export function PublicShell({ children, direita, largo }) {
         {direita}
         <BotaoTema />
       </header>
-      <main className="pub-corpo" id="conteudo">
+      <main className="pub-corpo" id="conteudo" tabIndex={-1}>
         <div className={'pub-col' + (largo ? ' pub-col--largo' : '')}>{children}</div>
       </main>
     </div>
@@ -210,7 +210,7 @@ export function CampaignShell({ aba, children, rodape, classeCorpo, classeCol })
       <div className="app-banners" id="banners">
         <Banners />
       </div>
-      <main className={'app-corpo' + (classeCorpo ? ' ' + classeCorpo : '')} id="conteudo">
+      <main className={'app-corpo' + (classeCorpo ? ' ' + classeCorpo : '')} id="conteudo" tabIndex={-1}>
         <div className={'app-col' + (classeCol ? ' ' + classeCol : '')}>{children}</div>
       </main>
       {rodape}

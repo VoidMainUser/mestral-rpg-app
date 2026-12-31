@@ -10,7 +10,9 @@ export function AuthShell({ kicker, titulo, apoio, children, rodape = true, larg
   useEffect(() => {
     const el = h1Ref.current
     if (el && typeof el.focus === 'function') {
-      try { el.focus({ preventScroll: true }) } catch { /* ignora */ }
+      /* IB5/REV16-06: foco programático para leitor de tela não pinta anel no
+         título; quando o foco vem do teclado (:focus-visible) o outline aparece. */
+      try { el.focus({ preventScroll: true, focusVisible: false }) } catch { /* ignora */ }
     }
   }, [titulo])
   return (
@@ -23,7 +25,7 @@ export function AuthShell({ kicker, titulo, apoio, children, rodape = true, larg
         </Link>
         <BotaoTema />
       </header>
-      <main className="ms-auth__principal" id="conteudo">
+      <main className="ms-auth__principal" id="conteudo" tabIndex={-1}>
         <div className={'ms-auth__cartao' + (largo ? ' ms-auth__cartao--largo' : '')}>
           <span className="ms-auth__marca" aria-hidden="true">
             <svg className="ms-auth__marca-simbolo" viewBox="0 0 24 24" focusable="false"><use href="#i-dado"></use></svg>

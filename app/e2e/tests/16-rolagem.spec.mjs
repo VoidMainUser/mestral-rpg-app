@@ -1,0 +1,441 @@
+// IB5 · ROLAGEM DE TODAS AS TELAS (TO-25…TO-29)
+//
+// Varredura rota × viewport (projeto) × tema (escuro/claro) com conteúdo que
+// estoura a altura, e verifica o contrato «um shell, um viewport, um scroller»:
+//   - o <main id="conteudo"> (ou um ancestral/descendente scroller) leva o ÚLTIMO
+//     elemento da tela até dentro da área visível do scroller — sem recorte
+//     silencioso por overflow:hidden (foi a causa de /conta: Body) e sem rolagem
+//     de página (window.scrollY sempre 0);
+//   - cabeçalho do shell permanece visível depois de rolar;
+//   - sem rolagem horizontal (scrollWidth <= innerWidth);
+//   - sem rolagem fantasma: conteúdo que cabe não tem scroller com scroll sobrando;
+//   - trocar de rota começa no topo (scrollTop 0) no scroller novo;
+//   - teclado: Tab até o último controle rola o container e mantém o foco visível.
+//
+// A varredura é registrada em .ib5-rolagem/rolagem.jsonl (uma linha por
+// rota × projeto × tema; pasta ignorada no git), que vira a tabela da evidência.
+import { test, expect, dismissSplash, gotoRetry, criarContaVerificada, esperarMail } from '../helpers/fixtures.mjs'
+import { appendFileSync, existsSync, mkdirSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+const APP_ROOT = resolve(HERE, '..', '..')
+const OUT_DIR = join(resolve(HERE, '..'), '.ib5-rolagem')
+const OUT_JSONL = join(OUT_DIR, 'rolagem.jsonl')
+
+/* ---------------------------------------------------------------- medição no navegador */
+function medirNoNavegador() {
+  const doc = document.documentElement
+  const body = document.body
+  const main = document.querySelector('main#conteudo') || document.querySelector('main')
+  if (!main) return { ok: false, motivo: 'sem <main id="conteudo">', estourou: false }
+  const visivel = (el) => {
+    if (el.closest('.ms-sr, .sr, .ms-sprite, [hidden]')) return false
+    const r = el.getBoundingClientRect()
+    if (r.width < 1 || r.height < 1) return false
+    const s = getComputedStyle(el)
+    return s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0'
+  }
+  const temConteudo = (el) => {
+    if (el.matches('a,button,input,select,textarea,h1,h2,h3,h4,label,img,svg,[role="alert"],[role="status"]')) return true
+    for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) return true
+    return false
+  }
+  void temConteudo
+  const todos = [...main.querySelectorAll('*')].filter(visivel)
+  // «último elemento» = o mais abaixo na tela (não o último do DOM: o rodapé
+  // interno de um cartão pode ficar depois do último link visível)
+  let ultimo = main
+  let maxBottom = main.getBoundingClientRect().bottom
+  for (const el of todos) {
+    const r = el.getBoundingClientRect()
+    if (r.bottom > maxBottom) { maxBottom = r.bottom; ultimo = el }
+  }
+  const r0 = ultimo.getBoundingClientRect()
+  const mr = main.getBoundingClientRect()
+  const limiteVisivel = Math.min(innerHeight, mr.bottom)
+  const estourou = r0.bottom > limiteVisivel + 1 || r0.right > innerWidth + 1
+  const scrollers = []
+  for (let el = ultimo; el && el !== body && el !== doc; el = el.parentElement) {
+    const s = getComputedStyle(el)
+    if (/(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1) {
+      scrollers.push(el)
+    }
+  }
+  const cab = document.querySelector('.app-cab, .pub-cab, .ms-auth-topo')
+  const info = {
+    estourou,
+    main: main.className || main.tagName.toLowerCase(),
+    mainOy: getComputedStyle(main).overflowY,
+    mainSh: main.scrollHeight,
+    mainCh: main.clientHeight,
+    ultimoTag: ultimo.tagName.toLowerCase(),
+    ultimoTxt: (ultimo.textContent || '').trim().slice(0, 40),
+    ultimo0: { top: Math.round(r0.top), bottom: Math.round(r0.bottom) },
+    scrollers: scrollers.map((el) => ({
+      el: (el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '')),
+      sh: el.scrollHeight, ch: el.clientHeight,
+    })),
+    windowScrollY: window.scrollY,
+    docSh: doc.scrollHeight, docCh: doc.clientHeight,
+    docSw: doc.scrollWidth, vw: innerWidth,
+    cab: cab ? ((() => { const r = cab.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) } })()) : null,
+  }
+  const falhas = []
+  if (window.scrollY !== 0) falhas.push('window.scrollY=' + window.scrollY + ' (a página não deve rolar)')
+  if (doc.scrollWidth - innerWidth > 1) falhas.push('rolagem horizontal: ' + (doc.scrollWidth - innerWidth) + 'px')
+  if (estourou) {
+    if (!scrollers.length) {
+      falhas.push('conteúdo estourou a viewport (último bottom=' + Math.round(r0.bottom) + ' > ' + innerHeight + ') SEM scroller alcançável — recorte silencioso')
+    } else {
+      for (const el of scrollers) el.scrollTop = el.scrollHeight
+      const r1 = ultimo.getBoundingClientRect()
+      const alvo = scrollers[0]
+      const sr = alvo.getBoundingClientRect()
+      info.depois = { top: Math.round(r1.top), bottom: Math.round(r1.bottom), scrollTop: alvo.scrollTop, ch: alvo.clientHeight, sh: alvo.scrollHeight, alvo: info.scrollers[0].el }
+      if (alvo.scrollTop <= 0) falhas.push('scroller ' + info.scrollers[0].el + ' não rolou (scrollTop=0)')
+      if (r1.bottom > sr.bottom + 1 || r1.bottom < sr.top - 1) {
+        falhas.push('fim do conteúdo não fica visível após rolar até o fim: bottom=' + Math.round(r1.bottom) + ' vs área do scroller [' + Math.round(sr.top) + ',' + Math.round(sr.bottom) + ']')
+      }
+      if (cab) {
+        const rc = cab.getBoundingClientRect()
+        if (rc.top < -1 || rc.bottom > innerHeight + 1) falhas.push('cabeçalho do shell saiu da tela ao rolar: ' + JSON.stringify({ top: Math.round(rc.top), bottom: Math.round(rc.bottom) }))
+      }
+    }
+  } else if (scrollers.length) {
+    // sobra só de padding inferior (ninguém precisa rolar para ver conteúdo) não é fantasma
+    const alvo = scrollers[0]
+    const pb = parseFloat(getComputedStyle(alvo).paddingBottom) || 0
+    const folga = alvo.scrollHeight - alvo.clientHeight
+    info.folgaPadding = { folga, pb }
+    if (folga > pb + 2) falhas.push('rolagem fantasma: conteúdo cabe na viewport mas há scroller com sobra: ' + JSON.stringify(info.scrollers))
+  }
+  return Object.assign(info, { ok: falhas.length === 0, falhas })
+}
+
+async function aguardarTela(page) {
+  await page.waitForSelector('main#conteudo', { timeout: 15_000 })
+  await page.waitForFunction(() => {
+    const m = document.querySelector('main#conteudo')
+    if (!m) return false
+    if (m.querySelector('.ms-esqueleto, .ms-esqueleto-lista')) return false
+    const h1 = m.querySelector('h1')
+    return !!h1
+  }, null, { timeout: 15_000 }).catch(() => {})
+  await page.waitForTimeout(120)
+}
+
+async function irSpa(page, path) {
+  await page.evaluate((p) => {
+    history.pushState({}, '', p)
+    window.dispatchEvent(new Event('mestral:navegar'))
+  }, path)
+  await aguardarTela(page)
+}
+
+/* ---------------------------------------------------------------- cenário com conteúdo longo */
+async function prepararCenario(request, state) {
+  const tag = Date.now().toString(36)
+  const gm = await criarContaVerificada(request, state, { email: `rolagem-${tag}@e2e.local`, name: 'Mestra Rolagem' })
+  const h = { cookie: gm.cookie, 'content-type': 'application/json', origin: state.baseURL }
+  const ids = []
+  for (let i = 0; i < 12; i++) {
+    const r = await request.post(`${state.baseURL}/api/campaigns`, {
+      headers: h,
+      data: { name: `Mesa Rolagem ${i + 1} — campanha com nome comprido para estourar a lista`, requestId: `rol-${tag}-${i}` },
+    })
+    expect(r.status(), await r.text()).toBe(201)
+    ids.push((await r.json()).campaign.id)
+  }
+  const cid = ids[0]
+  // 5 convites pendentes + 3 aceitos (lista de membros e de convites longa)
+  const emails = Array.from({ length: 8 }, (_, i) => `rol-${tag}-m${i}@e2e.local`)
+  const tokens = []
+  for (let i = 0; i < emails.length; i++) {
+    const r = await request.post(`${state.baseURL}/api/campaigns/${cid}/invites`, {
+      headers: h, data: { email: emails[i], expiresInDays: 7, requestId: `rol-inv-${tag}-${i}` },
+    })
+    expect([200, 201], await r.text()).toContain(r.status())
+    const mail = await esperarMail(request, state, { to: emails[i], template: 'invite' })
+    tokens.push(mail.token)
+  }
+  for (let i = 0; i < 3; i++) {
+    const acc = await request.post(`${state.baseURL}/api/invites/${tokens[i]}/accept`, {
+      headers: { 'content-type': 'application/json', origin: state.baseURL },
+      data: { email: emails[i], name: `Jogadora Rolagem ${i + 1}`, password: 'senha-rolagem-e2e-123' },
+    })
+    expect(acc.status(), await acc.text()).toBe(201)
+  }
+  // ficha com o template completo do app (muitos campos → estoura a altura)
+  let fid = null
+  try {
+    const dados = await import(pathToFileURL(join(APP_ROOT, 'web', 'src', 'ficha', 'dados.js')).href)
+    const { sheet } = dados.montarFichaTemplate({ nome: 'Lira Rolagem', classeId: 'fighter', especieId: 'human', subespecie: '', antecedenteId: 'criminal', pericias: ['athletics', 'perception'] })
+    const criada = await request.post(`${state.baseURL}/api/campaigns/${cid}/characters`, { headers: h, data: { name: 'Lira Rolagem', requestId: `rol-char-${tag}` } })
+    expect(criada.status(), await criada.text()).toBe(201)
+    fid = (await criada.json()).character.id
+    const put = await request.put(`${state.baseURL}/api/characters/${fid}/sheet`, { headers: h, data: { sheet, expectedUpdatedAt: (await criada.json()).character.updatedAt } })
+    expect([200, 409], await put.text()).toContain(put.status())
+  } catch (e) { console.warn('[ib5] seed ficha falhou:', e.message) }
+  return { gm, cid, fid, ids }
+}
+
+function rotasDe(cen, state) {
+  const c = (p) => `/c/${cen.cid}${p}`
+  const cb = (p) => `/c/${state.campaignId}${p}`
+  return {
+    anon: [
+      ['/', '/'],
+      ['/entrar', '/entrar'],
+      ['/criar-conta', '/criar-conta'],
+      ['/esqueci-senha', '/esqueci-senha'],
+      ['/confirmar-email', '/confirmar-email?token=invalido'],
+      ['/redefinir-senha', '/redefinir-senha?token=invalido'],
+      ['/licenca', '/licenca'],
+      ['/privacidade', '/privacidade'],
+      ['/termos', '/termos'],
+      ['/documentos', '/documentos'],
+      ['/convite/:token', '/convite/token-invalido'],
+      ['/convite/:token/aceitar', '/convite/token-invalido/aceitar'],
+      ['/conta/excluida', '/conta/excluida'],
+      ['404', '/rota-que-nao-existe'],
+    ],
+    gm: [
+      ['/conta', '/conta'],
+      ['/conta/definir-senha', '/conta/definir-senha'],
+      ['/conta/excluir', '/conta/excluir'],
+      ['/trocar-senha', '/trocar-senha'],
+      ['/campanhas', '/campanhas'],
+      ['/campanhas/importar', '/campanhas/importar'],
+      ['/c/:id/mesa', c('/mesa')],
+      ['/c/:id/ficha', c('/ficha')],
+      ['/c/:id/ficha/:fid', cen.fid ? c('/ficha/' + cen.fid) : null],
+      ['/c/:id/ficha/novo', c('/ficha/novo')],
+      ['/c/:id/combate', c('/combate')],
+      ['/c/:id/caderno (notas)', c('/caderno')],
+      ['/c/:id/caderno/sessoes', c('/caderno/sessoes')],
+      ['/c/:id/caderno/sessoes/nova', c('/caderno/sessoes/nova')],
+      ['/c/:id/biblioteca', c('/biblioteca')],
+      ['/c/:id/biblioteca/npcs-da-mesa', c('/biblioteca/npcs-da-mesa')],
+      ['/c/:id/biblioteca/minha', c('/biblioteca/minha')],
+      ['/c/:id/campanha (Membros)', c('/campanha')],
+      ['/c/:id/campanha/convites', c('/campanha/convites')],
+      ['/c/:id/campanha/ajustes', c('/campanha/ajustes')],
+      ['/c/:id/ajuda', c('/ajuda')],
+    ].filter(([, p]) => !!p),
+    player: [
+      ['/conta (jogador)', '/conta'],
+      ['/campanhas (jogador)', '/campanhas'],
+      ['/c/:id/mesa (jogador)', cb('/mesa')],
+      ['/c/:id/ficha (jogador)', cb('/ficha')],
+      ['/c/:id/combate (jogador)', cb('/combate')],
+      ['/c/:id/caderno (jogador)', cb('/caderno')],
+      ['/c/:id/biblioteca (jogador)', cb('/biblioteca')],
+      ['/c/:id/campanha (jogador)', cb('/campanha')],
+      ['/c/:id/ajuda (jogador)', cb('/ajuda')],
+      ['/conta/excluir (jogador)', '/conta/excluir'],
+    ],
+  }
+}
+
+/* ---------------------------------------------------------------- varredura */
+test.describe('IB5 · rolagem em todas as telas', () => {
+  test('varredura rota × viewport × tema (360×800 e 1280×720)', async ({ browser, request, state }, testInfo) => {
+    test.setTimeout(600_000)
+    const projeto = testInfo.project.name
+    const cen = await prepararCenario(request, state)
+    const rotas = rotasDe(cen, state)
+    if (!existsSync(OUT_DIR)) mkdirSync(OUT_DIR, { recursive: true })
+    const falhas = []
+    const atores = [
+      ['anon', null],
+      ['gm', cen.gm.cookie],
+      ['player', state.player.cookie],
+    ]
+    for (const tema of ['escuro', 'claro']) {
+      for (const [ator, cookie] of atores) {
+        const ctx = await browser.newContext({
+          baseURL: state.baseURL, serviceWorkers: 'block',
+          viewport: testInfo.project.use.viewport,
+          isMobile: projeto.startsWith('mobile'), hasTouch: projeto.startsWith('mobile'),
+        })
+        if (cookie) await ctx.addCookies([{ name: 'mestral_sid', value: cookie.split('=')[1], url: state.baseURL }])
+        await ctx.addInitScript((t) => { try { localStorage.setItem('mestral.tema', t) } catch { /* */ } }, tema)
+        const page = await ctx.newPage()
+        const lista = rotas[ator]
+        for (let i = 0; i < lista.length; i++) {
+          const [nome, path] = lista[i]
+          if (i === 0) {
+            await gotoRetry(page, path, {})
+            await dismissSplash(page)
+            await aguardarTela(page)
+          } else {
+            await irSpa(page, path)
+          }
+          const temaAgora = await page.evaluate(() => document.documentElement.getAttribute('data-tema') || 'escuro')
+          const m = await page.evaluate(medirNoNavegador)
+          const urlFinal = await page.evaluate(() => location.pathname + location.search)
+          const linha = { projeto, tema: temaAgora, ator, nome, path, urlFinal, ...m }
+          appendFileSync(OUT_JSONL, JSON.stringify(linha) + '\n')
+          console.log('IB5ROLO ' + JSON.stringify({ p: projeto, tema: temaAgora, ator, nome, ok: m.ok, sh: m.scrollers[0]?.sh ?? m.mainSh, ch: m.scrollers[0]?.ch ?? m.mainCh, estourou: m.estourou, falhas: m.falhas }))
+          if (!m.ok) falhas.push(`${projeto} ${temaAgora} ${ator} ${nome} (${path} → ${urlFinal}): ${m.falhas.join(' | ')}`)
+        }
+        await ctx.close()
+      }
+    }
+    expect(falhas, 'rotas com rolagem quebrada:\n' + falhas.join('\n')).toEqual([])
+  })
+
+  test('acessibilidade /conta: skip-link → #conteudo focável, h1 com foco visível, Tab até o último controle', async ({ browser, request, state }, testInfo) => {
+    test.setTimeout(120_000)
+    const conta = await criarContaVerificada(request, state, { email: `rol-tab-${Date.now()}@e2e.local`, name: 'Conta Tab' })
+    if (!existsSync(OUT_DIR)) mkdirSync(OUT_DIR, { recursive: true })
+    for (const tema of ['escuro', 'claro']) {
+      const ctx = await browser.newContext({ baseURL: state.baseURL, serviceWorkers: 'block', viewport: testInfo.project.use.viewport, isMobile: testInfo.project.name.startsWith('mobile'), hasTouch: testInfo.project.name.startsWith('mobile') })
+      await ctx.addCookies([{ name: 'mestral_sid', value: conta.cookie.split('=')[1], url: state.baseURL }])
+      await ctx.addInitScript((t) => { try { localStorage.setItem('mestral.tema', t) } catch { /* */ } }, tema)
+      const page = await ctx.newPage()
+      await gotoRetry(page, '/conta', {})
+      await dismissSplash(page)
+      await aguardarTela(page)
+
+      // R14/REV16-06 · skip-link: alvo #conteudo é focável (tabindex=-1) e recebe o foco
+      const link = await page.evaluate(() => {
+        const m = document.querySelector('main#conteudo')
+        const l = document.querySelector('.ms-skip-link')
+        return { mainTab: m?.getAttribute('tabindex'), skipHref: l?.getAttribute('href'), h1FocoVisivel: document.querySelector('h1')?.matches(':focus-visible') }
+      })
+      expect(link.mainTab, '#conteudo precisa de tabindex=-1').toBe('-1')
+      expect(link.skipHref).toBe('#conteudo')
+      expect(link.h1FocoVisivel, 'foco programático do h1 no load não pinta anel').toBe(false)
+      // caminho real de teclado: o h1 recebe o foco no load; Shift+Tab volta pelo DOM até o skip-link
+      await page.evaluate(() => { document.querySelector('.ms-auth__titulo').focus() })
+      let primeiro = { cls: '' }
+      for (let i = 0; i < 6; i++) {
+        await page.keyboard.press('Shift+Tab')
+        primeiro = await page.evaluate(() => ({
+          cls: String(document.activeElement?.className || ''),
+          visivel: (() => { const r = document.activeElement.getBoundingClientRect(); return r.left >= 0 && r.width > 0 })(),
+        }))
+        if (primeiro.cls.includes('ms-skip-link')) break
+      }
+      expect(primeiro.cls, 'Shift+Tab a partir do h1 deve alcançar o skip-link').toContain('ms-skip-link')
+      expect(primeiro.visivel, 'skip-link visível ao focar').toBe(true)
+      await page.keyboard.press('Enter')
+      const alvo = await page.evaluate(() => ({
+        id: document.activeElement?.id,
+        ehMain: document.activeElement?.tagName === 'MAIN',
+        hash: location.hash,
+        outline: (() => { const s = getComputedStyle(document.activeElement); return s.outlineStyle + ' ' + s.outlineWidth })(),
+      }))
+      expect(alvo.ehMain && alvo.id === 'conteudo', 'Enter no skip-link deve focar main#conteudo: ' + JSON.stringify(alvo)).toBe(true)
+
+      // h1: foco vindo do teclado mostra outline (:focus-visible), não fica invisível
+      await page.evaluate(() => { document.querySelector('.ms-auth__titulo').focus() })
+      await page.keyboard.press('Shift')
+      await page.evaluate(() => { document.querySelector('.ms-auth__titulo').focus() })
+      const h1 = await page.evaluate(() => {
+        const el = document.querySelector('.ms-auth__titulo')
+        const s = getComputedStyle(el)
+        return { focoVisivel: el.matches(':focus-visible'), outline: s.outlineStyle + ' ' + s.outlineWidth, focado: document.activeElement === el }
+      })
+      expect(h1.focado).toBe(true)
+      if (h1.focoVisivel) expect(h1.outline.startsWith('none'), 'h1 com :focus-visible precisa de outline visível: ' + h1.outline).toBe(false)
+
+      // Tab até o último controle: rola o scroller e mantém o foco dentro da área visível
+      await page.evaluate(() => { const el = document.querySelector('.ms-auth__titulo'); el.focus(); })
+      const vistos = []
+      let chegouUltimo = false
+      for (let i = 0; i < 30; i++) {
+        await page.keyboard.press('Tab')
+        const f = await page.evaluate(() => {
+          const el = document.activeElement
+          if (!el || el === document.body) return null
+          const r = el.getBoundingClientRect()
+          const main = document.querySelector('.ms-auth__principal')
+          const mr = main ? main.getBoundingClientRect() : { top: 0, bottom: innerHeight }
+          return {
+            txt: (el.getAttribute('aria-label') || el.textContent || el.name || el.tagName).trim().slice(0, 40),
+            top: Math.round(r.top), bottom: Math.round(r.bottom),
+            dentro: r.top >= mr.top - 1 && r.bottom <= mr.bottom + 1,
+            topScroller: main ? main.scrollTop : 0,
+          }
+        })
+        if (!f) continue
+        vistos.push(f)
+        if (/Termos de Serviço|Minhas campanhas/i.test(f.txt) && f.topScroller > 0) chegouUltimo = true
+        expect(f.dentro, `foco fora da área visível (${tema} ${f.txt})`).toBe(true)
+        if (chegouUltimo) break
+      }
+      expect(chegouUltimo, 'Tab não alcançou o rodapé rolado de /conta (' + tema + '): ' + JSON.stringify(vistos.map((x) => x.txt))).toBe(true)
+      const sc = await page.evaluate(() => {
+        const m = document.querySelector('.ms-auth__principal')
+        return { sh: m.scrollHeight, ch: m.clientHeight, top: m.scrollTop, skipMainTab: document.querySelector('main#conteudo').getAttribute('tabindex') }
+      })
+      appendFileSync(OUT_JSONL, JSON.stringify({ tipo: 'a11y', projeto: testInfo.project.name, tema, rota: '/conta', skipLinkFoco: alvo, h1, h1AnelNoLoad: link.h1FocoVisivel, tabAteRodape: true, scroll: sc }) + '\n')
+      console.log('IB5A11Y ' + JSON.stringify({ p: testInfo.project.name, tema, alvo, h1, sc }))
+      await ctx.close()
+    }
+  })
+
+  test('troca de rota começa no topo (sem herdar scrollTop) e /conta rola até o rodapé', async ({ browser, request, state }, testInfo) => {
+    test.setTimeout(120_000)
+    const conta = await criarContaVerificada(request, state, { email: `rol-nav-${Date.now()}@e2e.local`, name: 'Conta Nav' })
+    const ctx = await browser.newContext({ baseURL: state.baseURL, serviceWorkers: 'block', viewport: testInfo.project.use.viewport, isMobile: testInfo.project.name.startsWith('mobile'), hasTouch: testInfo.project.name.startsWith('mobile') })
+    await ctx.addCookies([{ name: 'mestral_sid', value: conta.cookie.split('=')[1], url: state.baseURL }])
+    const page = await ctx.newPage()
+    await gotoRetry(page, '/conta', {})
+    await dismissSplash(page)
+    await aguardarTela(page)
+    const antes = await page.evaluate(() => {
+      const main = document.querySelector('.ms-auth__principal')
+      const last = [...main.querySelectorAll('a,p,button')].filter((e) => !e.closest('.ms-sr')).pop()
+      main.scrollTop = main.scrollHeight
+      return { sh: main.scrollHeight, ch: main.clientHeight, top: main.scrollTop, lastBottom: Math.round(last.getBoundingClientRect().bottom), vh: innerHeight }
+    })
+    if (antes.sh > antes.ch) {
+      expect(antes.top).toBeGreaterThan(0)
+      expect(antes.lastBottom).toBeLessThanOrEqual(antes.vh + 1)
+      await page.getByRole('link', { name: 'Termos de Serviço' }).click()
+      await aguardarTela(page)
+      const depois = await page.evaluate(() => {
+        const main = document.querySelector('.ms-auth__principal, .pub-corpo, .app-corpo')
+        return { top: main ? main.scrollTop : -1, path: location.pathname, h1: document.querySelector('h1')?.textContent }
+      })
+      expect(depois.path).toBe('/termos')
+      expect(depois.top, 'tela nova não deve herdar scrollTop da anterior').toBe(0)
+    }
+    await ctx.close()
+  })
+
+  test('Mesa: feed é o scroller (compositor fixo) e diálogo não vaza rolagem', async ({ browser, state }, testInfo) => {
+    test.setTimeout(120_000)
+    const ctx = await browser.newContext({ baseURL: state.baseURL, serviceWorkers: 'block', viewport: testInfo.project.use.viewport, isMobile: testInfo.project.name.startsWith('mobile'), hasTouch: testInfo.project.name.startsWith('mobile') })
+    await ctx.addCookies([{ name: 'mestral_sid', value: state.gm.cookie.split('=')[1], url: state.baseURL }])
+    const page = await ctx.newPage()
+    await gotoRetry(page, `/c/${state.campaignId}/mesa`, {})
+    await dismissSplash(page)
+    await expect(page.getByRole('log', { name: /Feed da mesa/ })).toBeVisible({ timeout: 20_000 })
+    const m = await page.evaluate(() => {
+      const feed = document.querySelector('.mesa-feed')
+      const comp = document.querySelector('.mesa-comp')
+      const cor = document.querySelector('.app-corpo')
+      const fr = feed.getBoundingClientRect(), cr = comp.getBoundingClientRect()
+      return {
+        feedOy: getComputedStyle(feed).overflowY, feedSh: feed.scrollHeight, feedCh: feed.clientHeight,
+        compDentro: cr.top >= -1 && cr.bottom <= innerHeight + 1,
+        corOy: getComputedStyle(cor).overflowY,
+        winScroll: window.scrollY, docOver: document.documentElement.scrollWidth - innerWidth,
+        feedVisivel: fr.bottom <= cr.bottom + 1,
+      }
+    })
+    expect(m.feedOy).toBe('auto')
+    expect(m.compDentro, 'compositor precisa ficar visível').toBe(true)
+    expect(m.corOy).toBe('hidden')
+    expect(m.winScroll).toBe(0)
+    expect(m.docOver).toBeLessThanOrEqual(1)
+    expect(m.feedVisivel).toBe(true)
+    await ctx.close()
+  })
+})
