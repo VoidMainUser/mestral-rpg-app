@@ -27,14 +27,16 @@ Legenda: **Tela** = ID; **Rota** = caminho do router; **Acesso**; **`title`** (a
 
 | ID | Rota | Acesso | `title` | O que resolve em 1 frase | Saídas |
 |---|---|---|---|---|---|
-| **CM-01** | `/conta` (E1: SC-01, **ampliada**) | autenticado, fora do shell; sem sessão → `/entrar?voltar=%2Fconta` | «Sua conta · Mestral» | Quem eu sou, com que e-mail entro, como entro, trocar/definir senha, sair, e a porta final para apagar a conta | [← Minhas campanhas] → `/campanhas`; [Trocar senha] → `/trocar-senha`; [Definir senha] → `/conta/definir-senha`; [Sair] → `/entrar?motivo=saiu`; [Excluir minha conta] → `/conta/excluir`; [Política de Privacidade] · [Termos de Serviço] |
-| **CM-02** | `/conta/definir-senha` (**nova**, condicional) | autenticado, fora do shell; sem sessão → `/entrar?voltar=%2Fconta%2Fdefinir-senha` | «Definir senha · Mestral» | A conta só-Google cria uma senha para também entrar com e-mail e senha (o Google continua) | [← Sua conta] → `/conta`; sucesso → `/conta`; [Ir para Trocar senha] (se já tem senha) |
-| **CM-03** | `/c/:id/campanha` (**Membros**, visão mestre) | membro **gm**; não-membro → `/campanhas` «Campanha não encontrada» | «Membros · Mestral» | Quem está na mesa; remover um jogador; passar o papel de mestre a alguém; entender por que o mestre não sai sozinho | [Transferir mestre]/[Remover] inline; [Ir para Convites] (mestre); [Abrir Ajustes] (mestre único); `Convites`/`Ajustes` nas sub-abas |
-| **CM-04** | `/c/:id/campanha` (**Membros**, visão jogador) | membro **player** | «Membros · Mestral» | Quem está na mesa; sair da mesa com a consequência clara | [Sair da campanha] inline → `/campanhas` |
-| **CM-05** | `/entrar?motivo=sessao[&voltar=…][&perdidos=N]` (**estado de AV-01**) | público | «Entrar · Mestral» (AV-01) | «Sua sessão expirou — entre de novo» e volta para onde estava | [Continuar com o Google] / [Entrar] → `voltar` ou `/campanhas`; [Esqueci minha senha]; [Criar conta]; [Voltar ao convite] |
+| **CM-01** | `/conta` (E1: SC-01, **ampliada**) | autenticado, fora do shell; sem sessão → `/entrar?voltar=%2Fconta` | «Sua conta · Mestral RPG» | Quem eu sou, com que e-mail entro, como entro, trocar/definir senha, sair, e a porta final para apagar a conta | [← Minhas campanhas] → `/campanhas`; [Trocar senha] → `/trocar-senha`; [Definir senha] → `/conta/definir-senha`; [Sair] → `/entrar?motivo=saiu`; [Excluir minha conta] → `/conta/excluir`; [Política de Privacidade] · [Termos de Serviço] |
+| **CM-02** | `/conta/definir-senha` (**nova**, condicional) | autenticado, fora do shell; sem sessão → `/entrar?voltar=%2Fconta%2Fdefinir-senha` | «Definir senha · Mestral RPG» | A conta só-Google cria uma senha para também entrar com e-mail e senha (o Google continua) | [← Sua conta] → `/conta`; sucesso → `/conta`; [Ir para Trocar senha] (se já tem senha) |
+| **CM-03** | `/c/:id/campanha` (**Membros**, visão mestre) | membro **gm**; não-membro → `/campanhas` «Campanha não encontrada» | «Membros · Mestral RPG» | Quem está na mesa; remover um jogador; passar o papel de mestre a alguém; entender por que o mestre não sai sozinho | [Transferir mestre]/[Remover] inline; [Ir para Convites] (mestre); [Abrir Ajustes] (mestre único); `Convites`/`Ajustes` nas sub-abas |
+| **CM-04** | `/c/:id/campanha` (**Membros**, visão jogador) | membro **player** | «Membros · Mestral RPG» | Quem está na mesa; sair da mesa com a consequência clara | [Sair da campanha] inline → `/campanhas` |
+| **CM-05** | `/entrar?motivo=sessao[&voltar=…][&perdidos=N]` (**estado de AV-01**) | público | «Entrar · Mestral RPG» (AV-01) | «Sua sessão expirou — entre de novo» e volta para onde estava | [Continuar com o Google] / [Entrar] → `voltar` ou `/campanhas`; [Esqueci minha senha]; [Criar conta]; [Voltar ao convite] |
 | **CM-OG** | `index.html` `<head>` + `/og/mestral-rpg-1200x630.png` (**peça**, não tela) | público (sem sessão) | «Mestral RPG — sua mesa de D&D 5e 2024 ao vivo» | O que aparece ao colar `https://mestral-rpg.com.br/` em WhatsApp/Discord/Facebook/Telegram/X | link para `/` |
 
-**Telas de E1 que não mudam:** `/conta/excluir` (SC-02) e `/conta/excluida` (SC-03) — continuam como em `ux\15`; o bloco final de CM-01 é o mesmo botão **[Excluir minha conta]** e o mesmo texto (`15\03 §1`). **Telas de U1 que não mudam:** AV-01 ganha só o estado CM-05; AV-10 (`/trocar-senha`) segue igual (com uma linha nova: para conta só-Google, se DM-03 aceitar, o estado passa a oferecer «[Definir senha] → /conta/definir-senha» em vez de só «Esqueci minha senha» — `ux\13\03 §10`).
+**Contrato de `title` (REV6-08) [D]:** o sufixo global do app fica **« · Mestral RPG»** (hoje `App.jsx:154-162`: `t + ' · ' + 'Mestral RPG'`) — não existe «· Mestral». Títulos das rotas de M1: «Sua conta · Mestral RPG», «Definir senha · Mestral RPG», «Membros · Mestral RPG», «Entrar · Mestral RPG»; o `<title>` estático da landing (H1 LA-01) não é sufixo e não muda. E1/U1 (`ux\15`/`ux\13`) ainda escrevem «· Mestral» — o card X alinha (mesmo contrato).
+
+**Telas de E1 que não mudam de desenho:** `/conta/excluir` (SC-02) e `/conta/excluida` (SC-03) — continuam como em `ux\15`; **no app, porém, as duas rotas ainda não existem** e entram pelo mesmo delta de router das rotas de conta (§5); o bloco final de CM-01 é o mesmo botão **[Excluir minha conta]** e o mesmo texto (`15\03 §1`). **Telas de U1 que não mudam:** AV-01 ganha só o estado CM-05; AV-10 (`/trocar-senha`) segue igual (com uma linha nova: para conta só-Google, se DM-03 aceitar, o estado passa a oferecer «[Definir senha] → /conta/definir-senha» em vez de só «Esqueci minha senha» — `ux\13\03 §10`).
 
 ## 3 · O que é cada tela, em uma frase
 
@@ -61,11 +63,11 @@ Legenda: **Tela** = ID; **Rota** = caminho do router; **Acesso**; **`title`** (a
 
 ## 5 · Rotas (quadro final)
 
-**Novas:** `/conta` (CM-01; E1/E2 já pedem), `/conta/definir-senha` (CM-02, condicional), **e nada mais**.
+**Novas no app — as 4 rotas de conta:** `/conta` (CM-01; E1/E2 já pedem), `/conta/definir-senha` (CM-02, condicional a DM-03), `/conta/excluir` (SC-02 de E1) e `/conta/excluida` (SC-03 de E1). **Nenhuma das 4 existe hoje** no `router.js` (`03-dossiers\02:9`).
 **Que mudam de acesso:** `/c/:id/campanha` (membros: mestre **e** jogador); `/convites` e `/ajustes` seguem só mestre.
 **Que ganham estado:** `/entrar` (CM-05: `motivo=sessao`, `voltar`, `perdidos`).
-**Que já existem e não mudam:** `/conta/excluir`, `/conta/excluida`, `/campanhas`, `/trocar-senha`, `/convite/:token`, `/c/:id/ajuda`.
-**Registro no router (`router.js:5-9, 44-80, 97`):** `ROTAS` ganha `/conta` e `/conta/definir-senha`; `casarRota` casa `seg[0]==='conta'` (`['conta']` e `['conta','definir-senha']`); `publicas` não muda (`/conta/excluida` previsto por E1); `App.jsx` ganha os casos e títulos «Sua conta» / «Definir senha» / «Membros».
+**Que já existem no app e não mudam:** `/campanhas`, `/trocar-senha`, `/convite/:token`, `/c/:id/ajuda`. (`/conta/excluir` e `/conta/excluida` não mudam **de desenho** — são de E1 — mas **não existem** no app: entram pelo delta abaixo, como E1 `15\09-handoff:74` já exigia.)
+**Registro no router (`router.js:5-9, 44-80, 97`) — delta completo [D]:** `ROTAS` ganha as **4** rotas de conta: `/conta`, `/conta/definir-senha`, `/conta/excluir`, `/conta/excluida`. `casarRota` casa `seg[0]==='conta'` com comprimento exato de `seg`: `['conta']` → `conta` · `['conta','definir-senha']` → `conta-definir-senha` · `['conta','excluir']` → `conta-excluir` · `['conta','excluida']` → `conta-excluida` (qualquer outra subrota continua `nao-encontrada`). `publicas` **ganha `conta-excluida`** (E1 `15\09-handoff:74`; hoje `router.js:97` não a lista); `/conta`, `/conta/definir-senha` e `/conta/excluir` seguem **autenticadas** (sem sessão → `/entrar?voltar=<caminho>`, ex.: `/entrar?voltar=%2Fconta%2Fexcluir`). `App.jsx` ganha os casos e títulos «Sua conta» / «Definir senha» / «Membros» (e os de E1 para `conta-excluir`/`conta-excluida`), com o sufixo global **« · Mestral RPG» inalterado** (`App.jsx:162`). Sem DM-03, `/conta/definir-senha` **não** é registrada: acesso direto → redirect `replace` para `/conta` (nunca a 404 pública `nao-encontrada`). Conferência: **MC-01, MC-02, MC-09**.
 
 ## 6 · API esperada (semântica que a UX exige; o U4 ratifica nomes, status e Zod)
 
@@ -79,13 +81,14 @@ Legenda: **Tela** = ID; **Rota** = caminho do router; **Acesso**; **`title`** (a
 | 4 | `DELETE /api/campaigns/:campaignId/members/:userId` **(existe)** | GM | remover jogador (CM-03) | `204`; não remove a si mesmo (`400`); alvo inexistente `404 not_found`; **personagens ficam** (`campaigns.route.js:180-198`) | `400` (impossível pela UI), `403`, `404`, `429`, `5xx`/rede |
 | 5 | `POST /api/campaigns/:campaignId/transfer-gm` **(nova)** | GM + Origin | passar o papel de mestre a **um jogador** da mesa; opcionalmente sair em seguida | corpo estrito `{ toUserId: uuid, leave?: boolean }`; **transação imediata**: valida que quem chama é `gm` e que `toUserId` é `player` da mesma mesa; `UPDATE` gm→player no chamador; `UPDATE` player→gm no alvo; se `leave`, `DELETE` a membership do chamador **na mesma transação** → `200 { campaign, members, left }`; nunca deixa mesa sem `gm`; **sem evento no feed** | `400 invalid_input` (ex.: `toUserId` inválido), `403 forbidden` (não é mais GM), `404 campaign_not_found` (não-membro), `404 not_found` (alvo não é mais membro/jogador da mesa), `429`, `5xx`/rede; **retry após sucesso**: não-GM → `403` (ou `404` se `leave:true`) — o cliente relê `GET /api/campaigns` e conclui |
 | 6 | `DELETE /api/campaigns/:campaignId/memberships/me` **(nova)** | membro + Origin | sair da campanha (CM-04) | `204`; apaga **só** a própria membership; **só `player`** → GM recebe `409 { error: 'gm_must_transfer' }`; não cria evento; personagens/mensagens ficam | `403` Origin, `404 campaign_not_found` (já não é membro), `409 gm_must_transfer`, `429`, `5xx`/rede |
-| 7 | `POST /api/auth/logout` **(existe)** | pública | [Sair] em `/conta` (e `/campanhas`, Ajuda) | `204` idempotente | — (sempre sai localmente) |
+| 7 | `POST /api/auth/logout` **(existe)** | pública | [Sair] em `/conta` (e `/campanhas`, Ajuda) | `204` idempotente | rede/`5xx`: **não sai** — alerta «Não foi possível sair agora. Nada mudou.» + [Tentar de novo]; nada é limpo (F-04; MC-10) |
 | 8 | `GET /api/campaigns/:campaignId` **(existe)** | membro | nome/papel/`desde`/personagens na lista | `{ campaign, members: [{ userId, name, role, joinedAt }] }` | `404 campaign_not_found` → `/campanhas` |
 | 9 | `GET /api/campaigns/:campaignId/characters` **(existe)** | membro | nomes dos personagens por membro (texto da remoção/saída) | `{ characters: [{ id, name, ownerUserId, … }] }` | `404` |
 
 **Regras que a tela depende e o U4 precisa garantir:**
 - **Atomicidade**: `transfer-gm` (com `leave`) e `memberships/me` são transações; erro nunca deixa estado pela metade; transferência nunca deixa a mesa sem `gm`.
 - **Autorização**: `transfer-gm` e `memberships/me` exigem `Origin` igual ao `Host` (escritas autenticadas — `ADR-0011:28`); `memberships/me` aceita **qualquer membro** (mas só `player` sai; GM → `409`).
+- **`voltar` no Google (REV6-04)**: a sanitização (`/…`, nunca `//`/esquema, ≤ 512, rotas de auth/`/` → `/campanhas`) vale **também no callback do servidor** que o login Google usa (`state` com `voltar`; `13\02:41-42`; AX-20/AX-32) — não só no cliente de senha (MC-57).
 - **Personagens**: continuam com `owner_user_id` intacto no remover e no sair; **não** apagar ficha, evento, rolagem nem mensagem (`campaigns.route.js:180-186`; `contrato-api.md:58`).
 - **WS**: `hub` revalida membership a cada `publish` (`ADR-0011:29`, `contrato-api.md:425`) — quem saiu/foi removido para de receber eventos/`presence` na próxima publicação; não é preciso evento novo no feed.
 - **Quem é promovido**: `GET /api/auth/me` continua sem papel; o papel vem de `GET /api/campaigns` (`role`) / `GET /api/campaigns/:id` (`members`). O novo mestre vê as ações ao reabrir ou quando a campanha recarrega (sem push).
@@ -126,6 +129,8 @@ Legenda: **Tela** = ID; **Rota** = caminho do router; **Acesso**; **`title`** (a
 | Excluir campanha existe? | **sim** (`DELETE /api/campaigns/:id`, Ajustes) — não é proposta | §1, §7.10 |
 | Sessão expirada | `/entrar?motivo=sessao` + `voltar` + `perdidos`; não confundir com offline/5xx/403/429/`invalid_credentials` | `02 §6` |
 | OG | cartão 1200×630 (símbolo + «Mestral RPG») + tags estáticas; emenda LA-08, mantém LA-10 | `02 §7`; `03 §8`; `DM-04` |
+| Campanha **arquivada**? | `DM-07`: (a) mesma regra da ativa (sair/remover/transferir) + selo «Arquivada» (recomendo) · (b) congelar com `409` e copy própria | `02 F-10`; `03 §3`; `MC-58`; `07` |
+| Sufixo do `title`? | **« · Mestral RPG»** em todas as rotas internas (`App.jsx:162`); a landing mantém o `<title>` estático de H1 | §2; `03 §1–5`; `MC-01` |
 | API nova? | `/me` aditivo, `set-password` (condicional), `transfer-gm`, `memberships/me` | §6 |
 
 SOURCES (NAVEGAÇÃO — ANÁLISE)
@@ -136,6 +141,6 @@ C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\21-conta-membros\02-analysis\0
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\21-conta-membros\02-analysis\04-hierarquia-acessibilidade-360-1280.md
  -> ~5 s, ASCII 360→1280, foco, atributos, alvos, aria, teclado, temas
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\21-conta-membros\02-analysis\06-criterios-aceite-mc.md
- -> MC-01…MC-56 testáveis (tela, método, esperado, prioridade)
+ -> MC-01…MC-58 testáveis (tela, método, esperado, prioridade)
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\21-conta-membros\03-dossiers\02-estado-atual-rotas-api-e-codigo.md
  -> Rotas, telas, 401 e meta de hoje; o que não existe

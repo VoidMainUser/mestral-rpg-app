@@ -61,3 +61,12 @@
 
 **Não lido (proibido):** `C:\Users\jonna\Documents\mestral-rpg-app\web\`, designs anteriores, `docs\plano\`, `docs\investigacao\`, `mestral-rpg-app-design`.
 **Não verificado (`[NV]`):** leitor de tela real, iOS/VoiceOver/TalkBack, validadores externos de OG (WhatsApp/Facebook/Discord/Telegram/X), tempos de resposta, WS 4401 real, entregabilidade de e-mail, medições de layout em navegador (janela/scroll).
+
+
+SOURCES (NAVEGAÇÃO — DOSSIÊ)
+C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\21-conta-membros\02-analysis\01-onde-vive-ia-e-mapa-telas.md
+ -> Onde cada evidência vira decisão de IA/rotas (delta do router em §5)
+C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\21-conta-membros\03-dossiers\02-estado-atual-rotas-api-e-codigo.md
+ -> Leitura consolidada do estado atual (rotas, telas, API, 401, meta)
+C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\21-conta-membros\03-dossiers\03-decisoes-e-criterios-vigentes.md
+ -> Citações de ADRs e critérios vigentes (U1, G1, E1, H1, ux\03, ux\08)

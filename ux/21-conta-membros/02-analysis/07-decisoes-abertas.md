@@ -1,4 +1,4 @@
-# 07 · Decisões abertas para o dono (`DM-01…DM-06`)
+# 07 · Decisões abertas para o dono (`DM-01…DM-07`)
 
 - **Card:** M1 · **Data:** 2026-12-30 · Cada item tem **recomendação em negrito**; nada aqui foi decidido por conta própria onde há custo de produto/servidor.
 - **Regra:** os itens marcados «(decidido pelo card)» apenas **registram** o que o card do dono já autorizou; os demais precisam de um sim/não do dono **antes** do U4/U5 correspondente.
@@ -11,6 +11,7 @@
 | **DM-04** | `og:image` 1200×630 de marca (símbolo + «Mestral RPG»): o card pede; H1 **LA-08** dizia «`og:image` só se existir captura real da Mesa» | (a) **emendar LA-08**: cartão de marca 1200×630 (fora do corpo da landing; LA-10 intacto — a landing segue sem `<img>`/`<figure>`) · (b) manter LA-08 e não ter `og:image` (o card fica sem o cartão) | **(a) emendar LA-08** — o pedido do card já autoriza; o cartão é marca (não finge prova de produto) e o `<title>`/`description` seguem os literais de H1 | Artefatos + `ux\08` (AC de LA-08) | Dono (o card já pediu; registrar) |
 | **DM-05** | «Sair» **também** em `/conta` (o card pede); `ux\03:434` diz «Sair: único lugar = `/campanhas`» (e a Ajuda já tem [Sair da conta] no código) | (a) **Sair em `/conta`** (bloco «Sair»), mantendo também `/campanhas` e Ajuda; `ux\03:434` é emendado para «Sair também em `/conta`» · (b) `/conta` não tem [Sair] (o card fica sem a ação) | **(a)** — a casa da conta deve permitir sair; o texto do bloco explica a limpeza do aparelho e o aviso de fila; não há risco em ter o mesmo botão em 3 pontos | U5 (`/conta` CM-01) + emenda em `ux\03` | Dono |
 | **DM-06** | O que fica de quem é **removido** ou **sai** da campanha: personagem fica na mesa? mensagens/rolagens ficam? (o card manda definir) | (a) **tudo fica** (personagem com o dono `user_id`, visível; mestre pode apagar; mensagens/rolagens no feed; volta só com convite novo; mesma conta recupera personagens) · (b) apagar personagem e/ou falas na hora · (c) reatribuir personagem a outro membro | **(a) tudo fica** — é o que o servidor já faz ao remover (`campaigns.route.js:180-198`: personagens ficam; o feed é registro) e o que `ux\03:360` diz; evita perda de dados por engano; (b)/(c) são propostas futuras | U4/U5 (sem custo extra de servidor) | Dono (registrar; se escolher b/c, muda escopo) |
+| **DM-07** | Campanha **arquivada**: os membros podem sair, remover e transferir mestre? Hoje só «jogador pode sair» está escrito (`02:97`, F-10) e o servidor só conhece `status: 'active' \| 'archived'` no PATCH (`campaigns.route.js:21`) — nada bloqueia nem libera as outras rotas | (a) **mesma regra da mesa ativa**: sair, remover e transferir seguem F-06/F-07/F-08/F-10, com o selo «Arquivada» na meta/linha e no topo da confirmação (arquivar é cadastro de mesa, não sessão ao vivo) · (b) **congelar**: ações `disabled` + `409` de servidor com copy própria | **(a) mesma regra + selo** — arquivar é histórico, não cadeado; mudar de mestre/remover alguém continua necessário (inclusive para o E1 de um mestre cuja única mesa está arquivada), e o selo evita confusão entre ativa e arquivada | U4/U5 (rotas e copy); `MC-58` | Dono |
 
 ## Itens já decididos pelo card (não são perguntas)
 
@@ -32,6 +33,7 @@
 - **DM-02 (a)** é necessário para o jogador sair; sem resposta, o U5 implementa (a) (é o que o card diz).
 - **DM-03**: o U4 decide se adiciona `POST /api/auth/set-password`; até lá **CM-02 fica fora** e MC-09 garante que nada quebra.
 - **DM-04**: já autorizado pelo card; o registro da emenda a LA-08 vai no card de artefatos/`ux\08`.
+- **DM-07**: sem resposta, vale (a) — mesma regra da ativa + selo «Arquivada»; MC-58 cobre os dois ramos.
 
 SOURCES (NAVEGAÇÃO — ANÁLISE)
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\21-conta-membros\01-summary\resumo-ux.md

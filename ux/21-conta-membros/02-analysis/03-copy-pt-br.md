@@ -21,7 +21,7 @@
 
 | Elemento | Texto |
 |---|---|
-| `title` (aba) | «Sua conta · Mestral» |
+| `title` (aba) | «Sua conta · Mestral RPG» (sufixo global de `App.jsx:162`) |
 | Voltar | **[← Minhas campanhas]** → `/campanhas` |
 | kicker | «Sua conta» |
 | `h1` | **Sua conta** |
@@ -33,6 +33,7 @@
 | bloco `h2` «Senha» — só-Google (se DM-03 **não** aceita) | «Sua conta entra pelo Google e ainda não tem senha.» (sem botão) |
 | bloco `h2` «Sair» | «Você sai neste aparelho. O que estava guardado para ler offline é apagado.» · **[Sair]** (secundário 48) |
 | Confirmação inline de saída (só com fila) — `role="group"` | título «Confirmar saída» · «Você tem {N} itens ainda não enviados. Eles serão perdidos ao sair.» (N=1: «Você tem 1 item ainda não enviado. Ele será perdido ao sair.») · **[Cancelar]** (44, foco inicial) · **[Sair mesmo assim]** (destrutivo contorno 48) |
+| Erro ao sair (rede/`5xx`) — `role="alert"` no bloco «Sair» | «Não foi possível sair agora. Nada mudou. Tente de novo.» · **[Tentar de novo]** (48) · `429` «Muitas tentativas. Aguarde {N} s e tente de novo.» — **não** sai da conta nem limpa cache/snapshot/fila (o cookie só morre no servidor; ver `02 F-04`) |
 | bloco final `h2` «Excluir minha conta» (E1, inalterado) | «Apaga sua conta, seus personagens e o que você escreveu nas mesas. **Não tem volta.**» · **[Excluir minha conta]** → `/conta/excluir` (destrutivo 48; último bloco; nunca primário; nunca foco inicial) · nota «Antes de confirmar, mostramos exatamente o que é apagado e o que fica.» |
 | Rodapé | «Privacidade: [Política de Privacidade] · [Termos de Serviço]» |
 | Carregando | esqueleto do cartão · `role="status"` «Carregando sua conta» (`aria-busy="true"`) |
@@ -47,7 +48,7 @@
 
 | Elemento | Texto |
 |---|---|
-| `title` | «Definir senha · Mestral» |
+| `title` | «Definir senha · Mestral RPG» |
 | Voltar | **[← Sua conta]** → `/conta` |
 | kicker | «Sua conta · {nome}» |
 | `h1` | **Definir senha** |
@@ -67,7 +68,7 @@
 
 | Elemento | Texto |
 |---|---|
-| `title` | «Membros · Mestral» |
+| `title` | «Membros · Mestral RPG» |
 | Sub-abas (só mestre) | `Membros` (ativo) · `Convites` · `Ajustes` (`role="tablist"`; como hoje) |
 | kicker | «Campanha · Membros» (sai o «só mestre» do kicker: a tela é de todos) |
 | `h1` | **Membros** (`tabIndex=-1`) |
@@ -76,11 +77,11 @@
 | Lista (`ul` com `aria-label="Membros da mesa"`) — linha do mestre | avatar + «{nome} (você)» · meta «Mestre · desde {dd/mm/aaaa}» · selo `Mestre` (palavra) · sem botões |
 | Linha do jogador | avatar + «{nome}» (se for você: «{nome} (você)») · meta «Jogador · desde {dd/mm/aaaa}» · linha de personagens «Personagem: {X}» / «Personagens: {X}, {Y}» (some se não há) · **[Transferir mestre]** (secundário 44/48; `aria-label` «Transferir mestre para {nome}») · **[Remover]** (destrutivo 48; `aria-label` «Remover {nome} da mesa») |
 | Vazio (0 jogadores) | título «Convide seus jogadores para a mesa» · texto «O convite chega por e-mail e vale 7 dias. Quem aceita entra como Jogador.» · **[Ir para Convites]** (primário 48) |
-| Confirmação inline de **remover** — `role="group"` | título «Remover {nome} da mesa?» · «{nome} perde o acesso a esta mesa agora.» · (com 1 personagem) «O personagem {X} fica na mesa: você continua vendo a ficha e pode apagá-la em Ficha.» · (2+) «Os personagens {X} e {Y} ficam na mesa: você continua vendo as fichas e pode apagá-las em Ficha.» · «As mensagens e rolagens que {nome} já mandou ficam no feed.» · «Para voltar, só com um convite novo.» · **[Cancelar]** (44, foco inicial) · **[Remover da mesa]** (destrutivo 48) · busy «Removendo…» |
+| Confirmação inline de **remover** — `role="group"` | título «Remover {nome} da mesa?» · «{nome} perde o acesso a esta mesa agora.» · (com 1 personagem) «O personagem {X} fica na mesa: você continua vendo a ficha e pode apagá-la em Ficha.» · (2) «Os personagens {X} e {Y} ficam na mesa: você continua vendo as fichas e pode apagá-las em Ficha.» · (3+) «Os personagens {X}, {Y} e mais {k} ficam na mesa: você continua vendo as fichas e pode apagá-las em Ficha.» (`k` = total − 2; nunca enumerar só dois nomes quando há mais) · «As mensagens e rolagens que {nome} já mandou ficam no feed.» · «Para voltar, só com um convite novo.» · **[Cancelar]** (44, foco inicial) · **[Remover da mesa]** (destrutivo 48) · busy «Removendo…» |
 | Confirmação inline de **transferir** — `role="group"` | título «Transferir mestre para {nome}?» · «{nome} passa a ser o mestre desta mesa e ganha as ações de mestre: convidar, remover e ajustes.» · «Você passa a ser jogador e continua na mesa. Seus personagens continuam seus.» · caixa **«Sair da mesa depois de transferir»** (desmarcada; ajuda «Seus personagens e as suas mensagens ficam na mesa.») · **[Cancelar]** (44, foco inicial) · **[Transferir mestre]** (primário 48) · busy «Transferindo…» |
 | Bloco «Sair da mesa» — mestre **único** | `h2` «Sair da mesa» · «Você é o único membro desta mesa. Enquanto for assim, não dá para sair: transfira o papel de mestre — precisa de outra pessoa na mesa — ou exclua a campanha.» · **[Abrir Ajustes]** → `/c/:id/campanha/ajustes` (secundário 48) |
 | Bloco «Sair da mesa» — mestre com jogadores | `h2` «Sair da mesa» · «Você é o mestre desta mesa. Para sair, primeiro transfira o papel de mestre — toque em «Transferir mestre» ao lado do nome de quem fica no seu lugar.» (sem botão) |
-| Sucesso ao remover | `role="status"` «{nome} foi removido da mesa. O personagem dele fica na mesa.» (sem personagem: «{nome} foi removido da mesa.») · foco no `h1` |
+| Sucesso ao remover | `role="status"` «{nome} não está mais na mesa.» (sem personagem) · com 1: «{nome} não está mais na mesa. O personagem fica na mesa.» · com 2+: «{nome} não está mais na mesa. Os personagens ficam na mesa.» (sem «dele», sem marca de gênero e sem enumerar nomes no status — a contagem por nome fica na confirmação) · foco no `h1` |
 | Sucesso ao transferir (sem sair) | `role="status"` «Agora {nome} é o mestre desta mesa. Você passou a jogador.» · a tela passa a CM-04 · foco no `h1` |
 | Sucesso ao transferir e sair | status/toast «Você transferiu a mesa para {nome} e saiu.» → `/campanhas` |
 | Erro — remover (alerta na confirmação, `role="alert"`) | `404` «Essa pessoa já não está na mesa. A lista foi atualizada.» · `403` «Só o mestre da mesa faz isso.» · `429` «Muitas tentativas. Aguarde {N} s e tente de novo.» · offline «Remover precisa de conexão. Nada mudou.» · `5xx`/rede «Não consegui remover {nome} agora. Nada mudou. Tente de novo.» |
@@ -88,17 +89,18 @@
 | Carregando | esqueleto 5 linhas · `role="status"` «Carregando os membros» (`aria-busy`) |
 | Erro de carga | «Não consegui carregar os membros.» · «Tente de novo em instantes.» · **[Tentar de novo]** |
 | Offline (lista guardada) | «Sem conexão: esta é a última lista guardada no aparelho. Remover, transferir e sair precisam de conexão.» (botões `disabled`) |
+| Campanha arquivada (DM-07, condicional) | selo «Arquivada» na meta/linha e no topo da confirmação; **(a)** remover/transferir/sair usam os mesmos literais desta seção (o selo fica visível); **(b)** se o dono congelar: ações `disabled` + «Esta mesa está arquivada. Para mexer nos membros, reabra a mesa em Ajustes.» |
 | **Sai da tela** | o parágrafo de desenvolvimento «Remover um jogador: «O personagem dele fica na campanha; ele perde o acesso». O mestre não aparece com «Remover» para si mesmo. A senha do jogador…» (`Campanha.jsx:101-103`); o vazio antigo «Gere um link de convite e mande no grupo…» (`Campanha.jsx:77`) |
 
 ## 4 · CM-04 · `/c/:id/campanha` — Membros (visão **jogador**)
 
 | Elemento | Texto |
 |---|---|
-| `title` / kicker / `h1` | «Membros · Mestral» · «Campanha · Membros» · **Membros** |
+| `title` / kicker / `h1` | «Membros · Mestral RPG» · «Campanha · Membros» · **Membros** |
 | Meta | «{N} membros · 1 mestre · {M} jogadores» (idêntico a CM-03) |
 | Sub-abas | **nenhuma** (o jogador vê só Membros; Convites/Ajustes seguem bloqueados com o aviso atual «Só o mestre da mesa faz isso.») |
 | Lista | igual a CM-03, **sem botões** em nenhuma linha; o mestre leva o selo `Mestre`; você aparece com «(você)» |
-| Bloco final `h2` «Sair da campanha» — texto | (com 1 personagem) «Você deixa de ver esta mesa e de receber as mensagens dela. Seu personagem {X} fica na mesa — você não vai poder editá-lo; o mestre continua vendo a ficha e pode apagá-la. As mensagens e rolagens que você já mandou ficam no feed. Se voltar com um convite novo, usando a mesma conta, seus personagens voltam a ser seus.» · (2+) «Seus personagens {X} e {Y} ficam na mesa…» · (sem) «Você deixa de ver esta mesa e de receber as mensagens dela. As mensagens e rolagens que você já mandou ficam no feed. Para voltar, precisa de um convite novo.» · nota «Você continua com a sua conta — isto só sai desta mesa.» · **[Sair da campanha]** (destrutivo contorno 48; último bloco; nunca primário; nunca foco inicial) |
+| Bloco final `h2` «Sair da campanha» — texto | (com 1 personagem) «Você deixa de ver esta mesa e de receber as mensagens dela. Seu personagem {X} fica na mesa — você não vai poder editá-lo; o mestre continua vendo a ficha e pode apagá-la. As mensagens e rolagens que você já mandou ficam no feed. Se voltar com um convite novo, usando a mesma conta, seus personagens voltam a ser seus.» · (2) «Seus personagens {X} e {Y} ficam na mesa — você não vai poder editá-los; o mestre continua vendo as fichas e pode apagá-las.» · (3+) «Seus personagens {X}, {Y} e mais {k} ficam na mesa — você não vai poder editá-los; o mestre continua vendo as fichas e pode apagá-las.» (`k` = total − 2) · (sem) «Você deixa de ver esta mesa e de receber as mensagens dela. As mensagens e rolagens que você já mandou ficam no feed. Para voltar, precisa de um convite novo.» · nota «Você continua com a sua conta — isto só sai desta mesa.» · **[Sair da campanha]** (destrutivo contorno 48; último bloco; nunca primário; nunca foco inicial) |
 | Confirmação inline de sair — `role="group"` | título «Sair de «{mesa}»?» · «Você perde o acesso agora.» · (detalhe dos personagens e das mensagens, como acima) · «Para voltar, precisa de um convite novo — se voltar com a mesma conta, seus personagens voltam a ser seus.» · **[Cancelar]** (44, foco inicial) · **[Sair da campanha]** (destrutivo 48) · busy «Saindo…» |
 | Sucesso | `role="status"` «Você saiu de «{mesa}»» → `/campanhas` (replace) |
 | Erros (`role="alert"`) | `409` «Agora você é o mestre desta mesa. Para sair, transfira o papel de mestre para outra pessoa.» (relê → CM-03) · `404` «Você já não está nesta mesa.» → `/campanhas` · `429` «Muitas tentativas. Aguarde {N} s e tente de novo.» · offline «Sair precisa de conexão. Nada mudou.» · `5xx`/rede «Não consegui sair agora. Nada mudou. Tente de novo.» |
@@ -108,7 +110,7 @@
 
 | Elemento | Texto |
 |---|---|
-| `title` | «Entrar · Mestral» (AV-01) |
+| `title` | «Entrar · Mestral RPG» (AV-01; sufixo global) |
 | `h1` | **Entrar na mesa** (AV-01; foco inicial; `tabindex=-1`) |
 | Aviso (`role="status"`, logo abaixo do `h1`) — título | «Sua sessão expirou.» (literal de U1; o card parafraseava «Sua sessão expirou — entre de novo») |
 | Aviso — texto | «Entre de novo para continuar.» |
@@ -173,6 +175,6 @@ SOURCES (NAVEGAÇÃO — ANÁLISE)
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\21-conta-membros\02-analysis\04-hierarquia-acessibilidade-360-1280.md
  -> ~5 s, ASCII 360→1280, foco, atributos, alvos, aria, teclado, temas
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\21-conta-membros\02-analysis\06-criterios-aceite-mc.md
- -> MC-01…MC-56 testáveis (tela, método, esperado, prioridade)
+ -> MC-01…MC-58 testáveis (tela, método, esperado, prioridade)
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\19-landing\02-analysis\03-copy-pt-br.md
  -> Literais de meta/OG da landing (H1) — origem dos textos de §8

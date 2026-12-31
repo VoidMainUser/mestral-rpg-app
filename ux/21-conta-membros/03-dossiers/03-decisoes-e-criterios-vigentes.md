@@ -28,7 +28,7 @@
 | `ux\03:538` | «**Sessão expirada / revogada (4401)** | qualquer tela → `/entrar?motivo=sessao` («Sua sessão expirou. Entre de novo.»); se havia fila, avisa «N itens guardados serão perdidos ao sair» antes de limpar …» | F-11/CM-05: o aviso da fila vira `perdidos=N` na tela de `/entrar` (não dá para perguntar antes de uma sessão já invalidada); texto literal de U1; toast duplicado sai. |
 | `ux\03:623-626` | Tabela de estados: Membros («só você: «Convide seus jogadores pelo e-mail para a mesa.» + **Ir para Convites** …»; «Membros guardados no aparelho com selo»); Ajuda («funciona offline»); linhas de sessão expirada | Base da matriz `02 §2`; os estados de Membros são atualizados para as 2 visões. |
 | `ux\03:880` | «**Mudanças que só o dono autoriza (exigem servidor):** … **sair da campanha pelo jogador**; reset do GM; …» | **[emenda M1]** o dono autorizou »sair da campanha pelo jogador» e «transferir mestre» (fora da exclusão de conta); o card M1 é a autorização. «reset do GM» continua fora. |
-| `ux\08:24` (sumário da numeração) | «… P-65…P-69 são do Auth v2 … AC-107…AC-142; P-70…P-71 … AC-143…AC-178; P-72…P-73 … AC-179…AC-212; P-74…P-75 … AC-213…AC-252.» | MC-01…MC-56 entram como **AC-253…AC-308** no card de artefatos. |
+| `ux\08:24` (sumário da numeração) | «… P-65…P-69 são do Auth v2 … AC-107…AC-142; P-70…P-71 … AC-143…AC-178; P-72…P-73 … AC-179…AC-212; P-74…P-75 … AC-213…AC-252.» | MC-01…MC-58 entram como **AC-253…AC-310** no card de artefatos (58 critérios; MC-57/58 do FIX6). |
 | `ux\08:259` AC-140 | «**AC-140 — «Trocar senha» mudou de rota e funciona para os 2 tipos de conta.** … Ajuda → Sua conta → [Trocar senha] → conferir `/trocar-senha` … conta só-Google → mensagem «Sua conta entra pelo Google e ainda não tem senha…» + [Ir para Esqueci minha senha] (sem campos)…» | Mantido; M1 só corrige o ponteiro da Ajuda (`Ajuda.jsx:111`) e, se DM-03, acrescenta a linha de CM-02. |
 | `ux\08:275` AC-143 | «A exclusão só existe em «Sua conta» e a barra continua com 5 abas … `/conta` tem [Excluir minha conta] apenas como **último bloco**, depois de [Trocar senha] …» | Continua verdadeiro em CM-01 (o perigo é o último bloco, depois de Senha e Sair); MC-03. |
 | `ux\08:716` P-70 | Roteiro de exclusão (2 contextos, MED-FOCO, MED-ALVO) | Reusado como referência de método; MC-03/06 citam o mesmo padrão. |
@@ -83,10 +83,10 @@
 4. `ux\19` LA-08 / `19\08:50`: `og:image` = cartão de marca 1200×630 + `twitter:card=summary_large_image`; LA-10 intacto — DM-04.
 5. `ux\13` §2.3 regra 4 / AX-36: 401 → `motivo=sessao` + `voltar` sanitizado + `perdidos`; sem toast duplicado; `motivo` sai da URL.
 6. `ux\03` §3.6 (Membros), §3.7/§10.1 (rotas `/conta`, `/conta/definir-senha`, `⚙` do jogador, Ajuda com [Sua conta] e ponteiro `/trocar-senha`), §8.1/§8.7 (estados novos).
-7. `ux\08`: AC-253…AC-308 (MC-01…MC-56) + emenda do AC de LA-08 + nota em AC-140 (linha de CM-02 se DM-03).
+7. `ux\08`: AC-253…AC-310 (MC-01…MC-58) + emenda do AC de LA-08 + nota em AC-140 (linha de CM-02 se DM-03).
 
 SOURCES (NAVEGAÇÃO — DOSSIÊ)
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\21-conta-membros\02-analysis\07-decisoes-abertas.md
- -> DM-01…DM-06 que correspondem às emendas
+ -> DM-01…DM-07 que correspondem às emendas
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\21-conta-membros\02-analysis\08-handoff-ui-u5-u6.md
  -> §2 lista as emendas que o card de artefatos/ux\08 deve registrar

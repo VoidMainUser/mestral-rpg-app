@@ -33,6 +33,7 @@
 | Imagem OG ilustrativa / captura de tela | LA-10 (a landing não finge prova); o card pede marca | cartão símbolo + «Mestral RPG» em 1200×630, fora do corpo da landing |
 | OG lido por JS em runtime | WhatsApp/Facebook/Discord não executam JS | tags no `<head>` **estático** de `index.html` |
 | Guardar `motivo`/`perdidos` na URL indefinidamente | F5 repete o aviso; histórico sujo | `replaceState` após anunciar; só `voltar` fica até o login |
+| «Sair» local mesmo com o POST falho (achatando que o cookie expira sozinho) | o cookie `mestral_sid` é opaco e dura 30 dias (`ADR-0011:11,19`): sem o POST entregue, a sessão segue válida no servidor e «ressuscita» no próximo boot com rede (`/auth/me` 200) | bloquear com «Não foi possível sair agora. Nada mudou.» + [Tentar de novo] e não limpar nada (F-04; MC-10) |
 | Mostrar «O personagem dele fica na campanha; ele perde o acesso» como nota de dev | texto de dev no rodapé, hoje em `Campanha.jsx:101-103` | consequência **dentro** da confirmação; nota de dev sai |
 
 ## Riscos e mitigação
@@ -61,6 +62,6 @@ Análise sobre código/docs/ADRs deste repo (`03-dossiers\01-fontes-lidas.md`). 
 
 SOURCES (NAVEGAÇÃO — ANÁLISE)
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\21-conta-membros\02-analysis\06-criterios-aceite-mc.md
- -> Critérios MC-01…MC-56 que cobram estes pontos
+ -> Critérios MC-01…MC-58 que cobram estes pontos
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\21-conta-membros\02-analysis\07-decisoes-abertas.md
- -> DM-01…DM-06 (nomes, ⚙ jogador, definir senha, OG, sair em /conta, retenção)
+ -> DM-01…DM-07 (nomes, ⚙ jogador, definir senha, OG, sair em /conta, retenção, campanha arquivada)

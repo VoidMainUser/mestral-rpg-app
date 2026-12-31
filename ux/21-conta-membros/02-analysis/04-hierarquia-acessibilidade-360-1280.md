@@ -314,7 +314,7 @@ Fundo escuro «Vela e tinta»; **só** símbolo `#i-dado` + «Mestral RPG»; sem
 
 - **Foco inicial** ao abrir cada tela: o `h1` (`tabindex="-1"`). **Nunca** um campo (AX-04); **nunca** o bloco de perigo.
 - **Anel de foco** 2 px visível nos 2 temas em todos os controles (botões, links, checkbox, [Mostrar], abas da sub-navegação).
-- **Ordem de Tab = ordem visual** declarada nos ASCII. Nas confirmações inline, a ordem é: texto (não foca) → **checkbox** (no painel de transferir) → **[Cancelar]** → **[ação]**; o foco inicial é **[Cancelar]**; `Shift+Tab` volta ao gatilho; `Esc` fecha e devolve o foco ao gatilho (`[Remover]`/`[Transferir mestre]`/`[Sair da campanha]`/`[Sair]`).
+- **Ordem de Tab = ordem visual** declarada nos ASCII. Nas confirmações inline, a ordem no DOM é: texto (não foca) → **checkbox** (só no painel de transferir) → **[Cancelar]** → **[ação]**; o **foco inicial é [Cancelar]**. Consequência testável no painel de transferir (`MC-24`): com foco em [Cancelar], **`Tab` → [Transferir mestre]** e **`Shift+Tab` → checkbox «Sair da mesa depois de transferir»** (do checkbox, `Tab` → [Cancelar] → [Transferir mestre]) — o checkbox nunca é pulado em silêncio; `Esc` fecha e devolve o foco ao gatilho (`[Remover]`/`[Transferir mestre]`/`[Sair da campanha]`/`[Sair]`).
 - **Após sucesso:** remover/transferir → foco no `h1` «Membros» + `role="status"`; transferir+sair / sair → foco no `h1` da tela de destino (`/campanhas`) + status; definir senha → `/conta` com aviso `role="status"` e foco no `h1`.
 - **`aria-live`:** mensagens de sucesso em `role="status"` (polite — um nó só por mensagem); erros de ação em `role="alert"` (assertive) **dentro** da confirmação/painel; contagem de `429` **não** usa `aria-live` por segundo — só o texto final no alerta (AX-25).
 - **Busy:** `aria-busy="true"` no botão + `disabled` + texto «Removendo…» / «Transferindo…» / «Saindo…» / «Salvando…»; a lista/painel fica visível (sem piscar).
@@ -351,7 +351,7 @@ Não há campos em CM-01, CM-03, CM-04, CM-05 (além dos campos de AV-01, que U1
 
 - CM-01: Tab → marca → tema → [← Minhas campanhas] → [Trocar senha]/[Definir senha] → [Sair] → [Excluir minha conta] → [Política de Privacidade] → [Termos de Serviço]. **Ordem do DOM = ordem visual**; o bloco de perigo é o último.
 - CM-02: Tab → [← Sua conta] → Nova senha → [Mostrar] (Espaço/Enter alterna `type` e `aria-pressed`) → [Salvar senha]; Enter no campo envia.
-- CM-03: Tab → sub-abas (`Membros`→`Convites`→`Ajustes`) → [Ir para Convites] → linha 1 (sem botões) → linha 2 ([Transferir mestre] → [Remover]) → linha 3 … → [Abrir Ajustes] (se único). Com a confirmação aberta: foco em [Cancelar]; Tab → ação; `Esc` fecha e devolve o foco ao gatilho.
+- CM-03: Tab → sub-abas (`Membros`→`Convites`→`Ajustes`) → [Ir para Convites] → linha 1 (sem botões) → linha 2 ([Transferir mestre] → [Remover]) → linha 3 … → [Abrir Ajustes] (se único). Com a confirmação aberta: foco em [Cancelar]; Tab → ação; `Esc` fecha e devolve o foco ao gatilho. Com o **painel de transferir** aberto: foco em [Cancelar]; `Tab` → [Transferir mestre]; `Shift+Tab` → checkbox «Sair da mesa depois de transferir»; do checkbox, `Tab` → [Cancelar].
 - CM-04: Tab → [? ] (cabeçalho) → [⚙] → [Sair da campanha] (primeiro controle do conteúdo; **não é** foco inicial); confirmação: [Cancelar] → [Sair da campanha]; `Esc`.
 - CM-05: igual a AV-01 (U1); o aviso não é foco, é `role="status"`; o `h1` é o foco inicial.
 
