@@ -1,7 +1,7 @@
 # Delta curto e operacional — M1 para U4, U5 e U6
 
 - **Card:** M1 · **Data:** 2026-12-30 · **Fonte:** `01-summary\resumo-ux.md` + `02-analysis\01…08`. Este arquivo é para colar no card do U4/U5/U6 — não substitui a leitura de `02-analysis\01-onde-vive…` §6 e `02-analysis\02-fluxos-e-estados.md` §1.
-- **Telas:** CM-01 `/conta` · CM-02 `/conta/definir-senha` (condicional a DM-03) · CM-03 `/c/:id/campanha` (membros, visão mestre) · CM-04 mesma rota (visão jogador) · CM-05 `/entrar?motivo=sessao` (estado de AV-01) · **CM-OG** `<head>` + `/og/mestral-rpg-1200x630.png`.
+- **Telas:** CM-01 `/conta` · CM-02 `/conta/definir-senha` (DM-03 **confirmada pelo dono em 31/12/2026**) · CM-03 `/c/:id/campanha` (membros, visão mestre) · CM-04 mesma rota (visão jogador) · CM-05 `/entrar?motivo=sessao` (estado de AV-01) · **CM-OG** `<head>` + `/og/mestral-rpg-1200x630.png`.
 
 ## 1 · Rotas e query
 
@@ -48,12 +48,12 @@
 | `app\web\src\context\AuthContext.jsx` | `on401` sem toast; `perdidos`; ordem contar→limpar (§3); `sair`: só `limparLocal`/sessão quando o `POST /api/auth/logout` responde `204` — em rede/`5xx` manter tudo e propagar o erro para a tela (F-04; MC-10) |
 | rota do callback Google (spec U4) | sanitizar o `voltar` do `state` com a mesma regra do `/entrar` (AX-20/AX-32; MC-57) |
 | `app\web\src\api.js` | conferir `noAuthRedirect` onde precisa; `/join` **não** usa `noAuthRedirect` |
-| `app\web\src\screens\Publicas.jsx` | `Entrar`: aviso com `voltar`/`perdidos`, sanitização, `replaceState`, foco no `h1`; `Campanhas`: [Sua conta] antes de [Sair]; `TrocarSenha`: só-Google → [Definir senha] se DM-03 |
+| `app\web\src\screens\Publicas.jsx` | `Entrar`: aviso com `voltar`/`perdidos`, sanitização, `replaceState`, foco no `h1`; `Campanhas`: [Sua conta] antes de [Sair]; `TrocarSenha`: só-Google → [Definir senha] (DM-03 **confirmada pelo dono em 31/12/2026**) |
 | `app\web\src\screens\Ajuda.jsx` | `:111` [Trocar senha] → `/trocar-senha`; [Sua conta] → `/conta` antes de [Sair da conta] |
 | `app\web\src\screens\Campanha.jsx` | `Membros` mestre/jogador; remover `Dialogo`; inline `role="group"` foco em [Cancelar] + `Esc`; [Transferir mestre] com checkbox `leave`; bloco «Sair da mesa» (mestre) / «Sair da campanha» (jogador); vazio novo; remove `ap-nota` de dev (`:101-103`); `aria-label` contextuais |
 | `app\web\src\components\Shells.jsx` | `⚙` visível a todos |
 | `app\web\src\screens\Conta.jsx` (**novo**) | CM-01 (+ aviso de sucesso de CM-02 uma vez) |
-| `app\web\src\screens\DefinirSenha.jsx` (**novo**, se DM-03) | CM-02 |
+| `app\web\src\screens\DefinirSenha.jsx` (**novo**) — DM-03 **confirmada pelo dono em 31/12/2026** | CM-02 |
 | `app\web\index.html` | `title`/`description`/`canonical`/OG/Twitter literais (`03 §8` de M1 = literais de H1) |
 | `app\web\public\og\mestral-rpg-1200x630.png` | asset novo (UI Designer) |
 
@@ -71,12 +71,12 @@ Literais em `02-analysis\03-copy-pt-br.md`. Pontos que mais importam:
 
 ## 6 · Decisões abertas que mudam o delta
 
-- **DM-02** (⚙ para o jogador) — se rejeitada, o caminho de «sair da campanha» muda (não implementar `router.js`/`Shells.jsx` como acima sem o dono decidir).
-- **DM-03** (`set-password`) — se o U4 não adicionar, **não** criar a rota `/conta/definir-senha` nem o botão [Definir senha] (MC-09); acesso direto à URL → redirect `replace` para `/conta` (nunca 404 pública); o resto segue.
+- **DM-02** (⚙ para o jogador) — **confirmada pelo dono em 31/12/2026**: `⚙` visível ao jogador, abrindo só Membros.
+- **DM-03** (`set-password`) — **confirmada pelo dono em 31/12/2026**: a rota `/conta/definir-senha` e o botão [Definir senha] existem.
 - **DM-04** (og:image de marca) — já autorizado pelo card; emenda LA-08 no `ux\08`.
 - **DM-05** (Sair em `/conta`) — se rejeitada, o bloco «Sair» de CM-01 não existe (e o card perde a ação).
 - **DM-06** (o que fica) — a recomendação é o comportamento atual do servidor (personagens/mensagens ficam); alterar em (b)/(c) muda o texto das confirmações e adiciona regra de servidor.
-- **DM-07** (campanha arquivada) — (a) mesma regra da ativa (sair, remover, transferir) + selo «Arquivada» na meta/linha e na confirmação (recomendo) × (b) congelar: ações `disabled` + `409` de servidor com copy própria. Sem resposta, vale (a); MC-58 cobre os dois ramos.
+- **DM-07** (campanha arquivada) — (a) mesma regra da ativa (sair, remover, transferir) + selo «Arquivada» na meta/linha e na confirmação — **confirmada pelo dono em 31/12/2026** (MC-58).
 
 ## 7 · Critérios (para o `og` de aceite)
 

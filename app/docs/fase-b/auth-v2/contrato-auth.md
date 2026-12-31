@@ -169,7 +169,7 @@ O cooldown de 60 s por e-mail é **uniforme** — vale igualmente para e-mail co
 - **Regra:** só quando `hasPassword=false` → senão **`409 { error: 'password_set' }`** (checado antes da reauth). Grava `password_hash` (Argon2id), revoga **todas** as sessões do usuário e abre sessão nova no cookie (renova a atual); consome o `token` e revoga os demais tokens abertos.
 - **Resposta `200`:** `{ "user": { "id","email","name","hasPassword": true,"hasGoogle": … } }` + `Set-Cookie mestral_sid`.
 - **Erros:** `400 invalid_input`, `401 unauthorized`, `401 reauth_required`, `401 google_token_invalid`, `403 forbidden`, `409 password_set`, `429`, `503 google_unavailable`.
-- **Condicional (DM-03):** se o dono recusar, a rota **não** é implementada e `/conta/definir-senha` não é registrada (AC-261).
+- **DM-03 (confirmada pelo dono em 31/12/2026):** a rota **é** implementada e `/conta/definir-senha` é registrada (AC-261 cobre o ramo não entregue).
 
 ### 3.8 `POST /api/auth/register` (**nova**)
 
@@ -474,7 +474,7 @@ Os códigos herdados (`invalid_input`, `unauthorized`, `invalid_credentials`, `f
 | `setupRequired`/`/setup` | `setupRequired=true` → `/primeiro-acesso` (AV-08) | `/setup`/`/primeiro-acesso` **redirecionam**; `/api/auth/setup` deprecada | ADR-0021; AC-242…AC-244 substituem AC-139 |
 | `register` para e-mail existente | «o link serve para entrar e criar nova senha» (AV-03) | e-mail `existing_account` **sem token** (link para `/entrar`) | ADR-0018 §1 (register nunca emite token de reset) |
 | `GET /api/auth/me` | `{ user: { id, email, name } }` | `{ user: { id, email, name, hasPassword, hasGoogle } }` (sem `role`) | ADR-0022 §1 |
-| `set-password` | proposta condicional (DM-03) | **adotada** (condicional à confirmação do dono) | ADR-0022 §2 |
+| `set-password` | proposta condicional (DM-03) | **adotada** — **confirmada pelo dono em 31/12/2026** | ADR-0022 §2 |
 
 > **Para U5:** `app\server\test\` — ajustar `auth-security.test.js` (DTO `user`, `403 email_not_verified`), `migrations.test.js` (contagem 13 → **14**), `contrato-rotas.test.js` (rotas novas/alteradas), `routes-coverage.test.js`; `app\web\src\api.js` (`noAuthRedirect`), `AuthContext.jsx`, `router.js`, `App.jsx`, `Shells.jsx`, `Publicas.jsx`, `Ajuda.jsx`, `Campanha.jsx`, `screens\Conta.jsx`, `screens\DefinirSenha.jsx`, `Legais.jsx` (já atualizado no E3 — conferir), `index.html`.
 > **Para U6:** `register`/`forgot` (resposta uniforme + outbox stub), `verify-email`, `reset-password` (revoga sessões), `google` (JWKS stub), `account/impact`+`delete` (4 cenários), `invites` (uniforme/duplicado/reenvio/cooldown/rotação/legado), `transfer-gm`, `memberships/me`, `sessao-expirada` (401/4401/`voltar` malicioso), `og`, `landing`/`papeis`/`setup-aposentado` (AC-213…AC-252), `conta`/`definir-senha`/`membros` (AC-253…AC-310), `convite-email` (AC-179…AC-212), exclusão (AC-143…AC-178).

@@ -106,7 +106,7 @@
 | Variante | Texto |
 |---|---|
 | **(a) mesmo e-mail, não membro** | aviso `Você está conectado como {nome} ({e-mail}).` · corpo `«Entrar nesta mesa» usa a sua conta atual — sem criar conta nova.` · ação primária `[Entrar nesta mesa]` · ocupado `Entrando…` · secundária `[Ir para Minhas campanhas]` · nota `Prefere usar outra conta? Saia em Minhas campanhas e abra o link de novo.` |
-| **(b) outro e-mail logado** | aviso `Este convite foi enviado para {emailMascarado}.` · corpo `Você está conectado como {nome} ({e-mail}). «Entrar nesta mesa» usa a sua conta atual.` · ação `[Entrar nesta mesa]` (secundária 48) · ação `[Sair e usar outra conta]` (48) · nota `Ao sair, você volta para esta mesma página.` |
+| **(b) outro e-mail logado** | aviso `Este convite foi enviado para {emailMascarado}.` · corpo `Você está conectado como {nome} ({e-mail}). «Entrar nesta mesa» usa a sua conta atual.` · ação primária `[Entrar nesta mesa]` (48; IV-05(b) **confirmada pelo dono em 31/12/2026**) · ação secundária `[Sair e usar outra conta]` (48) · nota `Ao sair, você volta para esta mesma página.` |
 | **(c) já membro** | `h1` `Você já está nesta mesa` · corpo `Sua conta já participa de «{mesa}» como {papel}.` · ação primária `[Ir para a mesa]` → `/c/{id}/mesa` · nota `Se você abriu o convite por engano, pode fechar esta página.` |
 | **Erro `/join` `404`** | cai na IV-06 (texto de 4.4) |
 | **Erro `/join` rede** | `Entrar nesta mesa precisa de conexão. O convite continua valendo.` · `[Tentar de novo]` |

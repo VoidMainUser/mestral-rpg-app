@@ -1,4 +1,6 @@
-# 07 · Decisões abertas para o dono (`DM-01…DM-07`)
+# 07 · Decisões abertas para o dono (`DM-01…DM-07`) — DM-02, DM-03 e DM-07 **confirmadas pelo dono em 31/12/2026**
+
+> **Registro CF-DEC (31/12/2026):** DM-02, DM-03 e DM-07 estão **confirmadas pelo dono em 31/12/2026** (texto da decisão mantido; ver §«Se o dono não responder»). DM-01, DM-04, DM-05 e DM-06 seguem como estavam neste documento.
 
 - **Card:** M1 · **Data:** 2026-12-30 · Cada item tem **recomendação em negrito**; nada aqui foi decidido por conta própria onde há custo de produto/servidor.
 - **Regra:** os itens marcados «(decidido pelo card)» apenas **registram** o que o card do dono já autorizou; os demais precisam de um sim/não do dono **antes** do U4/U5 correspondente.
@@ -30,10 +32,10 @@
 ## Se o dono não responder
 
 - **DM-01 (a)**, **DM-05 (a)** e **DM-06 (a)** são o status quo/consistência — o U5 pode seguir com a recomendação.
-- **DM-02 (a)** é necessário para o jogador sair; sem resposta, o U5 implementa (a) (é o que o card diz).
-- **DM-03**: o U4 decide se adiciona `POST /api/auth/set-password`; até lá **CM-02 fica fora** e MC-09 garante que nada quebra.
+- **DM-02 (a)** — **confirmada pelo dono em 31/12/2026** (⚙ para todos, só Membros).
+- **DM-03** — **confirmada pelo dono em 31/12/2026**: `POST /api/auth/set-password` entra (CM-02 existe).
 - **DM-04**: já autorizado pelo card; o registro da emenda a LA-08 vai no card de artefatos/`ux\08`.
-- **DM-07**: sem resposta, vale (a) — mesma regra da ativa + selo «Arquivada»; MC-58 cobre os dois ramos.
+- **DM-07 (a)** — **confirmada pelo dono em 31/12/2026**: mesma regra da ativa + selo «Arquivada» (MC-58).
 
 SOURCES (NAVEGAÇÃO — ANÁLISE)
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\21-conta-membros\01-summary\resumo-ux.md

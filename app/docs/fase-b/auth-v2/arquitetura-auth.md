@@ -217,7 +217,7 @@ flowchart TB
 
 **Ordem de implantação obrigatória (DL-02):** (1) publicar `GOOGLE_CLIENT_ID`/`MAIL_FROM` e secrets; (2) subir a imagem com a 014; (3) testar e-mail real (cadastro + convite); **só então** o clique «aposentar setup» faz sentido na UI (o endpoint fica deprecado, não removido).
 
-### 8.4 Decisões de produto (recomendação adotada na spec — **confirmar antes do U5**)
+### 8.4 Decisões de produto (recomendação adotada na spec)
 
 | ID | Assunto | Recomendação adotada | Efeito da recusa |
 |---|---|---|---|
@@ -228,10 +228,10 @@ flowchart TB
 | DL-05 / DL-07 | capturas reais na landing / sem analytics | adotadas | só artefatos |
 | DI-01/02/05/06 | sem copiar link; 7 dias; apelido; cooldown 60 s | adotadas | muda contrato de convites |
 | DM-01/05/06 | «Sua conta»; Sair em `/conta`; o que fica de quem sai | adotadas (status quo) | só UI |
-| **DM-02** | `⚙ Campanha` para o jogador (sair da campanha) | seguir `ux\21`/CM-04 (`⚙` para todos, só Membros) | sem `⚙`, o caminho de sair muda (U5) |
-| **DM-03** | `set-password` para conta só-Google | **sim** (rota + `/conta/definir-senha`) | rota/tela CM-02 saem; AC-261 cobre |
-| **DM-07** | campanha **arquivada**: sair/transferir/remover | **mesma regra da ativa + selo «Arquivada»** | `409` de servidor + copy nova (MC-58) |
-| **IV-05(b)** | hierarquia no convite com sessão de outro e-mail | **[Entrar nesta mesa] primário**; [Sair e usar outra conta] secundário | só UI (REV2-03/REV-12b) |
+| **DM-02** | `⚙ Campanha` para o jogador (sair da campanha) | seguir `ux\21`/CM-04 (`⚙` para todos, só Membros) — **confirmada pelo dono em 31/12/2026** | — |
+| **DM-03** | `set-password` para conta só-Google | **sim** (rota + `/conta/definir-senha`) — **confirmada pelo dono em 31/12/2026** | — (AC-261 cobre o ramo não entregue) |
+| **DM-07** | campanha **arquivada**: sair/transferir/remover | **mesma regra da ativa + selo «Arquivada»** — **confirmada pelo dono em 31/12/2026** | — (MC-58 cobre o ramo) |
+| **IV-05(b)** | hierarquia no convite com sessão de outro e-mail | **[Entrar nesta mesa] primário**; [Sair e usar outra conta] secundário — **confirmada pelo dono em 31/12/2026** | — (só UI) |
 | DE-01 | exclusão imediata × carência 30 dias | imediata | estado `deletion_scheduled` + cron (muda ADR-0019) |
 | DE-02 | conteúdo do mestre que transfere | fica, autoria «Conta excluída» | apagar conteúdo (muda transação/matrix) |
 | DE-03 | só-Google: e-mail+EXCLUIR × re-auth Google | e-mail + `EXCLUIR` | fluxo OAuth de re-auth novo |
