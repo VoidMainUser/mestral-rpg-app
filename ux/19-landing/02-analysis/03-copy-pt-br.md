@@ -30,8 +30,8 @@
 | `<title>` | **Mestral RPG — sua mesa de D&D 5e 2024 ao vivo** |
 | `<meta name="description">` | «Chat e rolagem em tempo real, fichas de D&D 5e 2024 com derivados, catálogo SRD e NPCs. No celular e sem sinal.» |
 | `<link rel="canonical">` | `https://mestral-rpg.com.br/` |
-| Open Graph | `og:type=website` · `og:site_name=Mestral RPG` · `og:locale=pt_BR` · `og:title` = o título acima · `og:description` = a descrição acima · `og:url=https://mestral-rpg.com.br/` · `og:image` **só** se existir captura real da Mesa (1200×630, caminho próprio; nunca imagem ilustrativa) |
-| Twitter | `twitter:card=summary` (só se houver `og:image`) |
+| Open Graph | `og:type=website` · `og:site_name=Mestral RPG` · `og:locale=pt_BR` · `og:title` = o título acima · `og:description` = a descrição acima · `og:url=https://mestral-rpg.com.br/` · `og:image=https://mestral-rpg.com.br/og/mestral-rpg-1200x630.png` · `og:image:secure_url` (a mesma, https) · `og:image:type=image/png` · `og:image:width=1200` · `og:image:height=630` · `og:image:alt` «Símbolo do dado do Mestral e o nome Mestral RPG» · `og:image` é o **cartão de marca** 1200×630 (`ux/22-conta-membros-ui/og/mestral-rpg-1200x630.png`) — só símbolo + wordmark, nunca captura de tela/UI/ilustração (**emenda M3/MC-50**, LA-08 emendada em `06-criterios-aceite-la.md`) |
+| Twitter | `twitter:card=summary_large_image` · `twitter:title` · `twitter:description` · `twitter:image` · `twitter:image:alt` — os mesmos literais (emenda M3) |
 | `theme-color` | escuro `#12100d` (padrão; já em `index.html:7`); com o tema claro ativo, **obrigatório** trocar para `#ece3d0` **antes do paint** — o `tema.js` do `<head>` (`index.html:20`) aplica `data-tema` e o `meta[name=theme-color]` juntos (LA-16; não é «opcional») |
 | `robots` | `index,follow` na raiz. **Sem LA próprio:** o app autenticado não é indexável na prática e o crawler que executa JS vê a landing, que é o público — a tag fica como sinal, não como critério (nota em LA-08; REV3-09) |
 

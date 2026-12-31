@@ -226,7 +226,9 @@ Os quadros <b>dobra</b> cortam em 800/720 — o que rola está na «página inte
 <tr><td>Medir (Playwright/Chromium)</td><td><code>node ux/20-landing-ui/03-dossiers/medir.mjs</code></td></tr>
 <tr><td>Abrir o catálogo</td><td><code>python3 -m http.server 8120 --directory ux/20-landing-ui</code> → <code>http://localhost:8120/</code></td></tr>
 <tr><td>Amostra 1:1 (tema claro)</td><td><code>telas/landing.html?tema=claro</code> (idem <code>landing-boot</code>, <code>landing-offline</code>, <code>landing-erro</code>)</td></tr>
+<tr><td>Cartão OG de marca (M3 · 1200×630) — só no <code>&lt;head&gt;</code></td><td><code>og/mestral-rpg-1200x630.png</code> (cópia do M2 <code>ux/22-conta-membros-ui/og/</code>) + as 12 tags <code>og:image*</code>/<code>twitter:*</code> em <code>telas/landing.html</code>; <code>og:image=https://mestral-rpg.com.br/og/mestral-rpg-1200x630.png</code>; LA-10 intacto (0 <code>figure</code>/<code>img</code> no corpo); critérios AC-301…AC-305 (MC-49…MC-53)</td></tr>
 </tbody></table></div>
+<p class="cat-p"><b>Meta/OG (M3, 2026-12-30):</b> o <code>&lt;head&gt;</code> de <code>telas/landing.html</code> ganhou <code>og:image</code> = <b>cartão de marca 1200×630</b> (<code>https://mestral-rpg.com.br/og/mestral-rpg-1200x630.png</code>, cópia em <code>og/</code>), <code>og:image:secure_url/type/width/height/alt</code> e <code>twitter:card=summary_large_image</code> + <code>twitter:title/description/image/image:alt</code>; <b>LA-08 emendada</b> (antes «só com captura real»), <b>LA-10 intacto</b> (o cartão nunca vira <code>&lt;img&gt;</code>/<code>&lt;figure&gt;</code> no corpo); critérios <b>AC-220 emendado</b> e <b>AC-301…AC-305</b> em <code>ux/08</code>.</p>
 <p class="cat-p"><b>Fora do H2:</b> implementar no app (<code>router.js</code>, <code>App.jsx</code>, <code>Publicas.jsx</code>),
 alterar <code>ux/04…08</code>, copy nova (a copy é o H1 <code>03</code>), capturar telas do app (H3/U5), textos legais.</p>
 </section>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mestral RPG · Wireframes lo-fi anotados (A4) — 1280×720 e 360×800</title>
-<meta name="description" content="Wireframes lo-fi anotados da reconstrução UI-driven do Mestral RPG: 87 telas em 360×800 e 1280×720, com anotações de foco, estados e prioridade.">
+<meta name="description" content="Wireframes lo-fi anotados da reconstrução UI-driven do Mestral RPG: 95 telas em 360×800 e 1280×720, com anotações de foco, estados e prioridade.">
 <meta name="theme-color" content="#12100d">
 <style>
 :root{
@@ -231,6 +231,11 @@ body[data-view="d"] .fw-wrap--m{display:none}
 .wm::before{content:"";width:14px;height:14px;background:#1b1b1b;border-radius:2px;display:inline-block}
 .authc{width:100%;max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:11px;padding-top:10px}
 .authc--w{max-width:560px}
+.authc--w2{max-width:560px}
+.frame--d .authc--w2{max-width:980px}
+.authc--w600{max-width:600px}
+.cm-cols{display:flex;flex-direction:column;gap:11px}
+.frame--d .cm-cols{display:grid;grid-template-columns:.9fr 1.1fr;gap:22px;align-items:start}
 .frame--d .authc{padding-top:30px}
 .wf-authfoot{flex:none;padding:8px 18px;border-top:1px dashed #c3c2be;display:flex;justify-content:center}
 
@@ -452,7 +457,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
   <h1>Wireframes lo-fi anotados
     <span class="h1-sub">Mestral RPG — mesa online de D&amp;D 5e (2024, SRD 5.2.1) em pt-BR · Mestre e jogadores</span>
   </h1>
-  <p class="lead">Todas as telas dos fluxos da Fase A e da Fase B — <b><span data-total-telas>87</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). <b>Tema claro existe e é opcional</b>: o escuro é o padrão e o controle vive em <b>Ajuda → Este dispositivo → Aparência</b> (A1), com a escolha persistindo no dispositivo — ADR-0009. Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
+  <p class="lead">Todas as telas dos fluxos da Fase A e da Fase B — <b><span data-total-telas>95</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). <b>Tema claro existe e é opcional</b>: o escuro é o padrão e o controle vive em <b>Ajuda → Este dispositivo → Aparência</b> (A1), com a escolha persistindo no dispositivo — ADR-0009. Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
   <div class="howto">
     <div>
       <h2>Como alternar o viewport</h2>
@@ -477,6 +482,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
       <p><b>Convite</b> (6 telas, G1/G2) — o convite <b>por e-mail</b> substitui o antigo «link para copiar»: <b>IV-01</b> Convites do GM (<code>/c/:id/campanha/convites</code>: formulário «Convidar por e-mail», estado «Convite enviado» uniforme e lista), <b>IV-02</b> linha e ações (não saiu · cooldown · confirmação inline de revogar · Aceito/Revogado/Expirado/legado), <b>IV-03</b> prévia deslogada (<code>/convite/:token</code>: Para mascarado + quem convidou), <b>IV-04</b> aceite (<code>/convite/:token/aceitar</code>: Google primeiro + 409), <b>IV-05</b> convite com sessão (mesmo e-mail · outro e-mail · já membro) e <b>IV-06</b> «Este convite não vale mais» (404 único) + link incompleto. <b>Deltas:</b> o cartão «Próximo passo» de <b>M2</b> abre no passo 1 «Convide seus jogadores» com [Convidar jogadores] → Convites; o vazio de <b>G1</b> (Membros) diz «Convide seus jogadores pelo e-mail para a mesa.»; <b>E9</b> ganha «Para» mascarado e o novo texto de inválido; <b>G2</b> passa a desenhar o formulário por e-mail + lista (substitui o desenho de «link»).</p>
       <p><b>Landing e entrada</b> (7 telas, H1/H2/H3) — a porta pública de <code>/</code>: <b>LN-01</b> landing (herói com os 2 CTAs, 4 blocos, fecho e rodapé; <b>sem</b> prova ilustrativa — LA-10), <b>LN-02</b> boot · offline · erro de boot, <b>LN-03</b> <code>/campanhas</code> vazia pós-cadastro (dois caminhos: criar a 1ª campanha ou ter um convite), <b>LN-04</b> «Tenho um convite» aberto/erro (painel inline, sem modal), <b>LN-05</b> só-jogadora, <b>LN-06</b> mista (papel por cartão) e <b>LN-07</b> rotas aposentadas <code>/setup</code> · <code>/primeiro-acesso</code> e <code>/</code> logado (redirects sem tela). A landing <b>não</b> redireciona para login/setup; a primeira conta nasce em <code>/criar-conta</code> e só vira mestre ao criar uma campanha.</p>
       <p><b>Conta</b> — a exclusão da própria conta em <b>página</b> (nunca diálogo/modal, ED-26): <b>E19</b> Sua conta (<code>/conta</code>), <b>E20</b> estados da conta, <b>E21</b> Excluir minha conta (<code>/conta/excluir</code>), <b>E22</b> estados de confirmação, <b>E23</b> perfis de conta e de mesas e <b>E24</b> Conta excluída (<code>/conta/excluida</code>) — com 2 deltas: o cartão da conta de <b>E14</b> ganha [Sua conta] antes de [Sair] e o bloco «Sua conta» de <b>A1</b> ganha [Sua conta] → <code>/conta</code> (nenhuma exclusão em <code>/campanhas</code> nem na Ajuda; 5 abas, sem 6ª).</p>
+            <p><b>Conta e membros</b> (8 telas, M1 <code>ux/21-conta-membros</code> → M2 <code>ux/22-conta-membros-ui</code>) — a conta e a mesa: <b>CM-01</b> Sua conta (<code>/conta</code>: 360 coluna única, 1280 em 2 colunas no cartão 980; e-mail como <b>texto</b> somente leitura; perigo «Excluir minha conta» por último), <b>CM-01E</b> estados (só-Google com [Definir senha] · sair com fila · carregando · erro · offline), <b>CM-02</b> Definir senha (<code>/conta/definir-senha</code>), <b>CM-03</b> Membros — mestre (sub-abas só mestre, [Ir para Convites], «Sair da mesa» sem botão), <b>CM-03T</b> confirmações inline e transferir (sem modal, Esc devolve o foco), <b>CM-03U</b> mestre único (vazio + aviso de GM único), <b>CM-04</b> Membros — jogador (somente leitura + «Sair da campanha») e <b>CM-05</b> Entrar — sessão expirada (<code>/entrar?motivo=sessao</code>, faixa <code>role=status</code>). Critérios MC-01…MC-58 (AC-253…AC-310).</p>
       <p>As peças repetidas estão em <a href="#padroes">Padrões</a>: os 8 cartões do feed, compositor, ajuda de primeiro uso, banners e medidas. As escolhas de desenho desta folha e o que ficou de fora estão em <a href="#decisoes">Decisões A4</a>.</p>
     </div>
   </div>
@@ -878,6 +884,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
       <tr><td>PWA: instalar, ler offline, nova versão</td><td>M8 · M9 · P4</td></tr>
       <tr><td>Abas (claras no desktop, polegar no celular) e sub-abas</td><td>M1–M3 (barra) · K1/K4 · B1/B4/B5 · P5</td></tr>
       <tr><td>Campanha (⚙): membros, convites, ajustes</td><td>G1 · G2 · G3</td></tr>
+      <tr><td>Conta e membros (M1/M2): sua conta fora do shell, definir senha, membros mestre/jogador com confirmações inline, sessão expirada e meta/OG da landing</td><td>CM-01 · CM-01E · CM-02 · CM-03 · CM-03T · CM-03U · CM-04 · CM-05 (MC-01…MC-58 · AC-253…AC-310)</td></tr>
       <tr><td>Celular 360×800 cidadão de primeira classe (alvos, teclado, área segura, uma mão)</td><td>todos os quadros <code>--m</code> · P6</td></tr>
       <tr><td>Acessibilidade desde o wireframe (foco, ordem, aria, contraste, sem hover)</td><td>anotações de cada tela · P6 · notas «360×800 · alvos · acessibilidade»</td></tr>
       <tr><td>Sem bibliotecas nem fontes externas; roda offline</td><td>este arquivo: CSS e JS inline, fontes do sistema</td></tr>
@@ -1046,7 +1053,7 @@ function authFrame(s, v) {
   const foot = '<div class="wf-authfoot"><span class="t12 mut2">Licença e créditos</span></div>';
   const sheet = s.sheet ? sheetLayer(s, v) : '';
   return '<div class="wf">' + safeT + brand +
-    '<div class="wf-body"><div class="wf-scroll"><div class="authc' + (s.wide ? ' authc--w' : '') + '">' + bodyOf(s, v) + '</div></div></div>' +
+    '<div class="wf-body"><div class="wf-scroll"><div class="authc' + (s.wide === 2 ? ' authc--w2' : s.w600 ? ' authc--w600' : s.wide ? ' authc--w' : '') + '">' + bodyOf(s, v) + '</div></div></div>' +
     foot + safeB + sheet + '</div>';
 }
 
@@ -4791,7 +4798,7 @@ S({
   id: 'ln01', n: 'LN-01', g: 'Landing e entrada', k: 'tela', mode: 'plain', top: plainTopLanding, more: true,
   t: 'Landing `/` — deslogado: herói com os 2 CTAs, 4 blocos, fecho e rodapé (L-01)', c: 'Landing `/`',
   r: '/', w: 'Público (deslogado, fora do shell)',
-  why: 'A porta de entrada do domínio canônico: em ~5 s o visitante entende o que é (mesa de D&amp;D 5e 2024 ao vivo, no celular) e tem <b>[Criar conta]</b> e <b>[Entrar]</b> sem rolar. <b>Sem prova ilustrativa</b> (LA-10: sem captura real, a seção não existe — H2 FIX4); os blocos numerados dizem o que tem na mesa. O boot de sessão aparece antes (LN-02).',
+  why: 'A porta de entrada do domínio canônico: em ~5 s o visitante entende o que é (mesa de D&amp;D 5e 2024 ao vivo, no celular) e tem <b>[Criar conta]</b> e <b>[Entrar]</b> sem rolar. <b>Sem prova ilustrativa</b> (LA-10: sem captura real, a seção não existe — H2 FIX4); os blocos numerados dizem o que tem na mesa. O boot de sessão aparece antes (LN-02). O <code>&lt;head&gt;</code> é <b>estático</b> (sem JS): título «Mestral RPG — sua mesa de D&amp;D 5e 2024 ao vivo», descrição «Chat e rolagem em tempo real, fichas de D&amp;D 5e 2024 com derivados, catálogo SRD e NPCs. No celular e sem sinal.», canônico <code>https://mestral-rpg.com.br/</code> e <code>og:image</code> = cartão de marca 1200×630 (<code>https://mestral-rpg.com.br/og/mestral-rpg-1200x630.png</code>) com <code>twitter:card=summary_large_image</code> — sem <code>&lt;img&gt;</code> na página (LA-10 intacto).',
   body: () =>
     '<p class="up">D&amp;D 5e 2024 · SRD 5.2.1</p>' +
     '<div class="r" style="gap:10px;align-items:center"><span class="ava" aria-hidden="true">◈</span><h1 class="t22" style="margin:0">Mestral RPG</h1></div>' +
@@ -4817,7 +4824,7 @@ S({
     'A linha «Recebeu um convite?…» é texto simples (<p>), não link/botão; nenhum campo nem «Tenho um convite» na landing (LA-06).',
     'Prova visual: ZERO <figure>/<img> (sem captura real — LA-10). O h2 «A mesa por dentro» só existe quando houver captura real; nenhum placeholder nem «em breve».',
     'Cabeçalho: marca «Mestral — início» → / (aria-label; 98×44) e botão de tema 44×44; sem CTAs na barra. Rodapé: 3 links legais (≥ 44) + crédito literal (LA-07).',
-    'Boot sem sessão → mostra LN-01 (nada mais é anunciado). Deslogado em base com 0 contas ou ≥ 1: idêntica (LA-01). <head>: title «Mestral RPG — sua mesa de D&D 5e 2024 ao vivo», canonical https://mestral-rpg.com.br/, description e og literais; og:image só com captura real (LA-08).'
+    'Boot sem sessão → mostra LN-01 (nada mais é anunciado). Deslogado em base com 0 contas ou ≥ 1: idêntica (LA-01). <head>: title «Mestral RPG — sua mesa de D&D 5e 2024 ao vivo», canonical https://mestral-rpg.com.br/, description e og literais; og:image = cartão de marca 1200×630, twitter:card=summary_large_image (LA-08 emendado por MC-50/53; LA-10 intacto).'
   ],
   second: 'LN-02 são os estados (boot/offline/erro). [Criar conta] → E3 (AV-02); [Entrar] → E2 (AV-01); [Licença e créditos] → E13. Logado em `/` nunca vê a landing: cai em M1/M3 (1 ativa) ou E14 (0 ou ≥ 2 ativas) — LN-07.',
   marks: [
@@ -5137,6 +5144,408 @@ S({
     'A marca leva a `/` em todas as telas (aria-label «Mestral — início», ≥ 44) — LA-34.'
   ],
   next: [['ln01', 'LN-01 · Landing `/`'], ['ln03', 'LN-03 · /campanhas vazia'], ['e2', 'E2 · Entrar (AV-01)'], ['e3', 'E3 · Criar conta (AV-02)']]
+});
+
+/* ============================================================
+   CM · CONTA E MEMBROS (M1/M2) — CM-01…CM-05 (MC-01…MC-58 · AC-253…AC-310)
+   ============================================================ */
+
+const cmEmail = 'leo.andrade@exemplo.com.br';
+const cmPerigo = (v) =>
+  '<div class="sec" style="border-top:2.5px solid #1b1b1b;margin-top:4px">' +
+    wfH2c('Excluir minha conta') +
+    '<p class="t14">Apaga sua conta, seus personagens e o que você escreveu nas mesas. <b>Não tem volta.</b></p>' +
+    '<span class="b b--s b--48 b--f" style="width:100%;' + (v === 'd' ? 'max-width:420px' : '') + 'border-width:2px;border-color:#1b1b1b;font-weight:700">Excluir minha conta ' + pin(5) + '</span>' +
+    '<p class="t12 mut">Antes de confirmar, mostramos exatamente o que é apagado e o que fica.</p>' +
+  '</div>' +
+  '<p class="t12 mut2">Privacidade: <span class="b--g t13">Política de Privacidade</span> · <span class="b--g t13">Termos de Serviço</span></p>';
+const cmSkel = (l) => '<div class="card card--dash" style="min-height:44px"><span class="t13 mut2">esqueleto · ' + l + '</span></div>';
+const cmMemLinha = (ini, nome, meta, extra, selo, acoes) =>
+  '<li class="lrow" style="align-items:flex-start"><span class="ava" aria-hidden="true">' + ini + '</span>' +
+    '<div class="grow"><b>' + nome + '</b> ' + (selo || '') +
+      '<div class="sub">' + meta + '</div>' + (extra || '') + (acoes || '') + '</div></li>';
+const cmAcoes = (v, d) =>
+  (v === 'd'
+    ? '<div class="r" style="gap:6px;margin-top:6px;flex-wrap:wrap"><span class="b b--s b--48">Transferir mestre</span><span class="b b--s b--48" style="border-width:2px;border-color:#1b1b1b;font-weight:700">Remover</span></div>'
+    : '<div class="col g6" style="margin-top:6px"><span class="b b--s b--48" style="align-self:flex-start">Transferir mestre</span><span class="b b--s b--48" style="align-self:flex-start;border-width:2px;border-color:#1b1b1b;font-weight:700">Remover</span></div>') +
+  '<span class="t12 mut2" style="display:block;margin-top:4px">' + d + '</span>';
+
+/* ---------- CM-01 · Sua conta ---------- */
+S({
+  id: 'cm01', n: 'CM-01', g: 'Conta e membros', k: 'tela', mode: 'auth', wide: 2, more: true,
+  t: 'Sua conta — identidade, como você entra, senha, sair e excluir', c: 'Sua conta',
+  r: '/conta', w: 'Autenticado (Mestre ou Jogador)',
+  why: 'Casa da conta, <b>fora do shell</b> (sem barra de abas): identidade, «Seu e-mail» como <b>texto mono somente leitura</b> (nunca campo), «Como você entra», bloco «Senha», bloco «Sair» e — só no <b>fim</b> — o perigo «Excluir minha conta». No <b>360</b> tudo empilha em coluna única; no <b>1280</b> o cartão de 980 px ganha 2 colunas (<b>col. 1</b>: kicker, h1, avatar, «Seu e-mail»; <b>col. 2</b>: «Como você entra» + «Senha» + «Sair»), e o perigo continua abaixo da grade — <b>nunca na 1ª dobra em 360 e nunca na coluna 1 em 1280</b> (MC-03). O foco inicial é o <code>h1</code>, nunca um campo nem o perigo.',
+  body: (v) => {
+    const col1 =
+      '<div><p class="up">Sua conta</p>' +
+      '<h1 class="t22">Sua conta</h1>' +
+      '<div class="col" style="gap:2px;margin-top:8px"><div class="r" style="gap:10px"><span class="ava" aria-hidden="true">L</span><b class="t15">Léo Andrade</b></div><span class="t12 mut2">somente leitura</span></div>' +
+      '<p class="t17 b7" style="margin:12px 0 2px">Seu e-mail</p>' +
+      '<div class="mono t14" style="overflow-wrap:anywhere">leo.andrade@exemplo.com.br</div>' +
+      '<p class="t12 mut">Ainda não dá para trocar o e-mail aqui. ' + pin(1) + '</p></div>';
+    const col2 =
+      wfH2c('Como você entra') +
+      '<p class="t14">Você entra com e-mail e senha e com o Google. ' + pin(2) + '</p>' +
+      '<div class="sec" style="margin-top:6px">' + wfH2c('Senha') +
+      '<p class="t14 mut">Para trocar a sua senha, confirme a atual e escolha a nova.</p>' +
+      '<span class="b b--s b--48" style="align-self:flex-start">Trocar senha</span></div>' +
+      '<div class="sec" style="margin-top:6px">' + wfH2c('Sair') +
+      '<p class="t14 mut">Você sai neste aparelho. O que estava guardado para ler offline é apagado.</p>' +
+      '<span class="b b--s b--48" style="align-self:flex-start">Sair</span></div>';
+    return wfLink('← Minhas campanhas') +
+      '<div class="cm-cols"><div>' + col1 + '</div><div>' + col2 + '</div></div>' +
+      cmPerigo(v);
+  },
+  five: ['«Sua conta» + avatar «Léo Andrade» + e-mail em mono', 'col. 1: identidade e “Seu e-mail” (só leitura); col. 2: “Como você entra” · “Senha” · “Sair”; perigo por último', '[Trocar senha] (48) e [Sair] (48); [Excluir minha conta] é o último bloco, nunca primário'],
+  focus: ['h1 «Sua conta» (tabindex=-1) ao abrir — nunca campo nem perigo', '← Minhas campanhas (topo do cartão)', '[Trocar senha] (col. 2 / abaixo, no 360)', '[Sair]', '[Excluir minha conta] — último bloco do conteúdo, antes do rodapé legal', 'Política de Privacidade → Termos de Serviço'],
+  beh: [
+    '<b>E-mail como TEXTO somente leitura</b> (MC-07): não existe <code>&lt;input&gt;</code> nem <code>contenteditable</code> com o e-mail; nome de 80 e e-mail de 254 caracteres quebram sem overflow; a nota «Ainda não dá para trocar o e-mail aqui.» fica junto do endereço. Sem botão «Trocar e-mail»/«Editar» (MC-56).',
+    '<b>«Como você entra» reflete o tipo real da conta</b> (MC-08): só-senha → «Você entra com e-mail e senha.»; só-Google → «Você entra com o Google.»; ambos → «Você entra com e-mail e senha e com o Google.» (desenhado). Nenhuma frase rotula a pessoa como mestre/jogador.',
+    '<b>Hierarquia do perigo</b> (MC-03): [Excluir minha conta] é o <b>último bloco</b> antes do rodapé legal (Privacidade · Termos), destrutivo 48 (nunca primário, nunca foco inicial); ele <b>nunca aparece na 1ª dobra em 360</b> ([Sair] já começa depois de ~y 760) <b>nem na coluna 1 em 1280</b>. Na abertura só há um destrutivo — a confirmação de [Sair] com fila (CM-01E) é o segundo permitido.',
+    '<b>1280: cartão de 980 px em 2 colunas</b> (.9fr identidade/e-mail · 1.1fr entrar/senha/sair) e o perigo ocupa a grade inteira abaixo; no 360 a mesma ordem vira uma coluna (DOM = visual nos dois).',
+    '[Sair] sem fila sai quando o servidor confirma (MC-10); com fila abre a confirmação inline de CM-01E. [Trocar senha] → <code>/trocar-senha</code> (MC-13). Saída de <code>/campanhas</code>: cartão da conta → [Sua conta] antes de [Sair]; e do <b>?</b> (Ajuda → Conta) — 2 toques, sem 6ª aba.',
+    'Sem sessão → <code>/entrar?voltar=%2Fconta</code> (sem motivo). «Privacidade» → /privacidade; «Termos» → /termos.'
+  ],
+  second: 'A exclusão completa é E21 (/conta/excluir); os estados desta tela em CM-01E; as entradas são E14 (/campanhas, cartão da conta) e A1 (Ajuda → Conta).',
+  marks: [
+    ['1', 'E-mail em <b>mono como TEXTO</b> somente leitura (nunca input) + nota «Ainda não dá para trocar o e-mail aqui.» — sem botão de edição'],
+    ['2', '<b>«Como você entra»</b> reflete a conta real (senha · Google · ambos); <b>perigo nunca na 1ª dobra em 360 e nunca na coluna 1 em 1280</b> — último bloco antes do rodapé'],
+    ['3', 'Foco inicial no <code>h1</code>; [Trocar senha] e [Sair] com 48; o destrutivo <b>nunca</b> é o 1º controle focável']
+  ],
+  st: [
+    'n/a — a identidade sempre existe; o que muda é a frase de «Como você entra» e o bloco «Senha» (CM-01E).',
+    'Esqueleto do cartão + <code>aria-busy</code> + <code>role=status</code> «Carregando sua conta»; o <code>h1</code> e [← Minhas campanhas] ficam (CM-01E).',
+    '«Não consegui abrir sua conta» + «Tente de novo em instantes.» + [Tentar de novo] (foco no alerta; sem «Você entra com…») (CM-01E).',
+    '«Abrir sua conta precisa de conexão.» + [Tentar de novo] (sem palpite de método de entrada) (CM-01E); 429 → «Muitas tentativas. Aguarde N s e tente de novo.»'
+  ],
+  mob: [A.alvoSemAbas, A.foco, '360: coluna única; h1 + «Seu e-mail» + «Como você entra» na 1ª dobra; [Sair] e o perigo abaixo da dobra (rolagem) — intencional.', 'Nome de 80 e e-mail de 254 quebram com overflow-wrap:anywhere; 0 rolagem horizontal; botões de 48, alvos vizinhos ≥ 8 px de respiro.'],
+  next: [['cm01e', 'CM-01E · Sua conta — estados'], ['cm02', 'CM-02 · Definir senha'], ['e21', 'E21 · Excluir minha conta'], ['e14', 'E14 · Minhas campanhas']]
+});
+
+/* ---------- CM-01E · Sua conta — estados ---------- */
+S({
+  id: 'cm01e', n: 'CM-01E', g: 'Conta e membros', k: 'estado', mode: 'auth', wide: 2, more: true,
+  t: 'Sua conta — estados', c: 'Sua conta · estados',
+  r: '/conta → só-Google · sair com fila · carregando · erro · offline', w: 'Autenticado',
+  why: 'Os estados que mudam o corpo de CM-01, no mesmo padrão de E20/E12 (quadros/notas dentro da tela): <b>só-Google</b> ([Definir senha] no bloco «Senha»), <b>sair com fila</b> (confirmação inline com N), <b>carregando</b>, <b>erro</b> e <b>offline</b>. O restante do cartão — identidade, e-mail somente leitura, perigo e rodapé legal — não muda.',
+  body: () =>
+    '<p class="up">Sua conta · estados</p>' +
+    '<h1 class="t22">Os estados de «Sua conta»</h1>' +
+    '<div class="card soft"><div class="t11 mut2 b7">A · CONTA SÓ-GOOGLE</div>' +
+      '<p class="t14" style="margin:0">Você entra com o Google.</p>' +
+      '<div class="sec">' + wfH2c('Senha') +
+      '<p class="t14 mut">Sua conta entra pelo Google e ainda não tem senha. Você pode criar uma para entrar também com e-mail e senha.</p>' +
+      '<span class="b b--s b--48" style="align-self:flex-start">Definir senha ← /conta/definir-senha</span>' +
+      '<div class="t12 mut2">com DM-03, [Definir senha] (secundário 48); conta só-senha e ambos têm [Trocar senha]</div></div></div>' +
+    '<div class="card card--wash" style="border-color:#1b1b1b;gap:8px"><div class="t11 mut2 b7">B · SAIR COM FILA — CONFIRMAÇÃO INLINE</div>' +
+      '<p class="t14" style="margin:0"><b>Confirmar saída</b>' +
+      '<span class="t15" role="group" aria-label="Confirmar saída" style="display:block;margin-top:2px">Você tem 2 itens ainda não enviados. Eles serão perdidos ao sair.</span></p>' +
+      '<div class="r" style="gap:8px;flex-wrap:wrap"><span class="b b--s b--48">Cancelar</span><span class="b b--s b--48" style="border-width:2px;border-color:#1b1b1b;font-weight:700">Sair mesmo assim</span></div>' +
+      '<div class="t12 mut2">role=group «Confirmar saída» · foco inicial em [Cancelar] · [Sair mesmo assim] destrutivo 48 · N=1 usa o singular · Esc fecha e devolve o foco a [Sair]</div></div>' +
+    '<div class="card card--wash" style="border-color:#1b1b1b;gap:6px"><div class="t11 mut2 b7">C · CARREGANDO SUA CONTA</div>' +
+      '<p class="t14" role="status" style="margin:0">Carregando sua conta</p>' +
+      '<div class="col g6" aria-busy="true">' + cmSkel('identidade') + cmSkel('Seu e-mail') + cmSkel('linha de apoio') + cmSkel('botão') + '</div>' +
+      '<div class="t12 mut2">esqueleto + role=status «Carregando sua conta» (aria-busy) · h1 e [← Minhas campanhas] mantidos · nada focável além do h1</div></div>' +
+    wfAlerta('Não consegui abrir sua conta', 'Tente de novo em instantes.', '<div class="r" style="margin-top:6px;flex-wrap:wrap"><span class="b b--s b--48">Tentar de novo</span></div><div class="t12 mut2" style="margin-top:4px">erro de carga · role=alert + foco no bloco · D · sem «Você entra com…»</div>') +
+    wfAlertaUnico('Abrir sua conta precisa de conexão.', '<div class="r" style="margin-top:6px;flex-wrap:wrap"><span class="b b--s b--48">Tentar de novo</span></div><div class="t12 mut2" style="margin-top:4px">E · offline · role=alert (aviso) · não finge e não guarda</div>'),
+  five: ['«Sua conta · estados»', 'só-Google · sair com fila (2 itens) · carregando · erro · offline', '[Definir senha] · [Cancelar]/[Sair mesmo assim] · [Tentar de novo] — cada estado tem a sua saída nomeada'],
+  focus: ['foco inicial no h1 «Sua conta» (inclusive em carregando/erro — MC-06)', 'sair com fila: foco inicial em [Cancelar]; Tab → [Sair mesmo assim]; Esc fecha e devolve o foco a [Sair]', 'carregando: nada focável além do h1; erro/offline: foco no bloco role=alert, saída em [Tentar de novo]'],
+  beh: [
+    '<b>Só-Google</b> (MC-08/09): a col. 2 mostra «Você entra com o Google.» e o bloco «Senha» troca [Trocar senha] por [Definir senha] (secundário 48, com DM-03); sem a rota, o bloco só informa, sem botão. Só-senha e ambos mantêm [Trocar senha] → /trocar-senha.',
+    '<b>Sair com fila</b> (MC-11): toque em [Sair] abre o grupo inline <code>role="group"</code> «Confirmar saída» («Você tem 2 itens ainda não enviados. Eles serão perdidos ao sair.») <b>no lugar do botão</b>, com [Cancelar] (44, foco inicial) <b>antes</b> de [Sair mesmo assim] (destrutivo 48 — o segundo destrutivo permitido, MC-03). N=1 usa «Você tem 1 item ainda não enviado. Ele será perdido ao sair.»; Esc cancela e devolve o foco a [Sair]; em offline/5xx a confirmação fica aberta, a fila não é apagada e você continua logado.',
+    '<b>Carregando</b> (MC-12): esqueleto do cartão + <code>role=status</code> «Carregando sua conta» (<code>aria-busy</code>); o h1 e [← Minhas campanhas] permanecem; nenhum «Você entra com…» aparece com valor chutado.',
+    '<b>Erro</b> (MC-12): «Não consegui abrir sua conta» + «Tente de novo em instantes.» + [Tentar de novo]; <b>offline</b>: «Abrir sua conta precisa de conexão.» + [Tentar de novo]; <b>429</b>: «Muitas tentativas. Aguarde N s e tente de novo.» e reabilita ao zerar.'
+  ],
+  second: 'O cartão normal é CM-01; definir a senha nova é CM-02; a exclusão é E21; os estados da confirmação de exclusão em E22.',
+  marks: [
+    ['1', '<b>Só-Google:</b> [Definir senha] no bloco «Senha» (se DM-03); sem a rota, só texto — nunca um botão para o nada'],
+    ['2', '<b>Sair com fila:</b> confirmação inline «Confirmar saída» com N, foco em [Cancelar] e [Sair mesmo assim] destrutivo 48'],
+    ['3', '<b>Carregando/erro/offline</b> mantêm h1 e [← Minhas campanhas]; erro e offline têm [Tentar de novo] e nenhum palpite de método de entrada']
+  ],
+  st: [
+    'As variantes «vazias» são as três formas de entrar (só-senha · só-Google · ambos) de CM-01/CM-01E.',
+    'Esqueleto + role=status «Carregando sua conta» + aria-busy.',
+    '«Não consegui abrir sua conta» + «Tente de novo em instantes.» + [Tentar de novo]; 429 → «Muitas tentativas. Aguarde N s e tente de novo.»',
+    '«Abrir sua conta precisa de conexão.» + [Tentar de novo]; [Sair] não sai de mentira (nada é limpo).'
+  ],
+  mob: [A.alvoSemAbas, A.foco, 'Cada estado é um quadro na largura do cartão; [Cancelar] e [Sair mesmo assim] empilham no 360 e ficam lado a lado no 1280 (Cancel sempre antes no DOM).', 'Texto longo (nome 80, e-mail 254) quebra sem overflow; nada depende de hover.'],
+  next: [['cm01', 'CM-01 · Sua conta'], ['cm02', 'CM-02 · Definir senha'], ['e21', 'E21 · Excluir minha conta']]
+});
+
+/* ---------- CM-02 · Definir senha ---------- */
+S({
+  id: 'cm02', n: 'CM-02', g: 'Conta e membros', k: 'tela', mode: 'auth', w600: true,
+  t: 'Definir senha — conta só-Google cria a senha', c: 'Definir senha',
+  r: '/conta/definir-senha', w: 'Autenticado (conta só-Google)',
+  why: 'O 2º passo do só-Google: criar a senha para também entrar com e-mail e senha. Cartão de <b>600 px</b> (360 e 1280): kicker «Sua conta · Léo Andrade», h1 «Definir senha», <b>1 campo</b> «Nova senha» (sem senha atual) com [Mostrar] e a dica «Pelo menos 10 caracteres. Pode ser uma frase.», [Salvar senha] primário 48 e [← Sua conta]. O valor nunca é apagado em erro.',
+  body: () =>
+    '<p class="up">Sua conta · Léo Andrade</p>' +
+    '<h1 class="t22">Definir senha</h1>' +
+    '<p class="t14 mut">Sua conta entra pelo Google. Crie uma senha para entrar também com e-mail e senha. O Google continua funcionando.</p>' +
+    '<div class="col g10">' +
+      wfCampo('Nova senha', '••••••••••', { senha: true, valor: true, dica: 'Pelo menos 10 caracteres. Pode ser uma frase.' }) +
+    '</div>' +
+    '<span class="b b--p b--48" style="width:100%">Salvar senha</span>' +
+    wfLink('← Sua conta') +
+    '<div class="note t12"><b>Estados deste desenho</b> — vazio / curta (abaixo) e o que muda em <b>CM-01E</b>: «Digite uma senha.» / «A senha precisa de pelo menos 10 caracteres.» (colado ao campo, foco no campo); 409 «Esta conta já tem senha.» + [Ir para Trocar senha] <b>sem campos</b>; 429 «Muitas tentativas. Aguarde N s…»; 5xx «Não consegui salvar a senha agora. Nada mudou. Tente de novo.»; offline «Definir senha precisa de conexão.» (campo preservado nos erros).</div>',
+  five: ['«Sua conta · Léo Andrade» + «Definir senha»', '1 campo «Nova senha» + dica de 10+ · sem senha atual', '[Salvar senha] primário 48 · [← Sua conta] abaixo'],
+  focus: ['h1 «Definir senha» ao abrir (sem autofocus no campo)', '← Sua conta', 'Nova senha → [Mostrar] (aria-pressed; Enter/Espaço alternam)', '[Salvar senha]', 'erro de validação → foco volta ao campo; erro geral → foco no alerta'],
+  beh: [
+    '<b>Forma</b> (MC-15): <code>type=password</code>, <code>autocomplete=new-password</code>, <code>minlength=10</code>, <code>maxlength=200</code>, <code>enterkeyhint=send</code>, [Mostrar] com <code>aria-pressed</code> e <b>sem autofocus</b>; a ajuda «Pelo menos 10 caracteres. Pode ser uma frase.» fica ligada ao campo (<code>aria-describedby</code>).',
+    '<b>Validação local</b> (MC-16): vazio → inline «Digite uma senha.» com foco no campo (<code>aria-invalid</code>); 9 caracteres → «A senha precisa de pelo menos 10 caracteres.»; 10 caracteres com espaço é válida; 201 rejeitado no envio; [Mostrar] alterna <code>type</code> e <code>aria-pressed</code> por toque e por teclado; o valor é preservado em qualquer erro; nenhum balão nativo (formulário com <code>novalidate</code>).',
+    '<b>Sucesso</b> (MC-17): volta a /conta (<code>replace</code>) com aviso <code>role=status</code> «Senha criada. Agora você também entra com e-mail e senha.»; CM-01 passa a mostrar «Você entra com e-mail e senha e com o Google.» e [Trocar senha]; o Google continua funcionando.',
+    '<b>Conta que já tem senha</b> (MC-18): ao abrir ou no 409 <code>password_set</code>, a tela troca o formulário por «Esta conta já tem senha. Para trocar, use «Trocar senha».» + [Ir para Trocar senha] → /trocar-senha — <b>sem campos</b> e sem texto técnico.',
+    '<b>Erros e bordas</b> (MC-19): 429 → «Muitas tentativas. Aguarde N s e tente de novo.» (campo preservado); 5xx/rede → «Não consegui salvar a senha agora. Nada mudou. Tente de novo.»; offline → «Definir senha precisa de conexão.»; sessão revogada (401) → /entrar?motivo=sessao&voltar=%2Fconta%2Fdefinir-senha; sem sessão → /entrar?voltar=%2Fconta%2Fdefinir-senha.',
+    '<b>Condicional a DM-03</b> (MC-09): sem a rota <code>set-password</code>, esta tela não existe e o acesso redireciona para /conta; o desenho vale quando a rota existir.'
+  ],
+  second: 'O resumo da conta (com [Definir senha]) está em CM-01/CM-01E; trocar a senha depois de criada é AV-10 (/trocar-senha, E11).',
+  marks: [
+    ['1', 'Kicker «Sua conta · Léo Andrade» + apoio; o campo é o <b>único</b> da tela (sem senha atual)'],
+    ['2', '[Mostrar] é texto 44×44 dentro do campo (<code>aria-pressed</code>); a dica «Pelo menos 10 caracteres. Pode ser uma frase.» fica <b>sempre</b> visível'],
+    ['3', 'Validação vazio/curta colada ao campo; 409 troca o formulário por [Ir para Trocar senha] <b>sem campos</b>']
+  ],
+  st: [
+    'n/a — a conta só-Google sempre tem o formulário; o vazio é o campo limpo.',
+    'Esqueleto mantendo kicker + h1; no envio, «Salvando…» com <code>aria-busy</code>.',
+    'Validação: «Digite uma senha.» / «A senha precisa de pelo menos 10 caracteres.»; 429 → «Muitas tentativas. Aguarde N s…»; 5xx → «Não consegui salvar a senha agora. Nada mudou. Tente de novo.»; 409 → estado «já tem senha» sem campos.',
+    '«Definir senha precisa de conexão.» (campo preservado; sessão revogada cai em CM-05).'
+  ],
+  mob: [A.alvoSemAbas, A.campo, A.foco, '360: h1 + campo + [Salvar senha] na 1ª dobra; [Mostrar] ≥ 44 dentro do campo; o teclado virtual sobe sem cobrir o campo focado.', 'Nome de 80 no kicker quebra sem overflow; a dica e o erro não empurram o campo para fora da dobra.'],
+  next: [['cm01', 'CM-01 · Sua conta'], ['cm01e', 'CM-01E · Sua conta — estados'], ['e11', 'E11 · Trocar senha']]
+});
+
+/* ---------- CM-03 · Membros — mestre ---------- */
+S({
+  id: 'cm03', n: 'CM-03', g: 'Conta e membros', k: 'tela', tab: null, role: 'gm', badges: G_BADGES, back: 'Mesa',
+  t: 'Membros — visão do mestre: lista, ações e «Sair da mesa»', c: 'Membros (mestre)',
+  r: '/c/:id/campanha', w: 'Mestre',
+  why: 'Quem está na mesa, do lado de quem pode tirar alguém e passar o papel. O shell é o mesmo dos demais (cabeçalho «Crônicas do Vale · Mestre», faixa <b>«⚙ Campanha»</b> e sub-abas <b>[Membros | Convites | Ajustes]</b> — só o mestre tem as três), kicker «Campanha · Membros», h1 «Membros», meta «4 membros · 1 mestre · 3 jogadores» e [Ir para Convites] 48 no topo. Cada linha de jogador traz [Transferir mestre] e [Remover]; a linha do mestre traz o <b>selo «Mestre»</b> e nenhum botão. O bloco «Sair da mesa» fecha a tela <b>sem botão</b>: o mestre não sai sozinho.',
+  body: (v) =>
+    '<p class="up">Campanha · Membros</p>' +
+    '<h1 class="t22">Membros</h1>' +
+    '<p class="t13 mut">4 membros · 1 mestre · 3 jogadores</p>' +
+    subCampanha('membros') +
+    '<div class="r" style="margin-top:2px"><span class="b b--s b--48" style="flex:1;min-width:0">Ir para Convites</span></div>' +
+    '<ul style="list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px" aria-label="Membros da mesa">' +
+      cmMemLinha('L', 'Léo Andrade (você)', 'Mestre · desde 12/12/2026', '', '<span class="tag">Mestre</span>', '') +
+      cmMemLinha('M', 'Marina Costa', 'Jogador · desde 14/12/2026', '<div class="sub">Personagem: Lira</div>', '', cmAcoes(v, 'aria-label “Remover Marina Costa da mesa” · “Transferir mestre para Marina Costa”')) +
+      cmMemLinha('R', 'Rui Alves', 'Jogador · desde 15/12/2026', '', '', cmAcoes(v, 'sem personagem: nenhuma linha de personagem')) +
+      cmMemLinha('B', 'Bia Nunes', 'Jogador · desde 16/12/2026', '<div class="sub">Personagens: Tomo e Yara</div>', '', cmAcoes(v, '2 personagens, separados por vírgula')) +
+    '</ul>' +
+    '<div class="sec" style="margin-top:6px">' + wfH2c('Sair da mesa') +
+      '<p class="t14">Você é o mestre desta mesa. Para sair, primeiro transfira o papel de mestre — toque em «Transferir mestre» ao lado do nome de quem fica no seu lugar.</p></div>',
+  five: ['«Campanha · Membros» + «Membros» + «4 membros · 1 mestre · 3 jogadores»', 'linhas: papel em palavra + “desde” + personagens; mestre com selo e sem botões', '[Ir para Convites] 48 no topo; por jogador [Transferir mestre] → [Remover]; «Sair da mesa» é só texto, sem botão'],
+  focus: ['← Mesa → ?', 'sub-abas: Membros → Convites → Ajustes (<code>tablist</code>, setas ←/→)', '[Ir para Convites]', 'por jogador (na ordem da lista): [Transferir mestre] → [Remover] (aria-label com o nome)', 'abas'],
+  beh: [
+    '<b>Lista completa</b> (MC-20): cada linha traz avatar, nome («(você)» na própria, com o selo «Mestre»), papel <b>em palavra</b> («Mestre»/«Jogador» + «desde dd/mm/aaaa», nunca só cor) e a(s) personagem(ns) de quem tem — «Personagem: Lira», «Personagens: Tomo e Yara» (some quando não há). A linha do mestre tem o <b>selo «Mestre»</b> e <b>nenhum botão</b>; ninguém remove a si mesmo.',
+    '<b>[Ir para Convites]</b> (secundário 48, só mestre) no topo → /c/:id/campanha/convites; meta «{N} membros · 1 mestre · {M} jogadores» (singulares «1 membro»/«1 jogador»).',
+    '<b>«Sair da mesa» sem botão</b> (MC-31): com jogadores, o bloco final só explica «Você é o mestre desta mesa. Para sair, primeiro transfira o papel de mestre…» — não existe botão [Sair] para o mestre (o servidor responde <code>409 gm_must_transfer</code>). O caso do <b>mestre único</b> é CM-03U.',
+    '<b>360×800:</b> h1 + [Ir para Convites] + as ações da 1ª linha de jogador caem na 1ª dobra; os 2 botões da linha <b>empilham</b> quando não cabem mantendo [Transferir mestre] antes de [Remover] (MC-37).',
+    '<b>Confirmações inline</b> (CM-03T) e <b>erros</b> (MC-23/27): [Remover] e [Transferir mestre] nascem <b>na própria linha</b>, sem modal; erros ficam dentro da confirmação (<code>role=alert</code>) com a linha intacta.',
+    'Sem push: o alvo promovido só percebe ao reabrir a campanha (MC-28); mesa arquivada segue o ramo de DM-07 (MC-58, default (a)) com o selo «Arquivada» em palavra.'
+  ],
+  second: 'Convites (IV-01) e Ajustes (G3) são as outras sub-abas; as confirmações inline e o painel de transferir estão em CM-03T; o mestre único em CM-03U; a visão do jogador em CM-04.',
+  marks: [
+    ['1', 'Faixa «⚙ Campanha» + sub-abas <b>[Membros | Convites | Ajustes]</b> (só mestre) e [Ir para Convites] 48 no topo'],
+    ['2', 'Linha do mestre: «Mestre · desde…» + <b>selo «Mestre»</b>, <b>sem botões</b>; linhas de jogador: papel em palavra, personagens e [Transferir mestre] → [Remover]'],
+    ['3', 'Bloco final «Sair da mesa» <b>sem botão</b> — o mestre não sai sozinho; ele transfere primeiro (CM-03T)']
+  ],
+  st: [
+    'Vazio (0 jogadores): CM-03U — «Convide seus jogadores para a mesa.» + [Ir para Convites] primário 48.',
+    'Esqueleto de 5 linhas + <code>role=status</code> «Carregando os membros» (<code>aria-busy</code>).',
+    '«Não consegui carregar os membros.» + «Tente de novo em instantes.» + [Tentar de novo]; erros de ação dentro da confirmação (CM-03T).',
+    'Última lista guardada com «Sem conexão: esta é a última lista guardada no aparelho. Remover, transferir e sair precisam de conexão.» e botões <code>disabled</code>.'
+  ],
+  mob: [A.alvo, A.foco, A.semcor, '360: [Ir para Convites] 48 de largura total; por linha os 2 botões empilham ([Transferir mestre] primeiro no DOM) quando o nome/character longo não cabe.', 'Nome de 80 e personagem de 80 quebram sem overflow horizontal; papel nunca só por cor (palavra + selo).'],
+  next: [['cm03t', 'CM-03T · Confirmações inline e transferir'], ['cm03u', 'CM-03U · Mestre único'], ['cm04', 'CM-04 · Membros — jogador'], ['iv01', 'IV-01 · Convites']]
+});
+
+/* ---------- CM-03T · Membros — confirmações inline e transferir ---------- */
+S({
+  id: 'cm03t', n: 'CM-03T', g: 'Conta e membros', k: 'estado', tab: null, role: 'gm', badges: G_BADGES, back: 'Mesa',
+  t: 'Membros — confirmações inline e painel de transferir (sem modal)', c: 'Membros · confirmações',
+  r: '/c/:id/campanha (confirmações inline)', w: 'Mestre',
+  why: 'As duas confirmações <b>na própria linha</b>, sem modal: em <b>Marina</b> a remoção destrutiva (<code>role=group</code>, consequências, [Cancelar] primeiro com o foco inicial, [Remover da mesa] destrutivo 48); em <b>Bia</b> o painel de transferir (<code>role=group</code>, consequências, checkbox «Sair da mesa depois de transferir» + ajuda, [Cancelar] → [Transferir mestre] primário 48). O resto da lista não muda de posição. <b>Esc fecha e devolve o foco ao gatilho; DOM = visual.</b>',
+  body: (v) =>
+    '<p class="up">Campanha · Membros</p>' +
+    '<h1 class="t22">Membros</h1>' +
+    '<p class="t13 mut">4 membros · 1 mestre · 3 jogadores</p>' +
+    subCampanha('membros') +
+    '<ul style="list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px" aria-label="Membros da mesa">' +
+      cmMemLinha('M', 'Marina Costa', 'Jogador · desde 14/12/2026', '<div class="sub">Personagem: Lira</div>', '', '<span class="b b--s b--48" style="align-self:flex-start;margin-top:4px">Remover</span>') +
+    '</ul>' +
+    '<div class="sec" style="margin-top:4px"><div role="group" aria-labelledby="cm-rem-h" style="display:grid;gap:8px">' +
+      '<h2 id="cm-rem-h" class="t17 b7" style="margin:0">Remover Marina Costa da mesa?</h2>' +
+      '<p class="t14">Marina Costa perde o acesso a esta mesa agora. O personagem Lira fica na mesa: você continua vendo a ficha e pode apagá-la em Ficha. As mensagens e rolagens que Marina Costa já mandou ficam no feed. Para voltar, só com um convite novo.</p>' +
+      '<div class="r" style="gap:8px;flex-wrap:wrap"><span class="b b--s b--48">Cancelar</span><span class="b b--s b--48" style="border-width:2px;border-color:#1b1b1b;font-weight:700">Remover da mesa</span></div>' +
+      '<div class="t12 mut2">role=group · foco inicial em [Cancelar] · [Remover da mesa] destrutivo 48 · Esc cancela sem rede e devolve o foco a [Remover]</div></div></div>' +
+    '<div class="card" style="margin-top:6px"><div class="r"><span class="ava" aria-hidden="true">B</span><div class="grow"><b>Bia Nunes</b><div class="sub">Jogador · desde 16/12/2026</div><div class="sub">Personagens: Tomo e Yara</div></div></div>' +
+      '<div role="group" aria-labelledby="cm-tr-h" style="display:grid;gap:8px;margin-top:6px">' +
+      '<h2 id="cm-tr-h" class="t17 b7" style="margin:0">Transferir mestre para Bia Nunes?</h2>' +
+      '<p class="t14">Bia Nunes passa a ser o mestre desta mesa e ganha as ações de mestre: convidar, remover e ajustes. Você passa a ser jogador e continua na mesa. Seus personagens continuam seus.</p>' +
+      '<span class="chk" aria-describedby="cm-tr-aj"><span class="box" aria-hidden="true"></span>Sair da mesa depois de transferir</span>' +
+      '<div id="cm-tr-aj" class="t12 mut2">Seus personagens e as suas mensagens ficam na mesa.</div>' +
+      '<div class="r" style="gap:8px;flex-wrap:wrap"><span class="b b--s b--48">Cancelar</span><span class="b b--p b--48">Transferir mestre</span></div>' +
+      '<div class="t12 mut2">role=group · foco em [Cancelar] · Tab → [Transferir mestre] · Shift+Tab → checkbox (nunca pulado) · Esc devolve o foco a [Transferir mestre]</div></div></div>',
+  five: ['«Remover Marina Costa da mesa?» · «Transferir mestre para Bia Nunes?»', 'duas confirmações inline <code>role=group</code> nas linhas, sem modal', '[Cancelar] primeiro com o foco; [Remover da mesa] destrutivo 48 · [Transferir mestre] primário 48'],
+  focus: ['confirmar remover: foco inicial em [Cancelar] → Tab → [Remover da mesa]; Esc fecha e devolve o foco a [Remover “Marina Costa”]', 'transferir: foco inicial em [Cancelar] → Tab → [Transferir mestre]; Shift+Tab → checkbox «Sair da mesa depois de transferir»; do checkbox, Tab → [Cancelar]; Esc devolve o foco a [Transferir mestre da linha]'],
+  beh: [
+    '<b>Sem modal</b> (MC-21/24): não há <code>&lt;dialog&gt;</code>/<code>role=dialog</code>/<code>aria-modal</code>; a confirmação nasce <b>na própria linha</b> (<code>role="group"</code> + <code>aria-labelledby</code> no título) substituindo os botões da linha, e o resto da lista não muda de posição. <b>DOM = visual</b> nos dois viewports.',
+    '<b>Remover</b> (MC-21/22): consequências literais — perde o acesso agora; o personagem fica (1: «O personagem Lira fica na mesa…»; 2: «Os personagens X e Y ficam…»; 3+: «Os personagens X, Y e mais k ficam…», nunca só dois nomes quando há mais); as mensagens/rolagens ficam; volta só com convite novo. [Cancelar] 44 com o foco inicial → [Remover da mesa] destrutivo 48; busy «Removendo…»; sucesso → linha some + <code>role=status</code> «{nome} não está mais na mesa. O personagem fica na mesa.» e foco no h1.',
+    '<b>Transferir</b> (MC-24–27): corpo literal («…ganha as ações de mestre: convidar, remover e ajustes. Você passa a ser jogador e continua na mesa. Seus personagens continuam seus.»); checkbox «Sair da mesa depois de transferir» desmarcada, com a ajuda «Seus personagens e as suas mensagens ficam na mesa.» ligada por <code>aria-describedby</code> (alvo ≥ 44); [Cancelar] (foco inicial) → [Transferir mestre] primário 48; busy «Transferindo…». Sem sair → CM-04 com «Agora {nome} é o mestre desta mesa. Você passou a jogador.»; transferindo e saindo (caixa marcada) → /campanhas com «Você transferiu a mesa para {nome} e saiu.»',
+    '<b>Erros dentro da confirmação</b> (<code>role=alert</code>, foco no alerta, linha intacta) (MC-23/27): 404 «Essa pessoa já não está na mesa. A lista foi atualizada.» + relê a lista; 403 (remover) «Só o mestre da mesa faz isso.»; 403 (transferir) «Você não é mais o mestre desta mesa.» + relê; 429 «Muitas tentativas. Aguarde N s…» e reabilita; offline «Remover/Transferir precisa de conexão. Nada mudou.»; 5xx «Não consegui remover/transferir agora. Nada mudou. Tente de novo.»',
+    '<b>Esc</b> fecha qualquer confirmação sem chamada de rede e devolve o foco ao botão que abriu; sem hover obrigatório (nada depende de hover).'
+  ],
+  second: 'A lista fechada é CM-03; o mestre único é CM-03U; transferir sem sair leva a CM-04 (visão jogador).',
+  marks: [
+    ['1', 'Grupo <b>dentro da linha</b> (<code>role=group</code>), no lugar dos botões — sem modal/<code>&lt;dialog&gt;</code>; o resto da lista não se move'],
+    ['2', '[Cancelar] <b>primeiro no DOM e com o foco inicial</b>; o destrutivo/primário de 48 vem depois; no 360 os dois empilham'],
+    ['3', 'Checkbox «Sair da mesa depois de transferir» (desmarcada) + ajuda; <b>Esc fecha e devolve o foco</b>; o checkbox nunca é pulado na ordem de Tab']
+  ],
+  st: [
+    'Fechada, a linha volta a CM-03 (botões [Transferir mestre]/[Remover]).',
+    'Esqueleto de 5 linhas + role=status «Carregando os membros» (CM-03).',
+    'Alerta dentro da confirmação (404/403/429/5xx) — a linha fica intacta, o foco vai ao alerta e o botão reabilita.',
+    '«Remover/Transferir precisa de conexão. Nada mudou.» — a lista guardada fica legível, sem ações.'
+  ],
+  mob: [A.alvo, A.foco, '360: o grupo ocupa a linha inteira e os botões empilham; o alvo do checkbox tem ≥ 44 de altura; foco visível 2 px nos 2 temas.', 'Nome/personagem de 80 caracteres não estoura a linha; a confirmação não empurra a lista para fora (segue o fluxo).'],
+  next: [['cm03', 'CM-03 · Membros — mestre'], ['cm03u', 'CM-03U · Mestre único'], ['cm04', 'CM-04 · Membros — jogador']]
+});
+
+/* ---------- CM-03U · Membros — mestre único ---------- */
+S({
+  id: 'cm03u', n: 'CM-03U', g: 'Conta e membros', k: 'estado', tab: null, role: 'gm', badges: G_BADGES, back: 'Mesa',
+  t: 'Membros — mestre único: vazio com convite e GM único', c: 'Membros · mestre único',
+  r: '/c/:id/campanha (mestre único)', w: 'Mestre',
+  why: 'A mesa de uma pessoa só: a lista mostra só o mestre, o <b>vazio</b> convida («Convide seus jogadores para a mesa.» + «O convite chega por e-mail e vale 7 dias. Quem aceita entra como Jogador.» + [Ir para Convites] primário 48) e o bloco «Sair da mesa» traz o aviso de <b>GM único</b> (MC-30) com [Abrir Ajustes] 48. <b>Sem «Excluir campanha» em Membros</b> e sem [Transferir mestre] (não há jogador).',
+  body: () =>
+    '<p class="up">Campanha · Membros</p>' +
+    '<h1 class="t22">Membros</h1>' +
+    '<p class="t13 mut">1 membro · 1 mestre · 0 jogadores</p>' +
+    subCampanha('membros') +
+    '<ul style="list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px" aria-label="Membros da mesa">' +
+      cmMemLinha('L', 'Léo Andrade (você)', 'Mestre · desde 12/12/2026', '', '<span class="tag">Mestre</span>', '') +
+    '</ul>' +
+    '<div class="empty"><span class="eic" aria-hidden="true">⚑</span>' +
+      '<h2 class="t18">Convide seus jogadores para a mesa.</h2>' +
+      '<p>O convite chega por e-mail e vale 7 dias. Quem aceita entra como Jogador.</p>' +
+      '<span class="b b--p b--48">Ir para Convites</span></div>' +
+    '<div class="sec">' + wfH2c('Sair da mesa') +
+      '<p class="t14">Você é o único membro desta mesa. Enquanto for assim, não dá para sair: transfira o papel de mestre — precisa de outra pessoa na mesa — ou exclua a campanha.</p>' +
+      '<span class="b b--s b--48" style="align-self:flex-start">Abrir Ajustes</span></div>',
+  five: ['«Membros» + «1 membro · 1 mestre · 0 jogadores»', 'lista só com o mestre + vazio que convida; bloco «Sair da mesa» de GM único', '[Ir para Convites] primário 48 no vazio · [Abrir Ajustes] 48 no bloco final'],
+  focus: ['← Mesa → ?', 'sub-abas: Membros → Convites → Ajustes (tablist)', '[Ir para Convites] (primário do vazio)', '[Abrir Ajustes]', 'abas'],
+  beh: [
+    '<b>Lista só com o mestre</b> (CM-03): «Léo Andrade (você)» com o selo «Mestre» e nenhum botão; [Transferir mestre] não aparece (não há jogador).',
+    '<b>Vazio que convida</b> (MC-35): cartão «Convide seus jogadores para a mesa.» + «O convite chega por e-mail e vale 7 dias. Quem aceita entra como Jogador.» + [Ir para Convites] primário 48 → /c/:id/campanha/convites. Não aparece «Gere um link de convite…», «Copiar link» nem o parágrafo de desenvolvimento.',
+    '<b>GM único</b> (MC-30): o bloco «Sair da mesa» mostra o literal «Você é o único membro desta mesa. Enquanto for assim, não dá para sair: transfira o papel de mestre — precisa de outra pessoa na mesa — ou exclua a campanha.» + [Abrir Ajustes] 48 → Ajustes. Não existe botão [Sair]/[Sair da campanha] para o mestre, e <b>não existe «Excluir campanha» em Membros</b> (fica em Ajustes, G3).',
+    '<b>Carregando/erro/offline</b> (MC-36): esqueleto de 5 linhas + «Carregando os membros»; 500 → «Não consegui carregar os membros.» + [Tentar de novo]; offline → última lista guardada com os botões <code>disabled</code> e a faixa «Sem conexão…» — o cabeçalho e o bloco de saída continuam legíveis.'
+  ],
+  second: 'O formulário de convite é IV-01; com jogadores a tela é CM-03; a visão do jogador é CM-04; excluir a campanha fica em G3 (Ajustes).',
+  marks: [
+    ['1', 'Lista com <b>só o mestre</b> (selo «Mestre», sem botões) + <b>vazio</b> «Convide seus jogadores para a mesa.» com [Ir para Convites] primário 48'],
+    ['2', 'Bloco «Sair da mesa» com o aviso de <b>GM único</b> literal + [Abrir Ajustes] 48'],
+    ['3', 'Sem [Transferir mestre] (não há jogador) e <b>sem «Excluir campanha» em Membros</b>']
+  ],
+  st: [
+    'O próprio estado: «Convide seus jogadores para a mesa.» + texto do convite por e-mail + [Ir para Convites] primário 48.',
+    'Esqueleto de 5 linhas + role=status «Carregando os membros» (aria-busy).',
+    '«Não consegui carregar os membros.» + «Tente de novo em instantes.» + [Tentar de novo].',
+    'Última lista guardada + «Sem conexão: …Remover, transferir e sair precisam de conexão.» com botões disabled.'
+  ],
+  mob: [A.alvo, A.foco, '360: [Ir para Convites] do vazio em ~545 px (1ª dobra); o bloco «Sair da mesa» e [Abrir Ajustes] abaixo da dobra — intencional.', 'O aviso de GM único quebra em até 3 linhas sem overflow; [Abrir Ajustes] 48 com respiro ≥ 8 px.'],
+  next: [['cm03', 'CM-03 · Membros — mestre'], ['iv01', 'IV-01 · Convites'], ['g3', 'G3 · Ajustes'], ['cm04', 'CM-04 · Membros — jogador']]
+});
+
+/* ---------- CM-04 · Membros — jogador ---------- */
+S({
+  id: 'cm04', n: 'CM-04', g: 'Conta e membros', k: 'tela', tab: null, role: 'pl', badges: G_BADGES, back: 'Mesa',
+  t: 'Membros — visão do jogador: lista somente leitura e «Sair da campanha»', c: 'Membros (jogador)',
+  r: '/c/:id/campanha', w: 'Jogador',
+  why: 'A mesma lista, <b>sem sub-abas, sem [Ir para Convites] e sem nenhum botão de linha</b> — somente leitura: o jogador lê quem está na mesa (o mestre com o selo «Mestre»; «(você)» na própria linha) e, no bloco final, sabe o que fica se sair. «Sair da campanha» é o <b>último controle</b> da tela (contorno destrutivo 48); a confirmação inline traz «Sair de «Crônicas do Vale»?» com o foco em [Cancelar], e o <b>409</b> (virou mestre por fora) relê a tela como CM-03.',
+  body: () =>
+    '<p class="up">Campanha · Membros</p>' +
+    '<h1 class="t22">Membros</h1>' +
+    '<p class="t13 mut">4 membros · 1 mestre · 3 jogadores</p>' +
+    '<ul style="list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px" aria-label="Membros da mesa">' +
+      cmMemLinha('L', 'Léo Andrade', 'Mestre · desde 12/12/2026', '', '<span class="tag">Mestre</span>', '') +
+      cmMemLinha('M', 'Marina Costa', 'Jogador · desde 14/12/2026', '<div class="sub">Personagem: Lira</div>', '', '') +
+      cmMemLinha('R', 'Rui Alves (você)', 'Jogador · desde 15/12/2026', '<div class="sub">Personagem: Tomo</div>', '', '') +
+      cmMemLinha('B', 'Bia Nunes', 'Jogador · desde 16/12/2026', '<div class="sub">Personagens: Yara e Lira</div>', '', '') +
+    '</ul>' +
+    '<div class="sec" style="margin-top:6px">' + wfH2c('Sair da campanha') +
+      
+      '<p class="t14">Você deixa de ver esta mesa e de receber as mensagens dela. Seu personagem Tomo fica na mesa — você não vai poder editá-lo; o mestre continua vendo a ficha e pode apagá-la. As mensagens e rolagens que você já mandou ficam no feed. Se voltar com um convite novo, usando a mesma conta, seus personagens voltam a ser seus.</p>' +
+      '<p class="t12 mut">Você continua com a sua conta — isto só sai desta mesa.</p>' +
+      '<span class="b b--s b--48" style="align-self:flex-start;border-width:2px;border-color:#1b1b1b;font-weight:700">Sair da campanha</span></div>',
+  five: ['«Campanha · Membros» + «Membros» + «4 membros · 1 mestre · 3 jogadores»', 'lista somente leitura (selo «Mestre», «(você)»); nenhum botão de linha', 'bloco final «Sair da campanha» com a consequência e [Sair da campanha] contorno 48 (último controle)'],
+  focus: ['← Mesa → ?', '(sem sub-abas; o 1º controle do conteúdo é [Sair da campanha] — nunca o foco inicial)', 'ao confirmar: foco em [Cancelar] → Tab → [Sair da campanha]; Esc fecha e devolve o foco', 'abas'],
+  beh: [
+    '<b>Lista somente leitura</b> (MC-29): igual a CM-03, mas <b>sem sub-abas, sem [Ir para Convites] e sem [Remover]/[Transferir mestre]</b> em nenhuma linha; o mestre leva o selo «Mestre» e você aparece com «(você)». Convites/Ajustes seguem bloqueados com «Só o mestre da mesa faz isso.»; o <code>⚙</code> continua visível ao jogador (aria-label «Campanha») e abre esta tela.',
+    '<b>Bloco final «Sair da campanha»</b> (MC-32): a consequência literal (1 personagem desenhado: «Seu personagem Tomo fica na mesa…»; 2: «Seus personagens X e Y ficam…»; 3+: «…e mais k ficam…»; sem personagem: sem a frase), a nota «Você continua com a sua conta — isto só sai desta mesa.» e [Sair da campanha] (destrutivo contorno 48; <b>último controle</b> da tela; nunca primário, nunca foco inicial).',
+    '<b>Confirmação inline</b> (MC-32): «Sair de «Crônicas do Vale»?» com «Você perde o acesso agora.», o detalhe dos personagens/falas e «Para voltar, precisa de um convite novo — se voltar com a mesma conta, seus personagens voltam a ser seus.»; [Cancelar] (foco inicial) → [Sair da campanha] destrutivo 48; Esc cancela; busy «Saindo…»; sucesso → /campanhas com «Você saiu de «Crônicas do Vale»».',
+    '<b>Erros</b> (MC-34): 409 → «Agora você é o mestre desta mesa. Para sair, transfira o papel de mestre para outra pessoa.» e a tela relê como <b>CM-03</b>; 404 «Você já não está nesta mesa.» → /campanhas; 429 «Muitas tentativas. Aguarde N s…»; offline «Sair precisa de conexão. Nada mudou.»; 5xx «Não consegui sair agora. Nada mudou. Tente de novo.» Em erro, a membership permanece.',
+    '<b>Carregando/erro/offline</b> (MC-36): iguais a CM-03 (esqueleto + «Carregando os membros»; «Não consegui carregar os membros.» + [Tentar de novo]; offline com a lista guardada e os botões <code>disabled</code>).'
+  ],
+  second: 'A visão do mestre é CM-03/CM-03T/CM-03U; a conta continua em CM-01; sair desta mesa não sai da conta.',
+  marks: [
+    ['1', '<b>Sem sub-abas, sem [Ir para Convites], nenhum [Remover]/[Transferir mestre]</b> — lista somente leitura, papel em palavra'],
+    ['2', 'Bloco final «Sair da campanha»: consequência + «Você continua com a sua conta — isto só sai desta mesa.» + [Sair da campanha] contorno 48 como <b>último controle</b>'],
+    ['3', 'Confirmação inline «Sair de «Crônicas do Vale»?» com foco em [Cancelar]; o <b>409 vira CM-03</b> (relê como mestre)']
+  ],
+  st: [
+    'n/a — a lista sempre existe (o jogador está nela); o vazio de 0 jogadores não se aplica aqui.',
+    'Esqueleto de 5 linhas + role=status «Carregando os membros» (aria-busy).',
+    '«Não consegui carregar os membros.» + «Tente de novo em instantes.» + [Tentar de novo]; 409 ao sair → relê como CM-03.',
+    'Última lista guardada + «Sem conexão: …» com [Sair da campanha] disabled — o bloco de saída continua legível.'
+  ],
+  mob: [A.alvo, A.foco, A.semcor, '360: h1 + lista somente leitura na 1ª dobra; [Sair da campanha] em ~853 px (abaixo da dobra) — intencional, é o último controle.', 'Nome/personagem de 80 quebram sem overflow horizontal; o bloco de saída rola junto quando necessário.'],
+  next: [['cm03', 'CM-03 · Membros — mestre'], ['cm03t', 'CM-03T · Confirmações inline'], ['cm01', 'CM-01 · Sua conta']]
+});
+
+/* ---------- CM-05 · Entrar — sessão expirada ---------- */
+S({
+  id: 'cm05', n: 'CM-05', g: 'Conta e membros', k: 'tela', mode: 'auth',
+  t: 'Entrar — sessão expirada', c: 'Entrar · sessão expirada',
+  r: '/entrar?motivo=sessao', w: 'Público (sessão que expirou)',
+  why: 'O avatar de AV-01 (E2) quando a sessão cai no meio: o <b>h1 «Entrar na mesa»</b> continua o foco inicial e, logo abaixo, a faixa <code>role=status</code> (nunca <code>alert</code>, nunca recebe foco) diz «Sua sessão expirou.» + «Entre de novo para continuar.», com as linhas opcionais «Depois de entrar, você volta para onde estava.» e «Você tinha 2 itens ainda não enviados — eles não foram entregues.». Google primeiro, divisor, E-mail/Senha com [Mostrar], [Entrar] primário 48 e os links Esqueci minha senha · Criar conta.',
+  body: () =>
+    '<p class="up">Mestral · D&amp;D 5e 2024</p>' +
+    '<h1 class="t22">Entrar na mesa</h1>' +
+    '<div class="note t13" role="status" style="border-width:2px"><b>ⓘ Sua sessão expirou.</b><br>Entre de novo para continuar.<br>' +
+      '<span class="t12">Depois de entrar, você volta para onde estava.<br>Você tinha 2 itens ainda não enviados — eles não foram entregues.</span></div>' +
+    wfGoogle('Continuar com o Google') +
+    wfDivisor('ou entre com e-mail e senha') +
+    '<div class="col g10">' +
+      wfCampo('E-mail', 'voce@exemplo.com') +
+      wfCampo('Senha', '••••••••••', { senha: true }) +
+    '</div>' +
+    '<span class="b b--p b--48">Entrar</span>' +
+    '<div class="col g4"><span class="b b--g t13" style="align-self:flex-start;min-height:44px">Esqueci minha senha</span><span class="b b--g t13" style="align-self:flex-start;min-height:44px">Criar conta</span></div>',
+  five: ['«Entrar na mesa»', 'faixa role=status «Sua sessão expirou.» logo abaixo do h1 (+ voltar/perdidos quando há)', '[Continuar com o Google] primeiro · [Entrar] primário 48 · Esqueci minha senha · Criar conta'],
+  focus: ['h1 «Entrar na mesa» (tabindex=-1) — o aviso <b>não</b> recebe foco', 'a faixa <code>role=status</code> não é tabulável', 'Continuar com o Google', 'E-mail → Senha → [Mostrar]', 'Entrar', 'Esqueci minha senha → Criar conta'],
+  beh: [
+    '<b>Aviso único</b> (MC-39): 401 em rota autenticada → <code>/entrar?motivo=sessao&amp;voltar=&lt;rota&gt;</code> (replace) com o aviso <code>role=status</code> «Sua sessão expirou.» + «Entre de novo para continuar.» <b>logo abaixo do h1</b>; não há toast duplicado nem alerta genérico «Não foi possível…» da ação; cache/fila/snapshot são limpos e nenhum envio pendente é duplicado ao voltar (<code>requestId</code>).',
+    '<b>Linhas opcionais</b> (MC-40/44/45): com <code>voltar</code> válido, «Depois de entrar, você volta para onde estava.»; com <code>perdidos</code> ≥ 1, «Você tinha 2 itens ainda não enviados — eles não foram entregues.» (desenhado com N=2); <b>perdidos=1 usa o singular</b> («Você tinha 1 item ainda não enviado — ele não foi entregue.»). Sem fila, nenhuma linha extra; <code>perdidos</code> inválido é ignorado.',
+    '<b>Não dispara</b> (MC-41/42): offline/rede, 5xx, 403, 404, 429 e credencial inválida (401 do login) <b>não</b> viram «sessão expirada» — cada um mostra o seu literal com saída (o login errado é erro de campo «E-mail ou senha não conferem. Confira e tente de novo.»). O mesmo vale para o fechamento 4401 do WS com a Mesa aberta (MC-43).',
+    '<b>F5 não repete</b> (MC-44): após anunciar, <code>motivo</code> e <code>perdidos</code> somem da URL (<code>replaceState</code>) e o <code>voltar</code> permanece; F5 mostra /entrar sem aviso; o login ainda usa o <code>voltar</code> guardado. Se <code>erro=google_*</code> vier junto, o erro do Google é o que aparece.',
+    '<b>Volta sanitizada</b> (MC-40/48/57): depois do login (senha ou Google), vai ao <code>voltar</code> interno (≤ 512, mesma origem, nunca rota de auth nem <code>/</code>) ou a /campanhas; <code>voltar</code> externo/<code>//</code> é descartado pelo servidor e pelo cliente. Boot com cookie inválido em <code>/</code> vai para a landing, sem aviso (MC-47).'
+  ],
+  second: 'A tela base é AV-01 (E2); a folha de estados de /entrar é E12; criar conta é E3 (AV-02); esqueci minha senha é E5.',
+  marks: [
+    ['1', 'Faixa <code>role=status</code> logo abaixo do h1 — <b>nunca alert, nunca recebe foco</b>; as linhas de voltar/perdidos são opcionais'],
+    ['2', 'Google primeiro, divisor, E-mail/Senha + [Mostrar], [Entrar] primário 48, links depois do submit (mesma ordem de E2)'],
+    ['3', '<b>Não dispara</b> para offline/5xx/403/404/429/credencial inválida; perdidos=1 usa o <b>singular</b>; F5 não repete (motivo/perdidos somem, voltar permanece)']
+  ],
+  st: [
+    'n/a — sem <code>motivo</code>, a tela é a de E2 limpa (o «vazio» é o formulário).',
+    'Esqueleto do cartão; botão «Entrando…» e campos/Google desabilitados.',
+    'Credencial inválida = erro de campo «E-mail ou senha não conferem…» (sem aviso de sessão); 403/429/5xx com os seus literais (E12).',
+    '«Entrar precisa de conexão. Tente de novo quando o sinal voltar.» com os campos preservados — nunca o aviso de sessão.'
+  ],
+  mob: [A.alvoSemAbas, A.campo, A.foco, '360: h1 + aviso + [Continuar com o Google] na 1ª dobra (~96/318 px); os campos seguem abaixo sem overflow.', 'Os links de saída empilham em 360 (44 cada) e seguem depois do submit; nada depende de hover.'],
+  next: [['e2', 'E2 · Entrar (AV-01)'], ['e12', 'E12 · Entrar — estados'], ['cm01', 'CM-01 · Sua conta']]
 });
 
 /* ---------------- boot ---------------- */

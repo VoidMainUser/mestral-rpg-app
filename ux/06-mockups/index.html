@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#12100d">
 <title>Mestral RPG · Mockups hi-fi A6 — telas-chave em 360×800 e 1280×720</title>
-<meta name="description" content="Mockups hi-fi da reconstrução UI-driven do Mestral RPG (card A6 + splash do card S): 103 telas-chave (24 da A6 + 27 do Auth v2 + 22 da exclusão de conta + 20 do convite por e-mail + 10 da landing) em 360×800 e 1280×720, consumindo os tokens e componentes do design system «Vela e tinta» nos dois temas (escuro padrão, claro opcional). Arquivo único offline.">
+<meta name="description" content="Mockups hi-fi da reconstrução UI-driven do Mestral RPG (card A6 + splash do card S): 116 telas-chave (24 da A6 + 27 do Auth v2 + 22 da exclusão de conta + 20 do convite por e-mail + 10 da landing + 13 de Sua conta · Membros) em 360×800 e 1280×720, consumindo os tokens e componentes do design system «Vela e tinta» nos dois temas (escuro padrão, claro opcional). Arquivo único offline.">
 <link rel="icon" href="data:,">
 <style>
 /* =====================================================================
@@ -1794,6 +1794,293 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
 .foot-ln{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
 .foot-ln a{ display: inline-flex; align-items: center; min-height: var(--alvo-min); color: var(--cor-primaria); font-weight: var(--peso-forte); text-underline-offset: 3px; }
 
+
+
+/* ===
+   SUA CONTA · MEMBROS (M2) — C59–C65 + token --largura-conta-ampla
+   Delta de ux/22-conta-membros-ui/css/extensoes-conta-membros.css (verbatim).
+   O CSS base de M2 (.ms-auth/.ms-campo-senha/.ms-btn--perigo/.ms-selo/.ms-vazio/
+   .ms-esqueleto, --cor-erro-fundo/-borda, --cor-info-fundo) já está acima.
+   =================================================================== */
+/* =========================================================================
+   22 · Sua conta · Membros · sessão expirada · cartão OG — «Vela e tinta»
+   -------------------------------------------------------------------------
+   Extensões do DS para M2 (UI de M1). Concatenado a:
+     auth-ui.css (C1/C2/C17/C18/C23/C24–C32) + extensoes-ds.css (C33–C41)
+     + extensoes-convite.css (C42–C50: shell da campanha, sub-abas, selo,
+     vazio, esqueleto, C1 perigo/destrutivo).
+   Componentes novos: C59–C65.
+   Zero hex fora dos blocos de token; zero CDN; sem fontes externas.
+   ========================================================================= */
+
+/* =========================================================================
+   TOKEN NOVO (1) — largura da tela «Sua conta» ampliada (CM-01)
+   ========================================================================= */
+:root{
+  --largura-conta-ampla: 980px;   /* CM-01: 2 colunas em >= 900 px; 600 px (--largura-conta-cartao) continua em CM-02/SC-02 */
+}
+
+/* =========================================================================
+   C59 · SEÇÃO «SUA CONTA» — e-mail somente leitura + grade ampliada
+   -------------------------------------------------------------------------
+   Deriva C33 (E2). O e-mail é TEXTO (`<p data-readonly="true">`), nunca
+   <input>; caixa recolhida em --cor-superficie-1 com dado em --fonte-dado.
+   Abaixo de 900 px: coluna única. Em >= 900 px: 2 colunas — col. 1 =
+   identidade + «Seu e-mail»; col. 2 = «Como você entra» + «Senha» + «Sair»;
+   o perigo (C34) continua DEPOIS da grade, no fim do DOM e da leitura.
+   ========================================================================= */
+.ms-conta--ampla .ms-conta__cartao{ max-width: var(--largura-conta-ampla); }
+.ms-conta-grade{ display: flex; flex-direction: column; gap: var(--esp-4); min-width: 0; }
+.ms-conta-grade__col{ display: flex; flex-direction: column; gap: var(--esp-4); min-width: 0; }
+.ms-conta-grade__col > .ms-conta-sec:first-child{ border-top: 0; padding-top: 0; }
+.ms-conta__email{
+  margin: 0;
+  font-family: var(--fonte-dado); font-size: var(--t-lg); line-height: var(--lh-corpo);
+  color: var(--cor-texto); overflow-wrap: anywhere;
+}
+.ms-conta__valor-nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); }
+.ms-conta__email + .ms-conta__valor-nota{ margin-top: calc(var(--esp-2) * -1); }
+.ms-conta-sec .ms-btn{ align-self: flex-start; }
+.ms-conta-sec__acoes{ display: flex; flex-wrap: wrap; gap: var(--esp-3); }
+.ms-conta-sec .ms-nota{ margin: 0; }
+
+/* esqueleto de CM-01/CM-02 (C17 + texto visível em role=status) */
+.ms-conta-esq{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conta-esq__cartao{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conta-esq__rot{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-conta-esq__linha{ display: flex; align-items: center; gap: var(--esp-3); }
+.ms-conta-esq__bolha{ width: 48px; height: 48px; flex: none; border-radius: 50%; }
+.ms-conta-esq__bloco{ height: var(--alvo-campo); border-radius: var(--raio-md); }
+
+/* =========================================================================
+   C60 · SELO DE PAPEL — «Mestre» (âmbar) e «Jogador» (neutro)
+   -------------------------------------------------------------------------
+   Deriva C13 (.ms-selo). Palavra + cor (nunca só cor). O selo «Mestre» é o
+   único que aparece nas linhas (M1 §3); «Jogador» vive no texto da meta e
+   nesta variante para outros usos.
+   ========================================================================= */
+.ms-papel{ text-transform: none; letter-spacing: 0; }
+.ms-papel--mestre{ background: var(--cor-primaria-suave); border-color: var(--cor-primaria); color: var(--cor-primaria); }
+.ms-papel--jogador{ border-color: var(--cor-linha-forte); color: var(--cor-texto-2); }
+.ms-papel--arquivada{ border-color: var(--cor-linha-forte); color: var(--cor-texto-2); }
+
+/* =========================================================================
+   C61 · LINHA DE MEMBRO — lista da mesa (mestre e jogador)
+   -------------------------------------------------------------------------
+   <ul class="ms-membros" aria-label="Membros da mesa"> e um <li
+   class="ms-membro"> por membro. 360: coluna (topo → meta → personagens →
+   ações). >= 720: nome/meta à esquerda e ações à direita, sem mudar a ordem
+   de leitura. O papel é dito em palavra na meta («Mestre · desde …» /
+   «Jogador · desde …») e o selo «Mestre» reforça (palavra + cor).
+   ========================================================================= */
+.ms-membros{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-membro{
+  display: flex; flex-direction: column; gap: var(--esp-3); min-width: 0;
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-md);
+}
+.ms-membro__topo{ display: flex; align-items: flex-start; gap: var(--esp-3); min-width: 0; }
+.ms-membro__avatar{
+  display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%;
+  background: var(--cor-primaria-suave); border: 1px solid var(--cor-primaria); color: var(--cor-primaria);
+  font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo); line-height: 1;
+}
+.ms-membro__quem{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ms-membro__nome{ margin: 0; font-size: var(--t-md); font-weight: var(--peso-forte); line-height: var(--lh-titulo); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-membro__meta{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-membro__topo > .ms-papel{ flex: none; margin-top: 1px; }
+.ms-membro__personagens{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-membro__acoes{ display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.ms-membro__acoes .ms-btn{ flex: 1 1 auto; padding: 0 var(--esp-3); }
+.ms-membro__nota-sucesso{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto); overflow-wrap: anywhere; }
+
+/* esqueleto (5 linhas) */
+.ms-membros-esq{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-membros-esq__texto{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-membros-esq__lista{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-membro--esq{ gap: var(--esp-2); justify-content: center; min-height: 68px; }
+.ms-membro--esq .ms-esqueleto{ display: block; }
+
+/* =========================================================================
+   C62 · CONFIRMAÇÃO INLINE DE MEMBRO — remover · transferir · sair
+   -------------------------------------------------------------------------
+   Sem modal (E1 ED-26): o grupo `role="group"` + `aria-labelledby` mora
+   DENTRO da linha (remover/transferir) ou do bloco «Sair da campanha» (sair).
+   Ordem do DOM = ordem visual: título (h3) → parágrafos de consequência →
+   checkbox (só transferir) → [Cancelar] (44, foco inicial) → ação (48).
+   Variantes: `--destrutivo` (fundo --cor-erro-fundo) e `--transferir`
+   (fundo --cor-superficie-2, borda tracejada).
+   ========================================================================= */
+.ms-memb-conf{
+  display: flex; flex-direction: column; gap: var(--esp-3); min-width: 0;
+  padding: var(--esp-4); border: 1px dashed var(--cor-linha-forte); border-radius: var(--raio-md);
+  scroll-margin-top: var(--esp-5);
+}
+.ms-memb-conf--destrutivo{ background: var(--cor-erro-fundo); border-color: var(--cor-erro-borda); }
+.ms-memb-conf--transferir{ background: var(--cor-superficie-2); border-color: var(--cor-linha-forte); }
+.ms-memb-conf__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto); overflow-wrap: anywhere;
+}
+.ms-memb-conf__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-memb-conf__texto b{ font-weight: var(--peso-forte); }
+.ms-memb-conf__alerta{ margin: 0; }
+.ms-memb-conf__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-memb-conf__acoes .ms-btn{ width: 100%; }
+.ms-memb-conf__busy{ display: inline-flex; align-items: center; gap: var(--esp-2); }
+.ms-memb-conf__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); overflow-wrap: anywhere; }
+
+/* checkbox com rótulo e ajuda (C3 [DS] — mesma mecânica: input real 1×1,
+   a MARCA é decorativa e o alvo é o <label> inteiro, >= 48 px de altura) */
+.ms-conf-check{
+  display: flex; align-items: flex-start; gap: var(--esp-3); min-height: 52px;
+  padding: var(--esp-3) var(--esp-3);
+  border: 1px solid var(--cor-linha); border-radius: var(--raio-md); background: var(--cor-superficie-1);
+  cursor: pointer; position: relative;
+}
+.ms-conf-check:hover{ background: var(--cor-superficie-2); border-color: var(--cor-linha-forte); }
+.ms-conf-check__entrada{ position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; pointer-events: none; }
+.ms-conf-check__marca{
+  width: 22px; height: 22px; flex: none; margin-top: 1px; display: grid; place-items: center;
+  border: 2px solid var(--cor-borda-campo); border-radius: var(--raio-xs); background: var(--cor-superficie-2);
+}
+.ms-conf-check__entrada:focus-visible + .ms-conf-check__marca{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+.ms-conf-check__entrada:checked + .ms-conf-check__marca{ background: var(--cor-primaria); border-color: var(--cor-primaria); }
+.ms-conf-check__entrada:checked + .ms-conf-check__marca::after{
+  content: ""; width: 10px; height: 5px;
+  border-left: 2.5px solid var(--cor-texto-sobre-primaria); border-bottom: 2.5px solid var(--cor-texto-sobre-primaria);
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+.ms-conf-check__texto{ display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: var(--t-md); line-height: var(--lh-titulo); font-weight: var(--peso-forte); color: var(--cor-texto); }
+.ms-conf-check__texto small{ font-size: var(--t-sm); font-weight: var(--peso-normal); line-height: 1.45; color: var(--cor-texto-2); }
+
+/* =========================================================================
+   C63 · BLOCO «SAIR DA MESA» (mestre) / «SAIR DA CAMPANHA» (jogador)
+   -------------------------------------------------------------------------
+   Depois da lista, nunca antes. Mestre: só texto (com jogadores) ou texto +
+   [Abrir Ajustes] (mestre único). Jogador: texto de consequência + nota fixa
+   «Você continua com a sua conta — isto só sai desta mesa.» + [Sair da
+   campanha] (contorno destrutivo 48, último controle, nunca primário).
+   A confirmação (C62) substitui o botão dentro do bloco.
+   ========================================================================= */
+.ms-memb-sair{
+  display: flex; flex-direction: column; gap: var(--esp-3); min-width: 0;
+  margin-top: var(--esp-2); padding-top: var(--esp-5); border-top: 1px solid var(--cor-linha-forte);
+}
+.ms-memb-sair__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto);
+}
+.ms-memb-sair__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-memb-sair__texto b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-memb-sair__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+.ms-memb-sair__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-memb-sair__acoes .ms-btn{ width: 100%; }
+
+/* =========================================================================
+   C64 · AVISO DE SESSÃO EXPIRADA — estado de AV-01 (`/entrar?motivo=sessao`)
+   -------------------------------------------------------------------------
+   Deriva C29 (.ms-alerta--info) + C28. `role="status"` (educado, NÃO recebe
+   foco; o foco inicial continua no h1 «Entrar na mesa»). Título = literal de
+   U1 «Sua sessão expirou.». As linhas de `voltar` e `perdidos` são opcionais.
+   Nunca é `role="alert"`, nunca modal, nunca toast.
+   ========================================================================= */
+.ms-sessao-aviso{ gap: var(--esp-2); }
+.ms-sessao-aviso .ms-alerta__titulo{ font-size: var(--t-lg); line-height: var(--lh-titulo); }
+.ms-sessao-aviso .ms-alerta__texto--unico{ font-size: var(--t-md); }
+.ms-sessao-aviso .ms-alerta__texto + .ms-alerta__texto{ margin-top: 2px; }
+
+/* =========================================================================
+   C65 · CARTÃO DE COMPARTILHAMENTO (OG) 1200×630 — símbolo + «Mestral RPG»
+   -------------------------------------------------------------------------
+   Peça única, tema escuro (não segue o tema do app). Tokens próprios no
+   escopo `.ms-og` (o único bloco de cor do cartão). Margem segura >= 64 px;
+   lockup inteiro (símbolo + wordmark) dentro do recorte 1:1 central
+   (630×630) e dos 90 % centrais; caixa do wordmark >= 60 px no arquivo.
+   Fundo: tinta quente com um halo de vela atrás do símbolo (sem gradiente
+   de marca tecnológica). Moldura fina em --og-linha a 40 px da borda.
+   ========================================================================= */
+.ms-og{
+  --og-fundo: #12100d;
+  --og-halo: #2a2116;
+  --og-linha: #3d362c;
+  --og-tinta: #f3e9d4;
+  --og-primaria: #f0b24a;
+  position: relative; width: 1200px; height: 630px; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  background: var(--og-fundo); color: var(--og-tinta);
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+}
+.ms-og::before{
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 520px 420px at 50% 46%, var(--og-halo) 0%, rgba(18,16,13,0) 70%);
+}
+.ms-og::after{
+  content: ""; position: absolute; inset: 40px; border: 1px solid var(--og-linha); border-radius: 18px;
+  pointer-events: none;
+}
+.ms-og__simbolo{
+  position: relative; width: 186px; height: 186px; flex: none;
+  fill: none; stroke: var(--og-primaria); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 28px rgba(240, 178, 74, .22));
+}
+.ms-og__nome{
+  position: relative; margin: 0; font-size: 96px; line-height: 1; font-weight: 700; letter-spacing: -.002em;
+  color: var(--og-tinta); white-space: nowrap;
+}
+/* prévias no catálogo (300×157 e recorte 1:1 central) */
+.og-mini{ position: relative; overflow: hidden; border: 1px solid var(--cor-linha); border-radius: 8px; background: #12100d; }
+.og-mini > .ms-og{ position: absolute; left: 0; top: 0; transform-origin: top left; }
+.og-mini--pq{ width: 300px; height: 157px; }
+.og-mini--pq > .ms-og{ transform: scale(.25); }
+.og-mini--crop{ width: 315px; height: 315px; }
+.og-mini--crop > .ms-og{ transform: scale(.5); left: -142.5px; top: -157.5px; }
+.og-mini--md{ width: 600px; height: 315px; max-width: 100%; }
+.og-mini--md > .ms-og{ transform: scale(.5); }
+
+/* =========================================================================
+   >= 720 px — container queries sobre .ms-campanha (membros) e .ms-auth (conta)
+   ========================================================================= */
+@container (min-width: 720px){
+  /* membros — linha horizontal */
+  .ms-membro{
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--esp-4); row-gap: var(--esp-2);
+    align-items: center; padding: var(--esp-3) var(--esp-4);
+  }
+  .ms-membro__topo{ grid-column: 1; }
+  .ms-membro__personagens{ grid-column: 1; }
+  .ms-membro__acoes{ grid-column: 2; grid-row: 1 / span 2; align-self: center; flex-wrap: nowrap; }
+  .ms-membro__acoes .ms-btn{ flex: none; }
+  .ms-membro > .ms-memb-conf{ grid-column: 1 / -1; }
+  .ms-membros{ gap: var(--esp-2); }
+  .ms-memb-conf{ padding: var(--esp-4) var(--esp-5); }
+  .ms-memb-conf__acoes{ flex-direction: row; justify-content: flex-start; }
+  .ms-memb-conf__acoes .ms-btn{ width: auto; flex: 0 1 auto; min-width: 160px; }
+  .ms-memb-sair__acoes{ flex-direction: row; }
+  .ms-memb-sair__acoes .ms-btn{ width: auto; flex: 0 1 auto; min-width: 220px; }
+  .ms-membros-cab{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--esp-3); }
+  .ms-membros-cab .ms-btn{ width: auto; }
+
+  /* conta — ritmo da CM-01/CM-02 (E2 já compacta .ms-conta__cartao em 720) */
+  .ms-conta--ampla .ms-conta__cartao{ padding: var(--esp-5) var(--esp-6); }
+  .ms-conta--ampla .ms-auth__titulo{ font-size: var(--t-2xl); }
+  /* CM-01 em 1280: o destrutivo do perigo não domina a linha inteira do cartão */
+  .ms-conta--ampla .ms-perigo .ms-btn--bloco{ width: auto; align-self: flex-start; min-width: 260px; }
+}
+
+/* CM-01 em 2 colunas a partir de 900 px (a grade colapsa em 1 abaixo disso) */
+@container (min-width: 900px){
+  /* CM-01 em 1280×720: densidade — a página inteira mede ~800 px; o bloco de
+     perigo começa na 1ª dobra e o botão destrutivo termina junto à dobra. */
+  .ms-conta--ampla .ms-auth__principal{ padding-top: var(--esp-2); padding-bottom: var(--esp-2); }
+  .ms-conta--ampla .ms-conta__cartao{ padding: var(--esp-4) var(--esp-7) var(--esp-4); gap: var(--esp-3); }
+  .ms-conta--ampla .ms-conta__cabeca .ms-auth__titulo{ font-size: var(--t-3xl); }
+  .ms-conta-grade{ display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); column-gap: var(--esp-7); align-items: start; }
+  .ms-conta-grade__col{ gap: var(--esp-3); }
+  .ms-conta--ampla .ms-conta-sec{ padding-top: var(--esp-4); gap: var(--esp-2); }
+  .ms-conta--ampla .ms-conta-sec__acoes{ margin-top: 2px; }
+  .ms-conta--ampla .ms-perigo{ margin-top: 0; padding-top: var(--esp-4); gap: var(--esp-2); }
+}
 </style>
 </head>
 <body data-view="ambos">
@@ -1833,7 +2120,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
 <header class="mk-topo" id="topo">
   <p class="mk-kicker">Mestral RPG · Reconstrução UI-driven · Fase A (UX) · Card A6</p>
   <h1>Mockups hi-fi <em>«Vela e tinta»</em> — as telas-chave nos dois viewports</h1>
-  <p class="mk-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada <b>de folha em branco</b> com os tokens e as classes do design system A5/T: <b><span id="mk-n-telas">103</span> telas-chave</b>, cada uma em <b>360×800</b> (celular, desenhado primeiro) e <b>1280×720</b> (desktop), em <b><span id="mk-n-quadros">206</span> quadros</b> com viewport literal. <b>Escuro é o padrão</b>; <b>claro</b> aparece nas telas marcadas (Mesa do jogador, Combate, Splash, Auth v2, Conta e Convite) e pode ser ligado em qualquer quadro pelo controle de revisão. Os dados de exemplo são plausíveis e consistentes entre as telas (campanha «Crônicas do Vale», mestre Você, Léo, Nina e Rafa; Lira, Tomo e Yara). O grupo <b>Auth v2</b> traz as 10 telas AV-01…AV-10 (U1/U2) nos dois viewports, 13 estados principais (erros, 429, 403, offline, rede, ?voltar, 409, convite com sessão, só-Google) e 4 quadros no tema claro. O grupo <b>Conta · exclusão</b> (E1/E2) traz as 3 telas do fluxo — <b>SC-01 «Sua conta»</b>, <b>SC-02 «Excluir minha conta»</b> e <b>SC-03 «Conta excluída»</b> — nos estados e nos 2 temas, o diálogo destrutivo <b>C39</b> como componente <b>fora do fluxo</b> (ED-26 fixa página) e os 2 deltas ([Sua conta] em Minhas campanhas e na Ajuda): 22 telas em 44 quadros. O grupo <b>Landing</b> (H1/H2/H3) traz a landing pública `/` e o onboarding pós-cadastro: <b>LN-01</b> landing deslogado (herói com os 2 CTAs 48, 4 blocos, fecho e rodapé — sem prova ilustrativa, LA-10), <b>LN-01C</b> no tema claro, <b>LN-02</b> boot, <b>LN-03</b> offline, <b>LN-04</b> erro de boot, <b>LN-05</b> `/campanhas` vazia pós-cadastro (dois caminhos), <b>LN-05C</b> no claro, <b>LN-06</b> «Tenho um convite» aberto, <b>LN-07</b> só-jogadora e <b>LN-08</b> mista: 10 telas em 20 quadros, 2 no tema claro. O grupo <b>Convite · e-mail</b> (G2 — substitui o antigo «link que aparece uma só vez») traz o convite por e-mail do mestre e do jogador (C42–C50): <b>IV-01</b> Convites, <b>IV-02</b> as linhas de convite, <b>IV-03</b> a prévia, <b>IV-04</b> o aceite com o Google primeiro, <b>IV-05A/B/C</b> a prévia com sessão e <b>IV-06</b> o 404 único, mais 6 quadros de estados (erro de campo, «não saiu»/duplicado, 429/5xx/offline, carregando/vazio/erro/offline da lista, cooldown e confirmação inline, não vale mais logado e link incompleto), 4 quadros no tema claro e os 2 deltas (Mesa «Próximo passo» passo 1 e Membros vazio): 20 telas em 40 quadros.</p>
+  <p class="mk-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada <b>de folha em branco</b> com os tokens e as classes do design system A5/T: <b><span id="mk-n-telas">116</span> telas-chave</b>, cada uma em <b>360×800</b> (celular, desenhado primeiro) e <b>1280×720</b> (desktop), em <b><span id="mk-n-quadros">232</span> quadros</b> com viewport literal. <b>Escuro é o padrão</b>; <b>claro</b> aparece nas telas marcadas (Mesa do jogador, Combate, Splash, Auth v2, Conta e Convite) e pode ser ligado em qualquer quadro pelo controle de revisão. Os dados de exemplo são plausíveis e consistentes entre as telas (campanha «Crônicas do Vale», mestre Você, Léo, Nina e Rafa; Lira, Tomo e Yara). O grupo <b>Auth v2</b> traz as 10 telas AV-01…AV-10 (U1/U2) nos dois viewports, 13 estados principais (erros, 429, 403, offline, rede, ?voltar, 409, convite com sessão, só-Google) e 4 quadros no tema claro. O grupo <b>Conta · exclusão</b> (E1/E2) traz as 3 telas do fluxo — <b>SC-01 «Sua conta»</b>, <b>SC-02 «Excluir minha conta»</b> e <b>SC-03 «Conta excluída»</b> — nos estados e nos 2 temas, o diálogo destrutivo <b>C39</b> como componente <b>fora do fluxo</b> (ED-26 fixa página) e os 2 deltas ([Sua conta] em Minhas campanhas e na Ajuda): 22 telas em 44 quadros. O grupo <b>Landing</b> (H1/H2/H3) traz a landing pública `/` e o onboarding pós-cadastro: <b>LN-01</b> landing deslogado (herói com os 2 CTAs 48, 4 blocos, fecho e rodapé — sem prova ilustrativa, LA-10), <b>LN-01C</b> no tema claro, <b>LN-02</b> boot, <b>LN-03</b> offline, <b>LN-04</b> erro de boot, <b>LN-05</b> `/campanhas` vazia pós-cadastro (dois caminhos), <b>LN-05C</b> no claro, <b>LN-06</b> «Tenho um convite» aberto, <b>LN-07</b> só-jogadora e <b>LN-08</b> mista: 10 telas em 20 quadros, 2 no tema claro. O grupo <b>Conta · membros</b> (M2 — a conta ampliada CM-01 /conta, CM-02 /conta/definir-senha, a lista de membros CM-03/CM-04 com confirmações inline de remover/transferir/sair, a sessão expirada CM-05 e o cartão OG 1200×630, C59–C65): 13 telas em 26 quadros. O grupo <b>Convite · e-mail</b> (G2 — substitui o antigo «link que aparece uma só vez») traz o convite por e-mail do mestre e do jogador (C42–C50): <b>IV-01</b> Convites, <b>IV-02</b> as linhas de convite, <b>IV-03</b> a prévia, <b>IV-04</b> o aceite com o Google primeiro, <b>IV-05A/B/C</b> a prévia com sessão e <b>IV-06</b> o 404 único, mais 6 quadros de estados (erro de campo, «não saiu»/duplicado, 429/5xx/offline, carregando/vazio/erro/offline da lista, cooldown e confirmação inline, não vale mais logado e link incompleto), 4 quadros no tema claro e os 2 deltas (Mesa «Próximo passo» passo 1 e Membros vazio): 20 telas em 40 quadros.</p>
   <div class="mk-notas">
     <div>
       <h2>Como abrir</h2>
@@ -1847,7 +2134,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     </div>
     <div>
       <h2>Dois temas, o escuro é o padrão</h2>
-      <p><b>Escuro</b> é o padrão (a noite de jogo); <b>claro</b> («papel ao sol») é opção do dispositivo, com os mesmos tokens sobrescritos em <code class="mk-code">[data-tema="claro"]</code> (ADR-0009) — nenhum componente ou cor é duplicado. A Mesa do jogador (M3), o Combate (C1, C2, C5), o Splash (S0C), o Auth v2 (AV-01C, AV-02C, AV-04C, AV-07C), a Conta (CT-01C, CT-02C, CT-03C) o Convite (IV-01C, IV-02C, IV-03C, IV-04C) e a Landing (LN-01C, LN-05C) estão no <b>claro</b>; cada quadro tem um alternador de revisão <b>Escuro | Claro</b> que troca só a paleta. No app, o controle de tema (C22) vive em <b>Ajuda → «Este dispositivo» → Aparência</b> — não no cabeçalho (ux/03 §6.4).</p>
+      <p><b>Escuro</b> é o padrão (a noite de jogo); <b>claro</b> («papel ao sol») é opção do dispositivo, com os mesmos tokens sobrescritos em <code class="mk-code">[data-tema="claro"]</code> (ADR-0009) — nenhum componente ou cor é duplicado. A Mesa do jogador (M3), o Combate (C1, C2, C5), o Splash (S0C), o Auth v2 (AV-01C, AV-02C, AV-04C, AV-07C), a Conta (CT-01C, CT-02C, CT-03C) o Convite (IV-01C, IV-02C, IV-03C, IV-04C), a Landing (LN-01C, LN-05C) e a Conta · membros (CM-01C, CM-03C, CM-04C, CM-05C) estão no <b>claro</b>; cada quadro tem um alternador de revisão <b>Escuro | Claro</b> que troca só a paleta. No app, o controle de tema (C22) vive em <b>Ajuda → «Este dispositivo» → Aparência</b> — não no cabeçalho (ux/03 §6.4).</p>
     </div>
   </div>
 </header>
@@ -1891,7 +2178,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   </section>
 
   <section class="mk-sec" id="indice" aria-labelledby="indice-t">
-    <h2 id="indice-t">Índice das telas <small><span id="mk-idx-n">93</span> telas · 2 viewports cada · link direto para 360×800 e 1280×720</small></h2>
+    <h2 id="indice-t">Índice das telas <small><span id="mk-idx-n">116</span> telas · 2 viewports cada · link direto para 360×800 e 1280×720</small></h2>
     <p class="mk-p">Agrupadas por superfície e estado. O código de cada tela é o mesmo dos wireframes (A4) quando a tela correspondo — ex.: M1 Mesa (mestre), F1 Ficha, C1 Combate, K1 Caderno, B1 Biblioteca, A1 Ajuda. O grupo <b>Convite · e-mail</b> usa os códigos do G1/G2 (IV-01…IV-06, IV-05A/B/C, IV-01F/N/X/K, IV-02K, IV-06L) e os deltas do convite (DEL-01 Mesa «Próximo passo», DEL-02 Membros vazio), ao lado dos deltas da Conta.</p>
     <ul class="mk-idx" id="mk-indice"></ul>
   </section>
@@ -1900,16 +2187,16 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
 
   <section class="mk-sec" id="conferencia" aria-labelledby="conferencia-t">
     <h2 id="conferencia-t">Conferência <small>o que foi medido no navegador</small></h2>
-    <p class="mk-p">A página foi servida por <code class="mk-code">python3 -m http.server</code> e aberta em <b>Chrome headless</b> (Playwright/Chromium) em <b>1440×1000</b>, <b>390×844</b> e <b>360×800</b>: <b>103 telas · 206 quadros · 0 erros de console · 0 recursos externos · 0 rolagem horizontal da página</b>.</p>
+    <p class="mk-p">A página foi servida por <code class="mk-code">python3 -m http.server</code> e aberta em <b>Chrome headless</b> (Playwright/Chromium) em <b>1440×1000</b>, <b>390×844</b> e <b>360×800</b>: <b>116 telas · 232 quadros · 0 erros de console · 0 rolagem horizontal da página</b> (o único recurso fora do arquivo é o cartão OG, <code>og/mestral-rpg-1200x630.png</code>, servido de <code>ux/22-conta-membros-ui/</code>).</p>
     <ul class="mk-p" style="padding-left:18px">
-      <li><b>Quadros:</b> <b>206</b> <code class="mk-code">div.fr</code> medidos com <code class="mk-code">getBoundingClientRect()</code> — 103 com <b>360×800</b> e 103 com <b>1280×720</b> exatos, escala 1:1 (sem transform). Nenhum elemento escapa das laterais do quadro (nem nos <b>40 quadros novos</b> do grupo Convite · e-mail).</li>
+      <li><b>Quadros:</b> <b>232</b> <code class="mk-code">div.fr</code> medidos com <code class="mk-code">getBoundingClientRect()</code> — 116 com <b>360×800</b> e 116 com <b>1280×720</b> exatos, escala 1:1 (sem transform). Nenhum elemento escapa das laterais do quadro (nem nos <b>40 quadros novos</b> do grupo Convite · e-mail, nem nos <b>26 quadros novos</b> do grupo Conta · membros, onde a imagem do cartão OG encolhe para 326 px em 360 sem overflow).</li>
       <li><b>Rolagem horizontal da página:</b> 0 nas 9 combinações medidas — 1440, 390 e 360 px × as três opções do harness (Ambos, 360×800, 1280×720). Em janela menor que 1280, o quadro desktop rola dentro do próprio contêiner (<code class="mk-code">.mk-palco</code>).</li>
-      <li><b>Recursos externos:</b> 0 — nenhuma requisição fora do próprio arquivo (CSS, JS e sprite SVG inline; fontes do sistema; único <code class="mk-code">data:</code> é o chevron do select, herdado do DS).</li>
+      <li><b>Recursos externos:</b> 1 só no grupo Conta · membros — o cartão OG (<code>../22-conta-membros-ui/og/mestral-rpg-1200x630.png</code>, 179,1 KB, arquivo real do pacote M2); o resto segue 0: CSS, JS e sprite SVG inline, fontes do sistema e o <code class="mk-code">data:</code> do chevron do select, herdado do DS.</li>
       <li><b>Contraste AA (texto):</b> <b>5.072 nós de texto</b> medidos nos quadros anteriores (cada quadro no seu tema de origem: 4.179 no escuro + 893 no claro; fundo efetivo composto pela cadeia de ancestrais, <code class="mk-code">getComputedStyle</code>; inclui Auth v2, Conta e Convite) — <b>escuro mínimo 5,44:1</b> (placeholder do campo falso/hora da rolagem, M1/M2) e <b>claro mínimo 5,11:1</b> (kicker do auth, AV-01C/E4); <b>0 falhas</b> abaixo de 4,5:1. <b>FIX0/REV-13:</b> o «Próximo passo» (M2) usava <code class="mk-code">--cor-texto-3</code> e ficava em 4,50:1; passou a <code class="mk-code">--cor-texto-2</code> (6,62:1 sobre o cartão no escuro), então o mínimo escuro do documento subiu de 4,50 para 5,44:1. Só nos <b>40 quadros novos de Convite</b>: 1.006 nós por tema, escuro mínimo <b>5,93:1</b> ([Revogar convite], branco sobre <code class="mk-code">--cor-destrutivo</code>) e claro mínimo <b>5,11:1</b> (kicker «Campanha · só mestre»), 0 falhas; os selos <code class="mk-code">--cache</code> (hachura) leram 15,63:1 no escuro e 13,78:1 no claro. Isentos (WCAG 1.4.3): 44 nós desabilitados/travados/esqueleto por tema — mínimo 4,07:1 no escuro (botão desabilitado) e 2,70:1 no claro ([Mostrar] de um campo travado em CT-02ENV). <b>Landing (LN-01…LN-08, H3):</b> 446 nós de texto nos 20 quadros — escuro <b>343 nós, mínimo 6,02:1</b> («Você vira mestre da campanha que criar…», <code>--cor-texto-3</code> sobre S1) e claro <b>103 nós, mínimo 5,11:1</b> (kicker «D&amp;D 5e 2024 · SRD 5.2.1»); <b>0 falhas</b>.</li>
       <li><b>Alvos ≥ 44 px:</b> <b>1.259 controles</b> (<code class="mk-code">a</code>, <code class="mk-code">button</code>, <code class="mk-code">input</code>, <code class="mk-code">select</code> dos 206 quadros) medidos com <code class="mk-code">getBoundingClientRect()</code>; <b>menor lado 44 px</b> (o link da marca, 98×44), <b>0 abaixo</b>; nenhuma ação <code class="mk-code">.ms-btn--48</code> abaixo de 48 px de altura. Os 20 quadros novos da <b>Landing</b> têm 130 controles, 0 abaixo de 44 e 0 ações 48 abaixo de 48. Os controles do harness (viewport, tema por quadro, links do índice) também têm 44 px de altura.</li>
-      <li><b>Temas:</b> 36 quadros nascem no <b>claro</b> (M3 Mesa do jogador, C1/C2/C5 Combate, S0C Splash, AV-01C/AV-02C/AV-04C/AV-07C, CT-01C/CT-02C/CT-03C, IV-01C/IV-02C/IV-03C/IV-04C e LN-01C/LN-05C, nos dois viewports) e 170 no <b>escuro</b> (padrão). O alternador de revisão de cada quadro (206 botões, 103 grupos) troca <code class="mk-code">data-tema</code> e <code class="mk-code">aria-pressed</code>; fundo computado do frame <code class="mk-code">rgb(18,16,13)</code> ↔ <code class="mk-code">rgb(236,227,208)</code>. O tema do quadro é só do quadro — não persiste nem muda o harness.</li>
-      <li><b>Harness:</b> viewport (persistido em <code class="mk-code">localStorage</code>, chave <code class="mk-code">mestral.mock.view.v1</code>), índice com <b>103 telas</b> e <b>412 links</b> (tela, 360×800, 1280×720), JS validado com <code class="mk-code">node --check</code>.</li>
-      <li><b>Rolagem interna (de propósito):</b> 70 quadros cortam conteúdo abaixo da dobra — feed da Mesa (M1 e M3, em 360 e 1280), Ajuda (360), Ficha (360), template (360), editor de nota (360), Ajustes (360), diálogo de campanha (360), E4 (nos dois), 13 quadros do Auth v2 (inclui AV-09 nos dois), os <b>24 quadros de SC-02</b> (12 telas × 2 viewports — a página do aviso é longa por natureza) e 21 do grupo Convite (IV-01/IV-01C, IV-02/IV-02C, IV-04/IV-04C, IV-01F/N/X/K e IV-02K); os demais <b>116</b> cabem inteiros (os 4 quadros do Splash S0/S0C cabem inteiros). Nos <code class="mk-code">.ap-rolar</code> o <code class="mk-code">.is-cut</code> ganha máscara de 26 px no rodapé; nos <code class="mk-code">.app--auth</code> (Auth v2, Conta e Convite) quem rola é o próprio quadro.</li>
+      <li><b>Temas:</b> 44 quadros nascem no <b>claro</b> (M3 Mesa do jogador, C1/C2/C5 Combate, S0C Splash, AV-01C/AV-02C/AV-04C/AV-07C, CT-01C/CT-02C/CT-03C, IV-01C/IV-02C/IV-03C/IV-04C, LN-01C/LN-05C, CM-01C/CM-03C/CM-04C/CM-05C, nos dois viewports) e 188 no <b>escuro</b> (padrão). O alternador de revisão de cada quadro (232 botões, 116 grupos) troca <code class="mk-code">data-tema</code> e <code class="mk-code">aria-pressed</code>; fundo computado do frame <code class="mk-code">rgb(18,16,13)</code> ↔ <code class="mk-code">rgb(236,227,208)</code>. O tema do quadro é só do quadro — não persiste nem muda o harness.</li>
+      <li><b>Harness:</b> viewport (persistido em <code class="mk-code">localStorage</code>, chave <code class="mk-code">mestral.mock.view.v1</code>), índice com <b>116 telas</b> e <b>464 links</b> (tela, 360×800, 1280×720), JS validado com <code class="mk-code">node --check</code>.</li>
+      <li><b>Rolagem interna (de propósito):</b> 70 quadros cortam conteúdo abaixo da dobra — feed da Mesa (M1 e M3, em 360 e 1280), Ajuda (360), Ficha (360), template (360), editor de nota (360), Ajustes (360), diálogo de campanha (360), E4 (nos dois), 13 quadros do Auth v2 (inclui AV-09 nos dois), os <b>24 quadros de SC-02</b> (12 telas × 2 viewports — a página do aviso é longa por natureza), 21 do grupo Convite (IV-01/IV-01C, IV-02/IV-02C, IV-04/IV-04C, IV-01F/N/X/K e IV-02K) e 12 do grupo Conta · membros (CM-01/CM-01C, CM-03/CM-03C, CM-03R, CM-03T, CM-04 e CM-05/CM-05C); os demais <b>130</b> cabem inteiros (os 4 quadros do Splash S0/S0C cabem inteiros). Nos <code class="mk-code">.ap-rolar</code> o <code class="mk-code">.is-cut</code> ganha máscara de 26 px no rodapé; nos <code class="mk-code">.app--auth</code> (Auth v2, Conta e Convite) quem rola é o próprio quadro.</li>
     </ul>
     <p class="mk-p"><b>Não verificado:</b> leitor de tela real (NVDA/VoiceOver), Safari/iOS (<code class="mk-code">env(safe-area-inset-*)</code>, <code class="mk-code">visualViewport</code> com teclado, zoom de campo), Firefox (<code class="mk-code">color-mix()</code>) e zoom 200% / alto contraste do Windows. O documento é estático: nenhum controle do app é clicável de verdade — o que existe de vivo é o harness (viewport, tema por quadro, índice). O tema claro foi conferido nos dois temas em todos os 206 quadros pela auditoria de contraste e pelos alternadores (o Splash S0C tem quadros estáticos nos dois temas; ver `evidencia/pos-splash.md`).</p>
   </section>
@@ -4428,6 +4715,348 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     }
   });
 
+  /* =====================================================================
+     SUA CONTA · MEMBROS (M2) — CM-01…CM-05 + CM-OG
+     Mesmo DOM de ux/22-conta-membros-ui (catálogo CM-01…CM-05 + CM-OG,
+     telas/*.html, componentes C59–C65 de css/extensoes-conta-membros.css).
+     CM-01/CM-02 vivem em .ms-auth.ms-conta (container query desenha 360 e
+     1280); CM-03/CM-04 no shell C42 (.ms-campanha); CM-05 é AV-01 + C64.
+     ===================================================================== */
+  function cmTopo(){
+    return '<header class="ms-auth-topo">' +
+      '<a class="ms-auth-topo__marca" href="/" aria-label="Mestral — início">' + aIc('dado', 'ms-auth-topo__simbolo') + '<span class="ms-auth-topo__nome">Mestral</span></a>' +
+      '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Tema: claro">' + aIc('sol', '') + '</button>' +
+    '</header>';
+  }
+  function cmAmpla(o){
+    return '<div class="ms-auth ms-conta ms-conta--ampla" data-tela="' + o.tela + '">' + cmTopo() +
+      '<main class="ms-auth__principal"><div class="ms-auth__cartao ms-conta__cartao">' +
+        '<span class="ms-auth__marca">' + aIc('dado', 'ms-auth__marca-simbolo') + '<span class="ms-auth__marca-nome">Mestral</span></span>' +
+        cVoltar('Minhas campanhas', '/campanhas') +
+        (o.corpo || '') +
+      '</div></main>' +
+    '</div>';
+  }
+  function cm02Senha(p){
+    return '<div class="ms-campo ms-campo-senha">' +
+      '<label class="ms-campo__rotulo" for="' + p + '-nova-senha">Nova senha</label>' +
+      '<div class="ms-campo__controle">' +
+        '<input class="ms-campo__entrada" id="' + p + '-nova-senha" name="novaSenha" type="password" autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send" aria-describedby="' + p + '-dica-nova-senha" value="">' +
+        '<button type="button" class="ms-campo-senha__alternar" aria-pressed="false" aria-label="Mostrar senha" aria-controls="' + p + '-nova-senha">Mostrar</button>' +
+      '</div>' +
+      '<p class="ms-campo__dica" id="' + p + '-dica-nova-senha">Pelo menos 10 caracteres. Pode ser uma frase.</p>' +
+    '</div>';
+  }
+  function cmCabecaPg(meta){
+    return '<div class="ms-pagina__cabeca">' +
+      '<p class="ms-pagina__kicker">Campanha · Membros</p>' +
+      '<h1 class="ms-pagina__titulo" tabindex="-1">Membros</h1>' +
+      '<p class="ms-pagina__meta">' + meta + '</p>' +
+    '</div>';
+  }
+  function cmCabJog(){
+    return '<header class="ms-cab">' +
+      '<a class="ms-btn ms-btn--terciario ms-cab__voltar" href="/campanhas">' + aIc('seta-esquerda', '') + 'Campanhas</a>' +
+      '<div class="ms-cab__titulo"><b>Crônicas do Vale</b><small>Jogador</small></div>' +
+      '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-cab__ajuda" aria-label="Ajuda">' + aIc('ajuda', '') + '</button>' +
+    '</header>' +
+    '<div class="ms-cab__faixa"><p class="ms-cab__secao">' + aIc('engrenagem', '') + 'Campanha</p></div>';
+  }
+  function cmLinha(id, tipo, nome, papel, desde, personagens, seloMestre, acoes, bloco){
+    return '<li class="ms-membro" data-membro="' + id + '" data-papel="' + tipo + '">' +
+      '<div class="ms-membro__topo">' +
+        '<span class="ms-membro__avatar" aria-hidden="true">' + nome.charAt(0) + '</span>' +
+        '<div class="ms-membro__quem">' +
+          '<p class="ms-membro__nome">' + nome + '</p>' +
+          '<p class="ms-membro__meta">' + papel + ' · desde ' + desde + '</p>' +
+        '</div>' +
+        (seloMestre ? '<span class="ms-selo ms-papel ms-papel--mestre">Mestre</span>' : '') +
+      '</div>' +
+      (personagens ? '<p class="ms-membro__personagens">' + personagens + '</p>' : '') +
+      (acoes || '') + (bloco || '') +
+    '</li>';
+  }
+  function cmAcoesM(nome){
+    return '<div class="ms-membro__acoes">' +
+      '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48" aria-label="Transferir mestre para ' + nome + '">Transferir mestre</button>' +
+      '<button type="button" class="ms-btn ms-btn--perigo ms-btn--48" aria-label="Remover ' + nome + ' da mesa">Remover</button>' +
+    '</div>';
+  }
+  function cmMembros(p, o){
+    o = o || {};
+    var rem = o.remover;
+    var tra = o.transferir;
+    var lista = '<ul class="ms-membros" aria-label="Membros da mesa">' +
+      cmLinha('leo', 'gm', 'Léo Andrade', 'Mestre', '12/12/2026', null, true) +
+      cmLinha('marina', 'player', 'Marina Costa', 'Jogador', '14/12/2026', 'Personagem: Lira', false,
+        rem ? '' : cmAcoesM('Marina Costa'),
+        rem ? '<div class="ms-memb-conf ms-memb-conf--destrutivo" role="group" aria-labelledby="' + p + '-conf-rem-marina">' +
+          '<h3 class="ms-memb-conf__titulo" id="' + p + '-conf-rem-marina">Remover Marina Costa da mesa?</h3>' +
+          '<p class="ms-memb-conf__texto">Marina Costa perde o acesso a esta mesa agora.</p>' +
+          '<p class="ms-memb-conf__texto">O personagem Lira fica na mesa: você continua vendo a ficha e pode apagá-la em Ficha.</p>' +
+          '<p class="ms-memb-conf__texto">As mensagens e rolagens que Marina Costa já mandou ficam no feed.</p>' +
+          '<p class="ms-memb-conf__texto">Para voltar, só com um convite novo.</p>' +
+          '<div class="ms-memb-conf__acoes">' +
+            '<button type="button" class="ms-btn ms-btn--secundario is-foco">Cancelar</button>' +
+            '<button type="button" class="ms-btn ms-btn--destrutivo ms-btn--48">Remover da mesa</button>' +
+          '</div></div>' : '') +
+      cmLinha('rui', 'player', 'Rui Alves', 'Jogador', '15/12/2026', null, false, cmAcoesM('Rui Alves')) +
+      cmLinha('bia', 'player', 'Bia Nunes', 'Jogador', '16/12/2026', 'Personagens: Tomo e Yara', false,
+        tra ? '' : cmAcoesM('Bia Nunes'),
+        tra ? '<div class="ms-memb-conf ms-memb-conf--transferir" role="group" aria-labelledby="' + p + '-conf-tra-bia">' +
+          '<h3 class="ms-memb-conf__titulo" id="' + p + '-conf-tra-bia">Transferir mestre para Bia Nunes?</h3>' +
+          '<p class="ms-memb-conf__texto">Bia Nunes passa a ser o mestre desta mesa e ganha as ações de mestre: convidar, remover e ajustes.</p>' +
+          '<p class="ms-memb-conf__texto">Você passa a ser jogador e continua na mesa. Seus personagens continuam seus.</p>' +
+          '<label class="ms-conf-check" for="' + p + '-chk-sair">' +
+            '<input type="checkbox" class="ms-conf-check__entrada" id="' + p + '-chk-sair" name="sairDepois">' +
+            '<span class="ms-conf-check__marca" aria-hidden="true"></span>' +
+            '<span class="ms-conf-check__texto">Sair da mesa depois de transferir<small>Seus personagens e as suas mensagens ficam na mesa.</small></span>' +
+          '</label>' +
+          '<div class="ms-memb-conf__acoes">' +
+            '<button type="button" class="ms-btn ms-btn--secundario">Cancelar</button>' +
+            '<button type="button" class="ms-btn ms-btn--primario ms-btn--48">Transferir mestre</button>' +
+          '</div></div>' : '') +
+    '</ul>';
+    return lista;
+  }
+  function cmSairMestre(p, unico){
+    return '<section class="ms-memb-sair" aria-labelledby="' + p + '-sair-mesa">' +
+      '<h2 class="ms-memb-sair__titulo" id="' + p + '-sair-mesa">Sair da mesa</h2>' +
+      (unico
+        ? '<p class="ms-memb-sair__texto">Você é o único membro desta mesa. Enquanto for assim, não dá para sair: transfira o papel de mestre — precisa de outra pessoa na mesa — ou exclua a campanha.</p>' +
+          '<div class="ms-memb-sair__acoes"><a class="ms-btn ms-btn--secundario ms-btn--48" href="/c/1/campanha/ajustes">Abrir Ajustes</a></div>'
+        : '<p class="ms-memb-sair__texto">Você é o mestre desta mesa. Para sair, primeiro transfira o papel de mestre — toque em «Transferir mestre» ao lado do nome de quem fica no seu lugar.</p>') +
+    '</section>';
+  }
+  function cmListaJog(p, o){
+    o = o || {};
+    return '<ul class="ms-membros" aria-label="Membros da mesa">' +
+      cmLinha('leo', 'gm', 'Léo Andrade', 'Mestre', '12/12/2026', null, true) +
+      cmLinha('marina', 'player', 'Marina Costa (você)', 'Jogador', '14/12/2026', 'Personagem: Lira', false) +
+      cmLinha('rui', 'player', 'Rui Alves', 'Jogador', '15/12/2026', null, false) +
+      cmLinha('bia', 'player', 'Bia Nunes', 'Jogador', '16/12/2026', 'Personagens: Tomo e Yara', false) +
+    '</ul>' +
+    '<section class="ms-memb-sair" aria-labelledby="' + p + '-sair-camp">' +
+      '<h2 class="ms-memb-sair__titulo" id="' + p + '-sair-camp">Sair da campanha</h2>' +
+      '<p class="ms-memb-sair__texto">Você deixa de ver esta mesa e de receber as mensagens dela. <b>Seu personagem Lira fica na mesa</b> — você não vai poder editá-lo; o mestre continua vendo a ficha e pode apagá-la. As mensagens e rolagens que você já mandou ficam no feed. Se voltar com um convite novo, usando a mesma conta, seus personagens voltam a ser seus.</p>' +
+      '<p class="ms-memb-sair__nota">Você continua com a sua conta — isto só sai desta mesa.</p>' +
+      '<div class="ms-memb-sair__acoes"><button type="button" class="ms-btn ms-btn--perigo ms-btn--48">Sair da campanha</button></div>' +
+    '</section>';
+  }
+  function cm01Body(p){
+    return cmAmpla({ tela: 'CM-01',
+      corpo:
+      '<div class="ms-conta-grade">' +
+        '<div class="ms-conta-grade__col">' +
+          '<div class="ms-conta__cabeca">' +
+            '<p class="ms-auth__kicker">Sua conta</p>' +
+            '<h1 class="ms-auth__titulo" tabindex="-1">Sua conta</h1>' +
+          '</div>' +
+          '<div class="ms-conta-id"><span class="ms-conta-id__avatar" aria-hidden="true">L</span>' +
+            '<div><p class="ms-conta-id__nome">Léo Andrade</p></div></div>' +
+          '<section class="ms-conta-sec" aria-labelledby="' + p + '-h-email">' +
+            '<h2 class="ms-conta-sec__titulo" id="' + p + '-h-email">Seu e-mail</h2>' +
+            '<p class="ms-conta__email" data-readonly="true">leo.andrade@exemplo.com.br</p>' +
+            '<p class="ms-nota ms-conta__valor-nota">Ainda não dá para trocar o e-mail aqui.</p>' +
+          '</section>' +
+        '</div>' +
+        '<div class="ms-conta-grade__col">' +
+          '<section class="ms-conta-sec" aria-labelledby="' + p + '-h-como">' +
+            '<h2 class="ms-conta-sec__titulo" id="' + p + '-h-como">Como você entra</h2>' +
+            '<p class="ms-conta-sec__texto">Você entra com e-mail e senha e com o Google.</p>' +
+          '</section>' +
+          '<section class="ms-conta-sec" aria-labelledby="' + p + '-h-senha">' +
+            '<h2 class="ms-conta-sec__titulo" id="' + p + '-h-senha">Senha</h2>' +
+            '<p class="ms-conta-sec__texto">Para trocar a sua senha, confirme a atual e escolha a nova.</p>' +
+            '<a class="ms-btn ms-btn--48 ms-btn--secundario" href="/trocar-senha">Trocar senha</a>' +
+          '</section>' +
+          '<section class="ms-conta-sec" aria-labelledby="' + p + '-h-sair">' +
+            '<h2 class="ms-conta-sec__titulo" id="' + p + '-h-sair">Sair</h2>' +
+            '<p class="ms-conta-sec__texto">Você sai neste aparelho. O que estava guardado para ler offline é apagado.</p>' +
+            '<a class="ms-btn ms-btn--48 ms-btn--secundario" href="/entrar?motivo=saiu">Sair</a>' +
+          '</section>' +
+        '</div>' +
+      '</div>' +
+      '<section class="ms-perigo" aria-labelledby="' + p + '-h-perigo">' +
+        '<h2 class="ms-perigo__titulo" id="' + p + '-h-perigo">' + aIc('alerta', '') + ' Excluir minha conta</h2>' +
+        '<p class="ms-perigo__texto">Apaga sua conta, seus personagens e o que você escreveu nas mesas. <b>Não tem volta.</b></p>' +
+        '<a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--destrutivo" href="/conta/excluir">Excluir minha conta</a>' +
+        '<p class="ms-perigo__nota">Antes de confirmar, mostramos exatamente o que é apagado e o que fica.</p>' +
+      '</section>' +
+      '<p class="ms-conta__rodape">' +
+        '<span>Privacidade:</span>' +
+        '<a class="ms-btn-link ms-btn-link--sm" href="/privacidade">Política de Privacidade</a>' +
+        '<span aria-hidden="true">·</span>' +
+        '<a class="ms-btn-link ms-btn-link--sm" href="/termos">Termos de Serviço</a>' +
+      '</p>' });
+  }
+  function cm02Body(p){
+    return '<div class="ms-auth ms-conta" data-tela="CM-02">' + cmTopo() +
+      '<main class="ms-auth__principal"><div class="ms-auth__cartao ms-conta__cartao">' +
+        '<span class="ms-auth__marca">' + aIc('dado', 'ms-auth__marca-simbolo') + '<span class="ms-auth__marca-nome">Mestral</span></span>' +
+        cVoltar('Sua conta', '/conta') +
+        '<div class="ms-conta__cabeca">' +
+          '<p class="ms-auth__kicker">Sua conta · Léo Andrade</p>' +
+          '<h1 class="ms-auth__titulo" tabindex="-1">Definir senha</h1>' +
+        '</div>' +
+        '<p class="ms-auth__apoio">Sua conta entra pelo Google. Crie uma senha para entrar também com e-mail e senha. O Google continua funcionando.</p>' +
+        '<form class="ms-auth__form" novalidate>' + cm02Senha(p) +
+          '<button type="submit" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco">Salvar senha</button>' +
+        '</form>' +
+      '</div></main>' +
+    '</div>';
+  }
+  function cm03Body(p, o){
+    o = o || {};
+    var cab = '<div class="ms-membros-cab"><a class="ms-btn ms-btn--secundario ms-btn--48" href="/c/1/campanha/convites">Ir para Convites</a></div>';
+    var lista = (o.unico
+      ? '<ul class="ms-membros" aria-label="Membros da mesa">' + cmLinha('leo', 'gm', 'Léo Andrade (você)', 'Mestre', '12/12/2026', null, true) + '</ul>' +
+        '<div class="ms-cartao"><div class="ms-vazio ms-vazio--compacto">' +
+          '<span class="ms-vazio__icone" aria-hidden="true">' + aIc('grupo', '') + '</span>' +
+          '<h3 class="ms-vazio__titulo">Convide seus jogadores para a mesa.</h3>' +
+          '<p class="ms-vazio__texto">O convite chega por e-mail e vale 7 dias. Quem aceita entra como Jogador.</p>' +
+          '<a class="ms-btn ms-btn--primario ms-btn--48" href="/c/1/campanha/convites">Ir para Convites</a>' +
+        '</div></div>'
+      : cab + cmMembros(p, o));
+    return cmShell('CM-03',
+      cmCabecaPg(o.meta || '4 membros · 1 mestre · 3 jogadores') + lista + cmSairMestre(p, o.unico),
+      { tab: 'membros' });
+  }
+  function cm04Body(p){
+    return '<div class="ms-campanha" data-tela="CM-04">' + cmCabJog() +
+      '<main class="ms-conteudo"><div class="ms-conteudo__col">' +
+        cmCabecaPg('4 membros · 1 mestre · 3 jogadores') + cmListaJog(p) +
+      '</div></main></div>';
+  }
+  function cm05Body(p){
+    var corpo =
+      '<div class="ms-alerta ms-alerta--info ms-alerta--auth ms-sessao-aviso" role="status">' +
+        aIc('info', 'ms-alerta__icone') +
+        '<div class="ms-alerta__corpo">' +
+          '<p class="ms-alerta__titulo">Sua sessão expirou.</p>' +
+          '<p class="ms-alerta__texto ms-alerta__texto--unico">Entre de novo para continuar.</p>' +
+          '<p class="ms-alerta__texto">Depois de entrar, você volta para onde estava.</p>' +
+          '<p class="ms-alerta__texto">Você tinha 2 itens ainda não enviados — eles não foram entregues.</p>' +
+        '</div>' +
+      '</div>' +
+      aAcoes(aGoogle()) + aDivisor('ou entre com e-mail e senha') +
+      aForm(aPilha(aCampoEmail(p + '-email') + aSenha({ id: p + '-senha' })) + aBtn({ rot: 'Entrar' }) + aLinks([['Esqueci minha senha', '/esqueci-senha'], ['Criar conta', '/criar-conta']]));
+    return aTela({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Entrar na mesa', corpo: corpo }).replace('class="ms-auth"', 'class="ms-auth" data-tela="CM-05"');
+  }
+
+  /* ---------- CM-01 · Sua conta (/conta) — escuro — CM-01C claro ---------- */
+  SCREENS.push({
+    id: 'cm01', n: 'CM-01', g: 'Conta · membros', nome: 'Sua conta (/conta) — quem você é, como entra, sair, e o bloco de perigo no fim',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
+    cinco: ['Sua conta', 'cartão 980: e-mail só leitura, «Como você entra», Senha, Sair; perigo depois da grade', 'Trocar senha · Sair · Excluir minha conta (destrutivo 48)'],
+    why: 'A tela da conta ampliada (CM-01, C59 + C33/C34): 360 em coluna única e ≥ 900 px em 2 colunas (col. 1: identidade + «Seu e-mail»; col. 2: «Como você entra» + «Senha» + «Sair») — o bloco de perigo <b>Excluir minha conta</b> vem <b>depois</b> da grade, no fim do DOM e da leitura, com destrutivo 48 e nota honesta («Antes de confirmar, mostramos exatamente o que é apagado e o que fica.»). O e-mail é texto <code>&lt;p data-readonly&gt;</code>, nunca campo («Ainda não dá para trocar o e-mail aqui.»). Rodapé: Privacidade · Termos. Escuro padrão — CM-01C é a mesma tela no claro.',
+    body: function(){ return cm01Body('cm01'); }
+  });
+  SCREENS.push({
+    id: 'cm01c', n: 'CM-01C', g: 'Conta · membros · claro', nome: 'Sua conta (/conta) — tema claro (opção do dispositivo)',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'claro',
+    cinco: ['Sua conta', 'cartão 980 no tema claro (mesma grade, mesmos tokens)', 'Trocar senha · Sair · Excluir minha conta (destrutivo 48)'],
+    why: 'A mesma tela <b>Sua conta</b> no <b>tema claro</b> («papel ao sol»): a grade de 2 colunas e o bloco de perigo não mudam — mudam só os tokens. O e-mail em <code>data-readonly</code>, a nota de troca e o rodapé legal seguem idênticos ao escuro.',
+    body: function(){ return cm01Body('cm01c'); }
+  });
+
+  /* ---------- CM-02 · Definir senha (/conta/definir-senha) ---------- */
+  SCREENS.push({
+    id: 'cm02', n: 'CM-02', g: 'Conta · membros', nome: 'Definir senha (/conta/definir-senha) — conta só-Google que cria a senha',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
+    cinco: ['Definir senha «Sua conta · Léo Andrade»', 'cartão 600: 1 campo Nova senha (type=password, ≥ 10) + [Mostrar] + dica', '[Salvar senha] primário 48 bloco · [← Sua conta]'],
+    why: 'A definição condicional da senha (CM-02): quem entra só pelo Google cria a senha sem apagar o Google. O campo é <code>type=password</code> com <code>autocomplete=new-password</code>, <code>minlength=10</code>/<code>maxlength=200</code>, [Mostrar] com <code>aria-pressed</code> e a dica «Pelo menos 10 caracteres. Pode ser uma frase.»; [Salvar senha] é primário 48 em bloco e a volta é [← Sua conta].',
+    body: function(){ return cm02Body('cm02'); }
+  });
+
+  /* ---------- CM-03 · Membros — mestre — escuro — CM-03C claro ---------- */
+  SCREENS.push({
+    id: 'cm03', n: 'CM-03', g: 'Conta · membros', nome: 'Membros — mestre (/c/:id/campanha): 4 membros, [Transferir mestre]/[Remover] por linha, «Sair da mesa» ao fim',
+    role: 'gm', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
+    cinco: ['Campanha · Membros (só mestre)', '4 membros · 1 mestre · 3 jogadores · sub-abas Membros/Convites/Ajustes', 'Ir para Convites · Transferir mestre · Remover (contorno 48)'],
+    why: 'A lista de membros do mestre (CM-03, C61/C63): faixa «⚙ Campanha» com sub-abas (só o mestre as tem, Membros ativa), kicker «Campanha · Membros», <code>h1</code> «Membros» e a meta de contagem; cada jogador traz [Transferir mestre] (secundário 48) e [Remover] (<b>contorno</b> destrutivo 48) com <code>aria-label</code> contextuais, e o mestre tem só o selo «Mestre». No fim, o bloco «Sair da mesa» em texto (só mestre): para sair, transfira o papel. CM-03R/T abrem as confirmações inline.',
+    body: function(){ return cm03Body('cm03', { tipo: 'padrao' }); }
+  });
+  SCREENS.push({
+    id: 'cm03c', n: 'CM-03C', g: 'Conta · membros · claro', nome: 'Membros — mestre (/c/:id/campanha) — tema claro (opção do dispositivo)',
+    role: 'gm', tab: null, plain: true, auth: true, land: true, tema: 'claro',
+    cinco: ['Campanha · Membros (só mestre)', '4 membros · 1 mestre · 3 jogadores · tema claro', 'Ir para Convites · Transferir mestre · Remover (contorno 48)'],
+    why: 'A mesma lista do mestre no <b>tema claro</b>: as ações por linha, o selo de papel e o bloco «Sair da mesa» usam os tokens claros — nenhum componente duplicado. O contorno [Remover] fica 5,45:1 sobre o cartão.',
+    body: function(){ return cm03Body('cm03c', { tipo: 'padrao' }); }
+  });
+
+  /* ---------- CM-03R · Membros — remoção inline ---------- */
+  SCREENS.push({
+    id: 'cm03r', n: 'CM-03R', g: 'Conta · membros · estados', nome: 'Membros — remoção inline: «Remover Marina Costa da mesa?» (grupo C62 dentro da linha)',
+    role: 'gm', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
+    cinco: ['Remover Marina Costa da mesa? (h3)', 'grupo C62 --destrutivo role=group na linha da Marina: 4 consequências literais', 'Cancelar (1º, foco) · Remover da mesa (destrutivo 48)'],
+    why: 'A confirmação de remover (CM-03·confirmar-remover, C62 <code>--destrutivo</code>): o grupo <code>role=group</code> mora <b>dentro da linha</b>, no lugar dos botões — sem modal (ED-26). As consequências são literais: «Marina Costa perde o acesso a esta mesa agora.» / «O personagem Lira fica na mesa: você continua vendo a ficha e pode apagá-la em Ficha.» / «As mensagens e rolagens que Marina Costa já mandou ficam no feed.» / «Para voltar, só com um convite novo.» A ordem é [Cancelar] primeiro (foco inicial) e depois [Remover da mesa] destrutivo 48.',
+    body: function(){ return cm03Body('cm03r', { remover: true }); }
+  });
+
+  /* ---------- CM-03T · Membros — transferir mestre ---------- */
+  SCREENS.push({
+    id: 'cm03t', n: 'CM-03T', g: 'Conta · membros · estados', nome: 'Membros — transferir mestre: «Transferir mestre para Bia Nunes?» (grupo C62 --transferir + checkbox)',
+    role: 'gm', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
+    cinco: ['Transferir mestre para Bia Nunes? (h3)', 'grupo C62 --transferir role=group na linha da Bia: consequências + checkbox «Sair da mesa depois de transferir»', '[Cancelar] · [Transferir mestre] primário 48'],
+    why: 'A confirmação de transferir (CM-03·confirmar-transferir, C62 <code>--transferir</code>): fundo neutro e ação <b>primária</b> 48 — transferir não apaga nada. As consequências literais de M1 §3: «Bia Nunes passa a ser o mestre desta mesa e ganha as ações de mestre: convidar, remover e ajustes.» / «Você passa a ser jogador e continua na mesa. Seus personagens continuam seus.» A checkbox «Sair da mesa depois de transferir» (texto «Seus personagens e as suas mensagens ficam na mesa.») é o alvo inteiro (input 1×1 + marca decorativa, ≥ 48 px).',
+    body: function(){ return cm03Body('cm03t', { transferir: true }); }
+  });
+
+  /* ---------- CM-03U · Membros — mestre único ---------- */
+  SCREENS.push({
+    id: 'cm03u', n: 'CM-03U', g: 'Conta · membros · estados', nome: 'Membros — mestre único: só a linha do mestre, o vazio que convida e «Sair da mesa» com [Abrir Ajustes]',
+    role: 'gm', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
+    cinco: ['Campanha · Membros (1 membro)', 'só a linha do mestre + cartão vazio C16 «Convide seus jogadores para a mesa.»', '[Ir para Convites] primário 48 · [Abrir Ajustes] secundário 48'],
+    why: 'O mestre sozinho na mesa (CM-03·mestre-unico): a lista tem só a própria linha; logo abaixo, o cartão vazio C16 com ícone de grupo, «Convide seus jogadores para a mesa.», «O convite chega por e-mail e vale 7 dias. Quem aceita entra como Jogador.» e [Ir para Convites] <b>primário</b> 48. O bloco «Sair da mesa» traz o aviso literal de GM único — «Você é o único membro desta mesa. Enquanto for assim, não dá para sair: transfira o papel de mestre — precisa de outra pessoa na mesa — ou exclua a campanha.» — e [Abrir Ajustes] secundário 48 como única saída.',
+    body: function(){ return cm03Body('cm03u', { unico: true, meta: '1 membros · 1 mestre · 0 jogadores' }); }
+  });
+
+  /* ---------- CM-04 · Membros — jogador — escuro — CM-04C claro ---------- */
+  SCREENS.push({
+    id: 'cm04', n: 'CM-04', g: 'Conta · membros', nome: 'Membros — jogador (/c/:id/campanha): lista somente leitura e «Sair da campanha» com consequência',
+    role: 'player', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
+    cinco: ['Campanha · Membros (sem sub-abas)', 'lista somente leitura (sem ações) · 4 membros · 1 mestre · 3 jogadores', '[Sair da campanha] perigo contorno 48'],
+    why: 'A lista do jogador (CM-04): o shell C42 mostra a faixa «⚙ Campanha» <b>sem <code>tablist</code></b> (só o mestre tem sub-abas), o kicker «Campanha · Membros», a meta de contagem e as 4 linhas sem ações. O bloco final «Sair da campanha» explica a consequência — «Seu personagem Lira fica na mesa: …» —, a nota fixa «Você continua com a sua conta — isto só sai desta mesa.» e [Sair da campanha] como <b>contorno</b> destrutivo 48 (nunca primário).',
+    body: function(){ return cm04Body('cm04'); }
+  });
+  SCREENS.push({
+    id: 'cm04c', n: 'CM-04C', g: 'Conta · membros · claro', nome: 'Membros — jogador (/c/:id/campanha) — tema claro (opção do dispositivo)',
+    role: 'player', tab: null, plain: true, auth: true, land: true, tema: 'claro',
+    cinco: ['Campanha · Membros (sem sub-abas)', 'lista somente leitura · tema claro', '[Sair da campanha] perigo contorno 48'],
+    why: 'A mesma lista somente leitura no <b>tema claro</b>: faixa sem sub-abas, bloco «Sair da campanha» com a consequência e o contorno destrutivo nos tokens claros. Nenhum desenho duplicado.',
+    body: function(){ return cm04Body('cm04c'); }
+  });
+
+  /* ---------- CM-05 · Sessão expirada (/entrar?motivo=sessao) — escuro — CM-05C claro ---------- */
+  SCREENS.push({
+    id: 'cm05', n: 'CM-05', g: 'Conta · membros', nome: 'Sessão expirada (/entrar?motivo=sessao) — aviso C64 logo abaixo do h1 de AV-01',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
+    cinco: ['Entrar na mesa · kicker «Mestral · D&D 5E 2024»', 'aviso info role=status «Sua sessão expirou.» + voltar + 2 itens perdidos (sem alert/toast/modal)', 'Continuar com o Google · Entrar · Esqueci minha senha'],
+    why: 'A mesma porta AV-01 com o aviso de sessão expirada (CM-05, C64): logo abaixo do <code>h1</code>, o bloco <code>ms-alerta--info ms-alerta--auth ms-sessao-aviso</code> com <code>role=status</code> traz o literal «Sua sessão expirou.», «Entre de novo para continuar.», «Depois de entrar, você volta para onde estava.» e «Você tinha 2 itens ainda não enviados — eles não foram entregues.». O foco continua no <code>h1</code>; <b>não</b> há <code>role=alert</code>, toast nem modal. Abaixo: [Continuar com o Google] 48, divisor, E-mail/Senha com [Mostrar] e [Entrar] primário 48. CM-05C é o mesmo desenho no claro.',
+    body: function(){ return cm05Body('cm05'); }
+  });
+  SCREENS.push({
+    id: 'cm05c', n: 'CM-05C', g: 'Conta · membros · claro', nome: 'Sessão expirada (/entrar?motivo=sessao) — tema claro (opção do dispositivo)',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'claro',
+    cinco: ['Entrar na mesa · kicker «Mestral · D&D 5E 2024»', 'aviso info role=status «Sua sessão expirou.» · tema claro', 'Continuar com o Google · Entrar · Esqueci minha senha'],
+    why: 'O mesmo aviso de sessão expirada no <b>tema claro</b>: o bloco <code>--info</code> sobre o papel, o Google na variante clara e o formulário com [Mostrar] nos tokens claros — sem desenho novo.',
+    body: function(){ return cm05Body('cm05c'); }
+  });
+
+  /* ---------- CM-OG · Cartão OG 1200×630 (peça de compartilhamento) ---------- */
+  SCREENS.push({
+    id: 'cmog', n: 'CM-OG', g: 'Conta · membros · OG', nome: 'Cartão OG 1200×630 — símbolo + «Mestral RPG», só no <head> (og:image)',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
+    cinco: ['Cartão OG 1200×630', 'símbolo #i-dado + «Mestral RPG» sobre fundo tinta com halo de vela (tema escuro, não segue o app)', 'nenhuma ação: a peça vive só no <head> (og:image)'],
+    why: 'O cartão de compartilhamento (<code>og/mestral-rpg-1200x630.png</code>, 179,1 KB, RGB opaco): lockup inteiro com <b>margem de 163 px</b> até a borda, dentro dos <b>90 % centrais</b> e do <b>recorte 1:1 central</b> (630×630); caixa alta do wordmark de <b>67 px</b> (≥ 60 px no contrato); contraste de <b>15,75:1</b> (wordmark) e <b>10,10:1</b> (símbolo). Não vai para o corpo da landing (LA-10) — só o <code>og:image</code> do <code>&lt;head&gt;</code>. A imagem é o arquivo real do pacote; em 360 ela encolhe (<code>max-width:100%</code>) sem overflow.',
+    body: function(){
+      return '<div style="min-height:100%;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;padding:20px 16px;background:var(--cor-fundo)">' +
+        '<img src="../22-conta-membros-ui/og/mestral-rpg-1200x630.png" alt="Símbolo do dado do Mestral e o nome Mestral RPG" width="1200" height="630" style="max-width:100%;height:auto;border-radius:12px">' +
+        '<p style="margin:0;font-size:var(--t-sm);line-height:1.5;color:var(--cor-texto-2);text-align:center;max-width:88ch">1200×630 · 179,1 KB · RGB opaco · margem 163 px · dentro dos 90% e do recorte 1:1 · cap 67 px · contraste 15,75:1 / 10,10:1. Não vai para o corpo da landing (LA-10) — só <code>&lt;head&gt;</code> (<code>og:image</code>).</p>' +
+      '</div>';
+    }
+  });
   /* =====================================================================
      RENDER — índice, telas, quadros
      ===================================================================== */

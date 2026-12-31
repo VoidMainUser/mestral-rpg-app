@@ -181,6 +181,9 @@
   --land-simbolo-hero-sm: 40px;
   --land-simbolo-prancha: 148px;
   --land-prancha-min: 180px;
+
+  /* ---------- SUA CONTA E MEMBROS (M2) — 1 token novo (C59) ---------- */
+  --largura-conta-ampla: 980px;
 }
 
 /* =====================================================================
@@ -2041,6 +2044,277 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
   .ms-land-hero__marca, .ms-land-hero__prancha, .ms-land-boot .ms-marca{ animation: none; }
 }
 
+/* =========================================================================
+   SUA CONTA E MEMBROS — M2 (C59…C65)
+   Copiado de ux/22-conta-membros-ui/css/extensoes-conta-membros.css.
+   O token novo (--largura-conta-ampla) vive no :root acima. Os 5 tokens
+   --og-* do cartão OG vivem SÓ no escopo .ms-og (abaixo) — não entram no tema.
+   Reusa C1 (botão perigo/destrutivo 48), C7 cartão, C13 selo, C16 vazio,
+   C17 esqueleto, C18 alerta, C24/C33/C34 (moldura de conta e perigo).
+   ========================================================================= */
+
+/* =========================================================================
+   C59 · SEÇÃO «SUA CONTA» — e-mail somente leitura + grade ampliada
+   -------------------------------------------------------------------------
+   Deriva C33 (E2). O e-mail é TEXTO (`<p data-readonly="true">`), nunca
+   <input>; caixa recolhida em --cor-superficie-1 com dado em --fonte-dado.
+   Abaixo de 900 px: coluna única. Em >= 900 px: 2 colunas — col. 1 =
+   identidade + «Seu e-mail»; col. 2 = «Como você entra» + «Senha» + «Sair»;
+   o perigo (C34) continua DEPOIS da grade, no fim do DOM e da leitura.
+   ========================================================================= */
+.ms-conta--ampla .ms-conta__cartao{ max-width: var(--largura-conta-ampla); }
+.ms-conta-grade{ display: flex; flex-direction: column; gap: var(--esp-4); min-width: 0; }
+.ms-conta-grade__col{ display: flex; flex-direction: column; gap: var(--esp-4); min-width: 0; }
+.ms-conta-grade__col > .ms-conta-sec:first-child{ border-top: 0; padding-top: 0; }
+.ms-conta__email{
+  margin: 0;
+  font-family: var(--fonte-dado); font-size: var(--t-lg); line-height: var(--lh-corpo);
+  color: var(--cor-texto); overflow-wrap: anywhere;
+}
+.ms-conta__valor-nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); }
+.ms-conta__email + .ms-conta__valor-nota{ margin-top: calc(var(--esp-2) * -1); }
+.ms-conta-sec .ms-btn{ align-self: flex-start; }
+.ms-conta-sec__acoes{ display: flex; flex-wrap: wrap; gap: var(--esp-3); }
+.ms-conta-sec .ms-nota{ margin: 0; }
+
+/* esqueleto de CM-01/CM-02 (C17 + texto visível em role=status) */
+.ms-conta-esq{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conta-esq__cartao{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conta-esq__rot{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-conta-esq__linha{ display: flex; align-items: center; gap: var(--esp-3); }
+.ms-conta-esq__bolha{ width: 48px; height: 48px; flex: none; border-radius: 50%; }
+.ms-conta-esq__bloco{ height: var(--alvo-campo); border-radius: var(--raio-md); }
+
+/* =========================================================================
+   C60 · SELO DE PAPEL — «Mestre» (âmbar) e «Jogador» (neutro)
+   -------------------------------------------------------------------------
+   Deriva C13 (.ms-selo). Palavra + cor (nunca só cor). O selo «Mestre» é o
+   único que aparece nas linhas (M1 §3); «Jogador» vive no texto da meta e
+   nesta variante para outros usos.
+   ========================================================================= */
+.ms-papel{ text-transform: none; letter-spacing: 0; }
+.ms-papel--mestre{ background: var(--cor-primaria-suave); border-color: var(--cor-primaria); color: var(--cor-primaria); }
+.ms-papel--jogador{ border-color: var(--cor-linha-forte); color: var(--cor-texto-2); }
+.ms-papel--arquivada{ border-color: var(--cor-linha-forte); color: var(--cor-texto-2); }
+
+/* =========================================================================
+   C61 · LINHA DE MEMBRO — lista da mesa (mestre e jogador)
+   -------------------------------------------------------------------------
+   <ul class="ms-membros" aria-label="Membros da mesa"> e um <li
+   class="ms-membro"> por membro. 360: coluna (topo → meta → personagens →
+   ações). >= 720: nome/meta à esquerda e ações à direita, sem mudar a ordem
+   de leitura. O papel é dito em palavra na meta («Mestre · desde …» /
+   «Jogador · desde …») e o selo «Mestre» reforça (palavra + cor).
+   ========================================================================= */
+.ms-membros{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-membro{
+  display: flex; flex-direction: column; gap: var(--esp-3); min-width: 0;
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-md);
+}
+.ms-membro__topo{ display: flex; align-items: flex-start; gap: var(--esp-3); min-width: 0; }
+.ms-membro__avatar{
+  display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%;
+  background: var(--cor-primaria-suave); border: 1px solid var(--cor-primaria); color: var(--cor-primaria);
+  font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo); line-height: 1;
+}
+.ms-membro__quem{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ms-membro__nome{ margin: 0; font-size: var(--t-md); font-weight: var(--peso-forte); line-height: var(--lh-titulo); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-membro__meta{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-membro__topo > .ms-papel{ flex: none; margin-top: 1px; }
+.ms-membro__personagens{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-membro__acoes{ display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.ms-membro__acoes .ms-btn{ flex: 1 1 auto; padding: 0 var(--esp-3); }
+.ms-membro__nota-sucesso{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto); overflow-wrap: anywhere; }
+
+/* esqueleto (5 linhas) */
+.ms-membros-esq{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-membros-esq__texto{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-membros-esq__lista{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-membro--esq{ gap: var(--esp-2); justify-content: center; min-height: 68px; }
+.ms-membro--esq .ms-esqueleto{ display: block; }
+
+/* =========================================================================
+   C62 · CONFIRMAÇÃO INLINE DE MEMBRO — remover · transferir · sair
+   -------------------------------------------------------------------------
+   Sem modal (E1 ED-26): o grupo role="group" + aria-labelledby mora
+   DENTRO da linha (remover/transferir) ou do bloco «Sair da campanha» (sair).
+   Ordem do DOM = ordem visual: título (h3) → parágrafos de consequência →
+   checkbox (só transferir) → [Cancelar] (44, foco inicial) → ação (48).
+   Variantes: --destrutivo (fundo --cor-erro-fundo) e --transferir
+   (fundo --cor-superficie-2, borda tracejada).
+   ========================================================================= */
+.ms-memb-conf{
+  display: flex; flex-direction: column; gap: var(--esp-3); min-width: 0;
+  padding: var(--esp-4); border: 1px dashed var(--cor-linha-forte); border-radius: var(--raio-md);
+  scroll-margin-top: var(--esp-5);
+}
+.ms-memb-conf--destrutivo{ background: var(--cor-erro-fundo); border-color: var(--cor-erro-borda); }
+.ms-memb-conf--transferir{ background: var(--cor-superficie-2); border-color: var(--cor-linha-forte); }
+.ms-memb-conf__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto); overflow-wrap: anywhere;
+}
+.ms-memb-conf__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-memb-conf__texto b{ font-weight: var(--peso-forte); }
+.ms-memb-conf__alerta{ margin: 0; }
+.ms-memb-conf__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-memb-conf__acoes .ms-btn{ width: 100%; }
+.ms-memb-conf__busy{ display: inline-flex; align-items: center; gap: var(--esp-2); }
+.ms-memb-conf__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); overflow-wrap: anywhere; }
+
+/* checkbox com rótulo e ajuda (C3 [DS] — mesma mecânica: input real 1×1,
+   a MARCA é decorativa e o alvo é o <label> inteiro, >= 48 px de altura) */
+.ms-conf-check{
+  display: flex; align-items: flex-start; gap: var(--esp-3); min-height: 52px;
+  padding: var(--esp-3) var(--esp-3);
+  border: 1px solid var(--cor-linha); border-radius: var(--raio-md); background: var(--cor-superficie-1);
+  cursor: pointer; position: relative;
+}
+.ms-conf-check:hover{ background: var(--cor-superficie-2); border-color: var(--cor-linha-forte); }
+.ms-conf-check__entrada{ position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; pointer-events: none; }
+.ms-conf-check__marca{
+  width: 22px; height: 22px; flex: none; margin-top: 1px; display: grid; place-items: center;
+  border: 2px solid var(--cor-borda-campo); border-radius: var(--raio-xs); background: var(--cor-superficie-2);
+}
+.ms-conf-check__entrada:focus-visible + .ms-conf-check__marca{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+.ms-conf-check__entrada:checked + .ms-conf-check__marca{ background: var(--cor-primaria); border-color: var(--cor-primaria); }
+.ms-conf-check__entrada:checked + .ms-conf-check__marca::after{
+  content: ""; width: 10px; height: 5px;
+  border-left: 2.5px solid var(--cor-texto-sobre-primaria); border-bottom: 2.5px solid var(--cor-texto-sobre-primaria);
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+.ms-conf-check__texto{ display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: var(--t-md); line-height: var(--lh-titulo); font-weight: var(--peso-forte); color: var(--cor-texto); }
+.ms-conf-check__texto small{ font-size: var(--t-sm); font-weight: var(--peso-normal); line-height: 1.45; color: var(--cor-texto-2); }
+
+/* =========================================================================
+   C63 · BLOCO «SAIR DA MESA» (mestre) / «SAIR DA CAMPANHA» (jogador)
+   -------------------------------------------------------------------------
+   Depois da lista, nunca antes. Mestre: só texto (com jogadores) ou texto +
+   [Abrir Ajustes] (mestre único). Jogador: texto de consequência + nota fixa
+   «Você continua com a sua conta — isto só sai desta mesa.» + [Sair da
+   campanha] (contorno destrutivo 48, último controle, nunca primário).
+   A confirmação (C62) substitui o botão dentro do bloco.
+   ========================================================================= */
+.ms-memb-sair{
+  display: flex; flex-direction: column; gap: var(--esp-3); min-width: 0;
+  margin-top: var(--esp-2); padding-top: var(--esp-5); border-top: 1px solid var(--cor-linha-forte);
+}
+.ms-memb-sair__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto);
+}
+.ms-memb-sair__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-memb-sair__texto b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-memb-sair__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+.ms-memb-sair__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-memb-sair__acoes .ms-btn{ width: 100%; }
+
+/* =========================================================================
+   C64 · AVISO DE SESSÃO EXPIRADA — estado de AV-01 (/entrar?motivo=sessao)
+   -------------------------------------------------------------------------
+   Deriva C29 (.ms-alerta--info) + C28. role="status" (educado, NÃO recebe
+   foco; o foco inicial continua no h1 «Entrar na mesa»). Título = literal de
+   U1 «Sua sessão expirou.». As linhas de voltar e perdidos são opcionais.
+   Nunca é role="alert", nunca modal, nunca toast.
+   ========================================================================= */
+.ms-sessao-aviso{ gap: var(--esp-2); }
+.ms-sessao-aviso .ms-alerta__titulo{ font-size: var(--t-lg); line-height: var(--lh-titulo); }
+.ms-sessao-aviso .ms-alerta__texto--unico{ font-size: var(--t-md); }
+.ms-sessao-aviso .ms-alerta__texto + .ms-alerta__texto{ margin-top: 2px; }
+
+/* =========================================================================
+   C65 · CARTÃO DE COMPARTILHAMENTO (OG) 1200×630 — símbolo + «Mestral RPG»
+   -------------------------------------------------------------------------
+   Peça única, tema escuro (não segue o tema do app). Tokens próprios no
+   escopo .ms-og (o único bloco de cor do cartão). Margem segura >= 64 px;
+   lockup inteiro (símbolo + wordmark) dentro do recorte 1:1 central
+   (630×630) e dos 90 % centrais; caixa do wordmark >= 60 px no arquivo.
+   Fundo: tinta quente com um halo de vela atrás do símbolo (sem gradiente
+   de marca tecnológica). Moldura fina em --og-linha a 40 px da borda.
+   ========================================================================= */
+.ms-og{
+  --og-fundo: #12100d;
+  --og-halo: #2a2116;
+  --og-linha: #3d362c;
+  --og-tinta: #f3e9d4;
+  --og-primaria: #f0b24a;
+  position: relative; width: 1200px; height: 630px; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  background: var(--og-fundo); color: var(--og-tinta);
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+}
+.ms-og::before{
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 520px 420px at 50% 46%, var(--og-halo) 0%, rgba(18,16,13,0) 70%);
+}
+.ms-og::after{
+  content: ""; position: absolute; inset: 40px; border: 1px solid var(--og-linha); border-radius: 18px;
+  pointer-events: none;
+}
+.ms-og__simbolo{
+  position: relative; width: 186px; height: 186px; flex: none;
+  fill: none; stroke: var(--og-primaria); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 28px rgba(240, 178, 74, .22));
+}
+.ms-og__nome{
+  position: relative; margin: 0; font-size: 96px; line-height: 1; font-weight: 700; letter-spacing: -.002em;
+  color: var(--og-tinta); white-space: nowrap;
+}
+/* prévias no catálogo (300×157 e recorte 1:1 central) */
+.og-mini{ position: relative; overflow: hidden; border: 1px solid var(--cor-linha); border-radius: 8px; background: #12100d; }
+.og-mini > .ms-og{ position: absolute; left: 0; top: 0; transform-origin: top left; }
+.og-mini--pq{ width: 300px; height: 157px; }
+.og-mini--pq > .ms-og{ transform: scale(.25); }
+.og-mini--crop{ width: 315px; height: 315px; }
+.og-mini--crop > .ms-og{ transform: scale(.5); left: -142.5px; top: -157.5px; }
+.og-mini--md{ width: 600px; height: 315px; max-width: 100%; }
+.og-mini--md > .ms-og{ transform: scale(.5); }
+
+/* =========================================================================
+   >= 720 px — container queries sobre .ms-campanha (membros) e .ms-auth (conta)
+   ========================================================================= */
+@container (min-width: 720px){
+  /* membros — linha horizontal */
+  .ms-membro{
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--esp-4); row-gap: var(--esp-2);
+    align-items: center; padding: var(--esp-3) var(--esp-4);
+  }
+  .ms-membro__topo{ grid-column: 1; }
+  .ms-membro__personagens{ grid-column: 1; }
+  .ms-membro__acoes{ grid-column: 2; grid-row: 1 / span 2; align-self: center; flex-wrap: nowrap; }
+  .ms-membro__acoes .ms-btn{ flex: none; }
+  .ms-membro > .ms-memb-conf{ grid-column: 1 / -1; }
+  .ms-membros{ gap: var(--esp-2); }
+  .ms-memb-conf{ padding: var(--esp-4) var(--esp-5); }
+  .ms-memb-conf__acoes{ flex-direction: row; justify-content: flex-start; }
+  .ms-memb-conf__acoes .ms-btn{ width: auto; flex: 0 1 auto; min-width: 160px; }
+  .ms-memb-sair__acoes{ flex-direction: row; }
+  .ms-memb-sair__acoes .ms-btn{ width: auto; flex: 0 1 auto; min-width: 220px; }
+  .ms-membros-cab{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--esp-3); }
+  .ms-membros-cab .ms-btn{ width: auto; }
+
+  /* conta — ritmo da CM-01/CM-02 (E2 já compacta .ms-conta__cartao em 720) */
+  .ms-conta--ampla .ms-conta__cartao{ padding: var(--esp-5) var(--esp-6); }
+  .ms-conta--ampla .ms-auth__titulo{ font-size: var(--t-2xl); }
+  /* CM-01 em 1280: o destrutivo do perigo não domina a linha inteira do cartão */
+  .ms-conta--ampla .ms-perigo .ms-btn--bloco{ width: auto; align-self: flex-start; min-width: 260px; }
+}
+
+/* CM-01 em 2 colunas a partir de 900 px (a grade colapsa em 1 abaixo disso) */
+@container (min-width: 900px){
+  /* CM-01 em 1280×720: densidade — a página inteira mede ~800 px; o bloco de
+     perigo começa na 1ª dobra e o botão destrutivo termina junto à dobra. */
+  .ms-conta--ampla .ms-auth__principal{ padding-top: var(--esp-2); padding-bottom: var(--esp-2); }
+  .ms-conta--ampla .ms-auth__cartao{ padding: var(--esp-4) var(--esp-7) var(--esp-4); gap: var(--esp-3); }
+  .ms-conta--ampla .ms-conta__cabeca .ms-auth__titulo{ font-size: var(--t-3xl); }
+  .ms-conta-grade{ display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); column-gap: var(--esp-7); align-items: start; }
+  .ms-conta-grade__col{ gap: var(--esp-3); }
+  .ms-conta--ampla .ms-conta-sec{ padding-top: var(--esp-4); gap: var(--esp-2); }
+  .ms-conta--ampla .ms-conta-sec__acoes{ margin-top: 2px; }
+  .ms-conta--ampla .ms-perigo{ margin-top: 0; padding-top: var(--esp-4); gap: var(--esp-2); }
+}
+
 </style>
 </head>
 <body>
@@ -2076,7 +2350,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 <header class="ds-topo" id="topo">
   <p class="ds-kicker">Mestral RPG · Reconstrução UI-driven · Fase A (UX) · Card A5</p>
   <h1>Direção visual <em>«Vela e tinta»</em> — design system</h1>
-  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. <b>O escuro é o padrão</b>; o <b>tema claro</b> («papel ao sol») é opção do dispositivo e usa <b>os mesmos tokens</b>, sobrescritos em <code>[data-tema="claro"]</code> — ADR-0009. Aqui estão os <b><span data-total-tokens>120</span> tokens</b>, os <b><span data-total-componentes>57</span> componentes com todos os estados</b>, o <b>contraste AA medido nos dois temas</b>, os <b>alvos ≥ 44 px</b>, os <b>9 componentes do Auth v2</b> (C24–C32: cartão de auth, botão Google, campo de senha com revelar, requisitos, alerta, banner de status, botão-link, «enviando» e divisor) os <b>9 da exclusão de conta</b> (C33–C41: moldura de conta, zona de perigo, consequências, cartão de mesa, linha «Falta», confirmar, diálogo fora do fluxo, tela final e deltas) e os <b>9 do convite por e-mail</b> (C42–C50: moldura da aba Convites, formulário de convidar, «Convite enviado» uniforme, seção/lista, linha com status, confirmação inline de revogar, cartão de dados da prévia, aviso de sessão e tela «não vale mais»), os <b>7 da landing</b> (C51 tela/cabeçalho, C52 herói com os CTAs 48, C54 blocos de valor, C55 fecho, C56 rodapé, C57 faixa de estado e C58 boot — C53 seção/prova retirado, LA-10) que o frontend e os mockups (A6) vão consumir. moldura da aba Convites, formulário de convidar, «Convite enviado» uniforme, seção/lista, linha com status, confirmação inline de revogar, cartão de dados da prévia, aviso de sessão e tela «não vale mais») que o frontend e os mockups (A6) vão consumir.</p>
+  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. <b>O escuro é o padrão</b>; o <b>tema claro</b> («papel ao sol») é opção do dispositivo e usa <b>os mesmos tokens</b>, sobrescritos em <code>[data-tema="claro"]</code> — ADR-0009. Aqui estão os <b><span data-total-tokens>121</span> tokens</b>, os <b><span data-total-componentes>64</span> componentes com todos os estados</b>, o <b>contraste AA medido nos dois temas</b>, os <b>alvos ≥ 44 px</b>, os <b>9 componentes do Auth v2</b> (C24–C32: cartão de auth, botão Google, campo de senha com revelar, requisitos, alerta, banner de status, botão-link, «enviando» e divisor) os <b>9 da exclusão de conta</b> (C33–C41: moldura de conta, zona de perigo, consequências, cartão de mesa, linha «Falta», confirmar, diálogo fora do fluxo, tela final e deltas) e os <b>9 do convite por e-mail</b> (C42–C50: moldura da aba Convites, formulário de convidar, «Convite enviado» uniforme, seção/lista, linha com status, confirmação inline de revogar, cartão de dados da prévia, aviso de sessão e tela «não vale mais»), os <b>7 da landing</b> (C51 tela/cabeçalho, C52 herói com os CTAs 48, C54 blocos de valor, C55 fecho, C56 rodapé, C57 faixa de estado e C58 boot — C53 seção/prova retirado, LA-10) os <b>7 de Sua conta e membros</b> (C59 seção «Sua conta» com e-mail somente leitura, C60 selo de papel «Mestre/Jogador», C61 linha de membro, C62 confirmação inline de membro + checkbox, C63 bloco «Sair da mesa/campanha», C64 aviso de sessão expirada e C65 cartão OG 1200×630) que o frontend e os mockups (A6) vão consumir. moldura da aba Convites, formulário de convidar, «Convite enviado» uniforme, seção/lista, linha com status, confirmação inline de revogar, cartão de dados da prévia, aviso de sessão e tela «não vale mais») que o frontend e os mockups (A6) vão consumir.</p>
 
   <div class="ds-nota">
     <div>
@@ -2091,7 +2365,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
         <li><a href="#direcao">Direção</a> — a amostra 360×800 da Mesa e a paleta.</li>
         <li><a href="#contraste">Contraste AA</a> — razões <b>medidas no navegador</b>.</li>
         <li><a href="#alvos">Alvos</a> — medidas reais dos componentes (≥ 44 px).</li>
-        <li><a href="#componentes">Componentes</a> — 57 fichas com estados + anatomia (C22 = controle de tema; C23 = marca e splash; C24–C32 = Auth v2; C33–C41 = exclusão de conta; C42–C50 = convite por e-mail; C51–C58 = landing, com C53 retirado — LA-10).</li>
+        <li><a href="#componentes">Componentes</a> — 64 fichas com estados + anatomia (C22 = controle de tema; C23 = marca e splash; C24–C32 = Auth v2; C33–C41 = exclusão de conta; C42–C50 = convite por e-mail; C51–C58 = landing, com C53 retirado — LA-10; C59–C65 = Sua conta e membros — M2).</li>
         <li><a href="#tema">Tema claro</a> — tokens em 2.11, contraste nos dois temas em 3 e o C22/C23 em 5.</li>
       </ul>
     </div>
@@ -2100,7 +2374,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
       <p>Vem de <code>ux/03-arquitetura-informacao.md</code> (abas, ajuda, estados), <code>ux/04-wireframes</code> (P1–P7) e ADR-0001..0005. Folha em branco: nada da interface original foi olhado. Fase A: sem código de produção. A direção está em <code>decisoes/ADR-0006-direcao-visual.md</code> e o tema claro em <code>decisoes/ADR-0009-tema-claro.md</code>.</p>
     </div>
   </div>
-  <p class="ds-base">Data: 2026-12-29 (atualizado 2026-12-30 com a exclusão de conta, o convite por e-mail e a landing) · <span data-total-tokens>120</span> tokens (escuro = <code>:root</code>; claro = sobrescrita de 49 em <code>[data-tema="claro"]</code>) · <span data-total-componentes>57</span> componentes · seções: Direção · Tokens · Contraste AA · Alvos · Componentes · Como consumir · Verificação. · <b>Tema desta página:</b> use o alternador na barra fixa (padrão = escuro).</p>
+  <p class="ds-base">Data: 2026-12-29 (atualizado 2026-12-30 com a exclusão de conta, o convite por e-mail, a landing e Sua conta e membros) · <span data-total-tokens>121</span> tokens (escuro = <code>:root</code>; claro = sobrescrita de 49 em <code>[data-tema="claro"]</code>) · <span data-total-componentes>64</span> componentes · seções: Direção · Tokens · Contraste AA · Alvos · Componentes · Como consumir · Verificação. · <b>Tema desta página:</b> use o alternador na barra fixa (padrão = escuro).</p>
 </header>
 
 <nav class="ds-nav" aria-label="Índice do design system">
@@ -2256,8 +2530,8 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 <!-- ============================================================ 2 · TOKENS -->
 <section id="tokens" class="ds-secao" aria-labelledby="tokens-t">
   <h2 id="tokens-t">2 · Tokens — valores nomeados em CSS custom properties</h2>
-  <p class="ds-p">Todos os valores vivem no <code>:root</code> deste arquivo (<b><span data-total-tokens>120</span> tokens</b>, contados pelo próprio JS). Componentes e mockups consomem <b>só tokens</b> — nenhum hex solto fora do <code>:root</code> (nem no tema claro). Nomes em pt-BR; <code>--esp-*</code> multiplica 4 px; <code>--t-*</code> é a escala tipográfica.</p>
-  <p class="ds-p"><b>Dois temas, os mesmos nomes:</b> o <code>:root</code> é o <b>escuro (padrão)</b>; <code>html[data-tema="claro"]</code> sobrescreve <b>49 dos 120 tokens</b> (cor e sombra — tipografia, espaço, raio, movimento, medidas e camadas são iguais nos dois). As tabelas 2.1–2.5 mostram os valores do <b>escuro</b>; a <a href="#tema-claro">2.11</a> lista a sobrescrita do <b>claro</b> lado a lado. Nenhum componente é duplicado — todo <code>.ms-*</code> lê os mesmos nomes.</p>
+  <p class="ds-p">Todos os valores vivem no <code>:root</code> deste arquivo (<b><span data-total-tokens>121</span> tokens</b>, contados pelo próprio JS). Componentes e mockups consomem <b>só tokens</b> — nenhum hex solto fora do <code>:root</code> (nem no tema claro). Nomes em pt-BR; <code>--esp-*</code> multiplica 4 px; <code>--t-*</code> é a escala tipográfica.</p>
+  <p class="ds-p"><b>Dois temas, os mesmos nomes:</b> o <code>:root</code> é o <b>escuro (padrão)</b>; <code>html[data-tema="claro"]</code> sobrescreve <b>49 dos 121 tokens</b> (cor e sombra — tipografia, espaço, raio, movimento, medidas e camadas são iguais nos dois). As tabelas 2.1–2.5 mostram os valores do <b>escuro</b>; a <a href="#tema-claro">2.11</a> lista a sobrescrita do <b>claro</b> lado a lado. Nenhum componente é duplicado — todo <code>.ms-*</code> lê os mesmos nomes.</p>
 
   <h3 class="ds-sub">2.1 · Cor — superfícies e estrutura</h3>
   <div class="ds-tabela-rolagem">
@@ -2472,11 +2746,11 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
   </div>
   <p class="ds-p" style="font-size:var(--t-sm)">Ponto de virada mobile → desktop: <b>768 px</b> (o menor tablet em retrato). É uma <i>media query</i> fixa — CSS não aceita custom property em <code>@media</code> —, não um token.</p>
 
-  <h3 class="ds-sub" id="tema-claro">2.11 · Tema claro — sobrescrita dos mesmos tokens (49 de 120)</h3>
+  <h3 class="ds-sub" id="tema-claro">2.11 · Tema claro — sobrescrita dos mesmos tokens (49 de 121)</h3>
   <p class="ds-p">O tema claro não é um segundo design: é o bloco <code>html[data-tema="claro"]{ … }</code> no topo deste arquivo, com os <b>mesmos nomes</b> do <code>:root</code> (escuro = padrão). Muda só cor e sombra: <b>papel quente</b> no lugar da tinta (fundo <code>#ece3d0</code> → cartão <code>#faf5e9</code> → campo <code>#fffcf4</code> → pressionado <code>#e4d9c1</code>), tinta escura no lugar do pergaminho, <b>âmbar fundo</b> <code>#82540a</code> (o âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel: só 1,73:1) com texto <code>#fffdf7</code>, luar profundo <code>#1f5f99</code> no foco, trio semântico em tons escuros sobre fundos tingidos claros e os 6 participantes em tons profundos. Hover/pressionado do primário escurecem (em vez de clarear) e o destrutivo é o mesmo lacre <code>#b23a31</code>. Aplicação: <code>data-tema="claro"</code> no <code>&lt;html&gt;</code>, antes do paint, só por escolha do dispositivo (C22, ADR-0009).</p>
   <div class="ds-tabela-rolagem">
     <table class="ds-tabela">
-      <caption>Tokens sobrescritos em <code>html[data-tema="claro"]</code> — 49 de 120 (os outros 71 são iguais nos dois temas)</caption>
+      <caption>Tokens sobrescritos em <code>html[data-tema="claro"]</code> — 49 de 121 (os outros 72 são iguais nos dois temas)</caption>
       <thead><tr><th>Token</th><th>Escuro (<code>:root</code>, padrão)</th><th>Claro (<code>[data-tema="claro"]</code>)</th><th>Uso</th></tr></thead>
       <tbody>
         <tr><td class="ds-token">--cor-fundo</td><td class="num">#12100d</td><td class="num">#ece3d0</td><td class="mut">Fundo do app</td></tr>
@@ -2594,19 +2868,47 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
   </div>
 
 
+    <h3 class="ds-sub" id="tokens-conta-membros">2.16 · Tokens de Sua conta e membros — 1 novo (C59)</h3>
+  <p class="ds-p">Sua conta e membros (M2) acrescentou <b>1 token</b> — a largura do cartão de <code>CM-01</code> <code>(--largura-conta-ampla: 980px)</code>: CM-01 tem 4 blocos novos (e-mail, como entra, senha, sair) + perigo; os <code>600 px (--largura-conta-cartao)</code> (E2) ficam só para <code>CM-02/SC-02</code>. Com 980 px a grade de 2 colunas abre em ≥ 900 px com 32 px de gutter. Os <b>120 tokens anteriores</b> (100 do DS + 10 do Auth v2 + 1 da exclusão de conta + 1 do convite + 8 da landing) foram <b>herdados</b> sem mudança; o token novo não tem sobrescrita no claro (medida, não cor). <b>Os 5 tokens <code>--og-*</code> do cartão OG (C65) vivem SÓ no escopo <code>.ms-og</code></b> (<code>--og-fundo</code>, <code>--og-halo</code>, <code>--og-linha</code>, <code>--og-tinta</code>, <code>--og-primaria</code>) e <b>não entram no tema do app</b>: o cartão é uma peça única escura de compartilhamento, não uma tela — ver a nota em C65.</p>
+  <div class="ds-tabela-rolagem">
+    <table class="ds-tabela">
+      <caption>Token novo (1) — os demais 120 continuam idênticos aos do DS + Auth v2 + exclusão de conta + convite + landing</caption>
+      <thead><tr><th>Token</th><th>Escuro (<code>:root</code>)</th><th>Claro (<code>[data-tema="claro"]</code>)</th><th>Uso</th></tr></thead>
+      <tbody>
+        <tr><td><span class="ds-token">--largura-conta-ampla</span></td><td class="num">980px</td><td class="num">980px</td><td class="mut">C59 · largura máxima do cartão de CM-01 (em ≥ 720 com superfície/borda/sombra; em ≥ 900 a grade de 2 colunas abre); 600 px continua em CM-02/SC-02; não muda com o tema</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="ds-sub">2.17 · Tokens locais do cartão OG — escopo <code>.ms-og</code> (5, fora do tema)</h3>
+  <p class="ds-p">O cartão OG 1200×630 (C65) define <b>5 tokens no escopo <code>.ms-og</code></b> — o único bloco de cor do cartão. Eles <b>não</b> entram no <code>:root</code> (não contam nos 121) nem têm sobrescrita no claro: a peça é escura por contrato (M1 §8) e não segue o tema do app.</p>
+  <div class="ds-tabela-rolagem">
+    <table class="ds-tabela">
+      <caption>Tokens do escopo <code>.ms-og</code> (5) — fora do tema do app; não entram no <code>:root</code></caption>
+      <thead><tr><th>Token</th><th>Valor</th><th>Uso</th></tr></thead>
+      <tbody>
+        <tr><td><span class="ds-token">--og-fundo</span></td><td class="num">#12100d</td><td class="mut">C65 · fundo do cartão (tema escuro «Vela e tinta»)</td></tr>
+        <tr><td><span class="ds-token">--og-halo</span></td><td class="num">#2a2116</td><td class="mut">C65 · parada do halo radial atrás do símbolo</td></tr>
+        <tr><td><span class="ds-token">--og-linha</span></td><td class="num">#3d362c</td><td class="mut">C65 · moldura fina a 40 px da borda</td></tr>
+        <tr><td><span class="ds-token">--og-tinta</span></td><td class="num">#f3e9d4</td><td class="mut">C65 · wordmark «Mestral RPG»</td></tr>
+        <tr><td><span class="ds-token">--og-primaria</span></td><td class="num">#f0b24a</td><td class="mut">C65 · traço do símbolo <code>#i-dado</code> (e <code>drop-shadow</code>)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
   <h2 id="contraste-t">3 · Contraste AA — medido, não estimado</h2>
   <p class="ds-p"><b>Como foi medido:</b> cada linha tem uma amostra renderizada com as duas cores reais (<code>color</code> e <code>background-color</code> computados pelo navegador). O JS desta página lê <code>getComputedStyle</code> dessa amostra, aplica a fórmula de luminância relativa da WCAG 2.x (sRGB) e escreve a razão e o veredito na tabela ao abrir. Os valores abaixo já foram conferidos numa medição real (Chrome headless 158, 1440×1000) e são recalculados a cada carregamento. Limites: <b>4,5:1 para texto</b> (3:1 para texto grande ≥ 24 px ou ≥ 19 px negrito) e <b>3:1 para componentes e estados de UI</b> (borda de campo, anel de foco, borda de alerta, indicador de aba).</p>
   <div class="ds-resumo" aria-label="Resumo da medição de contraste">
     <div><span>Escuro · menor razão de texto (AA)</span><b id="resumo-min-texto-escuro">4,68</b></div>
     <div><span>Escuro · menor razão de UI</span><b id="resumo-min-ui-escuro">3,17</b></div>
-    <div><span>Escuro · pares medidos</span><b id="resumo-total-pares-escuro">77</b></div>
+    <div><span>Escuro · pares medidos</span><b id="resumo-total-pares-escuro">88</b></div>
     <div><span>Escuro · falhas</span><b id="resumo-falhas-escuro">0</b></div>
     <div><span>Claro · menor razão de texto (AA)</span><b id="resumo-min-texto-claro">4,88</b></div>
     <div><span>Claro · menor razão de UI</span><b id="resumo-min-ui-claro">3,27</b></div>
-    <div><span>Claro · pares medidos</span><b id="resumo-total-pares-claro">77</b></div>
+    <div><span>Claro · pares medidos</span><b id="resumo-total-pares-claro">88</b></div>
     <div><span>Claro · falhas</span><b id="resumo-falhas-claro">0</b></div>
   </div>
-  <p class="ds-p" style="font-size:var(--t-sm)">O JS mede a tabela <b>duas vezes</b> no carregamento: com a página no escuro e com <code>data-tema="claro"</code> (e devolve o tema escolhido pelo usuário em seguida). No <b>escuro</b>, o menor par de texto é <b>texto terciário sobre S3</b> (4,68:1) e o menor de UI é a <b>borda da caixa de consequência sobre fundo de erro</b> e a <b>borda do selo de sucesso sobre fundo de sucesso</b> (3,17:1). No <b>claro</b>, o menor par de texto é o <b>[Revogar] contorno em hover sobre fundo de erro</b> (4,88:1 — <code>--cor-destrutivo-borda</code> sobre <code>--cor-erro-fundo</code>) e o menor de UI continua o <b>divisor forte sobre fundo</b> (3,27:1); o texto desabilitado continua isento (3,35:1 sobre S2 e 2,70:1 sobre o fundo do select travado). Os dois temas têm <b>77 pares, 0 falhas</b>: os 75 anteriores + 1 de texto e 1 de UI da landing (C51–C58). Os pares que o convite reusa — <code>--cor-borda-campo</code>/S1 (que já mede a borda tracejada do selo Pendente e a do [Cancelar]), <code>--cor-destrutivo-borda</code>/S1 no limite de UI (borda do [Revogar]), <code>--cor-erro</code>/erro-fundo, <code>--cor-texto</code>/erro-fundo, <code>--cor-aviso</code>/aviso-fundo, <code>--cor-info</code>/info-fundo, <code>--cor-sucesso</code>/sucesso-fundo, <code>--cor-texto</code>/primária-suave e o trio do botão destrutivo — já estavam nas linhas acima e não foram duplicados.</p>
+  <p class="ds-p" style="font-size:var(--t-sm)">O JS mede a tabela <b>duas vezes</b> no carregamento: com a página no escuro e com <code>data-tema="claro"</code> (e devolve o tema escolhido pelo usuário em seguida). No <b>escuro</b>, o menor par de texto é <b>texto terciário sobre S3</b> (4,68:1) e o menor de UI é a <b>borda da caixa de consequência sobre fundo de erro</b> e a <b>borda do selo de sucesso sobre fundo de sucesso</b> (3,17:1). No <b>claro</b>, o menor par de texto é o <b>[Revogar] contorno em hover sobre fundo de erro</b> (4,88:1 — <code>--cor-destrutivo-borda</code> sobre <code>--cor-erro-fundo</code>) e o menor de UI continua o <b>divisor forte sobre fundo</b> (3,27:1); o texto desabilitado continua isento (3,35:1 sobre S2 e 2,70:1 sobre o fundo do select travado). Os dois temas têm <b>88 pares, 0 falhas</b>: os 77 anteriores + 11 novos de Sua conta e membros (M2, C59–C65) — 4 de texto ([Remover da mesa] cheio 5,93/5,93; [Remover] contorno sobre cartão 6,68/5,45; confirmação destrutiva sobre fundo de erro 14,03/14,45; transferir sobre S2 13,01/17,14) e 7 de UI ([Sair da campanha] sobre fundo 7,25/4,65; selo Mestre texto 6,97/5,33 e borda isenta; selo Jogador 8,85/9,77; sessão título 10,21/6,25 e corpo 13,31/14,91; checkbox marca 9,32/5,99), todos ≥ o limite nos dois temas. Os pares que Sua conta e membros reusa — <code>--cor-borda-campo</code>/S1 (borda da marca do checkbox e [Cancelar]), <code>--cor-destrutivo-borda</code>/S1 no limite de UI (borda do [Remover]), <code>--cor-erro</code>/erro-fundo, <code>--cor-texto</code>/erro-fundo, <code>--cor-aviso</code>/aviso-fundo, <code>--cor-info</code>/info-fundo, <code>--cor-sucesso</code>/sucesso-fundo, <code>--cor-texto</code>/primária-suave e o trio do botão destrutivo — já estavam nas linhas acima e não foram duplicados; e, com o M2, o menor texto do claro passa a ser o <b>[Sair da campanha] contorno sobre fundo (4,65:1)</b>, acima do [Revogar] em hover (4,88:1).</p>
 
   <h3 class="ds-sub">3.1 · Texto (limite 4,5:1)</h3>
   <div class="ds-tabela-rolagem">
@@ -2664,6 +2966,10 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
         <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-destrutivo-borda);background:var(--cor-erro-fundo)">Aa</span>[Revogar] contorno em hover sobre fundo de erro (C46)</td><td class="ds-col-token"><code>--cor-destrutivo-borda</code> / <code>--cor-erro-fundo</code></td><td class="num" data-razao="escuro">6,50</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">4,88</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
         <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-info);background:var(--cor-superficie-1)">Aa</span>Título do aviso de sessão sobre cartão (S1) (C49)</td><td class="ds-col-token"><code>--cor-info</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">11,05</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">6,76</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
         <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-erro);background:var(--cor-superficie-1)">Aa</span>Mensagem de erro do campo sobre o cartão do formulário (S1) (C43)</td><td class="ds-col-token"><code>--cor-erro</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">8,68</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">6,95</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+              <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-sobre-destrutivo);background:var(--cor-destrutivo)">Aa</span>Texto sobre [Remover da mesa] cheio — segundo toque da confirmação (C62)</td><td class="ds-col-token"><code>--cor-texto-sobre-destrutivo</code> / <code>--cor-destrutivo</code></td><td class="num" data-razao="escuro">5,93</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">5,93</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+              <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-destrutivo-borda);background:var(--cor-superficie-1)">Aa</span>[Remover] contorno: texto e borda sobre cartão (S1) (C61)</td><td class="ds-col-token"><code>--cor-destrutivo-borda</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">6,68</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">5,45</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+              <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-erro-fundo)">Aa</span>Confirmação destrutiva: consequência sobre fundo de erro (C62)</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-erro-fundo</code></td><td class="num" data-razao="escuro">14,03</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">14,45</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+              <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-superficie-2)">Aa</span>Transferir mestre: consequência sobre campo (S2) (C62)</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">13,01</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">17,14</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
 </tbody>
     </table>
   </div>
@@ -2699,6 +3005,13 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
         <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-borda-campo);background:var(--cor-sucesso-fundo)">Aa</span>Borda do [Enviar outro convite] secundário sobre fundo de sucesso (C44)</td><td class="ds-col-token"><code>--cor-borda-campo</code> / <code>--cor-sucesso-fundo</code></td><td class="num" data-razao="escuro">3,75</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">4,82</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
         <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-primaria-hover);background:var(--cor-superficie-1)">Aa</span>Link do rodapé em hover sobre cartão/S1 — landing (C56)</td><td class="ds-col-token"><code>--cor-primaria-hover</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">10,88</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">7,75</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
         <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-borda-campo);background:var(--cor-fundo)">Aa</span>Borda do secundário sobre fundo — CTA de contorno da landing (C52/C55/C57)</td><td class="ds-col-token"><code>--cor-borda-campo</code> / <code>--cor-fundo</code></td><td class="num" data-razao="escuro">4,60</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">4,38</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-destrutivo-borda);background:var(--cor-fundo)">Aa</span>[Sair da campanha] contorno sobre fundo — último controle da tela (jogador) (C63)</td><td class="ds-col-token"><code>--cor-destrutivo-borda</code> / <code>--cor-fundo</code></td><td class="num" data-razao="escuro">7,25</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">4,65</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-primaria);background:var(--cor-primaria-suave)">Aa</span>Selo «Mestre»: palavra e borda sobre primária suave (C60)</td><td class="ds-col-token"><code>--cor-primaria</code> / <code>--cor-primaria-suave</code></td><td class="num" data-razao="escuro">6,97</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓</span></td><td class="num" data-razao="claro">5,33</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="3" data-isento><td><span class="ds-amostra" style="color:var(--cor-primaria);background:var(--cor-primaria-suave)">Aa</span>Borda do selo «Mestre» sobre primária suave — o limite de texto acima já mede o par (C60)</td><td class="ds-col-token"><code>--cor-primaria</code> / <code>--cor-primaria-suave</code></td><td class="num" data-razao="escuro">6,97</td><td><span class="ds-veredito isento" data-veredito="escuro">isento</span></td><td class="num" data-razao="claro">5,33</td><td><span class="ds-veredito isento" data-veredito="claro">isento</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-2);background:var(--cor-superficie-1)">Aa</span>Selo «Jogador» neutro: palavra sobre cartão (S1) (C60)</td><td class="ds-col-token"><code>--cor-texto-2</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">8,85</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">9,77</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-info);background:var(--cor-info-fundo)">Aa</span>Título «Sua sessão expirou.» sobre fundo de informação (C64)</td><td class="ds-col-token"><code>--cor-info</code> / <code>--cor-info-fundo</code></td><td class="num" data-razao="escuro">10,21</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">6,25</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-info-fundo)">Aa</span>Corpo do aviso de sessão sobre fundo de informação (C64)</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-info-fundo</code></td><td class="num" data-razao="escuro">13,31</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">14,91</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-primaria);background:var(--cor-superficie-1)">Aa</span>Marca marcada do checkbox de transferência sobre cartão (S1) (C62)</td><td class="ds-col-token"><code>--cor-primaria</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">9,32</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓ (AAA)</span></td><td class="num" data-razao="claro">5,99</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
 </tbody>
     </table>
   </div>
@@ -2708,13 +3021,13 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 <!-- ============================================================ 4 · ALVOS -->
 <section id="alvos" class="ds-secao" aria-labelledby="alvos-t">
   <h2 id="alvos-t">4 · Alvos ≥ 44 × 44 px — medidos nos componentes reais</h2>
-  <p class="ds-p"><b>Como foi medido:</b> o JS localiza o exemplo vivo de cada componente nesta página (<code>[data-medir]</code>), lê <code>getBoundingClientRect()</code> e escreve largura × altura e o lado menor na tabela. O mínimo é <code>--alvo-min: 44px</code>; no celular, ações primárias, campos e abas usam 48–56 px. Alvos vizinhos ficam a ≥ 8 px (<code>--esp-2</code>). A medição é feita <b>nos dois temas</b> (escuro e claro): os tamanhos não mudam com a paleta e as duas colunas do resumo registram o mesmo mínimo. Medido em 1440×1000; no celular (360) o dock continua com 5 × 72 px e o resto não encolhe abaixo de 44. Desde o convite (C42–C50) a tabela tem <b>48 componentes</b>: os 42 anteriores + 6 da landing (C51 marca e tema; C52 [Criar conta] e [Entrar]; C56 link legal do rodapé; C57 [Tentar de novo] da faixa).</p>
+  <p class="ds-p"><b>Como foi medido:</b> o JS localiza o exemplo vivo de cada componente nesta página (<code>[data-medir]</code>), lê <code>getBoundingClientRect()</code> e escreve largura × altura e o lado menor na tabela. O mínimo é <code>--alvo-min: 44px</code>; no celular, ações primárias, campos e abas usam 48–56 px. Alvos vizinhos ficam a ≥ 8 px (<code>--esp-2</code>). A medição é feita <b>nos dois temas</b> (escuro e claro): os tamanhos não mudam com a paleta e as duas colunas do resumo registram o mesmo mínimo. Medido em 1440×1000; no celular (360) o dock continua com 5 × 72 px e o resto não encolhe abaixo de 44. Desde Sua conta e membros (M2, C59–C65) a tabela tem <b>59 componentes</b>: os 48 anteriores + 11 do M2 (C59 [Trocar senha] e [Sair]; C61 [Transferir mestre] e [Remover]; C62 [Cancelar] (remover) 44, [Remover da mesa] 48, checkbox «Sair depois» (rótulo inteiro ≥ 52), [Cancelar] (transferir) 44 e [Transferir mestre] 48; C63 [Sair da campanha] 48 e [Abrir Ajustes] 48).</p>
   <div class="ds-resumo" aria-label="Resumo da medição de alvos">
     <div><span>Escuro · menor lado</span><b id="resumo-alvo-min-escuro">44</b></div>
-    <div><span>Escuro · medidos</span><b id="resumo-alvo-total-escuro">42</b></div>
+    <div><span>Escuro · medidos</span><b id="resumo-alvo-total-escuro">59</b></div>
     <div><span>Escuro · abaixo de 44 px</span><b id="resumo-alvo-falhas-escuro">0</b></div>
     <div><span>Claro · menor lado</span><b id="resumo-alvo-min-claro">44</b></div>
-    <div><span>Claro · medidos</span><b id="resumo-alvo-total-claro">42</b></div>
+    <div><span>Claro · medidos</span><b id="resumo-alvo-total-claro">59</b></div>
     <div><span>Claro · abaixo de 44 px</span><b id="resumo-alvo-falhas-claro">0</b></div>
   </div>
   <div class="ds-tabela-rolagem">
@@ -2769,6 +3082,17 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
         <tr data-alvo-linha="landing-cta-secundario"><td>CTA secundário da landing (48)</td><td class="mut">C52 · «Entrar» (herói e fecho)</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
         <tr data-alvo-linha="landing-link-rodape"><td>Link legal do rodapé (≥ 44)</td><td class="mut">C56 · «Licença e créditos»</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
         <tr data-alvo-linha="landing-tentar"><td>«Tentar de novo» da faixa de erro (48)</td><td class="mut">C57 · faixa erro</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c59-trocar-senha"><td>«Trocar senha» da seção (48)</td><td class="mut">C59 · «Senha» carga principal (e [Definir senha] só-Google)</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c59-sair"><td>«Sair» da seção (48)</td><td class="mut">C59 · bloco «Sair» (não é o [Sair da campanha] de C63)</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c61-transferir"><td>«Transferir mestre» da linha (48)</td><td class="mut">C61 · na linha do jogador — lado a lado com [Remover] em 360</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c61-remover"><td>«Remover» da linha (48)</td><td class="mut">C61 · contorno destrutivo na linha do jogador</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c62-cancelar"><td>«Cancelar» da confirmação</td><td class="mut">C62 · 44, foco inicial (botão completo em 360)</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c62-remover-mesa"><td>«Remover da mesa» (48)</td><td class="mut">C62 · destrutivo cheio, variante --destrutivo</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c62-transferir-mestre"><td>«Transferir mestre» (48)</td><td class="mut">C62 · primário 48, variante --transferir (após o checkbox)</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c62-checkbox-sair"><td>Rótulo do checkbox «Sair depois» (≥ 52)</td><td class="mut">C62 · label inteiro — marca 22 px é decoração</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c62-cancelar-transferir"><td>«Cancelar» da transferência</td><td class="mut">C62 · 44, foco inicial — antes do checkbox na ordem do DOM</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c63-sair-campanha"><td>«Sair da campanha» (48)</td><td class="mut">C63 · contorno destrutivo, último controle da tela</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c63-abrir-ajustes"><td>«Abrir Ajustes» (48)</td><td class="mut">C63 · mestre único — link secundário para /campanha/ajustes</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
 </tbody>
     </table>
   </div>
@@ -2777,9 +3101,10 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 
 <!-- ============================================================ 5 · COMPONENTES -->
 <section id="componentes" class="ds-secao" aria-labelledby="componentes-t">
-  <h2 id="componentes-t">5 · Componentes — <span data-total-componentes>57</span> fichas com todos os estados</h2>
+  <h2 id="componentes-t">5 · Componentes — <span data-total-componentes>64</span> fichas com todos os estados</h2>
   <p class="ds-p">Cada ficha traz três coisas: <b>palco de estados</b> (normal · hover · focus-visible · pressionado · desabilitado · carregando · erro · vazio — os que existem para aquele componente), <b>exemplo vivo</b> para testar com mouse e teclado, e <b>anatomia</b> (estrutura, <code>aria</code>, foco, teclado e consumo). O palco usa <code>--cor-fundo</code>, o mesmo fundo do app.</p>
   <p class="ds-p" style="font-size:var(--t-sm)"><b>Convenção de estado:</b> <code>.is-hover</code>, <code>.is-foco</code>, <code>.is-pressionado</code>, <code>.is-desabilitado</code>, <code>.is-carregando</code>, <code>.is-ativa</code> existem <b>só para congelar o estado neste documento</b> — a regra CSS é a mesma dos pseudo-estados reais (<code>:hover</code>, <code>:focus-visible</code>, <code>:active</code>). Em produção o estado vem de pseudo-classe + <code>disabled</code>/<code>aria-*</code>. Nada depende de hover: todo controle abre por clique, toque, Enter ou Espaço.</p>
+  <p class="ds-p" style="font-size:var(--t-sm)">As fichas <b>C59–C65</b> (Sua conta e membros — M2) seguem a mesma convenção: palcos nos <b>dois temas</b> (escuro/claro, 360 e ≥ 720) e anatomia com estrutura, <code>aria</code>/teclado, tokens/contraste e consumo. Os 5 tokens <code>--og-*</code> do cartão OG (C65) ficam <b>só no escopo <code>.ms-og</code></b> — não entram no <code>:root</code> (ver 2.17 e a anatomia do C65).</p>
 
 <!-- C1 ------------------------------------------------------------------ -->
 <article class="ds-comp" id="c1" aria-labelledby="c1-t">
@@ -7150,6 +7475,623 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
   &lt;p class="ms-land-boot__status" role="status"&gt;Abrindo o Mestral…&lt;/p&gt;
 &lt;/div&gt;</code></pre></div><div><h4>ARIA</h4><ul><li><code>aria-busy="true"</code> no bloco; <code>role="status"</code> só na mensagem; o lockup é <code>aria-hidden</code>.</li><li><b>Sem</b> botão, campo, <code>role="dialog"</code> ou armadilha de foco — <b>sem</b> h1/hero/CTA (nenhum frame da landing durante o boot: LA-12).</li><li>Reusa o lockup do C23 (<code>.ms-marca</code>, símbolo 96 + «Mestral» 34), mas <b>não é o splash</b>: o splash é camada irmã do app, 1×/sessão, ≤ 1,2 s.</li></ul></div><div><h4>Foco e teclado</h4><ul><li>Não há nada tabulável neste estado (o <code>body</code> é o <code>activeElement</code>); a espera é anunciada só pela mensagem de status.</li><li>Acima de 10 s sem resposta, o boot vira o erro de C57 (faixa erro + [Tentar de novo]) — nunca spinner infinito (LA-15).</li></ul></div><div><h4>Consumo</h4><ul><li>Classes: <code>.ms-land-boot</code>, <code>__status</code> + C23 <code>.ms-marca</code>, <code>.ms-marca__simbolo</code>, <code>.ms-marca__nome</code>.</li><li>Tokens: <code>--splash-simbolo</code> (96), <code>--t-3xl</code> (34), <code>--cor-fundo</code>, <code>--cor-texto-2</code>; animação <code>ms-land-boot-marca</code> desligada em <code>prefers-reduced-motion</code>.</li></ul></div></div></details>
 </article>
+<!-- ============================================================ C59…C65 · SUA CONTA E MEMBROS (M2) ============================================================ -->
+<!-- C59 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c59" aria-labelledby="c59-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C59</p>
+    <h3 id="c59-t">Seção «Sua conta»</h3>
+    <p class="ds-comp__desc">Deriva C33: a <b>casa ampliada</b> da conta — cabeça (<code>kicker</code> «Sua conta» + <code>h1</code>), identidade (avatar de iniciais + nome), <b>«Seu e-mail» somente leitura</b>, «Como você entra» (3 frases), «Senha» ([Trocar senha] / [Definir senha] / só o texto), «Sair», perigo (C34) e rodapé legal. O e-mail é <b>texto em caixa recolhida</b> (<code>&lt;p data-readonly="true"&gt;</code> em <code>--fonte-dado</code>) — nunca <code>&lt;input&gt;</code>. Abaixo de 900 px: <b>coluna única</b>; em ≥ 900: <b>2 colunas</b> — col. 1 identidade + e-mail; col. 2 como entra + senha + sair; o <b>perigo (C34) vem depois, no fim</b>. Token novo <code>--largura-conta-ampla: 980px</code>; o <code>600px</code> (<code>--largura-conta-cartao</code>, C33) fica só para CM-02/SC-02. O <code>h1</code> existe em <b>todos</b> os estados (inclusive carregando/erro) — foco inicial sempre no <code>h1</code>.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C59 · escuro · 360 — e-mail somente leitura, como você entra, senha e sair em coluna">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · 360 — e-mail somente leitura, «Como você entra», «Senha» e «Sair»</span>
+      <div class="ms-auth ms-conta ms-conta--ampla">
+        <header class="ms-auth-topo"><a class="ms-auth-topo__marca" href="/" aria-label="Mestral — início"><svg class="ms-auth-topo__simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg><span class="ms-auth-topo__nome">Mestral</span></a><button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Mudar para o tema claro"><svg class="ms-icone" aria-hidden="true"><use href="#i-sol"/></svg></button></header>
+        <main class="ms-auth__principal">
+          <div class="ms-auth__cartao ms-conta__cartao">
+            <span class="ms-auth__marca"><svg class="ms-auth__marca-simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg><span class="ms-auth__marca-nome">Mestral</span></span>
+            <a class="ms-btn-link ms-conta__voltar" href="/campanhas"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"/></svg> Minhas campanhas</a>
+            <div class="ms-conta-grade">
+              <div class="ms-conta-grade__col">
+                <div class="ms-conta__cabeca"><p class="ms-auth__kicker">Sua conta</p><h1 class="ms-auth__titulo" tabindex="-1">Sua conta</h1></div>
+                <div class="ms-conta-id"><span class="ms-conta-id__avatar" aria-hidden="true">L</span><div><p class="ms-conta-id__nome">Léo Andrade</p></div></div>
+                <section class="ms-conta-sec" aria-labelledby="c59-email-1">
+                  <h2 class="ms-conta-sec__titulo" id="c59-email-1">Seu e-mail</h2>
+                  <p class="ms-conta__email" data-readonly="true">leo.andrade@exemplo.com.br</p>
+                  <p class="ms-nota">Ainda não dá para trocar o e-mail aqui.</p>
+                </section>
+              </div>
+              <div class="ms-conta-grade__col">
+                <section class="ms-conta-sec" aria-labelledby="c59-como-1">
+                  <h2 class="ms-conta-sec__titulo" id="c59-como-1">Como você entra</h2>
+                  <p class="ms-conta-sec__texto">Você entra com e-mail e senha e com o Google.</p>
+                </section>
+                <section class="ms-conta-sec" aria-labelledby="c59-senha-1">
+                  <h2 class="ms-conta-sec__titulo" id="c59-senha-1">Senha</h2>
+                  <p class="ms-conta-sec__texto">Para trocar a sua senha, confirme a atual e escolha a nova.</p>
+                  <div class="ms-conta-sec__acoes"><a class="ms-btn ms-btn--48 ms-btn--secundario" href="#c59" data-medir="c59-trocar-senha">Trocar senha</a></div>
+                </section>
+                <section class="ms-conta-sec" aria-labelledby="c59-sair-1">
+                  <h2 class="ms-conta-sec__titulo" id="c59-sair-1">Sair</h2>
+                  <p class="ms-conta-sec__texto">Você sai neste aparelho. O que estava guardado para ler offline é apagado.</p>
+                  <button type="button" class="ms-btn ms-btn--48 ms-btn--secundario" data-acao="sair-conta" data-medir="c59-sair">Sair</button>
+                </section>
+              </div>
+            </div>
+            <section class="ms-perigo" aria-labelledby="c59-perigo-1">
+              <h2 class="ms-perigo__titulo" id="c59-perigo-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-alerta"/></svg> Excluir minha conta</h2>
+              <p class="ms-perigo__texto">Apaga sua conta, seus personagens e o que você escreveu nas mesas. <b>Não tem volta.</b></p>
+              <a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--destrutivo" href="/conta/excluir">Excluir minha conta</a>
+              <p class="ms-perigo__nota">Antes de confirmar, mostramos exatamente o que é apagado e o que fica.</p>
+            </section>
+            <p class="ms-conta__rodape"><span>Privacidade:</span><a class="ms-btn-link ms-btn-link--sm" href="/privacidade">Política de Privacidade</a><span aria-hidden="true">·</span><a class="ms-btn-link ms-btn-link--sm" href="/termos">Termos de Serviço</a></p>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C59 · claro · 1280 — cartão de 980 px, grade de 2 colunas, perigo no fim">
+    <div style="width:980px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · 1280 — cartão 980 px, grade de 2 colunas (≥ 900), perigo no fim</span>
+      <div class="ms-auth ms-conta ms-conta--ampla">
+        <main class="ms-auth__principal">
+          <div class="ms-auth__cartao ms-conta__cartao">
+            <span class="ms-auth__marca"><svg class="ms-auth__marca-simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg><span class="ms-auth__marca-nome">Mestral</span></span>
+            <a class="ms-btn-link ms-conta__voltar" href="/campanhas"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"/></svg> Minhas campanhas</a>
+            <div class="ms-conta-grade">
+              <div class="ms-conta-grade__col">
+                <div class="ms-conta__cabeca"><p class="ms-auth__kicker">Sua conta</p><h1 class="ms-auth__titulo" tabindex="-1">Sua conta</h1></div>
+                <div class="ms-conta-id"><span class="ms-conta-id__avatar" aria-hidden="true">L</span><div><p class="ms-conta-id__nome">Léo Andrade</p></div></div>
+                <section class="ms-conta-sec" aria-labelledby="c59-email-2">
+                  <h2 class="ms-conta-sec__titulo" id="c59-email-2">Seu e-mail</h2>
+                  <p class="ms-conta__email" data-readonly="true">leo.andrade@exemplo.com.br</p>
+                  <p class="ms-nota">Ainda não dá para trocar o e-mail aqui.</p>
+                </section>
+              </div>
+              <div class="ms-conta-grade__col">
+                <section class="ms-conta-sec" aria-labelledby="c59-como-2">
+                  <h2 class="ms-conta-sec__titulo" id="c59-como-2">Como você entra</h2>
+                  <p class="ms-conta-sec__texto">Você entra com e-mail e senha e com o Google.</p>
+                </section>
+                <section class="ms-conta-sec" aria-labelledby="c59-senha-2">
+                  <h2 class="ms-conta-sec__titulo" id="c59-senha-2">Senha</h2>
+                  <p class="ms-conta-sec__texto">Para trocar a sua senha, confirme a atual e escolha a nova.</p>
+                  <div class="ms-conta-sec__acoes"><a class="ms-btn ms-btn--48 ms-btn--secundario" href="#c59">Trocar senha</a></div>
+                </section>
+                <section class="ms-conta-sec" aria-labelledby="c59-sair-2">
+                  <h2 class="ms-conta-sec__titulo" id="c59-sair-2">Sair</h2>
+                  <p class="ms-conta-sec__texto">Você sai neste aparelho. O que estava guardado para ler offline é apagado.</p>
+                  <button type="button" class="ms-btn ms-btn--48 ms-btn--secundario" data-acao="sair-conta">Sair</button>
+                </section>
+              </div>
+            </div>
+            <section class="ms-perigo" aria-labelledby="c59-perigo-2">
+              <h2 class="ms-perigo__titulo" id="c59-perigo-2"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-alerta"/></svg> Excluir minha conta</h2>
+              <p class="ms-perigo__texto">Apaga sua conta, seus personagens e o que você escreveu nas mesas. <b>Não tem volta.</b></p>
+              <a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--destrutivo" href="/conta/excluir">Excluir minha conta</a>
+              <p class="ms-perigo__nota">Antes de confirmar, mostramos exatamente o que é apagado e o que fica.</p>
+            </section>
+            <p class="ms-conta__rodape"><span>Privacidade:</span><a class="ms-btn-link ms-btn-link--sm" href="/privacidade">Política de Privacidade</a><span aria-hidden="true">·</span><a class="ms-btn-link ms-btn-link--sm" href="/termos">Termos de Serviço</a></p>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C59 · escuro · carregando — esqueleto com texto visível em role=status">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · carregando — esqueleto + texto visível, o h1 continua (role=status)</span>
+      <div class="ms-auth ms-conta ms-conta--ampla">
+        <main class="ms-auth__principal">
+          <div class="ms-auth__cartao ms-conta__cartao">
+            <div class="ms-conta__cabeca"><p class="ms-auth__kicker">Sua conta</p><h1 class="ms-auth__titulo" tabindex="-1">Sua conta</h1></div>
+            <div class="ms-conta-esq" role="status" aria-busy="true">
+              <p class="ms-conta-esq__rot">Carregando sua conta</p>
+              <div class="ms-conta-esq__linha" aria-hidden="true"><span class="ms-esqueleto ms-conta-esq__bolha"></span><div style="flex:1 1 auto;display:flex;flex-direction:column;gap:8px"><span class="ms-esqueleto ms-esqueleto--texto" style="width:56%"></span><span class="ms-esqueleto ms-esqueleto--curto" style="width:34%"></span></div></div>
+              <span class="ms-esqueleto ms-conta-esq__bloco" aria-hidden="true"></span>
+              <span class="ms-esqueleto ms-conta-esq__bloco" aria-hidden="true"></span>
+              <span class="ms-esqueleto ms-esqueleto--texto" aria-hidden="true"></span>
+              <span class="ms-esqueleto ms-esqueleto--botao" aria-hidden="true"></span>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C59 · Seção «Sua conta»</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ms-auth ms-conta ms-conta--ampla"&gt;
+  &lt;header class="ms-auth-topo"&gt;…marca + BotaoTema…&lt;/header&gt;
+  &lt;main class="ms-auth__principal"&gt;
+    &lt;div class="ms-auth__cartao ms-conta__cartao"&gt;
+      &lt;span class="ms-auth__marca"&gt;…&lt;/span&gt;
+      &lt;a class="ms-btn-link ms-conta__voltar" href="/campanhas"&gt;← Minhas campanhas&lt;/a&gt;
+      &lt;div class="ms-conta-grade"&gt;
+        &lt;div class="ms-conta-grade__col"&gt;
+          &lt;div class="ms-conta__cabeca"&gt;
+            &lt;p class="ms-auth__kicker"&gt;Sua conta&lt;/p&gt;
+            &lt;h1 class="ms-auth__titulo" tabindex="-1"&gt;Sua conta&lt;/h1&gt;
+          &lt;/div&gt;
+          &lt;div class="ms-conta-id"&gt;
+            &lt;span class="ms-conta-id__avatar" aria-hidden="true"&gt;L&lt;/span&gt;
+            &lt;div&gt;&lt;p class="ms-conta-id__nome"&gt;Léo Andrade&lt;/p&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;section class="ms-conta-sec" aria-labelledby="t-email"&gt;
+            &lt;h2 class="ms-conta-sec__titulo" id="t-email"&gt;Seu e-mail&lt;/h2&gt;
+            &lt;p class="ms-conta__email" data-readonly="true"&gt;leo.andrade@exemplo.com.br&lt;/p&gt;
+            &lt;p class="ms-nota"&gt;Ainda não dá para trocar o e-mail aqui.&lt;/p&gt;
+          &lt;/section&gt;
+        &lt;/div&gt;
+        &lt;div class="ms-conta-grade__col"&gt;…Como você entra / Senha / Sair…&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;section class="ms-perigo" aria-labelledby="t-perigo"&gt;…C34…&lt;/section&gt;
+      &lt;p class="ms-conta__rodape"&gt;…links legais…&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/main&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul>
+        <li>O e-mail é <code>&lt;p data-readonly="true"&gt;</code> — nunca <code>&lt;input&gt;</code>; cada bloco é <code>&lt;section aria-labelledby&gt;</code> com <code>h2</code>.</li>
+        <li>Carregando: <b>esqueleto + texto visível «Carregando sua conta»</b> em <code>role="status"</code>, <code>aria-busy="true"</code>, o <code>h1</code> sempre presente (foco inicial no <code>h1</code>, inclusive erro/offline).</li>
+        <li>Ordem de Tab: marca → tema → [← Minhas campanhas] → [Trocar/Definir senha] → [Sair] → [Excluir minha conta] → [Política de Privacidade] → [Termos de Serviço].</li>
+        <li>Erro/offline: «Não consegui abrir sua conta» / «Abrir sua conta precisa de conexão.» + [Tentar de novo]; <code>429</code> desabilita o botão. O e-mail fica em <code>--fonte-dado</code> (leitura); o avatar é decorativo (<code>aria-hidden</code>).</li>
+      </ul></div>
+      <div><h4>Tokens e contraste</h4><ul>
+        <li><code>--largura-conta-ampla: 980px</code> <b>[novo]</b> — cartão de CM-01 (4 blocos + perigo); sem sobrescrita no claro (medida, não cor).</li>
+        <li><code>--cor-superficie-1</code> (cartão em ≥ 720, E2) · <code>--cor-linha</code> · <code>--cor-texto</code> / <code>-2</code> / <code>-3</code> · <code>--cor-primaria</code> + <code>--cor-primaria-suave</code> (kicker, avatar) · <code>--cor-destrutivo*</code> (perigo C34) · <code>--fonte-dado</code> (e-mail) · <code>--fonte-titulo</code> · <code>--t-lg</code>/<code>--t-2xl</code>/<code>--t-3xl</code> · <code>--esp-*</code> · <code>--lh-*</code>.</li>
+        <li><code>@container (min-width: 900px)</code> abre a grade de 2 colunas (<code>minmax(0,.9fr) minmax(0,1.1fr)</code>, gap 32); o <b>perigo nunca vai para a coluna 1</b> — fica depois da grade, no fim da leitura.</li>
+        <li>Contraste: kicker/âmeta sobre <code>--cor-superficie-1</code> (9,32 / 5,99 — par medido em §3); destrutivo do C34 (5,93 cheio / 6,68 contorno); e-mail em <code>--cor-texto</code> sobre a superfície do cartão (§3).</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-conta--ampla</code>, <code>.ms-conta-grade</code>, <code>.ms-conta-grade__col</code>, <code>.ms-conta__email</code>, <code>.ms-conta__rodapé</code> + <code>ms-conta-sec*</code> (C33) · <code>ms-perigo*</code> (C34) · <code>.ms-auth*</code> (C24) · <code>.ms-btn--48</code> (C1).</li>
+        <li>CSS de origem: <code>ux\22-conta-membros-ui\css\extensoes-conta-membros.css</code> (C59) sobre <code>ux\16</code> (C33/C34) + <code>ux\14</code> (C24).</li>
+        <li>Reuso obrigatório: C1 botão (48), C24 moldura, C33 identidade seções, C34 perigo, C30 botão-link (rodapé e voltar), C2 campo de senha fica em <code>/trocar-senha</code> (C26), não aqui.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C60 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c60" aria-labelledby="c60-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C60</p>
+    <h3 id="c60-t">Selo de papel</h3>
+    <p class="ds-comp__desc">Deriva C13 (<code>.ms-selo</code>): <b>Mestre</b> = fundo <code>--cor-primaria-suave</code>, borda e texto <code>--cor-primaria</code>; <b>Jogador</b> = neutro (<code>--cor-linha-forte</code> / <code>--cor-texto-2</code>). <b>Palavra + cor; nunca só cor.</b> Nas linhas (C61), <b>só o mestre leva selo</b> — o papel do jogador já está em palavra na meta («Jogador · desde …»). Variante <code>.ms-papel--arquivada</code> (DM-07 / MC-58): selo «Arquivada» em palavra, neutro, para a mesa arquivada — o texto e a palavra nunca dependem só da cor.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C60 · escuro —selos «Mestre» e «Jogador»">
+    <div style="width:420px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · «Mestre» âmbar suave · «Jogador» neutro</span>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <span class="ms-selo ms-papel ms-papel--mestre">Mestre</span>
+        <span class="ms-selo ms-papel ms-papel--jogador">Jogador</span>
+        <span class="ms-membro__meta" style="margin:0">Jogador · desde 14/12/2026</span>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C60 · claro — selos «Mestre» e «Jogador»">
+    <div style="width:420px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · os mesmos tokens, sobrescritos</span>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <span class="ms-selo ms-papel ms-papel--mestre">Mestre</span>
+        <span class="ms-selo ms-papel ms-papel--jogador">Jogador</span>
+        <span class="ms-membro__meta" style="margin:0">Jogador · desde 14/12/2026</span>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C60 · Selo de papel</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;span class="ms-selo ms-papel ms-papel--mestre"&gt;Mestre&lt;/span&gt;
+&lt;span class="ms-selo ms-papel ms-papel--jogador"&gt;Jogador&lt;/span&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul>
+        <li>Texto visível «Mestre»/«Jogador» é o próprio nome acessível (sem <code>aria-label</code>, sem função interativa; não é foco).</li>
+        <li>Palavra + cor — nunca só cor. Nas linhas de C61, o selo «Mestre» reforça a meta «Mestre · desde …»; só o mestre leva selo.</li>
+      </ul></div>
+      <div><h4>Tokens e contraste</h4><ul>
+        <li>Mestre: fundo <code>--cor-primaria-suave</code>, borda/texto <code>--cor-primaria</code> — <b>6,97:1 escuro / 5,33:1 claro</b> (texto, §3; a borda mede o mesmo par como UI isenta 3:1).</li>
+        <li>Jogador: <code>--cor-texto-2</code> sobre <code>--cor-superficie-1</code> — <b>8,85 / 9,77</b> (par novo em §3 como selo neutro do C60).</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-selo ms-papel</code> + <code>--mestre</code> / <code>--jogador</code> (C13).</li>
+        <li>CSS de origem: <code>ux\22-conta-membros-ui\css\extensoes-conta-membros.css</code> (C60) — só o modificador de papel sobre o C13.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C61 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c61" aria-labelledby="c61-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C61</p>
+    <h3 id="c61-t">Linha de membro</h3>
+    <p class="ds-comp__desc">Um <code>&lt;li&gt;</code> por membro em <code>&lt;ul class="ms-membros" aria-label="Membros da mesa"&gt;</code>: avatar de iniciais (decorativo) + nome (+ «(você)») + meta «Mestre/Jogador · desde dd/mm/aaaa» + selo «Mestre» (C60, só no mestre) + personagens («Personagem: Lira» / «Personagens: Tomo e Yara» — some quando não há) + ações do mestre na linha do jogador: <b>[Transferir mestre]</b> (secundário 48) e <b>[Remover]</b> (contorno destrutivo 48). <b>360:</b> tudo empilhado, botões lado a lado e flexíveis. <b>≥ 720:</b> ações à direita, à altura do nome. O mestre <b>nunca tem [Remover] de si</b>. Estados: carregando (esqueleto + texto visível), erro de carga, vazio (0 jogadores → C16), offline (lista guardada, ações desabilitadas).</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C61 · escuro · 360 — mestre (você), jogador com personagem e sem personagem">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · 360 — mestre (você) · jogador com/sem personagem · botões lado a lado</span>
+      <ul class="ms-membros" aria-label="Membros da mesa" style="width:336px;max-width:100%;margin-top:6px">
+        <li class="ms-membro" data-membro="leo" data-papel="gm"><div class="ms-membro__topo"><span class="ms-membro__avatar" aria-hidden="true">L</span><div class="ms-membro__quem"><p class="ms-membro__nome">Léo Andrade (você)</p><p class="ms-membro__meta">Mestre · desde 12/12/2026</p></div><span class="ms-selo ms-papel ms-papel--mestre">Mestre</span></div></li>
+        <li class="ms-membro" data-membro="marina" data-papel="player"><div class="ms-membro__topo"><span class="ms-membro__avatar" aria-hidden="true">M</span><div class="ms-membro__quem"><p class="ms-membro__nome">Marina Costa</p><p class="ms-membro__meta">Jogador · desde 14/12/2026</p></div></div><p class="ms-membro__personagens">Personagem: Lira</p><div class="ms-membro__acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" aria-label="Transferir mestre para Marina Costa" data-acao="transferir" data-membro="marina" data-medir="c61-transferir">Transferir mestre</button><button type="button" class="ms-btn ms-btn--perigo ms-btn--48" aria-label="Remover Marina Costa da mesa" data-acao="remover" data-membro="marina" data-medir="c61-remover">Remover</button></div></li>
+        <li class="ms-membro" data-membro="rui" data-papel="player"><div class="ms-membro__topo"><span class="ms-membro__avatar" aria-hidden="true">R</span><div class="ms-membro__quem"><p class="ms-membro__nome">Rui Alves</p><p class="ms-membro__meta">Jogador · desde 15/12/2026</p></div></div><div class="ms-membro__acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" aria-label="Transferir mestre para Rui Alves" data-acao="transferir" data-membro="rui">Transferir mestre</button><button type="button" class="ms-btn ms-btn--perigo ms-btn--48" aria-label="Remover Rui Alves da mesa" data-acao="remover" data-membro="rui">Remover</button></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C61 · escuro · carregando — 5 linhas-cartão de esqueleto">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · carregando — 5 linhas-cartão de esqueleto (role=status)</span>
+      <div class="ms-membros-esq" role="status" aria-busy="true" style="margin-top:6px"><p class="ms-membros-esq__texto">Carregando os membros</p><ul class="ms-membros-esq__lista" aria-hidden="true"><li class="ms-membro ms-membro--esq"><span class="ms-esqueleto ms-esqueleto--texto" style="width:46%"></span><span class="ms-esqueleto ms-esqueleto--curto" style="width:30%"></span></li><li class="ms-membro ms-membro--esq"><span class="ms-esqueleto ms-esqueleto--texto" style="width:46%"></span><span class="ms-esqueleto ms-esqueleto--curto" style="width:30%"></span></li><li class="ms-membro ms-membro--esq"><span class="ms-esqueleto ms-esqueleto--texto" style="width:46%"></span><span class="ms-esqueleto ms-esqueleto--curto" style="width:30%"></span></li><li class="ms-membro ms-membro--esq"><span class="ms-esqueleto ms-esqueleto--texto" style="width:46%"></span><span class="ms-esqueleto ms-esqueleto--curto" style="width:30%"></span></li><li class="ms-membro ms-membro--esq"><span class="ms-esqueleto ms-esqueleto--texto" style="width:46%"></span><span class="ms-esqueleto ms-esqueleto--curto" style="width:30%"></span></li></ul></div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C61 · escuro · vazio — convite para jogadores vazia">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · vazio — 0 jogadores: [Ir para Convites] (C16 + C7)</span>
+      <ul class="ms-membros" aria-label="Membros da mesa" style="width:336px;max-width:100%;margin-top:6px"><li class="ms-membro" data-membro="leo" data-papel="gm"><div class="ms-membro__topo"><span class="ms-membro__avatar" aria-hidden="true">L</span><div class="ms-membro__quem"><p class="ms-membro__nome">Léo Andrade (você)</p><p class="ms-membro__meta">Mestre · desde 12/12/2026</p></div><span class="ms-selo ms-papel ms-papel--mestre">Mestre</span></div></li></ul>
+      <div class="ms-cartao" style="margin-top:8px"><div class="ms-vazio ms-vazio--compacto"><span class="ms-vazio__icone" aria-hidden="true"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-mesa"/></svg></span><h3 class="ms-vazio__titulo">Convide seus jogadores para a mesa</h3><p class="ms-vazio__texto">O convite chega por e-mail e vale 7 dias. Quem aceita entra como Jogador.</p><button type="button" class="ms-btn ms-btn--primario ms-btn--48">Ir para Convites</button></div></div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C61 · claro · offline — banner de aviso, todas as ações desabilitadas">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · offline — última lista guardada, ações desabilitadas (banner C29 aviso)</span>
+      <div class="ms-alerta ms-alerta--aviso" role="status" style="margin-top:6px"><svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">Sem conexão: esta é a última lista guardada no aparelho. Remover, transferir e sair precisam de conexão.</p></div></div>
+      <ul class="ms-membros" aria-label="Membros da mesa" style="width:336px;max-width:100%;margin-top:8px">
+        <li class="ms-membro" data-membro="leo" data-papel="gm"><div class="ms-membro__topo"><span class="ms-membro__avatar" aria-hidden="true">L</span><div class="ms-membro__quem"><p class="ms-membro__nome">Léo Andrade (você)</p><p class="ms-membro__meta">Mestre · desde 12/12/2026</p></div><span class="ms-selo ms-papel ms-papel--mestre">Mestre</span></div></li>
+        <li class="ms-membro" data-membro="marina" data-papel="player"><div class="ms-membro__topo"><span class="ms-membro__avatar" aria-hidden="true">M</span><div class="ms-membro__quem"><p class="ms-membro__nome">Marina Costa</p><p class="ms-membro__meta">Jogador · desde 14/12/2026</p></div></div><p class="ms-membro__personagens">Personagem: Lira</p><div class="ms-membro__acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" aria-label="Transferir mestre para Marina Costa" data-acao="transferir" data-membro="marina" disabled>Transferir mestre</button><button type="button" class="ms-btn ms-btn--perigo ms-btn--48" aria-label="Remover Marina Costa da mesa" data-acao="remover" data-membro="marina" disabled>Remover</button></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C61 · claro · ≥ 720 — ações à direita, à altura do nome">
+    <div style="width:680px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · ≥ 720 — nome/meta à esquerda, ações à direita à altura do nome</span>
+      <ul class="ms-membros" aria-label="Membros da mesa" style="width:100%;margin-top:6px">
+        <li class="ms-membro" data-membro="marina" data-papel="player"><div class="ms-membro__topo"><span class="ms-membro__avatar" aria-hidden="true">M</span><div class="ms-membro__quem"><p class="ms-membro__nome">Marina Costa</p><p class="ms-membro__meta">Jogador · desde 14/12/2026</p></div></div><p class="ms-membro__personagens">Personagem: Lira</p><div class="ms-membro__acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" aria-label="Transferir mestre para Marina Costa" data-acao="transferir" data-membro="marina">Transferir mestre</button><button type="button" class="ms-btn ms-btn--perigo ms-btn--48" aria-label="Remover Marina Costa da mesa" data-acao="remover" data-membro="marina">Remover</button></div></li>
+        <li class="ms-membro" data-membro="bia" data-papel="player"><div class="ms-membro__topo"><span class="ms-membro__avatar" aria-hidden="true">B</span><div class="ms-membro__quem"><p class="ms-membro__nome">Bia Nunes</p><p class="ms-membro__meta">Jogador · desde 16/12/2026</p></div></div><p class="ms-membro__personagens">Personagens: Tomo e Yara</p><div class="ms-membro__acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" aria-label="Transferir mestre para Bia Nunes" data-acao="transferir" data-membro="bia">Transferir mestre</button><button type="button" class="ms-btn ms-btn--perigo ms-btn--48" aria-label="Remover Bia Nunes da mesa" data-acao="remover" data-membro="bia">Remover</button></div></li>
+      </ul>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C61 · Linha de membro</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;ul class="ms-membros" aria-label="Membros da mesa"&gt;
+  &lt;li class="ms-membro" data-membro="marina" data-papel="player"&gt;
+    &lt;div class="ms-membro__topo"&gt;
+      &lt;span class="ms-membro__avatar" aria-hidden="true"&gt;M&lt;/span&gt;
+      &lt;div class="ms-membro__quem"&gt;
+        &lt;p class="ms-membro__nome"&gt;Marina Costa&lt;/p&gt;
+        &lt;p class="ms-membro__meta"&gt;Jogador · desde 14/12/2026&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;p class="ms-membro__personagens"&gt;Personagem: Lira&lt;/p&gt;
+    &lt;div class="ms-membro__acoes"&gt;
+      &lt;button type="button" class="ms-btn ms-btn--secundario ms-btn--48"
+              aria-label="Transferir mestre para Marina Costa" data-acao="transferir"&gt;Transferir mestre&lt;/button&gt;
+      &lt;button type="button" class="ms-btn ms-btn--perigo ms-btn--48"
+              aria-label="Remover Marina Costa da mesa" data-acao="remover"&gt;Remover&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul>
+        <li><code>ul aria-label="Membros da mesa"</code>; o papel é dito em palavra na meta («Mestre · desde …» / «Jogador · desde …»); só o mestre leva o selo C60.</li>
+        <li>Botões com <code>aria-label</code> contextual que <b>começa pelo texto visível</b> (WCAG 2.5.3): «Transferir mestre para {nome}» / «Remover {nome} da mesa» — nunca só «Transferir»/«Remover».</li>
+        <li>O avatar é decorativo (<code>aria-hidden</code>). Ordem de Tab por linha: [Transferir mestre] → [Remover]; o mestre não tem botões.</li>
+        <li>Carregando: <code>.ms-membros-esq</code> com <code>role="status" aria-busy="true"</code>, texto «Carregando os membros» + 5 linhas-cartão <code>aria-hidden</code>. Vazio (0 jogadores): C7 + C16 <code>.ms-vazio--compacto</code>. Offline: banner C29 aviso <code>role="status"</code> + todas as ações <code>disabled</code>.</li>
+      </ul></div>
+      <div><h4>Tokens e contraste</h4><ul>
+        <li><code>--cor-superficie-1</code> (linha) · <code>--cor-linha</code> · <code>--cor-primaria*</code> (avatar 40 px; selo Mestre em <code>--cor-primaria-suave</code>) · <code>--cor-texto</code> / <code>-2</code> · <code>--fonte-titulo</code> · <code>--t-md</code>/<code>--t-sm</code> · <code>--esp-*</code> · <code>--raio-md</code>.</li>
+        <li>Contraste (§3): [Remover] contorno <code>--cor-destrutivo-borda</code>/S1 — 6,68 / 5,45; selo Mestre 6,97 / 5,33 (§3 linhas novas C60); nome/meta sobre S1 (14,41/16,15 · 8,85/9,77).</li>
+        <li><code>@container (min-width: 720px)</code> sobre <code>.ms-campanha</code>: grid <code>minmax(0,1fr) auto</code> — nome/meta/personagens à esquerda, ações à direita à altura do nome; a confirmação (C62) ocupa a linha inteira (<code>grid-column: 1 / -1</code>).</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-membros</code>, <code>.ms-membro</code>, <code>__topo</code>, <code>__avatar</code>, <code>__quem</code>, <code>__nome</code>, <code>__meta</code>, <code>__personagens</code>, <code>__acoes</code> + C13/C60 selo · C1 <code>--secundario</code>/<code>--perigo</code> 48 · C16 vazio · C17 esqueleto.</li>
+        <li>CSS de origem: <code>ux\22-conta-membros-ui\css\extensoes-conta-membros.css</code> (C61).</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C62 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c62" aria-labelledby="c62-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C62</p>
+    <h3 id="c62-t">Confirmação inline de membro</h3>
+    <p class="ds-comp__desc">Substitui os botões da linha (remover/transferir) ou o botão do bloco «Sair da campanha» — <b>sem modal</b> (ED-26): <code>role="group" aria-labelledby</code> → <code>h3</code> «Remover Marina Costa da mesa?». Ordem do DOM = visual: <code>h3</code> → parágrafos de consequência → (checkbox, só em transferir) → <b>[Cancelar]</b> → ação. <b>--destrutivo</b> (fundo <code>--cor-erro-fundo</code>, [Remover da mesa] destrutivo cheio 48) e <b>--transferir</b> (fundo <code>--cor-superficie-2</code>, borda tracejada, [Transferir mestre] primário 48, checkbox «Sair da mesa depois de transferir» — alvo = <code>label</code> inteiro, ≥ 52 px). O grupo mora <b>dentro do <code>&lt;li&gt;</code></b> (remover/transferir) ou <b>dentro do bloco «Sair da campanha»</b> (sair) — nunca em <code>&lt;dialog&gt;</code>, nunca <code>aria-modal</code>, nunca prender foco.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C62 · escuro · remover (destrutiva) — consequência, [Cancelar] antes da ação">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · remover (destrutiva) — foco inicial em [Cancelar]</span>
+      <div class="ms-memb-conf ms-memb-conf--destrutivo" role="group" aria-labelledby="c62-rem-1" style="margin-top:6px">
+        <h3 class="ms-memb-conf__titulo" id="c62-rem-1">Remover Marina Costa da mesa?</h3>
+        <p class="ms-memb-conf__texto">Marina Costa perde o acesso a esta mesa agora.</p>
+        <p class="ms-memb-conf__texto">O personagem Lira fica na mesa: você continua vendo a ficha e pode apagá-la em Ficha.</p>
+        <p class="ms-memb-conf__texto">As mensagens e rolagens que Marina Costa já mandou ficam no feed.</p>
+        <p class="ms-memb-conf__texto">Para voltar, só com um convite novo.</p>
+        <div class="ms-memb-conf__acoes">
+          <button type="button" class="ms-btn ms-btn--secundario is-foco" data-acao="cancelar" data-medir="c62-cancelar">Cancelar</button>
+          <button type="button" class="ms-btn ms-btn--destrutivo ms-btn--48" data-acao="confirmar-remover" data-medir="c62-remover-mesa">Remover da mesa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C62 · escuro · transferir — checkbox desmarcada, [Cancelar] antes da ação">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · transferir (checkbox desmarcada) — label inteiro é o alvo</span>
+      <div class="ms-memb-conf ms-memb-conf--transferir" role="group" aria-labelledby="c62-tra-1" style="margin-top:6px">
+        <h3 class="ms-memb-conf__titulo" id="c62-tra-1">Transferir mestre para Marina Costa?</h3>
+        <p class="ms-memb-conf__texto">Marina Costa passa a ser o mestre desta mesa e ganha as ações de mestre: convidar, remover e ajustes.</p>
+        <p class="ms-memb-conf__texto">Você passa a ser jogador e continua na mesa. Seus personagens continuam seus.</p>
+        <label class="ms-conf-check" for="chk-sair-c62" data-medir="c62-checkbox-sair"><input type="checkbox" class="ms-conf-check__entrada" id="chk-sair-c62" name="sairDepois"><span class="ms-conf-check__marca" aria-hidden="true"></span><span class="ms-conf-check__texto">Sair da mesa depois de transferir<small>Seus personagens e as suas mensagens ficam na mesa.</small></span></label>
+        <div class="ms-memb-conf__acoes">
+          <button type="button" class="ms-btn ms-btn--secundario" data-acao="cancelar" data-medir="c62-cancelar-transferir">Cancelar</button>
+          <button type="button" class="ms-btn ms-btn--primario ms-btn--48" data-acao="confirmar-transferir" data-medir="c62-transferir-mestre">Transferir mestre</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C62 · claro · transferir — checkbox marcada">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · transferir (checkbox marcada)</span>
+      <div class="ms-memb-conf ms-memb-conf--transferir" role="group" aria-labelledby="c62-tra-2" style="margin-top:6px">
+        <h3 class="ms-memb-conf__titulo" id="c62-tra-2">Transferir mestre para Marina Costa?</h3>
+        <p class="ms-memb-conf__texto">Marina Costa passa a ser o mestre desta mesa e ganha as ações de mestre: convidar, remover e ajustes.</p>
+        <p class="ms-memb-conf__texto">Você passa a ser jogador e continua na mesa. Seus personagens continuam seus.</p>
+        <label class="ms-conf-check" for="chk-sair-c62-c"><input type="checkbox" class="ms-conf-check__entrada" id="chk-sair-c62-c" name="sairDepois" checked><span class="ms-conf-check__marca" aria-hidden="true"></span><span class="ms-conf-check__texto">Sair da mesa depois de transferir<small>Seus personagens e as suas mensagens ficam na mesa.</small></span></label>
+        <div class="ms-memb-conf__acoes">
+          <button type="button" class="ms-btn ms-btn--secundario" data-acao="cancelar">Cancelar</button>
+          <button type="button" class="ms-btn ms-btn--primario ms-btn--48" data-acao="confirmar-transferir">Transferir mestre</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C62 · claro · erro da ação — role=alert dentro do grupo">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · erro da ação — role=alert dentro do grupo, foco continua em [Cancelar]</span>
+      <div class="ms-memb-conf ms-memb-conf--transferir" role="group" aria-labelledby="c62-tra-erro" style="margin-top:6px">
+        <h3 class="ms-memb-conf__titulo" id="c62-tra-erro">Transferir mestre para Marina Costa?</h3>
+        <p class="ms-memb-conf__texto">Marina Costa passa a ser o mestre desta mesa e ganha as ações de mestre: convidar, remover e ajustes.</p>
+        <p class="ms-memb-conf__texto">Você passa a ser jogador e continua na mesa. Seus personagens continuam seus.</p>
+        <div class="ms-alerta ms-memb-conf__alerta" role="alert"><svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-alerta"/></svg><div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">Transferir precisa de conexão. Nada mudou.</p></div></div>
+        <div class="ms-memb-conf__acoes">
+          <button type="button" class="ms-btn ms-btn--secundario is-foco" data-acao="cancelar">Cancelar</button>
+          <button type="button" class="ms-btn ms-btn--primario ms-btn--48" data-acao="confirmar-transferir" aria-busy="true" disabled><span class="ms-girando" aria-hidden="true"></span>Transferindo…</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C62 · Confirmação inline de membro</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ms-memb-conf ms-memb-conf--destrutivo" role="group" aria-labelledby="t-conf-rem-marina"&gt;
+  &lt;h3 class="ms-memb-conf__titulo" id="t-conf-rem-marina"&gt;Remover Marina Costa da mesa?&lt;/h3&gt;
+  &lt;p class="ms-memb-conf__texto"&gt;Marina Costa perde o acesso a esta mesa agora.&lt;/p&gt;
+  &lt;p class="ms-memb-conf__texto"&gt;O personagem Lira fica na mesa: você continua vendo a ficha e pode apagá-la em Ficha.&lt;/p&gt;
+  &lt;p class="ms-memb-conf__texto"&gt;As mensagens e rolagens que Marina Costa já mandou ficam no feed.&lt;/p&gt;
+  &lt;p class="ms-memb-conf__texto"&gt;Para voltar, só com um convite novo.&lt;/p&gt;
+  &lt;!-- erro: &lt;div class="ms-alerta ms-memb-conf__alerta" role="alert"&gt;…&lt;/div&gt; --&gt;
+  &lt;div class="ms-memb-conf__acoes"&gt;
+    &lt;button type="button" class="ms-btn ms-btn--secundario" data-acao="cancelar"&gt;Cancelar&lt;/button&gt;
+    &lt;button type="button" class="ms-btn ms-btn--destrutivo ms-btn--48" data-acao="confirmar-remover"&gt;Remover da mesa&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul>
+        <li><code>role="group"</code> + <code>aria-labelledby</code> → <code>h3</code>. Foco inicial em <b>[Cancelar]</b>; Tab → ação; <kbd>Esc</kbd> fecha e devolve o foco ao gatilho; <kbd>Enter</kbd> confirma. <b>Sem</b> <code>aria-modal</code>, sem prender foco (ED-26).</li>
+        <li>Erro da ação: <code>role="alert"</code> dentro do grupo (<code>.ms-memb-conf__alerta</code> — fundo <code>--cor-fundo</code> para destacar dentro das duas variantes); o handler de <code>401</code> de sessão <b>não</b> mostra alerta próprio.</li>
+        <li>Busy: <code>aria-busy="true"</code> no <code>&lt;form&gt;</code>/botão + <code>disabled</code> + «Removendo…»/«Transferindo…»/«Saindo…» com <code>.ms-girando</code>.</li>
+        <li>Checkbox: <code>&lt;label class="ms-conf-check"&gt;</code> com <code>input</code> 1×1 (oculto, focável) + <code>.ms-conf-check__marca</code> 22 px (decorativa; anel de foco via <code>:focus-visible + marca</code>) + <code>.ms-conf-check__texto</code> (<code>&lt;b&gt;</code> + <code>&lt;small&gt;</code> de ajuda). O alvo é o <b>label inteiro</b> (105 px em 360 [V]; mínimo 52 px).</li>
+      </ul></div>
+      <div><h4>Tokens e contraste</h4><ul>
+        <li>Variantes: <code>--destrutivo</code> fundo <code>--cor-erro-fundo</code> / borda <code>--cor-erro-borda</code> · <code>--transferir</code> fundo <code>--cor-superficie-2</code> / borda tracejada <code>--cor-linha-forte</code>.</li>
+        <li>Contraste (§3): texto sobre <code>--cor-erro-fundo</code> <b>14,03 / 14,45</b>; texto sobre S2 <b>13,01 / 17,14</b>; [Remover da mesa] cheio <b>5,93 / 5,93</b> (par novo do C62); checkbox marca <code>--cor-primaria</code>/S1 <b>9,32 / 5,99</b> (UI ≥ 3); borda da marca <code>--cor-borda-campo</code>/S1 <b>4,24 / 5,13</b> (UI, já medido em §3).</li>
+        <li>No 360 os botões empilham (largura total; [Cancelar] 44, ação 48); em ≥ 720, em linha (<code>min-width: 160px</code>).</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-memb-conf</code> + <code>--destrutivo</code> / <code>--transferir</code>, <code>__titulo</code>, <code>__texto</code>, <code>__alerta</code>, <code>__acoes</code>, <code>__busy</code>, <code>__nota</code> · <code>.ms-conf-check*</code> · C1 destrutivo/primário/secundário 48/44 · C17 <code>.ms-girando</code>.</li>
+        <li>CSS de origem: <code>ux\22-conta-membros-ui\css\extensoes-conta-membros.css</code> (C62). Textos de erro literais: M1 <code>03</code> §3–4 (404, 403, 429, offline, 5xx) — todos «Nada mudou».</li>
+        <li>Padrão G2 (C47) ampliado; checkbox reusa a mecânica do C3 [DS] (input 1×1 + marca decorativa; o alvo é o rótulo).</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C63 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c63" aria-labelledby="c63-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C63</p>
+    <h3 id="c63-t">Bloco «Sair da mesa» / «Sair da campanha»</h3>
+    <p class="ds-comp__desc">Sempre <b>depois da lista</b>, separado por <code>border-top</code> em <code>--cor-linha-forte</code>. <b>Mestre com jogadores:</b> só o texto que aponta [Transferir mestre] — <b>sem botão</b>. <b>Mestre único:</b> texto «Você é o único membro desta mesa…» + <b>[Abrir Ajustes]</b> (secundário 48 → <code>/c/:id/campanha/ajustes</code>) — excluir campanha vive em Ajustes, nunca aqui. <b>Jogador:</b> consequência (com/sem personagens) + nota fixa «Você continua com a sua conta — isto só sai desta mesa.» + <b>[Sair da campanha]</b> (contorno destrutivo 48, <b>último controle</b>, nunca primário). A confirmação (C62) substitui o botão dentro do bloco.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C63 · escuro · mestre com jogadores — só o texto, sem botão, e mestre único com [Abrir Ajustes]">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · mestre único — texto + [Abrir Ajustes] (sem botão Sair)</span>
+      <section class="ms-memb-sair" aria-labelledby="c63-sair-mesa-1" style="margin-top:6px">
+        <h2 class="ms-memb-sair__titulo" id="c63-sair-mesa-1">Sair da mesa</h2>
+        <p class="ms-memb-sair__texto">Você é o único membro desta mesa. Enquanto for assim, não dá para sair: transfira o papel de mestre — precisa de outra pessoa na mesa — ou exclua a campanha.</p>
+        <div class="ms-memb-sair__acoes"><a class="ms-btn ms-btn--secundario ms-btn--48" href="/c/1/campanha/ajustes" data-medir="c63-abrir-ajustes">Abrir Ajustes</a></div>
+      </section>
+      <section class="ms-memb-sair" aria-labelledby="c63-sair-mesa-2">
+        <h2 class="ms-memb-sair__titulo" id="c63-sair-mesa-2">Sair da mesa</h2>
+        <p class="ms-memb-sair__texto">Você é o mestre desta mesa. Para sair, primeiro transfira o papel de mestre — toque em «Transferir mestre» ao lado do nome de quem fica no seu lugar.</p>
+      </section>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C63 · escuro · jogador — consequência, nota fixa e [Sair da campanha]">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · jogador — consequência + nota fixa + [Sair da campanha] (C62 substitui o botão)</span>
+      <section class="ms-memb-sair" aria-labelledby="c63-sair-camp-1" style="margin-top:6px">
+        <h2 class="ms-memb-sair__titulo" id="c63-sair-camp-1">Sair da campanha</h2>
+        <p class="ms-memb-sair__texto">Você deixa de ver esta mesa e de receber as mensagens dela. Seu personagem Lira fica na mesa — você não vai poder editá-lo; o mestre continua vendo a ficha e pode apagá-la. As mensagens e rolagens que você já mandou ficam no feed. Se voltar com um convite novo, usando a mesma conta, seus personagens voltam a ser seus.</p>
+        <p class="ms-memb-sair__nota">Você continua com a sua conta — isto só sai desta mesa.</p>
+        <div class="ms-memb-sair__acoes"><button type="button" class="ms-btn ms-btn--perigo ms-btn--48" data-acao="sair-campanha" data-medir="c63-sair-campanha">Sair da campanha</button></div>
+      </section>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C63 · claro · jogador — consequência, nota fixa e [Sair da campanha]">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · jogador — mesmos tokens sobrescritos</span>
+      <section class="ms-memb-sair" aria-labelledby="c63-sair-camp-2" style="margin-top:6px">
+        <h2 class="ms-memb-sair__titulo" id="c63-sair-camp-2">Sair da campanha</h2>
+        <p class="ms-memb-sair__texto">Você deixa de ver esta mesa e de receber as mensagens dela. Seu personagem Lira fica na mesa — você não vai poder editá-lo; o mestre continua vendo a ficha e pode apagá-la. As mensagens e rolagens que você já mandou ficam no feed. Se voltar com um convite novo, usando a mesma conta, seus personagens voltam a ser seus.</p>
+        <p class="ms-memb-sair__nota">Você continua com a sua conta — isto só sai desta mesa.</p>
+        <div class="ms-memb-sair__acoes"><button type="button" class="ms-btn ms-btn--perigo ms-btn--48" data-acao="sair-campanha">Sair da campanha</button></div>
+      </section>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C63 · Bloco «Sair da mesa» / «Sair da campanha»</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;section class="ms-memb-sair" aria-labelledby="t-sair-camp"&gt;
+  &lt;h2 class="ms-memb-sair__titulo" id="t-sair-camp"&gt;Sair da campanha&lt;/h2&gt;
+  &lt;p class="ms-memb-sair__texto"&gt;Você deixa de ver esta mesa… Seu personagem Lira fica na mesa…&lt;/p&gt;
+  &lt;p class="ms-memb-sair__nota"&gt;Você continua com a sua conta — isto só sai desta mesa.&lt;/p&gt;
+  &lt;!-- confirmação (C62) substitui o botão --&gt;
+  &lt;div class="ms-memb-sair__acoes"&gt;
+    &lt;button type="button" class="ms-btn ms-btn--perigo ms-btn--48"&gt;Sair da campanha&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul>
+        <li><code>&lt;section aria-labelledby&gt;</code> → <code>h2</code>; o texto de consequência é lido em ordem natural antes do botão; o botão é o <b>último controle</b> da tela.</li>
+        <li><kbd>Esc</code> dentro da confirmação devolve o foco a [Sair da campanha]; <code>disabled</code> no offline (com o banner a explicar); estados de erro (409/404/429/offline/5xx) ficam no <code>.ms-memb-conf__alerta</code> dentro do bloco.</li>
+      </ul></div>
+      <div><h4>Tokens e contraste</h4><ul>
+        <li><code>border-top: 1px solid var(--cor-linha-forte)</code> + <code>margin-top --esp-2</code> + <code>padding-top --esp-5</code> — separação mais forte que os divisores internos da lista.</li>
+        <li>Contraste (§3): [Sair da campanha] contorno sobre fundo — <b>7,25 / 4,65</b> (par novo do C63; é o menor texto claro da tabela junto do [Revogar] em hover, 4,88); texto de consequência em <code>--cor-texto-2</code> sobre o fundo (9,60 / 8,34, §3).</li>
+        <li>No 360 o botão vai em largura total; em ≥ 720, <code>min-width: 220px</code>.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-memb-sair</code>, <code>__titulo</code>, <code>__texto</code>, <code>__nota</code>, <code>__acoes</code> + C1 <code>.ms-btn--perigo</code> 48 · C1 <code>.ms-btn--secundario</code> 48 ([Abrir Ajustes]) · C62 confirmação.</li>
+        <li>CSS de origem: <code>ux\22-conta-membros-ui\css\extensoes-conta-membros.css</code> (C63). A ação destrutiva cheia só existe dentro do C62.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C64 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c64" aria-labelledby="c64-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C64</p>
+    <h3 id="c64-t">Aviso de sessão expirada</h3>
+    <p class="ds-comp__desc">Sobre C29/C28: o estado de AV-01 em <code>/entrar?motivo=sessao</code>, <b>logo abaixo do <code>h1</code> «Entrar na mesa»</b>, antes do Google. Título literal de U1 <b>«Sua sessão expirou.»</b> (<code>--t-lg</code> em <code>--cor-info</code>) + «Entre de novo para continuar.» e as linhas <b>opcionais</b> de <code>voltar</code> («Depois de entrar, você volta para onde estava.») e <code>perdidos=N</code> («Você tinha 2 itens ainda não enviados — eles não foram entregues.»; singular em <code>N=1</code>). <code>role="status"</code> (polite) — <b>nunca recebe foco</b>; o foco inicial continua no <code>h1</code>. Fundo <code>--cor-info-fundo</code>, borda esquerda 4 px <code>--cor-info</code> (herdado de C29). <b>Nunca</b> para offline, 5xx, 403, 404, 429 nem para <code>401 invalid_credentials</code> (esse é o erro de campo C28).</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C64 · escuro · com voltar + perdidos — abaixo do h1, role=status">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · completo — título + corpo + voltar + perdidos (role=status, não recebe foco)</span>
+      <div class="ms-auth__cabeca" style="margin-top:6px"><p class="ms-auth__kicker">Mestral · D&amp;D 5e 2024</p><h1 class="ms-auth__titulo" tabindex="-1">Entrar na mesa</h1></div>
+      <div class="ms-alerta ms-alerta--info ms-alerta--auth ms-sessao-aviso" role="status" style="margin-top:10px">
+        <svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-info"/></svg>
+        <div class="ms-alerta__corpo">
+          <p class="ms-alerta__titulo">Sua sessão expirou.</p>
+          <p class="ms-alerta__texto ms-alerta__texto--unico">Entre de novo para continuar.</p>
+          <p class="ms-alerta__texto">Depois de entrar, você volta para onde estava.</p>
+          <p class="ms-alerta__texto">Você tinha 2 itens ainda não enviados — eles não foram entregues.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C64 · escuro · só o aviso — sem voltar, sem perdidos">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · só o aviso — título + corpo, sem linhas opcionais</span>
+      <div class="ms-alerta ms-alerta--info ms-alerta--auth ms-sessao-aviso" role="status" style="margin-top:6px">
+        <svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-info"/></svg>
+        <div class="ms-alerta__corpo">
+          <p class="ms-alerta__titulo">Sua sessão expirou.</p>
+          <p class="ms-alerta__texto ms-alerta__texto--unico">Entre de novo para continuar.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C64 · claro · completo — título + corpo + voltar + perdidos">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · completo — título + corpo + voltar + perdidos</span>
+      <div class="ms-auth__cabeca" style="margin-top:6px"><p class="ms-auth__kicker">Mestral · D&amp;D 5e 2024</p><h1 class="ms-auth__titulo" tabindex="-1">Entrar na mesa</h1></div>
+      <div class="ms-alerta ms-alerta--info ms-alerta--auth ms-sessao-aviso" role="status" style="margin-top:10px">
+        <svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-info"/></svg>
+        <div class="ms-alerta__corpo">
+          <p class="ms-alerta__titulo">Sua sessão expirou.</p>
+          <p class="ms-alerta__texto ms-alerta__texto--unico">Entre de novo para continuar.</p>
+          <p class="ms-alerta__texto">Depois de entrar, você volta para onde estava.</p>
+          <p class="ms-alerta__texto">Você tinha 2 itens ainda não enviados — eles não foram entregues.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C64 · Aviso de sessão expirada</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ms-alerta ms-alerta--info ms-alerta--auth ms-sessao-aviso" role="status"&gt;
+  &lt;svg class="ms-icone ms-alerta__icone" aria-hidden="true"&gt;&lt;use href="#i-info"/&gt;&lt;/svg&gt;
+  &lt;div class="ms-alerta__corpo"&gt;
+    &lt;p class="ms-alerta__titulo"&gt;Sua sessão expirou.&lt;/p&gt;
+    &lt;p class="ms-alerta__texto ms-alerta__texto--unico"&gt;Entre de novo para continuar.&lt;/p&gt;
+    &lt;p class="ms-alerta__texto"&gt;Depois de entrar, você volta para onde estava.&lt;/p&gt;            &lt;!-- só se voltar --&gt;
+    &lt;p class="ms-alerta__texto"&gt;Você tinha 2 itens ainda não enviados — eles não foram entregues.&lt;/p&gt; &lt;!-- só se perdidos=N≥1 --&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul>
+        <li><code>role="status"</code> (polite) — <b>não</b> recebe foco; o foco inicial continua no <code>h1</code> «Entrar na mesa». Um nó só por aviso — sem toast duplicado.</li>
+        <li><b>Nunca</b> <code>role="alert"</code>, nunca modal, nunca toast. <code>motivo</code>/<code>perdidos</code> saem da URL depois de anunciar.</li>
+        <li><code>perdidos=1</code> usa o singular («Você tinha 1 item ainda não enviado — ele não foi entregue.»). O login usa <code>401 invalid_credentials</code> como erro de campo (C28) — nunca este aviso.</li>
+      </ul></div>
+      <div><h4>Tokens e contraste</h4><ul>
+        <li>Fundo <code>--cor-info-fundo</code>, borda esquerda 4 px <code>--cor-info</code> (C29); título <code>--t-lg</code> em <code>--cor-info</code>; corpo em <code>--cor-texto</code>.</li>
+        <li>Contraste (§3): título <code>--cor-info</code> / <code>--cor-info-fundo</code> — <b>10,21 / 6,25</b> (par novo do C64); corpo <code>--cor-texto</code> / <code>--cor-info-fundo</code> — <b>13,31 / 14,91</b> (par novo do C64; as linhas «fundo de sussurro» de §3 medem o mesmo par).</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-alerta ms-alerta--info ms-alerta--auth ms-sessao-aviso</code> (C29 + C28) · <code>.ms-alerta__icone</code>, <code>__corpo</code>, <code>__titulo</code>, <code>__texto</code>, <code>__texto--unico</code>.</li>
+        <li>CSS de origem: <code>ux\22-conta-membros-ui\css\extensoes-conta-membros.css</code> (C64). Não usar para offline, 5xx, 403, 404, 429.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C65 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c65" aria-labelledby="c65-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C65</p>
+    <h3 id="c65-t">Cartão de compartilhamento (OG) 1200×630</h3>
+    <p class="ds-comp__desc">Peça única, <b>tema escuro fixo</b> (não segue o tema do app): fundo <code>--og-fundo #12100d</code> com <b>halo radial</b> (520×420) atrás do símbolo, moldura fina em <code>--og-linha</code> a 40 px (raio 18), coluna centrada com <b>símbolo <code>#i-dado</code> de 186 px</b> (traço 1,5 no viewBox, <code>drop-shadow</code> âmbar 22%) e <b>wordmark «Mestral RPG»</b> em serifa <b>96 px / 700</b> (<code>Georgia, "Iowan Old Style", …</code>), gap 22. Margem segura ≥ 64 px; lockup inteiro (símbolo + wordmark) dentro dos 90% centrais e do <b>recorte 1:1 central (630×630)</b>; caixa do wordmark ≥ 60 px no arquivo (≥ 15 px na prévia 300×157). <b>Só</b> símbolo + «Mestral RPG»: sem captura, UI, tagline, CTA, URL, QR, preço, selo, logo de terceiro, marca d'água ou UTM. Contrato [V]: <code>og\mestral-rpg-1200x630.png</code> · 1200×630 · 179,1 KB · RGB opaco · lockup 288..912 × 163..467 (624×304) · margem 163 px · dentro dos 90% (60..1140 × 63..567) e do recorte 1:1 central (285..915) · cap height 67 px (16,8 px na prévia 300×157) · contraste wordmark 15,75:1 · símbolo 10,10:1. O cartão <b>não</b> entra na landing como <code>&lt;figure&gt;</code> de prova (LA-10) — e este documento <b>não usa o PNG</b>: os quadros abaixo são o DOM <code>.ms-og</code> escalado (proporcional, sem distorção).</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C65 · cartão OG 1200×630 — peça única, tema escuro fixo">
+    <div style="min-width:0;max-width:100%">
+      <span class="ds-estado__rotulo">peça única · 600×315 (metade) + prévia 300×157 (¼) — DOM .ms-og escalado, sem distorção</span>
+      <div style="display:flex;flex-wrap:wrap;gap:var(--esp-4);align-items:flex-start;margin-top:6px">
+        <div style="min-width:0">
+          <div class="og-mini og-mini--md"><div class="ms-og" role="img" aria-label="Símbolo do dado do Mestral e o nome Mestral RPG"><svg class="ms-og__simbolo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></svg><p class="ms-og__nome">Mestral RPG</p></div></div>
+          <p style="margin:6px 0 0;font-size:var(--t-sm);color:var(--cor-texto-3)">metade · 600×315 — proporcional ao arquivo 1200×630</p>
+        </div>
+        <div style="min-width:0">
+          <div class="og-mini og-mini--pq"><div class="ms-og" role="img" aria-label="Símbolo do dado do Mestral e o nome Mestral RPG"><svg class="ms-og__simbolo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></svg><p class="ms-og__nome">Mestral RPG</p></div></div>
+          <p style="margin:6px 0 0;font-size:var(--t-sm);color:var(--cor-texto-3)">prévia 300×157 (¼) — a que os apps mostram no chat</p>
+        </div>
+        <div style="min-width:0">
+          <div class="og-mini og-mini--crop"><div class="ms-og" role="img" aria-label="Símbolo do dado do Mestral e o nome Mestral RPG"><svg class="ms-og__simbolo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></svg><p class="ms-og__nome">Mestral RPG</p></div></div>
+          <p style="margin:6px 0 0;font-size:var(--t-sm);color:var(--cor-texto-3)">recorte 1:1 central 630×630 (½)</p>
+        </div>
+      </div>
+      <p style="margin:10px 0 0;font-size:var(--t-sm);color:var(--cor-texto-3)">Arquivo exportado: <code>ux\22-conta-membros-ui\og\mestral-rpg-1200x630.png</code> (1200×630, PNG opaco, sRGB) — números em <code>ux\22-conta-membros-ui\02-analysis\04-contraste-alvos-medicoes.md</code> §4 e na anatomia abaixo. O cartão <b>não</b> entra na landing como <code>&lt;figure&gt;</code> de prova (LA-10).</p>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C65 · Cartão OG 1200×630</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ms-og" role="img" aria-label="Símbolo do dado do Mestral e o nome Mestral RPG"&gt;
+  &lt;svg class="ms-og__simbolo" viewBox="0 0 24 24" aria-hidden="true"&gt;&lt;path …/&gt;&lt;/svg&gt;  &lt;!-- mesmo traço do #i-dado --&gt;
+  &lt;p class="ms-og__nome"&gt;Mestral RPG&lt;/p&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul>
+        <li><code>role="img"</code> + <code>aria-label="Símbolo do dado do Mestral e o nome Mestral RPG"</code> — o mesmo <code>og:image:alt</code> (M1 §8).</li>
+        <li>Não é focável, não é controle: o cartão é a própria imagem; o <code>&lt;img&gt;</code> expande com <code>alt</code> idêntico.</li>
+      </ul></div>
+      <div><h4>Tokens e contraste</h4><ul>
+        <li><b>Escopo <code>.ms-og</code> (não entra no tema do app):</b> <code>--og-fundo #12100d</code>, <code>--og-halo #2a2116</code>, <code>--og-linha #3d362c</code>, <code>--og-tinta #f3e9d4</code>, <code>--og-primaria #f0b24a</code>. São <b>5 tokens locais</b> da peça única escura — <b>não</b> entram no <code>:root</code> (não contam nos 121) e <b>não</b> têm sobrescrita no claro: o cartão é uma peça de compartilhamento, não uma tela do app.</li>
+        <li>Contraste [V]: wordmark sobre <code>--og-fundo</code> <b>15,75:1</b>; símbolo sobre <code>--og-fundo</code> <b>10,10:1</b>; a moldura é decorativa (isenta).</li>
+        <li>Contrato do arquivo [V]: 1200×630 · 179,1 KB · PNG RGB opaco (sem alfa) · lockup 288..912 × 163..467 · margem 163 px · dentro dos 90% e do recorte 1:1 central · cap height 67 px (16,8 px na prévia 300×157).</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-og</code>, <code>.ms-og__simbolo</code>, <code>.ms-og__nome</code> + utilitárias de prévia <code>.og-mini*</code> (só no documento).</li>
+        <li>CSS de origem: <code>ux\22-conta-membros-ui\css\extensoes-conta-membros.css</code> (C65) + fonte em <code>og\og-1200x630.html</code>; o U5 copia o PNG para <code>https://mestral-rpg.com.br/og/mestral-rpg-1200x630.png</code> (<code>og:image</code> absoluto; <code>og:image:alt</code> = o <code>aria-label</code> acima).</li>
+        <li>O cartão <b>não</b> entra na landing (LA-10) e <b>não</b> é <code>&lt;figure&gt;</code> de prova: sem captura, UI, tagline, CTA, URL, QR, preço, selo, logo de terceiro, marca d'água ou UTM.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
 
 </section>
 
@@ -7205,6 +8147,7 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
         <tr><td>Ajuda de primeiro uso</td><td class="mut"><code>.ms-proximo-passo</code> + <code>.ms-passos</code> + <code>.ms-apontamento</code> (C19)</td></tr>
         <tr><td>Ajuda → «Este dispositivo» → Aparência (tema claro)</td><td class="mut"><code>.ms-tema</code> + <code>.ms-tema__opcao</code> (C22) num cartão; estado em <code>html[data-tema="claro"]</code> aplicado antes do paint</td></tr>
         <tr><td>Abertura: splash de cold start (web e mobile)</td><td class="mut"><code>.ms-splash</code> + <code>.ms-marca</code> + <code>.ms-marca__simbolo</code> (<code>#i-dado</code>) + <code>.ms-marca__nome</code> «Mestral» (C23) · <code>--splash-duracao</code> · <code>--splash-simbolo</code> · <code>--z-splash</code> · 1× por sessão (<code>sessionStorage.mestral.splash.visto</code>)</td></tr>
+        <tr><td>Sua conta ampliada <code>/conta</code> (CM-01) e membros da mesa (CM-03/CM-04) (C59–C65)</td><td class="mut"><code>.ms-conta--ampla</code> + <code>.ms-conta-grade</code> + <code>.ms-conta__email</code> (C59) · <code>.ms-papel--mestre/--jogador</code> (C60) · <code>.ms-membros</code> + <code>.ms-membro*</code> (C61) · <code>.ms-memb-conf*</code> + <code>.ms-conf-check</code> (C62) · <code>.ms-memb-sair*</code> (C63) · <code>.ms-sessao-aviso</code> (C64) · <code>.ms-og</code> (C65) — CSS em <code>ux\22-conta-membros-ui\css\extensoes-conta-membros.css</code> (C1 perigo/destrutivo 48, C13 selo, C16 vazio, C17 esqueleto, C29 banner)</td></tr>
         <tr><td>Convite por e-mail — aba Convites (GM) e telas públicas <code>/convite/:token</code> (C42–C50)</td><td class="mut"><code>.ms-campanha</code> + <code>.ms-cab*</code> + <code>.ms-conteudo*</code> + <code>.ms-pagina__*</code> (C42) · <code>.ms-conv-form</code> + <code>.ms-conv-mais</code> (C43) · <code>.ms-conv-enviado</code> (C44) · <code>.ms-conv-secao</code> + <code>.ms-conv-lista</code> (C45) · <code>.ms-conv-linha*</code> + <code>.ms-btn--perigo</code> (C46) · <code>.ms-conv-confirmar*</code> (C47) · <code>.ms-conv-dados*</code> + <code>.ms-conv-publico</code>/<code>.ms-conv-cartao</code> (C48) · <code>.ms-conv-sessao*</code> (C49) · <code>.ms-conv-final*</code> (C50) — CSS em <code>ux\18-invite-email-ui\css\extensoes-convite.css</code></td></tr>
         <tr><td>Auth v2 — telas públicas de conta (AV-01…AV-10)</td><td class="mut"><code>.ms-auth</code> + cartão (<code>.ms-auth__cartao</code>, C24) · <code>.ms-btn-google</code> (C25) · <code>.ms-campo-senha</code> (C26) · <code>.ms-req-senha</code> (C27) · <code>.ms-alerta--auth</code> (C28/C29) · <code>.ms-btn-link</code> (C30) · <code>.is-carregando</code>/<code>.ms-auth__esqueleto</code> (C31) · <code>.ms-auth-divisor</code> (C32) — CSS em <code>ux\14-auth-ui\css\auth-ui.css</code> (fonte única) e telas em <code>ux\04-wireframes</code> E1–E18, <code>ux\06-mockups</code> AV-01…AV-10 e <code>ux\07-prototipo</code></td></tr>
       </tbody>
@@ -7243,16 +8186,16 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
   <h2 id="verificacao-t">7 · Verificação — o que foi medido e o que ficou «Não verificado»</h2>
   <p class="ds-p"><b>Como este arquivo foi conferido:</b> servido por <code>python3 -m http.server</code> e aberto em <b>Chrome headless 159</b> em três larguras — <b>1440×1000</b> (desktop), <b>390×844</b> e <b>360×800</b> (emulação de dispositivo via CDP, 1×) — com o JS executando e recarga sem cache a cada ajuste. Contraste e alvos são calculados no próprio arquivo (<code>getComputedStyle</code> e <code>getBoundingClientRect</code>), <b>nos dois temas</b>: o JS mede com a página no escuro, repete com <code>data-tema="claro"</code> e devolve o tema escolhido na sequência. Os números foram lidos do navegador para o registro do card (<code>window.__medicao</code>).</p>
   <div class="ds-resumo" aria-label="Resumo da verificação">
-    <div><span>Tokens no <code>:root</code></span><b data-total-tokens>120</b></div>
-    <div><span>Componentes (C1–C57)</span><b data-total-componentes>57</b></div>
-    <div><span>Pares de contraste por tema</span><b>77 × 2</b></div>
-    <div><span>Alvos medidos por tema</span><b>48 × 2</b></div>
+    <div><span>Tokens no <code>:root</code></span><b data-total-tokens>121</b></div>
+    <div><span>Componentes (C1–C65, menos o C53)</span><b data-total-componentes>64</b></div>
+    <div><span>Pares de contraste por tema</span><b>88 × 2</b></div>
+    <div><span>Alvos medidos por tema</span><b>59 × 2</b></div>
     <div><span>Recursos externos</span><b>0</b></div>
   </div>
   <ul class="ds-lista-solta">
-    <li><b>Contraste — escuro:</b> 77 pares medidos no navegador (53 do DS + 7 do Auth v2 + 8 da exclusão de conta + 7 do convite por e-mail + 2 da landing); <b>0 falhas</b>; menor razão de texto <b>4,68:1</b> (texto terciário sobre S3); menor razão de UI <b>3,17:1</b> (borda da caixa de consequência sobre fundo de erro / borda do selo de sucesso sobre fundo de sucesso); desabilitado isento em 4,07:1 (S2) e 4,89:1 (fundo); Google: rótulo 14,47:1 e borda 5,50:1 / 5,97:1.</li>
-    <li><b>Contraste — claro:</b> os mesmos 77 pares com <code>html[data-tema="claro"]</code>; <b>0 falhas</b>; menor razão de texto <b>4,88:1</b> ([Revogar] contorno em hover sobre fundo de erro; o lacre é o mesmo nos dois temas; 4,92:1 no texto sobre destrutivo em hover); menor razão de UI <b>3,27:1</b> (divisor forte sobre fundo); desabilitado isento em 3,35:1 (S2) e 2,70:1 (fundo do select travado). O âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel (1,73:1) — por isso o claro usa âmbar fundo <code>#82540a</code> (5,11:1 no fundo, 6,41:1 de texto claro sobre ele).</li>
-    <li><b>Alvos:</b> 48 elementos medidos com <code>getBoundingClientRect()</code> em cada tema (18 do DS + 5 do Auth v2: tema 44×44, Google 48, [Mostrar] 44×44, ação do alerta 44 e botão-link 44 + 8 da exclusão de conta: botão destrutivo 48, select 48, linha «Falta» 44, ação do diálogo 48, selo 44×44, [Entrar] 48, [Sua conta] 48 e [Sair] 48 + 11 do convite: campo de e-mail 48, «Mais opções» 44, [Enviar convite] 48, [Atualizar] 44, [Reenviar] 44, [Revogar] 44, [Convidar de novo] 44, [Revogar convite] 48, [Cancelar] 44 e as duas ações públicas 48 + 6 da landing: marca 44, botão de tema 44×44, [Criar conta] 48, [Entrar] 48, link legal do rodapé 44 e [Tentar de novo] 48); menor lado <b>44 px</b>; <b>0 abaixo</b> do mínimo nos dois temas. No dock de 360 px: 5 × 72 × 56.</li>
+    <li><b>Contraste — escuro:</b> 88 pares medidos no navegador (53 do DS + 7 do Auth v2 + 8 da exclusão de conta + 7 do convite por e-mail + 2 da landing + 11 de Sua conta e membros — M2, C59–C65); <b>0 falhas</b>; menor razão de texto <b>4,68:1</b> (texto terciário sobre S3); menor razão de UI <b>3,17:1</b> (borda da caixa de consequência sobre fundo de erro / borda do selo de sucesso sobre fundo de sucesso); desabilitado isento em 4,07:1 (S2) e 4,89:1 (fundo); Google: rótulo 14,47:1 e borda 5,50:1 / 5,97:1. Os pares novos de texto do M2 mínimos: [Remover da mesa] cheio 5,93:1 e [Sair da campanha] contorno sobre fundo 7,25:1; de UI: marca do checkbox 9,32:1 (S1) e selo Mestre 6,97:1 (primária suave).</li>
+    <li><b>Contraste — claro:</b> os mesmos 88 pares com <code>html[data-tema="claro"]</code>; <b>0 falhas</b>; menor razão de texto <b>4,65:1</b> ([Sair da campanha] contorno sobre fundo — <code>--cor-destrutivo-borda</code> sobre <code>--cor-fundo</code>, C63; o lacre é o mesmo nos dois temas: 5,93:1 no [Remover da mesa] cheio e 4,92:1 no texto sobre destrutivo em hover, acima do [Revogar] em hover sobre fundo de erro a 4,88:1); menor razão de UI <b>3,27:1</b> (divisor forte sobre fundo); desabilitado isento em 3,35:1 (S2) e 2,70:1 (fundo do select travado). O âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel (1,73:1) — por isso o claro usa âmbar fundo <code>#82540a</code> (5,11:1 no fundo, 6,41:1 de texto claro sobre ele).</li>
+    <li><b>Alvos:</b> 59 elementos medidos com <code>getBoundingClientRect()</code> em cada tema (18 do DS + 5 do Auth v2: tema 44×44, Google 48, [Mostrar] 44×44, ação do alerta 44 e botão-link 44 + 8 da exclusão de conta: botão destrutivo 48, select 48, linha «Falta» 44, ação do diálogo 48, selo 44×44, [Entrar] 48, [Sua conta] 48 e [Sair] 48 + 11 do convite: campo de e-mail 48, «Mais opções» 44, [Enviar convite] 48, [Atualizar] 44, [Reenviar] 44, [Revogar] 44, [Convidar de novo] 44, [Revogar convite] 48, [Cancelar] 44 e as duas ações públicas 48 + 6 da landing: marca 44, botão de tema 44×44, [Criar conta] 48, [Entrar] 48, link legal do rodapé 44 e [Tentar de novo] 48 + 11 de Sua conta e membros (M2): [Trocar senha] 48, [Sair] 48, [Transferir mestre] 48, [Remover] 48, [Cancelar] (remover) 44, [Remover da mesa] 48, checkbox «Sair depois» (rótulo inteiro, ≥ 52), [Cancelar] (transferir) 44, [Transferir mestre] 48, [Sair da campanha] 48 e [Abrir Ajustes] 48); menor lado <b>44 px</b>; <b>0 abaixo</b> do mínimo nos dois temas. No dock de 360 px: 5 × 72 × 56.</li>
     <li><b>Tema claro e C22:</b> clicar «Claro» na barra fixa ou no C22 troca <code>data-tema</code> no <code>&lt;html&gt;</code> (fundo computado <code>rgb(236,227,208)</code>), migra <code>aria-pressed</code> nos dois controles e grava <code>localStorage.mestral.tema="claro"</code>; setas ←/→ movem e selecionam; recarregando com o mesmo perfil a página já vem com <code>&lt;html data-tema="claro"&gt;</code> (script do <code>&lt;head&gt;</code>, antes do paint) e os controles sincronizados. Sem escolha salva, o padrão é o escuro. Nada de <code>prefers-color-scheme</code> automático.</li>
     <li><b>Sem recursos externos:</b> nenhuma requisição fora do próprio arquivo; CSS, JS e sprite SVG inline; fontes do sistema; o único <code>data:</code> é o chevron do <code>&lt;select&gt;</code>.</li>
     <li><b>Layout:</b> sem rolagem horizontal no documento em 1440, 390 e 360 px, nos dois temas (barra fixa com o alternador de tema cabe em 360: 62 px de altura, botões 90×44 e 81×44); tabelas e blocos de código rolam dentro do próprio contêiner quando não cabem; o compositor de duas linhas cabe em 360 px sem quebrar (48 + 48).</li>
@@ -7262,7 +8205,8 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
     <li><b>C33–C41 · Exclusão de conta (E2):</b> 9 fichas novas (C33 moldura, C34 perigo, C35 consequências, C36 cartão de mesa, C37 linha «Falta», C38 confirmar, C39 diálogo fora do fluxo, C40 tela final, C41 deltas), todas com palco de estados nos dois temas e anatomia; CSS copiado de <code>ux/16-auth-account-delete-ui/css/extensoes-ds.css</code> (+ <code>.ms-btn--quebra</code> e o ajuste do campo <code>:disabled</code>); 1 token novo em 2.13 (<code>--largura-conta-cartao</code>). O C39 tem demonstração viva (<code>showModal()</code>, foco inicial em [Cancelar], <kbd>Esc</kbd>) e fica <b>fora do fluxo</b> — o ED-26 fixa página (SC-01 → SC-02 → SC-03).</li>
     <li><b>C42–C50 · Convite por e-mail (G2/G3):</b> 9 fichas novas (C42 moldura da aba Convites, C43 formulário convidar, C44 bloco «Convite enviado» uniforme, C45 seção/lista, C46 linha de convite com os 5 status + cooldown, C47 confirmação inline de revogar, C48 cartão de dados da prévia, C49 aviso de sessão (a/b/c) e C50 tela «não vale mais»), todas com palco nos dois temas e anatomia; CSS copiado de <code>ux/18-invite-email-ui/css/extensoes-convite.css</code> (+ <code>.ms-btn--perigo</code>, chevron claro do select e <code>.ms-btn.is-foco</code>); 1 token novo em 2.14 (<code>--largura-convite-cartao</code>: 560px). Os palcos de tema claro usam <code>data-tema="claro"</code> no próprio palco (o bloco de tokens do claro vale para <code>html[data-tema="claro"]</code> e para qualquer <code>[data-tema="claro"]</code>).</li>
     <li><b>C51–C58 · Landing `/` (H1/H2/H3):</b> 7 fichas novas (C51 tela/cabeçalho/skip-link, C52 herói com os 2 CTAs 48 + prancha 148, C54 4 blocos de valor, C55 fecho, C56 rodapé legal, C57 faixa offline/erro, C58 boot — C53 seção/prova <b>retirado</b>, LA-10), todas com palco nos dois temas (360 e 720) e anatomia; CSS copiado de <code>ux/20-landing-ui/css/extensoes-landing.css</code> (H2 FIX4); 8 tokens novos em 2.15 (só px; nenhuma cor nova; sem sobrescrita no claro); 2 pares de contraste novos (link do rodapé em hover / S1 e borda do secundário / fundo — 77 pares, 0 falhas) e 6 alvos novos (48 no total). A landing não tem <code>&lt;figure&gt;</code>/<code>&lt;img&gt;</code>; o tema claro/escuro usa os mesmos tokens e o <code>theme-color</code> troca antes do paint no app.</li>
-    <li><b>C23 · marca e splash:</b> hexágono = <code>#i-dado</code> (mesmos <code>path</code> do sprite) + wordmark «Mestral» em <code>--fonte-titulo</code> <code>--t-3xl</code>; símbolo em <code>--cor-primaria</code> sobre <code>--cor-fundo</code> (10,10:1 escuro · 5,11:1 claro, pares já medidos na tabela 3); canais do símbolo ≥ 3:1 nos dois temas. Splash: <code>--splash-duracao: 1000ms</code>, 1× por sessão, dispensável (toque/clique/Enter/Esc/Espaço), <code>prefers-reduced-motion</code> sem animação — revalidado no protótipo (<code>evidencia/pos-splash.md</code>).</li>
+        <li><b>C59–C65 · Sua conta e membros (M2):</b> 7 fichas novas (C59 seção «Sua conta» com e-mail somente leitura e grade 2 colunas, C60 selo de papel «Mestre/Jogador», C61 linha de membro com estados carregando/vazio/erro/offline, C62 confirmação inline de membro + checkbox, C63 bloco «Sair da mesa/campanha», C64 aviso de sessão expirada e C65 cartão OG 1200×630 — peça única escura, sem <code>&lt;figure&gt;</code> de prova), todas com palco dos dois temas (360 e ≥ 720) e anatomia; CSS copiado de <code>ux\22-conta-membros-ui\css\extensoes-conta-membros.css</code> (C59–C65); 1 token novo em 2.16 (<code>--largura-conta-ampla</code>: 980px) e 5 tokens locais <code>--og-*</code> no escopo <code>.ms-og</code> em 2.17 — fora do <code>:root</code> e do tema; 11 pares de contraste novos (88 no total, 0 falhas) e 11 alvos novos (59 no total).</li>
+<li><b>C23 · marca e splash:</b> hexágono = <code>#i-dado</code> (mesmos <code>path</code> do sprite) + wordmark «Mestral» em <code>--fonte-titulo</code> <code>--t-3xl</code>; símbolo em <code>--cor-primaria</code> sobre <code>--cor-fundo</code> (10,10:1 escuro · 5,11:1 claro, pares já medidos na tabela 3); canais do símbolo ≥ 3:1 nos dois temas. Splash: <code>--splash-duracao: 1000ms</code>, 1× por sessão, dispensável (toque/clique/Enter/Esc/Espaço), <code>prefers-reduced-motion</code> sem animação — revalidado no protótipo (<code>evidencia/pos-splash.md</code>).</li>
   </ul>
   <h3 class="ds-sub">Não verificado (e por quê)</h3>
   <ul class="ds-lista-solta">
