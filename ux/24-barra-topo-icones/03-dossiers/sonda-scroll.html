@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="file:///C:/Users/jonna/Documents/mestral-rpg-ui-driven/app/web/src/styles/ds.css">
+<link rel="stylesheet" href="file:///C:/Users/jonna/Documents/mestral-rpg-ui-driven/app/web/src/styles/app.css">
+<link rel="stylesheet" href="file:///C:/Users/jonna/Documents/mestral-rpg-ui-driven/app/web/src/styles/auth.css">
+<style>
+  /* variante B: correção candidata — shell vira o container de rolagem */
+  html[data-probe="fix"] .ms-auth{ flex: 1 1 0; min-height: 0; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="ms-auth">
+    <a class="ms-skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <header class="ms-auth-topo">
+      <a class="ms-auth-topo__marca" href="#"><span class="ms-auth-topo__nome">Mestral</span></a>
+      <button class="ms-btn ms-btn--terciario ms-btn--icone pub-tema" aria-label="Mudar para o tema claro">tema</button>
+    </header>
+    <main class="ms-auth__principal" id="conteudo">
+      <div class="ms-auth__cartao ms-auth__cartao--largo">
+        <div class="ms-auth__cabeca"><p class="ms-auth__kicker">Sua conta</p><h1 class="ms-auth__titulo">Sua conta</h1></div>
+        <div id="enchimento"></div>
+      </div>
+    </main>
+  </div>
+</div>
+<script>
+  // 12 blocos longos, como /conta com todas as seções
+  const alvo = document.getElementById('enchimento')
+  for (let i = 1; i <= 12; i++) {
+    const s = document.createElement('section')
+    s.className = 'conta-sec'
+    s.innerHTML = '<h2 class="conta-sec__titulo">Bloco ' + i + '</h2><p class="ap-p">' + 'Texto de conta que ocupa altura. '.repeat(6) + '</p>'
+    alvo.appendChild(s)
+  }
+</script>
+</body>
+</html>
