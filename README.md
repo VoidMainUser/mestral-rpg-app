@@ -253,6 +253,7 @@ python3 -m http.server 8106 --directory C:/Users/jonna/Documents/mestral-rpg-ui-
 | Migrar os dados do volume Fly antigo (`/data/mestral.db`) para o banco novo | o deploy usa `/data/fase-b/` sem tocar no antigo; migrar exige decisão do dono e script próprio. |
 | Gerenciar sessões ativas / dispositivos por usuário | não há tela nem rota; hoje a saída revoga a sessão e o reset derruba as antigas. |
 | Splash nativo do SO no PWA instalado | o splash in-app (`ux\12`) é o aprovado; o nativo depende de manifest/ícones e do comportamento de cada SO (NV). |
+| Tradução PT-BR do catálogo SRD (overlay i18n + glossário) | descrições em português como apoio, com nomes canônicos e campos mecânicos em inglês; o snapshot do SRD fica intocado e a tradução entra como arquivo separado — proposta em `app\docs\fase-b\traducao-srd\proposta.md`. |
 
 ---
 
