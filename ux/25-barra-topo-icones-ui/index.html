@@ -74,8 +74,6 @@ body{ display: block !important; overflow: auto !important; min-height: 100dvh; 
 <symbol id="i-lua" viewBox="0 0 24 24"><path d="M20.4 14.8A8.4 8.4 0 1 1 9.2 3.6 6.9 6.9 0 0 0 20.4 14.8Z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-ajuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4" stroke-width="1.6"/><path d="M8.7 9.3a3.35 3.35 0 1 1 4.75 3c-.95.4-1.5 1.1-1.5 2.1v.45"/><circle cx="12" cy="17.35" r="1" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-seta-esquerda" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
-</svg>
-
 <symbol id="i-dado" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></symbol>
 <symbol id="i-mesa" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
 <symbol id="i-ficha" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
@@ -89,6 +87,7 @@ body{ display: block !important; overflow: auto !important; min-height: 100dvh; 
 <symbol id="i-seta-direita" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
 <symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.6 7.2l8.4 6 8.4-6"/></symbol>
 <symbol id="i-sair" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10"/></symbol>
+</svg>
 
 <div class="cat">
   <header class="cat-topo">
@@ -145,11 +144,11 @@ body{ display: block !important; overflow: auto !important; min-height: 100dvh; 
     <thead><tr><th>Token</th><th>Valor</th><th>Onde</th></tr></thead>
     <tbody>
       <tr><td><code>--icone-topo</code></td><td><code>24px</code></td><td>glifo dentro do alvo de 44 (.ms-topo-btn svg)</td></tr>
-      <tr><td><code>--esp-topo</code></td><td><code>8px</code></td><td>respiro entre tema, Ajuda e ⚙ (.app-cab__acoes)</td></tr>
+      <tr><td><code>--esp-topo</code></td><td><code>var(--esp-2)</code> (= 8 px)</td><td>alias semântico de <code>--esp-2</code>; respiro entre tema, Ajuda e ⚙ (.app-cab__acoes)</td></tr>
       <tr><td><code>--faixa-subabas-visivel</code></td><td><code>45px</code></td><td>altura visível da faixa sticky das sub-abas, medida em 360 e 1280; o <code>scroll-margin-top</code> do <code>h1</code>/kicker é <code>calc(var(--faixa-subabas-visivel) + var(--esp-2))</code> = <b>53 px</b></td></tr>
     </tbody>
   </table>
-  <p class="cx-p">Reuso sem token novo: <code>--alvo-min</code> (44) · <code>--cor-texto-2</code> (ícone em repouso) · <code>--cor-texto</code> (hover) · <code>--cor-superficie-2/3</code> (hover/pressionado) · <code>--cor-linha-forte</code> (borda em hover) · <code>--cor-foco</code> (anel 2 px) · <code>--cor-primaria</code> / <code>--cor-primaria-suave</code> / <code>--cor-primaria-hover</code> (destino atual).</p>
+  <p class="cx-p">Geometria da barra do destino atual (16×3 px, <code>bottom: 4px</code>, raio 2) é <b>fixa e não tokenizada</b> (D-IB2-04). Reuso sem token novo: <code>--alvo-min</code> (44) · <code>--cor-texto-2</code> (ícone em repouso) · <code>--cor-texto</code> (hover) · <code>--cor-superficie-2/3</code> (hover/pressionado) · <code>--cor-linha-forte</code> (borda em hover) · <code>--cor-foco</code> (anel 2 px) · <code>--cor-primaria</code> / <code>--cor-primaria-suave</code> / <code>--cor-primaria-hover</code> (destino atual).</p>
 </section>
 
 <section class="cx" id="medidas">
@@ -161,10 +160,15 @@ body{ display: block !important; overflow: auto !important; min-height: 100dvh; 
     <div class="cx-card"><b>0</b><span>quadros com rolagem horizontal</span></div>
     <div class="cx-card"><b>5.33</b><span>menor contraste de ícone do topo (2 temas)</span></div>
     <div class="cx-card"><b>5.22</b><span>menor contraste do anel de foco (2 temas)</span></div>
+    <div class="cx-card"><b>0</b><span><code>&lt;use&gt;</code> com <code>getBBox()</code> 0×0 (abas, dock e marca)</span></div>
   </div>
   <h3>Ícones — cobertura de tinta e centro (máscara rasterizada)</h3>
   <table class="cx-tab"><thead><tr><th>ícone</th><th>tinta 20 px</th><th>tinta 24 px</th><th>centro é furo?</th><th>elementos radiais (24 px)</th><th>contraste escuro</th><th>contraste claro</th></tr></thead>
   <tbody><tr><td><code>#i-engrenagem</code></td><td>46.5%</td><td>44.1%</td><td>sim</td><td>18</td><td>8.85</td><td>9.77</td></tr><tr><td><code>#i-sol</code></td><td>30%</td><td>25%</td><td>não</td><td>16</td><td>8.85</td><td>9.77</td></tr><tr><td><code>#i-lua</code></td><td>15%</td><td>14.2%</td><td>sim</td><td>—</td><td>8.85</td><td>9.77</td></tr><tr><td><code>#i-ajuda</code></td><td>34%</td><td>31.3%</td><td>não</td><td>—</td><td>8.85</td><td>9.77</td></tr><tr><td><code>#i-seta-esquerda</code></td><td>7.8%</td><td>6.9%</td><td>sim</td><td>—</td><td>8.85</td><td>9.77</td></tr></tbody></table>
+  <h3>Hover do «← Campanhas» (REV17-03) — fundo muda de verdade</h3>
+  <table class="cx-tab"><thead><tr><th>tema</th><th>fundo do cabeçalho</th><th>fundo em hover</th><th>cor em hover</th><th>contraste em hover</th><th>fundo mudou?</th></tr></thead>
+  <tbody><tr><td>escuro</td><td><code>rgb(28, 25, 21)</code></td><td><code>rgb(38, 34, 28)</code></td><td><code>rgb(242, 232, 213)</code></td><td>13.01:1</td><td>sim</td></tr><tr><td>claro</td><td><code>rgb(250, 245, 233)</code></td><td><code>rgb(255, 252, 244)</code></td><td><code>rgb(31, 24, 14)</code></td><td>17.14:1</td><td>sim</td></tr></tbody></table>
+  <p class="cx-p">Seletor do delta: <code>.app-cab .app-cab__voltar:hover</code> (0,3,0, depois de <code>ds.css</code>) — vence <code>.ms-btn--terciario:hover:not(:disabled)</code>. Prints do cabeçalho em hover: <code>03-dossiers\prints\hover-voltar-1280--escuro.png</code> e <code>hover-voltar-1280--claro.png</code>.</p>
   <p class="cx-p">Detalhe completo (por tela, alvos, foco, rótulos): <code>02-analysis\05-contraste-alvos-medicoes.md</code> e <code>03-dossiers\medicoes-barra-topo-ui.md</code>.</p>
 </section>
 

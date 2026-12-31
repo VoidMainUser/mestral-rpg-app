@@ -8,10 +8,12 @@
 | Token | Valor | Escuro / Claro | Onde é lido | Por quê |
 |---|---|---|---|---|
 | `--icone-topo` | `24px` | igual nos 2 temas | `.ms-topo-btn svg { width/height: var(--icone-topo) }` | O alvo é 44 (`--alvo-min`), mas o glifo precisa de 24 px (1 unidade do `viewBox` = 1 px; traço 1,8 px real) para a engrenagem manter dentes e furo. Antes o header usava `Icon s=20` e o tema `ms-btn svg 20px`. |
-| `--esp-topo` | `8px` | igual nos 2 temas | `.app-cab__acoes { gap: var(--esp-topo) }` | Respiro mínimo entre os 3 alvos de 44 (IB1 §2.1: ≥ 8). Não é o `--esp-2` semântico? É o mesmo valor — o token existe para o teste de alvo não depender do espaçamento geral. |
+| `--esp-topo` | `var(--esp-2)` (= 8 px) | igual nos 2 temas | `.app-cab__acoes { gap: var(--esp-topo) }` | **Alias semântico** de `--esp-2` (8 px), sem literal duplicado: o respiro mínimo entre os 3 alvos de 44 (IB1 §2.1: ≥ 8) ganha nome próprio para o teste de alvo não depender do espaçamento geral (REV17-06). |
 | `--faixa-subabas-visivel` | `45px` | igual nos 2 temas | `.app-corpo h1[tabindex="-1"], .ap-kicker, .cab-tela { scroll-margin-top: calc(var(--faixa-subabas-visivel) + var(--esp-2)) }` → **53 px** | Altura **visível** da faixa sticky das sub-abas medida nos dois viewports (360: `top:0`; 1280: `top:-20px` sobre o padding-top de 20 px) — REV16-03/TO-18. `45 + 8` cobre a faixa + anel de foco (2 + 2) + folga; nunca presumir 0. |
 
 Nenhum token de **cor** novo: o cabeçalho, o botão, o estado atual e o foco usam os tokens semânticos existentes nos dois temas.
+
+**Geometria da barra do destino atual:** `16×3 px`, `bottom: 4px`, raio `2` (`css\extensoes-topo.css`) é **geometria fixa e não tokenizada** — registrada em D-IB2-04 (`06-decisoes-e-divergencias.md`), não é um 4º token.
 
 ## 2 · Reuso (sem token novo) e onde
 
@@ -39,6 +41,8 @@ Nenhum token de **cor** novo: o cabeçalho, o botão, o estado atual e o foco us
 | Texto/ícone em repouso (`--cor-texto-2` × cabeçalho `--cor-superficie-1`) | **8,85** | **9,77** | 3 / 4,5 | ok |
 | Ícone em hover (`--cor-texto` × `--cor-superficie-2`) | **13,01** | **17,14** | 3 | ok |
 | Borda em hover (`--cor-linha-forte` × `--cor-superficie-2`) | **3,23** | **4,07** | 3 | ok (só decoração de hover; o ícone carrega o estado) |
+| Ícone em pressionado (`--cor-texto` × `--cor-superficie-3`) | **11,21** | **12,54** | 3 | ok (REV17-04 — par medido e gravado em `pares`) |
+| Borda em pressionado (`--cor-texto-2` × `--cor-superficie-3`) | **6,89** | **7,59** | 3 | ok |
 | Destino atual: ícone (`--cor-primaria` × `--cor-primaria-suave`) | **6,97** | **5,33** | 3 | ok |
 | Destino atual: borda (`--cor-primaria` × `--cor-superficie-1`) | **9,32** | **5,99** | 3 | ok |
 | Anel de foco (`--cor-foco` × cabeçalho) | **11,05** | **6,12** | 3 | ok |
@@ -50,9 +54,10 @@ Nenhum token de **cor** novo: o cabeçalho, o botão, o estado atual e o foco us
 
 ## 4 · O que o IB3 leva para o `ux\05`
 
-1. O bloco `:root { --icone-topo: 24px; --esp-topo: 8px; --faixa-subabas-visivel: 45px; }` e as regras de `.ms-topo-btn` (C66), `.app-cab__acoes` (C67), `.voltar-mesa` + `scroll-margin-top` do `h1`/kicker (C69), e `.pub-tema` (C70) de `css\extensoes-topo.css`.
-2. A tabela de 6 estados de C66 com as razões acima (não só «ok»).
+1. O bloco `:root { --icone-topo: 24px; --esp-topo: var(--esp-2); --faixa-subabas-visivel: 45px; }` e as regras de `.ms-topo-btn` (C66), `.app-cab__acoes` (C67), `.voltar-mesa` + `scroll-margin-top` do `h1`/kicker (C69), e `.pub-tema` (C70) de `css\extensoes-topo.css`.
+2. A tabela de **5 estados** (+ desabilitado inexistente) de C66 com as razões acima (não só «ok»).
 3. A nota de que a **cor** do cabeçalho continua `--cor-superficie-1` (não foi criado `--cor-topo-*`).
+4. A nota de que a geometria da barra do destino atual (16×3, `bottom: 4px`, raio 2) é **fixa, não tokenizada** (D-IB2-04); `--esp-topo` é alias de `--esp-2` (sem literal duplicado).
 
 ## SOURCES (NAVEGAÇÃO)
 

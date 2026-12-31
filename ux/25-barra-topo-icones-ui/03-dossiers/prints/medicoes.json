@@ -207,6 +207,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)"
+            },
+            "uses": {
+              "total": 14,
+              "visiveis": 9,
+              "ocultos": 5,
+              "vazios": []
+            },
             "foco": {
               "razao": 11.05,
               "cor": "rgb(155,212,255)"
@@ -229,6 +240,17 @@
               "Caderno",
               "Biblioteca"
             ],
+            "voltarHover": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)",
+              "cabBg": "rgb(28, 25, 21)",
+              "hoverBg": "rgb(38, 34, 28)",
+              "hoverCor": "rgb(242, 232, 213)",
+              "razaoHover": 13.01,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           },
           "claro": {
@@ -432,6 +454,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)"
+            },
+            "uses": {
+              "total": 14,
+              "visiveis": 9,
+              "ocultos": 5,
+              "vazios": []
+            },
             "foco": {
               "razao": 6.12,
               "cor": "rgb(31,95,153)"
@@ -442,6 +475,17 @@
               "ehFocusVisible": true
             },
             "status": 1,
+            "voltarHover": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)",
+              "cabBg": "rgb(250, 245, 233)",
+              "hoverBg": "rgb(255, 252, 244)",
+              "hoverCor": "rgb(31, 24, 14)",
+              "razaoHover": 17.14,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           }
         },
@@ -647,6 +691,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)"
+            },
+            "uses": {
+              "total": 14,
+              "visiveis": 9,
+              "ocultos": 5,
+              "vazios": []
+            },
             "foco": {
               "razao": 11.05,
               "cor": "rgb(155,212,255)"
@@ -669,6 +724,17 @@
               "Caderno",
               "Biblioteca"
             ],
+            "voltarHover": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)",
+              "cabBg": "rgb(28, 25, 21)",
+              "hoverBg": "rgb(38, 34, 28)",
+              "hoverCor": "rgb(242, 232, 213)",
+              "razaoHover": 13.01,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           },
           "claro": {
@@ -872,6 +938,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)"
+            },
+            "uses": {
+              "total": 14,
+              "visiveis": 9,
+              "ocultos": 5,
+              "vazios": []
+            },
             "foco": {
               "razao": 6.12,
               "cor": "rgb(31,95,153)"
@@ -882,6 +959,17 @@
               "ehFocusVisible": true
             },
             "status": 1,
+            "voltarHover": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)",
+              "cabBg": "rgb(250, 245, 233)",
+              "hoverBg": "rgb(255, 252, 244)",
+              "hoverCor": "rgb(31, 24, 14)",
+              "razaoHover": 17.14,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           }
         }
@@ -1119,6 +1207,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)"
+            },
+            "uses": {
+              "total": 17,
+              "visiveis": 12,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 16,
               "y": 68,
@@ -1169,6 +1268,17 @@
               "Mesa",
               "Ficha"
             ],
+            "voltarHover": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)",
+              "cabBg": "rgb(28, 25, 21)",
+              "hoverBg": "rgb(38, 34, 28)",
+              "hoverCor": "rgb(242, 232, 213)",
+              "razaoHover": 13.01,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           },
           "claro": {
@@ -1399,6 +1509,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)"
+            },
+            "uses": {
+              "total": 17,
+              "visiveis": 12,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 16,
               "y": 68,
@@ -1437,6 +1558,17 @@
               "ehFocusVisible": true
             },
             "status": 2,
+            "voltarHover": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)",
+              "cabBg": "rgb(250, 245, 233)",
+              "hoverBg": "rgb(255, 252, 244)",
+              "hoverCor": "rgb(31, 24, 14)",
+              "razaoHover": 17.14,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           }
         },
@@ -1669,6 +1801,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)"
+            },
+            "uses": {
+              "total": 17,
+              "visiveis": 12,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 200,
               "y": 125,
@@ -1719,6 +1862,17 @@
               "Caderno",
               "Biblioteca"
             ],
+            "voltarHover": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)",
+              "cabBg": "rgb(28, 25, 21)",
+              "hoverBg": "rgb(38, 34, 28)",
+              "hoverCor": "rgb(242, 232, 213)",
+              "razaoHover": 13.01,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           },
           "claro": {
@@ -1949,6 +2103,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)"
+            },
+            "uses": {
+              "total": 17,
+              "visiveis": 12,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 200,
               "y": 125,
@@ -1987,6 +2152,17 @@
               "ehFocusVisible": true
             },
             "status": 2,
+            "voltarHover": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)",
+              "cabBg": "rgb(250, 245, 233)",
+              "hoverBg": "rgb(255, 252, 244)",
+              "hoverCor": "rgb(31, 24, 14)",
+              "razaoHover": 17.14,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           }
         }
@@ -2224,6 +2400,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)"
+            },
+            "uses": {
+              "total": 15,
+              "visiveis": 10,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 16,
               "y": 68,
@@ -2290,6 +2477,17 @@
               "Mesa",
               "Ficha"
             ],
+            "voltarHover": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)",
+              "cabBg": "rgb(28, 25, 21)",
+              "hoverBg": "rgb(38, 34, 28)",
+              "hoverCor": "rgb(242, 232, 213)",
+              "razaoHover": 13.01,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           },
           "claro": {
@@ -2520,6 +2718,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)"
+            },
+            "uses": {
+              "total": 15,
+              "visiveis": 10,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 16,
               "y": 68,
@@ -2563,6 +2772,17 @@
               "ehFocusVisible": true
             },
             "status": 1,
+            "voltarHover": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)",
+              "cabBg": "rgb(250, 245, 233)",
+              "hoverBg": "rgb(255, 252, 244)",
+              "hoverCor": "rgb(31, 24, 14)",
+              "razaoHover": 17.14,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           }
         },
@@ -2795,6 +3015,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)"
+            },
+            "uses": {
+              "total": 15,
+              "visiveis": 10,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 200,
               "y": 125,
@@ -2861,6 +3092,17 @@
               "Caderno",
               "Biblioteca"
             ],
+            "voltarHover": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)",
+              "cabBg": "rgb(28, 25, 21)",
+              "hoverBg": "rgb(38, 34, 28)",
+              "hoverCor": "rgb(242, 232, 213)",
+              "razaoHover": 13.01,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           },
           "claro": {
@@ -3091,6 +3333,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)"
+            },
+            "uses": {
+              "total": 15,
+              "visiveis": 10,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 200,
               "y": 125,
@@ -3134,6 +3387,17 @@
               "ehFocusVisible": true
             },
             "status": 1,
+            "voltarHover": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)",
+              "cabBg": "rgb(250, 245, 233)",
+              "hoverBg": "rgb(255, 252, 244)",
+              "hoverCor": "rgb(31, 24, 14)",
+              "razaoHover": 17.14,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           }
         }
@@ -3371,6 +3635,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)"
+            },
+            "uses": {
+              "total": 15,
+              "visiveis": 10,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 16,
               "y": 68,
@@ -3424,6 +3699,17 @@
               "Combate",
               "Caderno"
             ],
+            "voltarHover": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)",
+              "cabBg": "rgb(28, 25, 21)",
+              "hoverBg": "rgb(38, 34, 28)",
+              "hoverCor": "rgb(242, 232, 213)",
+              "razaoHover": 13.01,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           },
           "claro": {
@@ -3654,6 +3940,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)"
+            },
+            "uses": {
+              "total": 15,
+              "visiveis": 10,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 16,
               "y": 68,
@@ -3692,6 +3989,17 @@
               "ehFocusVisible": true
             },
             "status": 1,
+            "voltarHover": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)",
+              "cabBg": "rgb(250, 245, 233)",
+              "hoverBg": "rgb(255, 252, 244)",
+              "hoverCor": "rgb(31, 24, 14)",
+              "razaoHover": 17.14,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           }
         },
@@ -3924,6 +4232,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)"
+            },
+            "uses": {
+              "total": 15,
+              "visiveis": 10,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 200,
               "y": 125,
@@ -3977,6 +4296,17 @@
               "Caderno",
               "Biblioteca"
             ],
+            "voltarHover": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)",
+              "cabBg": "rgb(28, 25, 21)",
+              "hoverBg": "rgb(38, 34, 28)",
+              "hoverCor": "rgb(242, 232, 213)",
+              "razaoHover": 13.01,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           },
           "claro": {
@@ -4207,6 +4537,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)"
+            },
+            "uses": {
+              "total": 15,
+              "visiveis": 10,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 200,
               "y": 125,
@@ -4245,6 +4586,17 @@
               "ehFocusVisible": true
             },
             "status": 1,
+            "voltarHover": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)",
+              "cabBg": "rgb(250, 245, 233)",
+              "hoverBg": "rgb(255, 252, 244)",
+              "hoverCor": "rgb(31, 24, 14)",
+              "razaoHover": 17.14,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           }
         }
@@ -4482,6 +4834,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)"
+            },
+            "uses": {
+              "total": 16,
+              "visiveis": 11,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 16,
               "y": 68,
@@ -4548,6 +4911,17 @@
               "Mesa",
               "Ficha"
             ],
+            "voltarHover": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)",
+              "cabBg": "rgb(28, 25, 21)",
+              "hoverBg": "rgb(38, 34, 28)",
+              "hoverCor": "rgb(242, 232, 213)",
+              "razaoHover": 13.01,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           },
           "claro": {
@@ -4778,6 +5152,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)"
+            },
+            "uses": {
+              "total": 16,
+              "visiveis": 11,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 16,
               "y": 68,
@@ -4821,6 +5206,17 @@
               "ehFocusVisible": true
             },
             "status": 1,
+            "voltarHover": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)",
+              "cabBg": "rgb(250, 245, 233)",
+              "hoverBg": "rgb(255, 252, 244)",
+              "hoverCor": "rgb(31, 24, 14)",
+              "razaoHover": 17.14,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           }
         },
@@ -5053,6 +5449,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)"
+            },
+            "uses": {
+              "total": 16,
+              "visiveis": 11,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 200,
               "y": 125,
@@ -5119,6 +5526,17 @@
               "Caderno",
               "Biblioteca"
             ],
+            "voltarHover": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)",
+              "cabBg": "rgb(28, 25, 21)",
+              "hoverBg": "rgb(38, 34, 28)",
+              "hoverCor": "rgb(242, 232, 213)",
+              "razaoHover": 13.01,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           },
           "claro": {
@@ -5349,6 +5767,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)"
+            },
+            "uses": {
+              "total": 16,
+              "visiveis": 11,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 200,
               "y": 125,
@@ -5392,6 +5821,17 @@
               "ehFocusVisible": true
             },
             "status": 1,
+            "voltarHover": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)",
+              "cabBg": "rgb(250, 245, 233)",
+              "hoverBg": "rgb(255, 252, 244)",
+              "hoverCor": "rgb(31, 24, 14)",
+              "razaoHover": 17.14,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           }
         }
@@ -5629,6 +6069,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)"
+            },
+            "uses": {
+              "total": 15,
+              "visiveis": 10,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 16,
               "y": 68,
@@ -5695,6 +6146,17 @@
               "Salvar nome",
               "Excluir campanha"
             ],
+            "voltarHover": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)",
+              "cabBg": "rgb(28, 25, 21)",
+              "hoverBg": "rgb(38, 34, 28)",
+              "hoverCor": "rgb(242, 232, 213)",
+              "razaoHover": 13.01,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           },
           "claro": {
@@ -5925,6 +6387,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)"
+            },
+            "uses": {
+              "total": 15,
+              "visiveis": 10,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 16,
               "y": 68,
@@ -5968,6 +6441,17 @@
               "ehFocusVisible": true
             },
             "status": 1,
+            "voltarHover": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)",
+              "cabBg": "rgb(250, 245, 233)",
+              "hoverBg": "rgb(255, 252, 244)",
+              "hoverCor": "rgb(31, 24, 14)",
+              "razaoHover": 17.14,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           }
         },
@@ -6200,6 +6684,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)"
+            },
+            "uses": {
+              "total": 15,
+              "visiveis": 10,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 200,
               "y": 125,
@@ -6266,6 +6761,17 @@
               "Caderno",
               "Biblioteca"
             ],
+            "voltarHover": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)",
+              "cabBg": "rgb(28, 25, 21)",
+              "hoverBg": "rgb(38, 34, 28)",
+              "hoverCor": "rgb(242, 232, 213)",
+              "razaoHover": 13.01,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           },
           "claro": {
@@ -6496,6 +7002,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)"
+            },
+            "uses": {
+              "total": 15,
+              "visiveis": 10,
+              "ocultos": 5,
+              "vazios": []
+            },
             "mesaVoltar": {
               "x": 200,
               "y": 125,
@@ -6539,6 +7056,17 @@
               "ehFocusVisible": true
             },
             "status": 1,
+            "voltarHover": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)",
+              "cabBg": "rgb(250, 245, 233)",
+              "hoverBg": "rgb(255, 252, 244)",
+              "hoverCor": "rgb(31, 24, 14)",
+              "razaoHover": 17.14,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           }
         }
@@ -6595,6 +7123,12 @@
               }
             ],
             "falhas": [],
+            "uses": {
+              "total": 2,
+              "visiveis": 2,
+              "ocultos": 0,
+              "vazios": []
+            },
             "foco": {
               "razao": 11.99,
               "cor": "rgb(155,212,255)"
@@ -6666,6 +7200,12 @@
               }
             ],
             "falhas": [],
+            "uses": {
+              "total": 2,
+              "visiveis": 2,
+              "ocultos": 0,
+              "vazios": []
+            },
             "foco": {
               "razao": 5.22,
               "cor": "rgb(31,95,153)"
@@ -6722,6 +7262,12 @@
               }
             ],
             "falhas": [],
+            "uses": {
+              "total": 2,
+              "visiveis": 1,
+              "ocultos": 1,
+              "vazios": []
+            },
             "foco": {
               "razao": 11.99,
               "cor": "rgb(155,212,255)"
@@ -6788,6 +7334,12 @@
               }
             ],
             "falhas": [],
+            "uses": {
+              "total": 2,
+              "visiveis": 1,
+              "ocultos": 1,
+              "vazios": []
+            },
             "foco": {
               "razao": 5.22,
               "cor": "rgb(31,95,153)"
@@ -6866,6 +7418,12 @@
               }
             ],
             "falhas": [],
+            "uses": {
+              "total": 2,
+              "visiveis": 2,
+              "ocultos": 0,
+              "vazios": []
+            },
             "foco": {
               "razao": 11.05,
               "cor": "rgb(155,212,255)"
@@ -6949,6 +7507,12 @@
               }
             ],
             "falhas": [],
+            "uses": {
+              "total": 2,
+              "visiveis": 2,
+              "ocultos": 0,
+              "vazios": []
+            },
             "foco": {
               "razao": 6.12,
               "cor": "rgb(31,95,153)"
@@ -7022,6 +7586,12 @@
               }
             ],
             "falhas": [],
+            "uses": {
+              "total": 2,
+              "visiveis": 2,
+              "ocultos": 0,
+              "vazios": []
+            },
             "foco": {
               "razao": 11.05,
               "cor": "rgb(155,212,255)"
@@ -7105,6 +7675,12 @@
               }
             ],
             "falhas": [],
+            "uses": {
+              "total": 2,
+              "visiveis": 2,
+              "ocultos": 0,
+              "vazios": []
+            },
             "foco": {
               "razao": 6.12,
               "cor": "rgb(31,95,153)"
@@ -7312,6 +7888,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)"
+            },
+            "uses": {
+              "total": 14,
+              "visiveis": 9,
+              "ocultos": 5,
+              "vazios": []
+            },
             "foco": {
               "razao": 11.05,
               "cor": "rgb(155,212,255)"
@@ -7334,6 +7921,17 @@
               "Caderno",
               "Biblioteca"
             ],
+            "voltarHover": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)",
+              "cabBg": "rgb(28, 25, 21)",
+              "hoverBg": "rgb(38, 34, 28)",
+              "hoverCor": "rgb(242, 232, 213)",
+              "razaoHover": 13.01,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           },
           "claro": {
@@ -7524,6 +8122,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)"
+            },
+            "uses": {
+              "total": 14,
+              "visiveis": 9,
+              "ocultos": 5,
+              "vazios": []
+            },
             "foco": {
               "razao": 6.12,
               "cor": "rgb(31,95,153)"
@@ -7534,6 +8143,17 @@
               "ehFocusVisible": true
             },
             "status": 2,
+            "voltarHover": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)",
+              "cabBg": "rgb(250, 245, 233)",
+              "hoverBg": "rgb(255, 252, 244)",
+              "hoverCor": "rgb(31, 24, 14)",
+              "razaoHover": 17.14,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           }
         },
@@ -7726,6 +8346,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)"
+            },
+            "uses": {
+              "total": 14,
+              "visiveis": 9,
+              "ocultos": 5,
+              "vazios": []
+            },
             "foco": {
               "razao": 11.05,
               "cor": "rgb(155,212,255)"
@@ -7748,6 +8379,17 @@
               "Caderno",
               "Biblioteca"
             ],
+            "voltarHover": {
+              "bg": "rgb(28,25,21)",
+              "cor": "rgb(196, 183, 158)",
+              "bgCab": "rgb(28, 25, 21)",
+              "cabBg": "rgb(28, 25, 21)",
+              "hoverBg": "rgb(38, 34, 28)",
+              "hoverCor": "rgb(242, 232, 213)",
+              "razaoHover": 13.01,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           },
           "claro": {
@@ -7938,6 +8580,17 @@
               "h": 44,
               "aria": "Voltar para Campanhas"
             },
+            "voltarEstado": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)"
+            },
+            "uses": {
+              "total": 14,
+              "visiveis": 9,
+              "ocultos": 5,
+              "vazios": []
+            },
             "foco": {
               "razao": 6.12,
               "cor": "rgb(31,95,153)"
@@ -7948,6 +8601,17 @@
               "ehFocusVisible": true
             },
             "status": 2,
+            "voltarHover": {
+              "bg": "rgb(250,245,233)",
+              "cor": "rgb(71, 61, 46)",
+              "bgCab": "rgb(250, 245, 233)",
+              "cabBg": "rgb(250, 245, 233)",
+              "hoverBg": "rgb(255, 252, 244)",
+              "hoverCor": "rgb(31, 24, 14)",
+              "razaoHover": 17.14,
+              "fundoMudou": true,
+              "corMudou": true
+            },
             "alvosAbaixo": 0
           }
         }
@@ -7960,7 +8624,9 @@
     "mesa-360--escuro.png",
     "mesa-360--claro.png",
     "mesa-1280--escuro.png",
+    "hover-voltar-1280--escuro.png",
     "mesa-1280--claro.png",
+    "hover-voltar-1280--claro.png",
     "ajuda-360--escuro.png",
     "ajuda-360--claro.png",
     "ajuda-1280--escuro.png",
@@ -8009,6 +8675,16 @@
       "rot": "borda hover (linha-forte) × superfície-2",
       "escuro": 3.23,
       "claro": 4.07
+    },
+    {
+      "rot": "ícone pressionado × superfície-3",
+      "escuro": 11.21,
+      "claro": 12.54
+    },
+    {
+      "rot": "borda pressionado (texto-2) × superfície-3",
+      "escuro": 6.89,
+      "claro": 7.59
     },
     {
       "rot": "destino atual: primária × primária-suave",
@@ -8080,6 +8756,7 @@
       "iconeForte": "#f2e8d5",
       "header": "#1c1915",
       "hover": "#26221c",
+      "pressionado": "#332d24",
       "primaria": "#f0b24a",
       "primariaSuave": "#3a2f1c",
       "foco": "#9bd4ff",
@@ -8091,11 +8768,37 @@
       "iconeForte": "#1f180e",
       "header": "#faf5e9",
       "hover": "#fffcf4",
+      "pressionado": "#e4d9c1",
       "primaria": "#82540a",
       "primariaSuave": "#f7e7c2",
       "foco": "#1f5f99",
       "fundo": "#ece3d0",
       "linhaForte": "#8a7a5f"
+    }
+  },
+  "catalogoUses": {
+    "total": 44,
+    "visiveis": 44,
+    "vazios": []
+  },
+  "hoverVoltar": {
+    "escuro": {
+      "repousoBg": "rgb(28,25,21)",
+      "repousoCor": "rgb(196, 183, 158)",
+      "cabBg": "rgb(28, 25, 21)",
+      "hoverBg": "rgb(38, 34, 28)",
+      "hoverCor": "rgb(242, 232, 213)",
+      "razaoHover": 13.01,
+      "fundoMudou": true
+    },
+    "claro": {
+      "repousoBg": "rgb(250,245,233)",
+      "repousoCor": "rgb(71, 61, 46)",
+      "cabBg": "rgb(250, 245, 233)",
+      "hoverBg": "rgb(255, 252, 244)",
+      "hoverCor": "rgb(31, 24, 14)",
+      "razaoHover": 17.14,
+      "fundoMudou": true
     }
   },
   "resumo": {
@@ -8106,7 +8809,13 @@
     "menor_icone": 5.33,
     "menor_texto": 8.34,
     "menor_foco": 5.22,
-    "prints": 38,
-    "quadros": 36
-  }
+    "prints": 40,
+    "quadros": 36,
+    "uses_vazios": 0,
+    "uses_visiveis": 342,
+    "uses_ocultos": 142,
+    "hover_falhas": 0,
+    "hover_ok": 28
+  },
+  "falhas_total": 0
 }

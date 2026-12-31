@@ -21,7 +21,7 @@ ux\25-barra-topo-icones-ui\
 ├── 01-summary\resumo-ui.md                       ← L1: veredito, números, decisões, o que muda p/ IB3/IB4
 ├── 02-analysis\                                  ← L2: por dimensão
 │   ├── 01-icones-catalogo.md                     ← C68: os 5 símbolos, construção, máscara (furo/radiais/IoU), fonte SVG, antes × depois
-│   ├── 02-botao-e-barra-topo.md                  ← C66/C67/C70: anatomia, 6 estados + contraste, geometria 360/1280, aria/title, matriz TB
+│   ├── 02-botao-e-barra-topo.md                  ← C66/C67/C70: anatomia, 5 estados (+ desabilitado inexistente) + contraste, geometria 360/1280, aria/title, matriz TB
 │   ├── 03-mesa-voltar-e-telas.md                 ← C69 «< Mesa», posição acima das sub-abas sticky, telas TB-01…TB-10, sync do tema
 │   ├── 04-tokens-novos.md                        ← 3 tokens novos + reuso + pares medidos
 │   ├── 05-contraste-alvos-medicoes.md            ← o que foi medido (AA, alvos, overflow, foco, faixa sticky, tema) e o que não
@@ -30,14 +30,14 @@ ux\25-barra-topo-icones-ui\
 ├── 03-dossiers\                                  ← L3: evidência bruta (biblioteca de referência, plana)
 │   ├── medicoes-barra-topo-ui.md                 ← saída comentada do medir.mjs
 │   ├── prints\medicoes.json                      ← números brutos (resumo, ícones, IoU, pares, 36 quadros)
-│   ├── prints\*.png                              ← 38 prints 1:1 (36 telas × viewport × tema + 2 do catálogo)
+│   ├── prints\*.png                              ← 40 prints 1:1 (36 telas × viewport × tema + 2 do catálogo + 2 do hover do «← Campanhas»)
 │   ├── gerar_icones.py                           ← gerador dos caminhos SVG (determinístico)
 │   ├── gerar_catalogo.py                         ← gerador (CSS combinado + telas + catálogo; embute as medições)
 │   ├── medir.mjs                                 ← medição/exportação Playwright/Chromium
 │   └── sprite-topo.svg                           ← os 5 `<symbol>` prontos p/ copiar
 ├── css\
 │   ├── barra-topo-ui.css                         ← FONTE ÚNICA do pacote (ds.css + app.css + auth.css + delta) — só catálogo/telas
-│   └── extensoes-topo.css                        ← delta ENTREGÁVEL (3 tokens + C66/C67/C69/C70 + scroll-margin do h1)
+│   └── extensoes-topo.css                        ← delta ENTREGÁVEL (3 tokens + C66/C67/C69/C70 + scroll-margin do h1; `--esp-topo: var(--esp-2)`)
 ├── index.html                                    ← catálogo offline (§1 direção · §2 C68 · §3 C66 · §4 C67/C70 · §5 telas · §6 tokens · §7 medições · §8 handoff)
 └── telas\                                        ← 9 amostras 1:1 standalone (?tema=claro|escuro; botão de tema vivo)
     ├── mesa.html                                 ← TB-01
@@ -70,7 +70,8 @@ ux\25-barra-topo-icones-ui\
 - **Não alterado:** `ux\04…08`, `ux\24`, `app\web` (há trabalho de outro card em `app\web\src\styles\auth.css` e `app\e2e\tests\` no working tree — não foi tocado), `decisoes\`, `docs\`, `evidencia\`.
 - **O que o IB2 não decide:** taxonomia/ordem/rótulos/comportamento do tema (IB1); rolagem e `auth.css` (IB1 `03-rolagem` / IB5); testes de acessibilidade com AT real e MED-5S (`[NV]`). (`scroll-margin-top` do `h1` é medido e entregue por este pacote — REV16-03.)
 - **Ferramentas/reprodutibilidade:** `python3 ux/25-barra-topo-icones-ui/03-dossiers/gerar_icones.py` → `python3 …/gerar_catalogo.py` → `node …/medir.mjs` → `python3 …/gerar_catalogo.py` (2º passe embute as medições no catálogo).
-- **Contagem de referência:** 5 componentes (`C66…C70`), 9 telas, 38 prints, 36 quadros medidos, 3 tokens, 13 decisões de forma, 5 registros de divergência, 0 falhas de contraste / alvo / overflow.
+- **Contagem de referência:** 5 componentes (`C66…C70`), 9 telas, 40 prints, 36 quadros medidos, 3 tokens, 13 decisões de forma, 5 registros de divergência, 0 falhas de contraste / alvo / overflow / `getBBox` / hover.
+- **Ajustes da revisão R15 (FIX-IB2, 2026-12-31):** `REV17-01…07` corrigidos — sprite extra dentro do `<svg>` (13 `<symbol>`, ícones das abas/dock/marca em todas as 9 telas) + asserção `getBBox().width > 0` em `medir.mjs`; handoff IB4 com as linhas certas de `app\web\index.html` (`:62,:63,:69,:70`); hover do `← Campanhas` com `.app-cab .app-cab__voltar:hover` (fundo muda, medido e em print); contraste de pressionado **11,21 / 12,54**; «5 estados + desabilitado inexistente»; `--esp-topo: var(--esp-2)` e geometria da barra registrada como fixa; frases do sol (r 7,1→9,6) e do piso de 20 px (furo + 4 cardeais + 4 pontas). Detalhe: `evidencia\pos-fase-b\fixib2-r15.md`.
 
 ## SOURCES (NAVEGAÇÃO)
 

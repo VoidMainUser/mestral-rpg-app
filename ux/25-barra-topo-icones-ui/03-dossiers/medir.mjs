@@ -108,6 +108,30 @@ const MEDIR = () => {
     }
     const back = cab.querySelector('.app-cab__voltar') || cab.querySelector('.ms-topo-btn');
     if (back) r.voltarCab = { ...rect(back), aria: back.getAttribute('aria-label') };
+    const vv = cab.querySelector('.app-cab__voltar');
+    if (vv) { const bv = bgDe(vv); r.voltarEstado = { bg: 'rgb(' + bv.r + ',' + bv.g + ',' + bv.b + ')', cor: getComputedStyle(vv).color, bgCab: getComputedStyle(cab).backgroundColor }; }
+  }
+
+  // REV17-01: todo <use> renderizado precisa de caixa (getBBox > 0). <use> em ancestral display:none (abas/dock do outro viewport) não conta como falha.
+  {
+    const us = Array.from(document.querySelectorAll('use'));
+    const info = { total: us.length, visiveis: 0, ocultos: 0, vazios: [] };
+    for (const u of us) {
+      const host = u.ownerSVGElement || u.parentElement;
+      const hb = host ? host.getBoundingClientRect() : { width: 0, height: 0 };
+      if (!(hb.width > 0 && hb.height > 0)) { info.ocultos++; continue; }
+      info.visiveis++;
+      let w = 0, h = 0;
+      try { const bb = u.getBBox(); w = bb.width; h = bb.height; } catch (e) {}
+      if (!(w > 0) || !(h > 0)) {
+        const href = u.getAttribute('href') || u.getAttribute('xlink:href') || '?';
+        const alvo = u.closest('a,button') ? (u.closest('a,button').getAttribute('aria-label') || u.closest('a,button').className) : (u.parentElement ? u.parentElement.getAttribute('class') : '?');
+        const item = href + ' em ' + alvo;
+        info.vazios.push(item);
+        r.falhas.push('use-vazio: ' + item);
+      }
+    }
+    r.uses = info;
   }
 
   const vl = document.querySelector('.voltar-link');
@@ -196,6 +220,7 @@ const MEDIR_ICONES = async () => {
     cores[tema] = {
       icone: cs.getPropertyValue('--cor-texto-2').trim(), iconeForte: cs.getPropertyValue('--cor-texto').trim(),
       header: cs.getPropertyValue('--cor-superficie-1').trim(), hover: cs.getPropertyValue('--cor-superficie-2').trim(),
+      pressionado: cs.getPropertyValue('--cor-superficie-3').trim(),
       primaria: cs.getPropertyValue('--cor-primaria').trim(), primariaSuave: cs.getPropertyValue('--cor-primaria-suave').trim(),
       foco: cs.getPropertyValue('--cor-foco').trim(), fundo: cs.getPropertyValue('--cor-fundo').trim(),
       linhaForte: cs.getPropertyValue('--cor-linha-forte').trim(),
@@ -256,6 +281,7 @@ const MEDIR_ICONES = async () => {
   const s24 = await mascara('i-sol', 24, cores.escuro.icone, cores.escuro.header);
   const pares = [];
   for (const [rot, a, b] of [['texto/ícone repouso × cabeçalho', 'icone', 'header'], ['ícone hover × superfície-2', 'iconeForte', 'hover'], ['borda hover (linha-forte) × superfície-2', 'linhaForte', 'hover'],
+    ['ícone pressionado × superfície-3', 'iconeForte', 'pressionado'], ['borda pressionado (texto-2) × superfície-3', 'icone', 'pressionado'],
     ['destino atual: primária × primária-suave', 'primaria', 'primariaSuave'], ['anel de foco × cabeçalho', 'foco', 'header'], ['anel de foco × fundo', 'foco', 'fundo']]) {
     pares.push({ rot, escuro: +ratio(hex(cores.escuro[a]), hex(cores.escuro[b])).toFixed(2), claro: +ratio(hex(cores.claro[a]), hex(cores.claro[b])).toFixed(2) });
   }
@@ -272,6 +298,17 @@ const res = { card: 'IB2', data: new Date().toISOString().slice(0, 10), telas: {
   await p.goto(catUrl()); await p.waitForTimeout(300);
   const ic = await p.evaluate(MEDIR_ICONES);
   res.icones = ic.icones; res.iou = ic.iou; res.pares = ic.pares; res.cores = ic.cores;
+  res.catalogoUses = await p.evaluate(() => {
+    const us = Array.from(document.querySelectorAll('use')); const out = { total: us.length, visiveis: 0, vazios: [] };
+    for (const u of us) {
+      const host = u.ownerSVGElement || u.parentElement; const hb = host ? host.getBoundingClientRect() : { width: 0, height: 0 };
+      if (!(hb.width > 0 && hb.height > 0)) continue;
+      out.visiveis++;
+      let w = 0; try { w = u.getBBox().width; } catch (e) {}
+      if (!(w > 0)) out.vazios.push(u.getAttribute('href'));
+    }
+    return out;
+  });
   for (const [sel, nome] of [['#icones', 'catalogo-icones-20-24-44'], ['#estados', 'catalogo-estados-botao-topo']]) {
     const el = await p.$(sel);
     if (el) { const arq = path.join(PRINTS, nome + '.png'); await el.screenshot({ path: arq }); res.prints.push(nome + '.png'); }
@@ -281,6 +318,7 @@ const res = { card: 'IB2', data: new Date().toISOString().slice(0, 10), telas: {
 
 // 2) telas
 let textFalhas = 0, iconFalhas = 0, alvosAbaixo = 0, overflowTotal = 0, menorIcone = 99, menorTexto = 99, menorFoco = 99;
+let hoverFalhas = 0, hoverOk = 0, usesVazios = 0, usesVisiveis = 0, usesOcultos = 0;
 for (const [tid, arq] of TELAS) {
   res.telas[arq] = { id: tid, views: {} };
   for (const [w, h] of VIEWS) {
@@ -328,6 +366,31 @@ for (const [tid, arq] of TELAS) {
       const nome = `${arq}-${w}--${tema}`;
       await p.screenshot({ path: path.join(PRINTS, nome + '.png') });
       res.prints.push(nome + '.png');
+
+      // REV17-03: hover real do «← Campanhas» — o fundo tem de mudar para --cor-superficie-2
+      if (await p.$('.app-cab .app-cab__voltar')) {
+        await p.hover('.app-cab .app-cab__voltar');
+        await p.waitForTimeout(220);
+        const vh = await p.evaluate(() => {
+          const parse = (c) => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return null; const q = m[1].split(',').map((s) => parseFloat(s)); return { r: q[0], g: q[1], b: q[2], a: q.length > 3 ? q[3] : 1 }; };
+          const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+          const ratio = (a, b) => { const l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); };
+          const v = document.querySelector('.app-cab .app-cab__voltar'); const cab = document.querySelector('.app-cab');
+          const cs = getComputedStyle(v); const cbg = getComputedStyle(cab).backgroundColor; const cabBg = parse(cbg);
+          const bg = parse(cs.backgroundColor); const cor = parse(cs.color);
+          const d = Math.abs(bg.r - cabBg.r) + Math.abs(bg.g - cabBg.g) + Math.abs(bg.b - cabBg.b);
+          return { cabBg: cbg, hoverBg: cs.backgroundColor, hoverCor: cs.color, razaoHover: +ratio(cor, bg).toFixed(2), fundoMudou: d > 6 };
+        });
+        m.voltarHover = { ...(m.voltarEstado || {}), ...vh, corMudou: m.voltarEstado ? m.voltarEstado.cor !== vh.hoverCor : false };
+        if (!m.voltarHover.fundoMudou) { m.falhas.push('hover: ← Campanhas sem fundo de hover'); hoverFalhas++; } else hoverOk++;
+        if (arq === 'mesa' && w === 1280) {
+          const el = await p.$('.app-cab');
+          if (el) { const arqP = `hover-voltar-1280--${tema}.png`; await el.screenshot({ path: path.join(PRINTS, arqP) }); res.prints.push(arqP); }
+          res.hoverVoltar = res.hoverVoltar || {};
+          res.hoverVoltar[tema] = { repousoBg: m.voltarHover.bg, repousoCor: m.voltarHover.cor, cabBg: vh.cabBg, hoverBg: vh.hoverBg, hoverCor: vh.hoverCor, razaoHover: vh.razaoHover, fundoMudou: vh.fundoMudou };
+        }
+      }
+      if (m.uses) { usesVazios += m.uses.vazios.length; usesVisiveis += m.uses.visiveis; usesOcultos += m.uses.ocultos; }
       res.telas[arq].views[chave][tema] = m;
       textFalhas += m.falhas.filter((f) => f.startsWith('texto')).length;
       iconFalhas += m.falhas.filter((f) => f.startsWith('icone') || f.startsWith('borda')).length;
@@ -344,6 +407,7 @@ for (const [tid, arq] of TELAS) {
   }
 }
 
+const catVazios = res.catalogoUses ? res.catalogoUses.vazios.length : 0;
 res.resumo = {
   textos_falhas: textFalhas,
   ui_falhas: iconFalhas + alvosAbaixo,
@@ -354,10 +418,18 @@ res.resumo = {
   menor_foco: +menorFoco.toFixed(2),
   prints: res.prints.length,
   quadros: TELAS.length * VIEWS.length * TEMAS.length,
+  uses_vazios: usesVazios + catVazios,
+  uses_visiveis: usesVisiveis + (res.catalogoUses ? res.catalogoUses.visiveis : 0),
+  uses_ocultos: usesOcultos,
+  hover_falhas: hoverFalhas,
+  hover_ok: hoverOk,
 };
+res.falhas_total = textFalhas + iconFalhas + alvosAbaixo + overflowTotal + usesVazios + catVazios + hoverFalhas;
 fs.writeFileSync(path.join(PRINTS, 'medicoes.json'), JSON.stringify(res, null, 2));
-console.log('prints:', res.prints.length, '| quadros:', res.resumo.quadros, '| falhas texto:', textFalhas, '| falhas icone/borda:', iconFalhas, '| alvos<44:', alvosAbaixo, '| overflow:', overflowTotal);
+console.log('prints:', res.prints.length, '| quadros:', res.resumo.quadros, '| falhas texto:', textFalhas, '| falhas icone/borda:', iconFalhas, '| alvos<44:', alvosAbaixo, '| overflow:', overflowTotal, '| uses vazios:', res.resumo.uses_vazios, '| hover ok:', hoverOk, 'falhas:', hoverFalhas, '| falhas_total:', res.falhas_total);
 console.log('ícones:', JSON.stringify(res.icones));
 console.log('IoU engrenagem×sol:', JSON.stringify(res.iou));
 console.log('pares:', JSON.stringify(res.pares));
+console.log('hover ← Campanhas:', JSON.stringify(res.hoverVoltar));
 await b.close();
+if (res.falhas_total > 0) { console.error('FALHAS:', res.falhas_total); process.exitCode = 1; }

@@ -8,7 +8,7 @@
 
 :root{
   --icone-topo: 24px;            /* glifo dentro do alvo de 44 px (C66) */
-  --esp-topo: 8px;               /* respiro entre os botões de topo (C67) */
+  --esp-topo: var(--esp-2);      /* alias semântico de --esp-2 (8 px): respiro entre os botões de topo (C67) — sem literal duplicado (REV17-06) */
   --faixa-subabas-visivel: 45px; /* altura visível da faixa sticky das sub-abas — MEDIDA em 360 e 1280 (REV16-03) */
 }
 
@@ -35,6 +35,7 @@
 .ms-topo-btn[aria-current="page"]{
   background: var(--cor-primaria-suave); border-color: var(--cor-primaria); color: var(--cor-primaria);
 }
+/* Geometria FIXA da barra do destino atual (16×3, bottom 4, raio 2) — não tokenizada; registrada em D-IB2-04. */
 .ms-topo-btn[aria-current="page"]::after{
   content: ""; position: absolute; left: 50%; bottom: 4px; width: 16px; height: 3px;
   border-radius: 2px; background: currentColor; transform: translateX(-50%);
@@ -51,7 +52,8 @@
    ===================================================================== */
 .app-cab{ gap: 6px; }
 .app-cab__acoes{ display: flex; flex: none; align-items: center; gap: var(--esp-topo); }
-.app-cab__voltar:hover{ background: var(--cor-superficie-2); color: var(--cor-texto); }
+/* REV17-03: 0,3,0 e depois de ds.css — vence .ms-btn--terciario:hover:not(:disabled) (0,3,0); o fundo de hover passa a acontecer */
+.app-cab .app-cab__voltar:hover{ background: var(--cor-superficie-2); color: var(--cor-texto); }
 .app-cab__voltar:focus-visible{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
 @media (min-width: 768px){ .app-cab{ gap: 10px; } }
 

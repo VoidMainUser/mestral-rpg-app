@@ -17,6 +17,8 @@
 | Respiro entre os 3 botões do topo | **8 px / 8 px** em todos os quadros de campanha | ≥ 8 |
 | Ordem de foco | skip-link → ← Campanhas → tema → Ajuda → ⚙ → «< Mesa» (config.) → sub-abas → conteúdo | IB1 F-07 |
 | Faixa sticky das sub-abas (visível, rolada) / `scroll-margin-top` do `h1` | **45 px** nos 2 viewports / **53 px** — `h1` fica abaixo da faixa ao receber foco | ≥ faixa (REV16-03) |
+| `<use>` visível com `getBBox()` 0×0 (abas, dock, marca, botões + catálogo) | **0** — 342 usos visíveis nos 36 quadros + 44 no catálogo; 142 ocultos pelo viewport (abas/dock do outro breakpoint) | 0 (REV17-01) |
+| Hover do `← Campanhas` (fundo muda para `--cor-superficie-2`) | **0 falhas** em 28 quadros com campanha — escuro `rgb(28,25,21)`→`rgb(38,34,28)`; claro `rgb(250,245,233)`→`rgb(255,252,244)`; texto **13,01 / 17,14** | ≥ 3 (REV17-03) |
 
 ## 2 · Alvos medidos por tela (`[V]`)
 
@@ -67,8 +69,10 @@
 | `#i-seta-esquerda` | 7,3 % | 6,9 % | 7,8 % | sim | — | 8,85 | 9,77 |
 
 - **IoU engrenagem × sol**: **0,432 (24 px)** · **0,530 (20 px)** — dividem o ritmo de 8 elementos; diferem na construção (massa + furo × raios soltos + disco). O número informa o quão parecidas são as máscaras; **não substitui** o teste com 5 pessoas (MED-5S, TO-01/02 = `[NV]`).
-- **Piso:** 24 px é o tamanho de uso; 20 px foi testado como piso; 16 px **não** é suportado (não pedido no topo).
+- **Piso:** 24 px é o tamanho de uso; 20 px foi testado como piso. A 24 px os 8 dentes leem-se; a 20 px ficam o **furo + 4 dentes cardeais nítidos + 4 pontas** diagonais (o vale ideal cai a 1,77 px e o AA fecha as diagonais). 16 px **não** é suportado (não pedido no topo).
+- **Contraste de ícone por estado (escuro / claro):** repouso **8,85 / 9,77** · hover **13,01 / 17,14** (borda 3,23 / 4,07) · pressionado **11,21 / 12,54** (borda 6,89 / 7,59) · destino atual **6,97 / 5,33** — todos em `pares` do `medicoes.json`.
 - Print 1:1: `03-dossiers\prints\catalogo-icones-20-24-44.png` (traz também o **antes** — o `⚙` círculo + raios que parecia sol).
+- **Assertiva `<use>` (REV17-01):** `medir.mjs` lê `getBBox()` de todo `<use>` renderizado nas 9 telas e no catálogo; qualquer `0×0` entra em `falhas` (`use-vazio`) e o script sai com código 1. Resultado: **0 vazios** (342 usos visíveis nos quadros + 44 no catálogo).
 
 ## 6 · Foco (teclado) (`[V]`)
 
@@ -105,7 +109,7 @@ Na Ajuda (`telas\ajuda.html?tema=escuro`): clique no botão do topo → `data-te
 - Leitor de tela real (NVDA/JAWS/VoiceOver/TalkBack) — a árvore ARIA foi conferida por atributos (`aria-label`, `aria-current`, `role=status`), não por AT.
 - Safari/iOS (`safe-area`, `dvh`), Firefox, alto contraste do Windows, zoom 200 % / texto grande.
 - App real com backend: as amostras são standalone com o CSS real (`ds.css` + `app.css` + `auth.css` + delta) e DOM equivalente; a confirmação em `/conta` que rola e nas rotas reais é do IB4/IB5.
-- O print foi gerado e conferido por medição de DOM/geometria; a inspeção visual humana dos 38 PNGs fica para a revisão.
+- O print foi gerado e conferido por medição de DOM/geometria; a inspeção visual humana dos 40 PNGs fica para a revisão.
 
 ## SOURCES (NAVEGAÇÃO)
 

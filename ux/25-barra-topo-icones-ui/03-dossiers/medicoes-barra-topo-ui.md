@@ -2,7 +2,7 @@
 
 - **Fonte bruta:** `prints\medicoes.json` (gerado por `node ux/25-barra-topo-icones-ui/03-dossiers/medir.mjs`).
 - **Máquina:** Chromium headless (Playwright de `app\e2e\node_modules`); 1:1 (`deviceScaleFactor: 1`); `file://` sobre `telas\*.html`.
-- **Data:** 2026-12-31 · **Versão do pacote:** IB2 (`ux\25-barra-topo-icones-ui`) · **Spec:** IB1 corrigido `24d785d` (R14b `9305ae8` = APROVADO; REV16-01…06).
+- **Data:** 2026-12-31 · **Versão do pacote:** IB2 (`ux\25-barra-topo-icones-ui`) + FIX-IB2 (R15) · **Spec:** IB1 corrigido `24d785d` (R14b `9305ae8` = APROVADO; REV16-01…06).
 
 ## 1 · Resumo
 
@@ -15,13 +15,20 @@
   "menor_icone": 5.33,
   "menor_texto": 8.34,
   "menor_foco": 5.22,
-  "prints": 38,
-  "quadros": 36
+  "prints": 40,
+  "quadros": 36,
+  "uses_vazios": 0,
+  "uses_visiveis": 342,
+  "uses_ocultos": 142,
+  "hover_falhas": 0,
+  "hover_ok": 28
 }
 ```
 
 - `menor_icone` = 5,33:1 (ícone do destino atual no tema claro: `--cor-primaria` sobre `--cor-primaria-suave`). `menor_texto` = 8,34:1 («< Mesa» no claro). `menor_foco` = 5,22:1 (anel de foco contra `--cor-fundo` no claro).
 - `ui_falhas` soma falhas de ícone/borda/anel + alvos < 44; todas 0.
+- `uses_vazios` = 0: todo `<use>` renderizado nas 9 telas (342 nos 36 quadros) e no catálogo (44) tem `getBBox().width > 0`; `uses_ocultos` = 142 (abas no 360 / dock no 1280, `display:none`, não medidos como falha). `falhas_total` = **0** (o script sai com código 1 se > 0). REV17-01.
+- `hover_ok` = 28: todos os quadros com `.app-cab__voltar` (7 telas × 2 viewports × 2 temas) têm fundo de hover `--cor-superficie-2` ≠ fundo do cabeçalho. REV17-03.
 
 ## 2 · Pares de token (`pares`)
 
@@ -30,9 +37,21 @@
 | texto/ícone repouso × cabeçalho | 8,85 | 9,77 |
 | ícone hover × superfície-2 | 13,01 | 17,14 |
 | borda hover (linha-forte) × superfície-2 | 3,23 | 4,07 |
+| ícone pressionado × superfície-3 | **11,21** | **12,54** |
+| borda pressionado (texto-2) × superfície-3 | **6,89** | **7,59** |
 | destino atual: primária × primária-suave | 6,97 | 5,33 |
 | anel de foco × cabeçalho | 11,05 | 6,12 |
 | anel de foco × fundo | 11,99 | 5,22 |
+
+## 2.1 · Hover do «← Campanhas» (`hoverVoltar`, REV17-03)
+
+| Tema | Fundo do cabeçalho (repouso) | Fundo em hover | Cor em hover | Contraste em hover | Fundo mudou? |
+|---|---|---|---|---|---|
+| escuro | `rgb(28, 25, 21)` | `rgb(38, 34, 28)` (`--cor-superficie-2`) | `rgb(242, 232, 213)` (`--cor-texto`) | 13,01 | **sim** |
+| claro | `rgb(250, 245, 233)` | `rgb(255, 252, 244)` (`--cor-superficie-2`) | `rgb(31, 24, 14)` (`--cor-texto`) | 17,14 | **sim** |
+
+- Medido com hover real (`page.hover`) em `mesa` 1280 nos 2 temas; `fundoMudou: true` nos 28 quadros com campanha. Prints do cabeçalho: `hover-voltar-1280--escuro.png` (pixel do botão = `(38,34,28)` × cabeçalho `(28,25,21)`) e `hover-voltar-1280--claro.png` (`(255,252,244)` × `(250,245,233)`).
+- Regra do delta: `.app-cab .app-cab__voltar:hover` (0,3,0, depois de `ds.css`) — vence `.ms-btn--terciario:hover:not(:disabled)` (0,3,0).
 
 ## 3 · Ícones (`icones`, `iou`)
 
@@ -86,8 +105,10 @@
 
 ## 5 · Prints
 
-- 36 telas: `{mesa|ajuda|membros-mestre|membros-jogador|convites|ajustes|sua-conta|minhas-campanhas|campanha-carregando}-{360|1280}--{escuro|claro}.png`.
+- 36 telas: `{mesa|ajuda|membros-mestre|membros-jogador|convites|ajustes|sua-conta|minhas-campanhas|campanha-carregando}-{360|1280}--{escuro|claro}.png` — **regerados** após o REV17-01 (ícones das abas/dock/marca presentes).
 - 2 do catálogo: `catalogo-icones-20-24-44.png` (C68 nos 2 temas + antes × depois) e `catalogo-estados-botao-topo.png` (C66 nos 2 temas).
+- 2 do hover do «← Campanhas» (REV17-03): `hover-voltar-1280--escuro.png` e `hover-voltar-1280--claro.png` — captura do `.app-cab` com o botão em `:hover` real.
+- Total: **40 prints** (`res.prints`), todos listados em `medicoes.json`.
 
 ## SOURCES (NAVEGAÇÃO)
 

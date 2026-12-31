@@ -42,7 +42,8 @@ EXTRA = """<symbol id="i-dado" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8
 <symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.6 7.2l8.4 6 8.4-6"/></symbol>
 <symbol id="i-sair" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10"/></symbol>"""
 
-SPRITE_ALL = SPRITE_TOPO + "\n" + EXTRA + "\n"
+# REV17-01: os 13 <symbol> extras precisam ficar DENTRO do <svg> do sprite (SPRITE_TOPO termina em "</svg>").
+SPRITE_ALL = SPRITE_TOPO.replace("</svg>", EXTRA + "\n</svg>")
 
 # ---------------------------------------------------------------- helpers
 ICONE = lambda n, s=24: f'<svg class="ms-icone" width="{s}" height="{s}" aria-hidden="true" focusable="false"><use href="#i-{n}"/></svg>'
@@ -434,11 +435,11 @@ def bloco_tokens():
     <thead><tr><th>Token</th><th>Valor</th><th>Onde</th></tr></thead>
     <tbody>
       <tr><td><code>--icone-topo</code></td><td><code>24px</code></td><td>glifo dentro do alvo de 44 (.ms-topo-btn svg)</td></tr>
-      <tr><td><code>--esp-topo</code></td><td><code>8px</code></td><td>respiro entre tema, Ajuda e ⚙ (.app-cab__acoes)</td></tr>
+      <tr><td><code>--esp-topo</code></td><td><code>var(--esp-2)</code> (= 8 px)</td><td>alias semântico de <code>--esp-2</code>; respiro entre tema, Ajuda e ⚙ (.app-cab__acoes)</td></tr>
       <tr><td><code>--faixa-subabas-visivel</code></td><td><code>45px</code></td><td>altura visível da faixa sticky das sub-abas, medida em 360 e 1280; o <code>scroll-margin-top</code> do <code>h1</code>/kicker é <code>calc(var(--faixa-subabas-visivel) + var(--esp-2))</code> = <b>53 px</b></td></tr>
     </tbody>
   </table>
-  <p class="cx-p">Reuso sem token novo: <code>--alvo-min</code> (44) · <code>--cor-texto-2</code> (ícone em repouso) · <code>--cor-texto</code> (hover) · <code>--cor-superficie-2/3</code> (hover/pressionado) · <code>--cor-linha-forte</code> (borda em hover) · <code>--cor-foco</code> (anel 2 px) · <code>--cor-primaria</code> / <code>--cor-primaria-suave</code> / <code>--cor-primaria-hover</code> (destino atual).</p>
+  <p class="cx-p">Geometria da barra do destino atual (16×3 px, <code>bottom: 4px</code>, raio 2) é <b>fixa e não tokenizada</b> (D-IB2-04). Reuso sem token novo: <code>--alvo-min</code> (44) · <code>--cor-texto-2</code> (ícone em repouso) · <code>--cor-texto</code> (hover) · <code>--cor-superficie-2/3</code> (hover/pressionado) · <code>--cor-linha-forte</code> (borda em hover) · <code>--cor-foco</code> (anel 2 px) · <code>--cor-primaria</code> / <code>--cor-primaria-suave</code> / <code>--cor-primaria-hover</code> (destino atual).</p>
 </section>'''
 
 
@@ -476,6 +477,13 @@ def bloco_medidas():
             f"<td>{d.get('radiais_24','—')}</td><td>{d.get('contraste_escuro','—')}</td><td>{d.get('contraste_claro','—')}</td></tr>"
         )
     linhas_ic = "".join(linha_ic(k, v) for k, v in ic.items())
+    hv = m.get("hoverVoltar", {})
+    linhas_hover = "".join(
+        f"<tr><td>{t}</td><td><code>{d.get('cabBg', '—')}</code></td><td><code>{d.get('hoverBg', '—')}</code></td>"
+        f"<td><code>{d.get('hoverCor', '—')}</code></td><td>{d.get('razaoHover', '—')}:1</td>"
+        f"<td>{'sim' if d.get('fundoMudou') else 'não'}</td></tr>"
+        for t, d in hv.items()
+    )
     return f'''
 <section class="cx" id="medidas">
   <h2>§7 · Medições (Chromium headless, 1:1) — <code>03-dossiers\\prints\\medicoes.json</code></h2>
@@ -486,10 +494,15 @@ def bloco_medidas():
     <div class="cx-card"><b>{res.get("overflow", "—")}</b><span>quadros com rolagem horizontal</span></div>
     <div class="cx-card"><b>{res.get("menor_icone", "—")}</b><span>menor contraste de ícone do topo (2 temas)</span></div>
     <div class="cx-card"><b>{res.get("menor_foco", "—")}</b><span>menor contraste do anel de foco (2 temas)</span></div>
+    <div class="cx-card"><b>{res.get("uses_vazios", "—")}</b><span><code>&lt;use&gt;</code> com <code>getBBox()</code> 0×0 (abas, dock e marca)</span></div>
   </div>
   <h3>Ícones — cobertura de tinta e centro (máscara rasterizada)</h3>
   <table class="cx-tab"><thead><tr><th>ícone</th><th>tinta 20 px</th><th>tinta 24 px</th><th>centro é furo?</th><th>elementos radiais (24 px)</th><th>contraste escuro</th><th>contraste claro</th></tr></thead>
   <tbody>{linhas_ic}</tbody></table>
+  <h3>Hover do «← Campanhas» (REV17-03) — fundo muda de verdade</h3>
+  <table class="cx-tab"><thead><tr><th>tema</th><th>fundo do cabeçalho</th><th>fundo em hover</th><th>cor em hover</th><th>contraste em hover</th><th>fundo mudou?</th></tr></thead>
+  <tbody>{linhas_hover}</tbody></table>
+  <p class="cx-p">Seletor do delta: <code>.app-cab .app-cab__voltar:hover</code> (0,3,0, depois de <code>ds.css</code>) — vence <code>.ms-btn--terciario:hover:not(:disabled)</code>. Prints do cabeçalho em hover: <code>03-dossiers\\prints\\hover-voltar-1280--escuro.png</code> e <code>hover-voltar-1280--claro.png</code>.</p>
   <p class="cx-p">Detalhe completo (por tela, alvos, foco, rótulos): <code>02-analysis\\05-contraste-alvos-medicoes.md</code> e <code>03-dossiers\\medicoes-barra-topo-ui.md</code>.</p>
 </section>'''
 

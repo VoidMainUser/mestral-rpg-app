@@ -10,7 +10,7 @@
 | Símbolo | Papel | Estado | Construção | Tamanho de uso |
 |---|---|---|---|---|
 | `#i-engrenagem` | Configurações da campanha (`⚙`) | **REFEITO** | Coroa de **8 dentes trapezoidais ligados ao corpo** (r ext. 10,15 · raiz 7,6) + **furo central** (r 2,85), **cheia** (`fill="currentColor"`), sem raios | 24 px no botão (alvo 44) |
-| `#i-sol` | Tema claro ativo | **REFEITO** | **Disco cheio** (r 4,2) + **8 raios curtos soltos** (r 6,6→9,1, traço 2, ponta redonda), sem furo | 24 px no botão · 18 px no segmented da Ajuda |
+| `#i-sol` | Tema claro ativo | **REFEITO** | **Disco cheio** (r 4,2) + **8 raios curtos soltos** (r 7,1→9,6, traço 2, ponta redonda), sem furo | 24 px no botão · 18 px no segmented da Ajuda |
 | `#i-lua` | Tema escuro ativo (padrão) | **REFEITO** | **Crescente cheia** (arco ext. r 8,4 · recorte r 6,9) | 24 px no botão · 18 px no segmented |
 | `#i-ajuda` | Ajuda (`?`) | **AJUSTADO** | Anel r 9,4 com traço **1,6** (mais fino) + gancho do `?` ~12 % maior + **ponto redondo cheio** (r 1) | 24 px |
 | `#i-seta-esquerda` | Voltar («< Mesa», `VoltarLink`, `← Campanhas`) | **MANTIDO** | Chevron `M15 6l-6 6 6 6` | 18 px no `.voltar-link` · 20 px no `← Campanhas` |
@@ -29,7 +29,7 @@
 
 - **IoU das máscaras engrenagem × sol** (mesma caixa, mesma cor): **0,432 em 24 px** e **0,530 em 20 px**. Os dois dividem o ritmo radial de 8 elementos; o que os separa é a construção (massa 44 % × raios 25 %, furo × disco). O IoU **não é** prova de reconhecimento — é o número que acompanha o par; o teste humano é MED-5S (`[NV]`, TO-01/02).
 - **Contraste** = cor do ícone em repouso (`--cor-texto-2`) sobre o fundo do cabeçalho (`--cor-superficie-1`): **8,85:1** (escuro) / **9,77:1** (claro) — acima de 3:1 (ícone gráfico) e de 4,5:1 (texto).
-- **Piso de tamanho:** 24 px é o tamanho de uso; 20 px foi medido como piso (o glifo não desaparece; a engrenagem mantém furo e 8 dentes ≥ 1,1 px de vale). **16 px não é suportado** (o vale fecha por anti-aliasing) — o sistema não pede 16 px no topo.
+- **Piso de tamanho:** 24 px é o tamanho de uso; 20 px foi medido como piso (o glifo não desaparece). Em **24 px** os **8 dentes** da engrenagem leem-se (vale visível ~1 px). Em **20 px** o vale ideal cai a **1,77 px** e o anti-aliasing fecha as diagonais: ficam o **furo + 4 dentes cardeais nítidos + 4 pontas** diagonais (a engrenagem continua distinta do sol). **16 px não é suportado** — o sistema não pede 16 px no topo.
 
 ## 3 · Fontes SVG (copiar literal para `app\web\index.html`)
 
@@ -45,7 +45,7 @@
 1. `fill="currentColor" stroke="none"` nos caminhos **cheios** (engrenagem, disco do sol, crescente, ponto do `?`) — vencem por atributo a herança `fill:none` de `.ms-icone`. Os traços (raios do sol, anel e gancho do `?`, seta) continuam herdando `stroke: currentColor; stroke-width: 1.8` (o `stroke-width="2"` dos raios e `1.6` do anel são atributos locais e vencem a herança).
 2. **Não** colocar `fill`/`stroke` no `<use>`/`<svg>` externo — o tema troca a cor por `color` (`.ms-topo-btn{color:…}`); `currentColor` resolve no contexto do `<use>`.
 3. Não usar `#i-sol`/`#i-lua` fora do botão de tema e do segmented «Aparência»; não usar `#i-engrenagem` fora do `⚙` (DT-01).
-4. O glifo do botão é **24 px** (`--icone-topo`), não 20: no grid de 24 unidades, 1 unidade = 1 px (traço 1,8 px real, dentes com vale ≥ 1,1 px).
+4. O glifo do botão é **24 px** (`--icone-topo`), não 20: no grid de 24 unidades, 1 unidade = 1 px (traço 1,8 px real; os 8 dentes leem-se a 24 px; a 20 px ficam o furo + 4 dentes cardeais + 4 pontas — ver §2).
 
 ## 4 · Por que cheio (e não contorno do DS)
 

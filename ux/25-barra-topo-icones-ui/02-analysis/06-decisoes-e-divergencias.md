@@ -7,17 +7,17 @@
 
 | ID | Decisão | Por quê / evidência |
 |---|---|---|
-| D-IB2-01 | Glifo do botão de topo = **24 px** (`--icone-topo`) dentro do alvo de 44 | No `viewBox 24`, 1 unidade = 1 px → traço 1,8 px real, vale de dente ≥ 1,1 px; 20 px continua legível (piso medido), 16 px não |
+| D-IB2-01 | Glifo do botão de topo = **24 px** (`--icone-topo`) dentro do alvo de 44 | No `viewBox 24`, 1 unidade = 1 px → traço 1,8 px real; em 24 px os 8 dentes da engrenagem leem-se (vale visível ~1 px); em 20 px ficam o furo + 4 dentes cardeais + 4 pontas (piso medido); 16 px não |
 | D-IB2-02 | **Engrenagem, sol e lua cheios** (`fill="currentColor"`); `?` e seta em traço | Contorno com 8 dentes + furo vira serrilhado em 20 px e compete com o sol; o par sol/lua cheio é mais robusto que contorno (crescente em traço vira «C») |
 | D-IB2-03 | Um único componente `.ms-topo-btn` para tema, Ajuda, ⚙ **e** para o tema de PublicShell/AuthShell (C70) | IB1 §2.3/§4.1: «mesma aparência base». Hoje o tema era `ms-btn--terciario` (sem borda) e `?`/⚙ `ms-btn--secundario` (com borda) — dois desenhos para a mesma barra |
-| D-IB2-04 | Destino atual (`aria-current`) = fundo `--cor-primaria-suave` + borda `--cor-primaria` + **barra 16×3 px** embaixo (`::after`) | AC-021: não depender de cor; a barra é a marca de forma; continua clicável e não sai da barra |
+| D-IB2-04 | Destino atual (`aria-current`) = fundo `--cor-primaria-suave` + borda `--cor-primaria` + **barra 16×3 px** embaixo (`::after`, `bottom: 4px`, raio 2) | AC-021: não depender de cor; a barra é a marca de forma; continua clicável e não sai da barra. A geometria da barra (16×3, `bottom: 4px`, raio 2) é **fixa e não tokenizada** — registrada aqui (REV17-06); não é um 4º token |
 | D-IB2-05 | Botão único do tema **sem `aria-pressed`**; segmented da Ajuda **com** `aria-pressed` | DT-03 (IB1). O card citava «aria-pressed do tema» em geral — o contrato do pai fecha: o estado do botão é o ícone (lua/sol) + nome de ação; `aria-pressed` só no segmentado |
 | D-IB2-06 | «< Mesa» = **reuso literal de `.voltar-link`** + classe de alinhamento `.voltar-mesa` (sem nova forma) | IB1 §3: «mesmo padrão visual do VoltarLink»; medido 69×44, 13 px/500/sublinhado, igual à Ajuda |
 | D-IB2-07 | «< Mesa» **não sticky**, acima das sub-abas sticky; nada de `top` novo | Aviso R14/IB1; `.app-subabas` é sticky (`app.css:72`, `:86`) e o «< Mesa» rola com o conteúdo |
 | D-IB2-08 | `aria-current` derivado de **`location.pathname`** | Aviso R14/IB1: a prop `aba` vale `campanha` na Ajuda e marcaria o ⚙ por engano |
 | D-IB2-09 | `title` do botão de tema = **literal atual do código** (`Shells.jsx:25`): `Tema escuro — toque para claro` / `Tema claro — toque para escuro` | Aviso R14/IB1: não inventar segundo literal (o `aria-label` é a fonte; o `title` só ajuda o mouse) |
 | D-IB2-10 | No 360 o respiro título ↔ grupo é 6 px (já era `gap: 6px` do `.app-cab`) e **entre** os botões é 8 px; o título trunca com «…» | Única forma de manter 4 alvos de 44 em 360 sem esconder botão (IB1 §2.1) |
-| D-IB2-11 | `.app-cab__voltar:hover` ganha fundo `--cor-superficie-2` no delta | O hover herdado (`--cor-superficie-1`) era igual ao fundo do cabeçalho — invisível |
+| D-IB2-11 | Hover do `← Campanhas` em `.app-cab .app-cab__voltar:hover` (0,3,0, no delta; vence `.ms-btn--terciario:hover:not(:disabled)` do `ds.css`) ganha fundo `--cor-superficie-2` | O hover herdado (`--cor-superficie-1`) era igual ao fundo do cabeçalho — invisível. O seletor antigo (0,2,0) perdia em especificidade; medido em hover real: fundo `rgb(28,25,21)`→`rgb(38,34,28)` (escuro) e `rgb(250,245,233)`→`rgb(255,252,244)` (claro), texto 13,01 / 17,14 — print `hover-voltar-1280--*.png` (REV17-03) |
 | D-IB2-12 | O tema da PublicShell/AuthShell mantém a classe gancho `.pub-tema` (além de `.ms-topo-btn`) | As regras de margem existentes (`auth.css:43`, `app.css:469`) continuam valendo com ajuste mínimo |
 | D-IB2-13 | `--faixa-subabas-visivel: 45px` (medida) e `scroll-margin-top: calc(var(--faixa-subabas-visivel) + var(--esp-2))` = **53 px** no `h1[tabindex="-1"]`/`.ap-kicker`/`.cab-tela` | REV16-03/TO-18: a faixa sticky tem 45 px visíveis em 360 e em 1280; `45 + 8` cobre a faixa + anel (2 + 2) + folga; com a tela rolada e foco no `h1`, o `h1` fica abaixo da faixa (155 > 113 em 360; 163 > 121 em 1280) |
 
@@ -46,7 +46,7 @@
 
 | Risco | Mitigação nesta UI |
 |---|---|
-| O `⚙` continuar parecendo sol | Construção oposta (massa + furo × raios soltos), IoU 0,43 em 24 px, print antes × depois; piso de 20 px; MED-5S ainda `[NV]` |
+| O `⚙` continuar parecendo sol | Construção oposta (massa + furo × raios soltos), IoU 0,43 em 24 px, print antes × depois; piso de 20 px (furo + 4 cardeais + 4 pontas); MED-5S ainda `[NV]` |
 | Engrenagem cheia destoar do DS de traço | Exceção documentada (D-IB2-02) para o IB3 registrar em `ux\05`; `?` e seta seguem em traço |
 | Três botões espremerem o título em 360 | Medido: título 140 px, trunca com «…»; papel legível; nenhum alvo < 44; 0 overflow |
 | `aria-current` marcar o botão errado | Vem do `pathname` (D-IB2-08), nunca da prop `aba` |

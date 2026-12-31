@@ -71,6 +71,6 @@ Cada tela é um HTML standalone (`telas\*.html`, `?tema=claro|escuro`, botão de
 
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\25-barra-topo-icones-ui\telas\` → 9 amostras 1:1 (fonte: `03-dossiers\gerar_catalogo.py`)
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\25-barra-topo-icones-ui\index.html` → catálogo (iframes 1:1 + medições embutidas)
-- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\25-barra-topo-icones-ui\03-dossiers\prints\` → 36 prints das telas + 2 do catálogo
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\25-barra-topo-icones-ui\03-dossiers\prints\` → 36 prints das telas + 2 do catálogo + 2 do hover do «← Campanhas» (40)
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\25-barra-topo-icones-ui\03-dossiers\prints\medicoes.json` → `mesaVoltar`, `subabas`, `h1`, `ordemFoco`
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\24-barra-topo-icones\02-analysis\02-taxonomia-e-barra-padrao.md` §3 → regra do «< Mesa» (DT-04)

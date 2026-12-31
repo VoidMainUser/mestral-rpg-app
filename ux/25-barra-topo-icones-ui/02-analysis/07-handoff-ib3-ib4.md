@@ -1,16 +1,16 @@
 # 07 · Handoff — IB3 (artefatos + `ux\04…08`) e IB4 (implementação em `app\web`)
 
-- **Card:** IB2 · **Data:** 2026-12-31 · **Pacote:** `ux\25-barra-topo-icones-ui\` (catálogo `index.html`, 9 telas, 38 prints, `css\extensoes-topo.css`).
+- **Card:** IB2 · **Data:** 2026-12-31 · **Pacote:** `ux\25-barra-topo-icones-ui\` (catálogo `index.html`, 9 telas, 40 prints, `css\extensoes-topo.css`).
 - **Regra:** o comportamento é do IB1 (`ux\24-barra-topo-icones\`, corrigido em `24d785d` / R14b `9305ae8`); a forma é daqui. Em conflito de forma × comportamento, vale o IB1 corrigido.
 
 ## 1 · Para o IB3 — artefatos + `ux\03`, `ux\04…08`, `ux\19…22`
 
 **Copiar daqui:**
 1. **C68** (`02-analysis\01-icones-catalogo.md`): 5 `<symbol>` + tabela de medidas + a regra «cheios em `fill=currentColor`». Onde entra em `ux\05`: § catálogo de ícones (`#i-engrenagem` REFEITO, `#i-sol`/`#i-lua` REFEITOS, `#i-ajuda` ajustado, `#i-seta-esquerda` mantido) e a nota de exceção ao traço (D-IB2-02).
-2. **C66 · C67 · C70** (`02-analysis\02-botao-e-barra-topo.md`): anatomia `.ms-topo-btn` (44×44, glifo 24, raio 10), tabela de 6 estados com contraste, geometria 360/1280, ordem, `aria-label`/`title`, sem `aria-pressed` no botão único; barra pública/conta.
+2. **C66 · C67 · C70** (`02-analysis\02-botao-e-barra-topo.md`): anatomia `.ms-topo-btn` (44×44, glifo 24, raio 10), tabela de 5 estados (+ desabilitado inexistente) com contraste, geometria 360/1280, ordem, `aria-label`/`title`, sem `aria-pressed` no botão único; barra pública/conta.
 3. **C69** (`02-analysis\03-mesa-voltar-e-telas.md`): «< Mesa» = `.voltar-link` reutilizado (69×44, 13/500/sublinhado, `static` não sticky) acima das sub-abas (mestre) / do kicker (jogador); `aria-label="Voltar para a Mesa"`; Ajuda vinda das configurações → `/c/:id/mesa`. Inclui o **`scroll-margin-top` medido** (REV16-03): faixa sticky visível = **45 px** em 360 e 1280 → margem **53 px** (`--faixa-subabas-visivel` + `--esp-2`).
-4. **3 tokens** (`02-analysis\04-tokens-novos.md`): `--icone-topo: 24px`, `--esp-topo: 8px`, `--faixa-subabas-visivel: 45px` + tabela de reuso + pares medidos.
-5. **Medições** (`02-analysis\05-contraste-alvos-medicoes.md`): 36 quadros, 0 falhas, menor contraste de ícone 5,33:1, menor texto 8,34:1, menor foco 5,22:1, 0 alvos < 44, 0 overflow, faixa sticky 45 px / margem 53 px.
+4. **3 tokens** (`02-analysis\04-tokens-novos.md`): `--icone-topo: 24px`, `--esp-topo: var(--esp-2)` (= 8 px, alias semântico), `--faixa-subabas-visivel: 45px` + tabela de reuso + pares medidos (inclusive pressionado 11,21 / 12,54).
+5. **Medições** (`02-analysis\05-contraste-alvos-medicoes.md`): 36 quadros, 0 falhas, menor contraste de ícone 5,33:1, menor texto 8,34:1, menor foco 5,22:1, 0 alvos < 44, 0 overflow, faixa sticky 45 px / margem 53 px, 0 `<use>` com `getBBox()` 0×0, hover do `← Campanhas` com fundo mudando nos 2 temas.
 
 **Onde em cada doc (deltas do IB1 `07-deltas…` continuam válidos; a forma entra assim):**
 - `ux\05-design-system`: seção de ícones do topo (C68) + C66/C67/C69/C70 + tokens novos + atualizar tabelas de contraste/alvos com as razões daqui.
@@ -23,7 +23,7 @@
 
 | TO (IB1) | Evidência visual medida |
 |---|---|
-| TO-01/TO-02 (reconhecer engrenagem × sol/lua) | `#i-engrenagem` cobertura 44,1 %, furo central sim, 18 radiais; `#i-sol` 25,0 %, sem furo, 16 radiais; IoU 0,432 em 24 px; print `catalogo-icones-20-24-44.png` (antes × depois). MED-5S = `[NV]` |
+| TO-01/TO-02 (reconhecer engrenagem × sol/lua) | `#i-engrenagem` cobertura 44,1 %, furo central sim, 18 radiais; `#i-sol` 25,0 %, sem furo, 16 radiais; IoU 0,432 em 24 px; print `catalogo-icones-20-24-44.png` (antes × depois). MED-5S = `[NV]`. Piso de 20 px: furo + 4 dentes cardeais + 4 pontas |
 | TO-03…TO-06 (3 botões, ordem, rótulos) | `medicoes.json` → `telas.*.views.*.topBtns` (3, ordem tema → Ajuda → ⚙, `aria-label` corretos) |
 | TO-07 (tema também fora da campanha) | `telas\sua-conta.html`, `telas\minhas-campanhas.html` (tema 44×44; sem ?/⚙) |
 | TO-08 (jogador: ⚙ → só Membros) | `telas\membros-jogador.html` (⚙ atual, sem sub-abas, «< Mesa» acima do kicker) |
@@ -39,8 +39,8 @@
 ## 2 · Para o IB4 — implementação (`app\web`)
 
 **Ordem (P0 primeiro) — cada item com o arquivo exato:**
-1. `app\web\index.html:63,69,73,71,66` — substituir os `<symbol>` `#i-engrenagem`, `#i-sol`, `#i-lua`, `#i-ajuda` pelos de `03-dossiers\sprite-topo.svg`; `#i-seta-esquerda` **não muda**. Manter a ordem/ids. (C68)
-2. `app\web\src\styles\ds.css` (ou um `topo.css` importado depois) — colar o delta `css\extensoes-topo.css` (bloco `:root` com os 3 tokens + `.ms-topo-btn` + `.app-cab__acoes` + `.voltar-mesa` + `scroll-margin-top` do `h1`/kicker/`.cab-tela` + `.pub-cab/.ms-auth-topo .pub-tema`). **Não** colar `css\barra-topo-ui.css` (é o combinado do catálogo). O `scroll-margin-top` (53 px) já vai junto — não re-medir.
+1. `app\web\index.html:63,69,70,62` — substituir os `<symbol>` `#i-engrenagem` (`:63`), `#i-sol` (`:69`), `#i-lua` (`:70`) e `#i-ajuda` (`:62`) pelos de `03-dossiers\sprite-topo.svg`; `#i-seta-esquerda` (`:61`) **não muda**. Manter a ordem/ids. (C68 — linhas conferidas no HEAD `7e18168`; `:73`/`:71`/`:66` são `i-lixo`/`i-filtro`/`i-atualizar`.)
+2. `app\web\src\styles\ds.css` (ou um `topo.css` importado depois) — colar o delta `css\extensoes-topo.css` (bloco `:root` com os 3 tokens + `.ms-topo-btn` + `.app-cab__acoes` + `.app-cab .app-cab__voltar:hover` (0,3,0 — precisa vir depois de `ds.css`; REV17-03) + `.voltar-mesa` + `scroll-margin-top` do `h1`/kicker/`.cab-tela` + `.pub-cab/.ms-auth-topo .pub-tema`). **Não** colar `css\barra-topo-ui.css` (é o combinado do catálogo). O `scroll-margin-top` (53 px) já vai junto — não re-medir.
 3. `app\web\src\components\Shells.jsx`:
    - `BotaoTema` (16–30) → `<button type="button" className="ms-topo-btn ms-topo-btn--tema pub-tema" data-btn-tema …>` com `<Icon n={claro ? 'sol' : 'lua'} s={24} />`, `aria-label` = ação, `title` = literal atual (`claro ? 'Tema claro — toque para escuro' : 'Tema escuro — toque para claro'`), **sem** `aria-pressed`; anunciar pela região viva única (`role="status" aria-live="polite"`, texto de IB1 `04` §3.2; não anunciar no carregamento; limpar/reusar o nó). Lê/escreve pelo mesmo caminho compartilhado de `theme.js` (sync com `Ajuda.jsx`).
    - `PublicShell` (43) — o `BotaoTema` continua no mesmo lugar (ganha a classe nova pelo próprio componente).

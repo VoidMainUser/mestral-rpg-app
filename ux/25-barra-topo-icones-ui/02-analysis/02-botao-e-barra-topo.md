@@ -27,9 +27,9 @@ Em React (IB4): `<Icon n="engrenagem" s={24} />` já emite `class="ms-icone" wid
 |---|---|---|---|---|---|
 | **Repouso** | transparente | transparente | `--cor-texto-2` | **8,85 / 9,77** | — |
 | **Hover** | `--cor-superficie-2` | `--cor-linha-forte` | `--cor-texto` | **13,01 / 17,14** (borda 3,23 / 4,07) | `:hover` (mouse; não é a única pista) |
-| **Pressionado** | `--cor-superficie-3` | `--cor-texto-2` | `--cor-texto` | ≥ 13 / ≥ 17 | `:active` |
+| **Pressionado** | `--cor-superficie-3` | `--cor-texto-2` | `--cor-texto` | **11,21 / 12,54** (borda 6,89 / 7,59; `[V]` par no `medicoes.json`) | `:active` |
 | **Foco (teclado)** | (mantém) | (mantém) | (mantém) | anel `2 px solid var(--cor-foco)` + `outline-offset: 2px` — **11,05 / 6,12** contra o cabeçalho | `:focus-visible` |
-| **Destino atual** (`aria-current="page"`) | `--cor-primaria-suave` | `--cor-primaria` | `--cor-primaria` + **barra inferior de 16×3 px** (`::after`, `bottom: 4px`) | **6,97 / 5,33** (borda 9,32 / 5,99) | `aria-current="page"` no link de Ajuda/⚙ |
+| **Destino atual** (`aria-current="page"`) | `--cor-primaria-suave` | `--cor-primaria` | `--cor-primaria` + **barra inferior de 16×3 px** (`::after`, `bottom: 4px`; geometria fixa, não tokenizada — D-IB2-04) | **6,97 / 5,33** (borda 9,32 / 5,99) | `aria-current="page"` no link de Ajuda/⚙ |
 | **Desabilitado** | — | — | — | não existe no topo (o `aria-current` não desabilita) | — |
 
 - **Marca de estado além de cor:** o destino atual muda fundo, borda e **ganha uma barra de 16×3 px** embaixo do glifo (AC-021). O botão do tema não tem estado «atual» — o estado é o próprio ícone (lua/sol) + o nome da ação.
@@ -68,6 +68,7 @@ Em React (IB4): `<Icon n="engrenagem" s={24} />` já emite `class="ms-icone" wid
 | Overflow horizontal | **0** | **0** |
 
 - Regra de ouro: **nenhum alvo encolhe abaixo de 44** e nenhum botão some para «caber»; quem cede é o título (trunca) — o papel continua visível. O respiro título ↔ grupo pode ser 6 px (mobile) / 10 px (≥ 768, `app.css:78`); **entre os três botões é sempre 8** (alvos distintos, não é um controle segmentado).
+- **Hover do `← Campanhas`** (REV17-03): o delta sobe a especificidade para `.app-cab .app-cab__voltar:hover` (**0,3,0**, depois de `ds.css`) e vence `.ms-btn--terciario:hover:not(:disabled)` (0,3,0). Medido em hover real (Playwright) nos 2 temas: o fundo muda de `--cor-superficie-1` para `--cor-superficie-2` — `rgb(28,25,21)` → `rgb(38,34,28)` no escuro e `rgb(250,245,233)` → `rgb(255,252,244)` no claro — com texto `--cor-texto` (**13,01 / 17,14**); `fundoMudou: true` nos 28 quadros com campanha; prints `03-dossiers\prints\hover-voltar-1280--escuro.png` e `hover-voltar-1280--claro.png`.
 - O `← Campanhas` continua sendo a saída para `/campanhas`; não muda de lugar nem de rótulo. Em 360 o alvo é 44×44; ≥ 768 mostra o texto.
 - **Os 3 botões são os mesmos para mestre e jogador** (o texto do papel é que muda). **Campanha carregando/erro:** título `Campanha` (fallback) e papel **omitido** (`<small>` ausente — `telas\campanha-carregando.html`), botões presentes.
 - **Ordem de foco medida:** `Pular para o conteúdo → ← Campanhas → tema → Ajuda → ⚙ → (banner) → «< Mesa» (se configurações) → sub-abas (1 Tab) → …`. No desktop as 5 abas ficam entre o header e o conteúdo (ordem atual do DOM, AC-013) — não foi alterada.
@@ -113,6 +114,6 @@ Legenda: ● visível · ◉ visível como destino atual (`aria-current="page"`)
 
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\25-barra-topo-icones-ui\css\extensoes-topo.css` → C66, C67, C69, C70 (regras literais)
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\25-barra-topo-icones-ui\03-dossiers\prints\medicoes.json` → `telas\*.views.*.escuro/claro` (geometria, contraste, foco, ordem)
-- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\25-barra-topo-icones-ui\03-dossiers\prints\catalogo-estados-botao-topo.png` → print 1:1 dos 6 estados nos 2 temas
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\25-barra-topo-icones-ui\03-dossiers\prints\catalogo-estados-botao-topo.png` → print 1:1 dos 5 estados (+ tema · escuro) nos 2 temas
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\24-barra-topo-icones\02-analysis\02-taxonomia-e-barra-padrao.md` → matriz tela × papel e rótulos
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\web\src\components\Shells.jsx` → `BotaoTema` (16–30), `PublicShell` (32–50), `CampaignShell` (186–220)
