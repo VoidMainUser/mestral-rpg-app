@@ -846,9 +846,16 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
 
   <h3>Decisão do card T (tema claro — ADR-0009)</h3>
   <ol>
-    <li><b>Onde o controle vive:</b> em <b>Ajuda → «Este dispositivo» → Aparência</b> (A1), um segmented <b>Escuro | Claro</b> com rótulo visível, 44+ px por opção, sem hover obrigatório. Não entra no cabeçalho (não compete com ?/⚙ nem com a ação principal), não vira 6ª aba e não mora em Campanha → Ajustes (é preferência do dispositivo, não da campanha).</li>
+    <li><b>Onde o controle vive (atualizado pelo IB1/IB2 — dono, 31/12/2026):</b> o tema tem <b>dois</b> lugares sincronizados — o botão do topo (<b>☾ tema</b> em todas as telas: tema → ? Ajuda → ⚙ Configurações, 44×44) e o segmented <b>Escuro | Claro</b> em <b>Ajuda → «Este dispositivo» → Aparência</b> (A1), com rótulo visível, 44+ px por opção, sem hover obrigatório. Não vira 6ª aba e não mora em Campanha → Ajustes (é preferência do dispositivo, não da campanha). A cláusula anterior («não entra no cabeçalho») foi superada pela decisão do dono (ux\24-barra-topo-icones; emenda do ADR-0009 §5).</li>
     <li><b>Escuro é o padrão:</b> o claro é opção do dispositivo (<code>localStorage</code>, chave <code>mestral.tema</code>), aplicada antes do paint; não liga sozinho por <code>prefers-color-scheme</code> e não vai para o servidor. Nenhuma tela nova: só o bloco em A1.</li>
     <li><b>No wireframe:</b> o tema não colore nada — o desenho continua cinza. O alternador «Tema (prévia)» da barra fixa muda só o harness e o estado do controle desenhado em A1, para revisão.</li>
+  </ol>
+
+  <h3>Decisão do dono (31/12/2026) — barra de topo, tema global e «&lt; Mesa» (IB1/IB2)</h3>
+  <ol>
+    <li><b>Barra de topo (C67):</b> até <b>3 botões só-ícone</b> à direita — <b>tema → ? Ajuda → ⚙ Configurações da campanha</b> (ordem visual = DOM = Tab), 44×44, respiro 8 px — iguais para <b>Mestre e Jogador</b>; o <b>← Campanhas</b> continua à esquerda; a engrenagem é uma <b>engrenagem de verdade</b> (dentes + furo central, distinta do sol) e não se chama mais «Campanha» (<code>aria-label="Configurações da campanha"</code>). <code>aria-current="page"</code> sai do <code>pathname</code> (no <code>?</code> em <code>/c/:id/ajuda</code>; no ⚙ em <code>/campanha</code>, <code>/convites</code>, <code>/ajustes</code>).</li>
+    <li><b>Tema global:</b> o botão de tema (lua no escuro, sol no claro; nome = ação; sem <code>aria-pressed</code>) existe em <b>todos os cabeçalhos</b> — campanha, Sua conta (AuthShell) e Minhas campanhas (PublicShell) — e alterna em 1 toque sem recarregar; o segmented de Ajuda → Aparência continua e fica sincronizado (ADR-0009 §5 emendado).</li>
+    <li><b>«&lt; Mesa» (C69):</b> em <b>Membros</b> (mestre e jogador), <b>Convites</b> e <b>Ajustes</b>, o <code>.voltar-link</code> «Mesa» → <code>/c/:id/mesa</code> é o <b>primeiro item do conteúdo</b>, <b>acima das sub-abas</b> (mestre) e <b>acima do kicker</b> (jogador); <code>aria-label="Voltar para a Mesa"</code>; <b>não é sticky</b> (as sub-abas é que fixam; <code>scroll-margin-top</code> de 53 px no <code>h1</code>). Fora das configurações — 5 abas, Ajuda, conta, campanhas — não aparece. Na Ajuda vinda das configurações, o voltar próprio vira «Mesa» → <code>/c/:id/mesa</code>.</li>
   </ol>
 
   <h3>Decisões do card D (extensão — testes de morte e vantagem/desvantagem)</h3>
@@ -886,6 +893,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
       <tr><td>Abas (claras no desktop, polegar no celular) e sub-abas</td><td>M1–M3 (barra) · K1/K4 · B1/B4/B5 · P5</td></tr>
       <tr><td>Campanha (⚙): membros (para todos — CM-03/CM-04), convites e ajustes (só mestre)</td><td>CM-03 · CM-03T · CM-03U · CM-04 · G1 (ponteiro → CM-03) · G2 (ponteiro → IV-01) · G3</td></tr>
       <tr><td>Conta e membros (M1/M2): sua conta fora do shell, definir senha, membros mestre/jogador com confirmações inline, sessão expirada e meta/OG da landing</td><td>CM-01 · CM-01E · CM-02 · CM-03 · CM-03T · CM-03U · CM-04 · CM-05 (MC-01…MC-58 · AC-253…AC-310)</td></tr>
+      <tr><td>Barra de topo (IB1/IB2): 3 botões (tema → ? Ajuda → ⚙ Configurações), tema global em todo cabeçalho, «&lt; Mesa» nas configurações, rolagem (página scroller)</td><td>M1 · M2 · M3 · F1 · C1 · B1 · K1 · G3 · IV-01 · A1 · CM-01 · CM-03 · CM-04 · CM-05 · E14 · LN-01 (TO-01…TO-33 · AC-311…AC-343)</td></tr>
       <tr><td>Celular 360×800 cidadão de primeira classe (alvos, teclado, área segura, uma mão)</td><td>todos os quadros <code>--m</code> · P6</td></tr>
       <tr><td>Acessibilidade desde o wireframe (foco, ordem, aria, contraste, sem hover)</td><td>anotações de cada tela · P6 · notas «360×800 · alvos · acessibilidade»</td></tr>
       <tr><td>Sem bibliotecas nem fontes externas; roda offline</td><td>este arquivo: CSS e JS inline, fontes do sistema</td></tr>
@@ -897,7 +905,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
     <li>Barra fixa no topo: <b>Celular 360×800</b> · <b>Desktop 1280×720</b> · <b>Ambos</b> (ou teclas <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>). Em «Ambos», o quadro de 1280 é reduzido para caber e a legenda mostra a escala.</li>
     <li>Percorra o <a href="#indice">índice</a>: cada tela tem «Em ~5 s» (título · estado · ação principal), «Ordem de foco (Tab)», «Comportamento», «Segundo nível · fora desta tela», os «quatro estados», «360×800 · alvos · acessibilidade» e «Próximas telas» (links que saltam para a tela seguinte do fluxo).</li>
     <li>As peças repetidas estão em <a href="#padroes">Padrões</a> (P1–P7).</li>
-    <li><b>Tema claro:</b> em <a href="#a1">A1 · Ajuda</a> está o bloco «Este dispositivo → Aparência» (Escuro padrão | Claro). O botão «Tema (prévia)» da barra fixa mostra o harness no claro e o estado do controle, sem colorir o wireframe.</li>
+    <li><b>Tema claro:</b> em <a href="#a1">A1 · Ajuda</a> está o bloco «Este dispositivo → Aparência» (Escuro padrão | Claro) e o topo de todas as telas traz o botão de tema (☾ no escuro, sol no claro; tema → ? Ajuda → ⚙ Configurações). O alternador «Tema (prévia)» da barra fixa mostra o harness no claro e o estado do controle, sem colorir o wireframe.</li>
   </ul>
 </section>
 
@@ -951,24 +959,25 @@ const pin = (n) => '<span class="pin">' + n + '</span>';
 /* ---------------- cabeçalhos / abas / compositor ---------------- */
 
 function headM(s) {
-  const gear = s.role !== 'pl';
+  /* IB1/IB2: até 3 ícones à direita — tema → ? Ajuda → ⚙ Configurações — para Mestre E Jogador (DM-02). */
   return '<header class="wf-hd">' +
     '<span class="wf-ico" aria-hidden="true">←</span>' +
     '<div class="wf-t"><b>' + (s.htitle || 'Crônicas do Vale') + '</b><span>' + (s.hsub || (s.role === 'pl' ? 'Jogador' : 'Mestre')) + '</span></div>' +
+    '<span class="wf-ico" aria-hidden="true">☾</span>' +
     '<span class="wf-ico" aria-hidden="true">?</span>' +
-    (gear ? '<span class="wf-ico" aria-hidden="true">⚙</span>' : '') +
+    '<span class="wf-ico" aria-hidden="true">⚙</span>' +
     '</header>';
 }
 
 function headD(s) {
-  const gear = s.role !== 'pl';
   const role = s.role === 'pl' ? 'Jogador' : 'Mestre';
   return '<header class="wf-hd">' +
     '<span class="wf-hd-back">← ' + esc(s.back || 'Campanhas') + '</span>' +
     '<span class="wf-hd-title">' + (s.htitle || 'Crônicas do Vale') + ' · ' + role + '</span>' +
     '<span class="wf-hd-mid">' + (s.hmid || '') + '</span>' +
+    '<span class="wf-hd-act">☾ Tema</span>' +
     '<span class="wf-hd-act">? Ajuda</span>' +
-    (gear ? '<span class="wf-hd-act">⚙ Campanha</span>' : '') +
+    '<span class="wf-hd-act">⚙ Configurações</span>' +
     '</header>';
 }
 
@@ -1050,7 +1059,7 @@ function authFrame(s, v) {
   const m = v === 'm';
   const safeT = m ? '<div class="wf-safe wf-safe--t">safe area</div>' : '';
   const safeB = m ? '<div class="wf-safe wf-safe--b">safe area</div>' : '';
-  const brand = '<div class="wf-authbar"><span class="wm">Mestral</span><span class="t11 mut2">mesa online · D&amp;D 5e 2024</span></div>';
+  const brand = '<div class="wf-authbar"><span class="wm">Mestral</span><span class="t11 mut2">mesa online · D&amp;D 5e 2024</span><span class="wf-ico" aria-hidden="true" style="margin-left:auto">☾</span></div>';
   const foot = '<div class="wf-authfoot"><span class="t12 mut2">Licença e créditos</span></div>';
   const sheet = s.sheet ? sheetLayer(s, v) : '';
   return '<div class="wf">' + safeT + brand +
@@ -1266,13 +1275,13 @@ function boot() {
 
 const plainTopCampanhas = (v) =>
   v === 'm'
-    ? '<header class="wf-hd"><div class="wf-t"><b>Mestral</b><span>Minhas campanhas</span></div><span class="wf-hd-act">Sair</span></header>'
-    : '<header class="wf-hd"><span class="wm">Mestral</span><span class="wf-hd-title">Minhas campanhas</span><span class="wf-hd-mid">Licença e créditos</span><span class="wf-hd-act">Sair</span></header>';
+    ? '<header class="wf-hd"><div class="wf-t"><b>Mestral</b><span>Minhas campanhas</span></div><span class="wf-ico" aria-hidden="true">☾</span><span class="wf-hd-act">Sair</span></header>'
+    : '<header class="wf-hd"><span class="wm">Mestral</span><span class="wf-hd-title">Minhas campanhas</span><span class="wf-hd-mid">Licença e créditos</span><span class="wf-hd-act">☾ Tema</span><span class="wf-hd-act">Sair</span></header>';
 
 const plainTopVoltar = (title) => (v) =>
   v === 'm'
-    ? '<header class="wf-hd"><span class="wf-ico" aria-hidden="true">←</span><div class="wf-t"><b>' + title + '</b><span>Minhas campanhas</span></div></header>'
-    : '<header class="wf-hd"><span class="wf-hd-back">← Campanhas</span><span class="wf-hd-title">' + title + '</span><span class="wf-hd-mid">Mestral</span></header>';
+    ? '<header class="wf-hd"><span class="wf-ico" aria-hidden="true">←</span><div class="wf-t"><b>' + title + '</b><span>Minhas campanhas</span></div><span class="wf-ico" aria-hidden="true">☾</span></header>'
+    : '<header class="wf-hd"><span class="wf-hd-back">← Campanhas</span><span class="wf-hd-title">' + title + '</span><span class="wf-hd-mid">Mestral</span><span class="wf-hd-act">☾ Tema</span></header>';
 
 
 const plainTopLanding = (v) =>
@@ -1863,7 +1872,7 @@ S({
     '«Sair» é o único lugar de sair da conta: limpa o que está guardado no aparelho e a fila; com itens na fila avisa «N itens guardados serão perdidos ao sair».',
     '<b>Delta ED-01/02:</b> o cartão da conta (avatar + Léo + e-mail) ganha <b>[Sua conta]</b> → /conta, <b>antes</b> de [Sair], no mesmo grupo de botões (secundário, 48) — é a única entrada nova em /campanhas e <b>continua sem qualquer controle de exclusão</b> aqui. É a porta do hub: /campanhas → [Sua conta] → [Excluir minha conta] = 2 toques. A barra de cima segue como estava (nada mais novo).'
   ],
-  second: 'Dentro da campanha: as 5 abas e, para o mestre, Campanha (⚙) → Membros · Convites · Ajustes. O ⚙ Campanha é visível a todos (M3/CM-04): o jogador abre Membros somente leitura e sai por «Sair da campanha»; Convites/Ajustes são só do mestre. A conta mora em E19 → CM-01 (/conta), fora do shell e sem aba nova.',
+  second: 'Dentro da campanha: as 5 abas e, para o mestre, Campanha (⚙) → Membros · Convites · Ajustes. O ⚙ Configurações é visível a todos (M3/CM-04): o jogador abre Membros somente leitura e sai por «Sair da campanha»; Convites/Ajustes são só do mestre. A conta mora em E19 → CM-01 (/conta), fora do shell e sem aba nova.',
   marks: [
     ['1', '<b>Delta:</b> [Sua conta] (48, ≥ 44) vem antes de [Sair] no cartão da conta — única entrada nova; nenhum controle de exclusão em /campanhas (ED-01/02)']
   ],
@@ -2412,7 +2421,7 @@ S({
   body: (v) => mesaEmJogo(v, true),
   five: ['«Crônicas do Vale» + papel Mestre na barra; a cena é o feed', '«● 3 na mesa · ao vivo» no sub-cabeçalho', 'Rolar (rodapé, 1 toque) · Enviar'],
   marks: [[1, 'Sub-cabeçalho de estado (presença + Filtrar): aria-live="polite".'], [2, 'Compositor em 2 linhas, 48 + 48: mensagem/sussurro em cima, rolagem embaixo (mais perto do polegar).'], [3, 'Rolar dispara com a expressão do chip (1d20) e o CD do chip; 「1d20 ▾」 abre a folha de expressão (M4).']],
-  focus: ['← Campanhas', '? Ajuda · ⚙ Campanha (Membros para todos; Convites/Ajustes só do mestre)', 'sub-cabeçalho: Filtrar', 'feed: «↑ Carregar eventos anteriores»; cartões e seus links (Abrir nota)', 'compositor: Para: a mesa ▾ → campo → Enviar → 1d20 ▾ → Rolar → CD — → Privada', 'abas: Mesa (atual) · Ficha · Combate (R2) · Caderno · Biblioteca'],
+  focus: ['← Campanhas', '☾ Tema → ? Ajuda · ⚙ Configurações (Membros para todos; Convites/Ajustes só do mestre)', 'sub-cabeçalho: Filtrar', 'feed: «↑ Carregar eventos anteriores»; cartões e seus links (Abrir nota)', 'compositor: Para: a mesa ▾ → campo → Enviar → 1d20 ▾ → Rolar → CD — → Privada', 'abas: Mesa (atual) · Ficha · Combate (R2) · Caderno · Biblioteca'],
   beh: [
     'Feed único de 8 tipos de evento. Abre com os últimos 100 (tail=1), rolado para o fim; «↑ Carregar eventos anteriores» no topo quando há mais.',
     'Rolar em 1 gesto: o toque em Rolar dispara com a expressão e o CD atuais, sem confirmação; entra «Rolando…» e o cartão vira o resultado do servidor. Nunca há total calculado no cliente.',
@@ -2457,7 +2466,7 @@ S({
     '<p class="t12 mut2" style="padding:0 2px">Sem o cartão, este lugar vira o vazio que ensina: «A mesa ainda está em silêncio — diga oi ou role um d20.»</p>',
   five: ['«Crônicas do Vale» + Mestre', '«Próximo passo · 1 de 3» + apontamento da aba (primeira visita)', 'Convidar jogadores (o passo atual) → Convites (campo E-mail focado)'],
   marks: [[1, 'Delta do convite por e-mail: [Convidar jogadores] (48, primário) → /c/:id/campanha/convites (IV-01) com o campo «E-mail do jogador» focado; o passo conclui com ≥ 1 convite criado.'], [2, 'Apontamento da aba: role=note, não é sticky, não rouba foco; «Entendi» vem depois do conteúdo na tabulação.']],
-  focus: ['← Campanhas → ? Ajuda → ⚙ Campanha', 'cartão Próximo passo: Convidar jogadores → Dispensar', 'apontamento: Entendi', 'compositor → abas (Mesa atual)'],
+  focus: ['← Campanhas → ☾ Tema → ? Ajuda → ⚙ Configurações', 'cartão Próximo passo: Convidar jogadores → Dispensar', 'apontamento: Entendi', 'compositor → abas (Mesa atual)'],
   beh: [
     '<b>Delta (G1):</b> passo 1 «Convide seus jogadores.» → [Convidar jogadores] abre /c/:id/campanha/convites (IV-01) com o campo «E-mail do jogador» focado. Passo 2 «Crie a primeira ficha.» → Criar personagem (F6). Passo 3 «Role o primeiro d20.» → realce no Rolar do compositor.',
     'Passo concluído (≥ 1 convite criado / há ficha / há rolagem) fica riscado e o próximo aparece; com os 3 concluídos o cartão some e o vazio aparece.',
@@ -2482,7 +2491,7 @@ S({
   hmid: '<span class="wf-dot"></span> 3 na mesa',
   t: 'Mesa — o jogador vê o mesmo feed, filtrado', c: 'Mesa (jogador)',
   r: '/c/:id/mesa', w: 'Jogador',
-  why: 'Mesma geografia e mesmas 5 abas do mestre. Muda a ação dentro da aba: ⚙ Campanha abre Membros somente leitura (sem Convites/Ajustes), sem 「Privada」, destinatário só «a mesa / Sussurro para o mestre» (M3/CM-04).',
+  why: 'Mesma geografia e mesmas 5 abas do mestre. Muda a ação dentro da aba: ⚙ Configurações abre Membros somente leitura (sem Convites/Ajustes), sem 「Privada」, destinatário só «a mesa / Sussurro para o mestre» (M3/CM-04).',
   subhead: subPresence('3 na mesa · ao vivo'), more: true,
   body: () =>
     '<div class="apont">' +
@@ -2495,9 +2504,9 @@ S({
     fHandout('Os olhos na escuridão', '20:45', '', false, '<span class="tag tag--dash">Só mestre</span>') +
     '<div class="card fcard card--wash"><div class="fmeta"><span class="tag">PV</span><b>Lira</b><span>· 20:47</span></div><p class="fbody t14"><b>Lira</b>: 12 → 9 de 12</p></div>',
   five: ['«Crônicas do Vale» + Jogador', '«● 3 na mesa · ao vivo»', 'Rolar · Enviar (rodapé)'],
-  focus: ['← Campanhas', '? Ajuda · ⚙ Campanha (Membros: só leitura)', 'sub-cabeçalho: Filtrar', 'apontamento → cartões do feed (o handout Só mestre não tem link)', 'compositor: Para: a mesa → campo → Enviar → 1d20 → Rolar → CD —', 'abas: Mesa · Ficha · Combate (R2) · Caderno · Biblioteca'],
+  focus: ['← Campanhas', '☾ Tema → ? Ajuda · ⚙ Configurações (Membros: só leitura)', 'sub-cabeçalho: Filtrar', 'apontamento → cartões do feed (o handout Só mestre não tem link)', 'compositor: Para: a mesa → campo → Enviar → 1d20 → Rolar → CD —', 'abas: Mesa · Ficha · Combate (R2) · Caderno · Biblioteca'],
   beh: [
-    'O que muda do mestre: o ⚙ Campanha abre Membros somente leitura (Convites/Ajustes só do mestre — CM-04), sem o chip 「Privada」, destinatário só «Para a mesa / Sussurro para o mestre», e o feed filtrado (público + os seus sussurros com o mestre).',
+    'O que muda do mestre: o ⚙ Configurações abre Membros somente leitura (Convites/Ajustes só do mestre — CM-04), sem o chip 「Privada」, destinatário só «Para a mesa / Sussurro para o mestre», e o feed filtrado (público + os seus sussurros com o mestre).',
     'Sussurro entre jogadores não é oferecido (o par é sempre GM ↔ jogador).',
     'Handout de nota Só mestre chega sem trecho e sem «Abrir nota» (excerpt vazio vindo do servidor).',
     'Rolagem privada do mestre e sussurros alheios nunca chegam a este cliente.',
@@ -2782,7 +2791,7 @@ S({
     '<div class="card fcard card--wash"><div class="fmeta"><span class="tag">PV</span><b>Lira</b><span>· 20:50</span></div><p class="fbody t14"><b>Lira</b>: 5 → 0 de 12 · <b>Caída</b> (testes de morte)</p></div>' +
     fTeste({ who: 'Lira', time: '20:51', die: '12', verdict: 'Sucesso', fx: '<span class="tag tag--inv">Sucesso</span> <span class="t12 mut2">2 de 3 sucessos · 1 de 3 falhas</span>' }),
   five: ['«Crônicas do Vale» + Jogador', 'feed com V/D: dois d20, descartado riscado; teste de morte visível a todos', 'chip «Desvantagem ▾» → Rolar · Enviar'],
-  focus: ['← Campanhas', '? Ajuda', 'sub-cabeçalho: Filtrar', 'cartões do feed (rolagens V/D, cancelamento, hp, teste de morte)', 'compositor: Para: a mesa → campo → Enviar → Desvantagem ▾ → Rolar → CD —', 'abas'],
+  focus: ['← Campanhas', '☾ Tema → ? Ajuda → ⚙ Configurações', 'sub-cabeçalho: Filtrar', 'cartões do feed (rolagens V/D, cancelamento, hp, teste de morte)', 'compositor: Para: a mesa → campo → Enviar → Desvantagem ▾ → Rolar → CD —', 'abas'],
   beh: [
     'O chip de dado mostra o modo escolhido na folha Expressão (M10): «Desvantagem ▾» = 2d20kl1. No jogador não existe 「Privada».',
     'Cartão de vantagem: 2d20kh1, dois d20, o descartado riscado e com rótulo acessível «(descartado)», o que contou em destaque, total e veredito do CD; selo «Vantagem».',
@@ -2876,7 +2885,7 @@ S({
       '</div>' +
     '</div>',
   five: ['«Lira» · Guerreira 1 (nome do personagem)', '«PV 9/12 · CA 16 · Iniciativa +2» na faixa de números', 'tocar em perícia/ataque para rolar; «Editar» (dono/mestre)'],
-  focus: ['← Campanhas → ? Ajuda → ⚙ Campanha', '«Editar»', 'PV 9/12 (abre a folha de PV)', 'Iniciativa +2 (rolar)', 'ataques: Acerto → Dano de cada ataque', 'perícias (18) e salvaguardas (6): cada linha tem o botão de rolar', 'abas (Ficha atual)'],
+  focus: ['← Campanhas → ☾ Tema → ? Ajuda → ⚙ Configurações', '«Editar»', 'PV 9/12 (abre a folha de PV)', 'Iniciativa +2 (rolar)', 'ataques: Acerto → Dano de cada ataque', 'perícias (18) e salvaguardas (6): cada linha tem o botão de rolar', 'abas (Ficha atual)'],
   beh: [
     'Todos os bônus e expressões vêm derivados do servidor; o selo «Calculado» marca o derivado (override no editor vira «Manual»).',
     'Rolar pela ficha usa a expressão derivada e cai no feed da Mesa — o mesmo cartão para todos. O rótulo («Atletismo») fica só nesta tela (limitação verificada).',
@@ -2913,7 +2922,7 @@ S({
       '<p class="t12 mut2">A sua ficha abre para você e para o mestre.</p>' +
     '</div>',
   five: ['«Você ainda não tem personagem nesta mesa»', 'nenhum personagem ainda — vazio que ensina', 'Criar personagem'],
-  focus: ['← Campanhas → ? Ajuda → ⚙ Campanha', 'Criar personagem', 'Preencher ficha em branco (link discreto)', 'abas'],
+  focus: ['← Campanhas → ☾ Tema → ? Ajuda → ⚙ Configurações', 'Criar personagem', 'Preencher ficha em branco (link discreto)', 'abas'],
   beh: [
     'Vazio que ensina: frase do que falta + a única ação que resolve. «Preencher ficha em branco» fica como link discreto para quem já tem ficha em papel.',
     '«Criar personagem» abre o template (F6); «Preencher ficha em branco» abre o editor com o documento padrão (nível 1, 8 PV, atributos 10).',
@@ -2943,7 +2952,7 @@ S({
     '</div>' +
     '<p class="t12 mut2">Mestre vê todas as fichas e edita qualquer uma. «Minha ficha» apareceria aqui como segmento se você tivesse personagem.</p>',
   five: ['«Ficha» + estado «Fichas da mesa · 3»', 'lista com dono e PV atual de cada personagem', 'Criar personagem · abrir uma ficha'],
-  focus: ['← Campanhas → ? Ajuda → ⚙', 'fichas (abrir) — Lira → Tomo → Yara', 'Criar personagem (barra)', 'abas (Ficha atual)'],
+  focus: ['← Campanhas → ☾ Tema → ? Ajuda → ⚙', 'fichas (abrir) — Lira → Tomo → Yara', 'Criar personagem (barra)', 'abas (Ficha atual)'],
   beh: [
     'Mestre vê todas as fichas (nome, classe/nível, dono, PV); abre, edita e exclui qualquer uma.',
     'Excluir personagem fica dentro do editor da ficha (F5), com confirmação — nada de lixeira na lista (menos é mais).',
@@ -3035,7 +3044,7 @@ S({
       '<div class="sec"><h3>Perícias</h3>' + skRow('FOR', 'Atletismo', '+5', true) + skRow('SAB', 'Percepção', '+1') + '</div>' +
     '</div>',
   five: ['«Lira · Caída» e PV 0/12 em destaque', 'contador 3×3 (1/3 sucessos · 0/3 falhas) e «fora de combate não há turno»', 'Rolar teste de morte (1d20) · Abrir dano/cura'],
-  focus: ['← Campanhas → ? Ajuda → ⚙ Campanha', '«Editar»', 'PV 0/12 (abre a folha F4)', 'Rolar teste de morte (1d20)', 'Abrir dano/cura', 'ataques → perícias', 'abas'],
+  focus: ['← Campanhas → ☾ Tema → ? Ajuda → ⚙ Configurações', '«Editar»', 'PV 0/12 (abre a folha F4)', 'Rolar teste de morte (1d20)', 'Abrir dano/cura', 'ataques → perícias', 'abas'],
   beh: [
     'Sem combate não existe turno: o teste não é cobrado automaticamente. O bloco mostra o estado e os contadores e oferece a ação explícita — nunca um beco.',
     '«Rolar teste de morte (1d20)» é 1 gesto: POST /rolls { expression: 1d20, dc: 10 } → cartão «Teste de morte» no feed visível a todos; o contador atualiza (PUT /sheet com deathSaves). Nat 1 = 2 falhas; nat 20 = 1 PV e consciente.',
@@ -3083,7 +3092,7 @@ S({
       '</div>' +
     '</div>',
   five: ['«Dado das rolagens» com Normal · Vantagem · Desvantagem', 'estado «Cancelado» (Envenenado + alvo Caído) → Normal', 'tocar em Acerto / perícia rola com o modo escolhido'],
-  focus: ['← Campanhas → ? Ajuda → ⚙ Campanha', '«Editar» → PV → Iniciativa', 'Dado: Normal · Vantagem · Desvantagem (segmento)', 'Acerto → Dano de cada ataque', 'perícias (cada linha com o botão de rolar)', 'abas'],
+  focus: ['← Campanhas → ☾ Tema → ? Ajuda → ⚙ Configurações', '«Editar» → PV → Iniciativa', 'Dado: Normal · Vantagem · Desvantagem (segmento)', 'Acerto → Dano de cada ataque', 'perícias (cada linha com o botão de rolar)', 'abas'],
   beh: [
     'O segmento de 3 opções (cada ≥ 44 px, aria-pressed) vale para as próximas rolagens de Acerto e perícia desta tela; volta a Normal ao sair da aba (não persiste — é escolha da rolagem).',
     'Vantagem = 2d20kh1+mod · Desvantagem = 2d20kl1+mod · Normal = 1d20+mod; a rolagem cai no feed da Mesa como qualquer rolagem da ficha.',
@@ -3246,7 +3255,7 @@ S({
   actionbar: { s: '‹ Anterior', p: 'Próximo turno' },
   body: () => combateBody('gm'),
   five: ['«Emboscada na estrada»', '«Rodada 2 · Turno 1/5 · Próximo: Goblin A» + selo «Turno atual»', 'Próximo turno (barra do polegar) · ⋯ Ações do combate'],
-  focus: ['← Campanhas → ? Ajuda → ⚙', '⋯ Ações do combate', 'linhas na ordem: Lira (PV · condição) → Goblin A → Yara → Goblin B → Tomo', '‹ Anterior → Próximo turno (barra)', 'abas (Combate atual, badge R2)'],
+  focus: ['← Campanhas → ☾ Tema → ? Ajuda → ⚙', '⋯ Ações do combate', 'linhas na ordem: Lira (PV · condição) → Goblin A → Yara → Goblin B → Tomo', '‹ Anterior → Próximo turno (barra)', 'abas (Combate atual, badge R2)'],
   beh: [
     'Estado no topo, fixo: «Rodada 2 · Turno 1/5 · Próximo: Goblin A» (aria-live="polite"); no último turno vira «· nova rodada».',
     'Ordem = iniciativa decrescente, depois posição e id. Cada linha mostra a auditoria («d20 14 + 2 = 16»).',
@@ -3276,7 +3285,7 @@ S({
   why: 'Mesma ordem para todos, sem nenhum controle de mutação: o jogador lê e descobre «Sua vez» na própria linha e no badge da aba.',
   body: () => combateBody('pl'),
   five: ['«Emboscada na estrada»', '«Rodada 2 · Turno 1/5 · Próximo: Goblin A» + «Sua vez» na linha da Lira', 'ler a ordem; rolar e cuidar da ficha pelas outras abas'],
-  focus: ['← Campanhas → ? Ajuda → ⚙ Campanha (Membros: só leitura)', 'linhas (somente leitura) e o texto de orientação', 'abas: Combate com badge «Sua vez»'],
+  focus: ['← Campanhas → ☾ Tema → ? Ajuda → ⚙ Configurações (Membros: só leitura)', 'linhas (somente leitura) e o texto de orientação', 'abas: Combate com badge «Sua vez»'],
   beh: [
     'Sem ⋯, sem barra «Próximo turno», sem remover condição: nenhum controle que o servidor recusaria (403) é desenhado.',
     '«Sua vez» aparece na linha do combatente do jogador quando é o turno dele; o badge da aba mostra «Sua vez».',
@@ -3311,7 +3320,7 @@ S({
       '<p class="t12 mut2">Iniciar combate sorteia as iniciativas das fichas no servidor.</p>' +
     '</div>',
   five: ['«Nenhum combate ativo»', 'vazio que ensina (sem combate ativo)', 'Iniciar combate (mestre)'],
-  focus: ['← Campanhas → ? Ajuda → ⚙', 'Iniciar combate', 'Adicionar combatente avulso', 'abas (Combate)'],
+  focus: ['← Campanhas → ☾ Tema → ? Ajuda → ⚙', 'Iniciar combate', 'Adicionar combatente avulso', 'abas (Combate)'],
   beh: [
     'Vazio que ensina com a única ação que resolve; «Adicionar combatente avulso» fica como link discreto (2º nível).',
     'Jogador: o mesmo vazio sem botão — «Nenhum combate ativo. Quando o mestre iniciar, a ordem aparece aqui.»',
@@ -3471,7 +3480,7 @@ S({
   }),
   five: ['«Turno de Lira — Teste de morte» na faixa + selo «Sua vez»', 'PV 0/12 · Caída · contador 3×3 (2 sucessos, 1 falha)', 'Rolar teste de morte (1d20) — barra de 48 no polegar'],
   marks: [[1, 'Faixa de turno (aria-live): quando o atual é um vinculado em 0 PV e dying, troca para «Turno de <nome> — Teste de morte» com o CD 10.'], [2, 'Linha do caído: selo Caída + PV 0/12 + contador 3×3 (✓ sucessos, ✗ falhas; cifras + aria-label, não só cor).'], [3, 'Ação primária de 48: «Rolar teste de morte (1d20)» — 1 gesto; desabilita enquanto envia; o resultado vira cartão no feed.']],
-  focus: ['← Campanhas → ? Ajuda → ⚙ Campanha (Membros: só leitura)', 'faixa de turno (anunciada, não focável)', 'linha do caído (leitura) + contador 3×3 (leitura para o jogador)', 'Rolar teste de morte (1d20) (barra)', 'abas (Combate com badge «Sua vez»)'],
+  focus: ['← Campanhas → ☾ Tema → ? Ajuda → ⚙ Configurações (Membros: só leitura)', 'faixa de turno (anunciada, não focável)', 'linha do caído (leitura) + contador 3×3 (leitura para o jogador)', 'Rolar teste de morte (1d20) (barra)', 'abas (Combate com badge «Sua vez»)'],
   beh: [
     'O banner de turno (aria-live="polite") muda para «Turno de Lira — Teste de morte · role 1d20 · CD 10» quando a ordem de iniciativa chega a um vinculado com PV 0 e dying.',
     '1 gesto: «Rolar teste de morte (1d20)» → POST /rolls { expression:"1d20", dc:10, requestId } → cartão «Teste de morte» no feed, visível a todos; o contador atualiza (PUT /sheet com deathSaves).',
@@ -3513,7 +3522,7 @@ S({
   }),
   five: ['«Turno de Lira — Teste de morte» na faixa (mestre)', 'contador 3×3 + botões manuais ✓ ✗ Estável Morta', 'Rolar por Lira (1d20) · Pular turno'],
   marks: [[1, 'Faixa de turno do mestre: mesmo texto do jogador + a nota de que ele pode rolar por ela ou marcar à mão.'], [2, 'Botões manuais de 44+ dentro da linha/folha do caído: ✓ Sucesso · ✗ Falha · Estável · Morta — 1 toque cada.'], [3, 'Barra do polegar: «Rolar por Lira (1d20)» (primária 48) e «Pular turno» (secundária) — pular não cobra o teste.']],
-  focus: ['← Campanhas → ? Ajuda → ⚙', '⋯ Ações do combate', 'linha do caído + contador 3×3 + botões manuais (✓ Sucesso → ✗ Falha → Estável → Morta)', 'Pular turno → Rolar por Lira (1d20) (barra)', 'abas'],
+  focus: ['← Campanhas → ☾ Tema → ? Ajuda → ⚙', '⋯ Ações do combate', 'linha do caído + contador 3×3 + botões manuais (✓ Sucesso → ✗ Falha → Estável → Morta)', 'Pular turno → Rolar por Lira (1d20) (barra)', 'abas'],
   beh: [
     'O mestre vê o mesmo banner de teste no turno do caído e pode: (a) rolar por Lira (POST /rolls 1d20 dc 10); (b) marcar ✓ Sucesso, ✗ Falha, Estável ou Morta em 1 toque; (c) Pular turno — o turno avança e o teste não é cobrado; (d) encerrar o combate em ⋯.',
     'Cada marcação manual grava o novo deathSaves (PUT /sheet) e gera cartão no feed («Lira · Estável (marcado pelo mestre)»); o contador 3×3 reflete na hora.',
@@ -3550,7 +3559,7 @@ S({
       fTeste({ who: 'Lira', time: '21:05', die: '12', verdict: 'Sucesso', state: 'Estável', fx: '<span class="tag tag--inv">Sucesso</span> <span class="t12 mut2">3 de 3 sucessos → <b>Estável</b></span>' })
   }),
   five: ['«Emboscada na estrada» · turno 2/5 (Goblin A)', 'Lira: PV 0/12 · selo Estável · 3/3 sucessos', 'Próximo turno (não há teste a cobrar da Lira)'],
-  focus: ['← Campanhas → ? Ajuda → ⚙', '⋯ Ações do combate', 'linha da Lira (Estável) → demais linhas', '‹ Anterior → Próximo turno', 'abas'],
+  focus: ['← Campanhas → ☾ Tema → ? Ajuda → ⚙', '⋯ Ações do combate', 'linha da Lira (Estável) → demais linhas', '‹ Anterior → Próximo turno', 'abas'],
   beh: [
     'Com 3 sucessos o estado vira Estável: o banner de turno volta ao normal e não há botão de teste para a Lira — ela não age e não testa.',
     'Estável continua inconsciente e com 0 PV: sofrer dano volta a Caída e conta falha (1; 2 em crítico); cura > 0 volta consciente e zera os contadores.',
@@ -3585,7 +3594,7 @@ S({
       fTeste({ who: 'Lira', time: '21:17', die: '4', verdict: 'Falha', state: 'Morta', fx: '<span class="tag">Falha</span> <span class="t12 mut2">2 de 3 → 3 de 3 falhas · <b>Morta</b></span>' })
   }),
   five: ['«Emboscada na estrada» · turno 1/5 (Goblin A)', 'Lira: PV 0/12 · selo Morta · 3/3 falhas', 'Próximo turno (sem teste para a Lira)'],
-  focus: ['← Campanhas → ? Ajuda → ⚙', '⋯ Ações do combate', 'linha da Lira (Morta) → demais linhas', '‹ Anterior → Próximo turno', 'abas'],
+  focus: ['← Campanhas → ☾ Tema → ? Ajuda → ⚙', '⋯ Ações do combate', 'linha da Lira (Morta) → demais linhas', '‹ Anterior → Próximo turno', 'abas'],
   beh: [
     'Com 3 falhas o estado vira Morta: o banner volta ao normal, não há teste e a linha mostra o selo Morta + contador 3×3 em texto.',
     'A ficha (F7/F4) mostra «Morta» e o mestre pode reverter à mão («Voltar a caída» ou «Curar») — a morte não é beco: sempre há o que fazer.',
@@ -3620,7 +3629,7 @@ S({
       '<p class="t12 mut2">O evento <code>hp</code> já carrega <code>deathState</code> (aqui <code>conscious</code>); o contador some da linha — não há botão de teste para a Lira neste turno.</p>'
   }),
   five: ['«Emboscada na estrada» · turno 2/5 (Goblin A)', 'Lira: PV 4/12 · selo Consciente (sem contador)', 'Próximo turno (sem teste para a Lira)'],
-  focus: ['← Campanhas → ? Ajuda → ⚙', '⋯ Ações do combate', 'linha da Lira (consciente, PV 4/12) → demais linhas', '‹ Anterior → Próximo turno', 'abas'],
+  focus: ['← Campanhas → ☾ Tema → ? Ajuda → ⚙', '⋯ Ações do combate', 'linha da Lira (consciente, PV 4/12) → demais linhas', '‹ Anterior → Próximo turno', 'abas'],
   beh: [
     'A cura é aplicada na folha de PV (F4) — a mesma área de dano/cura — e o PUT /sheet grava hp.current = 4 e deathSaves {0,0} numa tacada; o evento hp sai com deathState conscious.',
     'A linha do combatente volta a «PV 4/12 · Consciente» sem contador; o banner de turno volta ao normal e não há teste.',
@@ -3969,7 +3978,7 @@ S({
     '<span class="b b--s" style="align-self:flex-start">Guardar na minha biblioteca</span>' +
     '<p class="t12 mut2">Só para monstro e usuário mestre. Copia os campos do monstro para o seu acervo (você edita em Minha biblioteca).</p>',
   five: ['«Adult Red Dragon» + tipo «Monstro · ND 17»', 'registro do catálogo (texto do SRD em inglês)', 'ler · «← Catálogo»; mestre: «Guardar na minha biblioteca»'],
-  focus: ['← Catálogo → ? Ajuda → ⚙', 'texto do registro', 'link «Licença e créditos»', '«Guardar na minha biblioteca» (mestre, monstro)', 'abas'],
+  focus: ['← Catálogo → ☾ Tema → ? Ajuda → ⚙', 'texto do registro', 'link «Licença e créditos»', '«Guardar na minha biblioteca» (mestre, monstro)', 'abas'],
   beh: [
     'Tipo em PT-BR, nome e texto do SRD em inglês, crédito CC BY 4.0 com link para Licença e créditos.',
     'Para monstro e usuário mestre: «Guardar na minha biblioteca» copia o monstro (CA, PV, dados de vida, deslocamento, atributos, salvaguardas, perícias, sentidos, idiomas, ND, traços, ações, reações, ações lendárias, tag SRD 5.2.1).',
@@ -4081,7 +4090,7 @@ S({
       '<div class="lrow lrow--b"><div class="grow"><b>Excluir NPC</b><div class="sub">pede confirmação; some das duas listas</div></div><span class="chev">›</span></div>' +
     '</div>',
   five: ['«Goblin Chefe» + selo «Na mesa · 4 campos»', 'bloco do NPC: projeto o compartilhado + anotações privadas à parte', 'Editar · Compartilhar nesta campanha'],
-  focus: ['← Minha biblioteca → ? → ⚙', 'Editar', 'Compartilhar nesta campanha → Remover da mesa → Duplicar → Excluir NPC', 'abas'],
+  focus: ['← Minha biblioteca → ☾ Tema → ? → ⚙', 'Editar', 'Compartilhar nesta campanha → Remover da mesa → Duplicar → Excluir NPC', 'abas'],
   beh: [
     'O bloco do NPC mostra os campos do schema; o que está na mesa é a projeção dos campos marcados (inclusive para o mestre).',
     '«Anotações privadas» nunca é compartilhada (não está entre os 18 campos compartilháveis).',
@@ -4188,8 +4197,10 @@ S({
    G · CAMPANHA (⚙; Membros para todos — CM-03/CM-04; Convites/Ajustes só do mestre) — G1…G3 + CM-03 · CM-04  ·  A · AJUDA — A1
    ============================================================ */
 
+/* C69 · «< Mesa» = .voltar-link reutilizado, acima das sub-abas (mestre) / do kicker (jogador); não sticky. */
+const voltarMesaWf = '<span class="b b--g t13" style="align-self:flex-start;min-height:44px">← Mesa</span>';
 const subCampanha = (on) =>
-  '<div class="subtabs">' + [['membros', 'Membros'], ['convites', 'Convites'], ['ajustes', 'Ajustes']].map(function (t) {
+  voltarMesaWf + '<div class="subtabs">' + [['membros', 'Membros'], ['convites', 'Convites'], ['ajustes', 'Ajustes']].map(function (t) {
     return '<span class="subtab' + (t[0] === on ? ' subtab--on' : '') + '">' + t[1] + '</span>';
   }).join('') + '</div>';
 
@@ -4206,20 +4217,20 @@ S({
   id: 'g1', n: 'G1', g: 'Campanha', k: 'tela', tab: null, role: 'gm', badges: G_BADGES, back: 'Mesa',
   t: 'Campanha · Membros — ponteiro para CM-03 (mesma rota, 1 desenho canônico — X/REV8-01)', c: 'Campanha · Membros',
   r: '/c/:id/campanha', w: 'Membros para todos · Convites/Ajustes só do mestre',
-  why: '<b>Desenho único em CM-03 (X/REV8-01, padrão FIX1).</b> A rota <code>/c/:id/campanha</code> tem <b>um</b> desenho normativo: <a href="#cm03"><b>CM-03</b></a> (mestre) e <a href="#cm04"><b>CM-04</b></a> (jogador), com a <b>⚙ Campanha visível a todos</b> (<code>aria-label="Campanha"</code>) e as sub-abas Convites/Ajustes só do mestre. O corpo antigo desta tela (só mestre, remover com «o personagem dele fica na campanha», sem transferir mestre e sem «Sair da campanha») foi <b>superado</b> pelo M3 (ux/21-conta-membros): não há desenho próprio aqui.',
+  why: '<b>Desenho único em CM-03 (X/REV8-01, padrão FIX1).</b> A rota <code>/c/:id/campanha</code> tem <b>um</b> desenho normativo: <a href="#cm03"><b>CM-03</b></a> (mestre) e <a href="#cm04"><b>CM-04</b></a> (jogador), com a <b>⚙ Configurações visível a todos</b> (<code>aria-label="Configurações da campanha"</code>) e as sub-abas Convites/Ajustes só do mestre. O corpo antigo desta tela (só mestre, remover com «o personagem dele fica na campanha», sem transferir mestre e sem «Sair da campanha») foi <b>superado</b> pelo M3 (ux/21-conta-membros): não há desenho próprio aqui.',
   body: () =>
     '<p class="up">Campanha · Membros</p>' +
     '<h1 class="t22">Membros</h1>' +
     subCampanha('membros') +
     '<div class="note"><b>O desenho desta tela está em <a href="#cm03">CM-03 · Membros (mestre)</a> e <a href="#cm04">CM-04 · Membros (jogador)</a>.</b> ' +
-      'Mesma rota <code>/c/:id/campanha</code>: ⚙ Campanha visível a todos; Membros é de todos (o mestre remove e transfere o papel de mestre; o jogador só lê e sai por «Sair da campanha»); Convites/Ajustes seguem só do mestre. ' +
+      'Mesma rota <code>/c/:id/campanha</code>: ⚙ Configurações visível a todos; Membros é de todos (o mestre remove e transfere o papel de mestre; o jogador só lê e sai por «Sair da campanha»); Convites/Ajustes seguem só do mestre. ' +
       'O desenho anterior (somente mestre, sem «Sair da campanha», sem transferir GM, confirmação com «o personagem dele fica na campanha») está superado por CM-03/CM-04 (M3/FIX6).</div>' +
     '<p class="t12 mut2" style="margin:0">Ponteiro: mesma rota de CM-03 — ver <a href="#cm03">CM-03</a> · <a href="#cm04">CM-04</a>.</p>',
   five: ['«Membros» + «Campanha · Membros»', 'sub-abas Membros · Convites · Ajustes (Convites/Ajustes só do mestre)', 'corpo: ponteiro para CM-03/CM-04 (desenho único)'],
-  focus: ['← Mesa → ?', 'sub-abas: Membros → Convites → Ajustes (só do mestre)', 'conteúdo: o foco segue para a tela canônica em CM-03'],
+  focus: ['← Mesa → ☾ Tema → ? → ⚙', 'sub-abas: Membros → Convites → Ajustes (só do mestre)', 'conteúdo: o foco segue para a tela canônica em CM-03'],
   beh: [
     'Esta tela não tem corpo próprio: é a mesma rota de <b>CM-03</b> (mestre) e <b>CM-04</b> (jogador) em <code>/c/:id/campanha</code>.',
-    'Membros é para todos: ⚙ Campanha visível a todos (<code>aria-label="Campanha"</code>); remover, transferir mestre, sair, mestre único e arquivada estão em CM-03/CM-04 e em AC-272…AC-290.'
+    'Membros é para todos: ⚙ Configurações visível a todos (<code>aria-label="Configurações da campanha"</code>); remover, transferir mestre, sair, mestre único e arquivada estão em CM-03/CM-04 e em AC-272…AC-290.'
   ],
   second: 'Convites (IV-01/IV-02) e Ajustes (G3) são as outras sub-abas — só do mestre. Copy e comportamento em ux/21-conta-membros e ux/22-conta-membros-ui.',
   st: [
@@ -4245,7 +4256,7 @@ S({
       'O desenho antigo (link que aparecia uma só vez) foi substituído pelo convite por e-mail: nenhum código/link aparece na tela do GM — o link só vai no e-mail (DI-01).</div>' +
     '<p class="t12 mut2" style="margin:0">Ponteiro: mesma rota de IV-01 — ver <a href="#iv01">IV-01</a> · <a href="#iv02">IV-02</a>.</p>',
   five: ['«Convites» + «Campanha · só mestre»', 'sub-abas Membros · Convites · Ajustes (a ativa é Convites)', 'corpo: ponteiro para IV-01/IV-02 (desenho único)'],
-  focus: ['← Mesa → ?', 'sub-abas: Membros → Convites → Ajustes (tablist, setas ←/→)', 'conteúdo: o foco segue para a tela canônica em IV-01'],
+  focus: ['← Mesa → ☾ Tema → ? → ⚙', 'sub-abas: Membros → Convites → Ajustes (tablist, setas ←/→)', 'conteúdo: o foco segue para a tela canônica em IV-01'],
   beh: [
     'Esta tela não tem corpo próprio: é a mesma rota de <b>IV-01</b> (<code>/c/:id/campanha/convites</code>). O comportamento completo — formulário, «Convite enviado» uniforme, duplicado, provedor falhou, Reenviar com cooldown e Revogar inline — está em IV-01 e IV-02.',
     'O convite é por e-mail: o mestre digita o e-mail e [Enviar convite] cria o convite; o link só vai no e-mail (DI-01).'
@@ -4289,7 +4300,7 @@ S({
       '<span class="b b--s b--48 b--dis" style="align-self:flex-start">Excluir campanha</span>' +
     '</div>',
   five: ['«Campanha · Ajustes»', 'nome · arquivo · arquivar · excluir (com as consequências escritas)', 'Exportar dados (JSON) · Arquivar · Excluir (dupla confirmação)'],
-  focus: ['← Mesa → ?', 'sub-abas: Membros → Convites → Ajustes', 'Nome → Renomear', 'Exportar dados (JSON)', 'Arquivar campanha', 'campo de confirmação → Excluir campanha'],
+  focus: ['← Mesa → ☾ Tema → ? → ⚙', 'sub-abas: Membros → Convites → Ajustes', 'Nome → Renomear', 'Exportar dados (JSON)', 'Arquivar campanha', 'campo de confirmação → Excluir campanha'],
   beh: [
     'Renomear: 1–120; nome vazio → «Dê um nome à campanha».',
     'Exportar (só mestre; não grava evento): JSON mestral-campaign v2 com membros por e-mail, fichas, notas inclusive Só mestre, sessões, combates, NPCs com anotações privadas e eventos. Não vai: sussurros. 413 → «A campanha passou do tamanho do arquivo…».',
@@ -4375,7 +4386,7 @@ S({
       '<p class="t13">SRD 5.2.1 © Wizards of the Coast · CC BY 4.0 → <span class="danger">Licença e créditos</span> (página pública).</p>' +
     '</div>',
   five: ['«Ajuda»', '6 seções: Este dispositivo (Aparência) · Como usar · Rever apontamentos · Sua conta · Glossário · Licença', 'Aparência: Escuro (padrão) | Claro; «Rever apontamentos desta aba»; [Sua conta] na Ajuda'],
-  focus: ['← Voltar → ? → ⚙', 'Aparência: Escuro → Claro (44×44; Enter/Espaço; ←/→ movem)', 'cartões «Como usar» (leitura)', 'Rever apontamentos desta aba → Primeiros passos da mesa (mestre)', 'Sua conta → Trocar senha → Sair da conta', 'Glossário (leitura)', 'Licença e créditos'],
+  focus: ['← Voltar → ☾ Tema → ? → ⚙', 'Aparência: Escuro → Claro (44×44; Enter/Espaço; ←/→ movem)', 'cartões «Como usar» (leitura)', 'Rever apontamentos desta aba → Primeiros passos da mesa (mestre)', 'Sua conta → Trocar senha → Sair da conta', 'Glossário (leitura)', 'Licença e créditos'],
   beh: [
     'Conteúdo local: funciona offline; só o link «Licença e créditos» busca a rota pública (E6).',
     '«Rever apontamentos desta aba» religa o apontamento da aba de onde você veio; «Primeiros passos da mesa» (mestre) reabre o cartão «Próximo passo» se ainda faltar passo.',
@@ -4383,7 +4394,7 @@ S({
     'O «?» do cabeçalho (44×44) existe em todas as abas e em todos os papéis; esta tela não é uma aba (não tem item na barra).',
     'Nunca modal; ao abrir, o foco vai para o título «Ajuda»; «←» devolve o foco ao «?».',
     'Tema claro existe; escuro é o padrão (ADR-0009). «Aparência» (Ajuda → Este dispositivo) troca entre Escuro e Claro em 1 toque; a escolha persiste no dispositivo (localStorage · mestral.tema) e é aplicada antes do paint; não vai para o servidor, não é preferência de campanha e não depende de hover. Nada de tema automático pelo SO.',
-    'O controle de tema fica em Ajuda, e não no cabeçalho: não compete com ?/⚙ nem com a ação principal, não cria 6ª aba e o bloco «Este dispositivo» é o primeiro da tela, acima da dobra em 360×800 (polegar alcança após 1 toque no «?» do cabeçalho).',
+    'O tema tem <b>dois controles sincronizados</b> (IB1/IB2): o botão do topo (☾/sol, 44×44, ícone = tema atual, nome = ação, sem aria-pressed) e o segmented «Aparência» desta tela (aria-pressed). O botão do topo dá 1 toque em qualquer tela; este bloco continua sendo o primeiro da Ajuda, acima da dobra em 360×800; não nasce 6ª aba.',
     '<b>Delta ED-01/02:</b> o bloco «Sua conta» (Conta) ganha <b>[Sua conta]</b> → /conta (secundário, 48) antes de [Trocar senha] e [Sair da conta]; é a porta de dentro da mesa (Ajuda → [Sua conta] → [Excluir minha conta] = 3 toques) e <b>não há botão de excluir na Ajuda</b>.'
   ],
   second: '«Licença e créditos» é pública (E6). O glossário e os cartões são apenas leitura. A conta mora em E19 (/conta), fora do shell; a exclusão é E21 (/conta/excluir).',
@@ -5284,7 +5295,7 @@ S({
   id: 'cm03', n: 'CM-03', g: 'Conta e membros', k: 'tela', tab: null, role: 'gm', badges: G_BADGES, back: 'Mesa',
   t: 'Membros — visão do mestre: lista, ações e «Sair da mesa»', c: 'Membros (mestre)',
   r: '/c/:id/campanha', w: 'Mestre',
-  why: 'Quem está na mesa, do lado de quem pode tirar alguém e passar o papel. O shell é o mesmo dos demais (cabeçalho «Crônicas do Vale · Mestre», faixa <b>«⚙ Campanha»</b> e sub-abas <b>[Membros | Convites | Ajustes]</b> — só o mestre tem as três), kicker «Campanha · Membros», h1 «Membros», meta «4 membros · 1 mestre · 3 jogadores» e [Ir para Convites] 48 no topo. Cada linha de jogador traz [Transferir mestre] e [Remover]; a linha do mestre traz o <b>selo «Mestre»</b> e nenhum botão. O bloco «Sair da mesa» fecha a tela <b>sem botão</b>: o mestre não sai sozinho.',
+  why: 'Quem está na mesa, do lado de quem pode tirar alguém e passar o papel. O shell é o mesmo dos demais (cabeçalho «Crônicas do Vale · Mestre», faixa <b>«⚙ Configurações»</b> e sub-abas <b>[Membros | Convites | Ajustes]</b> — só o mestre tem as três), kicker «Campanha · Membros», h1 «Membros», meta «4 membros · 1 mestre · 3 jogadores» e [Ir para Convites] 48 no topo. Cada linha de jogador traz [Transferir mestre] e [Remover]; a linha do mestre traz o <b>selo «Mestre»</b> e nenhum botão. O bloco «Sair da mesa» fecha a tela <b>sem botão</b>: o mestre não sai sozinho.',
   body: (v) =>
     '<p class="up">Campanha · Membros</p>' +
     '<h1 class="t22">Membros</h1>' +
@@ -5300,7 +5311,7 @@ S({
     '<div class="sec" style="margin-top:6px">' + wfH2c('Sair da mesa') +
       '<p class="t14">Você é o mestre desta mesa. Para sair, primeiro transfira o papel de mestre — toque em «Transferir mestre» ao lado do nome de quem fica no seu lugar.</p></div>',
   five: ['«Campanha · Membros» + «Membros» + «4 membros · 1 mestre · 3 jogadores»', 'linhas: papel em palavra + “desde” + personagens; mestre com selo e sem botões', '[Ir para Convites] 48 no topo; por jogador [Transferir mestre] → [Remover]; «Sair da mesa» é só texto, sem botão'],
-  focus: ['← Mesa → ?', 'sub-abas: Membros → Convites → Ajustes (<code>tablist</code>, setas ←/→)', '[Ir para Convites]', 'por jogador (na ordem da lista): [Transferir mestre] → [Remover] (aria-label com o nome)', 'abas'],
+  focus: ['← Mesa → ☾ Tema → ? → ⚙', 'sub-abas: Membros → Convites → Ajustes (<code>tablist</code>, setas ←/→)', '[Ir para Convites]', 'por jogador (na ordem da lista): [Transferir mestre] → [Remover] (aria-label com o nome)', 'abas'],
   beh: [
     '<b>Lista completa</b> (MC-20): cada linha traz avatar, nome («(você)» na própria, com o selo «Mestre»), papel <b>em palavra</b> («Mestre»/«Jogador» + «desde dd/mm/aaaa», nunca só cor) e a(s) personagem(ns) de quem tem — «Personagem: Lira», «Personagens: Tomo e Yara» (some quando não há). A linha do mestre tem o <b>selo «Mestre»</b> e <b>nenhum botão</b>; ninguém remove a si mesmo.',
     '<b>[Ir para Convites]</b> (secundário 48, só mestre) no topo → /c/:id/campanha/convites; meta «{N} membros · 1 mestre · {M} jogadores» (singulares «1 membro»/«1 jogador»).',
@@ -5311,7 +5322,7 @@ S({
   ],
   second: 'Convites (IV-01) e Ajustes (G3) são as outras sub-abas; as confirmações inline e o painel de transferir estão em CM-03T; o mestre único em CM-03U; a visão do jogador em CM-04.',
   marks: [
-    ['1', 'Faixa «⚙ Campanha» + sub-abas <b>[Membros | Convites | Ajustes]</b> (só mestre) e [Ir para Convites] 48 no topo'],
+    ['1', 'Faixa «⚙ Configurações» + sub-abas <b>[Membros | Convites | Ajustes]</b> (só mestre) e [Ir para Convites] 48 no topo'],
     ['2', 'Linha do mestre: «Mestre · desde…» + <b>selo «Mestre»</b>, <b>sem botões</b>; linhas de jogador: papel em palavra, personagens e [Transferir mestre] → [Remover]'],
     ['3', 'Bloco final «Sair da mesa» <b>sem botão</b> — o mestre não sai sozinho; ele transfere primeiro (CM-03T)']
   ],
@@ -5399,7 +5410,7 @@ S({
       '<p class="t14">Você é o único membro desta mesa. Enquanto for assim, não dá para sair: transfira o papel de mestre — precisa de outra pessoa na mesa — ou exclua a campanha.</p>' +
       '<span class="b b--s b--48" style="align-self:flex-start">Abrir Ajustes</span></div>',
   five: ['«Membros» + «1 membro · 1 mestre · 0 jogadores»', 'lista só com o mestre + vazio que convida; bloco «Sair da mesa» de GM único', '[Ir para Convites] primário 48 no vazio · [Abrir Ajustes] 48 no bloco final'],
-  focus: ['← Mesa → ?', 'sub-abas: Membros → Convites → Ajustes (tablist)', '[Ir para Convites] (primário do vazio)', '[Abrir Ajustes]', 'abas'],
+  focus: ['← Mesa → ☾ Tema → ? → ⚙', 'sub-abas: Membros → Convites → Ajustes (tablist)', '[Ir para Convites] (primário do vazio)', '[Abrir Ajustes]', 'abas'],
   beh: [
     '<b>Lista só com o mestre</b> (CM-03): «Léo Andrade (você)» com o selo «Mestre» e nenhum botão; [Transferir mestre] não aparece (não há jogador).',
     '<b>Vazio que convida</b> (MC-35): cartão «Convide seus jogadores para a mesa.» + «O convite chega por e-mail e vale 7 dias. Quem aceita entra como Jogador.» + [Ir para Convites] primário 48 → /c/:id/campanha/convites. Não aparece «Gere um link de convite…», «Copiar link» nem o parágrafo de desenvolvimento.',
@@ -5429,6 +5440,7 @@ S({
   r: '/c/:id/campanha', w: 'Jogador',
   why: 'A mesma lista, <b>sem sub-abas, sem [Ir para Convites] e sem nenhum botão de linha</b> — somente leitura: o jogador lê quem está na mesa (o mestre com o selo «Mestre»; «(você)» na própria linha) e, no bloco final, sabe o que fica se sair. «Sair da campanha» é o <b>último controle</b> da tela (contorno destrutivo 48); a confirmação inline traz «Sair de «Crônicas do Vale»?» com o foco em [Cancelar], e o <b>409</b> (virou mestre por fora) relê a tela como CM-03.',
   body: () =>
+    voltarMesaWf +
     '<p class="up">Campanha · Membros</p>' +
     '<h1 class="t22">Membros</h1>' +
     '<p class="t13 mut">4 membros · 1 mestre · 3 jogadores</p>' +
@@ -5444,7 +5456,7 @@ S({
       '<p class="t12 mut">Você continua com a sua conta — isto só sai desta mesa.</p>' +
       '<span class="b b--s b--48" style="align-self:flex-start;border-width:2px;border-color:#1b1b1b;font-weight:700">Sair da campanha</span></div>',
   five: ['«Campanha · Membros» + «Membros» + «4 membros · 1 mestre · 3 jogadores»', 'lista somente leitura (selo «Mestre», «(você)»); nenhum botão de linha', 'bloco final «Sair da campanha» com a consequência e [Sair da campanha] contorno 48 (último controle)'],
-  focus: ['← Mesa → ?', '(sem sub-abas; o 1º controle do conteúdo é [Sair da campanha] — nunca o foco inicial)', 'ao confirmar: foco em [Cancelar] → Tab → [Sair da campanha]; Esc fecha e devolve o foco', 'abas'],
+  focus: ['← Mesa → ☾ Tema → ? → ⚙', '(sem sub-abas; o 1º controle do conteúdo é [Sair da campanha] — nunca o foco inicial)', 'ao confirmar: foco em [Cancelar] → Tab → [Sair da campanha]; Esc fecha e devolve o foco', 'abas'],
   beh: [
     '<b>Lista somente leitura</b> (MC-29): igual a CM-03, mas <b>sem sub-abas, sem [Ir para Convites] e sem [Remover]/[Transferir mestre]</b> em nenhuma linha; o mestre leva o selo «Mestre» e você aparece com «(você)». Convites/Ajustes seguem bloqueados com «Só o mestre da mesa faz isso.»; o <code>⚙</code> continua visível ao jogador (aria-label «Campanha») e abre esta tela.',
     '<b>Bloco final «Sair da campanha»</b> (MC-32): a consequência literal (1 personagem desenhado: «Seu personagem Tomo fica na mesa…»; 2: «Seus personagens X e Y ficam…»; 3+: «…e mais k ficam…»; sem personagem: sem a frase), a nota «Você continua com a sua conta — isto só sai desta mesa.» e [Sair da campanha] (destrutivo contorno 48; <b>último controle</b> da tela; nunca primário, nunca foco inicial).',

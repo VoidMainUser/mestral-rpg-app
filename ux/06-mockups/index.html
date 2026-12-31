@@ -803,6 +803,52 @@ body[data-view="1280"] .mk-quadro[data-vp="360"]{ display: none; }
 .fr-d .ap-cab__papel{ font-size: var(--t-sm); color: var(--cor-texto-2); }
 .ap-cab__pres{ display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-sm); color: var(--cor-texto-2); white-space: nowrap; }
 .ap-cab__esp{ flex: 1 1 0; }
+
+/* =====================================================================
+   BARRA DE TOPO (IB2/IB3) — C66 botão só-ícone, C67 barra da campanha,
+   C69 «< Mesa» (.voltar-link), C70 barra pública/conta. Delta de
+   ux/25-barra-topo-icones-ui/css/extensoes-topo.css.
+   ===================================================================== */
+:root{
+  --icone-topo: 24px;
+  --esp-topo: 8px;
+  --faixa-subabas-visivel: 45px;
+}
+.ms-topo-btn{
+  position: relative; display: inline-grid; place-items: center; flex: none;
+  width: var(--alvo-min); height: var(--alvo-min); margin: 0; padding: 0;
+  border: 1px solid transparent; border-radius: var(--raio-md);
+  background: transparent; color: var(--cor-texto-2);
+  font: inherit; cursor: pointer; text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-rapida) var(--ease-padrao),
+              border-color var(--dur-rapida) var(--ease-padrao),
+              color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-topo-btn svg{ display: block; flex: none; width: var(--icone-topo); height: var(--icone-topo); }
+.ms-topo-btn:hover{ background: var(--cor-superficie-2); border-color: var(--cor-linha-forte); color: var(--cor-texto); }
+.ms-topo-btn:active{ background: var(--cor-superficie-3); border-color: var(--cor-texto-2); color: var(--cor-texto); }
+.ms-topo-btn:focus-visible{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+.ms-topo-btn[aria-current="page"]{
+  background: var(--cor-primaria-suave); border-color: var(--cor-primaria); color: var(--cor-primaria);
+}
+.ms-topo-btn[aria-current="page"]::after{
+  content: ""; position: absolute; left: 50%; bottom: 4px; width: 16px; height: 3px;
+  border-radius: 2px; background: currentColor; transform: translateX(-50%);
+}
+/* ícone do tema segue o tema do quadro: lua no escuro, sol no claro (2 <use>, 1 visível) */
+.ms-topo-btn .ic-tema-claro{ display: none; }
+[data-tema="claro"] .ms-topo-btn .ic-tema-claro{ display: block; }
+[data-tema="claro"] .ms-topo-btn .ic-tema-escuro{ display: none; }
+.app-cab__acoes, .ap-cab__acoes{ display: flex; flex: none; align-items: center; gap: var(--esp-topo); }
+.voltar-link{ display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 44px; padding: 0 10px 0 4px; background: transparent; border: 0; border-radius: var(--raio-sm); color: var(--cor-texto-2); font-family: var(--fonte-ui); font-size: var(--t-sm); font-weight: var(--peso-medio); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.voltar-link:hover{ color: var(--cor-texto); background: var(--cor-superficie-1); }
+.voltar-link svg{ width: 18px; height: 18px; flex: none; }
+.voltar-mesa{ flex: none; align-self: flex-start; }
+.ms-conteudo h1[tabindex="-1"], .ms-conteudo .ms-pagina__kicker, .ap-corpo h1[tabindex="-1"], .ap-corpo .ap-kicker{ scroll-margin-top: calc(var(--faixa-subabas-visivel) + var(--esp-2)); }
+.pub-cab .pub-tema, .ms-auth-topo .pub-tema{ margin-left: 0; }
+.ms-auth-topo .pub-tema{ margin-left: auto; }
+.pl-cab .pub-tema{ margin-left: 0; }
 .fr-d .ap-cab .ms-btn--secundario{ padding: 0 12px; font-size: var(--t-sm); }
 
 .ap-sub{
@@ -2104,15 +2150,15 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   <symbol id="i-seta-baixo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-seta-direita" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
   <symbol id="i-seta-esquerda" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
-  <symbol id="i-ajuda" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.3c-.6.3-1.1.9-1.1 1.7v.5"/><path d="M12 17v.5"/></symbol>
-  <symbol id="i-engrenagem" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+  <symbol id="i-ajuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4" stroke-width="1.6"/><path d="M8.7 9.3a3.35 3.35 0 1 1 4.75 3c-.95.4-1.5 1.1-1.5 2.1v.45"/><circle cx="12" cy="17.35" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-engrenagem" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M10.1 4.64 L10.41 1.97 A10.15 10.15 0 0 1 13.59 1.97 L13.9 4.64 A7.6 7.6 0 0 1 15.86 5.45 L17.97 3.79 A10.15 10.15 0 0 1 20.21 6.03 L18.55 8.14 A7.6 7.6 0 0 1 19.36 10.1 L22.03 10.41 A10.15 10.15 0 0 1 22.03 13.59 L19.36 13.9 A7.6 7.6 0 0 1 18.55 15.86 L20.21 17.97 A10.15 10.15 0 0 1 17.97 20.21 L15.86 18.55 A7.6 7.6 0 0 1 13.9 19.36 L13.59 22.03 A10.15 10.15 0 0 1 10.41 22.03 L10.1 19.36 A7.6 7.6 0 0 1 8.14 18.55 L6.03 20.21 A10.15 10.15 0 0 1 3.79 17.97 L5.45 15.86 A7.6 7.6 0 0 1 4.64 13.9 L1.97 13.59 A10.15 10.15 0 0 1 1.97 10.41 L4.64 10.1 A7.6 7.6 0 0 1 5.45 8.14 L3.79 6.03 A10.15 10.15 0 0 1 6.03 3.79 L8.14 5.45 A7.6 7.6 0 0 1 10.1 4.64 Z M9.15 12 a2.85 2.85 0 1 0 5.7 0 a2.85 2.85 0 1 0 -5.7 0 Z"/></symbol>
   <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-6-7-2z"/></symbol>
   <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-atualizar" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></symbol>
   <symbol id="i-copiar" viewBox="0 0 24 24"><path d="M9 9h11v11H9z"/><path d="M5 15H4V4h11v1"/></symbol>
   <symbol id="i-lupa" viewBox="0 0 24 24"><path d="M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/><path d="M20 20l-4.5-4.5"/></symbol>
-  <symbol id="i-sol" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
-  <symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path stroke-width="2" d="M12 2.4v2.5M12 19.1v2.5M2.4 12h2.5M19.1 12h2.5M5.2 5.2l1.8 1.8M17 17l1.8 1.8M18.8 5.2L17 7M7 17l-1.8 1.8"/></symbol>
+  <symbol id="i-lua" viewBox="0 0 24 24"><path d="M20.4 14.8A8.4 8.4 0 1 1 9.2 3.6 6.9 6.9 0 0 0 20.4 14.8Z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.6 7.2l8.4 6 8.4-6"/></symbol>
   <symbol id="i-grupo" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.1a3.2 3.2 0 0 1 0 5.8M17.5 14.4c2 .8 3.5 2.8 3.5 5.6"/></symbol>
 </svg>
@@ -2216,6 +2262,27 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   function ic(n, sz){
     var s = sz || 20;
     return '<svg class="ms-icone" width="' + s + '" height="' + s + '" aria-hidden="true"><use href="#i-' + n + '"></use></svg>';
+  }
+  /* C66/C70 · botão de tema (ícone = tema atual: lua no escuro, sol no claro; nome = ação; sem aria-pressed) */
+  function btnTemaTopo(extra){
+    return '<span class="ms-topo-btn' + (extra ? ' ' + extra : '') + '" role="button" aria-label="Mudar para o tema claro" title="Tema escuro — toque para claro">' +
+      '<svg class="ms-icone ic-tema-escuro" width="24" height="24" aria-hidden="true" focusable="false"><use href="#i-lua"></use></svg>' +
+      '<svg class="ms-icone ic-tema-claro" width="24" height="24" aria-hidden="true" focusable="false"><use href="#i-sol"></use></svg>' +
+    '</span>';
+  }
+  /* C66 · botão de topo só-ícone (Ajuda · Configurações da campanha); cur='ajuda'|'config' marca aria-current="page" */
+  function btnTopo(icone, label, cur){
+    return '<span class="ms-topo-btn" role="button" aria-label="' + label + '"' + (cur ? ' aria-current="page"' : '') + '>' + ic(icone, 24) + '</span>';
+  }
+  function topoAcoes(cur){
+    return '<div class="app-cab__acoes">' + btnTemaTopo() +
+      btnTopo('ajuda', 'Ajuda', cur === 'ajuda') +
+      btnTopo('engrenagem', 'Configurações da campanha', cur === 'config') +
+      '</div>';
+  }
+  /* C69 · «< Mesa» = .voltar-link reutilizado (primeiro item do conteúdo, acima das sub-abas/kicker; não sticky) */
+  function voltarMesaMk(){
+    return '<a class="voltar-link voltar-mesa" href="/c/1/mesa" aria-label="Voltar para a Mesa">' + ic('seta-esquerda', 18) + 'Mesa</a>';
   }
   function btn(txt, cls){
     return '<span class="ms-btn ' + (cls || 'ms-btn--secundario') + '">' + txt + '</span>';
@@ -2347,21 +2414,20 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     var papel = s.role === 'gm' ? 'Mestre' : 'Jogador';
     var titulo = s.titulo || 'Crônicas do Vale';
     var sub = s.cabSub || papel;
+    var cur = s.topAtual || '';
     if(vp === '360'){
       return '<header class="ap-cab">' +
-        '<span class="ms-btn ms-btn--terciario ms-btn--icone" aria-label="Voltar">' + ic('seta-esquerda', 20) + '</span>' +
-        '<div class="ap-cab__t"><b>' + titulo + '</b><small>' + sub + '</small></div>' +
-        '<span class="ms-btn ms-btn--secundario ms-btn--icone" aria-label="Ajuda">' + ic('ajuda', 20) + '</span>' +
-        (s.role === 'gm' ? '<span class="ms-btn ms-btn--secundario ms-btn--icone" aria-label="Campanha">' + ic('engrenagem', 20) + '</span>' : '') +
+        '<span class="ms-btn ms-btn--terciario ms-btn--icone app-cab__voltar" aria-label="Voltar para Campanhas">' + ic('seta-esquerda', 20) + '</span>' +
+        '<div class="ap-cab__t"><b>' + titulo + '</b>' + (s.semPapel ? '' : '<small>' + sub + '</small>') + '</div>' +
+        topoAcoes(cur) +
         '</header>';
     }
     return '<header class="ap-cab ap-cab--d">' +
-      '<span class="ms-btn ms-btn--terciario">' + ic('seta-esquerda', 18) + (s.back || 'Campanhas') + '</span>' +
-      '<div class="ap-cab__t"><b>' + titulo + '</b><span class="ap-cab__sep" aria-hidden="true">·</span><small class="ap-cab__papel">' + papel + '</small></div>' +
+      '<span class="ms-btn ms-btn--terciario app-cab__voltar">' + ic('seta-esquerda', 18) + (s.back || 'Campanhas') + '</span>' +
+      '<div class="ap-cab__t"><b>' + titulo + '</b>' + (s.semPapel ? '' : '<span class="ap-cab__sep" aria-hidden="true">·</span><small class="ap-cab__papel">' + papel + '</small>') + '</div>' +
       (s.presenca ? '<span class="ap-cab__pres">' + dot() + s.presenca + '</span>' : '') +
       '<span class="ap-cab__esp"></span>' +
-      '<span class="ms-btn ms-btn--secundario">' + ic('ajuda', 18) + 'Ajuda</span>' +
-      (s.role === 'gm' ? '<span class="ms-btn ms-btn--secundario">' + ic('engrenagem', 18) + 'Campanha</span>' : '') +
+      topoAcoes(cur) +
       '</header>';
   }
   function subHtml(s, vp){
@@ -2425,7 +2491,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     return html;
   }
   function plainCab(direita){
-    return '<header class="pl-cab"><span class="pl-marca">' + ic('dado', 22) + 'Mestral</span><span class="ap-cab__esp"></span>' + (direita || '') + '</header>';
+    return '<header class="pl-cab"><span class="pl-marca">' + ic('dado', 22) + 'Mestral</span><span class="ap-cab__esp"></span>' + (direita || '') + btnTemaTopo('pub-tema') + '</header>';
   }
   var GLOSS = [
     ['PV · CA · CD', 'Pontos de vida; Classe de Armadura; Classe de Dificuldade (0–100). Sem CD não há veredito: o cartão mostra só o total.'],
@@ -2469,7 +2535,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   /* ---------- A1 · Ajuda — primeiro uso, apontamentos e Aparência ---------- */
   SCREENS.push({
     id: 'a1', n: 'A1', g: 'Ajuda · primeiro uso', nome: 'Ajuda — primeiro uso, apontamentos e Aparência (tema)',
-    role: 'gm', tab: null, back: 'Voltar', tema: 'escuro',
+    role: 'gm', tab: null, back: 'Voltar', tema: 'escuro', topAtual: 'ajuda',
     titulo: 'Ajuda', cabSub: 'Crônicas do Vale · Mestre',
     cinco: ['Ajuda', 'Este dispositivo · Como usar · Rever apontamentos', 'Aparência: Escuro (padrão) | Claro · Rever apontamentos desta aba'],
     why: 'O destino do «?»: guarda a preferência <b>do dispositivo</b> (tema claro ligado/desligado — C22, primeiro bloco, acima da dobra), ensina cada aba, religa os apontamentos de primeiro uso, define os termos de mesa e aponta a licença. Nunca modal.',
@@ -2605,7 +2671,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     sub: { l: dot() + '3 na mesa · ao vivo', d: '', r: '<span class="ms-btn ms-btn--terciario">Filtrar</span>' },
     presenca: '3 na mesa · ao vivo',
     cinco: ['Crônicas do Vale · Jogador', '3 na mesa · ao vivo (feed público + os seus sussurros)', 'Rolar (1 gesto) · Enviar'],
-    why: 'Mesma geografia e mesmas 5 abas do mestre; muda a ação dentro da aba: sem <b>⚙</b>, sem o chip <code>Privada</code>, destinatário só «a mesa / Sussurro para o mestre». Sussurros alheios e rolagens privadas do mestre nunca chegam. Aqui no <b>tema claro</b> (opção do dispositivo, ADR-0009).',
+    why: 'Mesma geografia, mesmas 5 abas e os mesmos 3 botões de topo do mestre (tema → Ajuda → ⚙ Configurações); muda a ação dentro da aba: sem o chip <code>Privada</code>, destinatário só «a mesa / Sussurro para o mestre». Sussurros alheios e rolagens privadas do mestre nunca chegam. Aqui no <b>tema claro</b> (opção do dispositivo, ADR-0009).',
     body: function(vp){
       return evMsg(2, 'Léo', '20:38', 'vou abrir a porta') +
         evRoll({ p: 2, autor: 'Léo · Tomo', hora: '20:39', expr: '1d20+2', dado: '12', mod: '2', total: '14',
@@ -2722,7 +2788,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     return subAbas([['Notas', active === 'notas'], ['Sessões', active === 'sessoes']]);
   }
   function subCampanha(active){
-    return subAbas([['Membros', active === 'membros'], ['Convites', active === 'convites'], ['Ajustes', active === 'ajustes']]);
+    return voltarMesaMk() + subAbas([['Membros', active === 'membros'], ['Convites', active === 'convites'], ['Ajustes', active === 'ajustes']]);
   }
   function campoRotulado(rotulo, valor, cls){
     return '<span class="ms-campo"><span class="ms-campo__rotulo">' + rotulo + '</span>' +
@@ -2995,7 +3061,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   }
   SCREENS.push({
     id: 'g3', n: 'G3', g: 'Campanha (⚙)', nome: 'Campanha · Ajustes — exportar/importar, arquivar, excluir',
-    role: 'gm', tab: null, back: 'Mesa', tema: 'escuro',
+    role: 'gm', tab: null, back: 'Mesa', tema: 'escuro', topAtual: 'config',
     titulo: 'Campanha', cabSub: 'Crônicas do Vale · Mestre',
     cinco: ['Campanha · Ajustes', 'nome · arquivo · arquivar · excluir (consequências escritas)', 'Exportar dados (JSON) · Importar campanha · Excluir (dupla confirmação)'],
     why: 'O arquivo da campanha e as ações raras e irreversíveis: <b>exportar</b> (com o que vai e o que não vai), <b>importar</b> (o inverso, em Minhas campanhas), <b>arquivar</b> e <b>excluir</b> com confirmação forte pelo nome. Toda consequência é escrita em texto, sem tooltip.',
@@ -3071,7 +3137,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   };
   SCREENS.push({
     id: 'e-dlg', n: 'E-DLG', g: 'Estados', nome: 'Diálogo destrutivo — excluir campanha com o nome digitado',
-    role: 'gm', tab: null, back: 'Mesa', tema: 'escuro',
+    role: 'gm', tab: null, back: 'Mesa', tema: 'escuro', topAtual: 'config',
     titulo: 'Campanha', cabSub: 'Crônicas do Vale · Mestre',
     cinco: ['«Excluir «Crônicas do Vale»?»', 'confirmação forte: nome digitado, consequência escrita', 'Excluir campanha (destrutivo) · Cancelar (devolve o foco)'],
     why: 'A confirmação destrutiva do C15: título com o nome do objeto, a consequência em bloco de erro e o campo que exige o <b>nome exato</b> para habilitar. O botão destrutivo é o único vermelho; «Cancelar» devolve o foco ao elemento que abriu; Esc fecha.',
@@ -3090,7 +3156,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     return '<div class="ms-auth">' +
       '<header class="ms-auth-topo">' +
         '<a class="ms-auth-topo__marca" href="#/" aria-label="Mestral — início"><svg class="ms-auth-topo__simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth-topo__nome">Mestral</span></a>' +
-        '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Tema: claro"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-sol"></use></svg></button>' +
+        btnTemaTopo('pub-tema ms-auth-topo__tema') +
       '</header>' +
       '<main class="ms-auth__principal"><div class="ms-auth__cartao">' +
         '<span class="ms-auth__marca"><svg class="ms-auth__marca-simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth__marca-nome">Mestral</span></span>' +
@@ -3504,7 +3570,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     return '<div class="ms-auth ms-conta" data-tela="' + (o.tela || '') + '">' +
       '<header class="ms-auth-topo">' +
         '<a class="ms-auth-topo__marca" href="/" aria-label="Mestral — início"><svg class="ms-auth-topo__simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth-topo__nome">Mestral</span></a>' +
-        '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Tema: claro">' + aIc('sol', '') + '</button>' +
+        btnTemaTopo('pub-tema ms-auth-topo__tema') +
       '</header>' +
       '<main class="ms-auth__principal"><div class="ms-auth__cartao ms-conta__cartao">' +
         '<span class="ms-auth__marca"><svg class="ms-auth__marca-simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth__marca-nome">Mestral</span></span>' +
@@ -3973,7 +4039,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   function vTopo(){
     return '<header class="ms-auth-topo">' +
       '<a class="ms-auth-topo__marca" href="/" aria-label="Mestral — início">' + aIc('dado', 'ms-auth-topo__simbolo') + '<span class="ms-auth-topo__nome">Mestral</span></a>' +
-      '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Tema: claro">' + aIc('sol', '') + '</button>' +
+      btnTemaTopo('pub-tema ms-auth-topo__tema') +
     '</header>';
   }
   function vRodape(){
@@ -4009,13 +4075,13 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
       var at = t[0] === tab;
       return '<button type="button" role="tab" class="ms-subaba" aria-selected="' + (at ? 'true' : 'false') + '"' + (at ? '' : ' tabindex="-1"') + '>' + t[1] + '</button>';
     }).join('');
-    var faixa = o.semFaixa ? '' : '<div class="ms-cab__faixa"><p class="ms-cab__secao">' + aIc('engrenagem', '') + 'Campanha</p>' +
+    var faixa = o.semFaixa ? '' : '<div class="ms-cab__faixa">' + voltarMesaMk() +
       '<div class="ms-subabas" role="tablist" aria-label="Seções da campanha">' + sub + '</div></div>';
     return '<div class="ms-campanha" data-tela="' + tela + '">' +
       '<header class="ms-cab">' +
         '<a class="ms-btn ms-btn--terciario ms-cab__voltar" href="/campanhas">' + aIc('seta-esquerda', '') + 'Campanhas</a>' +
         '<div class="ms-cab__titulo"><b>Crônicas do Vale</b><small>Mestre</small></div>' +
-        '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-cab__ajuda" aria-label="Ajuda">' + aIc('ajuda', '') + '</button>' +
+        topoAcoes(o.semFaixa ? '' : (o.cur || 'config')) +
       '</header>' + faixa +
       '<main class="ms-conteudo"><div class="ms-conteudo__col">' + col + '</div></main>' +
     '</div>';
@@ -4551,7 +4617,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     return '<a class="ms-land-pular" href="#conteudo">Pular para o conteúdo</a>' +
       '<header class="ms-land-topo">' +
         '<a class="ms-land-topo__marca" href="/" aria-label="Mestral — início">' + lSvg('ms-land-topo__simbolo', 'i-dado') + '<span class="ms-land-topo__nome">Mestral</span></a>' +
-        '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-land-topo__tema" aria-label="' + (claro ? 'Mudar para o tema escuro' : 'Mudar para o tema claro') + '">' + lSvg('ms-icone', claro ? 'i-lua' : 'i-sol') + '</button>' +
+        btnTemaTopo('ms-land-topo__tema') +
       '</header>';
   }
   function lnHero(comPrancha){
@@ -4742,7 +4808,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   function cmTopo(){
     return '<header class="ms-auth-topo">' +
       '<a class="ms-auth-topo__marca" href="/" aria-label="Mestral — início">' + aIc('dado', 'ms-auth-topo__simbolo') + '<span class="ms-auth-topo__nome">Mestral</span></a>' +
-      '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Tema: claro">' + aIc('sol', '') + '</button>' +
+      btnTemaTopo('pub-tema ms-auth-topo__tema') +
     '</header>';
   }
   function cmAmpla(o){
@@ -4775,9 +4841,9 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     return '<header class="ms-cab">' +
       '<a class="ms-btn ms-btn--terciario ms-cab__voltar" href="/campanhas">' + aIc('seta-esquerda', '') + 'Campanhas</a>' +
       '<div class="ms-cab__titulo"><b>Crônicas do Vale</b><small>Jogador</small></div>' +
-      '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-cab__ajuda" aria-label="Ajuda">' + aIc('ajuda', '') + '</button>' +
+      topoAcoes('config') +
     '</header>' +
-    '<div class="ms-cab__faixa"><p class="ms-cab__secao">' + aIc('engrenagem', '') + 'Campanha</p></div>';
+    '<div class="ms-cab__faixa">' + voltarMesaMk() + '</div>';
   }
   function cmLinha(id, tipo, nome, papel, desde, personagens, seloMestre, acoes, bloco){
     return '<li class="ms-membro" data-membro="' + id + '" data-papel="' + tipo + '">' +
@@ -4991,7 +5057,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     id: 'cm03', n: 'CM-03', g: 'Conta · membros', nome: 'Membros — mestre (/c/:id/campanha): 4 membros, [Transferir mestre]/[Remover] por linha, «Sair da mesa» ao fim',
     role: 'gm', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
     cinco: ['Campanha · Membros (só mestre)', '4 membros · 1 mestre · 3 jogadores · sub-abas Membros/Convites/Ajustes', 'Ir para Convites · Transferir mestre · Remover (contorno 48)'],
-    why: 'A lista de membros do mestre (CM-03, C61/C63): faixa «⚙ Campanha» com sub-abas (só o mestre as tem, Membros ativa), kicker «Campanha · Membros», <code>h1</code> «Membros» e a meta de contagem; cada jogador traz [Transferir mestre] (secundário 48) e [Remover] (<b>contorno</b> destrutivo 48) com <code>aria-label</code> contextuais, e o mestre tem só o selo «Mestre». No fim, o bloco «Sair da mesa» em texto (só mestre): para sair, transfira o papel. CM-03R/T abrem as confirmações inline.',
+    why: 'A lista de membros do mestre (CM-03, C61/C63): topo com 3 botões (tema → Ajuda → ⚙ Configurações, atual), «&lt; Mesa» e sub-abas (só o mestre as tem, Membros ativa), kicker «Campanha · Membros», <code>h1</code> «Membros» e a meta de contagem; cada jogador traz [Transferir mestre] (secundário 48) e [Remover] (<b>contorno</b> destrutivo 48) com <code>aria-label</code> contextuais, e o mestre tem só o selo «Mestre». No fim, o bloco «Sair da mesa» em texto (só mestre): para sair, transfira o papel. CM-03R/T abrem as confirmações inline.',
     body: function(){ return cm03Body('cm03', { tipo: 'padrao' }); }
   });
   SCREENS.push({
@@ -5034,7 +5100,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     id: 'cm04', n: 'CM-04', g: 'Conta · membros', nome: 'Membros — jogador (/c/:id/campanha): lista somente leitura e «Sair da campanha» com consequência',
     role: 'player', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
     cinco: ['Campanha · Membros (sem sub-abas)', 'lista somente leitura (sem ações) · 4 membros · 1 mestre · 3 jogadores', '[Sair da campanha] perigo contorno 48'],
-    why: 'A lista do jogador (CM-04): o shell C42 mostra a faixa «⚙ Campanha» <b>sem <code>tablist</code></b> (só o mestre tem sub-abas), o kicker «Campanha · Membros», a meta de contagem e as 4 linhas sem ações. O bloco final «Sair da campanha» explica a consequência — «Seu personagem Lira fica na mesa: …» —, a nota fixa «Você continua com a sua conta — isto só sai desta mesa.» e [Sair da campanha] como <b>contorno</b> destrutivo 48 (nunca primário).',
+    why: 'A lista do jogador (CM-04): o shell C42 mostra o topo com 3 botões (tema → Ajuda → ⚙ Configurações, atual), «&lt; Mesa» na faixa <b>sem <code>tablist</code></b> (só o mestre tem sub-abas), o kicker «Campanha · Membros», a meta de contagem e as 4 linhas sem ações. O bloco final «Sair da campanha» explica a consequência — «Seu personagem Lira fica na mesa: …» —, a nota fixa «Você continua com a sua conta — isto só sai desta mesa.» e [Sair da campanha] como <b>contorno</b> destrutivo 48 (nunca primário).',
     body: function(){ return cm04Body('cm04'); }
   });
   SCREENS.push({

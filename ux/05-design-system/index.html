@@ -184,6 +184,11 @@
 
   /* ---------- SUA CONTA E MEMBROS (M2) — 1 token novo (C59) ---------- */
   --largura-conta-ampla: 980px;
+
+  /* ---------- BARRA DE TOPO (IB2/IB3) — 3 tokens novos (C66–C70) ---------- */
+  --icone-topo: 24px;            /* glifo dentro do alvo de 44 px (C66) */
+  --esp-topo: 8px;               /* respiro entre os botões de topo (C67) */
+  --faixa-subabas-visivel: 45px; /* altura visível da faixa sticky das sub-abas (360 e 1280) — MEDIDA no IB2 */
 }
 
 /* =====================================================================
@@ -2263,6 +2268,53 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 }
 /* prévias no catálogo (300×157 e recorte 1:1 central) */
 .og-mini{ position: relative; overflow: hidden; border: 1px solid var(--cor-linha); border-radius: 8px; background: #12100d; }
+
+/* =====================================================================
+   BARRA DE TOPO — C66 botão só-ícone, C67 barra da campanha, C69 «< Mesa», C70
+   Delta de ux/25-barra-topo-icones-ui/css/extensoes-topo.css (IB2).
+   ===================================================================== */
+.ms-topo-btn{
+  position: relative; display: inline-grid; place-items: center; flex: none;
+  width: var(--alvo-min); height: var(--alvo-min); margin: 0; padding: 0;
+  border: 1px solid transparent; border-radius: var(--raio-md);
+  background: transparent; color: var(--cor-texto-2);
+  font: inherit; cursor: pointer; text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-rapida) var(--ease-padrao),
+              border-color var(--dur-rapida) var(--ease-padrao),
+              color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-topo-btn svg{ display: block; flex: none; width: var(--icone-topo); height: var(--icone-topo); }
+.ms-topo-btn:hover, .ms-topo-btn.is-hover{ background: var(--cor-superficie-2); border-color: var(--cor-linha-forte); color: var(--cor-texto); }
+.ms-topo-btn:active, .ms-topo-btn.is-pressionado{ background: var(--cor-superficie-3); border-color: var(--cor-texto-2); color: var(--cor-texto); }
+.ms-topo-btn:focus-visible{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+.ms-topo-btn[aria-current="page"]{
+  background: var(--cor-primaria-suave); border-color: var(--cor-primaria); color: var(--cor-primaria);
+}
+.ms-topo-btn[aria-current="page"]::after{
+  content: ""; position: absolute; left: 50%; bottom: 4px; width: 16px; height: 3px;
+  border-radius: 2px; background: currentColor; transform: translateX(-50%);
+}
+.ms-topo-btn[aria-current="page"]:hover{ background: var(--cor-primaria-suave); border-color: var(--cor-primaria-hover); color: var(--cor-primaria-hover); }
+@media (prefers-reduced-motion: reduce){ .ms-topo-btn{ transition: none; } }
+.app-cab__acoes{ display: flex; flex: none; align-items: center; gap: var(--esp-topo); }
+.voltar-link{ display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 44px; padding: 0 10px 0 4px; background: transparent; border: 0; border-radius: var(--raio-sm); color: var(--cor-texto-2); font-family: var(--fonte-ui); font-size: var(--t-sm); font-weight: var(--peso-medio); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.voltar-link:hover{ color: var(--cor-texto); background: var(--cor-superficie-1); }
+.voltar-link svg{ width: 18px; height: 18px; flex: none; }
+.voltar-mesa{ flex: none; align-self: flex-start; }
+.pub-cab .pub-tema, .ms-auth-topo .pub-tema{ margin-left: 0; }
+.ms-auth-topo .pub-tema{ margin-left: auto; }
+/* documento: moldura da barra da campanha nos palcos de C66/C67/C69/C70 */
+.ds-cab-demo{ display: flex; align-items: center; gap: 6px; min-height: var(--altura-cabecalho); padding: 0 8px; background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-md); width: 100%; max-width: 520px; min-width: 0; }
+.ds-cab-demo--360{ max-width: 360px; }
+.ds-cab-demo__voltar{ display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; color: var(--cor-texto); text-decoration: none; border-radius: var(--raio-md); }
+.ds-cab-demo__voltar svg{ width: 20px; height: 20px; }
+.ds-cab-demo__t{ flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.ds-cab-demo__t b{ font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-cab-demo__t small{ font-size: var(--t-xs); color: var(--cor-texto-2); line-height: 1.3; }
+.ds-ic-linha{ display: flex; align-items: flex-end; gap: var(--esp-4); flex-wrap: wrap; }
+.ds-ic-linha figure{ margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ds-ic-linha figcaption{ font-family: var(--fonte-dado); font-size: var(--t-xs); color: var(--cor-texto-3); }
 .og-mini > .ms-og{ position: absolute; left: 0; top: 0; transform-origin: top left; }
 .og-mini--pq{ width: 300px; height: 157px; }
 .og-mini--pq > .ms-og{ transform: scale(.25); }
@@ -2336,21 +2388,21 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
   <symbol id="i-seta-baixo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-seta-direita" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
   <symbol id="i-seta-esquerda" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
-  <symbol id="i-ajuda" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.3c-.6.3-1.1.9-1.1 1.7v.5"/><path d="M12 17v.5"/></symbol>
-  <symbol id="i-engrenagem" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+  <symbol id="i-ajuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4" stroke-width="1.6"/><path d="M8.7 9.3a3.35 3.35 0 1 1 4.75 3c-.95.4-1.5 1.1-1.5 2.1v.45"/><circle cx="12" cy="17.35" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-engrenagem" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M10.1 4.64 L10.41 1.97 A10.15 10.15 0 0 1 13.59 1.97 L13.9 4.64 A7.6 7.6 0 0 1 15.86 5.45 L17.97 3.79 A10.15 10.15 0 0 1 20.21 6.03 L18.55 8.14 A7.6 7.6 0 0 1 19.36 10.1 L22.03 10.41 A10.15 10.15 0 0 1 22.03 13.59 L19.36 13.9 A7.6 7.6 0 0 1 18.55 15.86 L20.21 17.97 A10.15 10.15 0 0 1 17.97 20.21 L15.86 18.55 A7.6 7.6 0 0 1 13.9 19.36 L13.59 22.03 A10.15 10.15 0 0 1 10.41 22.03 L10.1 19.36 A7.6 7.6 0 0 1 8.14 18.55 L6.03 20.21 A10.15 10.15 0 0 1 3.79 17.97 L5.45 15.86 A7.6 7.6 0 0 1 4.64 13.9 L1.97 13.59 A10.15 10.15 0 0 1 1.97 10.41 L4.64 10.1 A7.6 7.6 0 0 1 5.45 8.14 L3.79 6.03 A10.15 10.15 0 0 1 6.03 3.79 L8.14 5.45 A7.6 7.6 0 0 1 10.1 4.64 Z M9.15 12 a2.85 2.85 0 1 0 5.7 0 a2.85 2.85 0 1 0 -5.7 0 Z"/></symbol>
   <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-6-7-2z"/></symbol>
   <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-atualizar" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></symbol>
   <symbol id="i-copiar" viewBox="0 0 24 24"><path d="M9 9h11v11H9z"/><path d="M5 15H4V4h11v1"/></symbol>
   <symbol id="i-lupa" viewBox="0 0 24 24"><path d="M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/><path d="M20 20l-4.5-4.5"/></symbol>
-  <symbol id="i-sol" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
-  <symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path stroke-width="2" d="M12 2.4v2.5M12 19.1v2.5M2.4 12h2.5M19.1 12h2.5M5.2 5.2l1.8 1.8M17 17l1.8 1.8M18.8 5.2L17 7M7 17l-1.8 1.8"/></symbol>
+  <symbol id="i-lua" viewBox="0 0 24 24"><path d="M20.4 14.8A8.4 8.4 0 1 1 9.2 3.6 6.9 6.9 0 0 0 20.4 14.8Z" fill="currentColor" stroke="none"/></symbol>
 </svg>
 
 <header class="ds-topo" id="topo">
   <p class="ds-kicker">Mestral RPG · Reconstrução UI-driven · Fase A (UX) · Card A5</p>
   <h1>Direção visual <em>«Vela e tinta»</em> — design system</h1>
-  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. <b>O escuro é o padrão</b>; o <b>tema claro</b> («papel ao sol») é opção do dispositivo e usa <b>os mesmos tokens</b>, sobrescritos em <code>[data-tema="claro"]</code> — ADR-0009. Aqui estão os <b><span data-total-tokens>121</span> tokens</b>, os <b><span data-total-componentes>64</span> componentes com todos os estados</b>, o <b>contraste AA medido nos dois temas</b>, os <b>alvos ≥ 44 px</b>, os <b>9 componentes do Auth v2</b> (C24–C32: cartão de auth, botão Google, campo de senha com revelar, requisitos, alerta, banner de status, botão-link, «enviando» e divisor) os <b>9 da exclusão de conta</b> (C33–C41: moldura de conta, zona de perigo, consequências, cartão de mesa, linha «Falta», confirmar, diálogo fora do fluxo, tela final e deltas) e os <b>9 do convite por e-mail</b> (C42–C50: moldura da aba Convites, formulário de convidar, «Convite enviado» uniforme, seção/lista, linha com status, confirmação inline de revogar, cartão de dados da prévia, aviso de sessão e tela «não vale mais»), os <b>7 da landing</b> (C51 tela/cabeçalho, C52 herói com os CTAs 48, C54 blocos de valor, C55 fecho, C56 rodapé, C57 faixa de estado e C58 boot — C53 seção/prova retirado, LA-10) os <b>7 de Sua conta e membros</b> (C59 seção «Sua conta» com e-mail somente leitura, C60 selo de papel «Mestre/Jogador», C61 linha de membro, C62 confirmação inline de membro + checkbox, C63 bloco «Sair da mesa/campanha», C64 aviso de sessão expirada e C65 cartão OG 1200×630) que o frontend e os mockups (A6) vão consumir.</p>
+  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. <b>O escuro é o padrão</b>; o <b>tema claro</b> («papel ao sol») é opção do dispositivo e usa <b>os mesmos tokens</b>, sobrescritos em <code>[data-tema="claro"]</code> — ADR-0009. Aqui estão os <b><span data-total-tokens>124</span> tokens</b>, os <b><span data-total-componentes>64</span> componentes com todos os estados</b>, o <b>contraste AA medido nos dois temas</b>, os <b>alvos ≥ 44 px</b>, os <b>9 componentes do Auth v2</b> (C24–C32: cartão de auth, botão Google, campo de senha com revelar, requisitos, alerta, banner de status, botão-link, «enviando» e divisor) os <b>9 da exclusão de conta</b> (C33–C41: moldura de conta, zona de perigo, consequências, cartão de mesa, linha «Falta», confirmar, diálogo fora do fluxo, tela final e deltas) e os <b>9 do convite por e-mail</b> (C42–C50: moldura da aba Convites, formulário de convidar, «Convite enviado» uniforme, seção/lista, linha com status, confirmação inline de revogar, cartão de dados da prévia, aviso de sessão e tela «não vale mais»), os <b>7 da landing</b> (C51 tela/cabeçalho, C52 herói com os CTAs 48, C54 blocos de valor, C55 fecho, C56 rodapé, C57 faixa de estado e C58 boot — C53 seção/prova retirado, LA-10) os <b>7 de Sua conta e membros</b> (C59 seção «Sua conta» com e-mail somente leitura, C60 selo de papel «Mestre/Jogador», C61 linha de membro, C62 confirmação inline de membro + checkbox, C63 bloco «Sair da mesa/campanha», C64 aviso de sessão expirada e C65 cartão OG 1200×630) que o frontend e os mockups (A6) vão consumir.</p>
 
   <div class="ds-nota">
     <div>
@@ -2365,7 +2417,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
         <li><a href="#direcao">Direção</a> — a amostra 360×800 da Mesa e a paleta.</li>
         <li><a href="#contraste">Contraste AA</a> — razões <b>medidas no navegador</b>.</li>
         <li><a href="#alvos">Alvos</a> — medidas reais dos componentes (≥ 44 px).</li>
-        <li><a href="#componentes">Componentes</a> — 64 fichas com estados + anatomia (C22 = controle de tema; C23 = marca e splash; C24–C32 = Auth v2; C33–C41 = exclusão de conta; C42–C50 = convite por e-mail; C51–C58 = landing, com C53 retirado — LA-10; C59–C65 = Sua conta e membros — M2).</li>
+        <li><a href="#componentes">Componentes</a> — 69 fichas com estados + anatomia (C22 = controle de tema; C23 = marca e splash; C24–C32 = Auth v2; C33–C41 = exclusão de conta; C42–C50 = convite por e-mail; C51–C58 = landing, com C53 retirado — LA-10; C59–C65 = Sua conta e membros — M2; C66–C70 = barra de topo, ícones do topo e «&lt; Mesa» — IB2/IB3).</li>
         <li><a href="#tema-claro">Tema claro</a> — tokens em 2.11, contraste nos dois temas em 3 e o C22/C23 em 5.</li>
       </ul>
     </div>
@@ -2374,7 +2426,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
       <p>Vem de <code>ux/03-arquitetura-informacao.md</code> (abas, ajuda, estados), <code>ux/04-wireframes</code> (P1–P7) e ADR-0001..0005. Folha em branco: nada da interface original foi olhado. Fase A: sem código de produção. A direção está em <code>decisoes/ADR-0006-direcao-visual.md</code> e o tema claro em <code>decisoes/ADR-0009-tema-claro.md</code>.</p>
     </div>
   </div>
-  <p class="ds-base">Data: 2026-12-29 (atualizado 2026-12-30 com a exclusão de conta, o convite por e-mail, a landing e Sua conta e membros) · <span data-total-tokens>121</span> tokens (escuro = <code>:root</code>; claro = sobrescrita de 49 em <code>[data-tema="claro"]</code>) · <span data-total-componentes>64</span> componentes · seções: Direção · Tokens · Contraste AA · Alvos · Componentes · Como consumir · Verificação. · <b>Tema desta página:</b> use o alternador na barra fixa (padrão = escuro).</p>
+  <p class="ds-base">Data: 2026-12-29 (atualizado 2026-12-31 com a exclusão de conta, o convite por e-mail, a landing, Sua conta e membros e a barra de topo) · <span data-total-tokens>121</span> tokens (escuro = <code>:root</code>; claro = sobrescrita de 49 em <code>[data-tema="claro"]</code>) · <span data-total-componentes>64</span> componentes · seções: Direção · Tokens · Contraste AA · Alvos · Componentes · Como consumir · Verificação. · <b>Tema desta página:</b> use o alternador na barra fixa (padrão = escuro).</p>
 </header>
 
 <nav class="ds-nav" aria-label="Índice do design system">
@@ -2530,8 +2582,8 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 <!-- ============================================================ 2 · TOKENS -->
 <section id="tokens" class="ds-secao" aria-labelledby="tokens-t">
   <h2 id="tokens-t">2 · Tokens — valores nomeados em CSS custom properties</h2>
-  <p class="ds-p">Todos os valores vivem no <code>:root</code> deste arquivo (<b><span data-total-tokens>121</span> tokens</b>, contados pelo próprio JS). Componentes e mockups consomem <b>só tokens</b> — nenhum hex solto fora do <code>:root</code> (nem no tema claro). Nomes em pt-BR; <code>--esp-*</code> multiplica 4 px; <code>--t-*</code> é a escala tipográfica.</p>
-  <p class="ds-p"><b>Dois temas, os mesmos nomes:</b> o <code>:root</code> é o <b>escuro (padrão)</b>; <code>html[data-tema="claro"]</code> sobrescreve <b>49 dos 121 tokens</b> (cor e sombra — tipografia, espaço, raio, movimento, medidas e camadas são iguais nos dois). As tabelas 2.1–2.5 mostram os valores do <b>escuro</b>; a <a href="#tema-claro">2.11</a> lista a sobrescrita do <b>claro</b> lado a lado. Nenhum componente é duplicado — todo <code>.ms-*</code> lê os mesmos nomes.</p>
+  <p class="ds-p">Todos os valores vivem no <code>:root</code> deste arquivo (<b><span data-total-tokens>124</span> tokens</b>, contados pelo próprio JS). Componentes e mockups consomem <b>só tokens</b> — nenhum hex solto fora do <code>:root</code> (nem no tema claro). Nomes em pt-BR; <code>--esp-*</code> multiplica 4 px; <code>--t-*</code> é a escala tipográfica.</p>
+  <p class="ds-p"><b>Dois temas, os mesmos nomes:</b> o <code>:root</code> é o <b>escuro (padrão)</b>; <code>html[data-tema="claro"]</code> sobrescreve <b>49 dos 124 tokens</b> (cor e sombra — tipografia, espaço, raio, movimento, medidas e camadas são iguais nos dois). As tabelas 2.1–2.5 mostram os valores do <b>escuro</b>; a <a href="#tema-claro">2.11</a> lista a sobrescrita do <b>claro</b> lado a lado. Nenhum componente é duplicado — todo <code>.ms-*</code> lê os mesmos nomes.</p>
 
   <h3 class="ds-sub">2.1 · Cor — superfícies e estrutura</h3>
   <div class="ds-tabela-rolagem">
@@ -2746,11 +2798,11 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
   </div>
   <p class="ds-p" style="font-size:var(--t-sm)">Ponto de virada mobile → desktop: <b>768 px</b> (o menor tablet em retrato). É uma <i>media query</i> fixa — CSS não aceita custom property em <code>@media</code> —, não um token.</p>
 
-  <h3 class="ds-sub" id="tema-claro">2.11 · Tema claro — sobrescrita dos mesmos tokens (49 de 121)</h3>
+  <h3 class="ds-sub" id="tema-claro">2.11 · Tema claro — sobrescrita dos mesmos tokens (49 de 124)</h3>
   <p class="ds-p">O tema claro não é um segundo design: é o bloco <code>html[data-tema="claro"]{ … }</code> no topo deste arquivo, com os <b>mesmos nomes</b> do <code>:root</code> (escuro = padrão). Muda só cor e sombra: <b>papel quente</b> no lugar da tinta (fundo <code>#ece3d0</code> → cartão <code>#faf5e9</code> → campo <code>#fffcf4</code> → pressionado <code>#e4d9c1</code>), tinta escura no lugar do pergaminho, <b>âmbar fundo</b> <code>#82540a</code> (o âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel: só 1,73:1) com texto <code>#fffdf7</code>, luar profundo <code>#1f5f99</code> no foco, trio semântico em tons escuros sobre fundos tingidos claros e os 6 participantes em tons profundos. Hover/pressionado do primário escurecem (em vez de clarear) e o destrutivo é o mesmo lacre <code>#b23a31</code>. Aplicação: <code>data-tema="claro"</code> no <code>&lt;html&gt;</code>, antes do paint, só por escolha do dispositivo (C22, ADR-0009).</p>
   <div class="ds-tabela-rolagem">
     <table class="ds-tabela">
-      <caption>Tokens sobrescritos em <code>html[data-tema="claro"]</code> — 49 de 121 (os outros 72 são iguais nos dois temas)</caption>
+      <caption>Tokens sobrescritos em <code>html[data-tema="claro"]</code> — 49 de 124 (os outros 75 são iguais nos dois temas)</caption>
       <thead><tr><th>Token</th><th>Escuro (<code>:root</code>, padrão)</th><th>Claro (<code>[data-tema="claro"]</code>)</th><th>Uso</th></tr></thead>
       <tbody>
         <tr><td class="ds-token">--cor-fundo</td><td class="num">#12100d</td><td class="num">#ece3d0</td><td class="mut">Fundo do app</td></tr>
@@ -2881,7 +2933,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
   </div>
 
   <h3 class="ds-sub">2.17 · Tokens locais do cartão OG — escopo <code>.ms-og</code> (5, fora do tema)</h3>
-  <p class="ds-p">O cartão OG 1200×630 (C65) define <b>5 tokens no escopo <code>.ms-og</code></b> — o único bloco de cor do cartão. Eles <b>não</b> entram no <code>:root</code> (não contam nos 121) nem têm sobrescrita no claro: a peça é escura por contrato (M1 §8) e não segue o tema do app.</p>
+  <p class="ds-p">O cartão OG 1200×630 (C65) define <b>5 tokens no escopo <code>.ms-og</code></b> — o único bloco de cor do cartão. Eles <b>não</b> entram no <code>:root</code> (não contam nos 124) nem têm sobrescrita no claro: a peça é escura por contrato (M1 §8) e não segue o tema do app.</p>
   <div class="ds-tabela-rolagem">
     <table class="ds-tabela">
       <caption>Tokens do escopo <code>.ms-og</code> (5) — fora do tema do app; não entram no <code>:root</code></caption>
@@ -2896,19 +2948,33 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
     </table>
   </div>
 
+  <h3 class="ds-sub" id="tokens-topo">2.18 · Tokens da barra de topo — 3 novos (C66–C70, IB2/IB3)</h3>
+  <p class="ds-p">A barra de topo (IB1 <code>ux\24-barra-topo-icones</code> + IB2 <code>ux\25-barra-topo-icones-ui</code>) acrescentou <b>3 tokens</b> — todos <b>medidas em px, iguais nos dois temas</b> (nenhuma cor nova): <code>--icone-topo: 24px</code> (glifo dentro do alvo de 44), <code>--esp-topo: 8px</code> (respiro entre os 3 botões) e <code>--faixa-subabas-visivel: 45px</code> (altura visível da faixa sticky das sub-abas, medida em 360 e 1280, que com <code>--esp-2</code> dá o <code>scroll-margin-top</code> de <b>53 px</b> no <code>h1</code>/kicker). Os <b>121 tokens anteriores</b> foram herdados sem mudança; os 3 novos não têm sobrescrita no claro (contagem viva: <b>124</b> no <code>:root</code>). A cor do cabeçalho continua <code>--cor-superficie-1</code> — não foi criado <code>--cor-topo-*</code>.</p>
+  <div class="ds-tabela-rolagem">
+    <table class="ds-tabela">
+      <caption>Tokens novos (3) — iguais nos dois temas; os 121 anteriores continuam idênticos</caption>
+      <thead><tr><th>Token</th><th>Escuro (<code>:root</code>)</th><th>Claro (<code>[data-tema="claro"]</code>)</th><th>Uso</th></tr></thead>
+      <tbody>
+        <tr><td><span class="ds-token">--icone-topo</span></td><td class="num">24px</td><td class="num">24px</td><td class="mut">C66/C67/C70 · glifo dentro do alvo de 44 px (1 unidade do <code>viewBox</code> = 1 px; a engrenagem mantém dentes e furo)</td></tr>
+        <tr><td><span class="ds-token">--esp-topo</span></td><td class="num">8px</td><td class="num">8px</td><td class="mut">C67 · <code>.app-cab__acoes { gap: var(--esp-topo) }</code> — respiro entre os 3 alvos de 44 (IB1 §2.1: ≥ 8)</td></tr>
+        <tr><td><span class="ds-token">--faixa-subabas-visivel</span></td><td class="num">45px</td><td class="num">45px</td><td class="mut">C69 · <code>scroll-margin-top: calc(var(--faixa-subabas-visivel) + var(--esp-2))</code> = <b>53 px</b> no <code>h1[tabindex="-1"]</code>/<code>.ap-kicker</code> (REV16-03/TO-18) — faixa sticky medida em 360 e 1280</td></tr>
+      </tbody>
+    </table>
+  </div>
+
   <h2 id="contraste-t">3 · Contraste AA — medido, não estimado</h2>
   <p class="ds-p"><b>Como foi medido:</b> cada linha tem uma amostra renderizada com as duas cores reais (<code>color</code> e <code>background-color</code> computados pelo navegador). O JS desta página lê <code>getComputedStyle</code> dessa amostra, aplica a fórmula de luminância relativa da WCAG 2.x (sRGB) e escreve a razão e o veredito na tabela ao abrir. Os valores abaixo já foram conferidos numa medição real (Chrome headless 158, 1440×1000) e são recalculados a cada carregamento. Limites: <b>4,5:1 para texto</b> (3:1 para texto grande ≥ 24 px ou ≥ 19 px negrito) e <b>3:1 para componentes e estados de UI</b> (borda de campo, anel de foco, borda de alerta, indicador de aba).</p>
   <div class="ds-resumo" aria-label="Resumo da medição de contraste">
     <div><span>Escuro · menor razão de texto (AA)</span><b id="resumo-min-texto-escuro">4,68</b></div>
     <div><span>Escuro · menor razão de UI</span><b id="resumo-min-ui-escuro">3,17</b></div>
-    <div><span>Escuro · pares medidos</span><b id="resumo-total-pares-escuro">88</b></div>
+    <div><span>Escuro · pares medidos</span><b id="resumo-total-pares-escuro">90</b></div>
     <div><span>Escuro · falhas</span><b id="resumo-falhas-escuro">0</b></div>
     <div><span>Claro · menor razão de texto (AA)</span><b id="resumo-min-texto-claro">4,88</b></div>
     <div><span>Claro · menor razão de UI</span><b id="resumo-min-ui-claro">3,27</b></div>
-    <div><span>Claro · pares medidos</span><b id="resumo-total-pares-claro">88</b></div>
+    <div><span>Claro · pares medidos</span><b id="resumo-total-pares-claro">90</b></div>
     <div><span>Claro · falhas</span><b id="resumo-falhas-claro">0</b></div>
   </div>
-  <p class="ds-p" style="font-size:var(--t-sm)">O JS mede a tabela <b>duas vezes</b> no carregamento: com a página no escuro e com <code>data-tema="claro"</code> (e devolve o tema escolhido pelo usuário em seguida). No <b>escuro</b>, o menor par de texto é <b>texto terciário sobre S3</b> (4,68:1) e o menor de UI é a <b>borda da caixa de consequência sobre fundo de erro</b> e a <b>borda do selo de sucesso sobre fundo de sucesso</b> (3,17:1). No <b>claro</b>, o menor par de texto é o <b>[Revogar] contorno em hover sobre fundo de erro</b> (4,88:1 — <code>--cor-destrutivo-borda</code> sobre <code>--cor-erro-fundo</code>) e o menor de UI continua o <b>divisor forte sobre fundo</b> (3,27:1); o texto desabilitado continua isento (3,35:1 sobre S2 e 2,70:1 sobre o fundo do select travado). Os dois temas têm <b>88 pares, 0 falhas</b>: os 77 anteriores + 11 novos de Sua conta e membros (M2, C59–C65) — 4 de texto ([Remover da mesa] cheio 5,93/5,93; [Remover] contorno sobre cartão 6,68/5,45; confirmação destrutiva sobre fundo de erro 14,03/14,45; transferir sobre S2 13,01/17,14) e 7 de UI ([Sair da campanha] sobre fundo 7,25/4,65; selo Mestre texto 6,97/5,33 e borda isenta; selo Jogador 8,85/9,77; sessão título 10,21/6,25 e corpo 13,31/14,91; checkbox marca 9,32/5,99), todos ≥ o limite nos dois temas. Os pares que Sua conta e membros reusa — <code>--cor-borda-campo</code>/S1 (borda da marca do checkbox e [Cancelar]), <code>--cor-destrutivo-borda</code>/S1 no limite de UI (borda do [Remover]), <code>--cor-erro</code>/erro-fundo, <code>--cor-texto</code>/erro-fundo, <code>--cor-aviso</code>/aviso-fundo, <code>--cor-info</code>/info-fundo, <code>--cor-sucesso</code>/sucesso-fundo, <code>--cor-texto</code>/primária-suave e o trio do botão destrutivo — já estavam nas linhas acima e não foram duplicados; e, com o M2, o menor texto do claro passa a ser o <b>[Sair da campanha] contorno sobre fundo (4,65:1)</b>, acima do [Revogar] em hover (4,88:1).</p>
+  <p class="ds-p" style="font-size:var(--t-sm)">O JS mede a tabela <b>duas vezes</b> no carregamento: com a página no escuro e com <code>data-tema="claro"</code> (e devolve o tema escolhido pelo usuário em seguida). No <b>escuro</b>, o menor par de texto é <b>texto terciário sobre S3</b> (4,68:1) e o menor de UI é a <b>borda da caixa de consequência sobre fundo de erro</b> e a <b>borda do selo de sucesso sobre fundo de sucesso</b> (3,17:1). No <b>claro</b>, o menor par de texto é o <b>[Revogar] contorno em hover sobre fundo de erro</b> (4,88:1 — <code>--cor-destrutivo-borda</code> sobre <code>--cor-erro-fundo</code>) e o menor de UI continua o <b>divisor forte sobre fundo</b> (3,27:1); o texto desabilitado continua isento (3,35:1 sobre S2 e 2,70:1 sobre o fundo do select travado). Os dois temas têm <b>90 pares, 0 falhas</b>: os 77 anteriores + 11 de Sua conta e membros (M2, C59–C65) + 2 da barra de topo (IB2/IB3, C66: borda do botão em hover sobre S2 — 3,23 / 4,07 — e destino atual em hover sobre primária suave — 9,61 / 5,46); os pares de texto/ícone/foco do topo (8,85 / 9,77 · 13,01 / 17,14 · 6,97 / 5,33 · 9,32 / 5,99 · 11,05 / 6,12 · 11,99 / 5,22 · 9,60 / 8,34) já estavam nas linhas acima e não foram duplicados — 4 de texto ([Remover da mesa] cheio 5,93/5,93; [Remover] contorno sobre cartão 6,68/5,45; confirmação destrutiva sobre fundo de erro 14,03/14,45; transferir sobre S2 13,01/17,14) e 7 de UI ([Sair da campanha] sobre fundo 7,25/4,65; selo Mestre texto 6,97/5,33 e borda isenta; selo Jogador 8,85/9,77; sessão título 10,21/6,25 e corpo 13,31/14,91; checkbox marca 9,32/5,99), todos ≥ o limite nos dois temas. Os pares que Sua conta e membros reusa — <code>--cor-borda-campo</code>/S1 (borda da marca do checkbox e [Cancelar]), <code>--cor-destrutivo-borda</code>/S1 no limite de UI (borda do [Remover]), <code>--cor-erro</code>/erro-fundo, <code>--cor-texto</code>/erro-fundo, <code>--cor-aviso</code>/aviso-fundo, <code>--cor-info</code>/info-fundo, <code>--cor-sucesso</code>/sucesso-fundo, <code>--cor-texto</code>/primária-suave e o trio do botão destrutivo — já estavam nas linhas acima e não foram duplicados; e, com o M2, o menor texto do claro passa a ser o <b>[Sair da campanha] contorno sobre fundo (4,65:1)</b>, acima do [Revogar] em hover (4,88:1).</p>
 
   <h3 class="ds-sub">3.1 · Texto (limite 4,5:1)</h3>
   <div class="ds-tabela-rolagem">
@@ -3012,6 +3078,8 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
         <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-info);background:var(--cor-info-fundo)">Aa</span>Título «Sua sessão expirou.» sobre fundo de informação (C64)</td><td class="ds-col-token"><code>--cor-info</code> / <code>--cor-info-fundo</code></td><td class="num" data-razao="escuro">10,21</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">6,25</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
         <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-info-fundo)">Aa</span>Corpo do aviso de sessão sobre fundo de informação (C64)</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-info-fundo</code></td><td class="num" data-razao="escuro">13,31</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">14,91</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓ (AAA)</span></td></tr>
         <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-primaria);background:var(--cor-superficie-1)">Aa</span>Marca marcada do checkbox de transferência sobre cartão (S1) (C62)</td><td class="ds-col-token"><code>--cor-primaria</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">9,32</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓ (AAA)</span></td><td class="num" data-razao="claro">5,99</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-linha-forte);background:var(--cor-superficie-2)">Aa</span>Borda do botão de topo em hover sobre S2 (C66)</td><td class="ds-col-token"><code>--cor-linha-forte</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">3,23</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">4,07</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-primaria-hover);background:var(--cor-primaria-suave)">Aa</span>Destino atual em hover: ícone e borda sobre primária suave (C66)</td><td class="ds-col-token"><code>--cor-primaria-hover</code> / <code>--cor-primaria-suave</code></td><td class="num" data-razao="escuro">9,61</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">5,46</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
 </tbody>
     </table>
   </div>
@@ -3021,13 +3089,13 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 <!-- ============================================================ 4 · ALVOS -->
 <section id="alvos" class="ds-secao" aria-labelledby="alvos-t">
   <h2 id="alvos-t">4 · Alvos ≥ 44 × 44 px — medidos nos componentes reais</h2>
-  <p class="ds-p"><b>Como foi medido:</b> o JS localiza o exemplo vivo de cada componente nesta página (<code>[data-medir]</code>), lê <code>getBoundingClientRect()</code> e escreve largura × altura e o lado menor na tabela. O mínimo é <code>--alvo-min: 44px</code>; no celular, ações primárias, campos e abas usam 48–56 px. Alvos vizinhos ficam a ≥ 8 px (<code>--esp-2</code>). A medição é feita <b>nos dois temas</b> (escuro e claro): os tamanhos não mudam com a paleta e as duas colunas do resumo registram o mesmo mínimo. Medido em 1440×1000; no celular (360) o dock continua com 5 × 72 px e o resto não encolhe abaixo de 44. Desde Sua conta e membros (M2, C59–C65) a tabela tem <b>59 componentes</b>: os 48 anteriores + 11 do M2 (C59 [Trocar senha] e [Sair]; C61 [Transferir mestre] e [Remover]; C62 [Cancelar] (remover) 44, [Remover da mesa] 48, checkbox «Sair depois» (rótulo inteiro ≥ 52), [Cancelar] (transferir) 44 e [Transferir mestre] 48; C63 [Sair da campanha] 48 e [Abrir Ajustes] 48).</p>
+  <p class="ds-p"><b>Como foi medido:</b> o JS localiza o exemplo vivo de cada componente nesta página (<code>[data-medir]</code>), lê <code>getBoundingClientRect()</code> e escreve largura × altura e o lado menor na tabela. O mínimo é <code>--alvo-min: 44px</code>; no celular, ações primárias, campos e abas usam 48–56 px. Alvos vizinhos ficam a ≥ 8 px (<code>--esp-2</code>). A medição é feita <b>nos dois temas</b> (escuro e claro): os tamanhos não mudam com a paleta e as duas colunas do resumo registram o mesmo mínimo. Medido em 1440×1000; no celular (360) o dock continua com 5 × 72 px e o resto não encolhe abaixo de 44. Desde a barra de topo (IB2/IB3, C66–C70) a tabela tem <b>64 componentes</b>: os 59 anteriores + 5 do topo (← Campanhas 44×44, tema 44×44, Ajuda 44×44, ⚙ Configurações 44×44 e «&lt; Mesa» 69×44). Antes, com Sua conta e membros (M2, C59–C65), eram <b>59</b>: os 48 anteriores + 11 do M2 (C59 [Trocar senha] e [Sair]; C61 [Transferir mestre] e [Remover]; C62 [Cancelar] (remover) 44, [Remover da mesa] 48, checkbox «Sair depois» (rótulo inteiro ≥ 52), [Cancelar] (transferir) 44 e [Transferir mestre] 48; C63 [Sair da campanha] 48 e [Abrir Ajustes] 48).</p>
   <div class="ds-resumo" aria-label="Resumo da medição de alvos">
     <div><span>Escuro · menor lado</span><b id="resumo-alvo-min-escuro">44</b></div>
-    <div><span>Escuro · medidos</span><b id="resumo-alvo-total-escuro">59</b></div>
+    <div><span>Escuro · medidos</span><b id="resumo-alvo-total-escuro">64</b></div>
     <div><span>Escuro · abaixo de 44 px</span><b id="resumo-alvo-falhas-escuro">0</b></div>
     <div><span>Claro · menor lado</span><b id="resumo-alvo-min-claro">44</b></div>
-    <div><span>Claro · medidos</span><b id="resumo-alvo-total-claro">59</b></div>
+    <div><span>Claro · medidos</span><b id="resumo-alvo-total-claro">64</b></div>
     <div><span>Claro · abaixo de 44 px</span><b id="resumo-alvo-falhas-claro">0</b></div>
   </div>
   <div class="ds-tabela-rolagem">
@@ -3093,6 +3161,11 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
         <tr data-alvo-linha="c62-cancelar-transferir"><td>«Cancelar» da transferência</td><td class="mut">C62 · 44, foco inicial — antes do checkbox na ordem do DOM</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
         <tr data-alvo-linha="c63-sair-campanha"><td>«Sair da campanha» (48)</td><td class="mut">C63 · contorno destrutivo, último controle da tela</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
         <tr data-alvo-linha="c63-abrir-ajustes"><td>«Abrir Ajustes» (48)</td><td class="mut">C63 · mestre único — link secundário para /campanha/ajustes</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="topo-voltar"><td>← Campanhas (topo da campanha)</td><td class="mut">C67 · 44×44 (só seta; texto ≥ 768)</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="topo-tema"><td>Botão de topo — tema (44×44)</td><td class="mut">C66 · ícone = tema atual; nome = ação</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="topo-ajuda"><td>Botão de topo — Ajuda (44×44)</td><td class="mut">C66/C67 · «?» → /c/:id/ajuda</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="topo-config"><td>Botão de topo — Configurações (44×44)</td><td class="mut">C66/C67 · engrenagem → /c/:id/campanha (destino atual)</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="topo-mesa-voltar"><td>«&lt; Mesa» (C69 · .voltar-link, 69×44)</td><td class="mut">C69 · primeiro item do &lt;main&gt; nas configurações</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
 </tbody>
     </table>
   </div>
@@ -6295,7 +6368,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
   <div class="ds-comp__cab">
     <p class="ds-comp__cod">C42</p>
     <h3 id="c42-t">Moldura da aba Convites (shell da campanha)</h3>
-    <p class="ds-comp__desc">O shell real do app em volta da tela do GM: cabeçalho de 56 px com <b>← Campanhas</b> (link, 44 de altura), nome da mesa em serifa + <i>Mestre</i> e <b>[Ajuda]</b> (ícone 44×44, <code>aria-label="Ajuda"</code>); faixa <code>⚙ Campanha</code> + sub-abas C5 (<code>role="tablist"</code>); e a coluna de leitura <code>--largura-coluna</code> (880 px) com padding 16 (360) / 24 (≥ 720). <b>Mesmo DOM nos dois viewports</b> — a troca é <code>@container (min-width:720px)</code> sobre <code>.ms-campanha</code>: em ≥ 720 o <code>⚙ Campanha</code> e as sub-abas ficam na mesma faixa, o nome da mesa fica em linha com «Mestre» e o <code>h1</code> vai a <code>--t-3xl</code>. Classes novas: <code>.ms-campanha</code>, <code>.ms-cab*</code>, <code>.ms-conteudo*</code>, <code>.ms-pagina__*</code>.</p>
+    <p class="ds-comp__desc">O shell real do app em volta da tela do GM: cabeçalho de 56 px com <b>← Campanhas</b> (44 de altura), nome da mesa em serifa + <i>Mestre</i> e os <b>3 botões de topo</b> (tema → Ajuda → ⚙, C66/C67 — <code>aria-label="Configurações da campanha"</code>, <code>aria-current="page"</code>); abaixo, <b>«&lt; Mesa»</b> (C69, <code>.voltar-link</code>) acima das sub-abas C5 (<code>role="tablist"</code>); e a coluna de leitura <code>--largura-coluna</code> (880 px) com padding 16 (360) / 24 (≥ 720). <b>Mesmo DOM nos dois viewports</b> — a troca é <code>@container (min-width:720px)</code> sobre <code>.ms-campanha</code>: em ≥ 720 o <code>⚙ Campanha</code> e as sub-abas ficam na mesma faixa, o nome da mesa fica em linha com «Mestre» e o <code>h1</code> vai a <code>--t-3xl</code>. Classes novas: <code>.ms-campanha</code>, <code>.ms-cab*</code>, <code>.ms-conteudo*</code>, <code>.ms-pagina__*</code>.</p>
   </div>
   <div class="ds-palco ds-palco--coluna" role="group" aria-label="C42 · moldura da aba Convites — escuro">
     <div style="max-width:100%;min-width:0">
@@ -6304,10 +6377,14 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
         <header class="ms-cab">
           <a class="ms-btn ms-btn--terciario ms-cab__voltar" href="#c42"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"></use></svg>Campanhas</a>
           <div class="ms-cab__titulo"><b>Crônicas do Vale</b><small>Mestre</small></div>
-          <button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-cab__ajuda" aria-label="Ajuda"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-ajuda"></use></svg></button>
+          <div class="app-cab__acoes">
+            <button type="button" class="ms-topo-btn" aria-label="Mudar para o tema claro" title="Tema escuro — toque para claro" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-lua"></use></svg></button>
+            <a class="ms-topo-btn" href="#c42" aria-label="Ajuda" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-ajuda"></use></svg></a>
+            <a class="ms-topo-btn" href="#c42" aria-label="Configurações da campanha" aria-current="page" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-engrenagem"></use></svg></a>
+          </div>
         </header>
         <div class="ms-cab__faixa">
-          <p class="ms-cab__secao"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-engrenagem"></use></svg>Campanha</p>
+          <a class="voltar-link voltar-mesa" href="#c42" aria-label="Voltar para a Mesa"><svg class="ms-icone" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"></use></svg>Mesa</a>
           <div class="ms-subabas" role="tablist" aria-label="Seções da campanha">
             <button type="button" role="tab" class="ms-subaba" aria-selected="false" tabindex="-1">Membros</button>
             <button type="button" role="tab" class="ms-subaba" aria-selected="true">Convites</button>
@@ -6331,10 +6408,14 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
         <header class="ms-cab">
           <a class="ms-btn ms-btn--terciario ms-cab__voltar" href="#c42"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"></use></svg>Campanhas</a>
           <div class="ms-cab__titulo"><b>Crônicas do Vale</b><small>Mestre</small></div>
-          <button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-cab__ajuda" aria-label="Ajuda"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-ajuda"></use></svg></button>
+          <div class="app-cab__acoes">
+            <button type="button" class="ms-topo-btn" aria-label="Mudar para o tema claro" title="Tema escuro — toque para claro" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-lua"></use></svg></button>
+            <a class="ms-topo-btn" href="#c42" aria-label="Ajuda" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-ajuda"></use></svg></a>
+            <a class="ms-topo-btn" href="#c42" aria-label="Configurações da campanha" aria-current="page" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-engrenagem"></use></svg></a>
+          </div>
         </header>
         <div class="ms-cab__faixa">
-          <p class="ms-cab__secao"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-engrenagem"></use></svg>Campanha</p>
+          <a class="voltar-link voltar-mesa" href="#c42" aria-label="Voltar para a Mesa"><svg class="ms-icone" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"></use></svg>Mesa</a>
           <div class="ms-subabas" role="tablist" aria-label="Seções da campanha">
             <button type="button" role="tab" class="ms-subaba" aria-selected="false" tabindex="-1">Membros</button>
             <button type="button" role="tab" class="ms-subaba" aria-selected="true">Convites</button>
@@ -8080,7 +8161,7 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
         <li>Não é focável, não é controle: o cartão é a própria imagem; o <code>&lt;img&gt;</code> expande com <code>alt</code> idêntico.</li>
       </ul></div>
       <div><h4>Tokens e contraste</h4><ul>
-        <li><b>Escopo <code>.ms-og</code> (não entra no tema do app):</b> <code>--og-fundo #12100d</code>, <code>--og-halo #2a2116</code>, <code>--og-linha #3d362c</code>, <code>--og-tinta #f3e9d4</code>, <code>--og-primaria #f0b24a</code>. São <b>5 tokens locais</b> da peça única escura — <b>não</b> entram no <code>:root</code> (não contam nos 121) e <b>não</b> têm sobrescrita no claro: o cartão é uma peça de compartilhamento, não uma tela do app.</li>
+        <li><b>Escopo <code>.ms-og</code> (não entra no tema do app):</b> <code>--og-fundo #12100d</code>, <code>--og-halo #2a2116</code>, <code>--og-linha #3d362c</code>, <code>--og-tinta #f3e9d4</code>, <code>--og-primaria #f0b24a</code>. São <b>5 tokens locais</b> da peça única escura — <b>não</b> entram no <code>:root</code> (não contam nos 124) e <b>não</b> têm sobrescrita no claro: o cartão é uma peça de compartilhamento, não uma tela do app.</li>
         <li>Contraste [V]: wordmark sobre <code>--og-fundo</code> <b>15,75:1</b>; símbolo sobre <code>--og-fundo</code> <b>10,10:1</b>; a moldura é decorativa (isenta).</li>
         <li>Contrato do arquivo [V]: 1200×630 · 179,1 KB · PNG RGB opaco (sem alfa) · lockup 288..912 × 163..467 · margem 163 px · dentro dos 90% e do recorte 1:1 central · cap height 67 px (16,8 px na prévia 300×157).</li>
       </ul></div>
@@ -8088,6 +8169,271 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
         <li>Classes: <code>.ms-og</code>, <code>.ms-og__simbolo</code>, <code>.ms-og__nome</code> + utilitárias de prévia <code>.og-mini*</code> (só no documento).</li>
         <li>CSS de origem: <code>ux\22-conta-membros-ui\css\extensoes-conta-membros.css</code> (C65) + fonte em <code>og\og-1200x630.html</code>; o U5 copia o PNG para <code>https://mestral-rpg.com.br/og/mestral-rpg-1200x630.png</code> (<code>og:image</code> absoluto; <code>og:image:alt</code> = o <code>aria-label</code> acima).</li>
         <li>O cartão <b>não</b> entra na landing (LA-10) e <b>não</b> é <code>&lt;figure&gt;</code> de prova: sem captura, UI, tagline, CTA, URL, QR, preço, selo, logo de terceiro, marca d'água ou UTM.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C66 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c66" aria-labelledby="c66-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C66</p>
+    <h3 id="c66-t">Botão de topo só-ícone — tema · Ajuda · Configurações</h3>
+    <p class="ds-comp__desc">Um só componente para os três papéis do topo e para os shells de fora (C70): alvo <b>44×44</b> (<code>--alvo-min</code>), raio 10 (<code>--raio-md</code>), glifo <b>24 px</b> (<code>--icone-topo</code>), borda 1 px transparente. <b>Tema</b> = ícone do tema atual (lua no escuro, sol no claro) e nome da <b>ação</b> («Mudar para o tema claro/escuro»), <b>sem <code>aria-pressed</code></b>; <b>Ajuda</b> e <b>Configurações</b> são links com <code>aria-current="page"</code> derivado do <code>pathname</code> (fundo + borda + barra 16×3 px = forma, não só cor). Rótulos: <code>Mudar para o tema claro/escuro</code>, <code>Ajuda</code>, <code>Configurações da campanha</code>; nunca <code>aria-label="Campanha"</code> no ⚙. O <code>title</code> do tema é a literal única de <code>Shells.jsx:25</code>.</p>
+  </div>
+  <div class="ds-palco" role="group" aria-label="C66 · botão de topo só-ícone — estados e papéis">
+    <div class="ds-estado"><span class="ds-estado__rotulo">Repouso · tema (escuro → lua)</span>
+      <button type="button" class="ms-topo-btn" data-medir="topo-tema" aria-label="Mudar para o tema claro" title="Tema escuro — toque para claro"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-lua"/></svg></button></div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">Repouso · Ajuda</span>
+      <a class="ms-topo-btn" href="#c66" aria-label="Ajuda" data-medir="topo-ajuda"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-ajuda"/></svg></a></div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">Destino atual · Configurações</span>
+      <a class="ms-topo-btn" href="#c66" aria-label="Configurações da campanha" aria-current="page" data-medir="topo-config"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-engrenagem"/></svg></a></div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">Hover (.is-hover · 13,01 / 17,14)</span>
+      <button type="button" class="ms-topo-btn is-hover" aria-label="Ajuda" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-ajuda"/></svg></button></div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">Pressionado (.is-pressionado)</span>
+      <button type="button" class="ms-topo-btn is-pressionado" aria-label="Ajuda" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-ajuda"/></svg></button></div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">Foco (2 px + offset 2 · 11,05 / 6,12)</span>
+      <button type="button" class="ms-topo-btn is-foco" aria-label="Ajuda" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-ajuda"/></svg></button></div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">Tema no claro (sol)</span>
+      <button type="button" class="ms-topo-btn" aria-label="Mudar para o tema escuro" title="Tema claro — toque para escuro" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-sol"/></svg></button></div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C66 · Botão de topo só-ícone</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;button type="button" class="ms-topo-btn" data-btn-tema
+        aria-label="Mudar para o tema claro" title="Tema escuro — toque para claro"&gt;
+  &lt;svg class="ms-icone" aria-hidden="true" focusable="false"&gt;&lt;use href="#i-lua"/&gt;&lt;/svg&gt;
+&lt;/button&gt;
+&lt;a class="ms-topo-btn" href="/c/1/ajuda" aria-label="Ajuda"&gt;…&lt;/a&gt;
+&lt;a class="ms-topo-btn" href="/c/1/campanha" aria-label="Configurações da campanha" aria-current="page"&gt;…&lt;/a&gt;</code></pre></div>
+      <div><h4>Estados (contraste medido · escuro / claro)</h4><ul>
+        <li><b>Repouso:</b> ícone <code>--cor-texto-2</code> sobre o cabeçalho (S1) — <b>8,85 / 9,77</b>.</li>
+        <li><b>Hover:</b> fundo S2, borda <code>--cor-linha-forte</code> (3,23 / 4,07), ícone <code>--cor-texto</code> — <b>13,01 / 17,14</b>.</li>
+        <li><b>Pressionado:</b> fundo S3, borda <code>--cor-texto-2</code>, ícone <code>--cor-texto</code>.</li>
+        <li><b>Foco:</b> anel <code>2px solid var(--cor-foco)</code> + <code>outline-offset: 2px</code> — <b>11,05 / 6,12</b> contra o cabeçalho (11,99 / 5,22 no fundo).</li>
+        <li><b>Destino atual:</b> fundo <code>--cor-primaria-suave</code>, borda e ícone <code>--cor-primaria</code> (<b>6,97 / 5,33</b>) + barra inferior 16×3 px (<code>::after</code>) — nunca só cor.</li>
+        <li><b>Desabilitado:</b> não existe no topo; <code>aria-current</code> não desabilita.</li>
+      </ul></div>
+      <div><h4>ARIA, foco e teclado</h4><ul>
+        <li>Nome sempre presente (botão só-ícone): <code>Mudar para o tema claro/escuro</code> (ação), <code>Ajuda</code>, <code>Configurações da campanha</code>; SVG decorativo.</li>
+        <li><b>Sem <code>aria-pressed</code></b> no botão único do tema; o segmented da Ajuda (C22) mantém <code>aria-pressed</code> por opção e sincroniza pelo mesmo estado.</li>
+        <li>Ordem de Tab: ← Campanhas → tema → Ajuda → ⚙ (config.) → «&lt; Mesa» → sub-abas → conteúdo; foco permanece no botão após ativar; <code>prefers-reduced-motion</code> desliga a transição de cor (120 ms).</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-topo-btn</code> (+ <code>[aria-current="page"]</code>); agrupamento em <code>.app-cab__acoes</code> (C67) / <code>.pub-tema</code> (C70).</li>
+        <li>CSS de origem: <code>ux\25-barra-topo-icones-ui\css\extensoes-topo.css</code>; tokens <code>--icone-topo</code>, <code>--esp-topo</code> (§2.18) + <code>--alvo-min</code>, <code>--raio-md</code>, <code>--cor-foco</code>, <code>--cor-primaria*</code>.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C67 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c67" aria-labelledby="c67-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C67</p>
+    <h3 id="c67-t">Barra de topo da campanha — até 3 botões: tema → Ajuda → ⚙</h3>
+    <p class="ds-comp__desc">O cabeçalho do shell da campanha (<code>.app-cab</code>, 56 px, fundo <code>--cor-superficie-1</code>): <b>← Campanhas</b> à esquerda (44×44 em 360, com texto ≥ 768), título + papel no meio (o título trunca com «…»; o papel some enquanto o carregamento não resolve) e <code>.app-cab__acoes</code> com <b>3 botões só-ícone na ordem tema → Ajuda → ⚙</b> (DOM = visual = Tab), respiro de 8 px (<code>--esp-topo</code>). <b>Nenhum 4º botão</b>, nenhuma 6ª aba. O <code>aria-current="page"</code> do <code>?</code> (Ajuda) e do ⚙ (Membros/Convites/Ajustes) sai do <b>pathname</b> — nunca da prop <code>aba</code>. Os 3 botões são os mesmos para mestre e jogador.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C67 · barra de topo da campanha">
+    <div class="ds-estado"><span class="ds-estado__rotulo">360 · Mesa (mestre/jogador) — 4 alvos de 44 + título com elipse</span>
+      <div class="ds-cab-demo ds-cab-demo--360">
+        <a class="ds-cab-demo__voltar" href="#c67" aria-label="Voltar para Campanhas" data-medir="topo-voltar"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"/></svg></a>
+        <div class="ds-cab-demo__t"><b>Crônicas do Vale</b><small>Mestre</small></div>
+        <div class="app-cab__acoes">
+          <button type="button" class="ms-topo-btn" aria-label="Mudar para o tema claro" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-lua"/></svg></button>
+          <a class="ms-topo-btn" href="#c67" aria-label="Ajuda" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-ajuda"/></svg></a>
+          <a class="ms-topo-btn" href="#c67" aria-label="Configurações da campanha" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-engrenagem"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">Ajuda — só o «?» é o destino atual (fundo + borda + barra)</span>
+      <div class="ds-cab-demo ds-cab-demo--360">
+        <a class="ds-cab-demo__voltar" href="#c67" aria-label="Voltar para Campanhas" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"/></svg></a>
+        <div class="ds-cab-demo__t"><b>Crônicas do Vale</b><small>Jogador</small></div>
+        <div class="app-cab__acoes">
+          <button type="button" class="ms-topo-btn" aria-label="Mudar para o tema claro" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-lua"/></svg></button>
+          <a class="ms-topo-btn" href="#c67" aria-label="Ajuda" aria-current="page" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-ajuda"/></svg></a>
+          <a class="ms-topo-btn" href="#c67" aria-label="Configurações da campanha" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-engrenagem"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">Configurações (Membros/Convites/Ajustes) — o ⚙ é o destino atual</span>
+      <div class="ds-cab-demo ds-cab-demo--360">
+        <a class="ds-cab-demo__voltar" href="#c67" aria-label="Voltar para Campanhas" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"/></svg></a>
+        <div class="ds-cab-demo__t"><b>Crônicas do Vale</b><small>Jogador</small></div>
+        <div class="app-cab__acoes">
+          <button type="button" class="ms-topo-btn" aria-label="Mudar para o tema claro" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-lua"/></svg></button>
+          <a class="ms-topo-btn" href="#c67" aria-label="Ajuda" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-ajuda"/></svg></a>
+          <a class="ms-topo-btn" href="#c67" aria-label="Configurações da campanha" aria-current="page" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-engrenagem"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C67 · Barra de topo da campanha</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;header class="app-cab"&gt;
+  &lt;a class="ms-btn ms-btn--terciario app-cab__voltar" href="/campanhas" aria-label="Voltar para Campanhas"&gt;…&lt;/a&gt;
+  &lt;div class="app-cab__t"&gt;&lt;b&gt;Crônicas do Vale&lt;/b&gt;&lt;small&gt;Mestre&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="app-cab__acoes"&gt;  &lt;!-- tema → Ajuda → ⚙ --&gt;
+    &lt;button … class="ms-topo-btn" data-btn-tema …&gt;…&lt;/button&gt;
+    &lt;a class="ms-topo-btn" href="/c/1/ajuda" aria-label="Ajuda"&gt;…&lt;/a&gt;
+    &lt;a class="ms-topo-btn" href="/c/1/campanha" aria-label="Configurações da campanha" aria-current="page"&gt;…&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/header&gt;</code></pre></div>
+      <div><h4>Geometria medida (IB2 · [V])</h4><ul>
+        <li><b>360×800:</b> ← 44×44 · título 140 px (trunca «Crônicas do Vale», 147 px) · papel legível · 3 botões em x 204/256/308 (grupo 148 = 44+8+44+8+44) · 0 overflow.</li>
+        <li><b>1280×720:</b> ← 126×44 com texto · título 954 px (cabe) · botões em x 1116/1168/1220 · respiro lateral 16.</li>
+        <li>Respiro entre os 3 botões <b>8 / 8</b>; nenhum alvo encolhe abaixo de 44 nem some — quem cede é o título.</li>
+        <li>Carregando/erro: título «Campanha», papel <b>omitido</b> (<code>&lt;small&gt;</code> ausente), os 3 botões presentes e clicáveis (TO-11).</li>
+      </ul></div>
+      <div><h4>ARIA e teclado</h4><ul>
+        <li>Ordem de foco: skip-link → ← Campanhas → tema → Ajuda → ⚙ → (banner) → «&lt; Mesa» (configurações) → sub-abas → h1 → conteúdo. No desktop as 5 abas ficam entre o header e o conteúdo.</li>
+        <li><code>aria-current</code> pelo pathname: <code>?</code> em <code>/c/:id/ajuda</code>; ⚙ em <code>/c/:id/campanha</code>, <code>/convites</code>, <code>/ajustes</code>. Na Ajuda vinda das configurações (<code>aba='campanha'</code>) só o <code>?</code> é atual.</li>
+        <li>Sem hover-only: tudo opera por toque, Enter/Espaço; <code>aria-label</code> em botão só-ícone; <code>title</code> do tema literal.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.app-cab</code>, <code>.app-cab__t</code>, <code>.app-cab__acoes</code>, <code>.app-cab__voltar</code> + C66.</li>
+        <li>CSS: <code>app.css</code> (base) + <code>extensoes-topo.css</code> (delta IB2, colado aqui no <code>:root</code>/componentes).</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C68 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c68" aria-labelledby="c68-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C68</p>
+    <h3 id="c68-t">Jogo de ícones do topo — engrenagem, sol, lua, ? e seta</h3>
+    <p class="ds-comp__desc">Os 5 símbolos do sprite (<code>#i-engrenagem</code>, <code>#i-sol</code>, <code>#i-lua</code>, <code>#i-ajuda</code>, <code>#i-seta-esquerda</code>), <code>viewBox="0 0 24 24"</code>, decorativos (<code>aria-hidden</code>). <b>Exceção ao traço do DS (D-IB2-02):</b> engrenagem, disco do sol e crescente da lua são <b>cheios</b> (<code>fill="currentColor" stroke="none"</code>), porque o contorno + 8 dentes + furo virava serrilhado e lia como «sol contornado»; <code>?</code> e seta continuam em traço. A engrenagem é <b>coroa de 8 dentes ligados ao corpo + furo central</b> (sem raios soltos) — distinta do sol (disco + 8 raios destacados, sem furo) já em 20 px.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C68 · ícones do topo em 24 e 20 px">
+    <div class="ds-estado"><span class="ds-estado__rotulo">Uso no topo: 24 px (--icone-topo) nos botões · 18 px no segmented «Aparência» · 18 px no «&lt; Mesa»</span>
+      <div class="ds-ic-linha">
+        <figure><svg class="ms-icone" style="width:24px;height:24px" aria-hidden="true" focusable="false"><use href="#i-engrenagem"/></svg><figcaption>#i-engrenagem · ⚙</figcaption></figure>
+        <figure><svg class="ms-icone" style="width:24px;height:24px" aria-hidden="true" focusable="false"><use href="#i-sol"/></svg><figcaption>#i-sol · tema claro</figcaption></figure>
+        <figure><svg class="ms-icone" style="width:24px;height:24px" aria-hidden="true" focusable="false"><use href="#i-lua"/></svg><figcaption>#i-lua · tema escuro</figcaption></figure>
+        <figure><svg class="ms-icone" style="width:24px;height:24px" aria-hidden="true" focusable="false"><use href="#i-ajuda"/></svg><figcaption>#i-ajuda · ?</figcaption></figure>
+        <figure><svg class="ms-icone" style="width:18px;height:18px" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"/></svg><figcaption>#i-seta-esquerda · 18</figcaption></figure>
+      </div>
+    </div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">Piso de 20 px (medido): engrenagem mantém furo e 8 dentes · sol mantém 8 raios soltos · 16 px não é suportado</span>
+      <div class="ds-ic-linha">
+        <figure><svg class="ms-icone" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-engrenagem"/></svg><figcaption>20 px</figcaption></figure>
+        <figure><svg class="ms-icone" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-sol"/></svg><figcaption>20 px</figcaption></figure>
+        <figure><svg class="ms-icone" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-lua"/></svg><figcaption>20 px</figcaption></figure>
+        <figure><svg class="ms-icone" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-ajuda"/></svg><figcaption>20 px</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C68 · ícones do topo</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Fontes SVG (sprite do documento — copiar literal para <code>app\web\index.html</code>)</h4><pre><code>&lt;symbol id="i-engrenagem" viewBox="0 0 24 24"&gt;&lt;path fill="currentColor" stroke="none" fill-rule="evenodd" d="M10.1 4.64 … Z M9.15 12 a2.85 2.85 0 1 0 5.7 0 a2.85 2.85 0 1 0 -5.7 0 Z"/&gt;&lt;/symbol&gt;
+&lt;symbol id="i-sol" viewBox="0 0 24 24"&gt;&lt;circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/&gt;&lt;path stroke-width="2" d="M12 2.4v2.5M12 19.1v2.5M2.4 12h2.5M19.1 12h2.5M5.2 5.2l1.8 1.8M17 17l1.8 1.8M18.8 5.2L17 7M7 17l-1.8 1.8"/&gt;&lt;/symbol&gt;
+&lt;symbol id="i-lua" viewBox="0 0 24 24"&gt;&lt;path d="M20.4 14.8A8.4 8.4 0 1 1 9.2 3.6 6.9 6.9 0 0 0 20.4 14.8Z" fill="currentColor" stroke="none"/&gt;&lt;/symbol&gt;
+&lt;symbol id="i-ajuda" viewBox="0 0 24 24"&gt;&lt;circle cx="12" cy="12" r="9.4" stroke-width="1.6"/&gt;&lt;path d="M8.7 9.3a3.35 3.35 0 1 1 4.75 3c-.95.4-1.5 1.1-1.5 2.1v.45"/&gt;&lt;circle cx="12" cy="17.35" r="1" fill="currentColor" stroke="none"/&gt;&lt;/symbol&gt;
+&lt;symbol id="i-seta-esquerda" viewBox="0 0 24 24"&gt;&lt;path d="M15 6l-6 6 6 6"/&gt;&lt;/symbol&gt;</code></pre></div>
+      <div><h4>Construção e máscara (IB2 · [V])</h4><ul>
+        <li><b>#i-engrenagem (REFEITO):</b> 8 dentes trapezoidais + corpo (r ext. 10,15 · raiz 7,6) + furo r 2,85; cobertura 44,1 % em 24 px; centro é furo; 18 elementos radiais; contraste 8,85 / 9,77.</li>
+        <li><b>#i-sol (REFEITO):</b> disco r 4,2 + 8 raios soltos (r 6,6→9,1, traço 2, ponta redonda); cobertura 25,0 %; sem furo; 16 radiais.</li>
+        <li><b>#i-lua (REFEITO):</b> crescente cheio (arco ext. r 8,4 · recorte r 6,9); cobertura 14,2 %.</li>
+        <li><b>#i-ajuda (AJUSTADO):</b> anel r 9,4 traço 1,6 + gancho ~12 % maior + ponto redondo cheio r 1.</li>
+        <li><b>#i-seta-esquerda (MANTIDO):</b> chevron <code>M15 6l-6 6 6 6</code>.</li>
+        <li><b>IoU engrenagem × sol</b> (máscara): 0,432 em 24 px · 0,530 em 20 px — divide o ritmo de 8 elementos, difere na construção (massa + furo × raios soltos + disco). O reconhecimento humano (MED-5S/TO-02) é <b>[NV]</b>.</li>
+      </ul></div>
+      <div><h4>ARIA e uso</h4><ul>
+        <li>Símbolos decorativos: <code>aria-hidden="true" focusable="false"</code> no <code>&lt;svg&gt;</code> que os usa; o nome vem do botão/link (C66).</li>
+        <li><code>fill="currentColor" stroke="none"</code> nos caminhos cheios vence por atributo a herança <code>fill:none</code> de <code>.ms-icone</code>; <code>#i-sol</code>/<code>#i-lua</code> só no tema e no segmented «Aparência»; <code>#i-engrenagem</code> só no ⚙.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Sprite: <code>&lt;symbol id="i-…"&gt;</code>; uso: <code>&lt;svg class="ms-icone" …&gt;&lt;use href="#i-engrenagem"/&gt;&lt;/svg&gt;</code>; CSS: <code>ux\25-barra-topo-icones-ui\css\extensoes-topo.css</code>; gerador determinístico em <code>ux\25-barra-topo-icones-ui\03-dossiers\gerar_icones.py</code>.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C69 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c69" aria-labelledby="c69-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C69</p>
+    <h3 id="c69-t">«&lt; Mesa» — .voltar-link reutilizado nas configurações</h3>
+    <p class="ds-comp__desc">O «&lt; Mesa» <b>não é componente novo de forma</b>: é o <code>.voltar-link</code> da Ajuda aplicado como <b>primeiro item do &lt;main&gt;</b> em Membros (mestre e jogador), Convites e Ajustes — <b>acima das sub-abas</b> (mestre) e <b>acima do kicker</b> (jogador). Seta <code>#i-seta-esquerda</code> 18 px + texto visível <b>Mesa</b> (13 px / 500 / sublinhado), alvo <b>69×44</b>, <code>aria-label="Voltar para a Mesa"</code>, destino <code>/c/:cid/mesa</code> (a mesma campanha), <b><code>position: static</code> — não é sticky</b> (as sub-abas é que fixam). <code>.voltar-mesa</code> só fixa o alinhamento; <code>scroll-margin-top</code> de 53 px no <code>h1</code>/kicker mantém o foco abaixo da faixa sticky (45 px + 8).</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C69 · «< Mesa»">
+    <div class="ds-estado"><span class="ds-estado__rotulo">Primeiro item do &lt;main&gt; · acima das sub-abas (mestre) — alvo 69×44</span>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">
+        <a class="voltar-link voltar-mesa" href="#c69" aria-label="Voltar para a Mesa" data-medir="topo-mesa-voltar"><svg class="ms-icone" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"/></svg>Mesa</a>
+        <div class="ms-subabas" role="tablist" aria-label="Seções da campanha — exemplo"><span class="ms-subaba is-ativa" role="tab" aria-selected="true">Membros</span><span class="ms-subaba" role="tab" aria-selected="false">Convites</span><span class="ms-subaba" role="tab" aria-selected="false">Ajustes</span></div>
+      </div>
+    </div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">Foco por teclado (.is-foco) — anel global 2 px, offset 2 · 9,60 / 8,34</span>
+      <a class="voltar-link voltar-mesa is-foco" href="#c69" aria-label="Voltar para a Mesa" tabindex="-1"><svg class="ms-icone" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"/></svg>Mesa</a>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C69 · «&lt; Mesa»</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;main class="app-corpo" id="conteudo"&gt;&lt;div class="app-col"&gt;
+  &lt;a class="voltar-link voltar-mesa" href="/c/1/mesa" aria-label="Voltar para a Mesa"&gt;
+    &lt;svg class="ms-icone" width="18" height="18" aria-hidden="true" focusable="false"&gt;&lt;use href="#i-seta-esquerda"/&gt;&lt;/svg&gt;Mesa&lt;/a&gt;
+  &lt;!-- mestre: sub-abas aqui · jogador: kicker "Campanha · Membros" aqui --&gt;
+&lt;/div&gt;&lt;/main&gt;</code></pre></div>
+      <div><h4>Medidas [V] (IB2)</h4><ul>
+        <li>Alvo <b>69×44</b>; <code>position: static</code> (não sticky); texto 13/500, <code>--cor-texto-2</code> — <b>9,60 / 8,34</b>.</li>
+        <li>Posição: «&lt; Mesa» y 68 → sub-abas y 124 → h1 y 211 (360); y 125 → 181 → 268 (1280). Jogador: «&lt; Mesa» y 68 → h1 y 154 (360).</li>
+        <li>Faixa sticky visível <b>45 px</b> nos 2 viewports → <code>--faixa-subabas-visivel</code>; <code>scroll-margin-top</code> do h1 = <b>53 px</b>; com a tela rolada o h1 fica abaixo da faixa (155 ≥ 113 / 163 ≥ 121).</li>
+        <li><code>avoid</code>: nas 5 abas, na Ajuda (lá o VoltarLink é o da origem) e fora do shell da campanha — 0 ocorrências.</li>
+      </ul></div>
+      <div><h4>ARIA e teclado</h4><ul>
+        <li><code>aria-label="Voltar para a Mesa"</code> (o texto visível «Mesa» está contido no nome — WCAG 2.5.3); seta decorativa.</li>
+        <li>Primeiro focável dentro do <code>&lt;main&gt;</code>; Tab = skip-link → header (←, tema, ?, ⚙) → banner → «&lt; Mesa» → sub-abas → h1 → conteúdo.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.voltar-link.voltar-mesa</code>; CSS base em <code>app.css:157</code>; <code>.voltar-mesa</code> + <code>scroll-margin-top</code> em <code>extensoes-topo.css</code> (IB2).</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C70 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c70" aria-labelledby="c70-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C70</p>
+    <h3 id="c70-t">Barra de topo pública e de conta — só o botão de tema</h3>
+    <p class="ds-comp__desc">Nos shells <code>PublicShell</code> (Minhas campanhas) e <code>AuthShell</code> (Sua conta e filhas), o botão de tema passa a ser o <b>mesmo <code>.ms-topo-btn</code></b> (C66) com a classe <code>pub-tema</code>: <b>marca</b> (44 de altura) + [avatar 44 em <code>/campanhas</code>] + <b>tema 44×44</b> (<code>margin-left: auto</code> no AuthShell). Public/Auth <b>não</b> ganham <code>?</code> nem ⚙ — não há campanha aberta.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C70 · barra pública/conta com o tema">
+    <div class="ds-estado"><span class="ds-estado__rotulo">Minhas campanhas (PublicShell): marca · avatar 44 · tema 44×44</span>
+      <div class="ds-cab-demo ds-cab-demo--360">
+        <span class="ds-cab-demo__t" style="flex-direction:row;align-items:center;gap:8px"><svg class="ms-icone" style="width:22px;height:22px;color:var(--cor-primaria)" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg><b>Mestral</b></span>
+        <span class="ms-avatar ms-participante--5" aria-hidden="true" style="width:44px;height:44px">L</span>
+        <button type="button" class="ms-topo-btn pub-tema" aria-label="Mudar para o tema claro" title="Tema escuro — toque para claro" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-lua"/></svg></button>
+      </div>
+    </div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">Sua conta (AuthShell): marca · tema 44×44 (margin-left: auto)</span>
+      <div class="ds-cab-demo ds-cab-demo--360">
+        <span class="ds-cab-demo__t" style="flex-direction:row;align-items:center;gap:8px"><svg class="ms-icone" style="width:22px;height:22px;color:var(--cor-primaria)" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg><b>Mestral</b></span>
+        <button type="button" class="ms-topo-btn pub-tema" aria-label="Mudar para o tema claro" title="Tema escuro — toque para claro" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-lua"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C70 · Barra pública e de conta</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;!-- PublicShell (/campanhas): marca · [avatar] · tema --&gt;
+&lt;button type="button" class="ms-topo-btn pub-tema" data-btn-tema aria-label="Mudar para o tema claro" title="Tema escuro — toque para claro"&gt;…&lt;/button&gt;
+&lt;!-- AuthShell (/conta): marca · tema (margin-left: auto) --&gt;</code></pre></div>
+      <div><h4>Medidas [V] (IB2)</h4><ul>
+        <li>Minhas campanhas: marca 97×44 · avatar «Sua conta» 44×44 · tema 44×44. Sua conta: marca 98×44 · tema 44×44.</li>
+        <li>Tema: ícone <code>--cor-texto-2</code> — 8,85 / 9,77; foco 11,05 / 6,12 contra o cabeçalho.</li>
+      </ul></div>
+      <div><h4>ARIA e teclado</h4><ul>
+        <li>Mesmo contrato do C66: nome = ação, ícone = tema atual, <b>sem <code>aria-pressed</code></b>; o segmented da Ajuda (C22) sincroniza.</li>
+        <li>Sem <code>?</code>/⚙ fora de <code>/c/:id/*</code>; a marca leva ao início (‹/› conforme shell).</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-topo-btn.pub-tema</code> em <code>.pub-cab</code> e <code>.ms-auth-topo</code> (CSS: <code>extensoes-topo.css</code> — <code>.ms-topo-btn</code> + <code>.pub-tema</code>).</li>
       </ul></div>
     </div>
   </details>
@@ -8186,16 +8532,16 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
   <h2 id="verificacao-t">7 · Verificação — o que foi medido e o que ficou «Não verificado»</h2>
   <p class="ds-p"><b>Como este arquivo foi conferido:</b> servido por <code>python3 -m http.server</code> e aberto em <b>Chrome headless 159</b> em três larguras — <b>1440×1000</b> (desktop), <b>390×844</b> e <b>360×800</b> (emulação de dispositivo via CDP, 1×) — com o JS executando e recarga sem cache a cada ajuste. Contraste e alvos são calculados no próprio arquivo (<code>getComputedStyle</code> e <code>getBoundingClientRect</code>), <b>nos dois temas</b>: o JS mede com a página no escuro, repete com <code>data-tema="claro"</code> e devolve o tema escolhido na sequência. Os números foram lidos do navegador para o registro do card (<code>window.__medicao</code>).</p>
   <div class="ds-resumo" aria-label="Resumo da verificação">
-    <div><span>Tokens no <code>:root</code></span><b data-total-tokens>121</b></div>
-    <div><span>Componentes (C1–C65, menos o C53)</span><b data-total-componentes>64</b></div>
-    <div><span>Pares de contraste por tema</span><b>88 × 2</b></div>
-    <div><span>Alvos medidos por tema</span><b>59 × 2</b></div>
+    <div><span>Tokens no <code>:root</code></span><b data-total-tokens>124</b></div>
+    <div><span>Componentes (C1–C70, menos o C53)</span><b data-total-componentes>69</b></div>
+    <div><span>Pares de contraste por tema</span><b>90 × 2</b></div>
+    <div><span>Alvos medidos por tema</span><b>64 × 2</b></div>
     <div><span>Recursos externos</span><b>0</b></div>
   </div>
   <ul class="ds-lista-solta">
-    <li><b>Contraste — escuro:</b> 88 pares medidos no navegador (53 do DS + 7 do Auth v2 + 8 da exclusão de conta + 7 do convite por e-mail + 2 da landing + 11 de Sua conta e membros — M2, C59–C65); <b>0 falhas</b>; menor razão de texto <b>4,68:1</b> (texto terciário sobre S3); menor razão de UI <b>3,17:1</b> (borda da caixa de consequência sobre fundo de erro / borda do selo de sucesso sobre fundo de sucesso); desabilitado isento em 4,07:1 (S2) e 4,89:1 (fundo); Google: rótulo 14,47:1 e borda 5,50:1 / 5,97:1. Os pares novos de texto do M2 mínimos: [Remover da mesa] cheio 5,93:1 e [Sair da campanha] contorno sobre fundo 7,25:1; de UI: marca do checkbox 9,32:1 (S1) e selo Mestre 6,97:1 (primária suave).</li>
-    <li><b>Contraste — claro:</b> os mesmos 88 pares com <code>html[data-tema="claro"]</code>; <b>0 falhas</b>; menor razão de texto <b>4,65:1</b> ([Sair da campanha] contorno sobre fundo — <code>--cor-destrutivo-borda</code> sobre <code>--cor-fundo</code>, C63; o lacre é o mesmo nos dois temas: 5,93:1 no [Remover da mesa] cheio e 4,92:1 no texto sobre destrutivo em hover, acima do [Revogar] em hover sobre fundo de erro a 4,88:1); menor razão de UI <b>3,27:1</b> (divisor forte sobre fundo); desabilitado isento em 3,35:1 (S2) e 2,70:1 (fundo do select travado). O âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel (1,73:1) — por isso o claro usa âmbar fundo <code>#82540a</code> (5,11:1 no fundo, 6,41:1 de texto claro sobre ele).</li>
-    <li><b>Alvos:</b> 59 elementos medidos com <code>getBoundingClientRect()</code> em cada tema (18 do DS + 5 do Auth v2: tema 44×44, Google 48, [Mostrar] 44×44, ação do alerta 44 e botão-link 44 + 8 da exclusão de conta: botão destrutivo 48, select 48, linha «Falta» 44, ação do diálogo 48, selo 44×44, [Entrar] 48, [Sua conta] 48 e [Sair] 48 + 11 do convite: campo de e-mail 48, «Mais opções» 44, [Enviar convite] 48, [Atualizar] 44, [Reenviar] 44, [Revogar] 44, [Convidar de novo] 44, [Revogar convite] 48, [Cancelar] 44 e as duas ações públicas 48 + 6 da landing: marca 44, botão de tema 44×44, [Criar conta] 48, [Entrar] 48, link legal do rodapé 44 e [Tentar de novo] 48 + 11 de Sua conta e membros (M2): [Trocar senha] 48, [Sair] 48, [Transferir mestre] 48, [Remover] 48, [Cancelar] (remover) 44, [Remover da mesa] 48, checkbox «Sair depois» (rótulo inteiro, ≥ 52), [Cancelar] (transferir) 44, [Transferir mestre] 48, [Sair da campanha] 48 e [Abrir Ajustes] 48); menor lado <b>44 px</b>; <b>0 abaixo</b> do mínimo nos dois temas. No dock de 360 px: 5 × 72 × 56.</li>
+    <li><b>Contraste — escuro:</b> 90 pares medidos no navegador (53 do DS + 7 do Auth v2 + 8 da exclusão de conta + 7 do convite por e-mail + 2 da landing + 11 de Sua conta e membros — M2, C59–C65); <b>0 falhas</b>; menor razão de texto <b>4,68:1</b> (texto terciário sobre S3); menor razão de UI <b>3,17:1</b> (borda da caixa de consequência sobre fundo de erro / borda do selo de sucesso sobre fundo de sucesso); desabilitado isento em 4,07:1 (S2) e 4,89:1 (fundo); Google: rótulo 14,47:1 e borda 5,50:1 / 5,97:1. Os pares novos de texto do M2 mínimos: [Remover da mesa] cheio 5,93:1 e [Sair da campanha] contorno sobre fundo 7,25:1; de UI: marca do checkbox 9,32:1 (S1) e selo Mestre 6,97:1 (primária suave).</li>
+    <li><b>Contraste — claro:</b> os mesmos 90 pares com <code>html[data-tema="claro"]</code>; <b>0 falhas</b>; menor razão de texto <b>4,65:1</b> ([Sair da campanha] contorno sobre fundo — <code>--cor-destrutivo-borda</code> sobre <code>--cor-fundo</code>, C63; o lacre é o mesmo nos dois temas: 5,93:1 no [Remover da mesa] cheio e 4,92:1 no texto sobre destrutivo em hover, acima do [Revogar] em hover sobre fundo de erro a 4,88:1); menor razão de UI <b>3,27:1</b> (divisor forte sobre fundo); desabilitado isento em 3,35:1 (S2) e 2,70:1 (fundo do select travado). O âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel (1,73:1) — por isso o claro usa âmbar fundo <code>#82540a</code> (5,11:1 no fundo, 6,41:1 de texto claro sobre ele).</li>
+    <li><b>Alvos:</b> 64 elementos medidos com <code>getBoundingClientRect()</code> em cada tema (18 do DS + 5 do Auth v2: tema 44×44, Google 48, [Mostrar] 44×44, ação do alerta 44 e botão-link 44 + 8 da exclusão de conta: botão destrutivo 48, select 48, linha «Falta» 44, ação do diálogo 48, selo 44×44, [Entrar] 48, [Sua conta] 48 e [Sair] 48 + 11 do convite: campo de e-mail 48, «Mais opções» 44, [Enviar convite] 48, [Atualizar] 44, [Reenviar] 44, [Revogar] 44, [Convidar de novo] 44, [Revogar convite] 48, [Cancelar] 44 e as duas ações públicas 48 + 6 da landing: marca 44, botão de tema 44×44, [Criar conta] 48, [Entrar] 48, link legal do rodapé 44 e [Tentar de novo] 48 + 11 de Sua conta e membros (M2): [Trocar senha] 48, [Sair] 48, [Transferir mestre] 48, [Remover] 48, [Cancelar] (remover) 44, [Remover da mesa] 48, checkbox «Sair depois» (rótulo inteiro, ≥ 52), [Cancelar] (transferir) 44, [Transferir mestre] 48, [Sair da campanha] 48 e [Abrir Ajustes] 48); menor lado <b>44 px</b>; <b>0 abaixo</b> do mínimo nos dois temas. No dock de 360 px: 5 × 72 × 56.</li>
     <li><b>Tema claro e C22:</b> clicar «Claro» na barra fixa ou no C22 troca <code>data-tema</code> no <code>&lt;html&gt;</code> (fundo computado <code>rgb(236,227,208)</code>), migra <code>aria-pressed</code> nos dois controles e grava <code>localStorage.mestral.tema="claro"</code>; setas ←/→ movem e selecionam; recarregando com o mesmo perfil a página já vem com <code>&lt;html data-tema="claro"&gt;</code> (script do <code>&lt;head&gt;</code>, antes do paint) e os controles sincronizados. Sem escolha salva, o padrão é o escuro. Nada de <code>prefers-color-scheme</code> automático.</li>
     <li><b>Sem recursos externos:</b> nenhuma requisição fora do próprio arquivo; CSS, JS e sprite SVG inline; fontes do sistema; o único <code>data:</code> é o chevron do <code>&lt;select&gt;</code>.</li>
     <li><b>Layout:</b> sem rolagem horizontal no documento em 1440, 390 e 360 px, nos dois temas (barra fixa com o alternador de tema cabe em 360: 62 px de altura, botões 90×44 e 81×44); tabelas e blocos de código rolam dentro do próprio contêiner quando não cabem; o compositor de duas linhas cabe em 360 px sem quebrar (48 + 48).</li>
@@ -8205,6 +8551,7 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
     <li><b>C33–C41 · Exclusão de conta (E2):</b> 9 fichas novas (C33 moldura, C34 perigo, C35 consequências, C36 cartão de mesa, C37 linha «Falta», C38 confirmar, C39 diálogo fora do fluxo, C40 tela final, C41 deltas), todas com palco de estados nos dois temas e anatomia; CSS copiado de <code>ux/16-auth-account-delete-ui/css/extensoes-ds.css</code> (+ <code>.ms-btn--quebra</code> e o ajuste do campo <code>:disabled</code>); 1 token novo em 2.13 (<code>--largura-conta-cartao</code>). O C39 tem demonstração viva (<code>showModal()</code>, foco inicial em [Cancelar], <kbd>Esc</kbd>) e fica <b>fora do fluxo</b> — o ED-26 fixa página (SC-01 → SC-02 → SC-03).</li>
     <li><b>C42–C50 · Convite por e-mail (G2/G3):</b> 9 fichas novas (C42 moldura da aba Convites, C43 formulário convidar, C44 bloco «Convite enviado» uniforme, C45 seção/lista, C46 linha de convite com os 5 status + cooldown, C47 confirmação inline de revogar, C48 cartão de dados da prévia, C49 aviso de sessão (a/b/c) e C50 tela «não vale mais»), todas com palco nos dois temas e anatomia; CSS copiado de <code>ux/18-invite-email-ui/css/extensoes-convite.css</code> (+ <code>.ms-btn--perigo</code>, chevron claro do select e <code>.ms-btn.is-foco</code>); 1 token novo em 2.14 (<code>--largura-convite-cartao</code>: 560px). Os palcos de tema claro usam <code>data-tema="claro"</code> no próprio palco (o bloco de tokens do claro vale para <code>html[data-tema="claro"]</code> e para qualquer <code>[data-tema="claro"]</code>).</li>
     <li><b>C51–C58 · Landing `/` (H1/H2/H3):</b> 7 fichas novas (C51 tela/cabeçalho/skip-link, C52 herói com os 2 CTAs 48 + prancha 148, C54 4 blocos de valor, C55 fecho, C56 rodapé legal, C57 faixa offline/erro, C58 boot — C53 seção/prova <b>retirado</b>, LA-10), todas com palco nos dois temas (360 e 720) e anatomia; CSS copiado de <code>ux/20-landing-ui/css/extensoes-landing.css</code> (H2 FIX4); 8 tokens novos em 2.15 (só px; nenhuma cor nova; sem sobrescrita no claro); 2 pares de contraste novos (link do rodapé em hover / S1 e borda do secundário / fundo — 77 pares, 0 falhas) e 6 alvos novos (48 no total). A landing não tem <code>&lt;figure&gt;</code>/<code>&lt;img&gt;</code>; o tema claro/escuro usa os mesmos tokens e o <code>theme-color</code> troca antes do paint no app.</li>
+        <li><b>C66–C70 · Barra de topo (IB2/IB3):</b> 5 fichas novas — C66 botão de topo só-ícone (44×44, glifo 24, 6 estados), C67 barra da campanha com 3 botões (tema → Ajuda → ⚙), C68 jogo de ícones do topo (<code>#i-engrenagem</code> refeito, <code>#i-sol</code>/<code>#i-lua</code> refeitos, <code>#i-ajuda</code> ajustado, <code>#i-seta-esquerda</code> mantido — cheios em <code>fill="currentColor"</code>, D-IB2-02), C69 «&lt; Mesa» (<code>.voltar-link</code> reutilizado acima das sub-abas/kicker, não sticky), C70 barra pública/conta com o tema; CSS do delta <code>ux\25-barra-topo-icones-ui\css\extensoes-topo.css</code>; 3 tokens novos em 2.18 (só px); 2 pares de contraste e 5 alvos novos (90 pares · 64 alvos, 0 falhas); aritmética do topo medida no IB2: 8,85/9,77 repouso, 13,01/17,14 hover, 6,97/5,33 atual, 11,05/6,12 foco, 9,60/8,34 «&lt; Mesa»; 0 alvos &lt; 44; 0 overflow.</li>
         <li><b>C59–C65 · Sua conta e membros (M2):</b> 7 fichas novas (C59 seção «Sua conta» com e-mail somente leitura e grade 2 colunas, C60 selo de papel «Mestre/Jogador», C61 linha de membro com estados carregando/vazio/erro/offline, C62 confirmação inline de membro + checkbox, C63 bloco «Sair da mesa/campanha», C64 aviso de sessão expirada e C65 cartão OG 1200×630 — peça única escura, sem <code>&lt;figure&gt;</code> de prova), todas com palco dos dois temas (360 e ≥ 720) e anatomia; CSS copiado de <code>ux\22-conta-membros-ui\css\extensoes-conta-membros.css</code> (C59–C65); 1 token novo em 2.16 (<code>--largura-conta-ampla</code>: 980px) e 5 tokens locais <code>--og-*</code> no escopo <code>.ms-og</code> em 2.17 — fora do <code>:root</code> e do tema; 11 pares de contraste novos (88 no total, 0 falhas) e 11 alvos novos (59 no total).</li>
 <li><b>C23 · marca e splash:</b> hexágono = <code>#i-dado</code> (mesmos <code>path</code> do sprite) + wordmark «Mestral» em <code>--fonte-titulo</code> <code>--t-3xl</code>; símbolo em <code>--cor-primaria</code> sobre <code>--cor-fundo</code> (10,10:1 escuro · 5,11:1 claro, pares já medidos na tabela 3); canais do símbolo ≥ 3:1 nos dois temas. Splash: <code>--splash-duracao: 1000ms</code>, 1× por sessão, dispensável (toque/clique/Enter/Esc/Espaço), <code>prefers-reduced-motion</code> sem animação — revalidado no protótipo (<code>evidencia/pos-splash.md</code>).</li>
   </ul>
