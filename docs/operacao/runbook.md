@@ -4,7 +4,7 @@
 
 ## 1. O que é o sistema e onde roda
 
-- **App:** uma única Machine no Fly app `mestral-rpg`, região primária `iad`, URL pública `https://mestral-rpg.fly.dev` (`app/fly.toml:1-2`; hostname live confirmado por `flyctl status` em 30/12/2026).
+- **App:** uma única Machine no Fly app `mestral-rpg`, região primária `iad`, URL pública `https://mestral-rpg.com.br` (`app/fly.toml:1-2`; hostname live confirmado por `flyctl status` em 30/12/2026).
 - **Domínio próprio (D1):** canônico `https://mestral-rpg.com.br` (apex), `www.mestral-rpg.com.br` → 301 apex (GET/HEAD; `/api` e `/ws` não redirecionam; `CANONICAL_ORIGIN` em `app/fly.toml`), `https://mestral-rpg.fly.dev` segue como alias. Registros DNS do registro.br, certificados no Fly e como verificar: **`docs/operacao/dominio.md`**. Em 30/12/2026 os certificados existem no Fly mas estão `Not verified` até o dono cadastrar os 5 registros no registro.br.
 - **Processo:** `node scripts/start-runtime.mjs` (`app/Dockerfile:62`) → por padrão `node server/src/server.js`; com `LITESTREAM_ENABLED=true` → `litestream replicate -config litestream.yml -exec "node server/src/server.js"` (`app/scripts/start-runtime.mjs:12-21`). O entrypoint ajusta o dono de `/data` e desce para o usuário `node` via `gosu` (`app/Dockerfile:43-47`, `:61`).
 - **Imagem:** multi-stage `node:22-bookworm-slim` (build Vite+PWA → runtime enxuto); contexto de build = pasta `app/` (`app/fly.toml:4-5`; `app/Dockerfile:1-18`, `:32-55`). Testes/docs ficam fora da imagem (`app/Dockerfile:48-55`).
@@ -29,7 +29,7 @@ flyctl deploy --remote-only -a mestral-rpg
 - O `flyctl deploy` espera o release ficar saudável antes de concluir; em seguida confira o HTTP público:
 
 ```bash
-curl -fsS https://mestral-rpg.fly.dev/api/health   # deve conter "status":"ok"
+curl -fsS https://mestral-rpg.com.br/api/health   # deve conter "status":"ok"
 flyctl releases -a mestral-rpg                     # novo release no topo, status complete
 flyctl logs -a mestral-rpg                         # sem startup_failed/fatal
 ```
@@ -171,7 +171,7 @@ Nunca coloque valor de segredo em doc, log, commit ou comentário; registre só 
 - **Ver:** `flyctl logs -a mestral-rpg`. Mensagens-chave: `server_started`/`server_stopped` (`server.js:67`, `:113`), `startup_failed` (`server.js:239`), `shutdown_timeout`/`shutdown_error` (`server.js:100`, `:116`), `request_error` 5xx (`app.js:269-284`), `ws_connected`/`ws_disconnected`/`ws_connection_rejected` (`ws.js:363-427`).
 - **Health:** `GET /api/health` público (cache 5 s, 120/min por IP) — `200 {status:"ok", rssMb, wsClients, db:{ok,readonly,writable}, dbBytes, walBytes, schemaVersion, lastBackupAt}` ou `503` quando DB ilegível/readonly/não-gravável ou `DATA_DIR` não-gravável (`health.route.js:119-156`, `:310-313`; sonda de escrita real `:23-53`). É o mesmo endpoint do healthcheck do Fly e do Docker (§1).
 - **Métricas:** `GET /api/metrics` em texto Prometheus (`mestral_up`, `mestral_db_bytes`, `mestral_ws_clients`, HTTP por status/código…) — `health.route.js:179-295`, `:318-322`. Público e só com agregados operacionais (sem ids/conteúdo) — risco aceito documentado em `health.route.js:176-178`. **Não há** alerta `MestralOOM`/Grafana neste repo (ver drift em `docs/auditoria-drift.md`): o sinal disponível é `rssMb` no health e `mestral_rss_bytes` nas métricas.
-- **Checklist de conferência rápida:** `curl -fsS https://mestral-rpg.fly.dev/api/health` → `status:"ok"`; `flyctl status -a mestral-rpg` → checks sem falha (1 warning com Machine parada é o auto-stop); `flyctl logs -a mestral-rpg` sem `startup_failed`/`request_error` recorrente.
+- **Checklist de conferência rápida:** `curl -fsS https://mestral-rpg.com.br/api/health` → `status:"ok"`; `flyctl status -a mestral-rpg` → checks sem falha (1 warning com Machine parada é o auto-stop); `flyctl logs -a mestral-rpg` sem `startup_failed`/`request_error` recorrente.
 
 ## 8. Escalar, parar, iniciar, reiniciar
 
@@ -191,7 +191,7 @@ Comandos conferidos no `--help` do flyctl v0.5.38 (`scale show/count/vm`, `machi
 
 ## 9. Incidente — checklist curto
 
-1. **Confirme:** `curl -fsS https://mestral-rpg.fly.dev/api/health`; `flyctl status -a mestral-rpg`; `flyctl logs -a mestral-rpg` (procure `startup_failed`, `request_error`, `shutdown_timeout`).
+1. **Confirme:** `curl -fsS https://mestral-rpg.com.br/api/health`; `flyctl status -a mestral-rpg`; `flyctl logs -a mestral-rpg` (procure `startup_failed`, `request_error`, `shutdown_timeout`).
 2. **Health 503 / DB:** olhe `db.readonly`/`db.writable`, `dbBytes`/`walBytes` e `schemaVersion` no corpo; volume cheio ou montado RO derruba o 200 (`health.route.js:128-131`). Não edite o `.db` à mão.
 3. **Release ruim:** rollback pela imagem anterior (§3) — **sem** `flyctl rollback` (não existe). Se houve migração, confira schema antes; em último caso restaure backup (§5.3) com a Machine parada.
 4. **Dados:** antes de qualquer troca, `npm run backup` (§5.1) e baixe o `.db.gz` (§5.2). Nunca copie o `.db` vivo sem `VACUUM INTO`/parada.

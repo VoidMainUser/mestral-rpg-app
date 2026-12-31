@@ -1,6 +1,6 @@
 # PWA — como o app instalado recebe a versão nova depois de um deploy (PU)
 
-**URL de produção:** https://mestral-rpg.fly.dev
+**URL de produção:** https://mestral-rpg.com.br
 **Código do ciclo:** `app/web/sw/sw-template.js` (service worker), `app/web/scripts/pwa-build.mjs` (build/versão), `app/web/src/pwa.js` (registro + aviso), `app/web/src/components/AvisoAtualizacao.jsx` (aviso nas telas públicas), `app/web/src/components/Shells.jsx` (banner na campanha).
 **Evidência com as medições reais:** `evidencia/pos-fase-b/pwa-update.md`.
 

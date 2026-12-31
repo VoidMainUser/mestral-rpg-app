@@ -139,7 +139,7 @@ Cobertura mínima exigida (não é %; é lista de casos): cada rota do contrato 
 2. 76 rotas + `/ws` conforme `contrato-api.md`; 36 rotas de UI + 404 conforme mapa §5.
 3. Nenhum documento proibido lido; nenhuma cópia de `web\` do original; código de UI é React novo a partir de `ux\05`/`ux\07`.
 4. Paridade (B4) com **zero FALHA bloqueadora**; achados de segurança (B5) **zero Bloqueador**; BF aplicado; B6 aprovado.
-5. Produção: `https://mestral-rpg.fly.dev` 200 + health ok, dados em volume, backup definido, logs sem segredo.
+5. Produção: `https://mestral-rpg.com.br` 200 + health ok, dados em volume, backup definido, logs sem segredo.
 6. Evidência em `evidencia\fase-b\`; docs da Fase B em `app\docs\fase-b\`; README final em BFin.
 
 ---

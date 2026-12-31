@@ -32,10 +32,10 @@
 
 | Item | Estado real (conferido neste card) |
 |---|---|
-| **App Fly** | `mestral-rpg` · região **`iad`** · URL **https://mestral-rpg.fly.dev** · release **v3** (`complete`, 2026-12-30T00:54:27Z) · imagem `deployment-01MB26ZESPR11E0V002SGWQW6G` (136 MB) · Machine `8745346b67d008` (`shared-cpu-1x` 512 MB, `auto_stop`/`auto_start`) · volume `mestral_data` (`vol_v390nyo1k6d887xv`, 1 GB) · check HTTP `1/1 passing` |
+| **App Fly** | `mestral-rpg` · região **`iad`** · URL **https://mestral-rpg.com.br** · release **v3** (`complete`, 2026-12-30T00:54:27Z) · imagem `deployment-01MB26ZESPR11E0V002SGWQW6G` (136 MB) · Machine `8745346b67d008` (`shared-cpu-1x` 512 MB, `auto_stop`/`auto_start`) · volume `mestral_data` (`vol_v390nyo1k6d887xv`, 1 GB) · check HTTP `1/1 passing` |
 | **Isolamento de dados** | App novo usa `/data/fase-b/mestral.db` (schema `013-death-save-events.sql`), `/data/fase-b/uploads`, `/data/fase-b/backups`; o DB antigo `/data/mestral.db` (schema `012`, 344 KB) **permanece intacto** |
 | **Segredos** | `flyctl secrets list -a mestral-rpg` vazio antes e depois; nenhum segredo versionado no git |
-| **Resposta agora (curl)** | `HEAD https://mestral-rpg.fly.dev/` → **200** (`text/html`, `content-length: 5702`) · `GET /api/health` → **200** `status: ok`, `schemaVersion: 013-death-save-events.sql` · `GET /api/auth/status` → **200** `{"setupRequired":true}` (primeiro acesso do dono preservado) |
+| **Resposta agora (curl)** | `HEAD https://mestral-rpg.com.br/` → **200** (`text/html`, `content-length: 5702`) · `GET /api/health` → **200** `status: ok`, `schemaVersion: 013-death-save-events.sql` · `GET /api/auth/status` → **200** `{"setupRequired":true}` (primeiro acesso do dono preservado) |
 | **Repositório GitHub** | **https://github.com/VoidMainUser/mestral-rpg-app** · **PÚBLICO** (`isPrivate: false`) · branch `main` · `gh api …/branches/main` = `a9d98da7b31f45e9d8fcfeef0cd14ebb6dee5caa` (igual ao local antes deste card) |
 | **Git local** | `main` limpa; `HEAD` antes deste card `a9d98da7b31f45e9d8fcfeef0cd14ebb6dee5caa`; `git ls-remote origin main` = mesmo hash; 32 commits antes do commit final deste card |
 
@@ -119,7 +119,7 @@ Destaques de segurança resolvidos: **S-01** reset delegado (tomada de conta glo
 ## 4 · Decisões do dono pendentes e propostas futuras
 
 **Decisões do dono pendentes (operacionais/pós-deploy):**
-1. **Criar a conta mestre de produção** no primeiro acesso (`https://mestral-rpg.fly.dev/primeiro-acesso`) — preservado de propósito.
+1. **Criar a conta mestre de produção** no primeiro acesso (`https://mestral-rpg.com.br/primeiro-acesso`) — preservado de propósito.
 2. **Migrar ou não os dados do app antigo** (`/data/mestral.db`, schema 012) para `/data/fase-b/mestral.db` (schema 013) — exige decisão e script próprio; hoje convivem separados.
 3. **Habilitar backup externo** (Litestream/`litestream.yml` já aponta para `/data/fase-b/mestral.db`, desligado por padrão; workflow de backup com secret `FLY_API_TOKEN`) e o alerta `MestralOOM` no Grafana.
 

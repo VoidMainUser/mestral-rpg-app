@@ -4,14 +4,14 @@
 
 | Onde | Endereço |
 |---|---|
-| **Produção (Fly.io)** | **https://mestral-rpg.fly.dev** — app `mestral-rpg`, região `iad`, release `v3`, banco novo em `/data/fase-b/mestral.db` (schema `013-death-save-events.sql`); o DB antigo `/data/mestral.db` segue intacto |
+| **Produção (Fly.io)** | **https://mestral-rpg.com.br** — app `mestral-rpg`, região `iad`, release `v3`, banco novo em `/data/fase-b/mestral.db` (schema `013-death-save-events.sql`); o DB antigo `/data/mestral.db` segue intacto |
 | **Repositório (GitHub)** | **https://github.com/VoidMainUser/mestral-rpg-app** — público, branch `main` (HEAD local publicado) |
 | **Relatório final da Fase B** | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\relatorio.md` |
 | **Gate final (B6)** | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\revisao-final.md` |
 
 - **O que é:** mesa online de D&D 5e 2024 (SRD 5.2.1) em pt-BR — mestre + jogadores, celular 360×800 primeiro e desktop 1280×720 — reconstruída **a partir da interface aprovada** na Fase A.
 - **Regra da reconstrução:** o app original (`C:\Users\jonna\Documents\mestral-rpg-app`) foi lido **somente** no servidor / docs permitidos (inventário em `ux\00`), **somente leitura**; a interface atual do original (`web\`), designs anteriores e relatórios de terceiros **não** foram consultados.
-- **Produção preserva o primeiro acesso:** `https://mestral-rpg.fly.dev` abre em `/primeiro-acesso` (`setupRequired: true`); a conta mestra é criada pelo dono.
+- **Produção preserva o primeiro acesso:** `https://mestral-rpg.com.br` abre em `/primeiro-acesso` (`setupRequired: true`); a conta mestra é criada pelo dono.
 
 ---
 
@@ -118,7 +118,7 @@ Os artefatos da Fase A estão publicados no GitHub Pages (branch `main`, pasta r
 ## O que revisar primeiro (ordem recomendada para o dono)
 
 1. **Relatório final da Fase B** — `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\relatorio.md` (entregas e commits, deploy, paridade/qualidade, testes reais, aberto/não verificado, decisões pendentes, tabela dos 13 itens + novos).
-2. **App em produção** — abra **https://mestral-rpg.fly.dev** em 1280×720 e 360×800; a tela de primeiro acesso cria a conta mestra (preservada para você).
+2. **App em produção** — abra **https://mestral-rpg.com.br** em 1280×720 e 360×800; a tela de primeiro acesso cria a conta mestra (preservada para você).
 3. **Gate final da Fase B (B6)** — `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\revisao-final.md` (o que o revisor independente achou e como BF/FF resolveram).
 4. **Paridade final** — `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\paridade-final.md` (23 linhas: OK 20 · PARCIAL 3 · FALHA 0) e evidência em `evidencia\fase-b\resumo-validacao.md`, `correcoes-backend.md`, `correcoes-frontend.md`, `pos-correcoes-frontend\`.
 5. **Deploy e repositório** — `evidencia\fase-b\fly-deploy.md` e `evidencia\fase-b\github-push.md`.
@@ -140,7 +140,7 @@ python3 -m http.server 8106 --directory C:/Users/jonna/Documents/mestral-rpg-ui-
 
 ## Decisões do dono pendentes (pós-deploy)
 
-1. **Criar a conta mestra de produção** em https://mestral-rpg.fly.dev/primeiro-acesso (preservado de propósito pelo deploy).
+1. **Criar a conta mestra de produção** em https://mestral-rpg.com.br/primeiro-acesso (preservado de propósito pelo deploy).
 2. **Migrar ou não os dados antigos** de `/data/mestral.db` (schema 012) para `/data/fase-b/mestral.db` (schema 013) — decisão à parte, exige script próprio.
 3. **Backup externo e alerta:** habilitar Litestream (`app\litestream.yml`, já apontando para o DB novo, desligado por padrão) / workflow de backup (`FLY_API_TOKEN` no GitHub) e o alerta `MestralOOM` no Grafana.
 
@@ -220,7 +220,7 @@ python3 -m http.server 8106 --directory C:/Users/jonna/Documents/mestral-rpg-ui-
 | Screenshots da Fase B | 111 PNG em `evidencia\fase-b\` |
 | Commits | 32 até o BFly + o commit final deste README/relatório |
 
-**Gate 0:** aprovado pelo dono (29/12/2026). **Fase B:** entregue e publicada — https://mestral-rpg.fly.dev · https://github.com/VoidMainUser/mestral-rpg-app. **Sem Fase C iniciada.**
+**Gate 0:** aprovado pelo dono (29/12/2026). **Fase B:** entregue e publicada — https://mestral-rpg.com.br · https://github.com/VoidMainUser/mestral-rpg-app. **Sem Fase C iniciada.**
 
 ---
 

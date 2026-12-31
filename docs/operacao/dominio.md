@@ -154,6 +154,20 @@ Notas: o TTL 3600 do registro.br fez o `8.8.8.8`/`1.1.1.1` divergirem por alguns
 - **Google Cloud Console:** o app precisa estar **publicado (Production)** e o `client_secret` exposto no chat **rotacionado/removido** (o fluxo GIS não o usa) — checklist §8.1 da `arquitetura-auth.md`.
 - **Canal de contato oficial** (DE-05): ainda pendente do dono; o e-mail de exclusão e o §7 da Política citam a Política de Privacidade até existir endereço.
 
+## 8 · Varredura do domínio canônico e GitHub Pages (card DV · 31/12/2026)
+
+**Varredura `mestral-rpg.fly.dev` → `mestral-rpg.com.br`** — `grep -rn --exclude-dir=node_modules --exclude-dir=.git "mestral-rpg\.fly\.dev" .` em 31/12/2026:
+
+| Item | Valor |
+|---|---|
+| Antes | 117 linhas · 124 ocorrências da string · 42 arquivos |
+| Trocadas (URL do produto/copy) | 24 linhas · 27 ocorrências · 8 arquivos: `README.md`, `index.html`, `gate-1/relatorio.md`, `app/docs/fase-b/{deploy-fly,plano-implementacao,pwa-instalacao,pwa-update}.md`, `docs/operacao/runbook.md` (URL pública + curls de health; o parágrafo do alias ficou) |
+| Mantidas (factual/técnico) | 93 linhas · 97 ocorrências · 34 arquivos: `evidencia\**` (50 linhas, histórico não reescrito), este `dominio.md` (9), `runbook.md` (2: alias + origens JS), ADRs 0015/0016/0023 (6), `app/docs/fase-b/seguranca-pos-correcao.md` (12, relatório de auditoria datado), origens JS em `arquitetura-auth.md` (1), `app/fly.toml` (1), `dominio.test.js` (2), `.github/workflows/deploy.yml` (1) + `ci.md` (1) (`HEALTH_URL` pelo alias), `ux/13-auth-ux` (7, citações factuais), `ux/21-conta-membros` (1: lista de termos proibidos na UI) |
+
+Motivo por arquivo e linha: `evidencia/pos-fase-b/sweep-dominio.md`. O `HEALTH_URL` do workflow de deploy continua no alias (infra, fora do escopo de docs) — nota em `sweep-dominio.md` §3.3.
+
+**GitHub Pages:** PENDENTE_PAGES
+
 SOURCES
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\arquitetura-auth.md` — auth v2: Google GIS, Resend, env/secrets e checklist do dono (§8).
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0016-google-sign-in-gis.md` · `ADR-0017-recuperacao-senha-email-resend.md` · `ADR-0023-dominio-canonico-e-links.md` — decisões de Google, e-mail e domínio canônico.

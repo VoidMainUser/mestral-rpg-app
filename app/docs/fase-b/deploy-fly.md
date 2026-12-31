@@ -11,7 +11,7 @@
 | Fato | Valor | Evidência |
 |---|---|---|
 | **App name** | `mestral-rpg` | `fly.toml:1`; `README.md:120`, `:123` |
-| **URL pública** | `https://mestral-rpg.fly.dev` | `README.md:120`, `:123` |
+| **URL pública** | `https://mestral-rpg.com.br` | `README.md:120`, `:123` |
 | **Região primária** | `iad` (Ashburn, EUA; `gru` não estava disponível no 1º deploy) | `fly.toml:2`; `README.md:123` |
 | **Volume** | `mestral_data`, **1 GB**, montado em `/data` | `fly.toml:14-16`; `README.md:123` |
 | **Machine** | 1 × `shared-cpu-1x`, **512 MB** RAM | `fly.toml:32-34`; `README.md:137`; `README.md:120` (teste: `rssMb` < 300 MB com folga; > 400 MB investigar) |
@@ -115,7 +115,7 @@ primary_region = "iad"
 7. **CI (novo):** `ci.yml` na raiz; roda lint/test/build/smoke/e2e no workspace `app/` (Node 22; `playwright-core install chromium` para o e2e). Sem deploy automático (deploy é manual no BFly). Segredos: só `FLY_API_TOKEN` no `backup.yml`.
 8. **Backup:** local (retention 7+4+12) dentro de `BACKUPS_DIR`; externo via workflow diário (checkout `main`, `app/scripts/backup-externo.mjs --app mestral-rpg`), necessitando o secret `FLY_API_TOKEN` no repo novo; o registro de alteração do secret é do BG/BFly (sem imprimir valor).
 9. **Alerta `MestralOOM`:** copiar `ops/prometheus-alerts.yml` para `app\ops\`; a regra externa no Grafana é do dono (não muda com o deploy).
-10. **Pós-deploy (verificação do BFly):** `curl -sS -I https://mestral-rpg.fly.dev/` 200 HTML; `curl -sS https://mestral-rpg.fly.dev/api/health` 200 `status:"ok"`; `/api/catalog/types` (autenticado? não — precisa de sessão; usar `/api/health` e `/api/catalog/license` públicos; `/api/catalog/license` deve responder 200); Playwright em `https://mestral-rpg.fly.dev` 1280×720 e 360×800 (setup/login, splash, 0 erro de console); `flyctl logs -a mestral-rpg` sem fatal; conferir WS (`/ws` responde 4401 sem cookie — prova de vida). Registrar em `evidencia\fase-b\fly-deploy.md`.
+10. **Pós-deploy (verificação do BFly):** `curl -sS -I https://mestral-rpg.com.br/` 200 HTML; `curl -sS https://mestral-rpg.com.br/api/health` 200 `status:"ok"`; `/api/catalog/types` (autenticado? não — precisa de sessão; usar `/api/health` e `/api/catalog/license` públicos; `/api/catalog/license` deve responder 200); Playwright em `https://mestral-rpg.com.br` 1280×720 e 360×800 (setup/login, splash, 0 erro de console); `flyctl logs -a mestral-rpg` sem fatal; conferir WS (`/ws` responde 4401 sem cookie — prova de vida). Registrar em `evidencia\fase-b\fly-deploy.md`.
 
 ---
 
