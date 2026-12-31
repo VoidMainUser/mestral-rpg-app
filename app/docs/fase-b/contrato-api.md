@@ -75,10 +75,12 @@ Legenda da coluna **Muda?**: `reuso` = contrato idêntico; `estendida` = mudanç
 
 | Método | Caminho | Auth | Pedido | Resposta | Erros | Origem |
 |---|---|---|---|---|---|---|
-| GET | `/api/catalog/search?q=&type=&limit=` | auth | `q` ≤100; `type` opcional (um dos 14); `limit` int 1–50 (padrão 20) | `{ results: [{ type, typeLabel, index, name, summary }], total, query, type }` | `400 invalid_input`, `503 catalog_unavailable` | `catalog.route.js:43-65` |
+| GET | `/api/catalog/search?q=&type=&limit=` | auth | `q` ≤100; `type` opcional (um dos 14); `limit` int 1–50 (padrão 20) | `{ results: [{ type, typeLabel, index, name, nomePt, summary }], total, query, type }` — `name` = nome canônico EN; `nomePt` = `string \| null` (overlay pt-BR, **aditivo**, PT-1); a busca casa EN **e** PT (nome PT, descrição/campos PT do overlay; acerto de nome EN sempre vence) | `400 invalid_input`, `503 catalog_unavailable` | `catalog.route.js:43-65` |
 | GET | `/api/catalog/types` | auth | — | `{ types: [{ type, label, count }] }` (14) | `503` | `:67-73` |
-| GET | `/api/catalog/entries/:type/:index` | auth | — | `{ entry: { type, typeLabel, index, name, summary, record } }` | `404 not_found`, `503` | `:75-95` |
-| GET | `/api/catalog/license` | pública | — | `{ edition, attribution, license:'CC BY 4.0', licenseUrl, licenseLegalUrl, source, snapshot, modifications }` | `503` | `:97-103`; `catalog-license.js:1-28` |
+| GET | `/api/catalog/entries/:type/:index` | auth | — | `{ entry: { type, typeLabel, index, name, summary, i18n, record } }` — `name`/`record` = snapshot SRD em EN (inalterados); `i18n` = `null` ou `{ locale: 'pt-BR', nomePt?, descricaoPt?, campos? }` (**aditivo**, PT-1; `campos` = `{ <caminho de prosa>: string }`, ex.: `higher_level`, `actions[0].desc`) | `404 not_found`, `503` | `:75-101` |
+| GET | `/api/catalog/license` | pública | — | `{ edition, attribution, license:'CC BY 4.0', licenseUrl, licenseLegalUrl, source, snapshot, modifications }` | `503` | `:103-109`; `catalog-license.js:1-28` |
+
+**Overlay `pt-BR` do catálogo (PT-1, aditivo — nenhum contrato anterior muda):** o snapshot `server/catalog/srd-5.2.1.json` continua intocado (hash conferido no boot); o texto PT-BR vive em `server/catalog/pt-BR/catalog.pt-BR.json` (+ `manifest.pt-BR.json`, `glossario.json`, `nomes-canonicos-EN.json`) e é carregado por `server/src/catalog-i18n.js`. Overlay ausente/vazio/inválido → catálogo sobe **só em EN** (degrada, loga `warn`, **nunca** `503`). O overlay só aceita texto (`nomePt`, `descricaoPt`, `campos`); chave mecânica, id inexistente, HTML ou hash divergente fazem o overlay inteiro ser ignorado. `GET /api/catalog/entries` devolve `entry.i18n = null` quando o item ainda não tem tradução; `entry.record` continua exatamente o registro do snapshot (sem o bloco `i18n`).
 
 ### 2.5 Personagens (4) — `characters.route.js`
 

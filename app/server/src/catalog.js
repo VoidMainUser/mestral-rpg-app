@@ -9,6 +9,7 @@ import {
   sha256Hex,
 } from './catalog-snapshot.js'
 import { expandAliases } from './catalog-aliases.js'
+import { applyOverlayEntry, loadCatalogOverlay } from './catalog-i18n.js'
 import { isPlainObject } from './validation.js'
 
 const DEFAULT_CATALOG_DIR = fileURLToPath(new URL('../catalog/', import.meta.url))
@@ -118,7 +119,11 @@ function validateCatalog(manifest, snapshot, snapshotBytes) {
   return { manifest, snapshot }
 }
 
-export function loadCatalog({ catalogDir } = {}) {
+// PT-1: o snapshot continua validado como antes (hash/contagem); o overlay
+// pt-BR entra como camada opcional separada (`catalog/pt-BR/`), com hash
+// próprio e degradação para EN — nunca derruba o boot (`loadCatalogOverlay`
+// não lança). O snapshot e o manifesto do snapshot não são tocados.
+export function loadCatalog({ catalogDir, logger } = {}) {
   const dir = resolveCatalogDir(catalogDir)
   if (cache.has(dir)) return cache.get(dir)
   const manifest = readJsonFile(join(dir, 'manifest.json'))
@@ -135,9 +140,29 @@ export function loadCatalog({ catalogDir } = {}) {
     throw new CatalogError('CATALOG_UNAVAILABLE')
   }
   const loaded = validateCatalog(manifest, snapshot, snapshotBytes)
-  const entry = { ...loaded, index: buildCatalogIndex(loaded.snapshot) }
+  const overlay = loadCatalogOverlay({
+    catalogDir: dir,
+    snapshot: loaded.snapshot,
+    snapshotSha256: loaded.manifest.snapshot.sha256,
+    logger,
+  })
+  const entry = {
+    ...loaded,
+    overlay,
+    index: buildCatalogIndex(loaded.snapshot, overlay.entries),
+  }
   cache.set(dir, entry)
   return entry
+}
+
+export function catalogOverlayInfo({ catalogDir } = {}) {
+  const { overlay } = loadCatalog({ catalogDir })
+  return {
+    locale: overlay.locale,
+    status: overlay.status,
+    code: overlay.code ?? null,
+    entries: overlay.entries.size,
+  }
 }
 
 // MEL-23/BE-09: índice normalizado construído UMA vez por load (ao lado do
@@ -159,7 +184,7 @@ function collectNormalizedText(value, parts) {
   }
 }
 
-function buildCatalogIndex(snapshot) {
+function buildCatalogIndex(snapshot, overlayEntries = new Map()) {
   const byType = new Map()
   const entryByTypeIndex = new Map()
   let recordCount = 0
@@ -175,16 +200,25 @@ function buildCatalogIndex(snapshot) {
       // uma busca case "atravessando" dois campos distintos (paridade com o
       // `containsText` antigo, que testava string por string).
       const textNorm = parts.join('\u0000')
+      // PT-1: texto do overlay indexado à parte (nome PT + descrição/campos
+      // PT). A busca casa EN e PT; o nome canônico EN continua sendo `name`.
+      const overlayEntry = overlayEntries.get(`${type}/${index}`)
       if (!entryByTypeIndex.has(`${type}\u0000${index}`)) {
         entryByTypeIndex.set(`${type}\u0000${index}`, record)
       }
+      const namePt = typeof overlayEntry?.nomePt === 'string' ? overlayEntry.nomePt : ''
+      const ptParts = []
+      if (overlayEntry) collectNormalizedText(overlayEntry, ptParts)
       recordCount += 1
       return {
         type,
         index,
         name,
         nameNorm,
+        namePt: namePt === '' ? null : namePt,
+        namePtNorm: normalizeText(namePt),
         textNorm,
+        textPtNorm: ptParts.join('\u0000'),
         summary: catalogEntrySummary(type, record),
         sortName: nameNorm,
       }
@@ -228,15 +262,22 @@ function recordIndex(record) {
   return slug || 'item'
 }
 
-// Pontuação (menor = melhor): nome direto 0–2; alias pt-BR no nome 3–5;
-// texto direto 6; texto via alias 7. Acerto direto de NOME sempre vence o
-// alias; um acerto só de texto (fraco) perde para o nome traduzido.
+// Pontuação (menor = melhor): nome EN direto 0–2; nome PT (overlay) 3–5;
+// texto EN direto 6; texto PT (overlay) 7; texto via alias 7. Acerto direto
+// de NOME EN sempre vence o nome PT e o alias; um acerto só de texto (fraco)
+// perde para o nome traduzido.
 function scoreEntry(entry, normalizedQuery) {
-  const { nameNorm, textNorm } = entry
+  const { nameNorm, textNorm, namePtNorm, textPtNorm } = entry
   if (nameNorm === normalizedQuery) return 0
   if (nameNorm.startsWith(normalizedQuery)) return 1
   if (nameNorm.includes(normalizedQuery)) return 2
+  if (namePtNorm !== '') {
+    if (namePtNorm === normalizedQuery) return 3
+    if (namePtNorm.startsWith(normalizedQuery)) return 4
+    if (namePtNorm.includes(normalizedQuery)) return 5
+  }
   if (textNorm.includes(normalizedQuery)) return 6
+  if (textPtNorm !== '' && textPtNorm.includes(normalizedQuery)) return 7
   return -1
 }
 
@@ -297,16 +338,18 @@ export function catalogEntrySummary(type, record) {
   }
 }
 
-export function searchCatalog({ q = '', type = null, limit = 20, catalogDir } = {}) {
+export function searchCatalog({ q = '', type = null, limit = 20, catalogDir, logger } = {}) {
   const requestedType = type ?? null
   if (requestedType !== null && !TYPE_IDS.includes(requestedType)) {
     throw new CatalogError('INVALID_TYPE')
   }
-  const { index } = loadCatalog({ catalogDir })
+  const { index } = loadCatalog({ catalogDir, logger })
   const query = typeof q === 'string' ? q.trim() : ''
   const normalizedQuery = normalizeText(query)
   const limitValue = Number.isInteger(limit) && limit > 0 ? limit : DEFAULT_LIMIT
-  const cacheKey = `${requestedType ?? '*'}\u0000${limitValue}\u0000${query}`
+  // PT-1: a chave do cache inclui o diretório resolvido do catálogo — antes
+  // dois catálogos distintos no mesmo processo dividiam resultados de busca.
+  const cacheKey = `${resolveCatalogDir(catalogDir)}\u0000${requestedType ?? '*'}\u0000${limitValue}\u0000${query}`
   const cached = searchCache.get(cacheKey)
   if (cached) {
     return {
@@ -359,6 +402,7 @@ export function searchCatalog({ q = '', type = null, limit = 20, catalogDir } = 
     typeLabel: TYPE_LABELS.get(entry.type),
     index: entry.index,
     name: entry.name,
+    nomePt: entry.namePt,
     summary: entry.summary,
   }))
   if (searchCache.size >= SEARCH_CACHE_LIMIT) searchCache.clear()
@@ -371,9 +415,14 @@ export function searchCatalog({ q = '', type = null, limit = 20, catalogDir } = 
   }
 }
 
-export function getCatalogEntry(type, index, { catalogDir } = {}) {
+export function getCatalogEntry(type, index, { catalogDir, logger } = {}) {
   if (!TYPE_IDS.includes(type)) throw new CatalogError('INVALID_TYPE')
-  const { index: catalogIndex } = loadCatalog({ catalogDir })
+  const { index: catalogIndex, overlay } = loadCatalog({ catalogDir, logger })
   if (typeof index !== 'string') return null
-  return catalogIndex.entryByTypeIndex.get(`${type}\u0000${index}`) ?? null
+  const record = catalogIndex.entryByTypeIndex.get(`${type}\u0000${index}`)
+  if (!record) return null
+  // PT-1: cópia com bloco aditivo `i18n` (locale pt-BR + nomePt/descricaoPt/
+  // campos) quando o overlay tem entrada para o id; o registro do snapshot
+  // continua intocado e os campos mecânicos são os mesmos do snapshot.
+  return applyOverlayEntry(record, overlay.entries.get(`${type}/${index}`))
 }

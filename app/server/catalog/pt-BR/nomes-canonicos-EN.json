@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "locale": "pt-BR",
+  "edition": "SRD 5.2.1",
+  "fonte": "app/docs/fase-b/traducao-srd/proposta.md §5.2 (aprovada pelo dono em 31/12/2026)",
+  "regra": "Nomes desta lista permanecem em inglês no texto PT-BR (nunca traduzir no corpo da descrição). Um `nomePt` aprovado só vale para os itens listados em `nomePtAprovado`; o nome canônico EN continua sendo o título e a chave (`index`) não muda. A lista pode crescer sem retrabalho; remover um nome exige decisão registrada no glossário.",
+  "nomes": [
+    "Fireball",
+    "Cure Wounds",
+    "Shield",
+    "Magic Missile",
+    "Fire Bolt",
+    "Beholder",
+    "Mind Flayer",
+    "Tarrasque",
+    "Owlbear",
+    "Bag of Holding"
+  ],
+  "nomePtAprovado": {}
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "locale": "pt-BR",
+  "edition": "SRD 5.2.1",
+  "sourceSnapshot": "srd-5.2.1.json",
+  "fonte": "app/docs/fase-b/traducao-srd/proposta.md §5 (aprovada pelo dono em 31/12/2026)",
+  "regras": {
+    "nomesCanonicos": "Nomes da lista `nomes-canonicos-EN.json` permanecem em EN no texto PT-BR e nunca ganham tradução não aprovada. `nomePt` só é usado quando a mesa brasileira já fala assim (ex.: Prone → Caído; Battleaxe → Machado de batalha; Goblin → sem nomePt, fica EN). O nome canônico EN é sempre o título; `nomePt` é apoio.",
+    "mecanica": "index, url, level, school.index, classes[].index, casting_time, range, components, material, duration, damage.damage_dice, damage.damage_type.index, properties[].index, mastery, armor_class, hit_points, hit_dice, speed, abilities, saving_throws, proficiencies, challenge_rating, xp, rarity, attunement, cost, weight — campos mecânicos seguem em EN, sempre; o overlay não tem como tocá-los (validador recusa).",
+    "numeros": "Dados e números idênticos ao EN (2d6, 1d8 + 2, 8d6, DC 15 → «CD 15»). Distâncias em pés sem conversão (30 feet → «30 pés»).",
+    "fonteDaTraducao": "Traduzir sempre do inglês do SRD 5.2.1. Proibido copiar a tradução oficial da Wizards/D&D Beyond ou traduções de terceiros.",
+    "textoDoUsuario": "Nenhum texto do usuário (fichas, NPCs, notas) é tocado.",
+    "consistencia": "Os termos em PT já usados na ficha e nas regras (server/src/rulesets/dnd5e-2024/srd.js — 15 condições, CA/PV/Iniciativa/CD) são a referência: o glossário parte deles, não inventa sinônimos. Decisão nova = entrada nova aqui, no mesmo commit."
+  },
+  "termos": [
+    { "en": "saving throw", "pt": "teste de resistência", "ocorrenciasSnapshot": 910 },
+    { "en": "advantage", "pt": "vantagem", "ocorrenciasSnapshot": 260 },
+    { "en": "disadvantage", "pt": "desvantagem", "ocorrenciasSnapshot": 91 },
+    { "en": "spell slot", "pt": "espaço de magia", "ocorrenciasSnapshot": 186 },
+    { "en": "armor class", "pt": "Classe de Armadura (CA)", "abreviacao": "CA", "ocorrenciasSnapshot": 30 },
+    { "en": "difficulty class", "pt": "Classe de Dificuldade (CD)", "abreviacao": "CD", "ocorrenciasSnapshot": 509, "nota": "no snapshot a sigla DC aparece 509×; Difficulty Class 0× — no texto PT, «DC 15» vira «CD 15»" },
+    { "en": "hit points", "pt": "pontos de vida (PV)", "abreviacao": "PV", "ocorrenciasSnapshot": 283 },
+    { "en": "proficiency", "pt": "proficiência", "ocorrenciasSnapshot": 1095 },
+    { "en": "proficiency bonus", "pt": "bônus de proficiência", "ocorrenciasSnapshot": 34 },
+    { "en": "action", "pt": "ação", "ocorrenciasSnapshot": 2378 },
+    { "en": "bonus action", "pt": "ação bônus", "ocorrenciasSnapshot": 129 },
+    { "en": "reaction", "pt": "reação", "ocorrenciasSnapshot": 51 },
+    { "en": "cantrip", "pt": "truque", "ocorrenciasSnapshot": 96 },
+    { "en": "condition", "pt": "condição", "ocorrenciasSnapshot": 1272 },
+    { "en": "condition immunity", "pt": "imunidade a condição", "ocorrenciasSnapshot": null },
+    { "en": "ability score (Strength, Dexterity, …)", "pt": "valor de atributo (Força, Destreza, …)", "ocorrenciasSnapshot": null },
+    { "en": "skill (Stealth, Perception, …)", "pt": "perícia (Furtividade, Percepção, …)", "ocorrenciasSnapshot": null },
+    { "en": "school of magic (Evocation, …)", "pt": "escola de magia (Evocação, …)", "ocorrenciasSnapshot": null },
+    { "en": "damage type (slashing/piercing/bludgeoning/…)", "pt": "tipo de dano (cortante/perfurante/contundente/…)", "ocorrenciasSnapshot": null },
+    { "en": "attunement", "pt": "sintonia", "ocorrenciasSnapshot": null },
+    { "en": "ritual", "pt": "ritual", "ocorrenciasSnapshot": null },
+    { "en": "concentration", "pt": "concentração", "ocorrenciasSnapshot": null },
+    { "en": "creature type (aberration, beast, fiend, …)", "pt": "tipo de criatura (aberração, fera, corruptor, …)", "ocorrenciasSnapshot": null }
+  ],
+  "termosProibidosNoPt": ["saving throw", "spell slot", "advantage", "disadvantage"],
+  "naoTraduzir": {
+    "arquivo": "nomes-canonicos-EN.json",
+    "regra": "Nome presente lá aparece em EN no texto PT-BR (ex.: «Você conjura Fireball…»). `nomePt` só pode existir se estiver na lista com `nomePtAprovado`, ou se o nome não constar da lista."
+  }
+}

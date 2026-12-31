@@ -1,0 +1,745 @@
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import {
+  catalogOverlayInfo,
+  clearCatalogCache,
+  getCatalogEntry,
+  loadCatalog,
+  searchCatalog,
+} from '../src/catalog.js'
+import {
+  CatalogI18nError,
+  buildOverlayManifest,
+  readOverlayStrict,
+  validateOverlayDocument,
+} from '../src/catalog-i18n.js'
+import { CatalogError } from '../src/catalog.js'
+import { sha256Hex } from '../src/catalog-snapshot.js'
+import { authHeaders, createTestContext, seedUser, sessionFor } from './helpers.js'
+
+const REAL_CATALOG_DIR = join(process.cwd(), 'catalog')
+const SNAPSHOT_PATH = join(REAL_CATALOG_DIR, 'srd-5.2.1.json')
+const MANIFEST_PATH = join(REAL_CATALOG_DIR, 'manifest.json')
+const RAW_SNAPSHOT = JSON.parse(readFileSync(SNAPSHOT_PATH, 'utf8'))
+const SNAPSHOT_SHA256 = sha256Hex(readFileSync(SNAPSHOT_PATH))
+const PT_DIR = join(REAL_CATALOG_DIR, 'pt-BR')
+
+const fixtures = []
+const originalCatalogEnv = process.env.CATALOG_DIR
+
+afterAll(() => {
+  if (originalCatalogEnv === undefined) delete process.env.CATALOG_DIR
+  else process.env.CATALOG_DIR = originalCatalogEnv
+  clearCatalogCache()
+  for (const dir of fixtures) rmSync(dir, { recursive: true, force: true })
+})
+
+function rawRecord(type, index) {
+  return RAW_SNAPSHOT.categories[type].find((record) => record.index === index)
+}
+
+function makeCatalogFixture({ tamperSnapshot = false } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'mestral-catalog-'))
+  fixtures.push(dir)
+  copyFileSync(MANIFEST_PATH, join(dir, 'manifest.json'))
+  copyFileSync(SNAPSHOT_PATH, join(dir, 'srd-5.2.1.json'))
+  if (tamperSnapshot) {
+    const path = join(dir, 'srd-5.2.1.json')
+    writeFileSync(path, `${readFileSync(path, 'utf8')} `)
+  }
+  return dir
+}
+
+function overlayDocument(entries) {
+  return {
+    schemaVersion: 1,
+    locale: 'pt-BR',
+    edition: 'SRD 5.2.1',
+    sourceSnapshot: 'srd-5.2.1.json',
+    entries,
+  }
+}
+
+function writeOverlay(dir, overlay, { manifest, rawText, skipManifest = false } = {}) {
+  const ptDir = join(dir, 'pt-BR')
+  mkdirSync(ptDir, { recursive: true })
+  const bytes =
+    rawText !== undefined
+      ? Buffer.from(rawText, 'utf8')
+      : Buffer.from(`${JSON.stringify(overlay, null, 2)}\n`, 'utf8')
+  writeFileSync(join(ptDir, 'catalog.pt-BR.json'), bytes)
+  if (skipManifest) return
+  const snapshotSha256 = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')).snapshot.sha256
+  const next =
+    manifest ??
+    (rawText === undefined
+      ? buildOverlayManifest({ overlay, overlayBytes: bytes, snapshotSha256 })
+      : null)
+  writeFileSync(join(ptDir, 'manifest.pt-BR.json'), `${JSON.stringify(next, null, 2)}\n`)
+}
+
+function makeWarnLogger() {
+  const entries = []
+  return {
+    entries,
+    logger: {
+      info() {},
+      error() {},
+      warn(payload, message) {
+        entries.push({ payload, message })
+      },
+    },
+  }
+}
+
+// Amostra de overlay usada nos testes de encanamento (NÃO vai para o dado
+// real — a fase 0 do PT-1 não traz conteúdo traduzido).
+const SAMPLE_OVERLAY = overlayDocument({
+  'conditions/prone': {
+    nomePt: 'Caído',
+    descricaoPt:
+      'Enquanto você tem a condição Caído, você não pode se mover e sofre desvantagem em testes de ataque.',
+  },
+  'spells/fireball': {
+    descricaoPt: 'Uma explosão de chamas de 8d6 de dano de fogo em uma esfera de 20 pés.',
+    campos: {
+      higher_level:
+        'O dano aumenta em 1d6 para cada espaço de magia acima do 3º (CD 15 mantida).',
+    },
+  },
+  'monsters/aboleth': {
+    campos: {
+      'actions[0].desc': 'O aboleth realiza dois ataques de Tentáculo e usa Consume Memories.',
+    },
+  },
+})
+
+describe('PT-1 — dados reais do repositório (fase 0: sem conteúdo traduzido)', () => {
+  it('overlay real valida, tem 0 entradas e o snapshot segue intocado (hash 20cab21f…)', () => {
+    clearCatalogCache()
+    expect(SNAPSHOT_SHA256.startsWith('20cab21f')).toBe(true)
+    const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'))
+    expect(manifest.snapshot.sha256).toBe(SNAPSHOT_SHA256)
+    expect(manifest.snapshot.bytes).toBe(readFileSync(SNAPSHOT_PATH).length)
+
+    const loaded = loadCatalog({ catalogDir: REAL_CATALOG_DIR })
+    expect(loaded.overlay.status).toBe('loaded')
+    expect(loaded.overlay.entries.size).toBe(0)
+    expect(catalogOverlayInfo({ catalogDir: REAL_CATALOG_DIR })).toEqual({
+      locale: 'pt-BR',
+      status: 'loaded',
+      code: null,
+      entries: 0,
+    })
+
+    const overlayFile = join(PT_DIR, 'catalog.pt-BR.json')
+    const overlayBytes = readFileSync(overlayFile)
+    const overlayManifest = JSON.parse(readFileSync(join(PT_DIR, 'manifest.pt-BR.json'), 'utf8'))
+    expect(overlayManifest.sha256).toBe(sha256Hex(overlayBytes))
+    expect(overlayManifest.bytes).toBe(overlayBytes.length)
+    expect(overlayManifest.entries).toBe(0)
+    expect(overlayManifest.sourceSnapshotSha256).toBe(SNAPSHOT_SHA256)
+
+    // Leitura estrita (o que o script/CI usa) passa.
+    const strict = readOverlayStrict({
+      catalogDir: REAL_CATALOG_DIR,
+      snapshot: loaded.snapshot,
+      snapshotSha256: SNAPSHOT_SHA256,
+    })
+    expect(strict.status).toBe('loaded')
+    expect(strict.entries.size).toBe(0)
+  })
+
+  it('glossário fixo e lista canônica EN estão versionados e coerentes com a proposta', () => {
+    const glossario = JSON.parse(readFileSync(join(PT_DIR, 'glossario.json'), 'utf8'))
+    const canonical = JSON.parse(readFileSync(join(PT_DIR, 'nomes-canonicos-EN.json'), 'utf8'))
+    expect(glossario.locale).toBe('pt-BR')
+    expect(glossario.edition).toBe('SRD 5.2.1')
+    const termos = new Map(glossario.termos.map((term) => [term.en, term]))
+    expect(termos.get('saving throw').pt).toBe('teste de resistência')
+    expect(termos.get('advantage').pt).toBe('vantagem')
+    expect(termos.get('disadvantage').pt).toBe('desvantagem')
+    expect(termos.get('spell slot').pt).toBe('espaço de magia')
+    expect(termos.get('armor class').pt).toBe('Classe de Armadura (CA)')
+    expect(termos.get('hit points').pt).toBe('pontos de vida (PV)')
+    expect(termos.get('cantrip').pt).toBe('truque')
+    expect(glossario.termosProibidosNoPt).toContain('saving throw')
+    expect(glossario.regras.fonteDaTraducao).toContain('SRD 5.2.1')
+    expect(canonical.nomes).toContain('Fireball')
+    expect(canonical.nomes).toContain('Beholder')
+    expect(canonical.nomes).toContain('Bag of Holding')
+  })
+
+  it('snapshot continua com 14 tipos/1.326 registros; busca EN e alias pt-BR intactos', () => {
+    clearCatalogCache()
+    const fireball = getCatalogEntry('spells', 'fireball')
+    expect(fireball.name).toBe('Fireball')
+    expect(Object.hasOwn(fireball, 'i18n')).toBe(false)
+    const prone = getCatalogEntry('conditions', 'prone')
+    expect(prone.name).toBe('Prone')
+    expect(Object.hasOwn(prone, 'i18n')).toBe(false)
+
+    const byName = searchCatalog({ q: 'fireball', type: 'spells', limit: 5 })
+    expect(byName.results[0]).toMatchObject({ index: 'fireball', name: 'Fireball', nomePt: null })
+    const byAlias = searchCatalog({ q: 'bola de fogo', type: 'spells', limit: 5 })
+    expect(byAlias.results.some((item) => item.index === 'fireball')).toBe(true)
+    const byConditionAlias = searchCatalog({ q: 'caido', type: 'conditions', limit: 5 })
+    expect(byConditionAlias.results.some((item) => item.index === 'prone')).toBe(true)
+  })
+})
+
+describe('PT-1 — sem overlay / overlay vazio → catálogo sobe só em EN', () => {
+  it('diretório sem pt-BR: status absent, 200/EN, busca EN ok', () => {
+    const dir = makeCatalogFixture()
+    const warn = makeWarnLogger()
+    clearCatalogCache()
+    const loaded = loadCatalog({ catalogDir: dir, logger: warn.logger })
+    expect(loaded.overlay.status).toBe('absent')
+    expect(loaded.overlay.entries.size).toBe(0)
+    expect(warn.entries).toHaveLength(0)
+
+    clearCatalogCache()
+    const prone = getCatalogEntry('conditions', 'prone', { catalogDir: dir })
+    expect(prone.name).toBe('Prone')
+    expect(prone.description).toBe(rawRecord('conditions', 'prone').description)
+    expect(Object.hasOwn(prone, 'i18n')).toBe(false)
+    const found = searchCatalog({ q: 'prone', type: 'conditions', catalogDir: dir })
+    expect(found.results[0]).toMatchObject({ index: 'prone', name: 'Prone', nomePt: null })
+  })
+
+  it('overlay com entries vazio: status loaded, 0 entradas, API sem i18n', () => {
+    const dir = makeCatalogFixture()
+    writeOverlay(dir, overlayDocument({}))
+    clearCatalogCache()
+    const loaded = loadCatalog({ catalogDir: dir })
+    expect(loaded.overlay.status).toBe('loaded')
+    expect(loaded.overlay.entries.size).toBe(0)
+    clearCatalogCache()
+    const fireball = getCatalogEntry('spells', 'fireball', { catalogDir: dir })
+    expect(Object.hasOwn(fireball, 'i18n')).toBe(false)
+  })
+})
+
+describe('PT-1 — com overlay: merge aditivo, mecânica intacta', () => {
+  let dir
+  beforeAll(() => {
+    dir = makeCatalogFixture()
+    writeOverlay(dir, SAMPLE_OVERLAY)
+    clearCatalogCache()
+  })
+
+  it('entrada com nomePt/descricaoPt: i18n presente, nome EN e descrição EN intactos', () => {
+    clearCatalogCache()
+    const entry = getCatalogEntry('conditions', 'prone', { catalogDir: dir })
+    const raw = rawRecord('conditions', 'prone')
+    expect(entry.name).toBe('Prone')
+    expect(entry.description).toBe(raw.description)
+    expect(entry.i18n).toEqual({
+      locale: 'pt-BR',
+      nomePt: 'Caído',
+      descricaoPt: SAMPLE_OVERLAY.entries['conditions/prone'].descricaoPt,
+    })
+    // Campos mecânicos: cópia sem `i18n` é deep-equal ao registro do snapshot.
+    const { i18n, ...withoutI18n } = entry
+    expect(withoutI18n).toEqual(raw)
+    // O registro do snapshot em memória não é mutado.
+    expect(Object.hasOwn(raw, 'i18n')).toBe(false)
+    const first = getCatalogEntry('conditions', 'prone', { catalogDir: dir })
+    const second = getCatalogEntry('conditions', 'prone', { catalogDir: dir })
+    expect(first).not.toBe(second)
+    expect(first.i18n).toEqual(second.i18n)
+  })
+
+  it('spells/fireball: campos.higher_level em PT; level/damage/school/classes em EN', () => {
+    clearCatalogCache()
+    const entry = getCatalogEntry('spells', 'fireball', { catalogDir: dir })
+    const raw = rawRecord('spells', 'fireball')
+    expect(entry.name).toBe('Fireball')
+    expect(entry.i18n.descricaoPt).toBe(SAMPLE_OVERLAY.entries['spells/fireball'].descricaoPt)
+    expect(entry.i18n.campos.higher_level).toBe(
+      SAMPLE_OVERLAY.entries['spells/fireball'].campos.higher_level,
+    )
+    expect(Object.hasOwn(entry.i18n, 'nomePt')).toBe(false)
+    // Mecânica: mesmos valores do snapshot (dano em dados, nível, escola…).
+    expect(entry.level).toBe(raw.level)
+    expect(entry.damage).toEqual(raw.damage)
+    expect(entry.school).toEqual(raw.school)
+    expect(entry.classes).toEqual(raw.classes)
+    expect(entry.range).toEqual(raw.range)
+    expect(entry.components).toEqual(raw.components)
+    expect(entry.casting_time).toBe(raw.casting_time)
+    expect(entry.duration).toBe(raw.duration)
+    expect(entry.higher_level).toBe(raw.higher_level)
+    const { i18n, ...withoutI18n } = entry
+    expect(withoutI18n).toEqual(raw)
+  })
+
+  it('monsters/aboleth: campos actions[0].desc em PT; CA/PV/CR/habilidades intactos', () => {
+    clearCatalogCache()
+    const entry = getCatalogEntry('monsters', 'aboleth', { catalogDir: dir })
+    const raw = rawRecord('monsters', 'aboleth')
+    expect(entry.i18n.campos['actions[0].desc']).toBe(
+      SAMPLE_OVERLAY.entries['monsters/aboleth'].campos['actions[0].desc'],
+    )
+    expect(entry.armor_class).toEqual(raw.armor_class)
+    expect(entry.armor_class[0].value).toBe(17)
+    expect(entry.hit_points).toBe(raw.hit_points)
+    expect(entry.challenge_rating).toBe(raw.challenge_rating)
+    expect(entry.saving_throws).toEqual(raw.saving_throws)
+    expect(entry.proficiencies).toEqual(raw.proficiencies)
+    expect(entry.actions[0].desc).toBe(raw.actions[0].desc)
+    const { i18n, ...withoutI18n } = entry
+    expect(withoutI18n).toEqual(raw)
+  })
+
+  it('item sem entrada no overlay: nenhum bloco i18n (fallback EN)', () => {
+    clearCatalogCache()
+    const blinded = getCatalogEntry('conditions', 'blinded', { catalogDir: dir })
+    expect(blinded.name).toBe('Blinded')
+    expect(Object.hasOwn(blinded, 'i18n')).toBe(false)
+    const found = searchCatalog({ q: 'fire', type: 'spells', limit: 10, catalogDir: dir })
+    const nonTranslated = found.results.find((item) => item.index === 'fire-shield')
+    if (nonTranslated) expect(nonTranslated.nomePt).toBeNull()
+  })
+})
+
+describe('PT-1 — busca EN+PT', () => {
+  let dir
+  beforeAll(() => {
+    dir = makeCatalogFixture()
+    writeOverlay(dir, SAMPLE_OVERLAY)
+    clearCatalogCache()
+  })
+
+  it('busca por nome PT acha o item e devolve o nome EN junto', () => {
+    clearCatalogCache()
+    const byNamePt = searchCatalog({ q: 'caido', type: 'conditions', catalogDir: dir })
+    expect(byNamePt.results[0]).toMatchObject({
+      type: 'conditions',
+      index: 'prone',
+      name: 'Prone',
+      nomePt: 'Caído',
+    })
+    // Nome EN direto continua vencendo (score 0) e não muda o resultado.
+    const byNameEn = searchCatalog({ q: 'prone', type: 'conditions', catalogDir: dir })
+    expect(byNameEn.results[0]).toMatchObject({ index: 'prone', name: 'Prone', nomePt: 'Caído' })
+  })
+
+  it('busca por texto PT (descricaoPt e campos) acha o item', () => {
+    clearCatalogCache()
+    const byDescription = searchCatalog({ q: 'nao pode se mover', type: 'conditions', catalogDir: dir })
+    expect(byDescription.results[0]).toMatchObject({ index: 'prone', name: 'Prone' })
+    const byCampo = searchCatalog({ q: 'espaco de magia', type: 'spells', catalogDir: dir })
+    expect(byCampo.results.some((item) => item.index === 'fireball')).toBe(true)
+    const byMonsterCampo = searchCatalog({
+      q: 'ataques de tentaculo',
+      type: 'monsters',
+      catalogDir: dir,
+    })
+    expect(byMonsterCampo.results[0]).toMatchObject({ index: 'aboleth', name: 'Aboleth' })
+  })
+
+  it('acerto direto de nome EN vence nome PT mesmo quando o PT aponta para outro item', () => {
+    const collide = makeCatalogFixture()
+    writeOverlay(
+      collide,
+      overlayDocument({
+        'conditions/prone': { nomePt: 'Fireball' },
+        'spells/fireball': { nomePt: 'Bola de fogo' },
+      }),
+    )
+    clearCatalogCache()
+    const found = searchCatalog({ q: 'fireball', limit: 10, catalogDir: collide })
+    expect(found.results[0]).toMatchObject({ type: 'spells', index: 'fireball', name: 'Fireball' })
+    const prone = found.results.find(
+      (item) => item.type === 'conditions' && item.index === 'prone',
+    )
+    expect(prone).toBeDefined()
+    expect(found.results.indexOf(prone)).toBeGreaterThan(0)
+    // Busca por nome PT do fireball ("Bola de fogo") acha o fireball (score 3/4/5).
+    const byPt = searchCatalog({ q: 'bola de fogo', limit: 10, catalogDir: collide })
+    expect(byPt.results[0]).toMatchObject({ type: 'spells', index: 'fireball', nomePt: 'Bola de fogo' })
+  })
+})
+
+describe('PT-1 — overlay inválido: validador estrito falha, runtime degrada para EN (nunca 503)', () => {
+  const cases = [
+    {
+      name: 'id inexistente no snapshot',
+      code: 'overlay_unknown_id',
+      entries: { 'spells/nao-existe-xyz': { nomePt: 'Nada' } },
+    },
+    {
+      name: 'chave mecânica na entrada',
+      code: 'overlay_invalid_key',
+      entries: { 'conditions/prone': { nomePt: 'Caído', armor_class: 15 } },
+    },
+    {
+      name: 'chave index na entrada',
+      code: 'overlay_invalid_key',
+      entries: { 'conditions/prone': { nomePt: 'Caído', index: 'caido' } },
+    },
+    {
+      name: 'caminho de prosa fora da lista (damage.damage_dice)',
+      code: 'overlay_invalid_path',
+      entries: { 'spells/fireball': { campos: { 'damage.damage_dice': '99d6' } } },
+    },
+    {
+      name: 'índice de array fora do registro',
+      code: 'overlay_invalid_path',
+      entries: { 'monsters/aboleth': { campos: { 'actions[99].desc': 'x' } } },
+    },
+    {
+      name: 'caminho com chave errada (actions[0].name)',
+      code: 'overlay_invalid_path',
+      entries: { 'monsters/aboleth': { campos: { 'actions[0].name': 'x' } } },
+    },
+    {
+      name: 'valor com HTML',
+      code: 'overlay_invalid_value',
+      entries: { 'conditions/prone': { descricaoPt: '<b>Caído</b>' } },
+    },
+    {
+      name: 'nomePt vazio',
+      code: 'overlay_invalid_value',
+      entries: { 'conditions/prone': { nomePt: '   ' } },
+    },
+    {
+      name: 'entrada sem nenhum texto (nomePt: null)',
+      code: 'overlay_empty_entry',
+      entries: { 'conditions/prone': { nomePt: null } },
+    },
+  ]
+
+  for (const testCase of cases) {
+    it(`${testCase.name} → ${testCase.code}`, () => {
+      const dir = makeCatalogFixture()
+      const overlay = overlayDocument(testCase.entries)
+      writeOverlay(dir, overlay)
+      const warn = makeWarnLogger()
+
+      // Validador estrito (script/CI) lança com o código específico.
+      clearCatalogCache()
+      const loaded = loadCatalog({ catalogDir: dir, logger: warn.logger })
+      expect(() =>
+        readOverlayStrict({
+          catalogDir: dir,
+          snapshot: loaded.snapshot,
+          snapshotSha256: SNAPSHOT_SHA256,
+        }),
+      ).toThrowError(CatalogI18nError)
+      try {
+        readOverlayStrict({
+          catalogDir: dir,
+          snapshot: loaded.snapshot,
+          snapshotSha256: SNAPSHOT_SHA256,
+        })
+      } catch (error) {
+        expect(error.code).toBe(testCase.code)
+      }
+
+      // Runtime: degrada para EN, loga, e o catálogo continua servindo EN.
+      expect(loaded.overlay.status).toBe('invalid')
+      expect(loaded.overlay.code).toBe(testCase.code)
+      expect(loaded.overlay.entries.size).toBe(0)
+      expect(warn.entries.length).toBe(1)
+      expect(warn.entries[0].payload.code).toBe(testCase.code)
+      clearCatalogCache()
+      expect(getCatalogEntry('conditions', 'prone', { catalogDir: dir }).i18n).toBeUndefined()
+    })
+  }
+
+  it('JSON inválido no overlay → overlay_invalid_json, degrada EN', () => {
+    const dir = makeCatalogFixture()
+    writeOverlay(dir, null, {
+      rawText: '{ isso nao e json',
+      manifest: {
+        schemaVersion: 1,
+        locale: 'pt-BR',
+        file: 'catalog.pt-BR.json',
+        sha256: '0'.repeat(64),
+        bytes: 0,
+        entries: 0,
+        sourceSnapshot: 'srd-5.2.1.json',
+      },
+    })
+    const warn = makeWarnLogger()
+    clearCatalogCache()
+    const loaded = loadCatalog({ catalogDir: dir, logger: warn.logger })
+    expect(loaded.overlay.status).toBe('invalid')
+    expect(loaded.overlay.code).toBe('overlay_invalid_json')
+    expect(warn.entries[0].payload.code).toBe('overlay_invalid_json')
+  })
+
+  it('manifesto ausente, hash divergente e contagem divergente degradam EN', () => {
+    const absent = makeCatalogFixture()
+    writeOverlay(absent, SAMPLE_OVERLAY, { skipManifest: true })
+    clearCatalogCache()
+    const warnAbsent = makeWarnLogger()
+    expect(loadCatalog({ catalogDir: absent, logger: warnAbsent.logger }).overlay.code).toBe(
+      'overlay_manifest_missing',
+    )
+
+    const badHash = makeCatalogFixture()
+    const bytes = Buffer.from(`${JSON.stringify(SAMPLE_OVERLAY, null, 2)}\n`, 'utf8')
+    const goodManifest = buildOverlayManifest({
+      overlay: SAMPLE_OVERLAY,
+      overlayBytes: bytes,
+      snapshotSha256: SNAPSHOT_SHA256,
+    })
+    writeOverlay(badHash, SAMPLE_OVERLAY, {
+      manifest: { ...goodManifest, sha256: 'f'.repeat(64) },
+    })
+    clearCatalogCache()
+    const warnHash = makeWarnLogger()
+    expect(loadCatalog({ catalogDir: badHash, logger: warnHash.logger }).overlay.code).toBe(
+      'overlay_manifest_hash_mismatch',
+    )
+
+    const badCount = makeCatalogFixture()
+    writeOverlay(badCount, SAMPLE_OVERLAY, { manifest: { ...goodManifest, entries: 99 } })
+    clearCatalogCache()
+    const warnCount = makeWarnLogger()
+    expect(loadCatalog({ catalogDir: badCount, logger: warnCount.logger }).overlay.code).toBe(
+      'overlay_manifest_entries_mismatch',
+    )
+  })
+
+  it('cabeçalho do overlay errado (locale/edição) → erro de header', () => {
+    const dir = makeCatalogFixture()
+    const overlay = { ...overlayDocument({}), locale: 'en-US' }
+    writeOverlay(dir, overlay)
+    clearCatalogCache()
+    const warn = makeWarnLogger()
+    const loaded = loadCatalog({ catalogDir: dir, logger: warn.logger })
+    expect(loaded.overlay.code).toBe('overlay_invalid_header')
+    expect(() =>
+      validateOverlayDocument({
+        overlay,
+        manifest: buildOverlayManifest({
+          overlay,
+          overlayBytes: Buffer.from(`${JSON.stringify(overlay, null, 2)}\n`, 'utf8'),
+          snapshotSha256: SNAPSHOT_SHA256,
+        }),
+        bytes: Buffer.from(`${JSON.stringify(overlay, null, 2)}\n`, 'utf8'),
+        snapshot: loaded.snapshot,
+        snapshotSha256: SNAPSHOT_SHA256,
+      }),
+    ).toThrowError(CatalogI18nError)
+  })
+
+  it('snapshot com hash errado continua falhando (CATALOG_CORRUPT) — comportamento preservado', () => {
+    const dir = makeCatalogFixture({ tamperSnapshot: true })
+    writeOverlay(dir, SAMPLE_OVERLAY)
+    clearCatalogCache()
+    expect(() => loadCatalog({ catalogDir: dir })).toThrowError(CatalogError)
+    try {
+      loadCatalog({ catalogDir: dir })
+    } catch (error) {
+      expect(error.code).toBe('CATALOG_CORRUPT')
+    }
+  })
+})
+
+describe('PT-1 — rotas /api/catalog (aditivas, 200 com EN, nunca 503 por overlay)', () => {
+  let ctx
+  let token
+  let overlayDir
+  let corruptCtx
+  let corruptToken
+  let corruptDir
+  let corruptWarn
+
+  beforeAll(async () => {
+    overlayDir = makeCatalogFixture()
+    writeOverlay(overlayDir, SAMPLE_OVERLAY)
+
+    process.env.CATALOG_DIR = overlayDir
+    clearCatalogCache()
+    const warn = makeWarnLogger()
+    ctx = await createTestContext({ logger: warn.logger })
+    token = sessionFor(ctx.db, seedUser(ctx.db).id).token
+
+    corruptDir = makeCatalogFixture()
+    writeOverlay(
+      corruptDir,
+      overlayDocument({ 'spells/nao-existe': { nomePt: 'Fantasma' } }),
+    )
+    corruptWarn = makeWarnLogger()
+    corruptCtx = await createTestContext({ logger: corruptWarn.logger })
+    corruptToken = sessionFor(corruptCtx.db, seedUser(corruptCtx.db).id).token
+  })
+
+  afterAll(async () => {
+    await ctx?.cleanup()
+    await corruptCtx?.cleanup()
+    clearCatalogCache()
+  })
+
+  it('GET entries com overlay: entry.i18n traz PT, entry.name/record seguem EN do snapshot', async () => {
+    process.env.CATALOG_DIR = overlayDir
+    clearCatalogCache()
+    const res = await ctx.app.inject({
+      method: 'GET',
+      url: '/api/catalog/entries/conditions/prone',
+      headers: authHeaders(token),
+    })
+    expect(res.statusCode).toBe(200)
+    const body = res.json()
+    expect(body.entry.name).toBe('Prone')
+    expect(body.entry.i18n).toEqual({
+      locale: 'pt-BR',
+      nomePt: 'Caído',
+      descricaoPt: SAMPLE_OVERLAY.entries['conditions/prone'].descricaoPt,
+    })
+    // `record` continua exatamente o registro do snapshot (sem bloco i18n).
+    expect(body.entry.record).toEqual(rawRecord('conditions', 'prone'))
+    expect(Object.hasOwn(body.entry.record, 'i18n')).toBe(false)
+  })
+
+  it('GET entries de item sem tradução: i18n null e record EN intacto', async () => {
+    process.env.CATALOG_DIR = overlayDir
+    clearCatalogCache()
+    const res = await ctx.app.inject({
+      method: 'GET',
+      url: '/api/catalog/entries/conditions/blinded',
+      headers: authHeaders(token),
+    })
+    expect(res.statusCode).toBe(200)
+    const body = res.json()
+    expect(body.entry.i18n).toBeNull()
+    expect(body.entry.record).toEqual(rawRecord('conditions', 'blinded'))
+  })
+
+  it('GET entries spells/fireball e monsters/aboleth: PT em entry.i18n.campos, mecânica EN', async () => {
+    process.env.CATALOG_DIR = overlayDir
+    clearCatalogCache()
+    const spell = await ctx.app.inject({
+      method: 'GET',
+      url: '/api/catalog/entries/spells/fireball',
+      headers: authHeaders(token),
+    })
+    expect(spell.statusCode).toBe(200)
+    const spellBody = spell.json()
+    expect(spellBody.entry.name).toBe('Fireball')
+    expect(spellBody.entry.i18n.campos.higher_level).toBe(
+      SAMPLE_OVERLAY.entries['spells/fireball'].campos.higher_level,
+    )
+    expect(spellBody.entry.record.higher_level).toBe(rawRecord('spells', 'fireball').higher_level)
+    expect(spellBody.entry.record.damage).toEqual(rawRecord('spells', 'fireball').damage)
+
+    const monster = await ctx.app.inject({
+      method: 'GET',
+      url: '/api/catalog/entries/monsters/aboleth',
+      headers: authHeaders(token),
+    })
+    const monsterBody = monster.json()
+    expect(monsterBody.entry.record.armor_class).toEqual(
+      rawRecord('monsters', 'aboleth').armor_class,
+    )
+    expect(monsterBody.entry.record.actions[0].desc).toBe(
+      rawRecord('monsters', 'aboleth').actions[0].desc,
+    )
+    expect(monsterBody.entry.i18n.campos['actions[0].desc']).toBe(
+      SAMPLE_OVERLAY.entries['monsters/aboleth'].campos['actions[0].desc'],
+    )
+  })
+
+  it('GET search: acha por PT, devolve nome EN + nomePt; EN continua funcionando', async () => {
+    process.env.CATALOG_DIR = overlayDir
+    clearCatalogCache()
+    const ptName = await ctx.app.inject({
+      method: 'GET',
+      url: '/api/catalog/search?q=caido&type=conditions',
+      headers: authHeaders(token),
+    })
+    expect(ptName.statusCode).toBe(200)
+    expect(ptName.json().results[0]).toMatchObject({
+      type: 'conditions',
+      index: 'prone',
+      name: 'Prone',
+      nomePt: 'Caído',
+      typeLabel: 'Condições',
+    })
+
+    const ptText = await ctx.app.inject({
+      method: 'GET',
+      url: `/api/catalog/search?q=${encodeURIComponent('espaco de magia')}&type=spells`,
+      headers: authHeaders(token),
+    })
+    expect(ptText.json().results.some((item) => item.index === 'fireball')).toBe(true)
+
+    const en = await ctx.app.inject({
+      method: 'GET',
+      url: '/api/catalog/search?q=fireball',
+      headers: authHeaders(token),
+    })
+    const enBody = en.json()
+    expect(enBody.results[0].index).toBe('fireball')
+    expect(enBody.results[0].name).toBe('Fireball')
+    expect(enBody.results[0].nomePt).toBeNull()
+  })
+
+  it('GET types e license continuam 200', async () => {
+    process.env.CATALOG_DIR = overlayDir
+    clearCatalogCache()
+    const types = await ctx.app.inject({
+      method: 'GET',
+      url: '/api/catalog/types',
+      headers: authHeaders(token),
+    })
+    expect(types.statusCode).toBe(200)
+    expect(types.json().types).toHaveLength(14)
+    const license = await ctx.app.inject({ method: 'GET', url: '/api/catalog/license' })
+    expect(license.statusCode).toBe(200)
+    expect(license.json().license).toBe('CC BY 4.0')
+  })
+
+  it('overlay inválido (id inexistente): rotas seguem 200 em EN (nunca 503)', async () => {
+    process.env.CATALOG_DIR = corruptDir
+    clearCatalogCache()
+    const res = await corruptCtx.app.inject({
+      method: 'GET',
+      url: '/api/catalog/entries/conditions/prone',
+      headers: authHeaders(corruptToken),
+    })
+    expect(res.statusCode).toBe(200)
+    expect(res.json().entry.name).toBe('Prone')
+    expect(res.json().entry.i18n).toBeNull()
+    const search = await corruptCtx.app.inject({
+      method: 'GET',
+      url: '/api/catalog/search?q=prone&type=conditions',
+      headers: authHeaders(corruptToken),
+    })
+    expect(search.statusCode).toBe(200)
+    expect(search.json().results.length).toBeGreaterThan(0)
+    expect(corruptWarn.entries.some((entry) => entry.payload.code === 'overlay_unknown_id')).toBe(
+      true,
+    )
+    process.env.CATALOG_DIR = overlayDir
+    clearCatalogCache()
+  })
+
+  it('snapshot corrompido continua devolvendo 503 catalog_unavailable', async () => {
+    const tampered = makeCatalogFixture({ tamperSnapshot: true })
+    process.env.CATALOG_DIR = tampered
+    clearCatalogCache()
+    const broken = await createTestContext()
+    try {
+      const tokenBroken = sessionFor(broken.db, seedUser(broken.db).id).token
+      const res = await broken.app.inject({
+        method: 'GET',
+        url: '/api/catalog/types',
+        headers: authHeaders(tokenBroken),
+      })
+      expect(res.statusCode).toBe(503)
+      expect(res.json().error).toBe('catalog_unavailable')
+    } finally {
+      await broken.cleanup()
+      process.env.CATALOG_DIR = overlayDir
+      clearCatalogCache()
+    }
+  })
+})

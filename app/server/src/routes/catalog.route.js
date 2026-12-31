@@ -58,7 +58,7 @@ export default async function catalogRoutes(app, { ctx }) {
     const q = (parsed.data.q ?? '').trim()
     const type = rawType === '' ? null : rawType
     try {
-      return searchCatalog({ q, type, limit })
+      return searchCatalog({ q, type, limit, logger: ctx.logger })
     } catch (error) {
       return handleCatalogError(reply, error)
     }
@@ -77,16 +77,22 @@ export default async function catalogRoutes(app, { ctx }) {
     if (!parsed.success) return reply.code(400).send({ error: 'invalid_input' })
     const { type, index } = parsed.data
     try {
-      const record = getCatalogEntry(type, index)
+      const record = getCatalogEntry(type, index, { logger: ctx.logger })
       if (!record) return reply.code(404).send({ error: 'not_found' })
+      // PT-1: `entry.i18n` é aditivo — `null` quando o item ainda não tem
+      // texto PT-BR; `{ locale, nomePt?, descricaoPt?, campos? }` quando tem.
+      // `entry.name` e `record.*` continuam sendo exatamente os do snapshot
+      // em EN (o bloco `i18n` sai de `record`: vai só em `entry.i18n`).
+      const { i18n = null, ...snapshotRecord } = record
       return {
         entry: {
           type,
           typeLabel: TYPE_LABELS.get(type),
-          index: record.index ?? index,
-          name: record.name ?? '',
-          summary: catalogEntrySummary(type, record),
-          record,
+          index: snapshotRecord.index ?? index,
+          name: snapshotRecord.name ?? '',
+          summary: catalogEntrySummary(type, snapshotRecord),
+          i18n,
+          record: snapshotRecord,
         },
       }
     } catch (error) {
