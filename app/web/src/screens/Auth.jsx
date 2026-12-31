@@ -58,6 +58,8 @@ export function useGoogle({ voltar, destino, aoEntrar }) {
     }
     if (!disponivel) { setErro(ERROS_GOOGLE.google_indisponivel); return }
     setOcupado(true)
+    let encerrado = false
+    const destravar = () => { if (!encerrado) { encerrado = true; setOcupado(false) } }
     try {
       await iniciarGoogle({
         onCredential: async (credential) => {
@@ -70,13 +72,21 @@ export function useGoogle({ voltar, destino, aoEntrar }) {
             navegar(destino || destinoPosLogin(voltar))
           } catch (err) {
             setErro(erroGoogle(err))
+          } finally {
+            destravar()
           }
+        },
+        /* REV11-06: o callback do prompt do GIS é assíncrono à promessa do clique.
+           Cancelamento explícito → literal google_cancelado; dispensa silenciosa
+           (One Tap ignorado, «skipped») → só destrava o botão. */
+        onCancel: (tipo) => {
+          if (tipo === 'cancel') setErro(ERROS_GOOGLE.google_cancelado)
+          destravar()
         },
       })
     } catch {
       setErro('Não consegui abrir o acesso pelo Google agora. Tente de novo ou entre com e-mail e senha.')
-    } finally {
-      setOcupado(false)
+      destravar()
     }
   }
   return { clicar, ocupado, erro, disponivel }
@@ -115,10 +125,35 @@ export function Entrar({ query }) {
   const emailRef = useRef(null)
   const senhaRef = useRef(null)
   const voltar = voltarSeguro(query?.voltar)
-  const motivo = MOTIVOS[query?.motivo] || null
-  const perdao = textoPerdidos(query?.perdidos)
+  /* Contrato §4.4: o anúncio de motivo/perdidos é lido uma vez (snapshot) e some da URL
+     por replaceState; F5 não repete o aviso. `voltar` e `erro` continuam na URL. */
+  const inicialRef = useRef(null)
+  if (inicialRef.current === null) {
+    inicialRef.current = {
+      motivoCodigo: query?.motivo || '',
+      motivo: MOTIVOS[query?.motivo] || null,
+      perdao: textoPerdidos(query?.perdidos),
+    }
+  }
+  const motivo = inicialRef.current.motivo
+  const motivoCodigo = inicialRef.current.motivoCodigo
+  const perdao = inicialRef.current.perdao
   const erroGoogleUrl = ERROS_GOOGLE[query?.erro] || null
   const google = useGoogle({ voltar })
+
+  useEffect(() => {
+    if (!query) return
+    if (!('motivo' in query) && !('perdidos' in query)) return
+    if (window.location.pathname !== '/entrar') return
+    try {
+      const params = new URLSearchParams(window.location.search)
+      params.delete('motivo')
+      params.delete('perdidos')
+      const qs = params.toString()
+      window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash)
+    } catch { /* ignora */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const esperando = espera > 0
 
@@ -183,8 +218,8 @@ export function Entrar({ query }) {
     >
       {motivo ? (
         <StatusBanner tipo={motivo.tipo} titulo={motivo.t} texto={motivo.x}>
-          {query?.motivo === 'sessao' && voltar ? <p className="ap-nota">Depois de entrar, você volta para onde estava.</p> : null}
-          {query?.motivo === 'sessao' && perdao ? <p className="ap-nota">{perdao}</p> : null}
+          {motivoCodigo === 'sessao' && voltar ? <p className="ap-nota">Depois de entrar, você volta para onde estava.</p> : null}
+          {motivoCodigo === 'sessao' && perdao ? <p className="ap-nota">{perdao}</p> : null}
         </StatusBanner>
       ) : null}
       {erroGoogleUrl ? <StatusBanner tipo="erro" texto={erroGoogleUrl} compacto /> : null}
@@ -557,12 +592,35 @@ export function ConfirmarEmail({ query }) {
 /* =====================================================================
    AV-07 · /redefinir-senha?token=… — Redefinir senha
    ===================================================================== */
+const TOKEN_RE = /^[A-Za-z0-9_-]{20,200}$/
+const CHAVE_TOKENS_USADOS = 'mestral.reset.usados'
+
+/* U7-A1: tokens de reset já consumidos neste aparelho (após 200 ou 410) — reabrir o
+   mesmo link mostra «Este link não vale mais» antes de digitar. O contrato não tem
+   endpoint de verificação (só POST /api/auth/reset-password, que consome o token),
+   então token válido/expirado só é detectável no envio; formato inválido é pré-validado. */
+function tokenJaUsado(token) {
+  try {
+    const lista = JSON.parse(localStorage.getItem(CHAVE_TOKENS_USADOS) || '[]')
+    return Array.isArray(lista) && lista.includes(token)
+  } catch { return false }
+}
+
+function marcarTokenUsado(token) {
+  try {
+    const lista = JSON.parse(localStorage.getItem(CHAVE_TOKENS_USADOS) || '[]')
+    const arr = (Array.isArray(lista) ? lista : []).filter((x) => x !== token)
+    arr.push(token)
+    localStorage.setItem(CHAVE_TOKENS_USADOS, JSON.stringify(arr.slice(-10)))
+  } catch { /* ignora */ }
+}
+
 export function RedefinirSenha({ query }) {
   const token = typeof query?.token === 'string' ? query.token : ''
   const [nova, setNova] = useState('')
   const [erro, setErro] = useState('')
   const [geral, setGeral] = useState(null)
-  const [invalido, setInvalido] = useState(false)
+  const [invalido, setInvalido] = useState(() => !!token && (!TOKEN_RE.test(token) || tokenJaUsado(token)))
   const [ocupado, setOcupado] = useState(false)
   const [espera, iniciarEspera] = useEspera()
   const novaRef = useRef(null)
@@ -576,9 +634,10 @@ export function RedefinirSenha({ query }) {
     setOcupado(true)
     try {
       await post('/api/auth/reset-password', { token, newPassword: nova }, { noAuthRedirect: true })
+      marcarTokenUsado(token)
       navegar('/entrar?motivo=senha')
     } catch (err) {
-      if (err.code === 'link_invalid') setInvalido(true)
+      if (err.code === 'link_invalid') { marcarTokenUsado(token); setInvalido(true) }
       else if (err.code === 'too_many_requests') { const n = err.retryAfter || 60; iniciarEspera(n); setGeral({ titulo: '', texto: 'Muitas tentativas. Aguarde ' + n + ' s e tente de novo.' }) }
       else if (err.status === 0) setGeral({ titulo: '', texto: 'Redefinir senha precisa de conexão.' })
       else if (err.code === 'invalid_input') setErro('A senha precisa de pelo menos 10 caracteres.')

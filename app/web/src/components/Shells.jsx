@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Icon, Link, Selo, Spinner, corDe } from './ui.jsx'
 import { navegar } from '../router.js'
-import { useAuth } from '../context/AuthContext.jsx'
 import { useCampanha } from '../context/CampaignContext.jsx'
 import { apontamentoDispensado, dispensarApontamento, APONTAMENTOS } from '../help.js'
 import { lerEstadoPWA, assinarPWA, aplicarAtualizacao } from '../pwa.js'
@@ -31,12 +30,12 @@ export function BotaoTema() {
 }
 
 export function PublicShell({ children, direita, largo }) {
-  const auth = useAuth()
   return (
     <div className="app app--publica">
       <a className="ms-skip-link" href="#conteudo">Pular para o conteúdo</a>
       <header className="pub-cab">
-        <Link className="pub-marca" to={auth.user ? '/campanhas' : '/'} aria-label="Mestral — início">
+        {/* LA-34: a marca é sempre `/` — logado, o guard resolve 1 ativa → Mesa, senão /campanhas. */}
+        <Link className="pub-marca" to="/" aria-label="Mestral — início">
           <Icon n="dado" s={22} />Mestral
         </Link>
         <span className="pub-cab__esp"></span>

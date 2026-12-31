@@ -29,6 +29,24 @@ describe('tema antes do paint (ADR-0009)', () => {
     expect(document.documentElement.getAttribute('data-tema')).toBe('claro')
     expect(temaAtual()).toBe('claro')
   })
+  /* REV11-07 — LA-16: o meta theme-color também troca ANTES do paint, no próprio /tema.js. */
+  it('tema.js troca o meta theme-color para o claro antes do paint (e não toca no escuro)', () => {
+    const meta = document.createElement('meta')
+    meta.setAttribute('name', 'theme-color')
+    meta.setAttribute('content', '#12100d')
+    document.head.appendChild(meta)
+    try {
+      localStorage.removeItem(TEMA_KEY)
+      // eslint-disable-next-line no-new-func
+      new Function(temaJs)()
+      expect(meta.getAttribute('content')).toBe('#12100d')
+      localStorage.setItem(TEMA_KEY, 'claro')
+      // eslint-disable-next-line no-new-func
+      new Function(temaJs)()
+      expect(document.documentElement.getAttribute('data-tema')).toBe('claro')
+      expect(meta.getAttribute('content')).toBe('#ece3d0')
+    } finally { meta.remove() }
+  })
   it('sem escolha gravada o padrão é escuro (nunca liga claro por prefers-color-scheme)', () => {
     document.documentElement.removeAttribute('data-tema')
     // eslint-disable-next-line no-new-func

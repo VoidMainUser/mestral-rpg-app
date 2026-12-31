@@ -90,6 +90,16 @@ describe('checarAcesso — landing, auth v2 e guards por papel', () => {
     expect(checarAcesso(rota('/conta/excluir'), ctxAnon).para).toBe('/entrar?voltar=' + encodeURIComponent('/conta/excluir'))
     expect(checarAcesso(rota('/trocar-senha'), ctxAnon).para).toBe('/entrar?voltar=' + encodeURIComponent('/trocar-senha'))
   })
+  /* U7-A3: sessão expirada (havia sessão guardada e o /me deu 401) usa o MESMO caminho do 401. */
+  it('sessão expirada no guard leva motivo=sessao e voltar sanitizado', () => {
+    const exp = { ...ctxAnon, sessaoExpirada: true }
+    expect(checarAcesso(rota('/campanhas'), exp).para).toBe('/entrar?motivo=sessao&voltar=' + encodeURIComponent('/campanhas'))
+    expect(checarAcesso(rota('/c/c1/mesa'), exp).para).toBe('/entrar?motivo=sessao&voltar=' + encodeURIComponent('/c/c1/mesa'))
+    expect(checarAcesso(rota('/conta'), exp).para).toBe('/entrar?motivo=sessao&voltar=' + encodeURIComponent('/conta'))
+    // rota que não passa na regra única de `voltar` cai em /campanhas
+    const r = rota('/entrar?motivo=sessao')
+    expect(checarAcesso(r, exp)).toBeNull()
+  })
   it('não-membro cai em /campanhas', () => {
     expect(checarAcesso(rota('/c/c2/mesa'), ctxPlayer).para).toBe('/campanhas')
   })

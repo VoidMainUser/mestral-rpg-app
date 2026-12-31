@@ -125,7 +125,9 @@ export function CampoSenha({
   const cid = id || ('campo-' + autoId.replace(/[^a-zA-Z0-9_-]/g, ''))
   const [mostrar, setMostrar] = useState(false)
   const descId = (cid + '-desc')
+  const erroId = (cid + '-erro')
   const ajuda = ajudaSenha || dica || (requisitos ? 'Pelo menos 10 caracteres. Pode ser uma frase.' : '')
+  const descrito = [ajuda ? descId : null, erro ? erroId : null].filter(Boolean).join(' ')
   return (
     <div className={'ms-campo ms-campo-senha' + (erro ? ' ms-campo--erro' : '')}>
       <label className="ms-campo__rotulo" htmlFor={cid}>{rotulo}</label>
@@ -146,7 +148,7 @@ export function CampoSenha({
           onChange={onChange}
           autoFocus={autoFocus}
           aria-invalid={erro ? 'true' : undefined}
-          aria-describedby={ajuda ? descId : undefined}
+          aria-describedby={descrito || undefined}
         />
         <button
           type="button"
@@ -171,7 +173,7 @@ export function CampoSenha({
           </ul>
         </div>
       ) : null}
-      {erro ? <span className="ms-campo__erro" role="alert"><Icon n="alerta" s={16} />{erro}</span> : null}
+      {erro ? <span className="ms-campo__erro" role="alert" id={erroId}><Icon n="alerta" s={16} />{erro}</span> : null}
     </div>
   )
 }
@@ -199,11 +201,12 @@ export function BotaoEnviar({ ocupado, rotulo, textoOcupado, className, disabled
 export function CampoTexto({ id, rotulo, erro, dica, children }) {
   const autoId = useId()
   const cid = id || ('campo-' + autoId.replace(/[^a-zA-Z0-9_-]/g, ''))
+  const descritos = [dica ? cid + '-desc' : null, erro ? cid + '-erro' : null].filter(Boolean)
   return (
     <div className={'ms-campo' + (erro ? ' ms-campo--erro' : '')}>
       <label className="ms-campo__rotulo" htmlFor={cid}>{rotulo}</label>
       <div className="ms-campo__controle">
-        {typeof children === 'function' ? children({ id: cid, 'aria-invalid': erro ? 'true' : undefined, 'aria-describedby': dica || erro ? cid + '-desc' : undefined }) : children}
+        {typeof children === 'function' ? children({ id: cid, 'aria-invalid': erro ? 'true' : undefined, 'aria-describedby': descritos.length ? descritos.join(' ') : undefined }) : children}
       </div>
       {dica ? <span className="ms-campo__dica" id={cid + '-desc'}>{dica}</span> : null}
       {erro ? <span className="ms-campo__erro" role="alert" id={cid + '-erro'}><Icon n="alerta" s={16} />{erro}</span> : null}

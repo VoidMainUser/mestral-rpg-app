@@ -46,6 +46,7 @@ const MENSAGENS = {
   internal_error: 'Erro inesperado no servidor. Tente de novo.',
   catalog_unavailable: 'Não consegui carregar o catálogo agora.',
   invalid_credentials: 'E-mail ou senha não conferem. Confira e tente de novo.',
+  tempo_esgotado: 'O servidor demorou para responder. Tente de novo em instantes.',
   offline: 'Sem conexão com o servidor.',
   email_not_verified: 'Falta confirmar seu e-mail.',
   link_invalid: 'Este link não vale mais. Peça um novo link.',

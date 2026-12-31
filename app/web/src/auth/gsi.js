@@ -58,9 +58,17 @@ export async function obterClientIdGoogle() {
   }
 }
 
+/* Lê o tipo da notificação de `prompt` do GIS (`{ moment: { type } }`, ou `{ type }` em stubs). */
+export function tipoNotificacaoGoogle(notificacao) {
+  if (!notificacao || typeof notificacao !== 'object') return ''
+  const momento = notificacao.moment && typeof notificacao.moment === 'object' ? notificacao.moment : notificacao
+  return typeof momento.type === 'string' ? momento.type : ''
+}
+
 /* Fluxo completo: carrega o GIS, inicializa com o client_id e abre o prompt.
-   `onCredential(credential)` recebe o ID token (JWT) para POST /api/auth/google. */
-export async function iniciarGoogle({ onCredential }) {
+   `onCredential(credential)` recebe o ID token (JWT) para POST /api/auth/google.
+   `onCancel(tipo)` avisa dispensa/cancelamento (ex.: `cancel`) para destravar o botão. */
+export async function iniciarGoogle({ onCredential, onCancel }) {
   const clientId = await obterClientIdGoogle()
   if (!clientId) throw new Error('gis_sem_client_id')
   const id = await carregarGis()
@@ -74,5 +82,9 @@ export async function iniciarGoogle({ onCredential }) {
       if (typeof credencial === 'string' && credencial.length > 0) onCredential(credencial)
     },
   })
-  id.prompt(() => { /* notificação de dispensa: nada a fazer (o usuário segue no formulário) */ })
+  id.prompt((notificacao) => {
+    const tipo = tipoNotificacaoGoogle(notificacao)
+    if (!tipo) return
+    if (typeof onCancel === 'function') onCancel(tipo)
+  })
 }

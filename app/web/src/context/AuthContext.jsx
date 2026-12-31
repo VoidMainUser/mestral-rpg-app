@@ -8,6 +8,37 @@ import { useToast } from '../components/ui.jsx'
 const AuthCtx = createContext(null)
 const SEM_PROVEDORES = Object.freeze({ google: false, email: false })
 
+/* LA-15/AX-14: teto de 10 s no boot (e na recarga de campanhas) — nunca spinner infinito. */
+export const TETO_BOOT_MS = 10_000
+
+function erroTempoEsgotado() {
+  const e = new Error('O servidor demorou para responder. Tente de novo em instantes.')
+  e.name = 'TimeoutError'
+  e.code = 'tempo_esgotado'
+  return e
+}
+
+function normalizarErroDeTempo(err) {
+  return err && err.name === 'AbortError' ? erroTempoEsgotado() : err
+}
+
+/* Executa `fn(signal)` com AbortController + timer de 10 s; ao estourar, aborta e rejeita
+   com erro `tempo_esgotado` (tratado como erro de boot / falha da ação). */
+export function comTeto(ms, fn) {
+  const ctrl = new AbortController()
+  let timer = null
+  const prazo = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      try { ctrl.abort() } catch { /* ignora */ }
+      reject(erroTempoEsgotado())
+    }, ms)
+  })
+  return Promise.race([
+    Promise.resolve().then(() => fn(ctrl.signal)),
+    prazo,
+  ]).catch((err) => { throw normalizarErroDeTempo(err) }).finally(() => clearTimeout(timer))
+}
+
 function navOnline() {
   return typeof navigator === 'undefined' || navigator.onLine !== false
 }
@@ -21,7 +52,7 @@ function provedores(st) {
 }
 
 export function AuthProvider({ children }) {
-  const [estado, setEstado] = useState({ carregando: true, setupRequired: false, user: null, campanhas: [], erro: null, offlineBoot: false, providers: SEM_PROVEDORES })
+  const [estado, setEstado] = useState({ carregando: true, setupRequired: false, user: null, campanhas: [], erro: null, offlineBoot: false, providers: SEM_PROVEDORES, sessaoExpirada: false })
   const [online, setOnline] = useState(navOnline)
   const ref = useRef(estado)
   ref.current = estado
@@ -38,7 +69,7 @@ export function AuthProvider({ children }) {
 
   const carregarCampanhas = useCallback(async () => {
     try {
-      const data = await get('/api/campaigns')
+      const data = await comTeto(TETO_BOOT_MS, (signal) => get('/api/campaigns', { signal }))
       const campanhas = data.campaigns || []
       const atual = ref.current
       guardarSessaoLocal({ setupRequired: atual.setupRequired, user: atual.user, campanhas })
@@ -52,22 +83,29 @@ export function AuthProvider({ children }) {
 
   const iniciar = useCallback(async () => {
     try {
-      const st = await get('/api/auth/status', { noAuthRedirect: true })
-      let user = null
-      let campanhas = []
-      if (!st.setupRequired) {
-        try {
-          const me = await get('/api/auth/me', { noAuthRedirect: true })
-          user = me.user
-          const cs = await get('/api/campaigns', { noAuthRedirect: true })
-          campanhas = cs.campaigns || []
-        } catch (err) {
-          if (err.status !== 401) throw err
+      /* U7-A3: se este aparelho tinha sessão guardada e o /me responde 401, a sessão EXPIROU
+         (não é visitante anônimo) — o guard de rota deve levar motivo=sessao. */
+      const salvoAntes = lerSessaoLocal()
+      let expirada = false
+      await comTeto(TETO_BOOT_MS, async (signal) => {
+        const st = await get('/api/auth/status', { noAuthRedirect: true, signal })
+        let user = null
+        let campanhas = []
+        if (!st.setupRequired) {
+          try {
+            const me = await get('/api/auth/me', { noAuthRedirect: true, signal })
+            user = me.user
+            const cs = await get('/api/campaigns', { noAuthRedirect: true, signal })
+            campanhas = cs.campaigns || []
+          } catch (err) {
+            if (err.status !== 401) throw err
+            if (salvoAntes && salvoAntes.user) expirada = true
+          }
         }
-      }
-      const providers = provedores(st)
-      guardarSessaoLocal({ setupRequired: !!st.setupRequired, user, campanhas })
-      setEstado({ carregando: false, setupRequired: !!st.setupRequired, user, campanhas, erro: null, offlineBoot: false, providers })
+        const providers = provedores(st)
+        guardarSessaoLocal({ setupRequired: !!st.setupRequired, user, campanhas })
+        setEstado({ carregando: false, setupRequired: !!st.setupRequired, user, campanhas, erro: null, offlineBoot: false, providers, sessaoExpirada: expirada })
+      })
     } catch (err) {
       /* BETA-J5-02: erro de rede no boot NÃO é «mesa não configurada». Sem rede, reabre a
          última sessão conhecida deste aparelho (a mesa lê o cache e avisa que está offline). */
@@ -80,7 +118,7 @@ export function AuthProvider({ children }) {
         setEstado((s) => ({ ...s, carregando: false, setupRequired: false, user: null, campanhas: [], erro: err, offlineBoot: true }))
         return
       }
-      setEstado((s) => ({ ...s, carregando: false, setupRequired: false, user: null, campanhas: [], erro: err, offlineBoot: false }))
+      setEstado((s) => ({ ...s, carregando: false, setupRequired: false, user: null, campanhas: [], erro: err, offlineBoot: false, sessaoExpirada: false }))
     }
   }, [])
 
@@ -99,7 +137,7 @@ export function AuthProvider({ children }) {
   }, [iniciar])
 
   const entrar = useCallback(async (user) => {
-    setEstado((s) => ({ ...s, setupRequired: false, user, erro: null, offlineBoot: false }))
+    setEstado((s) => ({ ...s, setupRequired: false, user, erro: null, offlineBoot: false, sessaoExpirada: false }))
     // carrega as campanhas antes de navegar: o guard depende do papel em cada campanha
     try {
       const data = await get('/api/campaigns', { noAuthRedirect: true })
@@ -120,7 +158,7 @@ export function AuthProvider({ children }) {
       try { perdidos = lerFila(u.id).length } catch { perdidos = 0 }
       limparLocal(u.id)
       const p = window.location.pathname
-      setEstado((s) => ({ ...s, user: null, campanhas: [] }))
+      setEstado((s) => ({ ...s, user: null, campanhas: [], sessaoExpirada: true }))
       if (p !== '/entrar') {
         const voltar = p + window.location.search
         let destino = '/entrar?motivo=sessao&voltar=' + encodeURIComponent(voltar)
@@ -146,7 +184,7 @@ export function AuthProvider({ children }) {
     await api('/api/auth/logout', { method: 'POST', noAuthRedirect: true })
     limparLocal(uid)
     try { limparSessaoLocal() } catch { /* ignora */ }
-    setEstado((s) => ({ ...s, user: null, campanhas: [], offlineBoot: false }))
+    setEstado((s) => ({ ...s, user: null, campanhas: [], offlineBoot: false, sessaoExpirada: false }))
   }, [limparLocal])
 
   /* Exclusão da própria conta: o servidor já limpou o cookie; esquece a sessão local sem chamar logout. */
@@ -154,7 +192,7 @@ export function AuthProvider({ children }) {
     const uid = ref.current.user?.id
     limparLocal(uid)
     try { limparSessaoLocal() } catch { /* ignora */ }
-    setEstado((s) => ({ ...s, setupRequired: false, user: null, campanhas: [], erro: null, offlineBoot: false }))
+    setEstado((s) => ({ ...s, setupRequired: false, user: null, campanhas: [], erro: null, offlineBoot: false, sessaoExpirada: false }))
   }, [limparLocal])
 
   const valor = useMemo(() => ({

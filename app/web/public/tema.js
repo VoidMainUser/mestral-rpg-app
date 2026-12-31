@@ -5,6 +5,11 @@
   try {
     if (localStorage.getItem('mestral.tema') === 'claro') {
       document.documentElement.setAttribute('data-tema', 'claro');
+      /* LA-16: o meta theme-color também acompanha o tema ANTES do paint (#12100d ↔ #ece3d0). */
+      try {
+        var metaTema = document.querySelector('meta[name="theme-color"]');
+        if (metaTema) metaTema.setAttribute('content', '#ece3d0');
+      } catch (e2) { /* ignora */ }
     }
   } catch (e) { /* ignora */ }
   var jaVisto = false;

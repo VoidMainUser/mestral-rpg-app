@@ -148,7 +148,14 @@ export function checarAcesso(r, ctx) {
 
   if (PUBLICAS.includes(r.nome)) return null
 
-  if (!user) return { para: '/entrar?voltar=' + encodeURIComponent(caminho || '/') }
+  if (!user) {
+    /* U7-A3: sessão expirada detectada no boot (havia sessão guardada e o /me deu 401)
+       leva o mesmo caminho do 401 — motivo=sessao + voltar sanitizado. Visitante sem
+       sessão nenhuma segue sem motivo (contrato §4.5). */
+    const seguro = voltarSeguro(caminho) || '/campanhas'
+    const motivo = ctx.sessaoExpirada ? 'motivo=sessao&' : ''
+    return { para: '/entrar?' + motivo + 'voltar=' + encodeURIComponent(seguro) }
+  }
   if (r.nome === 'campanhas' || r.nome === 'importar') return null
   if (r.nome === 'conta' || r.nome === 'conta-definir-senha' || r.nome === 'conta-excluir' || r.nome === 'trocar-senha') return null
   if (r.nome === 'campanha-shell') {

@@ -144,9 +144,10 @@ export function App() {
     return checarAcesso(rota, {
       setupRequired: auth.setupRequired,
       user: auth.user,
+      sessaoExpirada: !!auth.sessaoExpirada,
       campanhas: (auth.campanhas || []).map((c) => ({ id: c.id, role: c.role, status: c.status })),
     })
-  }, [rota, auth.carregando, auth.setupRequired, auth.user, auth.campanhas])
+  }, [rota, auth.carregando, auth.setupRequired, auth.user, auth.campanhas, auth.sessaoExpirada])
 
   useEffect(() => {
     if (!red) return

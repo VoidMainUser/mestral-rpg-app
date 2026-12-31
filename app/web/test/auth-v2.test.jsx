@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, waitFor, act, fireEvent } from '@testing-library/react'
+import { render, screen, waitFor, act, fireEvent, cleanup } from '@testing-library/react'
 import { ToastProvider } from '../src/components/ui.jsx'
 import { AuthProvider } from '../src/context/AuthContext.jsx'
 import { Entrar, CriarConta, EsqueciSenha, RedefinirSenha } from '../src/screens/Auth.jsx'
@@ -145,6 +145,31 @@ describe('Criar conta / Esqueci / Redefinir', () => {
     fireEvent.change(screen.getByLabelText('Nova senha'), { target: { value: 'frase-nova-123' } })
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Salvar nova senha' })) })
     expect(await screen.findByRole('heading', { name: 'Este link não vale mais' })).toBeTruthy()
+  })
+
+  /* U7-A1 — token lixo/curto: «não vale mais» ANTES de digitar (sem campo de senha). */
+  it('Redefinir com token de formato inválido mostra «Este link não vale mais» sem o formulário', async () => {
+    stubBoot()
+    await montar(<RedefinirSenha query={{ token: 'lixo123' }} />)
+    expect(screen.getByRole('heading', { name: 'Este link não vale mais' })).toBeTruthy()
+    expect(screen.queryByLabelText('Nova senha')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Pedir novo link' })).toBeTruthy()
+  })
+
+  /* U7-A1 — link já usado neste aparelho: reabrir mostra «não vale mais» sem formulário. */
+  it('Redefinir reaberto após sucesso mostra «Este link não vale mais» sem o formulário', async () => {
+    stubBoot((u) => (u === '/api/auth/reset-password' ? resposta(200, { status: 'password_changed' }) : null))
+    const token = 'y'.repeat(43)
+    await montar(<RedefinirSenha query={{ token }} />)
+    fireEvent.change(screen.getByLabelText('Nova senha'), { target: { value: 'frase-nova-123' } })
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Salvar nova senha' })) })
+    await waitFor(() => expect(window.location.pathname).toBe('/entrar'))
+    // reabre o mesmo link (F5/voltar)
+    window.history.replaceState(null, '', '/')
+    cleanup()
+    await montar(<RedefinirSenha query={{ token }} />)
+    expect(screen.getByRole('heading', { name: 'Este link não vale mais' })).toBeTruthy()
+    expect(screen.queryByLabelText('Nova senha')).toBeNull()
   })
 })
 

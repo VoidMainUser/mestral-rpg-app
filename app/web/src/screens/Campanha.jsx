@@ -52,11 +52,21 @@ function textoPersonagens(nomes) {
   if (nomes.length === 2) return 'Os personagens ' + nomes[0] + ' e ' + nomes[1] + ' ficam na mesa: você continua vendo as fichas e pode apagá-las em Ficha.'
   return 'Os personagens ' + nomes[0] + ', ' + nomes[1] + ' e mais ' + (nomes.length - 2) + ' ficam na mesa: você continua vendo as fichas e pode apagá-las em Ficha.'
 }
-function textoMeusPersonagens(nomes, prefixo) {
-  if (!nomes.length) return null
-  if (nomes.length === 1) return prefixo.replace('{lista}', nomes[0]).replace('{verbo}', 'ele').replace('{ex}', 'o').replace('{as}', 'a')
-  if (nomes.length === 2) return prefixo.replace('{lista}', nomes[0] + ' e ' + nomes[1]).replace('{verbo}', 'eles').replace('{ex}', 'os').replace('{as}', 'as')
-  return prefixo.replace('{lista}', nomes[0] + ', ' + nomes[1] + ' e mais ' + (nomes.length - 2)).replace('{verbo}', 'eles').replace('{ex}', 'os').replace('{as}', 'as')
+/* ux\21 §4 — frases completas por cardinalidade (nunca placeholders literais em tela). */
+export function textoMeusPersonagens(nomes) {
+  const n = nomes || []
+  if (!n.length) return null
+  if (n.length === 1) return 'Seu personagem ' + n[0] + ' fica na mesa — você não vai poder editá-lo; o mestre continua vendo a ficha e pode apagá-la.'
+  if (n.length === 2) return 'Seus personagens ' + n[0] + ' e ' + n[1] + ' ficam na mesa — você não vai poder editá-los; o mestre continua vendo as fichas e pode apagá-las.'
+  return 'Seus personagens ' + n[0] + ', ' + n[1] + ' e mais ' + (n.length - 2) + ' ficam na mesa — você não vai poder editá-los; o mestre continua vendo as fichas e pode apagá-las.'
+}
+
+/* Texto completo do bloco «Sair da campanha» do jogador (ux\21 03-copy §4). */
+export function textoJogadorSaindo(nomes) {
+  const meio = textoMeusPersonagens(nomes)
+  return 'Você deixa de ver esta mesa e de receber as mensagens dela. ' + (meio ? meio + ' ' : '') +
+    'As mensagens e rolagens que você já mandou ficam no feed. ' +
+    (meio ? 'Se voltar com um convite novo, usando a mesma conta, seus personagens voltam a ser seus.' : 'Para voltar, precisa de um convite novo.')
 }
 
 /* =====================================================================
@@ -72,6 +82,9 @@ export function Membros() {
   const [ocupado, setOcupado] = useState(false)
   const [sairDepois, setSairDepois] = useState(false)
   const h1Ref = useRef(null)
+  const gatilhoRef = useRef(null)
+  const btnSairRef = useRef(null)
+  const focoPendenteRef = useRef(false)
   const players = camp.membros.filter((m) => m.role === 'player')
   const c = camp.campanha
   const gm = camp.gm
@@ -85,10 +98,41 @@ export function Membros() {
     return () => clearTimeout(t)
   }, [status])
 
-  function abrir(tipo, alvo) {
+  function abrir(tipo, alvo, ev) {
+    gatilhoRef.current = ev && ev.currentTarget ? ev.currentTarget : null
+    focoPendenteRef.current = false
     setErro(''); setStatus(''); setSairDepois(false)
     setConf({ tipo, alvo })
   }
+
+  /* ux\21 decisão 5: Esc cancela a confirmação inline e devolve o foco ao botão que a abriu. */
+  function fecharConf() {
+    focoPendenteRef.current = true
+    setConf(null); setErro('')
+  }
+
+  function fecharSemFoco() {
+    focoPendenteRef.current = false
+    gatilhoRef.current = null
+    setConf(null)
+  }
+
+  useEffect(() => {
+    if (!conf) {
+      if (focoPendenteRef.current) {
+        focoPendenteRef.current = false
+        const el = gatilhoRef.current && document.contains(gatilhoRef.current) ? gatilhoRef.current : btnSairRef.current
+        gatilhoRef.current = null
+        try { el?.focus?.({ preventScroll: true }) } catch { /* ignora */ }
+      }
+      return undefined
+    }
+    const onKey = (ev) => {
+      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); fecharConf() }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [conf])
 
   async function confirmarRemover() {
     if (!conf || conf.tipo !== 'remover' || !conf.alvo) return
@@ -98,7 +142,7 @@ export function Membros() {
     setOcupado(true); setErro('')
     try {
       await del('/api/campaigns/' + camp.cid + '/members/' + alvo.userId)
-      setConf(null)
+      fecharSemFoco()
       await camp.recarregarCampanha()
       setStatus(alvo.name + ' não está mais na mesa.' + (nomes.length === 1 ? ' O personagem fica na mesa.' : nomes.length >= 2 ? ' Os personagens ficam na mesa.' : ''))
     } catch (err) {
@@ -117,7 +161,7 @@ export function Membros() {
     setOcupado(true); setErro('')
     try {
       const r = await post('/api/campaigns/' + camp.cid + '/transfer-gm', { toUserId: alvo.userId, leave: sairDepois })
-      setConf(null)
+      fecharSemFoco()
       await auth.carregarCampanhas().catch(() => {})
       if (sairDepois) {
         toast('Você transferiu a mesa para ' + alvo.name + ' e saiu.', { tipo: 'sucesso' })
@@ -142,17 +186,17 @@ export function Membros() {
     setOcupado(true); setErro('')
     try {
       await del('/api/campaigns/' + camp.cid + '/memberships/me')
-      setConf(null)
+      fecharSemFoco()
       await auth.carregarCampanhas().catch(() => {})
       toast('Você saiu de «' + (c?.name || '') + '».', { tipo: 'info' })
       navegar('/campanhas', { substituir: true })
     } catch (err) {
       if (err.code === 'gm_must_transfer') {
-        setConf(null)
+        fecharSemFoco()
         await camp.recarregarCampanha()
         setErro('Agora você é o mestre desta mesa. Para sair, transfira o papel de mestre para outra pessoa.')
       } else if (err.status === 404) {
-        setConf(null)
+        fecharSemFoco()
         await auth.carregarCampanhas().catch(() => {})
         toast('Você já não está nesta mesa.', { tipo: 'info' })
         navegar('/campanhas', { substituir: true })
@@ -175,9 +219,7 @@ export function Membros() {
   }
 
   const meusNomes = nomesPersonagens(camp.personagens.filter((f) => f.ownerUserId === camp.uid))
-  const textoJogador = meusNomes.length
-    ? textoMeusPersonagens(meusNomes, 'Você deixa de ver esta mesa e de receber as mensagens dela. Seu personagem {lista} fica na mesa — você não vai poder editá-{verbo}; o mestre continua vendo {as} fichas e pode apagá-{as}. As mensagens e rolagens que você já mandou ficam no feed. Se voltar com um convite novo, usando a mesma conta, seus personagens voltam a ser seus.')
-    : 'Você deixa de ver esta mesa e de receber as mensagens dela. As mensagens e rolagens que você já mandou ficam no feed. Para voltar, precisa de um convite novo.'
+  const textoJogador = textoJogadorSaindo(meusNomes)
 
   return (
     <CampaignShell aba="campanha">
@@ -218,8 +260,8 @@ export function Membros() {
                 {ehgm ? <Selo tipo="ms-selo--neutro">Mestre</Selo> : null}
                 {gm && !ehgm ? (
                   <>
-                    <button type="button" className="ms-btn ms-btn--secundario" aria-label={'Transferir mestre para ' + m.name} onClick={() => abrir('transferir', m)} disabled={ocupado || semRede}>Transferir mestre</button>
-                    <button type="button" className="ms-btn ms-btn--destrutivo" aria-label={'Remover ' + m.name + ' da mesa'} onClick={() => abrir('remover', m)} disabled={ocupado || semRede}>Remover</button>
+                    <button type="button" className="ms-btn ms-btn--secundario" aria-label={'Transferir mestre para ' + m.name} onClick={(e) => abrir('transferir', m, e)} disabled={ocupado || semRede}>Transferir mestre</button>
+                    <button type="button" className="ms-btn ms-btn--destrutivo" aria-label={'Remover ' + m.name + ' da mesa'} onClick={(e) => abrir('remover', m, e)} disabled={ocupado || semRede}>Remover</button>
                   </>
                 ) : null}
               </span>
@@ -237,7 +279,7 @@ export function Membros() {
           <p className="ap-p">Para voltar, só com um convite novo.</p>
           {erro ? <AlertaAuth tipo="erro" texto={erro} foco={false} /> : null}
           <div className="ms-confirmar__acoes">
-            <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" autoFocus onClick={() => { setConf(null); setErro('') }}>Cancelar</button>
+            <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" autoFocus onClick={fecharConf}>Cancelar</button>
             <button type="button" className="ms-btn ms-btn--destrutivo ms-btn--48" onClick={confirmarRemover} disabled={ocupado || semRede}>{ocupado ? 'Removendo…' : 'Remover da mesa'}</button>
           </div>
         </div>
@@ -255,7 +297,7 @@ export function Membros() {
           </label>
           {erro ? <AlertaAuth tipo="erro" texto={erro} foco={false} /> : null}
           <div className="ms-confirmar__acoes">
-            <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" autoFocus onClick={() => { setConf(null); setErro('') }}>Cancelar</button>
+            <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" autoFocus onClick={fecharConf}>Cancelar</button>
             <button type="button" className="ms-btn ms-btn--primario ms-btn--48" onClick={confirmarTransferir} disabled={ocupado || semRede}>{ocupado ? 'Transferindo…' : 'Transferir mestre'}</button>
           </div>
         </div>
@@ -286,12 +328,12 @@ export function Membros() {
               <p className="ap-p">{textoJogador}</p>
               <p className="ap-p">Para voltar, precisa de um convite novo — se voltar com a mesma conta, seus personagens voltam a ser seus.</p>
               <div className="ms-confirmar__acoes">
-                <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" autoFocus onClick={() => { setConf(null); setErro('') }}>Cancelar</button>
+                <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" autoFocus onClick={fecharConf}>Cancelar</button>
                 <button type="button" className="ms-btn ms-btn--destrutivo ms-btn--48" onClick={confirmarSair} disabled={ocupado || semRede}>{ocupado ? 'Saindo…' : 'Sair da campanha'}</button>
               </div>
             </div>
           ) : (
-            <button type="button" className="ms-btn ms-btn--destrutivo ms-btn--48" onClick={() => abrir('sair', null)} disabled={ocupado || semRede}>Sair da campanha</button>
+            <button type="button" className="ms-btn ms-btn--destrutivo ms-btn--48" ref={btnSairRef} onClick={(e) => abrir('sair', null, e)} disabled={ocupado || semRede}>Sair da campanha</button>
           )}
         </section>
       )}
@@ -321,6 +363,8 @@ export function Convites() {
   const [agora, setAgora] = useState(() => Date.now())
   const emailRef = useRef(null)
   const linhaRefs = useRef({})
+  const revogarRef = useRef(null)
+  const focoRevogarRef = useRef(false)
   const { dados, carregando, erro: erroLista, recarregar } = useRecurso(async () => {
     try {
       const d = await get('/api/campaigns/' + camp.cid + '/invites')
@@ -346,6 +390,28 @@ export function Convites() {
     const t = setTimeout(() => setAvisoLista(null), 8000)
     return () => clearTimeout(t)
   }, [avisoLista])
+
+  /* ux\21 decisão 5 / ux\17: Esc cancela a confirmação inline de revogar e devolve o foco ao botão. */
+  useEffect(() => {
+    if (!confirmarRevogar) {
+      if (focoRevogarRef.current) {
+        focoRevogarRef.current = false
+        const el = revogarRef.current
+        revogarRef.current = null
+        if (el && document.contains(el)) { try { el.focus?.({ preventScroll: true }) } catch { /* ignora */ } }
+      }
+      return undefined
+    }
+    const onKey = (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault(); ev.stopPropagation()
+        focoRevogarRef.current = true
+        setConfirmarRevogar(null)
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [confirmarRevogar])
 
   function limparAvisos() { setErroForm(null); setErroAcao(null); setAvisoLista(null) }
 
@@ -408,12 +474,26 @@ export function Convites() {
     } finally { setAcaoOcupada(null) }
   }
 
+  function abrirRevogar(inv, ev) {
+    limparAvisos()
+    revogarRef.current = ev && ev.currentTarget ? ev.currentTarget : null
+    focoRevogarRef.current = false
+    setConfirmarRevogar(inv)
+  }
+
+  function fecharRevogar() {
+    focoRevogarRef.current = true
+    setConfirmarRevogar(null)
+  }
+
   async function revogar(inv) {
     limparAvisos()
     if (!camp.onlineParaEscrita) { setErroAcao('Revogar precisa de conexão. O convite continua valendo.'); return }
     setAcaoOcupada('revogar:' + inv.id)
     try {
       await del('/api/campaigns/' + camp.cid + '/invites/' + inv.id)
+      focoRevogarRef.current = false
+      revogarRef.current = null
       setConfirmarRevogar(null)
       setAvisoLista('Convite revogado.')
       recarregar()
@@ -562,7 +642,7 @@ export function Convites() {
                           >
                             {busyResend ? 'Reenviando…' : cd > 0 ? 'Reenviar em ' + relogio(cd) : 'Reenviar'}
                           </button>
-                          <button type="button" className="ms-btn ms-btn--destrutivo" aria-label={'Revogar convite para ' + inv.email} onClick={() => { limparAvisos(); setConfirmarRevogar(inv) }} disabled={busyRevoke || !camp.onlineParaEscrita}>Revogar</button>
+                          <button type="button" className="ms-btn ms-btn--destrutivo" aria-label={'Revogar convite para ' + inv.email} onClick={(e) => abrirRevogar(inv, e)} disabled={busyRevoke || !camp.onlineParaEscrita}>Revogar</button>
                         </>
                       ) : null}
                       {!pendente && st !== 'legacy_link_only' && inv.email ? (
@@ -573,7 +653,7 @@ export function Convites() {
                       <div className="ms-confirmar ms-confirmar--linha" role="group" aria-label="Revogar convite">
                         <p className="ap-p">Revogar este convite? O link enviado por e-mail deixa de funcionar.</p>
                         <div className="ms-confirmar__acoes">
-                          <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" autoFocus onClick={() => setConfirmarRevogar(null)}>Cancelar</button>
+                          <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" autoFocus onClick={fecharRevogar}>Cancelar</button>
                           <button type="button" className="ms-btn ms-btn--destrutivo ms-btn--48" onClick={() => revogar(inv)} disabled={busyRevoke}>{busyRevoke ? 'Revogando…' : 'Revogar convite'}</button>
                         </div>
                       </div>
