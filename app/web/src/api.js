@@ -50,6 +50,8 @@ const MENSAGENS = {
   offline: 'Sem conexão com o servidor.',
   email_not_verified: 'Falta confirmar seu e-mail.',
   link_invalid: 'Este link não vale mais. Peça um novo link.',
+  reauth_required: 'Confirme que é você para continuar.',
+  invite_email_mismatch: 'Este convite foi enviado para outro e-mail.',
   google_token_invalid: 'Não consegui concluir o acesso pelo Google. Tente de novo ou entre com e-mail e senha.',
   google_email_unverified: 'Sua conta do Google não tem e-mail verificado. Verifique no Google e tente de novo, ou entre com e-mail e senha.',
   google_unavailable: 'O acesso pelo Google está indisponível agora. Entre com e-mail e senha.',

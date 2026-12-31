@@ -39,24 +39,27 @@ test.describe('convites por e-mail', () => {
     await expect(page.getByRole('heading', { name: /não vale mais/i }).first()).toBeVisible({ timeout: 15_000 })
   })
 
-  test('aceite logado de outra conta entra na mesa (/join)', async ({ visitorPage, request, state }) => {
+  test('aceite logado com OUTRO e-mail recebe 403 invite_email_mismatch (SA3-02)', async ({ visitorPage, request, state }) => {
     test.skip(!state.visitor?.cookie, 'visitante não semeado — ver global-setup')
     const email = `join-${Date.now()}@e2e.local`
     const { path } = await convidarPorEmail(request, state, state.campaignId, email)
     await gotoRetry(visitorPage, path, {})
     await dismissSplash(visitorPage)
-    // No 2º projeto (mobile) o visitante já entrou na Mesa E2E no projeto desktop:
-    // nesse caso a prévia mostra «Você já está nesta mesa» (já membro) — os dois caminhos valem.
+    // FIX-SUI/SA3-02: o convite é do e-mail X; a sessão do visitante é outro e-mail →
+    // o `/join` responde 403 e a tela explica como entrar com a conta certa.
     const jaMembro = visitorPage.getByRole('heading', { name: 'Você já está nesta mesa' })
-    const entrar = visitorPage.getByRole('button', { name: /Entrar nesta mesa/ })
-    await expect(jaMembro.or(entrar)).toBeVisible({ timeout: 15_000 })
-    if (await entrar.isVisible().catch(() => false)) await entrar.click()
-    else await visitorPage.getByRole('link', { name: 'Ir para a mesa' }).click()
-    await expect(visitorPage.getByRole('log', { name: /Feed da mesa/ })).toBeVisible({ timeout: 20_000 })
-    await expect(visitorPage).toHaveURL(new RegExp(`/c/${state.campaignId}/mesa`))
+    const convidado = visitorPage.getByRole('heading', { name: /Você foi convidado para/ })
+    await expect(convidado.or(jaMembro)).toBeVisible({ timeout: 15_000 })
+    if (await convidado.isVisible().catch(() => false)) {
+      await expect(visitorPage.getByText('Este convite foi enviado para', { exact: false }).first()).toBeVisible()
+      await visitorPage.getByRole('button', { name: /Entrar nesta mesa/ }).click()
+      await expect(visitorPage.getByText('Este convite foi enviado para outro e-mail. Saia e entre com a conta do e-mail convidado para entrar nesta mesa.')).toBeVisible({ timeout: 15_000 })
+      await expect(visitorPage.getByRole('button', { name: 'Sair e usar outra conta' })).toBeVisible()
+      await expect(visitorPage).not.toHaveURL(new RegExp(`/c/${state.campaignId}/mesa`))
+    }
   })
 
-  test('aceite com conta nova a partir do link cai direto na Mesa', async ({ request, state, browser }) => {
+  test('aceite com conta nova a partir do link avisa «Confirme seu e-mail» (conta pendente) e confirma pelo link', async ({ request, state, browser }) => {
     const email = `novo-${Date.now()}@e2e.local`
     const { path } = await convidarPorEmail(request, state, state.campaignId, email)
     const ctx = await browser.newContext({ baseURL: state.baseURL, serviceWorkers: 'block' })
@@ -69,8 +72,26 @@ test.describe('convites por e-mail', () => {
     await p.getByLabel(/E-mail/).fill(email)
     await p.getByLabel(/Senha/).first().fill('senha-novo-e2e-123')
     await p.getByRole('button', { name: /Aceitar convite e entrar/ }).click()
-    await expect(p.getByRole('log', { name: /Feed da mesa/ })).toBeVisible({ timeout: 20_000 })
-    await expect(p).toHaveURL(new RegExp(`/c/${state.campaignId}/mesa`))
+    // FIX-SUI/SA3-01: convite COM e-mail cria conta PENDENTE → não cai direto na Mesa
+    await expect(p.getByRole('heading', { name: 'Confirme seu e-mail' })).toBeVisible({ timeout: 20_000 })
+    await expect(p.getByText(/Sua conta fica pendente até você confirmar o e-mail/)).toBeVisible()
+    await expect(p.getByText(/defina a sua senha em «Sua conta» → «Definir senha»/)).toBeVisible()
+    await expect(p).not.toHaveURL(new RegExp(`/c/${state.campaignId}/mesa`))
+    // o link do e-mail confirma MESMO com a sessão aberta (o router antes mandava a /campanhas)
+    const mail = await esperarMail(request, state, { to: email, template: 'verify_email' })
+    await gotoRetry(p, mail.path, {})
+    await dismissSplash(p)
+    await expect(p.getByRole('heading', { name: 'E-mail confirmado' })).toBeVisible({ timeout: 20_000 })
+    // SA-01: confirmar conta pendente zera a senha do aceite → a tela orienta definir a senha
+    await expect(p.getByRole('button', { name: 'Definir senha' })).toBeVisible()
+    await p.getByRole('button', { name: 'Definir senha' }).click()
+    await expect(p.getByRole('heading', { name: 'Definir senha' })).toBeVisible({ timeout: 15_000 })
+    await expect(p.getByRole('button', { name: 'Enviar link para criar a senha' })).toBeVisible()
+    // segue para Minhas campanhas: a mesa do convite já está na conta
+    await gotoRetry(p, '/campanhas', {})
+    await dismissSplash(p)
+    await expect(p.getByRole('heading', { name: 'Minhas campanhas' })).toBeVisible({ timeout: 15_000 })
+    await expect(p.getByText(state.campaignName).first()).toBeVisible()
     await ctx.close()
   })
 })

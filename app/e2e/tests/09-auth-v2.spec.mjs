@@ -30,13 +30,16 @@ test.describe('auth v2 — cadastro, confirmação e recuperação', () => {
     await gotoRetry(page, mail.path, {})
     await dismissSplash(page)
     await expect(page.getByRole('heading', { name: 'E-mail confirmado' })).toBeVisible({ timeout: 20_000 })
-    await page.getByRole('button', { name: 'Continuar' }).click()
-    await expect(page.getByRole('heading', { name: 'Minhas campanhas' })).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByText('Nenhuma campanha ainda')).toBeVisible()
+    // FIX-SUI/SA-01: a confirmação zera a senha do cadastro → a tela orienta «Definir senha»
+    // e o login com a senha antiga não entra mais (a pessoa cria a senha pelo link do e-mail).
+    await expect(page.getByRole('button', { name: 'Continuar para o Mestral' })).toBeVisible()
+    await page.getByRole('button', { name: 'Definir senha' }).click()
+    await expect(page.getByRole('heading', { name: 'Definir senha' })).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('button', { name: 'Enviar link para criar a senha' })).toBeVisible()
 
-    // sai e entra com a senha nova (login real pela UI)
     await gotoRetry(page, '/conta', {})
     await dismissSplash(page)
+    await expect(page.getByText('Sua conta ainda não tem senha.')).toBeVisible({ timeout: 15_000 })
     await page.getByRole('button', { name: /^Sair$/ }).click()
     await expect(page).toHaveURL(/\/entrar\?motivo=saiu/, { timeout: 15_000 })
     await dismissSplash(page)
@@ -44,7 +47,7 @@ test.describe('auth v2 — cadastro, confirmação e recuperação', () => {
     await page.getByLabel('E-mail').fill(email)
     await page.getByLabel('Senha', { exact: true }).fill(senha)
     await page.getByRole('button', { name: /^Entrar$/ }).click()
-    await expect(page.getByRole('heading', { name: 'Minhas campanhas' })).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByText('E-mail ou senha não conferem. Confira e tente de novo.')).toBeVisible({ timeout: 15_000 })
     await ctx.close()
   })
 
@@ -181,11 +184,18 @@ test.describe('auth v2 — cadastro, confirmação e recuperação', () => {
     await expect(page.getByLabel('Nova senha')).toHaveCount(0)
   })
 
-  test('cadastro de e-mail que já tem conta é uniforme (mesma tela; e-mail existing_account sem link de ativação)', async ({ browser, request, state }) => {
+  test('cadastro de e-mail que já tem conta é uniforme (mesma tela; e-mail existing_account sem link de ativação)', async ({ browser, request, state }, testInfo) => {
+    testInfo.setTimeout(180_000)
     const ctx = await novoCtx(browser, state)
     const page = await ctx.newPage()
     const existente = `existente-${Date.now()}@e2e.local`
+    const desde = Date.now()
     await criarContaVerificada(request, state, { email: existente, name: 'Ja Tem Conta' })
+    // FIX-S (SA3-01/REV10-01): o aceite emite um verify_email e o cooldown de 60 s
+    // por conta/e-mail responderia 429 ao `register` logo em seguida — espera o
+    // cooldown para exercitar a resposta uniforme 202.
+    const espera = Math.max(0, 62_000 - (Date.now() - desde))
+    if (espera > 0) await new Promise((r) => setTimeout(r, espera))
     const antes = await lerOutbox(request, state)
     await gotoRetry(page, '/criar-conta', {})
     await dismissSplash(page)

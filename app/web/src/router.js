@@ -143,6 +143,10 @@ export function checarAcesso(r, ctx) {
       const v = voltarSeguro(r.query.voltar)
       if (v) return { para: v }
     }
+    /* FIX-SUI/SA3-01: o aceite de convite por e-mail já abre sessão numa conta
+       PENDENTE — o link de confirmação precisa abrir mesmo com a sessão ativa
+       (antes caía em /campanhas e o token nunca era consumido). */
+    if (r.nome === 'confirmar-email' && typeof r.query?.token === 'string' && r.query.token.length > 0) return null
     return { para: '/campanhas' }
   }
 

@@ -71,7 +71,9 @@ test.describe('conta, membros, sessão e OG', () => {
       await p.getByLabel('E-mail').fill(email)
       await p.getByLabel('Senha', { exact: true }).fill('senha-memb-e2e-123')
       await p.getByRole('button', { name: 'Aceitar convite e entrar' }).click()
-      await expect(p).toHaveURL(new RegExp(`/c/${cid}/mesa`), { timeout: 20_000 })
+      // FIX-SUI/SA3-01: convite com e-mail nasce PENDENTE → tela «Confirme seu e-mail»
+      // (a sessão já vale para o resto; o cookie segue sendo o que importa aqui)
+      await expect(p.getByRole('heading', { name: 'Confirme seu e-mail' })).toBeVisible({ timeout: 20_000 })
       const cookies = await ctx.cookies()
       const sid = cookies.find((c) => c.name === 'mestral_sid')
       await ctx.close()
@@ -97,9 +99,12 @@ test.describe('conta, membros, sessão e OG', () => {
     await expect(gmPage.getByRole('button', { name: 'Remover Jogadora Nova da mesa' })).toHaveCount(0)
 
     // jogador (novo membro) sai da campanha: vê Membros sem sub-abas e «Sair da campanha»
-    const { path: path2 } = await convidarPorEmail(request, state, cid, conta.email)
+    // SA3-03: convidar o MESMO e-mail de novo para a mesma mesa em <60 s dá 429
+    // (cooldown persistido); a parte do jogador que sai usa uma conta nova.
+    const conta2 = await criarContaVerificada(request, state, { email: `memb-sai-${Date.now()}@e2e.local`, name: 'Jogador Que Sai' })
+    const { path: path2 } = await convidarPorEmail(request, state, cid, conta2.email)
     const ctx2 = await browser.newContext({ baseURL: state.baseURL, serviceWorkers: 'block', viewport: testInfo.project.use.viewport })
-    await ctx2.addCookies([{ name: 'mestral_sid', value: conta.cookie.split('=')[1], url: state.baseURL }])
+    await ctx2.addCookies([{ name: 'mestral_sid', value: conta2.cookie.split('=')[1], url: state.baseURL }])
     const p2 = await ctx2.newPage()
     await gotoRetry(p2, path2, {})
     await dismissSplash(p2)
@@ -107,7 +112,7 @@ test.describe('conta, membros, sessão e OG', () => {
     await expect(p2).toHaveURL(new RegExp(`/c/${cid}/mesa`), { timeout: 20_000 })
     // REV11-01: jogador com 1 personagem vê a frase completa (sem «editá-ele»/«{as}» literal)
     const ficha = await request.post(`${state.baseURL}/api/campaigns/${cid}/characters`, {
-      headers: { cookie: conta.cookie, 'content-type': 'application/json', origin: state.baseURL },
+      headers: { cookie: conta2.cookie, 'content-type': 'application/json', origin: state.baseURL },
       data: { name: 'Lira da Mesa', requestId: 'f-' + Date.now() },
     })
     expect(ficha.status(), await ficha.text()).toBe(201)
@@ -160,8 +165,18 @@ test.describe('conta, membros, sessão e OG', () => {
   })
 
   test('sessão expirada no boot: sessão revogada no servidor → guard leva motivo=sessao e avisa', async ({ browser, request, state }, testInfo) => {
-    const email = `expirada-${Date.now()}@e2e.local`
-    const conta = await criarContaVerificada(request, state, { email, name: 'Sessao Boot' })
+    /* SA-01/SA3-01: conta criada por aceite de convite fica PENDENTE (login por
+       senha dá 403 email_not_verified), então este fluxo de login usa uma sessão
+       nova do GM (conta verificada no setup) — revogar não afeta state.gm.cookie. */
+    const conta = await (async () => {
+      const r = await request.post(`${state.baseURL}/api/auth/login`, {
+        headers: { 'content-type': 'application/json', origin: state.baseURL },
+        data: { email: state.gm.email, password: state.gm.password },
+      })
+      expect(r.status(), await r.text()).toBe(200)
+      return { email: state.gm.email, password: state.gm.password, cookie: (r.headers()['set-cookie'] || '').split(';')[0] }
+    })()
+    const email = conta.email
     const ctx = await browser.newContext({ baseURL: state.baseURL, serviceWorkers: 'block', viewport: testInfo.project.use.viewport })
     await ctx.addCookies([{ name: 'mestral_sid', value: conta.cookie.split('=')[1], url: state.baseURL }])
     const page = await ctx.newPage()
@@ -186,8 +201,15 @@ test.describe('conta, membros, sessão e OG', () => {
   })
 
   test('sessão expirada: 401 → /entrar?motivo=sessao com aviso → login → volta à rota', async ({ browser, request, state }, testInfo) => {
-    const email = `exp-${Date.now()}@e2e.local`
-    const conta = await criarContaVerificada(request, state, { email, name: 'Sessao Expirada' })
+    /* SA-01/SA3-01: login por senha só vale para conta já verificada — usa uma
+       sessão nova do GM (verificada no setup) sem tocar em state.gm.cookie. */
+    const login = await request.post(`${state.baseURL}/api/auth/login`, {
+      headers: { 'content-type': 'application/json', origin: state.baseURL },
+      data: { email: state.gm.email, password: state.gm.password },
+    })
+    expect(login.status(), await login.text()).toBe(200)
+    const email = state.gm.email
+    const conta = { password: state.gm.password, cookie: (login.headers()['set-cookie'] || '').split(';')[0] }
     const ctx = await browser.newContext({ baseURL: state.baseURL, serviceWorkers: 'block', viewport: testInfo.project.use.viewport })
     await ctx.addCookies([{ name: 'mestral_sid', value: conta.cookie.split('=')[1], url: state.baseURL }])
     const page = await ctx.newPage()
@@ -215,7 +237,7 @@ test.describe('conta, membros, sessão e OG', () => {
     await expect(page.getByRole('heading', { name: 'Entrar na mesa' })).toBeVisible({ timeout: 15_000 })
     await expect(page.getByText('Sua sessão expirou.')).toHaveCount(0)
     await page.getByLabel('E-mail').fill(email)
-    await page.getByLabel('Senha', { exact: true }).fill('senha-e2e-nova-123')
+    await page.getByLabel('Senha', { exact: true }).fill(conta.password)
     await page.getByRole('button', { name: /^Entrar$/ }).click()
     await expect(page).toHaveURL(/\/campanhas/, { timeout: 15_000 })
     await ctx.close()

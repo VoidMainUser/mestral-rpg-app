@@ -101,7 +101,7 @@ const G_LOGO = (
   </svg>
 )
 
-export function BotaoGoogle({ onClick, ocupado, disabled, children = 'Continuar com o Google' }) {
+export function BotaoGoogle({ onClick, ocupado, disabled, rotulo = 'Continuar com o Google', children = rotulo }) {
   return (
     <button
       type="button"
@@ -109,7 +109,7 @@ export function BotaoGoogle({ onClick, ocupado, disabled, children = 'Continuar 
       onClick={onClick}
       disabled={disabled || ocupado}
       aria-busy={ocupado ? 'true' : undefined}
-      aria-label={ocupado ? undefined : 'Continuar com o Google'}
+      aria-label={ocupado ? undefined : rotulo}
     >
       {G_LOGO}
       {ocupado ? 'Abrindo o Google…' : children}

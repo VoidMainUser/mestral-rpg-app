@@ -65,21 +65,43 @@ export function tipoNotificacaoGoogle(notificacao) {
   return typeof momento.type === 'string' ? momento.type : ''
 }
 
+/* FIX-SUI/SA-04: nonce aleatório por tentativa (16..256 chars, o mesmo
+   intervalo do schema do servidor). Vai em `initialize({ nonce })` — o GIS
+   embute o valor no ID token — e precisa ser reenviado no corpo de
+   POST /api/auth/google (o servidor compara `token.nonce === body.nonce` e
+   rejeita com 401 google_token_invalid quando diverge ou falta). */
+export function novoNonce() {
+  try {
+    const bytes = new Uint8Array(24)
+    crypto.getRandomValues(bytes)
+    let bin = ''
+    for (const b of bytes) bin += String.fromCharCode(b)
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  } catch {
+    return 'n-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)
+  }
+}
+
 /* Fluxo completo: carrega o GIS, inicializa com o client_id e abre o prompt.
-   `onCredential(credential)` recebe o ID token (JWT) para POST /api/auth/google.
-   `onCancel(tipo)` avisa dispensa/cancelamento (ex.: `cancel`) para destravar o botão. */
-export async function iniciarGoogle({ onCredential, onCancel }) {
+   `onCredential(credential, nonce)` recebe o ID token (JWT) e o nonce desta
+   tentativa para POST /api/auth/google (ou para a reautenticação da conta).
+   `onCancel(tipo)` avisa dispensa/cancelamento (ex.: `cancel`) para destravar o botão.
+   Cada chamada gera um nonce novo → a credencial pedida ao GIS é nova a cada
+   ação sensível (login, definir senha, excluir conta). */
+export async function iniciarGoogle({ onCredential, onCancel, nonce }) {
   const clientId = await obterClientIdGoogle()
   if (!clientId) throw new Error('gis_sem_client_id')
   const id = await carregarGis()
+  const n = typeof nonce === 'string' && nonce.length >= 16 ? nonce : novoNonce()
   id.initialize({
     client_id: clientId,
     auto_select: false,
     cancel_on_tap_outside: true,
     ux_mode: 'popup',
+    nonce: n,
     callback: (resposta) => {
       const credencial = resposta && resposta.credential
-      if (typeof credencial === 'string' && credencial.length > 0) onCredential(credencial)
+      if (typeof credencial === 'string' && credencial.length > 0) onCredential(credencial, n)
     },
   })
   id.prompt((notificacao) => {

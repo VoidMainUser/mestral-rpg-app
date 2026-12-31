@@ -169,8 +169,11 @@ export async function convidarPorEmail(request, state, cid, email, requestId) {
   return { invite, token: m.token, path: m.path, mail: m.mail }
 }
 
-/** Cria conta verificada via convite por e-mail (não consome os buckets de
- *  register/verify do IP; o aceite nasce verificado e com senha). Devolve
+/** Cria conta via convite por e-mail (não consome os buckets de
+ *  register/verify do IP). Pós-FIX-S (SA3-01) o aceite nasce PENDENTE
+ *  (`email_verified_at = NULL`) com a senha informada — a sessão devolvida já
+ *  vale para o app e o login por senha só funciona depois de verificar o
+ *  e-mail (e a verificação zera a senha, SA-01). Devolve
  *  { email, password, name, cookie, id } e o cookie de sessão. */
 export async function criarContaVerificada(request, state, { email, password = 'senha-e2e-nova-123', name = 'Conta E2E' }) {
   const camp = await request.post(`${state.baseURL}/api/campaigns`, {

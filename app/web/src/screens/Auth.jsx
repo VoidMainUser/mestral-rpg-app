@@ -62,10 +62,10 @@ export function useGoogle({ voltar, destino, aoEntrar }) {
     const destravar = () => { if (!encerrado) { encerrado = true; setOcupado(false) } }
     try {
       await iniciarGoogle({
-        onCredential: async (credential) => {
+        onCredential: async (credential, nonce) => {
           setErro('')
           try {
-            const r = await post('/api/auth/google', { credential }, { noAuthRedirect: true })
+            const r = await post('/api/auth/google', { credential, nonce }, { noAuthRedirect: true })
             await auth.entrar(r.user)
             if (aoEntrar) { aoEntrar(r.user); return }
             toast('Bem-vindo, ' + r.user.name + '!', { tipo: 'sucesso' })
@@ -230,7 +230,7 @@ export function Entrar({ query }) {
       ) : null}
       {geral ? <AlertaAuth tipo="erro" titulo={geral.titulo} texto={geral.texto} /> : null}
       {naoVerificado ? (
-        <AlertaAuth tipo="aviso" tom="aviso" titulo="Falta confirmar seu e-mail" texto={'Enviamos um link para ' + naoVerificado.email + '. Abra o link para ativar a conta, ou peça outro.'}>
+        <AlertaAuth tipo="aviso" tom="aviso" titulo="Falta confirmar seu e-mail" texto={'Enviamos um link para ' + naoVerificado.email + '. Abra o link para ativar a conta, ou peça outro. Depois de confirmar, você define a sua senha.'}>
           <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={reenviarAtivacao} disabled={reenvio.ocupado} aria-busy={reenvio.ocupado ? 'true' : undefined}>
             {reenvio.ocupado ? 'Reenviando…' : 'Reenviar link de ativação'}
           </button>
@@ -535,6 +535,11 @@ export function ConfirmarEmail({ query }) {
     navegar(destinoPosLogin(voltar))
   }
 
+  async function definirSenha() {
+    if (estado.user) await auth.entrar(estado.user)
+    navegar('/conta/definir-senha')
+  }
+
   if (estado.fase === 'confirmando') {
     return (
       <AuthShell titulo="Confirmar e-mail">
@@ -556,6 +561,16 @@ export function ConfirmarEmail({ query }) {
   }
 
   if (estado.fase === 'ok') {
+    /* FIX-SUI/SA-01: confirmar uma conta pendente zera a senha escolhida antes
+       da verificação — a UI orienta a definir a senha antes de seguir. */
+    if (estado.user?.hasPassword === false) {
+      return (
+        <AuthShell titulo="E-mail confirmado" apoio="Sua conta está confirmada. Agora defina a sua senha para entrar com e-mail e senha.">
+          <button type="button" className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" onClick={definirSenha}>Definir senha</button>
+          <button type="button" className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" onClick={continuar}>Continuar para o Mestral</button>
+        </AuthShell>
+      )
+    }
     return (
       <AuthShell titulo="E-mail confirmado" apoio="Sua conta está pronta. Boas sessões de jogo.">
         <button type="button" className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" onClick={continuar}>Continuar</button>

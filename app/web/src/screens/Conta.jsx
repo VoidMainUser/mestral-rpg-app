@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from '../components/ui.jsx'
 import { Avatar, Icon, useToast } from '../components/ui.jsx'
-import { AuthShell, AlertaAuth, StatusBanner, CampoSenha, BotaoEnviar, CampoTexto, useEspera, mensagemRede } from '../components/auth.jsx'
+import { AuthShell, AlertaAuth, StatusBanner, CampoSenha, BotaoEnviar, CampoTexto, BotaoGoogle, useEspera, mensagemRede } from '../components/auth.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import { iniciarGoogle } from '../auth/gsi.js'
 import { get, post, del, mensagemErro } from '../api.js'
 import { lerFila, contarFila } from '../outbox.js'
 import { navegar } from '../router.js'
@@ -94,9 +95,14 @@ export function Conta() {
             <p className="ap-p">Para trocar a sua senha, confirme a atual e escolha a nova.</p>
             <div className="conta-acoes"><Link className="ms-btn ms-btn--secundario ms-btn--48" to="/trocar-senha">Trocar senha</Link></div>
           </>
-        ) : (
+        ) : u.hasGoogle ? (
           <>
             <p className="ap-p">Sua conta entra pelo Google e ainda não tem senha. Você pode criar uma para entrar também com e-mail e senha.</p>
+            <div className="conta-acoes"><Link className="ms-btn ms-btn--secundario ms-btn--48" to="/conta/definir-senha">Definir senha</Link></div>
+          </>
+        ) : (
+          <>
+            <p className="ap-p">Sua conta ainda não tem senha. Você pode criar uma pelo link que mandamos no seu e-mail.</p>
             <div className="conta-acoes"><Link className="ms-btn ms-btn--secundario ms-btn--48" to="/conta/definir-senha">Definir senha</Link></div>
           </>
         )}
@@ -142,7 +148,7 @@ export function Conta() {
 }
 
 /* =====================================================================
-   CM-02 · /conta/definir-senha — Definir senha (conta só-Google)
+   CM-02 · /conta/definir-senha — Definir senha (conta só-Google / sem senha)
    ===================================================================== */
 export function DefinirSenha() {
   const auth = useAuth()
@@ -153,27 +159,82 @@ export function DefinirSenha() {
   const [jaTem, setJaTem] = useState(u?.hasPassword === true)
   const [ocupado, setOcupado] = useState(false)
   const [espera, iniciarEspera] = useEspera()
+  /* FIX-SUI/SM-01: `POST /api/auth/set-password` agora exige reautenticação
+     (401 `reauth_required`). Conta com Google → ID token fresco do GIS
+     (`credential`, com nonce por tentativa, uso único). Conta sem Google
+     (ex.: convite por e-mail depois de confirmar o e-mail) → link de
+     confirmação por e-mail (o mesmo de «Esqueci minha senha»). */
+  const [credential, setCredential] = useState(null)
+  const [confirmando, setConfirmando] = useState(false)
+  const [erroGoogle, setErroGoogle] = useState('')
+  const [link, setLink] = useState({ ocupado: false, enviado: false, erro: '' })
   const ref = useRef(null)
 
   useEffect(() => { if (u?.hasPassword) setJaTem(true) }, [u?.hasPassword])
+
+  async function confirmarComGoogle() {
+    if (confirmando) return
+    setErroGoogle(''); setConfirmando(true)
+    let encerrado = false
+    const destravar = () => { if (!encerrado) { encerrado = true; setConfirmando(false) } }
+    try {
+      await iniciarGoogle({
+        onCredential: (cred) => { setCredential(cred); setGeral(null); setErroGoogle(''); destravar() },
+        onCancel: (tipo) => {
+          if (tipo === 'cancel') setErroGoogle('Você cancelou a confirmação pelo Google. Tente de novo.')
+          destravar()
+        },
+      })
+    } catch {
+      setErroGoogle('Não consegui abrir a confirmação pelo Google agora. Tente de novo.')
+      destravar()
+    }
+  }
+
+  async function enviarLink() {
+    if (link.ocupado || espera > 0) return
+    setLink({ ocupado: true, enviado: false, erro: '' })
+    try {
+      await post('/api/auth/forgot-password', { email: u.email }, { noAuthRedirect: true })
+      setLink({ ocupado: false, enviado: true, erro: '' })
+    } catch (err) {
+      let msg
+      if (err.status === 0) msg = 'Enviar o link precisa de conexão.'
+      else if (err.code === 'too_many_requests') { const n = err.retryAfter || 60; iniciarEspera(n); msg = 'Muitas tentativas. Aguarde ' + n + ' s e tente de novo.' }
+      else if (err.code === 'mail_unavailable') msg = 'Não consigo enviar e-mail agora. Tente mais tarde.'
+      else msg = 'Não consegui enviar o link agora. Tente de novo em instantes.'
+      setLink({ ocupado: false, enviado: false, erro: msg })
+    }
+  }
 
   async function enviar(ev) {
     ev.preventDefault()
     if (ocupado || espera > 0) return
     setGeral(null); setErro('')
+    if (!credential) { setGeral({ titulo: '', texto: 'Confirme com o Google antes de salvar a senha.' }); return }
     if (!nova) { setErro('Digite uma senha.'); (ref.current || {}).focus?.(); return }
     if (nova.length < 10) { setErro('A senha precisa de pelo menos 10 caracteres.'); (ref.current || {}).focus?.(); return }
     setOcupado(true)
     try {
-      const r = await post('/api/auth/set-password', { newPassword: nova }, { noAuthRedirect: true })
+      const r = await post('/api/auth/set-password', { newPassword: nova, credential }, { noAuthRedirect: true })
       if (r?.user) auth.definirUsuario(r.user)
       try { sessionStorage.setItem(CHAVE_AVISO_CONTA, 'Senha criada. Agora você também entra com e-mail e senha.') } catch { /* ignora */ }
       navegar('/conta', { substituir: true })
     } catch (err) {
       if (err.code === 'password_set') setJaTem(true)
-      else if (err.code === 'too_many_requests') { const n = err.retryAfter || 60; iniciarEspera(n); setGeral({ titulo: '', texto: 'Muitas tentativas. Aguarde ' + n + ' s e tente de novo.' }) }
-      else if (err.status === 0) setGeral({ titulo: '', texto: 'Definir senha precisa de conexão.' })
-      else setGeral({ titulo: 'Não foi possível salvar a senha', texto: 'Não consegui salvar a senha agora. Nada mudou. Tente de novo.' })
+      else if (err.code === 'reauth_required' || err.code === 'google_token_invalid') {
+        setCredential(null)
+        setGeral({ titulo: 'Confirme de novo com o Google', texto: 'Sua confirmação não vale mais (cada uma serve uma vez só). Nada mudou — confirme de novo para salvar a senha.' })
+      } else if (err.code === 'invalid_input') {
+        setErro('A senha precisa de pelo menos 10 caracteres.')
+      } else if (err.code === 'too_many_requests') {
+        const n = err.retryAfter || 60; iniciarEspera(n); setGeral({ titulo: '', texto: 'Muitas tentativas. Aguarde ' + n + ' s e tente de novo.' })
+      } else if (err.status === 0) {
+        setGeral({ titulo: '', texto: 'Definir senha precisa de conexão.' })
+      } else {
+        setCredential(null)
+        setGeral({ titulo: 'Não foi possível salvar a senha', texto: 'Não consegui salvar a senha agora. Nada mudou. Tente de novo.' })
+      }
     } finally { setOcupado(false) }
   }
 
@@ -186,13 +247,50 @@ export function DefinirSenha() {
     )
   }
 
+  if (u?.hasGoogle !== true) {
+    return (
+      <AuthShell kicker={'Sua conta · ' + (u?.name || '')} titulo="Definir senha" antes={<BackLink to="/conta">Sua conta</BackLink>}
+        apoio="Sua conta ainda não tem senha. Para criar uma, mandamos um link de confirmação para o seu e-mail — é no link que você define a senha.">
+        {link.enviado ? (
+          <StatusBanner tipo="sucesso" compacto texto={'Mandamos um link para ' + u.email + '. Abra o link para criar a sua senha. O link vale por 30 minutos e serve uma vez só.'} />
+        ) : (
+          <button type="button" className={'ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco' + (link.ocupado ? ' is-carregando' : '')} onClick={enviarLink} disabled={link.ocupado || espera > 0} aria-busy={link.ocupado ? 'true' : undefined}>
+            {link.ocupado ? 'Enviando…' : 'Enviar link para criar a senha'}
+          </button>
+        )}
+        {link.erro ? <AlertaAuth tipo="erro" texto={link.erro} foco={false} /> : null}
+        {espera > 0 ? <p className="ap-nota" role="status">Aguarde {espera} s para tentar de novo.</p> : null}
+        <div className="ms-auth__links"><BackLink to="/conta">Sua conta</BackLink></div>
+      </AuthShell>
+    )
+  }
+
+  const googleOk = auth.providers?.google !== false
+
   return (
-    <AuthShell kicker={'Sua conta · ' + (u?.name || '')} titulo="Definir senha" antes={<BackLink to="/conta">Sua conta</BackLink>} apoio="Sua conta entra pelo Google. Crie uma senha para entrar também com e-mail e senha. O Google continua funcionando.">
+    <AuthShell kicker={'Sua conta · ' + (u?.name || '')} titulo="Definir senha" antes={<BackLink to="/conta">Sua conta</BackLink>}
+      apoio="Sua conta entra pelo Google. Confirme com o Google e crie uma senha para entrar também com e-mail e senha. O Google continua funcionando.">
       {geral ? <AlertaAuth tipo="erro" titulo={geral.titulo} texto={geral.texto} /> : null}
-      <form className="ms-auth__form" onSubmit={enviar} noValidate>
-        <CampoSenha rotulo="Nova senha" name="novaSenha" value={nova} onChange={(e) => setNova(e.target.value)} autoComplete="new-password" minLength={10} maxLength={200} enterKeyHint="send" erro={erro} disabled={ocupado} required requisitos entradaRef={ref} />
-        <BotaoEnviar ocupado={ocupado} rotulo="Salvar senha" textoOcupado="Salvando…" disabled={espera > 0} />
-      </form>
+      {!credential ? (
+        <>
+          {erroGoogle ? <AlertaAuth tipo="erro" texto={erroGoogle} foco={false} /> : null}
+          <p className="ms-auth__apoio">Primeiro confirme que é você usando o Google de novo. Cada confirmação vale para uma tentativa.</p>
+          {googleOk ? (
+            <BotaoGoogle rotulo="Confirmar com o Google" onClick={confirmarComGoogle} ocupado={confirmando} />
+          ) : (
+            <AlertaAuth tipo="aviso" titulo="Confirmação pelo Google indisponível" texto="O Google está indisponível agora. Tente de novo quando voltar." foco={false} />
+          )}
+        </>
+      ) : (
+        <>
+          <StatusBanner tipo="sucesso" compacto texto="Confirmado com o Google. Escolha a nova senha." />
+          <form className="ms-auth__form" onSubmit={enviar} noValidate>
+            <CampoSenha rotulo="Nova senha" name="novaSenha" value={nova} onChange={(e) => setNova(e.target.value)} autoComplete="new-password" minLength={10} maxLength={200} enterKeyHint="send" erro={erro} disabled={ocupado} required requisitos entradaRef={ref} />
+            <BotaoEnviar ocupado={ocupado} rotulo="Salvar senha" textoOcupado="Salvando…" disabled={espera > 0} />
+          </form>
+          {espera > 0 ? <p className="ap-nota" role="status">Aguarde {espera} s para tentar de novo.</p> : null}
+        </>
+      )}
       <div className="ms-auth__links"><BackLink to="/conta">Sua conta</BackLink></div>
     </AuthShell>
   )
@@ -247,7 +345,9 @@ export function ExcluirConta() {
   const [erroCarga, setErroCarga] = useState(null)
   const [tick, setTick] = useState(0)
   const [senha, setSenha] = useState('')
-  const [emailConf, setEmailConf] = useState('')
+  const [credential, setCredential] = useState(null)
+  const [confirmandoG, setConfirmandoG] = useState(false)
+  const [erroGoogle, setErroGoogle] = useState('')
   const [confirmar, setConfirmar] = useState('')
   const [transfers, setTransfers] = useState({})
   const [erros, setErros] = useState({})
@@ -257,7 +357,6 @@ export function ExcluirConta() {
   const [espera, iniciarEspera] = useEspera()
   const [exportErro, setExportErro] = useState('')
   const senhaRef = useRef(null)
-  const emailRef = useRef(null)
   const confirmarRef = useRef(null)
   const selectRefs = useRef({})
 
@@ -269,6 +368,30 @@ export function ExcluirConta() {
       .catch((err) => { if (vivo) { setErroCarga(err); setCarregando(false) } })
     return () => { vivo = false }
   }, [tick])
+
+  /* FIX-SUI/SA2-01: conta só-Google não se confirma digitando o e-mail visível
+     na tela — `POST /api/auth/account/delete` exige ID token fresco do Google
+     (`credential`, uso único) ou token de confirmação por e-mail. Aqui pedimos
+     a credencial nova via GIS (nonce por tentativa) e tratamos 401
+     `reauth_required` voltando ao passo de confirmação. */
+  async function confirmarComGoogle() {
+    if (confirmandoG) return
+    setErroGoogle(''); setConfirmandoG(true)
+    let encerrado = false
+    const destravar = () => { if (!encerrado) { encerrado = true; setConfirmandoG(false) } }
+    try {
+      await iniciarGoogle({
+        onCredential: (cred) => { setCredential(cred); setErroGoogle(''); destravar() },
+        onCancel: (tipo) => {
+          if (tipo === 'cancel') setErroGoogle('Você cancelou a confirmação pelo Google. Tente de novo.')
+          destravar()
+        },
+      })
+    } catch {
+      setErroGoogle('Não consegui abrir a confirmação pelo Google agora. Tente de novo.')
+      destravar()
+    }
+  }
 
   function conferirDeNovo() {
     setTransfers({}); setErros({}); setErroTransfer({}); setGeral(null)
@@ -306,6 +429,7 @@ export function ExcluirConta() {
 
   const eu = impact.user
   const hasPassword = !!eu.hasPassword
+  const temGoogle = !!eu.hasGoogle
   const membros = ordenarMembros(impact.memberships)
   const deGM = membros.filter((m) => m.role === 'gm')
   const deJogador = membros.filter((m) => m.role === 'player')
@@ -314,7 +438,8 @@ export function ExcluirConta() {
 
   const faltas = []
   if (hasPassword) { if (!senha) faltas.push('digitar a senha atual') }
-  else if (!emailConf.trim()) faltas.push('digitar o e-mail da conta')
+  else if (!temGoogle) faltas.push('definir uma senha primeiro')
+  else if (!credential) faltas.push('confirmar com o Google')
   if (confirmar.trim() !== 'EXCLUIR') faltas.push('digitar EXCLUIR')
   for (const m of comOutros) {
     if (!transfers[m.campaignId]) faltas.push('escolher quem passa a ser mestre em «' + m.name + '»')
@@ -326,14 +451,13 @@ export function ExcluirConta() {
     if (ocupado || espera > 0) return
     setGeral(null)
     const e = {}
-    if ((hasPassword && !senha) || (!hasPassword && !emailConf.trim())) e.credencial = 'true'
+    if ((hasPassword && !senha) || (!hasPassword && !credential)) e.credencial = 'true'
     if (confirmar.trim() !== 'EXCLUIR') e.confirmar = 'Confira a palavra EXCLUIR e tente de novo.'
     const faltaT = {}
     for (const m of comOutros) if (!transfers[m.campaignId]) faltaT[m.campaignId] = 'Escolha uma pessoa.'
     const primeiro = Object.keys(faltaT)[0]
     if (primeiro) (selectRefs.current[primeiro] || {}).focus?.()
     else if (!senha && hasPassword) (senhaRef.current || {}).focus?.()
-    else if (!emailConf.trim() && !hasPassword) (emailRef.current || {}).focus?.()
     else if (e.confirmar) (confirmarRef.current || {}).focus?.()
     setErroTransfer(faltaT)
     setErros(e)
@@ -341,7 +465,7 @@ export function ExcluirConta() {
     setOcupado(true)
     const corpo = { confirm: 'EXCLUIR' }
     if (hasPassword) corpo.password = senha
-    else corpo.email = emailConf.trim()
+    else corpo.credential = credential
     if (Object.keys(transfers).filter((k) => transfers[k]).length) corpo.transfers = Object.fromEntries(Object.entries(transfers).filter(([, v]) => v))
     try {
       const r = await post('/api/auth/account/delete', corpo, { noAuthRedirect: true })
@@ -353,7 +477,12 @@ export function ExcluirConta() {
     } catch (err) {
       if (err.code === 'invalid_credentials') setErros((x) => ({ ...x, senha: 'Senha atual incorreta.' }))
       else if (err.code === 'email_mismatch') setErros((x) => ({ ...x, email: 'O e-mail não confere com esta conta.' }))
-      else if (err.code === 'transfer_required' || err.code === 'transfer_invalid' || err.code === 'membership_changed') {
+      else if (err.code === 'reauth_required' || err.code === 'google_token_invalid') {
+        setCredential(null)
+        setGeral({ titulo: 'Confirme de novo com o Google', texto: 'Sua confirmação não vale mais (cada uma serve uma vez só). Nada foi apagado — confirme de novo para excluir.' })
+      } else if (err.code === 'transfer_required' || err.code === 'transfer_invalid' || err.code === 'membership_changed') {
+        /* a credencial do Google foi consumida na tentativa: pede outra */
+        setCredential(null)
         setGeral({
           titulo: err.code === 'transfer_invalid' ? 'A mesa mudou' : 'A mesa mudou',
           texto: err.code === 'transfer_invalid'
@@ -368,6 +497,7 @@ export function ExcluirConta() {
       } else if (err.status === 0) {
         setGeral({ titulo: 'Não foi possível excluir', texto: 'Excluir sua conta precisa de conexão. Nada foi apagado.' })
       } else {
+        if (!hasPassword) setCredential(null)
         setGeral({ titulo: 'Não foi possível excluir', texto: 'Não consegui excluir sua conta agora. Nada foi apagado. Tente de novo em instantes.' })
       }
     } finally { setOcupado(false) }
@@ -491,24 +621,26 @@ export function ExcluirConta() {
               entradaRef={senhaRef}
             />
           ) : (
-            <CampoTexto rotulo="E-mail da conta" erro={erros.email} dica={<>Digite o e-mail da sua conta: <b>{eu.email}</b>.</>}>
-              {(p) => (
-                <input
-                  {...p}
-                  ref={emailRef}
-                  className="ms-campo__entrada"
-                  name="emailExclusao"
-                  type="email"
-                  inputMode="email"
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  disabled={ocupado}
-                  value={emailConf}
-                  onChange={(e) => { setEmailConf(e.target.value); setErros((x) => ({ ...x, email: '' })) }}
-                />
+            <div className="ms-campo">
+              {temGoogle ? (
+                <>
+                  <p className="ap-p"><b>Confirme que é você.</b> Sua conta entra pelo Google: use o Google de novo para liberar o botão. Cada confirmação vale para uma tentativa.</p>
+                  {credential ? (
+                    <StatusBanner tipo="sucesso" compacto texto="Confirmado com o Google. Digite EXCLUIR para liberar o botão." />
+                  ) : auth.providers?.google !== false ? (
+                    <BotaoGoogle rotulo="Confirmar com o Google" onClick={confirmarComGoogle} ocupado={confirmandoG} />
+                  ) : (
+                    <AlertaAuth tipo="aviso" texto="A confirmação pelo Google está indisponível agora. Tente de novo mais tarde — nada foi apagado." foco={false} />
+                  )}
+                  {erroGoogle ? <AlertaAuth tipo="erro" texto={erroGoogle} foco={false} /> : null}
+                </>
+              ) : (
+                <>
+                  <p className="ap-p"><b>Sua conta ainda não tem senha.</b> Para excluir, primeiro crie uma senha com o link que mandamos no seu e-mail e volte aqui.</p>
+                  <Link className="ms-btn ms-btn--secundario ms-btn--48" to="/conta/definir-senha">Definir senha</Link>
+                </>
               )}
-            </CampoTexto>
+            </div>
           )}
           <CampoTexto rotulo="Digite EXCLUIR" erro={erros.confirmar} dica="A palavra EXCLUIR, para você não excluir por engano.">
             {(p) => (

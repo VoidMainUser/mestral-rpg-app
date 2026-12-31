@@ -72,6 +72,10 @@ export function Convite({ token }) {
   const [tick, setTick] = useState(0)
   const [ocupado, setOcupado] = useState(false)
   const [erroAcao, setErroAcao] = useState(null)
+  /* FIX-SUI/SA3-02: `join` de convite com e-mail exige sessão do e-mail
+     convidado → 403 `invite_email_mismatch`. O GET só avisava; agora o erro
+     também marca o destinatário diferente e explica como entrar. */
+  const [mismatch, setMismatch] = useState(false)
   useEffect(() => {
     let vivo = true
     setCarregando(true); setErro(null)
@@ -89,6 +93,10 @@ export function Convite({ token }) {
       navegar('/c/' + r.campaignId + '/mesa')
     } catch (err) {
       if (err.code === 'invite_invalid') { setConvite(null); setErro(Object.assign(new Error('invite'), { status: 404 })) }
+      else if (err.code === 'invite_email_mismatch') {
+        setMismatch(true)
+        setErroAcao('Este convite foi enviado para outro e-mail. Saia e entre com a conta do e-mail convidado para entrar nesta mesa.')
+      }
       else if (err.code === 'too_many_requests') setErroAcao('Muitas tentativas. Aguarde ' + (err.retryAfter || 60) + ' s e tente de novo.')
       else if (err.offline) setErroAcao('Entrar nesta mesa precisa de conexão. O convite continua valendo.')
       else if (err.status >= 500) setErroAcao('Não consegui entrar nesta mesa agora. O convite continua valendo — tente de novo.')
@@ -125,7 +133,7 @@ export function Convite({ token }) {
 
   const sess = auth.user
   const jaMembro = !!(sess && convite.alreadyMember)
-  const outroEmail = !!(sess && convite.sessionEmailMatches === false)
+  const outroEmail = !!(sess && (convite.sessionEmailMatches === false || mismatch))
 
   if (jaMembro) {
     const minha = (auth.campanhas || []).find((c) => c.id === convite.campaignId)
@@ -193,6 +201,10 @@ export function ConviteAceitar({ token }) {
   const [geral, setGeral] = useState(null)
   const [emailTaken, setEmailTaken] = useState(false)
   const [ocupado, setOcupado] = useState(false)
+  /* FIX-SUI/SA3-01: convite com e-mail cria conta PENDENTE — depois do aceite
+     a pessoa vê «Confirme seu e-mail» em vez de cair direto na Mesa. */
+  const [pendente, setPendente] = useState(null)
+  const pendenteRef = useRef(false)
   const refs = { nome: useRef(null), email: useRef(null), senha: useRef(null) }
   const google = useGoogle({ destino: '/convite/' + encodeURIComponent(token || '') })
 
@@ -204,13 +216,15 @@ export function ConviteAceitar({ token }) {
     return () => { vivo = false }
   }, [token, tick])
 
-  /* Com sessão o aceite não se aplica: quem já entrou volta para a prévia (com «Entrar nesta mesa»). */
+  /* Com sessão o aceite não se aplica: quem já entrou volta para a prévia (com «Entrar nesta mesa»).
+     Exceto logo depois do aceite em conta pendente (FIX-SUI/SA3-01): a vez é da tela «Confirme seu e-mail». */
   useEffect(() => {
+    if (pendente || pendenteRef.current) return
     if (auth.user && token) {
       const alvo = '/convite/' + encodeURIComponent(token)
       if (window.location.pathname !== alvo) navegar(alvo, { substituir: true })
     }
-  }, [auth.user, token])
+  }, [auth.user, token, pendente])
 
   async function aceitar(ev) {
     ev.preventDefault()
@@ -228,13 +242,17 @@ export function ConviteAceitar({ token }) {
     setOcupado(true)
     try {
       const r = await post('/api/invites/' + encodeURIComponent(token) + '/accept', { name: nome, email: f.email.trim(), password: f.senha }, { noAuthRedirect: true })
+      const precisaConfirmar = !!(convite && convite.legacyLinkOnly === false)
+      if (precisaConfirmar) { pendenteRef.current = true; setPendente({ email: f.email.trim() }) }
       await auth.entrar(r.user)
       await auth.carregarCampanhas().catch(() => {})
+      if (precisaConfirmar) return
       toast('Bem-vindo à mesa, ' + r.user.name + '!', { tipo: 'sucesso' })
       navegar('/c/' + r.campaignId + '/mesa')
     } catch (err) {
       if (err.code === 'email_taken') setEmailTaken(true)
       else if (err.code === 'invite_invalid') { setConvite(null); setErroConvite(Object.assign(new Error('invite'), { status: 404 })) }
+      else if (err.code === 'invite_email_mismatch') setGeral({ titulo: 'Este convite foi enviado para outro e-mail', texto: 'Para aceitar, use o e-mail ' + (convite?.emailMasked || 'do convite') + '. Se você já tem conta no Mestral, entre com ela e toque em «Entrar nesta mesa».' })
       else if (err.code === 'too_many_requests') setGeral({ titulo: '', texto: mensagem429(err) })
       else if (err.offline) setGeral({ titulo: 'Não consegui aceitar agora', texto: 'O aceite precisa de conexão. Nada foi criado.' })
       else if (err.status >= 500) setGeral({ titulo: 'Não consegui aceitar agora', texto: 'Nada foi criado. Tente de novo em instantes.' })
@@ -251,6 +269,21 @@ export function ConviteAceitar({ token }) {
     return <PublicShell><p className="ap-kicker">Convite</p><h1 className="ap-h1">Aceitar convite</h1><BlocoErro titulo="Não consegui falar com o servidor." texto="Nada foi criado. Tente de novo." onTentar={() => setTick((t) => t + 1)} /></PublicShell>
   }
   if (!convite || erroConvite?.status === 404) return <ConviteInvalido logado={!!auth.user} />
+  if (pendente) {
+    return (
+      <PublicShell>
+        <p className="ap-kicker">Convite</p>
+        <h1 className="ap-h1" tabIndex={-1}>Confirme seu e-mail</h1>
+        <div className="ms-cartao">
+          <p className="ms-cartao__titulo"><Icon n="check" s={20} /> Você entrou em «{convite.campaignName}»</p>
+          <p className="ms-cartao__meta">Mandamos um link de confirmação para <b>{pendente.email}</b>. Sua conta fica pendente até você confirmar o e-mail.</p>
+        </div>
+        <p className="ap-meta">Abra o link da mensagem para ativar a conta. Depois de confirmar, entre no Mestral e defina a sua senha em «Sua conta» → «Definir senha» (/conta/definir-senha).</p>
+        <Link className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" to="/campanhas">Ir para Minhas campanhas</Link>
+        <Link className="ap-nota" to="/conta">Abrir Sua conta</Link>
+      </PublicShell>
+    )
+  }
   if (auth.user) {
     return (
       <PublicShell>

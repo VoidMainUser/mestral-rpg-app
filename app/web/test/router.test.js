@@ -130,6 +130,25 @@ describe('voltar seguro (contrato-auth §4.3) e perdidos', () => {
       expect(voltarSeguro(bad), String(bad)).toBeNull()
     }
   })
+  /* FIX-SUI/SM-02: decodifica uma vez e rejeita '..' como segmento, barra
+     invertida e barra/ponto codificados (%5C, %2F, %2E), inclusive dupla codificação. */
+  it('recusa traversal e barras/pontos codificados (SM-02)', () => {
+    for (const bad of [
+      '/c/../admin', '/..', '/c/..', '/c/%2e%2e/admin', '/c/%2E%2E/admin', '/%2e%2e/etc',
+      '/c%5Cadmin', '/c/%5Cadmin', '/c/%5cadmin', '/c\\admin', '/c/%2fadmin', '/c/%2Fadmin',
+      '/c/%252e%252e/admin', '/c/%255Cadmin', '/c/%252fadmin',
+      '/c/c1/mesa?voltar=%2Fc%2Fc1', '/%65ntrar', '/%2f%2fevil.com',
+    ]) {
+      expect(voltarSeguro(bad), bad).toBeNull()
+    }
+    // query legítima com espaço codificado continua valendo (o caminho é interno)
+    expect(voltarSeguro('/c/c1/mesa?q=a%20b')).toBe('/c/c1/mesa?q=a%20b')
+  })
+  it('com sessão, /confirmar-email com token abre (conta pendente veio do aceite); sem token vai a /campanhas', () => {
+    const ctx = { setupRequired: false, user: { id: 'u1' }, campanhas: [] }
+    expect(checarAcesso(rota('/confirmar-email?token=abc123'), ctx)).toBeNull()
+    expect(checarAcesso(rota('/confirmar-email'), ctx)).toEqual({ para: '/campanhas' })
+  })
   it('destino pós-login usa /campanhas quando não há voltar válido', () => {
     expect(destinoPosLogin('/c/c1/mesa')).toBe('/c/c1/mesa')
     expect(destinoPosLogin('//evil')).toBe('/campanhas')
