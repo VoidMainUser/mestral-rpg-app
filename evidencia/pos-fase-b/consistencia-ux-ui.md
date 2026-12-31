@@ -109,7 +109,7 @@ Legenda: ✅ corrigido neste passe · ➖ conferido, já estava certo · ⏳ pen
 ## 4 · Commits e publicação
 
 - Commit único atômico na `main`: `docs(ux): consistencia global dos artefatos apos as novas telas` (só arquivos deste card; `app\` intocado; `.tmp-p3-pyramid/` de terceiro não entrou).
-- Push **fast-forward** `origin main`; conferência das 5 URLs do Pages (200 + conteúdo novo) registrada no `metadata` do card.
+- Push **fast-forward** `30255c5..a1fb452` (`origin main`). **GitHub Pages conferido por HTTP:** `/`, `/ux/04-wireframes/`, `/ux/05-design-system/`, `/ux/06-mockups/`, `/ux/07-prototipo/` = **200**, e `ux/04-wireframes/index.html`, `ux/05-design-system/index.html`, `ux/06-mockups/index.html`, `ux/07-prototipo/index.html`, `ux/08-criterios-aceite.md` e `evidencia/pos-fase-b/consistencia-ux-ui.md` baixados do Pages com **hash idêntico ao HEAD** (md5 após normalizar CRLF). Marcadores conferidos no servido: «ponteiro para CM-03» (04), `ajuda-sair-c62` (05), «ponteiro para CM-01» (06), `__404__` (07), «3.15 Matriz AC» (08).
 
 ---
 
