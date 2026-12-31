@@ -2,7 +2,7 @@
 // ao jogador, handout gm_only sem trecho, rota GM negada, NPC privateNotes
 // nunca projetado, visitante sem feed de campanha alheia. Parte via UI, parte
 // via API (autorização é do servidor; a UI também deve esconder).
-import { test, expect, dismissSplash, gotoRetry } from '../helpers/fixtures.mjs'
+import { test, expect, dismissSplash, gotoRetry, convidarPorEmail } from '../helpers/fixtures.mjs'
 
 test.describe('privacidade por papel', () => {
   test('nota Só-mestre não aparece ao jogador; Pública aparece; handout público no feed', async ({ gmPage, playerPage, state }) => {
@@ -72,11 +72,8 @@ test.describe('privacidade por papel', () => {
       data: { name: 'Temp Terceiro', requestId: 'e2e-terc-' + Date.now() },
     })
     const tmpId = (await tmpCamp.json()).campaign.id
-    const invT = await request.post(`${state.baseURL}/api/campaigns/${tmpId}/invites`, {
-      headers: { cookie: state.gm.cookie, 'content-type': 'application/json', origin: state.baseURL },
-      data: { requestId: 'e2e-terc-inv-' + Date.now() },
-    })
-    const accT = await request.post(`${state.baseURL}/api/invites/${(await invT.json()).invite.token}/accept`, {
+    const { token: tokT } = await convidarPorEmail(request, state, tmpId, emailNovo)
+    const accT = await request.post(`${state.baseURL}/api/invites/${tokT}/accept`, {
       headers: { 'content-type': 'application/json', origin: state.baseURL },
       data: { email: emailNovo, name: 'Terceiro E2E', password: 'senha-terc-e2e-123' },
     })

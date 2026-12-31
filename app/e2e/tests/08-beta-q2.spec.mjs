@@ -96,11 +96,12 @@ test.describe('Q2 · achados do beta (frontend/PWA)', () => {
       await expect(page.getByRole('heading', { name: titulo })).toBeVisible({ timeout: 20_000 })
 
       await gotoRetry(page, `/c/${state.campaignId}/campanha/convites`, {})
-      await expect(page.getByRole('heading', { name: 'Convites' })).toBeVisible({ timeout: 20_000 })
-      const gerar = page.getByRole('button', { name: /Gerar link de convite/ })
-      await expect(gerar).toBeEnabled()
-      await gerar.click()
-      await expect(page.locator('#invite-link')).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByRole('heading', { name: 'Convites', level: 1 })).toBeVisible({ timeout: 20_000 })
+      await page.getByLabel('E-mail do jogador').fill(`q2-limite-${Date.now()}@e2e.local`)
+      const enviar = page.getByRole('button', { name: /Enviar convite/ })
+      await expect(enviar).toBeEnabled()
+      await enviar.click()
+      await expect(page.getByText(/Convite enviado para/)).toBeVisible({ timeout: 20_000 })
       await expectNoHorizontalOverflow(page)
     } finally {
       await ctx.close()
@@ -118,7 +119,10 @@ test.describe('Q2 · achados do beta (frontend/PWA)', () => {
 
       // guarda a lista de convites no aparelho antes de a rede cair
       await gotoRetry(page, `/c/${state.campaignId}/campanha/convites`, {})
-      await expect(page.getByRole('heading', { name: 'Convites' })).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByRole('heading', { name: 'Convites', level: 1 })).toBeVisible({ timeout: 20_000 })
+      await page.getByLabel('E-mail do jogador').fill(`q2-offline-${Date.now()}@e2e.local`)
+      await page.getByRole('button', { name: /Enviar convite/ }).click()
+      await expect(page.getByText(/Convite enviado para/)).toBeVisible({ timeout: 20_000 })
       await expect(page.locator('.convite-linha').first()).toBeVisible({ timeout: 20_000 })
 
       // volta à Mesa (DEVE estar com o feed carregado e o SW controlando) e corta a rede
@@ -142,10 +146,10 @@ test.describe('Q2 · achados do beta (frontend/PWA)', () => {
 
       // BETA-J1-04: offline, Convites mostra a última lista guardada e não some com tudo
       await navegarSPA(page, `/c/${state.campaignId}/campanha/convites`)
-      await expect(page.getByRole('heading', { name: 'Convites' })).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByRole('heading', { name: 'Convites', level: 1 })).toBeVisible({ timeout: 20_000 })
       await expect(page.locator('[data-offline="convites"]')).toBeVisible()
       await expect(page.locator('.convite-linha').first()).toBeVisible({ timeout: 20_000 })
-      await expect(page.getByRole('button', { name: /Gerar link de convite/ })).toBeDisabled()
+      await expect(page.getByRole('button', { name: /Enviar convite/ })).toBeDisabled()
 
       await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
     } finally {

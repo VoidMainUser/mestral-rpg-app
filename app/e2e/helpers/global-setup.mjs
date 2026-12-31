@@ -122,7 +122,34 @@ export default async function globalSetup() {
     throw new Error(`[e2e] servidor não subiu: ${e.message}\n${stderr.slice(-2000)}`)
   }
 
-  // --- seed determinístico via API pública (setup → campanha → convite → jogador)
+  // --- seed determinístico via API pública (setup → campanha → convite por e-mail → jogador)
+  async function outbox() {
+    const r = await api(base, '/api/test/mail-outbox')
+    if (r.status !== 200) throw new Error(`mail-outbox ${r.status}: ${r.text}`)
+    return r.json.messages || []
+  }
+  async function waitMailToken(email, template) {
+    const alvo = String(email).toLowerCase()
+    for (let i = 0; i < 40; i++) {
+      const msgs = await outbox()
+      const m = msgs.filter((x) => String(x.to || '').toLowerCase() === alvo && (!template || x.template === template)).slice(-1)[0]
+      if (m) {
+        const texto = String(m.text || '')
+        const a = /\/convite\/([A-Za-z0-9_-]+)/.exec(texto)
+        if (a) return { token: a[1], mail: m }
+        const b = /[?&]token=([A-Za-z0-9_-]+)/.exec(texto)
+        if (b) return { token: b[1], mail: m }
+      }
+      await new Promise((r) => setTimeout(r, 150))
+    }
+    throw new Error(`[e2e] nenhum e-mail para ${email} (${template || 'qualquer'}) no outbox`)
+  }
+  async function inviteByEmail(cookie, cid, email, requestId) {
+    const r = await api(base, `/api/campaigns/${cid}/invites`, { method: 'POST', cookie, body: { email, expiresInDays: 7, requestId } })
+    if (r.status !== 201 && r.status !== 200) throw new Error(`convite ${r.status}: ${r.text}`)
+    return r.json.invite
+  }
+
   const setup = await api(base, '/api/auth/setup', { method: 'POST', body: GM })
   if (setup.status !== 201) throw new Error(`setup ${setup.status}: ${setup.text}`)
   const gmCookie = setup.setCookie
@@ -132,36 +159,30 @@ export default async function globalSetup() {
   if (camp.status !== 201) throw new Error(`campanha ${camp.status}: ${camp.text}`)
   const campaignId = camp.json.campaign.id
 
-  const inv = await api(base, `/api/campaigns/${campaignId}/invites`, { method: 'POST', cookie: gmCookie, body: { expiresInHours: 72, requestId: 'e2e-inv-1' } })
-  if (inv.status !== 201) throw new Error(`convite ${inv.status}: ${inv.text}`)
-  const inviteToken = inv.json.invite.token
+  // convite por e-mail (U5): o token não vem na resposta — lê-se do mailer stub
+  await inviteByEmail(gmCookie, campaignId, PLAYER.email, 'e2e-inv-1')
+  const invMail = await waitMailToken(PLAYER.email, 'invite')
+  const inviteToken = invMail.token
 
   const accept = await api(base, `/api/invites/${inviteToken}/accept`, { method: 'POST', body: PLAYER })
   if (accept.status !== 201) throw new Error(`aceite ${accept.status}: ${accept.text}`)
   const playerCookie = accept.setCookie
   const playerId = accept.json.user.id
 
-  // visitante: conta com campanha própria (não-membro) para aceite logado / negações
-  const setup2 = await api(base, '/api/auth/login', { method: 'POST', body: VISITOR }).catch(() => null)
-  let visitorCookie = setup2?.setCookie ?? null
-  let visitorId = setup2?.json?.user?.id ?? null
-  if (!visitorCookie) {
-    // cria via accept de um convite descartável de outra campanha? Mais simples:
-    // novo usuário por setup não é possível (setup fechado). Usa convite da própria
-    // campanha mas NÃO entra: primeiro cria conta por convite efêmero de campanha
-    // temporária criada pelo GM e nunca aceita... Alternativa: registra via
-    // segundo convite e remove da campanha depois via API do GM.
-    const inv2 = await api(base, `/api/campaigns/${campaignId}/invites`, { method: 'POST', cookie: gmCookie, body: { expiresInHours: 72, requestId: 'e2e-inv-vis' } })
-    const tok2 = inv2.json?.invite?.token
+  // visitante: conta própria (não-membro da Mesa E2E) para aceite logado / negações
+  let visitorCookie = null
+  let visitorId = null
+  try {
     const tempCamp = await api(base, '/api/campaigns', { method: 'POST', cookie: gmCookie, body: { name: 'Mesa Temp E2E', requestId: 'e2e-camp-temp' } })
     const tempId = tempCamp.json?.campaign?.id
-    const invT = tempId ? await api(base, `/api/campaigns/${tempId}/invites`, { method: 'POST', cookie: gmCookie, body: { expiresInHours: 72, requestId: 'e2e-inv-temp' } }) : null
-    const tokT = invT?.json?.invite?.token
-    if (tokT) {
-      const acc = await api(base, `/api/invites/${tokT}/accept`, { method: 'POST', body: VISITOR })
+    if (tempId) {
+      await inviteByEmail(gmCookie, tempId, VISITOR.email, 'e2e-inv-vis')
+      const visMail = await waitMailToken(VISITOR.email, 'invite')
+      const acc = await api(base, `/api/invites/${visMail.token}/accept`, { method: 'POST', body: VISITOR })
       if (acc.status === 201) { visitorCookie = acc.setCookie; visitorId = acc.json.user.id }
     }
-    void tok2
+  } catch (e) {
+    console.warn('[e2e] seed do visitante falhou (segue sem):', e.message)
   }
 
   // ficheiro: ficha do jogador via template do app web (montarFichaTemplate)
