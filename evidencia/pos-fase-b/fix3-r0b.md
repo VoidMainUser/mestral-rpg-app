@@ -40,13 +40,14 @@ Conferência textual no HEAD:
 
 ## 4 · Publicação e Pages
 
-- **Commit do card:** ver §5.
-- **Pages (estado revalidado antes deste card, `5a3e64b`):** build `pages build and deployment` do `5a3e64b` = **success**; `GET /ux/08-criterios-aceite.md` → **200** (170.547 bytes) e conteúdo **idêntico ao HEAD** (`diff` local × Pages = 0 linhas; `Copiar mensagem para o mestre` 4×, todas negativas; `Esperado: (a)–(d) como descrito` 1×; `(a)–(e)` só em AC-125). URLs principais (`/`, `/ux/04-wireframes/`, `/ux/05-design-system/`, `/ux/06-mockups/`, `/ux/07-prototipo/`) = **200**. **`pages_ok = true`.**
+- **Commit do card:** `d4d1bc9` — `docs(evidencia): registra FIX3 e revalida AC-137(e) no HEAD` — em `origin/main` (ff: `ed14849..d4d1bc9`, sobre a revisão R1b `ed14849`).
+- **Pages do `d4d1bc9`:** `pages build and deployment` = **success** (`status: built`, 2026-12-31T00:00:18Z). URLs **200**: `/`, `/ux/04-wireframes/`, `/ux/05-design-system/`, `/ux/06-mockups/`, `/ux/07-prototipo/`, `/ux/08-criterios-aceite.md` e `/evidencia/pos-fase-b/fix3-r0b.md`. O `/ux/08-criterios-aceite.md` servido é **idêntico ao HEAD** (`diff` local × Pages = 0 linhas) e traz «Esperado: (a)–(d) como descrito» (1×) — sem passo (e). **`pages_ok = true`.**
+- **Antes do push:** `GET /ux/08-criterios-aceite.md` já respondia 200 (170.547 bytes) com conteúdo idêntico ao HEAD em `5a3e64b`.
 
 ## 5 · Fechamento
 
-- Commit deste card: `docs(evidencia): registra FIX3 — AC-137(e) já resolvido pelo FIX1` (o FIX1 resolveu em `5192e5b`; sem diff em `ux\08`, o commit do card só carrega esta evidência — não se usa `docs(ux)` para um arquivo que não mudou).
-- `corrigidos = 0`, `ja_ok = 1`, `paginas_ok = true`, árvore limpa (só untracked de terceiros: `.tmp-p3-pyramid/`, `ux\20-landing-ui/`).
+- Commit deste card: `d4d1bc9` (só a evidência). O FIX1 resolveu o AC-137(e) em `5192e5b`; sem diff em `ux\08`, não se usou `docs(ux)` para arquivo que não mudou — a mensagem prescrita no card valeria só se houvesse edição em `ux\08`.
+- `corrigidos = 0`, `ja_ok = 1`, `pages_ok = true`, árvore limpa (só untracked de terceiros: `.tmp-p3-pyramid/`, `ux\20-landing-ui/`).
 
 ## SOURCES
 
