@@ -58,6 +58,7 @@
 .ms-papel{ text-transform: none; letter-spacing: 0; }
 .ms-papel--mestre{ background: var(--cor-primaria-suave); border-color: var(--cor-primaria); color: var(--cor-primaria); }
 .ms-papel--jogador{ border-color: var(--cor-linha-forte); color: var(--cor-texto-2); }
+.ms-papel--arquivada{ border-color: var(--cor-linha-forte); color: var(--cor-texto-2); }
 
 /* =========================================================================
    C61 · LINHA DE MEMBRO — lista da mesa (mestre e jogador)

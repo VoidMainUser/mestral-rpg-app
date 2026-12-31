@@ -1,16 +1,16 @@
 {
- "gerado_em": "2026-12-31T01:15:15.876Z",
- "quadros": 112,
+ "gerado_em": "2026-12-31T01:27:30.399Z",
+ "quadros": 128,
  "tema": {
   "escuro": {
-   "nos_texto": 2488,
+   "nos_texto": 3004,
    "min_texto": "5,93:1",
    "min_texto_onde": "ms-btn ms-btn--48 ms-btn--bloco ms-btn-- — «Excluir minha conta»",
    "falhas_texto": 0,
    "falhas_texto_det": [],
    "isentos_texto": 28,
    "min_isento": "4,07:1",
-   "controles": 854,
+   "controles": 997,
    "min_alvo": 44,
    "min_alvo_onde": "a.ms-auth-topo__marca «Mestral» 98×44",
    "falhas_alvo": 0,
@@ -21,14 +21,14 @@
    "overflow_det": []
   },
   "claro": {
-   "nos_texto": 2488,
+   "nos_texto": 3004,
    "min_texto": "4,65:1",
    "min_texto_onde": "ms-btn ms-btn--perigo ms-btn--48 — «Sair da campanha»",
    "falhas_texto": 0,
    "falhas_texto_det": [],
    "isentos_texto": 28,
    "min_isento": "2,7:1",
-   "controles": 854,
+   "controles": 997,
    "min_alvo": 44,
    "min_alvo_onde": "a.ms-auth-topo__marca «Mestral» 98×44",
    "falhas_alvo": 0,
@@ -509,6 +509,14 @@
    "cabe": false
   },
   {
+   "id": "fr-cm-01-erro-sair-1280",
+   "h1": 205,
+   "acao": 125,
+   "linha1": null,
+   "altura": 901,
+   "cabe": false
+  },
+  {
    "id": "fr-cm-01-sucesso-1280",
    "h1": 266,
    "acao": 125,
@@ -661,6 +669,30 @@
    "cabe": false
   },
   {
+   "id": "fr-cm-03-confirmar-remover-3p-1280",
+   "h1": 137,
+   "acao": 221,
+   "linha1": 285,
+   "altura": 1054,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-arquivada-1280",
+   "h1": 137,
+   "acao": 221,
+   "linha1": 285,
+   "altura": 792,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-arquivada-confirmar-1280",
+   "h1": 137,
+   "acao": 221,
+   "linha1": 285,
+   "altura": 1090,
+   "cabe": false
+  },
+  {
    "id": "fr-cm-03-removendo-1280",
    "h1": 137,
    "acao": 221,
@@ -733,6 +765,22 @@
    "cabe": false
   },
   {
+   "id": "fr-cm-03-sucesso-remover-2p-1280",
+   "h1": 137,
+   "acao": 285,
+   "linha1": 349,
+   "altura": 755,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-sucesso-remover-0p-1280",
+   "h1": 137,
+   "acao": 285,
+   "linha1": 349,
+   "altura": 774,
+   "cabe": false
+  },
+  {
    "id": "fr-cm-03-vazio-1280",
    "h1": 137,
    "acao": 499,
@@ -802,6 +850,22 @@
    "acao": null,
    "linha1": 196,
    "altura": 1015,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-04-confirmando-3p-1280",
+   "h1": 113,
+   "acao": null,
+   "linha1": 196,
+   "altura": 1037,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-04-arquivada-1280",
+   "h1": 113,
+   "acao": 729,
+   "linha1": 196,
+   "altura": 809,
    "cabe": false
   },
   {
@@ -949,6 +1013,12 @@
    "rola": true
   },
   {
+   "id": "fr-cm-01-erro-sair-360",
+   "altura": 1291,
+   "quadro": 800,
+   "rola": true
+  },
+  {
    "id": "fr-cm-01-sucesso-360",
    "altura": 1239,
    "quadro": 800,
@@ -1063,6 +1133,24 @@
    "rola": true
   },
   {
+   "id": "fr-cm-03-confirmar-remover-3p-360",
+   "altura": 1392,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-arquivada-360",
+   "altura": 1059,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-arquivada-confirmar-360",
+   "altura": 1469,
+   "quadro": 800,
+   "rola": true
+  },
+  {
    "id": "fr-cm-03-removendo-360",
    "altura": 1415,
    "quadro": 800,
@@ -1117,6 +1205,18 @@
    "rola": true
   },
   {
+   "id": "fr-cm-03-sucesso-remover-2p-360",
+   "altura": 962,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-sucesso-remover-0p-360",
+   "altura": 971,
+   "quadro": 800,
+   "rola": true
+  },
+  {
    "id": "fr-cm-03-vazio-360",
    "altura": 800,
    "quadro": 800,
@@ -1167,6 +1267,18 @@
   {
    "id": "fr-cm-04-confirmando-360",
    "altura": 1308,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-04-confirmando-3p-360",
+   "altura": 1330,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-04-arquivada-360",
+   "altura": 952,
    "quadro": 800,
    "rola": true
   },
@@ -1256,7 +1368,7 @@
   }
  ],
  "foco": {
-  "resumo": "conta.html: ativo=h1 · e-mail=P · inputs=0 (só a busca do navegador? não: 0 na tela) · overflow=0px · [Sair] → role=group «t-conf-sair-tela» foco=«Cancelar» · Esc → grupo some, foco=«Sair» · membros-mestre.html: ativo=h1 linhas=4 overflow=0px · [Remover Marina] → role=group «Remover Marina Costa da mesa?» foco=«Cancelar» · Esc → grupo fecha, foco=«Remover Marina Costa da mesa» · confirmar → linhas=3 status=«Marina Costa foi removido da mesa. O personagem dele fica na mesa.» foco=h1 marina=false · [Transferir mestre p/ Bia] → role=group «Transferir mestre para Bia Nunes?» foco=«Cancelar» checkbox=true label=105px · confirmar → status=«Agora Bia Nunes é o mestre desta mesa. Você passou a jogador.» ações=0 subabas=false seloBia=«Mestre» papelEu=«Jogador» · membros-jogador.html: ativo=h1 botõesLinha=0 subabas=false overflow=0px · [Sair da campanha] → role=group «Sair de «Crônicas do Vale»?» foco=«Cancelar» · Esc → grupo=false foco=«Sair da campanha» · confirmar → status=«Você saiu de «Crônicas do Vale». (Destino: /campanhas)» foco=h1 · conta-definir-senha.html: ativo=h1 overflow=0px altura=800px · vazio → «Digite uma senha.» aria-invalid=true foco=f-nova-senha-tela · curta → «A senha precisa de pelo menos 10 caracteres.» foco=f-nova-senha-tela · enviando → aria-busy=true botão=«Salvando…» · fim → status=«Senha criada. Agora você também entra com e-mail e senha.» foco=h1 formVisivel=false · entrar-sessao.html: ativo=h1 aviso=status «Sua sessão expirou.Entre de novo para continuar.Depois de entrar, você volta par…» alert=0 overflow=0px altura=800px",
+  "resumo": "conta.html: ativo=h1 · e-mail=P · inputs=0 (só a busca do navegador? não: 0 na tela) · overflow=0px · [Sair] → role=group «t-conf-sair-tela» foco=«Cancelar» · Esc → grupo some, foco=«Sair» · membros-mestre.html: ativo=h1 linhas=4 overflow=0px · [Remover Marina] → role=group «Remover Marina Costa da mesa?» foco=«Cancelar» · Esc → grupo fecha, foco=«Remover Marina Costa da mesa» · confirmar → linhas=3 status=«Marina Costa não está mais na mesa. O personagem fica na mesa.» foco=h1 marina=false · [Transferir mestre p/ Bia] → role=group «Transferir mestre para Bia Nunes?» foco=«Cancelar» checkbox=true label=105px aria-describedby=ajuda-sair-vivo «Seus personagens e as suas mensagens ficam na mesa.» · Tab painel: cancelar → Tab → confirmar-transferir → Shift+Tab → cancelar → Shift+Tab → checkbox → Tab → cancelar (ok=true) · confirmar → status=«Agora Bia Nunes é o mestre desta mesa. Você passou a jogador.» ações=0 subabas=false seloBia=«Mestre» papelEu=«Jogador» · membros-jogador.html: ativo=h1 botõesLinha=0 subabas=false overflow=0px · [Sair da campanha] → role=group «Sair de «Crônicas do Vale»?» foco=«Cancelar» · Esc → grupo=false foco=«Sair da campanha» · confirmar → status=«Você saiu de «Crônicas do Vale». (Destino: /campanhas)» foco=h1 · conta-definir-senha.html: ativo=h1 overflow=0px altura=800px · vazio → «Digite uma senha.» aria-invalid=true foco=f-nova-senha-tela · curta → «A senha precisa de pelo menos 10 caracteres.» foco=f-nova-senha-tela · enviando → aria-busy=true botão=«Salvando…» · fim → status=«Senha criada. Agora você também entra com e-mail e senha.» foco=h1 formVisivel=false · entrar-sessao.html: ativo=h1 aviso=status «Sua sessão expirou.Entre de novo para continuar.Depois de entrar, você volta par…» alert=0 overflow=0px altura=800px",
   "ordem": [
    "ms-btn ms-btn--terciario ms-cab__v",
    "Ajuda",
@@ -1324,7 +1436,7 @@
     },
     "m3": {
      "linhas": 3,
-     "status": "Marina Costa foi removido da mesa. O personagem dele fica na mesa.",
+     "status": "Marina Costa não está mais na mesa. O personagem fica na mesa.",
      "ativo": "h1",
      "marina": false
     },
@@ -1334,7 +1446,9 @@
      "titulo": "Transferir mestre para Bia Nunes?",
      "ativo": "Cancelar",
      "checkbox": true,
-     "alvoLabel": 105
+     "alvoLabel": 105,
+     "ariaDesc": "ajuda-sair-vivo",
+     "ajuda": "Seus personagens e as suas mensagens ficam na mesa."
     },
     "m5": {
      "status": "Agora Bia Nunes é o mestre desta mesa. Você passou a jogador.",
@@ -1342,6 +1456,14 @@
      "subabas": false,
      "seloBia": "Mestre",
      "papelEu": "Jogador"
+    },
+    "tabSeq": {
+     "inicial": "cancelar",
+     "tab1": "confirmar-transferir",
+     "shiftTab1": "cancelar",
+     "shiftTab2": "checkbox",
+     "tab2": "cancelar",
+     "ok": true
     }
    },
    "jogador": {
@@ -1425,6 +1547,7 @@
   "cm-01-so-google-360--escuro.png",
   "cm-01-sair-fila-360--escuro.png",
   "cm-01-erro-360--escuro.png",
+  "cm-01-erro-sair-360--escuro.png",
   "cm-01-offline-360--claro.png",
   "cm-01-carregando-360--escuro.png",
   "cm-01-longos-360--escuro.png",
@@ -1440,6 +1563,9 @@
   "cm-03-padrao-1280--escuro.png",
   "cm-03-confirmar-remover-360--escuro.png",
   "cm-03-confirmar-remover-360--claro.png",
+  "cm-03-confirmar-remover-3p-360--escuro.png",
+  "cm-03-arquivada-360--escuro.png",
+  "cm-03-arquivada-confirmar-360--escuro.png",
   "cm-03-confirmar-transferir-360--escuro.png",
   "cm-03-confirmar-transferir-360--claro.png",
   "cm-03-transferir-marcado-1280--escuro.png",
@@ -1450,12 +1576,15 @@
   "cm-03-offline-360--escuro.png",
   "cm-03-carregando-360--escuro.png",
   "cm-03-sucesso-remover-1280--escuro.png",
+  "cm-03-sucesso-remover-2p-360--escuro.png",
   "cm-03-longos-360--escuro.png",
   "cm-04-padrao-360--escuro.png",
   "cm-04-confirmando-360--escuro.png",
   "cm-04-confirmando-360--claro.png",
   "cm-04-sair-360--escuro.png",
   "cm-04-erro-409-360--escuro.png",
+  "cm-04-confirmando-3p-360--escuro.png",
+  "cm-04-arquivada-360--escuro.png",
   "cm-04-padrao-1280--claro.png",
   "cm-05-padrao-360--escuro.png",
   "cm-05-padrao-360--claro.png",

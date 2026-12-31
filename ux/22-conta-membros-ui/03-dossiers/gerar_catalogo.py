@@ -239,7 +239,7 @@ def conf_sair_fila(n=2, uid="a", modo="foco"):
 
 def cm01(estado="padrao", uid="c1"):
     """CM-01 `/conta` ampliada. estado: padrao | so-google | so-google-sem | so-senha | sair-fila |
-    carregando | erro | offline | erro-429 | longos | sucesso."""
+    carregando | erro | erro-sair | offline | erro-429 | longos | sucesso."""
     conta = "padrao"
     for k in ("so-google", "so-google-sem", "so-senha"):
         if estado == k:
@@ -323,6 +323,11 @@ def cm01(estado="padrao", uid="c1"):
         )
         if estado == "sair-fila":
             sair_corpo = conf_sair_fila(2, uid, "foco")
+        elif estado == "erro-sair":
+            sair_corpo = (alerta("", "Não foi possível sair agora. Nada mudou. Tente de novo.",
+                                  acao=btn("Tentar de novo", "ms-btn ms-btn--secundario ms-btn--48",
+                                           data="sair-tentar-de-novo"), extra_cls="")
+                          + '<a class="ms-btn ms-btn--48 ms-btn--secundario" href="/entrar?motivo=saiu">Sair</a>')
         else:
             sair_corpo = '<a class="ms-btn ms-btn--48 ms-btn--secundario" href="/entrar?motivo=saiu">Sair</a>'
         sec_sair = (
@@ -491,6 +496,10 @@ def personagens_txt(p):
     return "Personagens: " + ", ".join(p[:-1]) + " e " + p[-1]
 
 
+def def_selo_arquivada():
+    return '<span class="ms-selo ms-papel ms-papel--arquivada">Arquivada</span>'
+
+
 def selo_papel(papel):
     if papel == "gm":
         return '<span class="ms-selo ms-papel ms-papel--mestre">Mestre</span>'
@@ -501,9 +510,12 @@ def frase_personagens_confirm(m):
     p = m["personagens"]
     if len(p) == 1:
         return ("O personagem " + esc(p[0]) + " fica na mesa: você continua vendo a ficha e pode apagá-la em Ficha.")
-    if len(p) >= 2:
+    if len(p) == 2:
         return ("Os personagens " + esc(p[0]) + " e " + esc(p[1]) + " ficam na mesa: você continua vendo as fichas "
                 "e pode apagá-las em Ficha.")
+    if len(p) >= 3:
+        return ("Os personagens " + esc(p[0]) + ", " + esc(p[1]) + " e mais " + str(len(p) - 2) +
+                " ficam na mesa: você continua vendo as fichas e pode apagá-las em Ficha.")
     return ""
 
 
@@ -512,14 +524,18 @@ def frase_personagens_sair(m):
     if len(p) == 1:
         return ("Seu personagem " + esc(p[0]) + " fica na mesa — você não vai poder editá-lo; o mestre continua "
                 "vendo a ficha e pode apagá-la.")
-    if len(p) >= 2:
+    if len(p) == 2:
         return ("Seus personagens " + esc(p[0]) + " e " + esc(p[1]) + " ficam na mesa — você não vai poder editá-los; "
                 "o mestre continua vendo as fichas e pode apagá-las.")
+    if len(p) >= 3:
+        return ("Seus personagens " + esc(p[0]) + ", " + esc(p[1]) + " e mais " + str(len(p) - 2) +
+                " ficam na mesa — você não vai poder editá-los; o mestre continua vendo as fichas e pode apagá-las.")
     return ""
 
 
-def conf_remover(m, uid, variante="normal"):
-    """variante: normal | removendo | erro-404 | erro-403 | erro-429 | erro-offline | erro-5xx."""
+def conf_remover(m, uid, variante="normal", selo_arq=""):
+    """variante: normal | removendo | erro-404 | erro-403 | erro-429 | erro-offline | erro-5xx.
+    selo_arq: selo «Arquivada» no topo do grupo (DM-07 ramo (a))."""
     tid = "t-conf-rem-" + m["id"] + "-" + uid
     paras = ['<p class="ms-memb-conf__texto">' + esc(m["nome"]) + ' perde o acesso a esta mesa agora.</p>']
     fp = frase_personagens_confirm(m)
@@ -551,7 +567,8 @@ def conf_remover(m, uid, variante="normal"):
     cls_acao = "ms-btn ms-btn--destrutivo ms-btn--48" + (" is-carregando" if busy else "")
     return (
         '<div class="ms-memb-conf ms-memb-conf--destrutivo" role="group" aria-labelledby="' + tid + '">'
-        '<h3 class="ms-memb-conf__titulo" id="' + tid + '">Remover ' + esc(m["nome"]) + ' da mesa?</h3>'
+        + selo_arq
+        + '<h3 class="ms-memb-conf__titulo" id="' + tid + '">Remover ' + esc(m["nome"]) + ' da mesa?</h3>'
         + "".join(paras) + erro +
         '<div class="ms-memb-conf__acoes">' + btn("Cancelar", "ms-btn ms-btn--secundario", data="cancelar") +
         btn(txt_acao, cls_acao, dis=busy, data="confirmar-remover") +
@@ -559,8 +576,9 @@ def conf_remover(m, uid, variante="normal"):
     )
 
 
-def conf_transferir(m, uid, variante="normal"):
-    """variante: normal | marcado | transferindo | erro-404 | erro-403 | erro-429 | erro-offline | erro-5xx."""
+def conf_transferir(m, uid, variante="normal", selo_arq=""):
+    """variante: normal | marcado | transferindo | erro-404 | erro-403 | erro-429 | erro-offline | erro-5xx.
+    selo_arq: selo «Arquivada» no topo do grupo (DM-07 ramo (a))."""
     tid = "t-conf-tra-" + m["id"] + "-" + uid
     cid = "chk-sair-" + uid
     erro = ""
@@ -587,29 +605,33 @@ def conf_transferir(m, uid, variante="normal"):
     cls_acao = "ms-btn ms-btn--primario ms-btn--48" + (" is-carregando" if busy else "")
     return (
         '<div class="ms-memb-conf ms-memb-conf--transferir" role="group" aria-labelledby="' + tid + '">'
-        '<h3 class="ms-memb-conf__titulo" id="' + tid + '">Transferir mestre para ' + esc(m["nome"]) + '?</h3>'
+        + selo_arq
+        + '<h3 class="ms-memb-conf__titulo" id="' + tid + '">Transferir mestre para ' + esc(m["nome"]) + '?</h3>'
         '<p class="ms-memb-conf__texto">' + esc(m["nome"]) + ' passa a ser o mestre desta mesa e ganha as ações de '
         'mestre: convidar, remover e ajustes.</p>'
         '<p class="ms-memb-conf__texto">Você passa a ser jogador e continua na mesa. Seus personagens continuam seus.</p>'
         + erro +
         '<label class="ms-conf-check" for="' + cid + '">'
-        '<input type="checkbox" class="ms-conf-check__entrada" id="' + cid + '" name="sairDepois"' + checked + dis + '>'
+        '<input type="checkbox" class="ms-conf-check__entrada" id="' + cid + '" name="sairDepois" '
+        'aria-describedby="ajuda-sair-' + uid + '"' + checked + dis + '>'
         '<span class="ms-conf-check__marca" aria-hidden="true"></span>'
         '<span class="ms-conf-check__texto">Sair da mesa depois de transferir'
-        '<small>Seus personagens e as suas mensagens ficam na mesa.</small></span></label>'
+        '<small id="ajuda-sair-' + uid + '">Seus personagens e as suas mensagens ficam na mesa.</small></span></label>'
         '<div class="ms-memb-conf__acoes">' + btn("Cancelar", "ms-btn ms-btn--secundario", data="cancelar") +
         btn(txt_acao, cls_acao, dis=busy, data="confirmar-transferir") +
         '</div></div>'
     )
 
 
-def membro_linha(m, uid, acoes=True, dis=False, painel=None, sufixo_nota=None):
+def membro_linha(m, uid, acoes=True, dis=False, painel=None, sufixo_nota=None, selo_arq=False):
     """Linha de membro (C61). painel: html do bloco C62 no lugar das ações."""
     nome = esc(m["nome"]) + (" (você)" if m.get("eu") else "")
     if m["papel"] == "gm":
         meta = "Mestre · desde " + m["desde"]
     else:
         meta = "Jogador · desde " + m["desde"]
+    if selo_arq:
+        meta += " · Arquivada"
     p_txt = personagens_txt(m["personagens"])
     pers = '<p class="ms-membro__personagens">' + esc(p_txt) + '</p>' if p_txt else ""
     botoes = ""
@@ -718,18 +740,23 @@ def bloco_sair_jogador(m, uid, variante="normal", mesa=MESA):
     )
 
 
-def cabeca_membros(n=4, m=3, mesa=None):
+def cabeca_membros(n=4, m=3, mesa=None, arquivada=False):
+    meta = (str(n) + ' membros · 1 mestre · ' + str(m) + ' jogadores')
+    if arquivada:
+        meta += ' · Arquivada'
     return (
         '<div class="ms-pagina__cabeca"><p class="ms-pagina__kicker">Campanha · Membros</p>'
         '<h1 class="ms-pagina__titulo" tabindex="-1">Membros</h1>'
-        '<p class="ms-pagina__meta">' + str(n) + ' membros · 1 mestre · ' + str(m) + ' jogadores</p></div>'
+        '<p class="ms-pagina__meta">' + meta + '</p></div>'
     )
 
 
 def cm03(estado="padrao", uid="m3"):
-    """CM-03 Membros (mestre). estado: padrao | confirmar-remover | confirmar-remover-2p | removendo |
+    """CM-03 Membros (mestre). estado: padrao | confirmar-remover | confirmar-remover-2p |
+    confirmar-remover-3p | removendo |
     erro-remover-404 | erro-remover-5xx | confirmar-transferir | transferir-marcado | transferindo |
-    erro-transferir-403 | erro-transferir-offline | sucesso-remover | vazio | carregando | erro-carga |
+    erro-transferir-403 | erro-transferir-offline | sucesso-remover | sucesso-remover-2p |
+    sucesso-remover-0p | arquivada | arquivada-confirmar | vazio | carregando | erro-carga |
     offline | erro-429 | longos | mestre-unico."""
     membros = [dict(x) for x in MEMBROS_MESTRE]
     mesa = MESA
@@ -800,9 +827,23 @@ def cm03(estado="padrao", uid="m3"):
     else:
         # lista com a variante pedida
         if estado == "sucesso-remover":
-            alerta_topo = alerta("", "Marina Costa foi removido da mesa. O personagem dela fica na mesa.",
+            alerta_topo = alerta("", "Marina Costa não está mais na mesa. O personagem fica na mesa.",
                                  variante="sucesso", role="status", tabindex=False)
             membros = [x for x in membros if x["id"] != "marina"]
+            topo = cabeca_membros(len(membros), 2)
+            lista = '<ul class="ms-membros" aria-label="Membros da mesa">' + "".join(
+                membro_linha(x, uid) for x in membros) + '</ul>'
+        elif estado == "sucesso-remover-2p":
+            alerta_topo = alerta("", "Bia Nunes não está mais na mesa. Os personagens ficam na mesa.",
+                                 variante="sucesso", role="status", tabindex=False)
+            membros = [x for x in membros if x["id"] != "bia"]
+            topo = cabeca_membros(len(membros), 2)
+            lista = '<ul class="ms-membros" aria-label="Membros da mesa">' + "".join(
+                membro_linha(x, uid) for x in membros) + '</ul>'
+        elif estado == "sucesso-remover-0p":
+            alerta_topo = alerta("", "Rui Alves não está mais na mesa.",
+                                 variante="sucesso", role="status", tabindex=False)
+            membros = [x for x in membros if x["id"] != "rui"]
             topo = cabeca_membros(len(membros), 2)
             lista = '<ul class="ms-membros" aria-label="Membros da mesa">' + "".join(
                 membro_linha(x, uid) for x in membros) + '</ul>'
@@ -825,6 +866,29 @@ def cm03(estado="padrao", uid="m3"):
                     paineis[x["id"]] = conf_remover(x, uid, "normal")
             lista = '<ul class="ms-membros" aria-label="Membros da mesa">' + "".join(
                 membro_linha(x, uid, painel=paineis.get(x["id"])) for x in membros) + '</ul>'
+        elif estado == "confirmar-remover-3p":
+            for x in membros:
+                if x["id"] == "bia":
+                    x["personagens"] = ["Tomo", "Yara", "Nilo"]
+            topo = cabeca_membros(len(membros), 3)
+            paineis = {}
+            for x in membros:
+                if x["id"] == "bia":
+                    paineis[x["id"]] = conf_remover(x, uid, "normal")
+            lista = '<ul class="ms-membros" aria-label="Membros da mesa">' + "".join(
+                membro_linha(x, uid, painel=paineis.get(x["id"])) for x in membros) + '</ul>'
+        elif estado == "arquivada":
+            topo = cabeca_membros(len(membros), 3, arquivada=True)
+            lista = '<ul class="ms-membros" aria-label="Membros da mesa">' + "".join(
+                membro_linha(x, uid, selo_arq=True) for x in membros) + '</ul>'
+        elif estado == "arquivada-confirmar":
+            topo = cabeca_membros(len(membros), 3, arquivada=True)
+            paineis = {}
+            for x in membros:
+                if x["id"] == "marina":
+                    paineis[x["id"]] = conf_remover(x, uid, "normal", selo_arq=def_selo_arquivada())
+            lista = '<ul class="ms-membros" aria-label="Membros da mesa">' + "".join(
+                membro_linha(x, uid, painel=paineis.get(x["id"]), selo_arq=True) for x in membros) + '</ul>'
         elif estado in ("confirmar-transferir", "transferir-marcado", "transferindo", "erro-transferir-403",
                         "erro-transferir-offline", "erro-429"):
             v = {"confirmar-transferir": "normal", "transferir-marcado": "marcado", "transferindo": "transferindo",
@@ -852,8 +916,9 @@ def cm03(estado="padrao", uid="m3"):
 
 
 def cm04(estado="padrao", uid="m4"):
-    """CM-04 Membros (jogador). estado: padrao | confirmando | saindo | erro-409 | erro-429 | erro-5xx |
-    offline | longos | carregando | erro-carga."""
+    """CM-04 Membros (jogador). estado: padrao | confirmando | confirmando-3p | saindo | erro-409 |
+    erro-429 | erro-5xx |
+    offline | arquivada | longos | carregando | erro-carga."""
     membros = [dict(x) for x in MEMBROS_JOGADOR]
     eu = membros[1]
     topo = cabeca_membros(len(membros), 3)
@@ -885,6 +950,16 @@ def cm04(estado="padrao", uid="m4"):
         lista = '<ul class="ms-membros" aria-label="Membros da mesa">' + "".join(
             membro_linha(x, uid, acoes=False) for x in membros) + '</ul>'
         bloco = bloco_sair_jogador(eu, uid, "normal")
+    elif estado == "arquivada":
+        topo = cabeca_membros(len(membros), 3, arquivada=True)
+        lista = '<ul class="ms-membros" aria-label="Membros da mesa">' + "".join(
+            membro_linha(x, uid, acoes=False, selo_arq=True) for x in membros) + '</ul>'
+        bloco = bloco_sair_jogador(eu, uid, "normal")
+    elif estado == "confirmando-3p":
+        eu["personagens"] = ["Lira", "Tomo", "Nilo"]
+        lista = '<ul class="ms-membros" aria-label="Membros da mesa">' + "".join(
+            membro_linha(x, uid, acoes=False) for x in membros) + '</ul>'
+        bloco = bloco_sair_jogador(eu, uid, "confirmando")
     elif estado == "erro-409":
         alerta_topo = alerta("", "Agora você é o mestre desta mesa. Para sair, transfira o papel de mestre para outra "
                                  "pessoa.", variante="aviso", role="status", tabindex=False)
@@ -1163,10 +1238,16 @@ def bloco_componentes():
         dl(estrutura=el('<div class="ms-memb-conf ms-memb-conf--destrutivo" role="group" aria-labelledby="id">'
                         '<h3 class="ms-memb-conf__titulo">…</h3><p class="ms-memb-conf__texto">…</p>'
                         '<div class="ms-memb-conf__acoes"><button>Cancelar</button><button>Remover da mesa</button></div></div>'),
-           aria="<code>role=\"group\"</code> · <code>aria-labelledby</code> → <code>h3</code>. Erro da ação: "
-                "<code>role=\"alert\"</code> dentro do grupo (o handler de 401 de sessão não mostra alerta próprio). "
+           aria="<code>role=\\\"group\\\"</code> · <code>aria-labelledby</code> → <code>h3</code>. "
+                "No painel de transferir, a ajuda da checkbox é <code>&lt;small id=\\\"ajuda-sair-*\\\"&gt;</code> "
+                "ligada por <code>aria-describedby</code> no <code>&lt;input&gt;</code> (o rótulo visível fica sem a ajuda). "
+                "Erro da ação: "
+                "<code>role=\\\"alert\\\"</code> dentro do grupo (o handler de 401 de sessão não mostra alerta próprio). "
                 "Busy: <code>aria-busy=\"true\"</code> + <code>disabled</code> + «Removendo…» / «Transferindo…» / «Saindo…».",
-           teclado="Ao abrir: foco em [Cancelar]. Tab → ação. <code>Esc</code> fecha e devolve o foco ao gatilho. "
+           teclado="Ao abrir: foco em [Cancelar]. No painel de transferir: <code>Tab</code> → [Transferir mestre]; "
+                   "<code>Shift+Tab</code> → checkbox «Sair da mesa depois de transferir» (ajuda em "
+                   "<code>aria-describedby</code>); do checkbox, <code>Tab</code> → [Cancelar]. Nos outros grupos: "
+                   "<code>Tab</code> → ação. <code>Esc</code> fecha e devolve o foco ao gatilho. "
                    "Enter em [Remover da mesa]/[Transferir mestre] confirma. Sem <code>aria-modal</code>, sem prender foco.",
            consumo="Padrão G2 (C47) ampliado; checkbox reusa a mecânica do C3 [DS] (input 1×1 + marca decorativa).")
     ))
@@ -1282,6 +1363,7 @@ def montar_frames():
         ("so-google-sem", "conta só-Google · sem a rota (DM-03 não)"),
         ("so-senha", "conta só senha"),
         ("sair-fila", "confirmação inline de sair (com fila)"),
+        ("erro-sair", "erro ao sair · nada mudou (REV7-04c)"),
         ("sucesso", "aviso de senha criada (role=status)"),
         ("carregando", "carregando (esqueleto)"),
         ("erro", "erro de carga"),
@@ -1309,6 +1391,9 @@ def montar_frames():
         ("padrao", "padrão · 4 membros"),
         ("confirmar-remover", "remover Marina · confirmação inline"),
         ("confirmar-remover-2p", "remover Bia · 2 personagens"),
+        ("confirmar-remover-3p", "remover Bia · 3 personagens (e mais {k})"),
+        ("arquivada", "mesa arquivada · selo na meta e nas linhas (DM-07)"),
+        ("arquivada-confirmar", "mesa arquivada · selo «Arquivada» na confirmação"),
         ("removendo", "removendo («Removendo…»)"),
         ("erro-remover-404", "remover · alvo já saiu"),
         ("erro-remover-5xx", "remover · 5xx"),
@@ -1317,7 +1402,9 @@ def montar_frames():
         ("transferindo", "transferindo («Transferindo…»)"),
         ("erro-transferir-403", "transferir · não é mais o mestre"),
         ("erro-transferir-offline", "transferir · offline"),
-        ("sucesso-remover", "sucesso ao remover (role=status)"),
+        ("sucesso-remover", "sucesso ao remover · 1 personagem (role=status)"),
+        ("sucesso-remover-2p", "sucesso ao remover · 2+ personagens"),
+        ("sucesso-remover-0p", "sucesso ao remover · sem personagem"),
         ("vazio", "vazio (0 jogadores) · mestre único"),
         ("mestre-unico", "mestre único · [Abrir Ajustes]"),
         ("carregando", "carregando (esqueleto 5 linhas)"),
@@ -1331,6 +1418,8 @@ def montar_frames():
     for est_, rot in [
         ("padrao", "padrão · lista somente leitura + sair"),
         ("confirmando", "sair · confirmação inline"),
+        ("confirmando-3p", "sair · 3 personagens (e mais {k})"),
+        ("arquivada", "mesa arquivada · selo na meta e nas linhas (DM-07)"),
         ("saindo", "saindo («Saindo…»)"),
         ("erro-409", "409 · virou mestre no meio-tempo"),
         ("erro-429", "429 · muitas tentativas"),
@@ -1500,7 +1589,7 @@ HANDOFF_HTML = """
 <tr><td><b>CM-04</b> Membros (jogador)</td><td class="mut"><code>telas/membros-jogador.html</code></td><td>Mesma lista sem ações; <code>⚙ Campanha</code> sem sub-abas; bloco «Sair da campanha» + confirmação; 409 → relê (vira CM-03).</td></tr>
 <tr><td><b>CM-05</b> <code>/entrar?motivo=sessao</code></td><td class="mut"><code>telas/entrar-sessao.html</code></td><td><code>.ms-sessao-aviso</code> (<code>role=status</code>) logo abaixo do h1; linhas opcionais de <code>voltar</code>/<code>perdidos</code>; remover toast duplicado.</td></tr>
 <tr><td><b>CM-OG</b></td><td class="mut"><code>og/mestral-rpg-1200x630.png</code></td><td>Copiar o PNG para <code>app/web/public/og/</code>; <code>og:image</code> absoluto em <code>https://mestral-rpg.com.br/og/mestral-rpg-1200x630.png</code>; <code>&lt;head&gt;</code> estático.</td></tr>
-<tr><td><b>U6 · roteiros</b></td><td class="mut"><code>ux\\21</code> §5 / MC-01…MC-56</td><td>conta, definir-senha (se DM-03), membros-mestre, membros-jogador, sessao-expirada, og, copy.</td></tr>
+<tr><td><b>U6 · roteiros</b></td><td class="mut"><code>ux\\21</code> §5 / MC-01…MC-58</td><td>conta, definir-senha (se DM-03), membros-mestre, membros-jogador, sessao-expirada, og, copy.</td></tr>
 <tr><td><b>Não fazer</b></td><td class="mut">—</td><td><code>Dialogo</code>/<code>aria-modal</code> em Membros; <code>&lt;input&gt;</code> para o e-mail; destrutivo como primário ou 1º foco; tocar em <code>ux\\04…07</code>; <code>web\\</code> do original.</td></tr>
 </tbody></table>
 """
@@ -1682,7 +1771,7 @@ def construir_catalogo():
     html_out = (
         '<!doctype html><html lang="pt-BR" data-tema="escuro"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        '<title>M2 · Sua conta, Membros, sessão expirada, OG — catálogo «Vela e tinta»</title>'
+        '<title>M2 · Sua conta, Membros, sessão expirada, OG — catálogo Mestral RPG «Vela e tinta»</title>'
         '<style>' + ESTILO_CAT + ESTILO_CAT_EXTRA + '</style>'
         '<link rel="stylesheet" href="css/conta-membros-ui.css">'
         '</head><body>' + SPRITE + corpo + '</html>'
@@ -1773,7 +1862,7 @@ def tela_conta():
     novo = ('<button type="button" class="ms-btn ms-btn--48 ms-btn--secundario" data-acao="sair-conta">Sair</button>'
             '<div id="conf-sair" hidden>' + conf_sair_fila(2, "tela", "foco") + '</div>')
     miolo = miolo.replace(antigo, novo)
-    return pagina("Sua conta · Mestral", miolo,
+    return pagina("Sua conta · Mestral RPG", miolo,
                   SENHA_JS + """
   var btnSair = document.querySelector('[data-acao="sair-conta"]');
   var conf = document.getElementById('conf-sair');
@@ -1800,7 +1889,7 @@ def tela_conta():
 
 def tela_definir_senha():
     miolo = cm02("padrao", "tela")
-    return pagina("Definir senha · Mestral", miolo.replace('href="/conta/definir-senha"', 'href="#f-nova-senha-tela"'),
+    return pagina("Definir senha · Mestral RPG", miolo.replace('href="/conta/definir-senha"', 'href="#f-nova-senha-tela"'),
                   SENHA_JS + """
   var form = document.querySelector('.ms-auth__form');
   var inp = document.getElementById('f-nova-senha-tela');
@@ -1848,7 +1937,7 @@ def tela_definir_senha():
 def tela_membros_mestre():
     """CM-03 — mini-protótipo vivo: remover/transferir inline, Esc, foco, sucesso, transição 409."""
     miolo = cm03("padrao", "tela")
-    return pagina("Membros · Mestral", miolo, """
+    return pagina("Membros · Mestral RPG", miolo, """
   var estado = {
     eu: 'leo',
     membros: [
@@ -1885,8 +1974,10 @@ def tela_membros_mestre():
     return 'Personagens: ' + p.slice(0,-1).join(', ') + ' e ' + p[p.length-1];
   }
   function fpRemover(m){
-    if(m.personagens.length === 1) return 'O personagem ' + esc(m.personagens[0]) + ' fica na mesa: você continua vendo a ficha e pode apagá-la em Ficha.';
-    if(m.personagens.length >= 2) return 'Os personagens ' + esc(m.personagens[0]) + ' e ' + esc(m.personagens[1]) + ' ficam na mesa: você continua vendo as fichas e pode apagá-las em Ficha.';
+    var n = m.personagens.length;
+    if(n === 1) return 'O personagem ' + esc(m.personagens[0]) + ' fica na mesa: você continua vendo a ficha e pode apagá-la em Ficha.';
+    if(n === 2) return 'Os personagens ' + esc(m.personagens[0]) + ' e ' + esc(m.personagens[1]) + ' ficam na mesa: você continua vendo as fichas e pode apagá-las em Ficha.';
+    if(n >= 3) return 'Os personagens ' + esc(m.personagens[0]) + ', ' + esc(m.personagens[1]) + ' e mais ' + (n - 2) + ' ficam na mesa: você continua vendo as fichas e pode apagá-las em Ficha.';
     return '';
   }
   function linha(m){
@@ -1921,8 +2012,8 @@ def tela_membros_mestre():
           '<h3 class="ms-memb-conf__titulo" id="' + tid + '">Transferir mestre para ' + esc(m.nome) + '?</h3>' +
           '<p class="ms-memb-conf__texto">' + esc(m.nome) + ' passa a ser o mestre desta mesa e ganha as ações de mestre: convidar, remover e ajustes.</p>' +
           '<p class="ms-memb-conf__texto">Você passa a ser jogador e continua na mesa. Seus personagens continuam seus.</p>' +
-          '<label class="ms-conf-check" for="chk-sair-vivo"><input type="checkbox" class="ms-conf-check__entrada" id="chk-sair-vivo" name="sairDepois">' +
-          '<span class="ms-conf-check__marca" aria-hidden="true"></span><span class="ms-conf-check__texto">Sair da mesa depois de transferir<small>Seus personagens e as suas mensagens ficam na mesa.</small></span></label>' +
+          '<label class="ms-conf-check" for="chk-sair-vivo"><input type="checkbox" class="ms-conf-check__entrada" id="chk-sair-vivo" name="sairDepois" aria-describedby="ajuda-sair-vivo">' +
+          '<span class="ms-conf-check__marca" aria-hidden="true"></span><span class="ms-conf-check__texto">Sair da mesa depois de transferir<small id="ajuda-sair-vivo">Seus personagens e as suas mensagens ficam na mesa.</small></span></label>' +
           '<div class="ms-memb-conf__acoes"><button type="button" class="ms-btn ms-btn--secundario" data-acao="cancelar">Cancelar</button>' +
           '<button type="button" class="ms-btn ms-btn--primario ms-btn--48" data-acao="confirmar-transferir" data-membro="' + m.id + '">Transferir mestre</button></div></div>';
       }
@@ -1984,7 +2075,7 @@ def tela_membros_mestre():
       setTimeout(function(){
         estado.membros = estado.membros.filter(function(x){ return x.id !== id; });
         estado.aberto = null; pinta();
-        avisoStatus(m.nome + ' foi removido da mesa.' + (m.personagens.length ? ' O personagem dele fica na mesa.' : ''));
+        avisoStatus(m.nome + ' não está mais na mesa.' + (m.personagens.length === 1 ? ' O personagem fica na mesa.' : (m.personagens.length >= 2 ? ' Os personagens ficam na mesa.' : '')));
         var h = col.querySelector('h1'); if(h) h.focus();
       }, 650); return;
     }
@@ -2017,7 +2108,7 @@ def tela_membros_mestre():
 
 def tela_membros_jogador():
     miolo = cm04("padrao", "tela")
-    return pagina("Membros · Mestral", miolo, """
+    return pagina("Membros · Mestral RPG", miolo, """
   var bloco = document.querySelector('.ms-memb-sair');
   var acoes = bloco.querySelector('.ms-memb-sair__acoes');
   var eu = { nome: 'Marina Costa', personagens: ['Lira'] };
@@ -2062,7 +2153,7 @@ def tela_membros_jogador():
 
 def tela_entrar_sessao():
     miolo = cm05("padrao", "tela")
-    return pagina("Entrar · Mestral", miolo, SENHA_JS)
+    return pagina("Entrar · Mestral RPG", miolo, SENHA_JS)
 
 
 def escrever_telas():

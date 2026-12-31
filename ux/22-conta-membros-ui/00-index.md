@@ -10,7 +10,7 @@
 
 - **Componentes novos:** `C59…C65` (continuação de C1–C58 do DS `ux\05`).
 - **Telas/estados:** `CM-01…CM-05` e `CM-OG` (os mesmos de M1).
-- **Quadros do catálogo:** `fr-cm-01-padrao-360`, `fr-cm-03-confirmar-transferir-1280`… (56 estados × 2 viewports = **112 quadros 1:1**).
+- **Quadros do catálogo:** `fr-cm-01-padrao-360`, `fr-cm-03-confirmar-transferir-1280`… (64 estados × 2 viewports = **128 quadros 1:1**).
 - **Evidência:** `[V]` = medido no navegador neste pacote (`03-dossiers\prints\medicoes.json`); `[D]` = decisão de design desta camada (`02-analysis\06-divergencias-e-decisoes.md`); `[NV]` = não verificado.
 
 ## Estrutura
@@ -29,7 +29,7 @@ ux\22-conta-membros-ui\
 ├── 03-dossiers\                                  ← L3: evidência bruta (biblioteca de referência, plana)
 │   ├── medicoes-conta-membros-ui.md              ← saída comentada do medir.mjs (totais, dobra, OG, foco)
 │   ├── prints\medicoes.json                      ← números brutos (contraste, alvos, overflow, dobra, OG, foco)
-│   ├── prints\*.png                              ← 46 prints 1:1 dos quadros-chave (360/1280 × escuro/claro)
+│   ├── prints\*.png                              ← 53 prints 1:1 dos quadros-chave (360/1280 × escuro/claro)
 │   ├── gerar_catalogo.py                         ← gerador (CSS + index.html + telas + fonte do OG) — reprodutível
 │   └── medir.mjs                                 ← medição/exportação Playwright/Chromium — reprodutível
 ├── css\
@@ -79,7 +79,7 @@ ux\22-conta-membros-ui\
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\22-conta-membros-ui\03-dossiers\prints\medicoes.json` → números brutos
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\22-conta-membros-ui\css\conta-membros-ui.css` → fonte única de CSS do pacote
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\22-conta-membros-ui\css\extensoes-conta-membros.css` → delta do DS (1 token + C59–C65)
-- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\22-conta-membros-ui\index.html` → catálogo offline (componentes + 112 quadros + medidas + handoff)
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\22-conta-membros-ui\index.html` → catálogo offline (componentes + 128 quadros + medidas + handoff)
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\22-conta-membros-ui\og\mestral-rpg-1200x630.png` → cartão OG final
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\22-conta-membros-ui\telas\membros-mestre.html` → amostra 1:1 viva de CM-03
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\21-conta-membros\00-index.md` → M1 (fonte da verdade de fluxo, copy e critérios)

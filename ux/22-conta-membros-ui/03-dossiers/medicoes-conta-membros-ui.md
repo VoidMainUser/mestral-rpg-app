@@ -1,20 +1,20 @@
 # 22 · Medições — saída comentada de `medir.mjs` (Chromium headless / Playwright)
 
 - **Card:** M2 · **Data:** 2026-12-30 · **Comando:** `node ux/22-conta-membros-ui/03-dossiers/medir.mjs` (depois `gerar_catalogo.py` de novo para o catálogo exibir os números).
-- **Bruto:** `prints/medicoes.json` · **Prints:** 46 PNGs 1:1 de `.fr__moldura` (360×800 / 1280×720, escuro/claro) + `og/mestral-rpg-1200x630.png`.
-- **Quadros varridos:** 112 (56 estados × 2 viewports) · **prints:** 46
+- **Bruto:** `prints/medicoes.json` · **Prints:** 53 PNGs 1:1 de `.fr__moldura` (360×800 / 1280×720, escuro/claro) + `og/mestral-rpg-1200x630.png`.
+- **Quadros varridos:** 128 (64 estados × 2 viewports) · **prints:** 53
 
-## 1 · Varredura do DOM (112 quadros × 2 temas)
+## 1 · Varredura do DOM (128 quadros × 2 temas)
 
 | Medida | Escuro | Claro |
 |---|---|---|
-| Nós de texto | 2488 | 2488 |
+| Nós de texto | 3004 | 3004 |
 | Menor razão de texto | 5,93:1 | 4,65:1 |
 | Onde | ms-btn ms-btn--48 ms-btn--bloco ms-btn-- — «Excluir minha conta» | ms-btn ms-btn--perigo ms-btn--48 — «Sair da campanha» |
 | Falhas de texto | 0 | 0 |
 | Isentos | 28 | 28 |
 | Menor isento | 4,07:1 | 2,7:1 |
-| Controles | 854 | 854 |
+| Controles | 997 | 997 |
 | Menor alvo (px) | 44 | 44 |
 | Onde (alvo) | a.ms-auth-topo__marca «Mestral» 98×44 | a.ms-auth-topo__marca «Mestral» 98×44 |
 | Alvos < 44 px | 0 | 0 |
@@ -44,7 +44,7 @@
 | CM-05 · padrao | 96 | 318 | h1 + aviso (role=status) + Google |
 | CM-05 · credencial | 96 | 242 | 401 do login = erro de campo, sem aviso de sessão |
 
-**Rolagem em 360:** 31 de 56 estados rolam (altura > 800).
+**Rolagem em 360:** 39 de 64 estados rolam (altura > 800).
 
 ## 3 · 1280×720 — altura real (px)
 
@@ -55,6 +55,7 @@
 | fr-cm-01-so-google-sem-1280 | 205 | 125 | — | 732 | não (rola 12) |
 | fr-cm-01-so-senha-1280 | 205 | 125 | — | 788 | não (rola 68) |
 | fr-cm-01-sair-fila-1280 | 205 | 125 | — | 891 | não (rola 171) |
+| fr-cm-01-erro-sair-1280 | 205 | 125 | — | 901 | não (rola 181) |
 | fr-cm-01-sucesso-1280 | 266 | 125 | — | 849 | não (rola 129) |
 | fr-cm-01-carregando-1280 | 205 | 125 | — | 720 | sim |
 | fr-cm-01-erro-1280 | 205 | 125 | — | 720 | sim |
@@ -74,6 +75,9 @@
 | fr-cm-03-padrao-1280 | 137 | 221 | 285 | 792 | não (rola 72) |
 | fr-cm-03-confirmar-remover-1280 | 137 | 221 | 285 | 1054 | não (rola 334) |
 | fr-cm-03-confirmar-remover-2p-1280 | 137 | 221 | 285 | 1054 | não (rola 334) |
+| fr-cm-03-confirmar-remover-3p-1280 | 137 | 221 | 285 | 1054 | não (rola 334) |
+| fr-cm-03-arquivada-1280 | 137 | 221 | 285 | 792 | não (rola 72) |
+| fr-cm-03-arquivada-confirmar-1280 | 137 | 221 | 285 | 1090 | não (rola 370) |
 | fr-cm-03-removendo-1280 | 137 | 221 | 285 | 1054 | não (rola 334) |
 | fr-cm-03-erro-remover-404-1280 | 137 | 285 | 349 | 1179 | não (rola 459) |
 | fr-cm-03-erro-remover-5xx-1280 | 137 | 221 | 285 | 1114 | não (rola 394) |
@@ -83,6 +87,8 @@
 | fr-cm-03-erro-transferir-403-1280 | 137 | 221 | 285 | 1124 | não (rola 404) |
 | fr-cm-03-erro-transferir-offline-1280 | 137 | 221 | 285 | 1124 | não (rola 404) |
 | fr-cm-03-sucesso-remover-1280 | 137 | 285 | 349 | 755 | não (rola 35) |
+| fr-cm-03-sucesso-remover-2p-1280 | 137 | 285 | 349 | 755 | não (rola 35) |
+| fr-cm-03-sucesso-remover-0p-1280 | 137 | 285 | 349 | 774 | não (rola 54) |
 | fr-cm-03-vazio-1280 | 137 | 499 | 221 | 720 | sim |
 | fr-cm-03-mestre-unico-1280 | 137 | 499 | 221 | 800 | não (rola 80) |
 | fr-cm-03-carregando-1280 | 137 | None | 248 | 720 | sim |
@@ -92,6 +98,8 @@
 | fr-cm-03-longos-1280 | 137 | 221 | 285 | 811 | não (rola 91) |
 | fr-cm-04-padrao-1280 | 113 | 729 | 196 | 809 | não (rola 89) |
 | fr-cm-04-confirmando-1280 | 113 | None | 196 | 1015 | não (rola 295) |
+| fr-cm-04-confirmando-3p-1280 | 113 | None | 196 | 1037 | não (rola 317) |
+| fr-cm-04-arquivada-1280 | 113 | 729 | 196 | 809 | não (rola 89) |
 | fr-cm-04-saindo-1280 | 113 | None | 196 | 911 | não (rola 191) |
 | fr-cm-04-erro-409-1280 | 113 | 854 | 261 | 934 | não (rola 214) |
 | fr-cm-04-erro-429-1280 | 113 | 789 | 196 | 869 | não (rola 149) |
@@ -123,25 +131,25 @@
 ## 5 · Telas vivas — roteiro de foco/interação (saída do `medir.mjs`)
 
 ```text
-conta.html: ativo=h1 · e-mail=P · inputs=0 (só a busca do navegador? não: 0 na tela) · overflow=0px · [Sair] → role=group «t-conf-sair-tela» foco=«Cancelar» · Esc → grupo some, foco=«Sair» · membros-mestre.html: ativo=h1 linhas=4 overflow=0px · [Remover Marina] → role=group «Remover Marina Costa da mesa?» foco=«Cancelar» · Esc → grupo fecha, foco=«Remover Marina Costa da mesa» · confirmar → linhas=3 status=«Marina Costa foi removido da mesa. O personagem dele fica na mesa.» foco=h1 marina=false · [Transferir mestre p/ Bia] → role=group «Transferir mestre para Bia Nunes?» foco=«Cancelar» checkbox=true label=105px · confirmar → status=«Agora Bia Nunes é o mestre desta mesa. Você passou a jogador.» ações=0 subabas=false seloBia=«Mestre» papelEu=«Jogador» · membros-jogador.html: ativo=h1 botõesLinha=0 subabas=false overflow=0px · [Sair da campanha] → role=group «Sair de «Crônicas do Vale»?» foco=«Cancelar» · Esc → grupo=false foco=«Sair da campanha» · confirmar → status=«Você saiu de «Crônicas do Vale». (Destino: /campanhas)» foco=h1 · conta-definir-senha.html: ativo=h1 overflow=0px altura=800px · vazio → «Digite uma senha.» aria-invalid=true foco=f-nova-senha-tela · curta → «A senha precisa de pelo menos 10 caracteres.» foco=f-nova-senha-tela · enviando → aria-busy=true botão=«Salvando…» · fim → status=«Senha criada. Agora você também entra com e-mail e senha.» foco=h1 formVisivel=false · entrar-sessao.html: ativo=h1 aviso=status «Sua sessão expirou.Entre de novo para continuar.Depois de entrar, você volta par…» alert=0 overflow=0px altura=800px
+conta.html: ativo=h1 · e-mail=P · inputs=0 (só a busca do navegador? não: 0 na tela) · overflow=0px · [Sair] → role=group «t-conf-sair-tela» foco=«Cancelar» · Esc → grupo some, foco=«Sair» · membros-mestre.html: ativo=h1 linhas=4 overflow=0px · [Remover Marina] → role=group «Remover Marina Costa da mesa?» foco=«Cancelar» · Esc → grupo fecha, foco=«Remover Marina Costa da mesa» · confirmar → linhas=3 status=«Marina Costa não está mais na mesa. O personagem fica na mesa.» foco=h1 marina=false · [Transferir mestre p/ Bia] → role=group «Transferir mestre para Bia Nunes?» foco=«Cancelar» checkbox=true label=105px aria-describedby=ajuda-sair-vivo «Seus personagens e as suas mensagens ficam na mesa.» · Tab painel: cancelar → Tab → confirmar-transferir → Shift+Tab → cancelar → Shift+Tab → checkbox → Tab → cancelar (ok=true) · confirmar → status=«Agora Bia Nunes é o mestre desta mesa. Você passou a jogador.» ações=0 subabas=false seloBia=«Mestre» papelEu=«Jogador» · membros-jogador.html: ativo=h1 botõesLinha=0 subabas=false overflow=0px · [Sair da campanha] → role=group «Sair de «Crônicas do Vale»?» foco=«Cancelar» · Esc → grupo=false foco=«Sair da campanha» · confirmar → status=«Você saiu de «Crônicas do Vale». (Destino: /campanhas)» foco=h1 · conta-definir-senha.html: ativo=h1 overflow=0px altura=800px · vazio → «Digite uma senha.» aria-invalid=true foco=f-nova-senha-tela · curta → «A senha precisa de pelo menos 10 caracteres.» foco=f-nova-senha-tela · enviando → aria-busy=true botão=«Salvando…» · fim → status=«Senha criada. Agora você também entra com e-mail e senha.» foco=h1 formVisivel=false · entrar-sessao.html: ativo=h1 aviso=status «Sua sessão expirou.Entre de novo para continuar.Depois de entrar, você volta par…» alert=0 overflow=0px altura=800px
 ```
 
 Resumo do que foi exercitado (todas passaram):
 
 - **`conta.html`**: foco inicial no `h1`; e-mail é `<p>` e `inputs = 0`; overflow 0; [Sair] → `role=group` com `aria-labelledby`, foco em «Cancelar»; `Esc` fecha e devolve o foco a «Sair».
-- **`membros-mestre.html`**: 4 linhas; [Remover Marina] → grupo na linha, foco em «Cancelar»; `Esc` → foco volta a «Remover Marina Costa da mesa»; confirmar → 3 linhas, status «Marina Costa foi removido da mesa. O personagem dele fica na mesa.», foco no `h1`; [Transferir mestre p/ Bia] → grupo com checkbox (label 105 px), foco em «Cancelar»; confirmar → status «Agora Bia Nunes é o mestre desta mesa. Você passou a jogador.», **0 ações de mestre restantes**, sub-abas somem, Bia ganha selo e o cabeçalho vira «Jogador».
+- **`membros-mestre.html`**: 4 linhas; [Remover Marina] → grupo na linha, foco em «Cancelar»; `Esc` → foco volta a «Remover Marina Costa da mesa»; confirmar → 3 linhas, status «Marina Costa não está mais na mesa. O personagem fica na mesa.», foco no `h1`; [Transferir mestre p/ Bia] → grupo com checkbox (label 105 px, `aria-describedby` → «ajuda-sair-vivo»), foco em «Cancelar»; sequência de Tab do painel exercitada (cancelar → Tab → confirmar-transferir → Shift+Tab → cancelar → Shift+Tab → checkbox → Tab → cancelar); confirmar → status «Agora Bia Nunes é o mestre desta mesa. Você passou a jogador.», **0 ações de mestre restantes**, sub-abas somem, Bia ganha selo e o cabeçalho vira «Jogador».
 - **`membros-jogador.html`**: 0 botões de linha, sem `tablist`; [Sair da campanha] → grupo, foco em «Cancelar»; `Esc` devolve o foco; confirmar → status e foco no `h1`.
 - **`conta-definir-senha.html`**: vazio → «Digite uma senha.» + `aria-invalid=true` + foco no campo; curta → «A senha precisa de pelo menos 10 caracteres.»; válida → `aria-busy=true`, botão «Salvando…», depois banner de sucesso e foco no `h1` (formulário oculto).
 - **`entrar-sessao.html`**: foco no `h1`; aviso `role=status` «Sua sessão expirou.…»; `role=alert` = 0; overflow 0.
 
 ## 6 · Prints (`03-dossiers/prints/`)
 
-46 arquivos PNG nomeados `cm-0X-<estado>-<vp>--<tema>.png` (ex.: `cm-01-padrao-360--escuro.png`, `cm-01-padrao-1280--claro.png`, `cm-03-confirmar-transferir-360--claro.png`, `cm-05-padrao-360--claro.png`). Quadros-chave:
+53 arquivos PNG nomeados `cm-0X-<estado>-<vp>--<tema>.png` (ex.: `cm-01-padrao-360--escuro.png`, `cm-01-padrao-1280--claro.png`, `cm-03-confirmar-transferir-360--claro.png`, `cm-05-padrao-360--claro.png`). Quadros-chave:
 
-- **CM-01:** padrão (360/1280, escuro/claro), só-Google, sair-fila, erro, offline, carregando, longos, sucesso
+- **CM-01:** padrão (360/1280, escuro/claro), só-Google, sair-fila, erro, **erro-sair**, offline, carregando, longos, sucesso
 - **CM-02:** padrão (360/1280), vazio, curta, já-tem-senha, enviando (1280)
-- **CM-03:** padrão (360 escuro/claro, 1280), confirmar-remover (escuro/claro), confirmar-transferir (escuro/claro), transferir-marcado (1280), erro-remover-5xx, mestre-unico, vazio (claro), offline, carregando, sucesso-remover (1280), longos
-- **CM-04:** padrão (360 escuro, 1280 claro), confirmando (escuro/claro), erro-409
+- **CM-03:** padrão (360 escuro/claro, 1280), confirmar-remover (escuro/claro), **confirmar-remover-3p**, **arquivada**, **arquivada-confirmar**, confirmar-transferir (escuro/claro), transferir-marcado (1280), erro-remover-5xx, mestre-unico, vazio (claro), offline, carregando, sucesso-remover (1280), **sucesso-remover-2p**, longos
+- **CM-04:** padrão (360 escuro, 1280 claro), confirmando (escuro/claro), **confirmando-3p**, **arquivada**, erro-409
 - **CM-05:** padrão (360 escuro/claro, 1280), credencial, voltar-convite, offline, so-aviso (claro)
 
 ## 7 · Reproduzir

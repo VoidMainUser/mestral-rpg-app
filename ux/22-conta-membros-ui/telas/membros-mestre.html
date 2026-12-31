@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Membros · Mestral</title>
+<title>Membros · Mestral RPG</title>
 <link rel="stylesheet" href="../css/conta-membros-ui.css">
 <script>
 /* tema antes do primeiro paint (ADR-0009): ?tema=claro|escuro > localStorage.mestral.tema */
@@ -86,8 +86,10 @@
     return 'Personagens: ' + p.slice(0,-1).join(', ') + ' e ' + p[p.length-1];
   }
   function fpRemover(m){
-    if(m.personagens.length === 1) return 'O personagem ' + esc(m.personagens[0]) + ' fica na mesa: você continua vendo a ficha e pode apagá-la em Ficha.';
-    if(m.personagens.length >= 2) return 'Os personagens ' + esc(m.personagens[0]) + ' e ' + esc(m.personagens[1]) + ' ficam na mesa: você continua vendo as fichas e pode apagá-las em Ficha.';
+    var n = m.personagens.length;
+    if(n === 1) return 'O personagem ' + esc(m.personagens[0]) + ' fica na mesa: você continua vendo a ficha e pode apagá-la em Ficha.';
+    if(n === 2) return 'Os personagens ' + esc(m.personagens[0]) + ' e ' + esc(m.personagens[1]) + ' ficam na mesa: você continua vendo as fichas e pode apagá-las em Ficha.';
+    if(n >= 3) return 'Os personagens ' + esc(m.personagens[0]) + ', ' + esc(m.personagens[1]) + ' e mais ' + (n - 2) + ' ficam na mesa: você continua vendo as fichas e pode apagá-las em Ficha.';
     return '';
   }
   function linha(m){
@@ -122,8 +124,8 @@
           '<h3 class="ms-memb-conf__titulo" id="' + tid + '">Transferir mestre para ' + esc(m.nome) + '?</h3>' +
           '<p class="ms-memb-conf__texto">' + esc(m.nome) + ' passa a ser o mestre desta mesa e ganha as ações de mestre: convidar, remover e ajustes.</p>' +
           '<p class="ms-memb-conf__texto">Você passa a ser jogador e continua na mesa. Seus personagens continuam seus.</p>' +
-          '<label class="ms-conf-check" for="chk-sair-vivo"><input type="checkbox" class="ms-conf-check__entrada" id="chk-sair-vivo" name="sairDepois">' +
-          '<span class="ms-conf-check__marca" aria-hidden="true"></span><span class="ms-conf-check__texto">Sair da mesa depois de transferir<small>Seus personagens e as suas mensagens ficam na mesa.</small></span></label>' +
+          '<label class="ms-conf-check" for="chk-sair-vivo"><input type="checkbox" class="ms-conf-check__entrada" id="chk-sair-vivo" name="sairDepois" aria-describedby="ajuda-sair-vivo">' +
+          '<span class="ms-conf-check__marca" aria-hidden="true"></span><span class="ms-conf-check__texto">Sair da mesa depois de transferir<small id="ajuda-sair-vivo">Seus personagens e as suas mensagens ficam na mesa.</small></span></label>' +
           '<div class="ms-memb-conf__acoes"><button type="button" class="ms-btn ms-btn--secundario" data-acao="cancelar">Cancelar</button>' +
           '<button type="button" class="ms-btn ms-btn--primario ms-btn--48" data-acao="confirmar-transferir" data-membro="' + m.id + '">Transferir mestre</button></div></div>';
       }
@@ -185,7 +187,7 @@
       setTimeout(function(){
         estado.membros = estado.membros.filter(function(x){ return x.id !== id; });
         estado.aberto = null; pinta();
-        avisoStatus(m.nome + ' foi removido da mesa.' + (m.personagens.length ? ' O personagem dele fica na mesa.' : ''));
+        avisoStatus(m.nome + ' não está mais na mesa.' + (m.personagens.length === 1 ? ' O personagem fica na mesa.' : (m.personagens.length >= 2 ? ' Os personagens ficam na mesa.' : '')));
         var h = col.querySelector('h1'); if(h) h.focus();
       }, 650); return;
     }

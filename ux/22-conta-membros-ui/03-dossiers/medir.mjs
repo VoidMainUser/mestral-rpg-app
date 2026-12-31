@@ -406,8 +406,27 @@ const foco = { resumo: '', ordem: [], passos: [] };
     const chk = g?.querySelector('input[type="checkbox"]');
     const lbl = g?.querySelector('label.ms-conf-check');
     return { grupo: !!g, role: g?.getAttribute('role') || '', titulo: g?.querySelector('h3')?.textContent || '', ativo: (a.textContent || '').trim(),
-             checkbox: !!chk, alvoLabel: lbl ? Math.round(lbl.getBoundingClientRect().height) : 0 };
+             checkbox: !!chk, alvoLabel: lbl ? Math.round(lbl.getBoundingClientRect().height) : 0,
+             ariaDesc: chk?.getAttribute('aria-describedby') || '',
+             ajuda: (chk ? document.getElementById(chk.getAttribute('aria-describedby'))?.textContent || '' : '') };
   });
+  /* REV7-06 (FIX7): sequência de Tab do painel de transferir (MC-24) — exercitada, não só afirmada */
+  const rotuloFoco = () => p2.evaluate(() => {
+    const a = document.activeElement; if (!a) return '?';
+    if (a.id === 'chk-sair-vivo') return 'checkbox';
+    return (a.getAttribute('data-acao') || a.textContent || a.tagName).trim();
+  });
+  const t1 = await rotuloFoco();                       /* esperado: cancelar */
+  await p2.keyboard.press('Tab'); await p2.waitForTimeout(40);
+  const t2 = await rotuloFoco();                       /* esperado: confirmar-transferir */
+  await p2.keyboard.press('Shift+Tab'); await p2.waitForTimeout(40);
+  const t3 = await rotuloFoco();                       /* esperado: cancelar */
+  await p2.keyboard.press('Shift+Tab'); await p2.waitForTimeout(40);
+  const t4 = await rotuloFoco();                       /* esperado: checkbox */
+  await p2.keyboard.press('Tab'); await p2.waitForTimeout(40);
+  const t5 = await rotuloFoco();                       /* esperado: cancelar */
+  const tabSeq = { inicial: t1, tab1: t2, shiftTab1: t3, shiftTab2: t4, tab2: t5,
+                   ok: t1 === 'cancelar' && t2 === 'confirmar-transferir' && t3 === 'cancelar' && t4 === 'checkbox' && t5 === 'cancelar' };
   await p2.click('.ms-memb-conf [data-acao="confirmar-transferir"]');
   await p2.waitForTimeout(900);
   const m5 = await p2.evaluate(() => ({
@@ -480,7 +499,8 @@ const foco = { resumo: '', ordem: [], passos: [] };
     `overflow=${c0.overflow}px · [Sair] → role=${c1.role} «${c1.label}» foco=«${c1.ativo}» · Esc → grupo some, foco=«${c2.ativo}» · ` +
     `membros-mestre.html: ativo=${m0.ativo} linhas=${m0.linhas} overflow=${m0.overflow}px · [Remover Marina] → role=${m1.role} «${m1.label}» foco=«${m1.ativo}» · ` +
     `Esc → grupo fecha, foco=«${m2.ativo}» · confirmar → linhas=${m3.linhas} status=«${m3.status}» foco=${m3.ativo} marina=${m3.marina} · ` +
-    `[Transferir mestre p/ Bia] → role=${m4.role} «${m4.titulo}» foco=«${m4.ativo}» checkbox=${m4.checkbox} label=${m4.alvoLabel}px · ` +
+    `[Transferir mestre p/ Bia] → role=${m4.role} «${m4.titulo}» foco=«${m4.ativo}» checkbox=${m4.checkbox} label=${m4.alvoLabel}px aria-describedby=${m4.ariaDesc || '—'} «${m4.ajuda}» · ` +
+    `Tab painel: ${tabSeq.inicial} → Tab → ${tabSeq.tab1} → Shift+Tab → ${tabSeq.shiftTab1} → Shift+Tab → ${tabSeq.shiftTab2} → Tab → ${tabSeq.tab2} (ok=${tabSeq.ok}) · ` +
     `confirmar → status=«${m5.status}» ações=${m5.acoesRestantes} subabas=${m5.subabas} seloBia=«${m5.seloBia}» papelEu=«${m5.papelEu}» · ` +
     `membros-jogador.html: ativo=${j0.ativo} botõesLinha=${j0.botoesLinha} subabas=${j0.subabas} overflow=${j0.overflow}px · ` +
     `[Sair da campanha] → role=${j1.role} «${j1.titulo}» foco=«${j1.ativo}» · Esc → grupo=${j2.grupo} foco=«${j2.ativo}» · confirmar → status=«${j3.status}» foco=${j3.ativo} · ` +
@@ -488,7 +508,7 @@ const foco = { resumo: '', ordem: [], passos: [] };
     `curta → «${d2.erro}» foco=${d2.ativo} · enviando → aria-busy=${d3.busy} botão=«${d3.botao}» · fim → status=«${d4.status}» foco=${d4.ativo} formVisivel=${d4.formVisivel} · ` +
     `entrar-sessao.html: ativo=${s0.ativo} aviso=${s0.avisoRole} «${s0.aviso.slice(0, 80)}…» alert=${s0.alerts} overflow=${s0.overflow}px altura=${s0.altura}px`;
   foco.ordem = m0.ordem;
-  foco.passos = { conta: { c0, c1, c2 }, mestre: { m0, m1, m2, m3, m4, m5 }, jogador: { j0, j1, j2, j3 }, definir: { d0, d1, d2, d3, d4 }, sessao: s0 };
+  foco.passos = { conta: { c0, c1, c2 }, mestre: { m0, m1, m2, m3, m4, m5, tabSeq }, jogador: { j0, j1, j2, j3 }, definir: { d0, d1, d2, d3, d4 }, sessao: s0 };
   await p2.close();
 }
 
@@ -589,6 +609,7 @@ const listaShots = [
   ['fr-cm-01-so-google-360', 'cm-01-so-google-360--escuro.png', 'escuro'],
   ['fr-cm-01-sair-fila-360', 'cm-01-sair-fila-360--escuro.png', 'escuro', '.ms-memb-conf'],
   ['fr-cm-01-erro-360', 'cm-01-erro-360--escuro.png', 'escuro'],
+  ['fr-cm-01-erro-sair-360', 'cm-01-erro-sair-360--escuro.png', 'escuro', '.ms-conta-sec'],
   ['fr-cm-01-offline-360', 'cm-01-offline-360--claro.png', 'claro'],
   ['fr-cm-01-carregando-360', 'cm-01-carregando-360--escuro.png', 'escuro'],
   ['fr-cm-01-longos-360', 'cm-01-longos-360--escuro.png', 'escuro'],
@@ -604,6 +625,9 @@ const listaShots = [
   ['fr-cm-03-padrao-1280', 'cm-03-padrao-1280--escuro.png', 'escuro'],
   ['fr-cm-03-confirmar-remover-360', 'cm-03-confirmar-remover-360--escuro.png', 'escuro', '.ms-memb-conf'],
   ['fr-cm-03-confirmar-remover-360', 'cm-03-confirmar-remover-360--claro.png', 'claro', '.ms-memb-conf'],
+  ['fr-cm-03-confirmar-remover-3p-360', 'cm-03-confirmar-remover-3p-360--escuro.png', 'escuro', '.ms-memb-conf'],
+  ['fr-cm-03-arquivada-360', 'cm-03-arquivada-360--escuro.png', 'escuro'],
+  ['fr-cm-03-arquivada-confirmar-360', 'cm-03-arquivada-confirmar-360--escuro.png', 'escuro', '.ms-memb-conf'],
   ['fr-cm-03-confirmar-transferir-360', 'cm-03-confirmar-transferir-360--escuro.png', 'escuro', '.ms-memb-conf'],
   ['fr-cm-03-confirmar-transferir-360', 'cm-03-confirmar-transferir-360--claro.png', 'claro', '.ms-memb-conf'],
   ['fr-cm-03-transferir-marcado-1280', 'cm-03-transferir-marcado-1280--escuro.png', 'escuro', '.ms-memb-conf'],
@@ -614,12 +638,15 @@ const listaShots = [
   ['fr-cm-03-offline-360', 'cm-03-offline-360--escuro.png', 'escuro'],
   ['fr-cm-03-carregando-360', 'cm-03-carregando-360--escuro.png', 'escuro'],
   ['fr-cm-03-sucesso-remover-1280', 'cm-03-sucesso-remover-1280--escuro.png', 'escuro'],
+  ['fr-cm-03-sucesso-remover-2p-360', 'cm-03-sucesso-remover-2p-360--escuro.png', 'escuro'],
   ['fr-cm-03-longos-360', 'cm-03-longos-360--escuro.png', 'escuro'],
   ['fr-cm-04-padrao-360', 'cm-04-padrao-360--escuro.png', 'escuro'],
   ['fr-cm-04-confirmando-360', 'cm-04-confirmando-360--escuro.png', 'escuro', '.ms-memb-conf'],
   ['fr-cm-04-confirmando-360', 'cm-04-confirmando-360--claro.png', 'claro', '.ms-memb-conf'],
   ['fr-cm-04-padrao-360', 'cm-04-sair-360--escuro.png', 'escuro', '.ms-memb-sair'],
   ['fr-cm-04-erro-409-360', 'cm-04-erro-409-360--escuro.png', 'escuro'],
+  ['fr-cm-04-confirmando-3p-360', 'cm-04-confirmando-3p-360--escuro.png', 'escuro', '.ms-memb-conf'],
+  ['fr-cm-04-arquivada-360', 'cm-04-arquivada-360--escuro.png', 'escuro'],
   ['fr-cm-04-padrao-1280', 'cm-04-padrao-1280--claro.png', 'claro'],
   ['fr-cm-05-padrao-360', 'cm-05-padrao-360--escuro.png', 'escuro'],
   ['fr-cm-05-padrao-360', 'cm-05-padrao-360--claro.png', 'claro'],
