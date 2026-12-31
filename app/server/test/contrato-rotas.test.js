@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createTestContext } from './helpers.js'
 
-// 87 rotas HTTP registradas no Fastify (75 pré-auth-v2 + 12 do auth v2, U4
-// contrato-auth.md §2). O asset estático `/og/mestral-rpg-1200x630.png` não é
+// 88 rotas HTTP registradas no Fastify (75 pré-auth-v2 + 12 do auth v2, U4
+// contrato-auth.md §2 + 1 do FIX-W1/U7-A1: `GET /api/auth/reset-password/:token/verify`
+// — contrato-auth.md §3.12.1). O asset estático `/og/mestral-rpg-1200x630.png` não é
 // rota do Fastify (servido por @fastify/static a partir do build do web, U6).
 // BF/S-01: as 2 rotas de reset delegado saíram e entrou 1 troca autenticada
 // (`POST /api/auth/change-password`).
@@ -100,6 +101,7 @@ const ROUTES = [
   ['POST', '/api/auth/verify-email'],
   ['POST', '/api/auth/forgot-password'],
   ['POST', '/api/auth/reset-password'],
+  ['GET', '/api/auth/reset-password/:token/verify'],
   ['POST', '/api/auth/google'],
   ['GET', '/api/auth/account/impact'],
   ['POST', '/api/auth/account/delete'],
@@ -115,7 +117,7 @@ const ROUTES = [
   ['DELETE', '/api/campaigns/:campaignId/characters/:characterId/portrait'],
 ]
 
-describe('contrato — 87 rotas HTTP registradas', () => {
+describe('contrato — 88 rotas HTTP registradas', () => {
   let ctx
   beforeAll(async () => {
     ctx = await createTestContext()
@@ -124,13 +126,13 @@ describe('contrato — 87 rotas HTTP registradas', () => {
     await ctx.cleanup()
   })
 
-  it('a lista do contrato tem 87 entradas (75 herdadas + 12 do auth v2)', () => {
-    expect(ROUTES).toHaveLength(87)
+  it('a lista do contrato tem 88 entradas (75 herdadas + 12 do auth v2 + 1 verify)', () => {
+    expect(ROUTES).toHaveLength(88)
     const unique = new Set(ROUTES.map(([method, url]) => `${method} ${url}`))
-    expect(unique.size).toBe(87)
+    expect(unique.size).toBe(88)
   })
 
-  it('todas as 87 rotas existem no Fastify registrado', () => {
+  it('todas as 88 rotas existem no Fastify registrado', () => {
     const missing = ROUTES.filter(([method, url]) => !ctx.app.hasRoute({ method, url }))
     expect(missing).toEqual([])
   })

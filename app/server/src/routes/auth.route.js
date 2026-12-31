@@ -25,6 +25,7 @@ import {
   RESET_TTL_MS,
   consumeAuthToken,
   emailCooldownSeconds,
+  inspectAuthToken,
   mintAuthToken,
   revokeAllOpenTokens,
 } from '../auth-tokens.js'
@@ -140,6 +141,12 @@ export default async function authRoutes(app, { ctx }) {
   const verifyLimiter = createFixedWindowLimiter({ windowMs: 60000, max: 10 })
   const resetLimiter = createFixedWindowLimiter({ windowMs: 60000, max: 10 })
   const googleLimiter = createFixedWindowLimiter({ windowMs: 60000, max: 20 })
+  // FIX-W1/U7-A1: `GET /api/auth/reset-password/:token/verify` — leitura pública,
+  // sem consumo. Limites próprios (não entra no bucket de auth de 30/min, que é
+  // só das escritas): 20/min por IP e 20/min por token (chave = sha256, nunca o
+  // token em claro).
+  const resetVerifyLimiter = createFixedWindowLimiter({ windowMs: 60000, max: 20 })
+  const resetVerifyTokenLimiter = createFixedWindowLimiter({ windowMs: 60000, max: 20 })
   // REV10-01: cooldown de 60 s por e-mail UNIFORME (exista ou não conta).
   // Bucket em memória com chave `sha256(emailNormalizado)` — contrato-auth
   // §1.2: nunca guarda o e-mail em claro; morre no restart (aceito, o teto
@@ -540,6 +547,34 @@ export default async function authRoutes(app, { ctx }) {
     }
     safeAudit(logger, { outcome: 'ok', user_id: userId, request_id: request.id }, 'auth.reset')
     return reply.code(200).send({ status: 'password_changed' })
+  })
+
+  // FIX-W1/U7-A1: confere o token de redefinição SEM consumir (só SELECT por
+  // sha256) — o front chama na montagem de /redefinir-senha e esconde o
+  // formulário quando `valido:false`. Resposta sempre 200 e uniforme; o
+  // `motivo` vem só do próprio token (invalido/expirado/usado), nunca da conta.
+  // Pública (sem Origin: não é escrita); nunca loga o token.
+  app.get('/api/auth/reset-password/:token/verify', async (request, reply) => {
+    const ip = request.ip ?? 'unknown'
+    const ipVerdict = resetVerifyLimiter.consume(`${ip}:reset-password-verify`)
+    if (!ipVerdict.allowed) {
+      return retryAfterReply(reply, Math.max(1, Math.ceil(ipVerdict.retryAfterMs / 1000)))
+    }
+    const token = request.params?.token
+    const tokenHash = sha256Hex(typeof token === 'string' ? token : '')
+    const tokenVerdict = resetVerifyTokenLimiter.consume(`${tokenHash}:reset-password-verify-token`)
+    if (!tokenVerdict.allowed) {
+      return retryAfterReply(reply, Math.max(1, Math.ceil(tokenVerdict.retryAfterMs / 1000)))
+    }
+    const verdict = inspectAuthToken(db, {
+      token,
+      purpose: 'password_reset',
+      now: new Date(),
+    })
+    const valido = verdict === 'valido'
+    safeAudit(logger, { outcome: verdict, user_id: null, request_id: request.id }, 'auth.reset_verify')
+    if (valido) return reply.code(200).send({ valido: true })
+    return reply.code(200).send({ valido: false, motivo: verdict })
   })
 
   // ------------------------------------------------------------------ Google (GIS ID token)

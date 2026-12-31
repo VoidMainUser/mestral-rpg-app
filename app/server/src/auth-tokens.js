@@ -21,6 +21,36 @@ export function hashToken(token) {
   return createHash('sha256').update(String(token)).digest('hex')
 }
 
+// FIX-W1/U7-A1: formato esperado do token de reset/verificação — 32 bytes em
+// base64url (43 chars, sem `=`). Lixo é rejeitado antes de tocar o banco.
+export const AUTH_TOKEN_FORMAT = /^[A-Za-z0-9_-]{43}$/
+
+export function isWellFormedAuthToken(token) {
+  return typeof token === 'string' && AUTH_TOKEN_FORMAT.test(token)
+}
+
+// FIX-W1/U7-A1: verificação SEM consumo (só SELECT, nunca marca used_at) usada
+// pelo `GET /api/auth/reset-password/:token/verify`. Devolve:
+//   'valido' | 'invalido' | 'usado' | 'expirado'
+// Ordem: formato → existência (por sha256) → usado → revogado (→ 'invalido') →
+// expirado. Nunca distingue conta: o motivo vem só do próprio token.
+export function inspectAuthToken(db, { token, purpose, now = new Date() }) {
+  if (!isWellFormedAuthToken(token)) return 'invalido'
+  const row = db
+    .prepare(
+      `SELECT used_at AS usedAt, revoked_at AS revokedAt, expires_at AS expiresAt
+         FROM auth_tokens WHERE token_hash = ? AND purpose = ?`,
+    )
+    .get(hashToken(token), purpose)
+  if (!row) return 'invalido'
+  if (row.usedAt != null) return 'usado'
+  if (row.revokedAt != null) return 'invalido'
+  const nowMs = (now instanceof Date ? now : new Date(now)).getTime()
+  const expiresMs = Date.parse(row.expiresAt)
+  if (!Number.isFinite(expiresMs) || expiresMs <= nowMs) return 'expirado'
+  return 'valido'
+}
+
 export function revokeOpenTokens(db, userId, purpose, nowIso) {
   db.prepare(
     `UPDATE auth_tokens SET revoked_at = ?

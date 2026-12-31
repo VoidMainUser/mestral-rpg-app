@@ -2,7 +2,7 @@
 
 - **Card:** U4 (`t_5a1f0760`) · **Data:** 2026-12-30 · **Status:** especificação (nada implementado).
 - **Base:** `contrato-api.md` (76 rotas HTTP antes deste card), `modelo-auth.md` (migração **014**), `arquitetura-auth.md` (C4, Google GIS, Resend, segurança), ADRs **0016–0023**; UX `ux\13` (auth), `ux\15` (exclusão), `ux\17` (convite por e-mail), `ux\19` (landing/papéis), `ux\21` (conta/membros), `ux\08` AC-107…AC-310.
-- **Escopo:** **27 entradas** neste contrato — **12 rotas novas** (`+12` sobre as 76 → **88 rotas HTTP**; WS inalterado), **1 asset estático novo** (`/og/mestral-rpg-1200x630.png`), **11 rotas ajustadas** e **3 herdadas intactas**. Nenhuma rota é removida (a única mudança destrutiva é o `POST /api/auth/setup`, **deprecado**, e o `POST …/invites` reformado).
+- **Escopo:** **27 entradas** neste contrato (emenda FIX-W1/U7-A1: +1, §3.12.1) — **12 rotas novas** (`+12` sobre as 76 → **88 rotas HTTP**; WS inalterado), **1 asset estático novo** (`/og/mestral-rpg-1200x630.png`), **11 rotas ajustadas** e **3 herdadas intactas**. Nenhuma rota é removida (a única mudança destrutiva é o `POST /api/auth/setup`, **deprecado**, e o `POST …/invites` reformado).
 - **Convenção:** `[V]` = conferido no código atual (`app\server\src\…`); `[D]` = decisão desta spec; `[O]` = decisão do dono. `arquivo:linha` relativo a `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\`.
 
 ---
@@ -44,6 +44,7 @@
 | `POST /api/auth/set-password` | família **sensível** (120/min por usuário, `write-limit.js`) + `Origin` | `429` |
 | `POST /api/auth/change-password` | família sensível (existente) | `429` |
 | `GET /api/auth/account/impact` | 60/min por usuário (leitura autenticada) | `429` |
+| `GET /api/auth/reset-password/:token/verify` | **20/min por IP** + **20/min por token** (chave = `sha256` do token, nunca em claro) — buckets próprios, fora do bucket de auth de 30/min (que é só das escritas) — **FIX-W1/U7-A1** | `429` |
 | `POST /api/auth/account/delete` | **5/min por usuário** (bucket próprio) + sensível | `429` |
 | `POST /api/campaigns/:cid/invites`, `POST …/invites/:id/resend` | família sensível (120/min por usuário) + **cooldown 60 s persistido por (campanha, e-mail)** na criação/reenvio + **teto diário**: 20 convites novos/campanha e 50/criador em 24 h móveis (FIX-S/SA3-03) | `429` |
 | `POST …/transfer-gm`, `DELETE …/memberships/me` | família de escrita padrão (300/min por usuário) | `429` |
@@ -77,6 +78,7 @@ O cooldown de 60 s por e-mail é **uniforme** — vale igualmente para e-mail co
 | A13 | POST | `/api/auth/google` | pública + Origin | **NOVA** |
 | A14 | GET | `/api/auth/account/impact` | auth | **NOVA** |
 | A15 | POST | `/api/auth/account/delete` | auth + Origin | **NOVA** |
+| A17 | GET | `/api/auth/reset-password/:token/verify` | pública | **NOVA** (emenda FIX-W1/U7-A1 — §3.12.1) |
 | A16 | GET | `/og/mestral-rpg-1200x630.png` | pública | estático (novo asset; §6) |
 
 ### 2.2 Convites (7)
@@ -101,6 +103,8 @@ O cooldown de 60 s por e-mail é **uniforme** — vale igualmente para e-mail co
 | M3 | DELETE | `/api/campaigns/:campaignId/members/:userId` | GM + Origin | herdada (inalterada; `400` self, personagens ficam) |
 
 **Contagem:** 12 rotas novas (A7–A15 = 9, C3 = 1, M1–M2 = 2) + 1 asset estático (A16); **11 ajustadas** (A1, A2, A3, A5, A6, C1, C2, C4, C5, C6 e M0-projeção); **3 herdadas intactas** (A4, C7, M3). **Total: 27 entradas** (16 + 7 + 4).
+
+> **Emenda FIX-W1/U7-A1 (card `t_dd763e92`):** **+1 rota nova** — A17 `GET /api/auth/reset-password/:token/verify` (§3.12.1) → **28 entradas** no total (16 rotas + 1 verify = 17 na seção 2.1). Fecha U7-A1/AX-29: o front confere o link **antes** de mostrar o formulário.
 
 ---
 
@@ -217,6 +221,34 @@ O cooldown de 60 s por e-mail é **uniforme** — vale igualmente para e-mail co
 - **Resposta `200`:** `{ "status": "password_changed" }` — **sem cookie** (não faz login automático; a UI volta a `/entrar?motivo=senha`).
 - **Erros:** `400 invalid_input`, `403 forbidden`, `410 link_invalid`, `429`.
 - **Efeito colateral:** WS de todas as sessões fecham **4401** no próximo `publish`; requisições seguintes `401` → `/entrar?motivo=sessao`.
+
+### 3.12.1 `GET /api/auth/reset-password/:token/verify` (**nova** — emenda FIX-W1/U7-A1)
+
+> Emenda do card FIX-W1 (`t_dd763e92`) — fecha **U7-A1 (P0) / AX-29**: o `/redefinir-senha` confere o link na montagem e **não** mostra formulário de senha se o token estiver expirado/usado/fora de formato (antes o `410` só aparecia ao enviar).
+
+- **Auth:** pública (**sem `Origin`**: é leitura e não altera nada); `Cache-Control: no-store` (hook `/api/*`). Limite próprio **20/min por IP** + **20/min por token** (`sha256` do token como chave; nunca em claro) → `429 too_many_requests` + `Retry-After` (segundos). Fora do bucket de auth de 30/min (só escritas).
+- **Pedido:** `token` no caminho (sem corpo, sem query). **Formato esperado:** `base64url` de 32 bytes = **43 chars** `[A-Za-z0-9_-]`; qualquer outra coisa (curto, longo, com `=`, `/`, espaço) → `{ "valido": false, "motivo": "invalido" }` (sem tocar o banco).
+- **Sem consumo:** só `SELECT` — **não** marca `used_at`, não revoga, não altera linha nenhuma. O mesmo token continua utilizável no `POST /api/auth/reset-password` depois de qualquer número de `GET`s.
+- **Comparação:** `token_hash = sha256(token)` hex contra `auth_tokens` com `purpose = 'password_reset'` (o mesmo hash do `POST`).
+- **Resposta (SEMPRE `200`, JSON uniforme — nunca 404/410/400):**
+  ```json
+  { "valido": true }
+  ```
+  ```json
+  { "valido": false, "motivo": "invalido" }
+  ```
+  ```json
+  { "valido": false, "motivo": "expirado" }
+  ```
+  ```json
+  { "valido": false, "motivo": "usado" }
+  ```
+- **Ordem de decisão (determinística):** formato inválido → `invalido`; sem linha (token inexistente, de outro `purpose` — ex.: `email_verify` — ou de outra conta) → `invalido`; `used_at` preenchido → `usado`; `revoked_at` preenchido (ex.: pediu um link novo, que revoga os abertos) → `invalido`; `expires_at <= agora` → `expirado`; senão `valido: true`.
+- **Uniformidade:** o `motivo` depende **só** do próprio token apresentado — **nunca** da existência de conta, e-mail, nome ou id de usuário. Nenhum campo de conta na resposta.
+- **Erros:** `429 too_many_requests` (+ `Retry-After`) apenas. Sem `400`/`403`/`404`/`410`. Token com `/` não casa a rota (404 do roteador — irrelevante: o formato válido não tem `/`).
+- **Auditoria:** `auth.reset_verify` com `outcome = valido|invalido|expirado|usado`, `user_id: null`, `request_id` — **nunca** o token, o link ou o hash.
+- **Front (FIX-W2):** chamar na montagem de `/redefinir-senha`; `valido: true` → formulário; `valido: false` (qualquer `motivo`) → tela «Este link não vale mais» **sem nenhum campo de senha** + link para pedir outro; erro de rede/timeout → erro com [Tentar de novo] (não abrir o formulário às cegas). O cliente continua rejeitando lixo de formato antes da chamada.
+- **Implementação:** `src/routes/auth.route.js` (rota) + `inspectAuthToken`/`isWellFormedAuthToken` em `src/auth-tokens.js`; testes em `test/fix-w1-reset-verify.test.js`.
 
 ### 3.13 `POST /api/auth/google` (**nova**, ADR-0016)
 
