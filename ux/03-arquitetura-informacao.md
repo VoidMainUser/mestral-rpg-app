@@ -2,7 +2,7 @@
 
 - **Missão:** Fase A (UX) da reconstrução UI-driven do Mestral RPG — decidir a geografia da interface: quantas abas, onde ficam, o que cada uma guarda, como se entra em cada papel, onde nasce e se reabre a ajuda, e quais são os estados **vazio / carregando / erro / offline** de cada tela.
 - **Data:** 2026-12-29.
-- **Base:** `ux\00-inventario-funcional.md` (comportamento verificado no servidor), `ux\01-pesquisa.md` (personas, princípios, cortes), `ux\02-jornadas.md` (16 jornadas, 24 cortes, estados por passo) e as docs permitidas do original (`docs\fichas.md`, `docs\combate.md`, `docs\catalogo-mesa.md`, `docs\pwa.md`, `docs\exportacao.md`).
+- **Base:** `ux\00-inventario-funcional.md` (comportamento verificado no servidor), `ux\01-pesquisa.md` (personas, princípios, cortes), `ux\02-jornadas.md` (21 jornadasdas, 24 cortes, estados por passo) e as docs permitidas do original (`docs\fichas.md`, `docs\combate.md`, `docs\catalogo-mesa.md`, `docs\pwa.md`, `docs\exportacao.md`).
 - **Nada foi olhado da interface atual** (`web\` do original, `docs\plano\`, `docs\investigacao\`, `mestral-rpg-app-design\`, relatório `arcane-dice…`): o desenho é folha em branco.
 - **Convenção de evidência:** `[V]` = comportamento verificado no `00` (§x) ou em doc permitida · `[D]` = decisão de design desta reconstrução (A3) · `[NV]` = não verificável.
 - **Decisões formalizadas:** `decisoes\ADR-0001-abas.md` … `ADR-0005-cortes-menos-e-mais.md`.
@@ -84,6 +84,8 @@ No cabeçalho, sob o nome da campanha, o papel em uma palavra: **Mestre** ou **J
 | **Segundo nível — dentro da aba** | sub-abas Notas/Sessões e Catálogo/NPCs da mesa/Minha biblioteca; filtro do feed («Filtrar»); folha de ajuste de PV; folha de condição do combatente; folha «Ações do combate» («⋯») | sem sair da aba; `role="tablist"` nas sub-abas |
 | **Fora do shell** | `/` (landing L-01 deslogado; roteador logado), `/entrar`, `/criar-conta`, `/redefinir-senha`, `/convite/:token`, `/licenca`, `/privacidade`, `/termos`, `/campanhas`, `/campanhas/importar`, `/conta`, `/conta/definir-senha`, `/conta/excluir`, `/conta/excluida` | sem barra de abas · `/setup` e `/primeiro-acesso` **não são tela**: são redirect (§2.1, §7) |
 
+**Mapa das rotas públicas (conferência do passe X — 2026-12-30):** `/` (landing, deslogado) · `/entrar` · `/criar-conta` → `/criar-conta/enviado` · `/confirmar-email?token=…` · `/esqueci-senha` → `/esqueci-senha/enviado` · `/redefinir-senha?token=…` · `/convite` (sem token) · `/convite/:token` → `/convite/:token/aceitar` · `/conta/excluida` · `/privacidade` · `/termos` · `/documentos` · `/licenca` · `/og/mestral-rpg-1200x630.png` · `/trocar-senha` e `/conta*` (autenticadas, fora do shell) · `/setup` e `/primeiro-acesso` (redirect). **Não existem rotas `/cadastrar` nem `/esqueci`**: as canônicas são `/criar-conta` e `/esqueci-senha` (H1; LA-30).
+
 **Critério (aplicado caso a caso):** se o uso é **semanal ou mais** (falar, rolar, ver PV, ver de quem é a vez, achar uma regra) → permanente. Se o uso é **uma vez, por noite ou por incidente** (convidar, exportar, iniciar combate, editar ficha, registrar sessão, compartilhar NPC) → segundo nível. Se o uso é **uma vez na vida da campanha** (configurar, arquivar, excluir) → segundo nível dentro de Campanha.
 
 **Tema não vira nível nem aba:** é uma preferência **rara e do dispositivo** — mora dentro de **Ajuda → Este dispositivo → Aparência** (§6.4), ao lado das outras preferências locais (apontamentos). Não entra no cabeçalho (competiria com `?` e `⚙` e com a ação principal), não vira 6ª aba e não vai para **Campanha → Ajustes** (não é dado da campanha).
@@ -101,7 +103,7 @@ No cabeçalho, sob o nome da campanha, o papel em uma palavra: **Mestre** ou **J
 Não existe um «modo preparação» que esconde a Mesa: as abas de preparação convivem com as de jogo na mesma barra, mas **não misturam conteúdo** — o feed nunca mostra o editor de notas, e o Caderno nunca mostra o feed.
 
 ### 1.6 Por que não abas diferentes por papel
-O que muda entre Mestre e Jogador é **a ação dentro da aba** (botões de mestre só existem para o mestre), não a geografia. Dois mapas mentais diferentes custariam ajuda em dobro, confundiriam quem troca de mesa e quebrariam a regra «ensinar em 5 s». A única diferença de estrutura: para o **jogador** não existe o botão **⚙ Campanha** no cabeçalho e não existe a sub-aba **Minha biblioteca**.
+O que muda entre Mestre e Jogador é **a ação dentro da aba** (botões de mestre só existem para o mestre), não a geografia. Dois mapas mentais diferentes custariam ajuda em dobro, confundiriam quem troca de mesa e quebrariam a regra «ensinar em 5 s». As únicas diferenças de estrutura: o **⚙ Campanha** é visível a **todos** (`aria-label="Campanha"`) — mas as sub-abas **Convites** e **Ajustes** só existem para o mestre, e **Membros** é somente leitura para o jogador (CM-04) — e a sub-aba **Minha biblioteca** também só existe para o mestre. (Emenda M3/X — a redação anterior, «para o jogador não existe o botão ⚙», foi superada por AC-281/AC-282.)
 
 ### 1.7 Modelo de papéis — conta sem papel, papel por campanha (H1/H2, 2026-12-30)
 
@@ -206,7 +208,7 @@ ENTRADA — sem barra de abas (landing H1/H2 + Auth v2 — U1/U3; C24…C32, C51
 ```
 CABEÇALHO (sempre visível, 56 px + área segura no topo)
   ← Campanhas │ Crônicas do Vale · Mestre │ (Mesa: ● 3 na mesa) │ [?] Ajuda │ [⚙] Campanha
-                                                                             ⚙ só Mestre
+                                                                             ⚙ a todos (Membros) · Convites/Ajustes só Mestre
 ABAS PRIMÁRIAS — 5, mesma barra para os dois papéis
   no celular: barra INFERIOR (polegar)      no desktop: abas no TOPO
   ┌──────┬───────┬─────────┬─────────┬────────────┐
@@ -237,7 +239,7 @@ ABAS PRIMÁRIAS — 5, mesma barra para os dois papéis
              └─ 2º nível: NPC da biblioteca + compartilhar  /biblioteca/minha/:id (só Mestre)
 
 SEGUNDO NÍVEL pelo CABEÇALHO (não são abas; o conteúdo ocupa a tela, as abas continuam visíveis)
-  ⚙ Campanha  ──  [ Membros | Convites | Ajustes ]     (só Mestre)
+  ⚙ Campanha  ──  [ Membros (todos) | Convites | Ajustes ]   (Convites/Ajustes só Mestre)
   ? Ajuda     ──  [ Este dispositivo (Aparência: Escuro | Claro) | Como usar | Rever apontamentos | Glossário | Licença e créditos ]
 
 BANNERS TRANSVERSAIS (abaixo do cabeçalho, acima do conteúdo; nunca bloqueiam)
@@ -454,13 +456,13 @@ Regras: o CTA diz **`Aceitar convite`** (o mesmo texto do botão da prévia, IV-
 
 | Superfície | Mestre | Jogador |
 |---|---|---|
-| Cabeçalho | ← Campanhas · nome · **Mestre** · `?` · **⚙** | ← Campanhas · nome · **Jogador** · `?` (sem ⚙) |
+| Cabeçalho | ← Campanhas · nome · **Mestre** · `?` · **⚙** | ← Campanhas · nome · **Jogador** · `?` · **⚙** (Membros somente leitura — AC-281) |
 | **Mesa** | feed completo (público + `gm` + seus sussurros); compositor com 「Para: a mesa / Sussurro para [jogador]」; rolar com 「CD」 e 「Privada」; filtrar; «Próximo passo» na mesa nova | feed filtrado (público + seus sussurros com o mestre); compositor com 「Para: a mesa / Sussurro para o mestre」; rolar com 「CD」; sem 「Privada」; cartão de handout de nota `Só mestre` sem trecho e sem «Abrir nota» |
 | **Ficha** | Minha ficha + Fichas da mesa; abre/edita/exclui qualquer ficha; cria personagem | suas fichas; abre/edita só a sua; cria personagem; vê as demais só se acessar por link? — não: o jogador só tem a própria ficha na aba [D] |
 | **Combate** | todos os controles; vazio com **Iniciar combate** | leitura (ordem, turno, condições, PV/CA dos vinculados, «Sua vez»); vazio sem ação: «Quando o mestre iniciar, a ordem aparece aqui» |
 | **Caderno** | todas as notas; Nova/editar/excluir; publicar handout; registrar/editar/excluir sessão | notas públicas e sessões (com resumo e notas públicas vinculadas); somente leitura |
 | **Biblioteca** | Catálogo · NPCs da mesa · Minha biblioteca (criar, copiar, duplicar, editar, compartilhar por campos, remover) | Catálogo · NPCs da mesa (leitura); sem Minha biblioteca |
-| **⚙ Campanha** | Membros · Convites · Ajustes (exportar, arquivar, excluir) | não existe |
+| **⚙ Campanha** | Membros · Convites · Ajustes (exportar, arquivar, excluir) | **Membros** (somente leitura, com «Sair da campanha» no fim — CM-04); Convites e Ajustes **não existem** para o jogador |
 | **? Ajuda** | Este dispositivo (Aparência: Escuro padrão / Claro) · Como usar · Rever apontamentos · **Primeiros passos da mesa** · Glossário · Licença | Este dispositivo (Aparência: Escuro padrão / Claro) · Como usar · Rever apontamentos · Glossário · Licença |
 
 Regra de honestidade da UI: **nenhum botão que o servidor recusaria**. Tudo o que é `requireGm`/`403` (mutações de combate, notas, sessões, handout, convites, export, biblioteca) simplesmente **não é renderizado** para o jogador — a matriz acima é a regra.
@@ -518,14 +520,34 @@ O estado ao vivo «puxa» para a Mesa: `hp` e eventos `combat` no feed têm atal
 
 | Pergunta | Resposta e por quê |
 |---|---|
-| **Por que em Ajuda, e não no cabeçalho?** | «Menos é mais»: o cabeçalho já tem `←`, nome · papel, `?` e `⚙` (só mestre) nos 56 px; um 3º ícone compete com a ação principal, aperta o título em 360 px e ficaria visível em todas as abas por uma preferência **rara**. Como `?` já é o dono das preferências locais (apontamentos), tema mora ao lado. |
+| **Por que em Ajuda, e não no cabeçalho?** | «Menos é mais»: o cabeçalho já tem `←`, nome · papel, `?` e `⚙` nos 56 px; um 3º ícone compete com a ação principal, aperta o título em 360 px e ficaria visível em todas as abas por uma preferência **rara**. Como `?` já é o dono das preferências locais (apontamentos), tema mora ao lado. |
 | **Por que não é 6ª aba?** | A barra tem 5 itens de 72 px em 360 px (ADR-0001); tema não é superfície de jogo e não se usa toda noite. |
-| **Por que não em Campanha → Ajustes?** | É preferência **do dispositivo** e todos os papéis trocam (o jogador não tem `⚙`); não é dado da campanha, não vai no export e não tem rota no servidor. |
+| **Por que não em Campanha → Ajustes?** | É preferência **do dispositivo** e todos os papéis trocam (Ajustes é só do mestre); não é dado da campanha, não vai no export e não tem rota no servidor. |
 | **Alcançável pelo polegar no 360?** | Sim: 1 toque no `?` do cabeçalho (44×44, sempre visível) abre Ajuda com **«Este dispositivo» acima da dobra**; o segmented ocupa a largura do cartão, com 44 px de altura por opção e alvos vizinhos ≥ 8 px. Sem hover e sem gesto escondido. |
 | **O que muda nas telas?** | O tema troca só a **paleta** (os mesmos tokens semânticos sobrescritos; nenhum componente duplicado — DS §2.11). Nenhuma tela nova, nenhum controle novo fora de Ajuda; wireframes (A1) desenham o bloco. |
 | **O que acontece ao trocar?** | `aria-pressed` migra para a opção tocada; `html[data-tema]` muda na hora; a escolha é gravada no dispositivo; o que está em andamento (feed, combate, formulário em edição) não é perdido — nada recarrega. |
 | **E na primeira visita?** | Padrão = escuro, sempre. Sem escolha salva ⇒ escuro. «Sugestão pelo SO» só seria possível como texto documentado em Ajuda, nunca troca silenciosa (descartado). |
 | **Estados:** | Aparência não tem estado de servidor (é local): não há carregando/erro/offline; funciona offline. O coração do bloco é o `aria-pressed` + selo textual «Escuro (padrão)» / «Claro». |
+
+---
+
+### 6.5 Ajuda no auth v2 — login, Google, criar conta e recuperação (passe X)
+
+**Onde:** o auth vive **fora do shell** (`/entrar`, `/criar-conta`, `/esqueci-senha`, `/confirmar-email`, `/redefinir-senha`, `/convite/:token`) — **não há abas, não há `?` Ajuda**. Das três camadas, no auth vale **só a C** (verdade de operação no lugar, 1 frase); **não** há cartão «Próximo passo» nem apontamento de aba antes de existir mesa. O cartão A e o onboarding continuam **depois** da entrada: `/campanhas` vazia (**L-02**, camada C, dois caminhos) e a Mesa nova (camada A). Fonte: `ux\13-auth-ux\02-analysis\05-ajuda-primeiro-uso.md`.
+
+| Tela | A frase que ensina (camada C) |
+|---|---|
+| AV-01 `/entrar` | «ou entre com e-mail e senha» (o divisor diz que são **dois** caminhos: Google e senha, não duas etapas); [Esqueci minha senha] ao lado de [Entrar] e [Criar conta] no fim |
+| AV-02 `/criar-conta` · AV-09 aceite · AV-07 `/redefinir-senha` · AV-10 | «Pelo menos 10 caracteres. Pode ser uma frase.» (a única regra antes de digitar) |
+| AV-03 `/criar-conta/enviado` | «Se ele já tem conta no Mestral, o link serve para entrar e criar uma nova senha.» |
+| AV-04 `/esqueci-senha` | «Digite o e-mail da sua conta. Mandamos um link para você criar uma nova senha.» |
+| AV-05 `/esqueci-senha/enviado` | «Se existir uma conta com esse e-mail, enviamos um link para criar uma nova senha.» (resposta uniforme dita com honestidade) |
+| AV-09 aceite | «O convite cria uma conta nova nesta mesa. Se você já tem conta no Mestral, entre com ela e toque em «Entrar nesta mesa».» e, no `409`, «Seu convite continua valendo — entre com a sua conta e toque em «Entrar nesta mesa».» |
+| AV-09/AV-01 Google | erro `?erro=google_*` → frase própria e saída (sem beco); nunca um tour de «entre mais rápido com Google» |
+
+**O que NÃO aparece no auth (não-insistência):** tour, modal, overlay, spotlight, slide de boas-vindas, banner promocional de Google, pedido de instalação do PWA (só na Mesa), cookie banner, medidor de força de senha, toast «conta criada» antes de a conta existir, ajuda de «como jogar». O **splash** é a única abertura (1×/sessão, ≤ ~1 s, dispensável, nunca bloqueia).
+
+**O que mudou com o setup aposentado:** não há mais texto de «primeiro acesso» («Sua mesa começa aqui», «Criar conta de mestre»); a 1ª conta de uma instância vazia nasce em `/criar-conta` e cai em **L-02** (0 campanhas) com os dois caminhos — [Criar minha primeira campanha] (aí sim vira mestre **daquela** campanha) e [Tenho um convite] (L-03).
 
 ---
 
@@ -558,7 +580,7 @@ O estado ao vivo «puxa» para a Mesa: `hp` e eventos `combat` no feed têm atal
 
 Regras gerais de redação: **erro** = o que aconteceu + o que fazer (tentar de novo / recarregar / esperar N s), nunca código; erro de campo = foco no campo, `aria-invalid`, `aria-describedby`; **carregando** = esqueleto no lugar do conteúdo, nunca tela em branco, botão principal desabilitado enquanto depende da leitura, `aria-busy`; **vazio** = frase que ensina + ação; **offline** = selo «guardado no aparelho · HH:mm» na leitura, selo «aguardando conexão» na fila, e a frase «precisa de conexão» no que não é enfileirável. O servidor é a verdade (§0 de 02).
 
-Cache disponível offline [V 00 §5.8]: `GET /api/campaigns` e `GET /api/campaigns/{id}/…` **exceto** `invites`, `export` e `password-reset`. **Não** são cacheados: catálogo, biblioteca de NPCs (`/api/statblocks*`), convite, licença, login, export. Erro de servidor (4xx/5xx) **não** cai no cache.
+Cache disponível offline [V 00 §5.8]: `GET /api/campaigns` e `GET /api/campaigns/{id}/…` **exceto** `invites`, `export` e as rotas de auth (`/api/auth/*`). **Não** são cacheados: catálogo, biblioteca de NPCs (`/api/statblocks*`), convite, licença, login, export. Erro de servidor (4xx/5xx) **não** cai no cache.
 
 ### 8.1 Entrada (fora do shell)
 
@@ -577,6 +599,7 @@ Cache disponível offline [V 00 §5.8]: `GET /api/campaigns` e `GET /api/campaig
 | `/convite/:token` (prévia) | sem token → «Link de convite incompleto. Abra o e-mail de novo. Se o botão não funcionar, copie o endereço inteiro do e-mail e cole no navegador. Peça a quem te convidou um novo convite pelo e-mail.» (sem chamar `/api/invites/…`) | esqueleto do cartão («Conferindo o convite…», `aria-busy`) | **404 único** (expirado, revogado, usado, inválido): «Este convite não vale mais» · «Convite inválido» · «Ele pode ter expirado, sido revogado pelo mestre ou já ter sido usado.» · «Peça a quem te convidou um novo convite pelo e-mail.» + saídas por sessão ([Já tenho conta — entrar] + [Ir para o início] deslogado; [Ir para Minhas campanhas] logado); `5xx` → «Não consegui conferir o convite agora…» + [Tentar de novo]; **sem nome de mesa/papel/data no 404** (IV-25/27) | «O convite precisa de conexão para ser conferido.» + [Tentar de novo] (não cacheado) |
 | `/convite/:token/aceitar` (AV-09) | n/a | «Criando sua conta…» (campos e botão travados) | validação local (Seu nome, E-mail, Senha ≥ 10; [Mostrar]; erros inline, foco no 1º inválido); `409 email_taken` → «Este e-mail já tem conta no Mestral» + «Seu convite continua valendo — entre com a sua conta e toque em «Entrar nesta mesa».» + [Entrar] (→ `/entrar?voltar=/convite/:token`; o convite **não** é consumido); `404 invite_invalid` (venceu no meio) → mesma mensagem da prévia; `429` → «Muitas tentativas…»; `5xx` → «Não consegui aceitar agora. Nada foi criado…» | «O aceite precisa de conexão. Nada foi criado.» + [Tentar de novo] |
 | `/licenca` | n/a | esqueleto do texto | «Não consegui carregar a licença agora» + «Tentar de novo» | «Licença e créditos precisa de conexão» (rota fora do cache) |
+| `/privacidade` · `/termos` · `/documentos` | n/a — páginas de texto (o índice `/documentos` tem 3 cartões: Privacidade, Termos, Licença e créditos) | esqueleto do texto | «Não consegui carregar agora» + [Tentar de novo] | «Documentos precisa de conexão» + [Tentar de novo] (índice fora do cache; as 3 páginas apontam de volta para o índice) |
 | `/campanhas` | **L-02** (conta nova, 0 campanhas): cartão «Nenhuma campanha ainda» + «Você ainda não está em nenhuma mesa. Peça um convite ao seu mestre ou crie a sua.» + os **dois caminhos** — [Criar minha primeira campanha] (primário, ≥ 48 → diálogo só-nome) e [Tenho um convite] (secundário, ≥ 48, `aria-expanded`/`aria-controls="convite-colar"` → **L-03**) — + [Importar campanha] terciário. **L-04** (só-jogadora): lista com papel por cartão + bloco «Nenhuma campanha sua ainda» + [Criar campanha]. (Saiu «Sua mesa ainda não tem campanhas»; zero «conta de mestre/jogador») | esqueleto de **3 cartões** com «Carregando suas campanhas» (`aria-busy`), **sem** o cartão de onboarding | «Não consegui carregar suas campanhas.» + «Você continua na sua conta. Tente de novo em instantes.» + [Tentar de novo] — **sem** onboarding; `401` → `/entrar` | última lista do usuário **guardada no aparelho** com selo; «Criar campanha» e «Importar» dizem «precisa de conexão»; «Abrir mesa» ainda entra (o que já foi carregado segue legível); **sem cache** → «Sem conexão e sem lista guardada neste aparelho.» + [Tentar de novo], **sem** onboarding |
 | `/campanhas/importar` | n/a; texto fixo do que acontece (campanha nova, importador mestre, membros sem conta ignorados, convites refeitos) | «Importando…» (botão desabilitado, progresso indeterminado) | `400` → «Arquivo inválido ou de outro formato (esperado mestral-campaign v1/v2)»; `413` → «Arquivo maior que 8 MiB»; `429` → espere; `200 deduped` → «Você já importou este arquivo — abrindo a campanha existente» (fim alternativo) | «Importar precisa de conexão» |
 | `/conta` (CM-01) | n/a — a conta sempre tem identidade; conta só-Google → «Você entra com o Google.» + [Definir senha] (sem campo de e-mail; e-mail é texto `data-readonly`) | esqueleto do cartão (`role=status`, `aria-busy`, texto visível «Carregando sua conta») | «Não consegui abrir sua conta» + «Tente de novo em instantes.» + [Tentar de novo] (`role=alert`); `429` → «Muitas tentativas. Aguarde N s e tente de novo.» (botão reabilita ao zerar); `401` → `/entrar?motivo=sessao&voltar=%2Fconta` | «Abrir sua conta precisa de conexão.» + [Tentar de novo] |
@@ -730,7 +753,7 @@ Cache disponível offline [V 00 §5.8]: `GET /api/campaigns` e `GET /api/campaig
 
 | Elemento | Medida | Regra |
 |---|---|---|
-| Cabeçalho | 56 + `env(safe-area-inset-top)` | fixo; título 17 px/600 (trunca com …), papel 12 px; 2–3 alvos 44×44 (← Campanhas; `?`; `⚙` só mestre) |
+| Cabeçalho | 56 + `env(safe-area-inset-top)` | fixo; título 17 px/600 (trunca com …), papel 12 px; 3 alvos 44×44 (← Campanhas; `?`; `⚙` — visível a todos; Convites/Ajustes só do mestre) |
 | Sub-cabeçalho de estado | 36–44 | sticky sob o cabeçalho; 13 px; `aria-live="polite"` para o que muda sozinho (presença, rodada/turno, «guardado no aparelho») |
 | Conteúdo | flex (≈ 380–420 px livres na Mesa) | padding 16; uma coluna; `scroll-padding-bottom` = altura do compositor; sem rolagem horizontal |
 | Cartões do feed | ≥ 56 de altura | 1 coluna; texto 15–16 px; selos textuais (Sussurro, Privada, Só mestre, guardado no aparelho, aguardando conexão) |
@@ -904,7 +927,7 @@ O WS fica assinado em toda a campanha (não só na Mesa): eventos de combate, `h
 
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\00-inventario-funcional.md` — inventário verificado (70 rotas, 8 tipos de evento, visibilidade, ficha, rolagem, combate, NPCs, notas, sessões, export/import, PWA/offline): base de todo `[V]`.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\01-pesquisa.md` — 3 personas, 17 trabalhos, 13 princípios, anti-metas, 24 cortes e as 6 lacunas verificadas.
-- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\02-jornadas.md` — 16 jornadas com passos, cliques, retorno imediato, fins e becos; de onde vêm os textos de estado e as rotas de entrada.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\02-jornadas.md` — 21 jornadas com passos, cliques, retorno imediato, fins e becos; de onde vêm os textos de estado e as rotas de entrada.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0001-abas.md` — 5 abas, onde ficam, segundo nível, sub-abas, badges.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0002-ajuda-primeiro-uso.md` — cartão «Próximo passo», apontamentos, «?», persistência local.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0003-templates-de-personagem.md` — template como produtor de `sheet` (5 decisões, 2 escritas, limites do catálogo).

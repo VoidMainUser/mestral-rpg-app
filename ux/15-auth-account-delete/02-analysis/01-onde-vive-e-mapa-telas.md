@@ -37,9 +37,9 @@ A conta é **global** (vale em todas as mesas; papel é por campanha — `refere
 
 | ID | Rota | Acesso | Título (`<title>`) | O que resolve | Saídas |
 |---|---|---|---|---|---|
-| **SC-01** | `/conta` | autenticado fora do shell; sem sessão → `/entrar?voltar=/conta` | «Sua conta · Mestral» | Identidade (nome, e-mail), forma de entrar (senha / Google / ambos), [Trocar senha] → `/trocar-senha`, bloco final **Excluir minha conta** → `/conta/excluir` | ← Minhas campanhas · Política de Privacidade · Termos de Serviço |
-| **SC-02** | `/conta/excluir` | autenticado; sem sessão → `/entrar?voltar=/conta/excluir` | «Excluir minha conta · Mestral» | O aviso (o que é apagado, bloco por mesa, o que não é apagado), a alternativa (exportar), a **confirmação forte** e o envio | ← Sua conta · [Cancelar] → `/conta` · [Exportar] (por mesa) · [Excluir minha conta] → `/conta/excluida` |
-| **SC-03** | `/conta/excluida` | **pública** (entra na lista `publicas` de `router.js:97`) | «Conta excluída · Mestral» | Fim: «Sua conta foi excluída», [Entrar] → `/entrar`, «Quero criar outra conta» → `/criar-conta` | [Entrar] → `/entrar` · `/criar-conta` |
+| **SC-01** | `/conta` | autenticado fora do shell; sem sessão → `/entrar?voltar=/conta` | «Sua conta · Mestral RPG» | Identidade (nome, e-mail), forma de entrar (senha / Google / ambos), [Trocar senha] → `/trocar-senha`, bloco final **Excluir minha conta** → `/conta/excluir` | ← Minhas campanhas · Política de Privacidade · Termos de Serviço |
+| **SC-02** | `/conta/excluir` | autenticado; sem sessão → `/entrar?voltar=/conta/excluir` | «Excluir minha conta · Mestral RPG» | O aviso (o que é apagado, bloco por mesa, o que não é apagado), a alternativa (exportar), a **confirmação forte** e o envio | ← Sua conta · [Cancelar] → `/conta` · [Exportar] (por mesa) · [Excluir minha conta] → `/conta/excluida` |
+| **SC-03** | `/conta/excluida` | **pública** (entra na lista `publicas` de `router.js:97`) | «Conta excluída · Mestral RPG» | Fim: «Sua conta foi excluída», [Entrar] → `/entrar`, «Quero criar outra conta» → `/criar-conta` | [Entrar] → `/entrar` · `/criar-conta` |
 
 > **Nota de rota:** `/conta/excluida` é pública de propósito — depois da exclusão não há sessão; se for recarregada (F5) a tela continua válida sem o e-mail ecoado (`02` §2 F-06). As rotas de `/conta` e `/conta/excluir` seguem o padrão de `/trocar-senha` (autenticada; sem sessão → `/entrar?voltar=…`, como `03:328` e AX-34). `voltar` só aceita caminho interno (U1 §0).
 

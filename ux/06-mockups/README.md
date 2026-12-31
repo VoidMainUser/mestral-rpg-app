@@ -119,6 +119,10 @@ O grupo **Convite · e-mail** acrescenta **20 telas** (40 quadros) e **substitui
 
 **Decisões do G2 respeitadas:** selo **Pendente** = `ms-selo--pendente` (tracejado, neutro; Aceito `--sucesso`, Revogado `--erro`, Expirado `--aviso`, legado `--pendente`, «guardado no aparelho» `--cache`); **[Revogar]** na linha = contorno destrutivo (`.ms-btn--perigo`) e **[Revogar convite]** = destrutivo cheio (`.ms-btn--destrutivo`); a revogação é **inline na linha** (`role="group"`, foco em [Cancelar], Esc cancela) — **sem modal / `role="dialog"`**; **sem token, sem «Gerar link», sem «Copiar link»** na tela do mestre (DI-01); «Para» **mascarado** (`a•••@exemplo.com`); **Google primeiro** no aceite (IV-04/AV-09); domínio canônico `https://mestral-rpg.com.br` (rota do link `/convite/<token>`). Os 6 quadros de estados e os 2 deltas são a extensão pedida pelo G3: o mesmo DOM do catálogo do G2, com as amostras estáticas (sem `role="alert"`) quando o quadro mostra mais de um estado — o app mostra um por vez. E4/AV-09/AV-09E/AV-09S, o **passo 1** do «Próximo passo» em M2 e o **vazio de Membros** (DEL-02) foram atualizados junto.
 
+## Passe X — consistência (2026-12-30)
+
+Um desenho por rota (achado REV8-01, padrão FIX1): **CT-01 / CT-01C / CT-01K / CT-01X** (antiga `/conta`) viraram **ponteiros para CM-01 / CM-01C** (os estados de `/conta` estão descritos em **CM-01E** do wireframe e no Demo do protótipo); **CT-02…CT-03** (exclusão) seguem canônicos. A checkbox «Sair da mesa depois de transferir» das cópias estáticas ganhou `id` na ajuda + `aria-describedby` casado no `<input>` (REV8-02, mesmo padrão do protótipo). Contagens: **116 telas · 232 quadros** · 491 âncoras internas, 0 quebradas.
+
 ## Sua conta · Membros (M2 — C59–C65)
 
 O grupo **Conta · membros** acrescenta **13 telas** (26 quadros) sobre os tokens e as classes do DS — `C59` seção «Sua conta» ampliada (`.ms-conta--ampla` + grade de 2 colunas ≥ 900 px + e-mail somente leitura em `<p data-readonly>`), `C60` selo de papel, `C61` linha de membro, `C62` confirmação inline de membro (`.ms-memb-conf` `--destrutivo`/`--transferir` + `.ms-conf-check`), `C63` bloco «Sair da mesa»/«Sair da campanha», `C64` aviso de sessão expirada (`.ms-sessao-aviso`) e `C65` cartão OG — mais o token `--largura-conta-ampla: 980px`. O CSS é o de `ux/22-conta-membros-ui/css/extensoes-conta-membros.css`, copiado para o bloco **«SUA CONTA · MEMBROS (M2)»** do `<style>` (o CSS base de M2 já está no arquivo acima); a marcação/cópia é a de `ux/22-conta-membros-ui` (catálogo CM-01…CM-05 + CM-OG e `telas/*.html`). O grupo **não** altera as telas CT-* existentes.
@@ -147,10 +151,10 @@ O grupo **Conta · exclusão** acrescenta **22 telas** (44 quadros) sobre os tok
 
 | Código | Tela | Tema |
 |---|---|---|
-| CT-01 | Sua conta — SC-01 (`/conta`): identidade, «Você entra com e-mail e senha.», [Trocar senha], [← Minhas campanhas] e o bloco final «Excluir minha conta» | escuro |
-| CT-01C | Sua conta — tema claro | **claro** |
-| CT-01K | Sua conta — carregando: esqueleto do cartão (`aria-busy`, «Carregando sua conta…») | escuro |
-| CT-01X | Sua conta — erro de carga «Não consegui abrir sua conta» + amostra offline («Abrir sua conta precisa de conexão.») | escuro |
+| CT-01 | Sua conta — **ponteiro para CM-01** (mesma rota `/conta`, desenho único — X/REV8-01) | escuro |
+| CT-01C | Sua conta — **ponteiro para CM-01C** (tema claro) | **claro** |
+| CT-01K | Sua conta — carregando: **ponteiro para CM-01** (estados descritos em CM-01E do wireframe e no Demo) | escuro |
+| CT-01X | Sua conta — erro de carga/offline: **ponteiro para CM-01** (estados em CM-01E do wireframe e no Demo) | escuro |
 | CT-02 | Excluir minha conta — SC-02 (`/conta/excluir`): padrão misto (mestre com 3 outros + `<select>`, jogador com Thorin, mestre único), destrutivo desabilitado e linha «Falta: …» | escuro |
 | CT-02C | Excluir minha conta — tema claro | **claro** |
 | CT-02F | Excluir minha conta — pronto: senha + EXCLUIR + «Ana»; linha «Falta» vazia, botão habilitado | escuro |
@@ -170,7 +174,7 @@ O grupo **Conta · exclusão** acrescenta **22 telas** (44 quadros) sobre os tok
 | DEL-01 | Minhas campanhas — cartão da conta com **[Sua conta] antes de [Sair]** (C41) | escuro |
 | DEL-02 | Ajuda → bloco «Conta» — [Sua conta] + [Trocar senha] + [Sair da conta], sem controle de exclusão (C41) | escuro |
 
-O fluxo canônico é **página**: `/conta` → `/conta/excluir` → `/conta/excluida` — **nenhum** `role="dialog"`, `aria-modal` ou `window.confirm` nas telas do fluxo (ED-26); o C39 existe só como componente (o quadro o mostra como palco estático sobre a página escurecida). A troca 360 → cartão de 600 px é `@container (min-width: 720px)` sobre `.ms-auth` (não `@media`); os deltas (no shell, sem `.ms-auth`) respondem por `.fr-d`. **CM-01/CM-01C** reutilizam o mesmo C33/C34 (sem alterar CT-01/CT-01C). Copy literal do E1 (`03-copy-pt-br.md`). Em 1280, SC-01 e SC-03 cabem inteiras em 720 px; os **24 quadros** de SC-02 (12 telas × 2 viewports) rolam dentro da moldura — a página do aviso é longa por natureza (ED-03/ED-15).
+O fluxo canônico é **página**: `/conta` (desenho único em **CM-01**; os antigos CT-01/CT-01C/CT-01K/CT-01X são ponteiros — X/REV8-01) → `/conta/excluir` → `/conta/excluida` — **nenhum** `role="dialog"`, `aria-modal` ou `window.confirm` nas telas do fluxo (ED-26); o C39 existe só como componente (o quadro o mostra como palco estático sobre a página escurecida). A troca 360 → cartão de 600 px é `@container (min-width: 720px)` sobre `.ms-auth` (não `@media`); os deltas (no shell, sem `.ms-auth`) respondem por `.fr-d`. **CM-01/CM-01C** reutilizam o mesmo C33/C34 (sem alterar CT-01/CT-01C). Copy literal do E1 (`03-copy-pt-br.md`). Em 1280, SC-01 e SC-03 cabem inteiras em 720 px; os **24 quadros** de SC-02 (12 telas × 2 viewports) rolam dentro da moldura — a página do aviso é longa por natureza (ED-03/ED-15).
 
 ## Cobertura de morte e V/D (A11 · R-16)
 

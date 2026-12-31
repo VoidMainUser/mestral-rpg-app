@@ -3860,11 +3860,14 @@ function checarAcesso(r) {
   if (r.tela === 'entrar' && S.db.usuario) { return voltarSeguro(r.query.voltar) || '#/campanhas'; }
   var publicas = ['entrar', 'criar-conta', 'criar-conta-enviado', 'esqueci-senha', 'esqueci-senha-enviado', 'confirmar-email', 'redefinir-senha', 'convite', 'licenca', 'conta-excluida', 'privacidade', 'termos', 'documentos'];
   if (publicas.indexOf(r.tela) >= 0) return null;
+  /* AC-103 (X/2026-12-30): rota top-level desconhecida não é redirecionada — o render cai no 404 «Página não encontrada» */
+  var topConhecidas = ['campanhas', 'importar', 'trocar-senha', 'conta', 'conta-definir-senha', 'conta-excluir'];
+  if (!r.cid && topConhecidas.indexOf(r.tela) < 0) return null;
   if (!S.db.usuario) return '#/entrar?voltar=' + encodeURIComponent(hashAtual);
   if (r.tela === 'campanhas' || r.tela === 'importar' || r.tela === 'trocar-senha' || r.tela === 'conta' || r.tela === 'conta-definir-senha' || r.tela === 'conta-excluir') return null;
   /* dentro da campanha */
   var c = campanhaPorId(r.cid);
-  if (!c) { toast('Campanha não encontrada.', { tipo: 'erro' }); return '#/campanhas'; }
+  if (!c) return null; /* AC-103 (X): id inexistente → 404 «Página não encontrada» no render() */
   var mm = soMembro(r);
   if (!mm) { toast('Você não é membro desta campanha.', { tipo: 'erro' }); return '#/campanhas'; }
   if (S.db.ativaId !== c.id) { S.db.ativaId = c.id; salvar(); }
@@ -3884,6 +3887,8 @@ function render() {
     if ((location.hash || '#/') === red) return;
     location.replace(red); return;
   }
+  /* AC-103 (X): campanha com id inexistente cai no 404 do montarTela, sem chamar a view */
+  if (r.cid && !campanhaPorId(r.cid)) { r = { seg: r.seg, query: r.query, tela: '__404__', cid: null, aba: null, params: [] }; }
   var chave = r.tela === 'c' ? '#/' + (location.hash || '') : (location.hash || '#/');
   chave = location.hash || '#/';
   var mesma = ULTIMA_ROTA === chave;

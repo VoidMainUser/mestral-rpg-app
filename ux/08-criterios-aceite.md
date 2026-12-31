@@ -10,7 +10,7 @@
 >
 > **Fontes (folha em branco).** `ux\03-arquitetura-informacao.md` (abas, matriz GM×Jogador, estados,
 > medidas 360×800 e 1280×720, seção 9.3 «entender em ~5 s», seção 9.4 acessibilidade, seção 6.4 tema),
-> `ux\02-jornadas.md` (J01–J16), `decisoes\ADR-0001..0009` (em especial ADR-0009, tema claro) e o
+> `ux\02-jornadas.md` (J01–J21, com as jornadas novas J17–J21), `decisoes\ADR-0001..0009` (em especial ADR-0009, tema claro) e o
 > protótipo `ux\07-prototipo\index.html` + `README.md` (observado em 2026-12-29 — ver §0). Direções do
 > dono: menos é mais; dividir para conquistar; abas; ajuda no primeiro uso; fluxo bem definido;
 > templates por raça/classe; chat e rolagem ao vivo; celular 360×800 cidadão de primeira classe
@@ -21,7 +21,7 @@
 ## Como ler este documento
 
 **Estrutura.** Parte 1 = critérios transversais (valem para todas as telas). Parte 2 = critérios por
-tela/aba — inclui §2.1.4 Landing `/`, papéis por campanha e onboarding, AC-213…AC-252, e §2.1.5 Sua conta, Membros, sessão expirada e OG, AC-253…AC-310. Parte 3 = roteiro de teste (passos P-01…P-77; P-65…P-69 são do Auth v2 — §2.1.1, AC-107…AC-142; P-70…P-71 são da exclusão da própria conta — §2.1.2, AC-143…AC-178; P-72…P-73 são do convite por e-mail — §2.1.3, AC-179…AC-212; P-74…P-75 são da landing `/`, do modelo de papéis por campanha e do setup aposentado — §2.1.4, AC-213…AC-252; P-76…P-77B são de Sua conta, Membros, sessão expirada e OG — §2.1.5, AC-253…AC-310). Parte 4 = template de relatório para o A9.
+tela/aba — inclui §2.1.4 Landing `/`, papéis por campanha e onboarding, AC-213…AC-252, e §2.1.5 Sua conta, Membros, sessão expirada e OG, AC-253…AC-310. Parte 3 = roteiro de teste (passos P-01…P-77B; P-65…P-69 são do Auth v2 — §2.1.1, AC-107…AC-142; P-70…P-71 são da exclusão da própria conta — §2.1.2, AC-143…AC-178; P-72…P-73 são do convite por e-mail — §2.1.3, AC-179…AC-212; P-74…P-75 são da landing `/`, do modelo de papéis por campanha e do setup aposentado — §2.1.4, AC-213…AC-252; P-76…P-77B são de Sua conta, Membros, sessão expirada e OG — §2.1.5, AC-253…AC-310). Parte 4 = template de relatório para o A9. A **matriz AC ↔ tela** (bloco → ACs → wireframe/mockup → rota do protótipo) está em **§3.15**.
 `§0` registra o que foi observado no protótipo ao escrever — sem resultado de validação.
 
 **IDs e prioridades.** Cada critério tem um ID sequencial único (`AC-001`…). Prioridade:
@@ -78,7 +78,7 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
   com título), PV e combate; compositor com **Destinatário**, campo de mensagem, **Expressão:
   1d20** (com dica «digite 1d20 antes»), **Rolar**, **CD: sem CD** e **Rolagem privada: desligada**;
   abas Mesa · Ficha · Combate (badge «R2») · Caderno · Biblioteca.
-- **Mesa (jogador Rafa):** sem ⚙ Campanha e sem «Privada»; sussurro «Mestre → você» visível com selo;
+- **Mesa (jogador Rafa):** com ⚙ Campanha (Membros somente leitura — M3) e sem «Privada»; sussurro «Mestre → você» visível com selo;
   handout de nota só-mestre **sem trecho e sem «Abrir nota»**; badge «Combate — Sua vez».
 - **Visitante do convite:** prévia pública em `#/convite/vale-7k2p` — mesa, sistema, papel Jogador,
   validade, «Aceitar convite» e «Já tenho conta — entrar» — sem nenhum conteúdo da mesa.
@@ -106,7 +106,7 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 
 ## 1.1 Layout em 360×800 (primeiro cidadão)
 
-- **AC-001 — 360 sem rolagem horizontal (todas as rotas).** *Tel.: todas. Viewport: 360×800 (e 1280×720).* Método: MED-360 em **cada** rota da Parte 2 (36 rotas + 404), com e sem overlay aberto. Esperado: `scrollWidth <= innerWidth` em todas; nenhum elemento estoura pela direita. *Nota H3: vale também para **L-01…L-05** (AC-213…AC-252; no H2: 0 overflow em 360 e 1280).* **P0.**
+- **AC-001 — 360 sem rolagem horizontal (todas as rotas).** *Tel.: todas. Viewport: 360×800 (e 1280×720).* Método: MED-360 em **cada** rota da Parte 2 (**49 rotas do protótipo + 404**, incl. L-01…L-05 e CM-01…CM-05), com e sem overlay aberto. Esperado: `scrollWidth <= innerWidth` em todas; nenhum elemento estoura pela direita. *Nota H3: vale também para **L-01…L-05** (AC-213…AC-252; no H2: 0 overflow em 360 e 1280).* **P0.**
 - **AC-002 — Overlays não estouram em 360.** *Tel.: folhas/diálogos (Destinatário, Expressão, CD, Filtrar, Presença, Ações do combate, Folha do combatente, Folha de PV, Compartilhar NPC, Exportar, confirmações, Demo, Roteiro).* Método: abrir cada overlay em 360×800 e aplicar MED-360 + MED-ALVO nos controles internos. Esperado: overlay cabe na viewport; ações finais (confirmar/cancelar) alcançáveis sem rolar na horizontal. **P0.**
 - **AC-003 — Texto longo sem espaços não quebra o layout.** *Tel.: feed, notas, crônica, registro do catálogo, nomes.* Método: colar palavra única de 80+ caracteres sem espaços no campo de mensagem, no título de uma nota e no nome de uma ficha (via template/editar); conferir MED-360 e leitura integral (quebra em várias linhas, sem corte nem sobreposição; `overflow-wrap` efetivo). Esperado: o texto quebra dentro do cartão e o layout permanece íntegro nos dois viewports. **P1.**
 - **AC-004 — Uma tela = um propósito, entendido em ~5 s (Mesa).** *Tel.: Mesa. Viewports: ambos.* Método: abrir a Mesa (mestre e jogador) e, sem interagir, responder em voz alta: (1) onde estou/título, (2) estado da mesa, (3) ação principal. Esperado: título da campanha no topo; estado legível («N na mesa · ao vivo» ou equivalente offline); ação principal única no terço inferior (**Rolar** / **Enviar**). Nenhuma segunda ação primária lado a lado. **P1.**
@@ -163,7 +163,7 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 
 ## 1.6 Privacidade por papel (transversal — o coração do aceite)
 
-- **AC-043 — Nenhum controle do mestre visível (ou renderizado) ao jogador.** *Tel.: todas as abas + cabeçalho.* Método: como **Jogador (Rafa)**, varrer cada tela e cada overlay à procura de: ⚙ Campanha, «Privada», ações do combate (⋯, Próximo turno), Minha biblioteca, criar/editar nota e sessão, publicar handout, convites, exportar/importar como ação de campanha, folha de PV do GM sobre ficha alheia, «Editar» em ficha de outro. Esperado: **nada** disso aparece — não é só escondido por CSS; o botão que o servidor recusaria (403) simplesmente não é renderizado (matriz `03 §4`). Conferir também buscando o texto no DOM (`innerText` não deve conter essas ações). **P0.**
+- **AC-043 — Nenhum controle do mestre visível (ou renderizado) ao jogador.** *Tel.: todas as abas + cabeçalho.* Método: como **Jogador (Rafa)**, varrer cada tela e cada overlay à procura de: ⚙ Campanha, «Privada», ações do combate (⋯, Próximo turno), Minha biblioteca, criar/editar nota e sessão, publicar handout, convites, exportar/importar como ação de campanha, folha de PV do GM sobre ficha alheia, «Editar» em ficha de outro. Esperado: **nada** disso — exceto o **⚙ Campanha** — aparece; não é só escondido por CSS — o botão que o servidor recusaria (403) simplesmente não é renderizado (matriz `03 §4`). Conferir também buscando o texto no DOM (`innerText` não deve conter essas ações). **P0.** *Nota M3/X (REV8-03): o **⚙ Campanha** agora aparece para todos (`aria-label="Campanha"`, AC-281): o jogador vê **Membros** somente leitura (AC-281) e `convites`/`ajustes` seguem só do mestre (AC-050); a lista de ausências deste critério vale sem «⚙ Campanha».*
 - **AC-044 — Visitante do convite não vê a mesa nem controle algum.** *Tel.: `#/convite/:token`.* Método: como **Visitante**, inspecionar a prévia e procurar qualquer conteúdo da campanha (feed, membros por nome, fichas, notas) ou controle de GM/jogador. Esperado: só a prévia pública (mesa, sistema, papel, validade, nº de membros) com «Aceitar convite» e «Já tenho conta — entrar»; nenhum conteúdo interno. **P0.** *Nota G3 (convite por e-mail): a regra vale também para a prévia de IV-03 (Para mascarado, 0 campos), as variantes com sessão de IV-05 e o **404 único** de IV-06/AC-205, que não traz nome de mesa, papel nem data.*
 - **AC-045 — Sussurro só para quem deve ver.** *Tel.: Mesa.* Método: mestre envia sussurro a um jogador; conferir como mestre (destinatário vê direção + «Só você e X veem»), como o jogador destinatário (selo Sussurro + direção) e como **outro** jogador (Rafa vendo sussurro de Nina, p.ex.). Esperado: destinatário e remetente veem; **terceiro jogador não vê** nem o texto nem o metadado além do que a matriz permite; jogador só sussurra ao mestre («Sussurro para o mestre»), nunca a outro jogador. **P0.**
 - **AC-046 — Nota `Só mestre` invisível ao jogador — inclusive por rota direta.** *Tel.: Caderno (lista, leitor, busca), rota digitada.* Método: como jogador, abrir a lista, buscar pelo título da nota só-mestre, e digitar/colocar a URL do leitor da nota. Esperado: a nota não aparece na lista nem na busca; a rota direta responde «Esta nota não está aqui» (não vaza título/texto); o mestre vê todas com selo. **P0.**
@@ -557,7 +557,7 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 - **AC-309 — `voltar` pelo Google sobrevive ao callback do servidor com a mesma sanitização.** *Tel.: CM-05; `/conta`; `/convite/<token>`.* Método: MED-401 em `/conta` e em `/convite/<token>` (Prévia logada) → `/entrar?motivo=sessao&voltar=…` → **[Continuar com o Google]** → concluir o login Google (harness/2ª conta descartável) → MED-VOLTA; repetir forçando o `state`/`voltar` do Google com `https%3A%2F%2Fevil.example`, `//evil.example`, `/entrar`, `/cadastrar`, `/redefinir-senha`, `/conta/excluida`, `/` e `voltar` > 512. Esperado: o login Google (callback do **servidor**, 302) leva à rota sanitizada — `/conta`, `/convite/<token>` — igual ao login por senha; **nenhum** dos `voltar` proibidos navega para fora da origem, para rota de auth ou para `/` — o callback do servidor **descarta** para `/campanhas` (mesma regra de AX-20/AX-32, não só o cliente de senha); `voltar` de `/conta/excluir` recém-excluída ou de convite já aceito é descartado pelo mesmo helper; `location.pathname + location.search` final conferido em MED-VOLTA nos dois caminhos (Google e senha); o `voltar` interno ≤ 512 continua aplicado uma vez só. **P0** (MC-57)
 - **AC-310 — Campanha arquivada (DM-07): o ramo escolhido pelo dono vale para sair, remover e transferir, com o selo «Arquivada».** *Tel.: CM-03, CM-04 (mesa arquivada).* Método: mesa descartável (mestre + 2 jogadores + 1 personagem) arquivada; abrir Membros nas duas visões; no ramo (a): repetir F-06, F-07/F-08 e F-10; no ramo (b): tentar cada ação e forçar a rota por API. Esperado: ramo **(a)** (recomendado e default): as regras são **as mesmas** da mesa ativa; o selo «Arquivada» aparece na meta/linha e no topo de cada confirmação; remover/transferir/sair concluem como em AC-277/278/285; em erro, os literais de `03 §3–4` com o selo. Ramo **(b)**, se o dono congelar: as ações de membros ficam `disabled` com a copy de `03 §3` (mesma copy) e o servidor responde `409`; nenhuma ação passa pela UI e é recusada sem mensagem. Em **qualquer** ramo: as telas de membros não quebram e o selo «Arquivada» é dito em palavra (nunca só cor). **P0** (MC-58)
 
-**Total de Sua conta, Membros, sessão expirada e OG: 58 critérios — 36 P0 (1 condicional a DM-03) e 22 P1** (AC-253…AC-310 = MC-01…MC-58). Rastreio: `ux\21-conta-membros\02-analysis\06-criterios-aceite-mc.md` → `ux\22-conta-membros-ui\02-analysis\04-contraste-alvos-medicoes.md` / `05-handoff-m3-u6.md` → `ux\08`.
+**Total de Sua conta, Membros, sessão expirada e OG: 58 critérios — 36 P0 (1 condicional a DM-03) e 22 P1** (AC-253…AC-310 = MC-01…MC-58). *Amarração da contagem (REV8-04): 36 P0 **incluindo** o condicional AC-261; o nominal do M1 é 35 P0 + 1 condicional + 22 P1 — é a mesma conta, outra agrupação (58/58, nenhum sem prioridade).* Rastreio: `ux\21-conta-membros\02-analysis\06-criterios-aceite-mc.md` → `ux\22-conta-membros-ui\02-analysis\04-contraste-alvos-medicoes.md` / `05-handoff-m3-u6.md` → `ux\08`.
 
 ## 2.2 Campanhas (lista, criar, importar)
 
@@ -617,9 +617,9 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 - **AC-095 — Minha biblioteca (só GM).** *Tel.: `#/c/:id/biblioteca/minha` (+ novo/editar/detalhe).* Método: como mestre, criar NPC pelos **18 campos compartilháveis** + Anotações privadas, duplicar, excluir; como jogador, procurar a sub-aba e a rota. Esperado: editor completo com a separação explícita Anotações privadas (nunca compartilhadas); duplicar/excluir com confirmação (AC-091); jogador não vê a sub-aba e a rota cai no AC-050. **P1.**
 - **AC-096 — Compartilhar NPC campo a campo.** *Tel.: detalhe do NPC → Compartilhar…* Método: abrir o seletor sem marcar nada; tentar confirmar; marcar 1 campo; confirmar; cancelar com marcações feitas. Esperado: **nada marcado por padrão**; 0 marcados → botão desabilitado «Escolha ao menos um campo» (servidor exige 1–18); `privateNotes` **nunca listada** entre os compartilháveis; cancelar não aplica nada. **P0.**
 
-## 2.8 Campanha (⚙ — só mestre: membros, convites, ajustes)
+## 2.8 Campanha (⚙) — Membros para todos (CM-03/CM-04); Convites e Ajustes (só mestre)
 
-- **AC-097 — Acesso ao ⚙ é só do mestre.** *Tel.: cabeçalho do shell + rotas `#/c/:id/campanha*`.* Método: como jogador, procurar ⚙ e colar as URLs. Esperado: sem ⚙ no cabeçalho (só ← · nome · Jogador · `?`) e AC-050 nas rotas; hub do mestre com Membros · Convites · Ajustes alcançável pela engrenagem. **P0.** *Nota M3: **superado em parte** por **AC-281/AC-282** — o ⚙ agora aparece para todos (`aria-label="Campanha"`); o jogador vê **Membros** (somente leitura) e `convites`/`ajustes` seguem só do mestre (AC-050 mantido para essas duas rotas).*
+- **AC-097 — Acesso ao ⚙ é só do mestre.** *Tel.: cabeçalho do shell + rotas `#/c/:id/campanha*`.* Método: como jogador, procurar ⚙ e colar as URLs. Esperado: o **⚙ Campanha** aparece para o jogador (`aria-label="Campanha"`, AC-281) e abre **Membros** somente leitura; `convites`/`ajustes` seguem só do mestre (AC-050); hub do mestre com Membros · Convites · Ajustes alcançável pela engrenagem. (Texto original — «sem ⚙ no cabeçalho» — superado pela nota M3 abaixo.) **P0.** *Nota M3: **superado em parte** por **AC-281/AC-282** — o ⚙ agora aparece para todos (`aria-label="Campanha"`); o jogador vê **Membros** (somente leitura) e `convites`/`ajustes` seguem só do mestre (AC-050 mantido para essas duas rotas).*
 - **AC-098 — Membros (sem código do mestre — emenda FIX0/REV-03).** *Tel.: `#/c/:id/campanha`.* Método: ler a lista (papel, personagem, desde); varrer os cartões por «Código de redefinição»; tentar remover o último mestre e a si mesmo. Esperado: remover **nunca** para o último mestre nem para si (botão ausente, não só desabilitado); **nenhum código de redefinição é gerado, exibido ou aceito** — o auth v2 aposentou o código do mestre (AC-054 substituído por AC-134…AC-136): a senha do jogador se recupera só pelo link do e-mail em «Esqueci minha senha»; lista vazia além de você → «Convide seus jogadores pelo e-mail para a mesa.» + **Ir para Convites**. **P1.** *Nota M3: o vazio de Membros passa a ser **CM-03** «Convide seus jogadores para a mesa» + «O convite chega por e-mail e vale 7 dias. Quem aceita entra como Jogador.» + [Ir para Convites] (**AC-287**); a regra de remover/transferir/sair com confirmação inline está em **AC-272…AC-290**.*
 - **AC-099 — Convites: convidar por e-mail, lista, reenviar, revogar (REFORMADO pelo G3 — convite por e-mail).** *Tel.: `#/c/:id/campanha/convites`.* **Nota de reforma:** o fluxo de convites do GM passa a ser **por e-mail** — não existe mais «Gerar link», «Copiar link» nem token exibido uma só vez; a tela é o formulário «Convidar por e-mail» + estado «Convite enviado» uniforme + lista com status/ações. O critério passa a ser provado por **IV-01/IV-02/IV-08/IV-11/IV-12/IV-13 = AC-179, AC-180, AC-186, AC-189, AC-190, AC-191** (e pelos transversais AC-206…AC-211); o histórico é preservado após revogar (IV-09/AC-187) e o offline diz «precisa de conexão» (IV-29/AC-207). **P0.**
 - **AC-100 — Ajustes: renomear, arquivar, excluir, exportar.** *Tel.: `#/c/:id/campanha/ajustes`.* Método: renomear (vazio deve barrar); arquivar e desarquivar conferindo a lista; excluir cancelando e confirmando; exportar e abrir o JSON. Esperado: exclusão exige confirmação forte (digitar o nome); arquivada identificável na lista e reabrível (assinatura ativa volta); export gera `.json` `mestral-campaign` **v2** (o formato real do servidor; o import aceita v1 legado, A11/R-05) **sem sussurros** e baixa pelo navegador; offline → «precisa de conexão» (export não fica guardado no aparelho). **P1.**
@@ -642,7 +642,7 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 | **P-01** | Servir o protótipo por servidor estático local em porta efêmera: `python3 -m http.server <porta> --directory C:/Users/jonna/Documents/mestral-rpg-ui-driven/ux/07-prototipo`; abrir `index.html` nos **contextos 1280×720 e 360×800** (registrar navegador, versão, DPR e SO de cada contexto). | AC-001, AC-023 |
 | **P-02** | Deixar o banco de exemplo limpo e conhecido: barra **Demo → Reiniciar dados de exemplo**; confirmar «Crônicas do Vale» (id `cr`), 3 fichas, combate ativo «Emboscada na estrada», convite válido `vale-7k2p`. Anotar papel inicial (**Mestre**) e tema inicial (**Escuro**, sem chave salva). | AC-025 |
 | **P-03** | Abrir o **Roteiro** (botão da barra) — as paradas abaixo mapeiam as 12 paradas dele; quando a parada preparar dados, prefira-a a navegar na mão. | — |
-| **P-04** | **Varredura de layout 360:** em 360×800, aplicar **MED-360** e **MED-ALVO** em cada rota da Parte 2 (36 + 404) e em cada overlay aberto uma vez; repetir em 1280×720. Salvar 1 print por viewport com a tabela de rotas. | AC-001, AC-002, AC-008, AC-009 |
+| **P-04** | **Varredura de layout 360:** em 360×800, aplicar **MED-360** e **MED-ALVO** em cada rota da Parte 2 (49 rotas + 404) e em cada overlay aberto uma vez; repetir em 1280×720. Salvar 1 print por viewport com a tabela de rotas. | AC-001, AC-002, AC-008, AC-009 |
 
 > **Convenções do roteiro.** *Ator*: **M** = mestre, **J** = jogador (Rafa/Lira), **V** = visitante do
 > convite. *Vp*: 1280 ou 360 (na dúvida, faça nos dois). Use **Demo → Papel na mesa** para trocar de
@@ -826,6 +826,63 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 | Landing `/`, papéis por campanha e setup aposentado (H1/H2/H3 — LA-01…LA-40) | P-74–P-75 | AC-213–AC-252 |
 | Sua conta, Membros, sessão expirada e OG (M1/M2 — MC-01…MC-58) | P-76–P-77B | AC-253–AC-310 |
 
+## 3.15 Matriz AC ↔ tela (wireframe · mockup · rota do protótipo)
+
+> **Consolidação do passe X (2026-12-30).** O `*Tel.:*` de cada critério é a fonte; esta tabela concentra, por bloco, **onde a tela está desenhada** nos três artefatos (ids do `ux\04`/`ux\06` e hash do `ux\07`), para o U5/U6 achar o desenho e o critério do mesmo assunto sem varrer 310 linhas. Contagens: **310 ACs** (`AC-001`…`AC-105` originais + `AC-106` splash + `AC-107`…`AC-142` Auth v2 + `AC-143`…`AC-178` exclusão + `AC-179`…`AC-212` convite por e-mail + `AC-213`…`AC-252` landing e papéis + `AC-253`…`AC-310` Sua conta, Membros, sessão e OG). Rotas do protótipo: **49 rotas + 404** (ver `ux\07-prototipo\README.md` §Índice de telas e rotas).
+
+| Bloco | ACs | n | Telas (wireframe · mockup) | Protótipo (`#/…`) |
+|---|---|---|---|---|
+| §1.1 Layout 360 (todas as rotas) | AC-001…AC-011 | 11 | todas (L-01…L-05, CM-01…CM-05) | todas as 49 rotas + 404 |
+| §1.2 Foco, teclado e `aria` | AC-012…AC-018 | 7 | todas (padrões P1–P6) | todas |
+| §1.3 Cor, contraste e idioma | AC-019…AC-023 | 5 | todas | todas |
+| §1.4 Tema claro (ADR-0009) | AC-024…AC-034 | 11 | A1 (Ajuda → Aparência) · todos os quadros `*C`/claro | `?` Ajuda → Este dispositivo → Aparência (3 papéis) |
+| §1.5 Ajuda de 1º uso, fluxo e estados | AC-035…AC-042 | 8 | M2 (Próximo passo) · F2 · C3 · A1 · P3 | `#/c/:id/mesa`, `/ajuda`, `#/campanhas` |
+| §1.6 Privacidade por papel | AC-043…AC-051 | 9 | M3 (Mesa jogador) · IV-03 · todas | `#/c/:id/mesa` (jogador), `#/c/:id/campanha*` |
+| §1.7 Abertura (splash) | AC-106 | 1 | S0 · S0C | `#splash` (cold start) |
+| §2.1 Entrada (fora do shell) | AC-052…AC-057 | 6 | E1 (redirect) · E2 · E3 · E5 · E19 (→ CM-01) · E20 (→ CM-01E) | `#/entrar`, `#/criar-conta`, `#/primeiro-acesso` |
+| §2.1.1 Auth v2 — transversais (AV-01…AV-10) | AC-107…AC-121 | 15 | AV-01…AV-10 (E2/E3/E5/E8/E10/E11 + folhas E12/E17/E18) | `#/entrar`, `#/criar-conta`, `#/esqueci-senha`, `#/redefinir-senha`, `#/trocar-senha`, `#/confirmar-email` |
+| §2.1.1 B — Google | AC-122…AC-127 | 6 | AV-01 · AV-02 · AV-09 | `#/entrar`, `#/criar-conta`, `#/convite/:token/aceitar` |
+| §2.1.1 C — Criar conta e confirmar e-mail | AC-128…AC-133 | 6 | AV-02 → AV-03 · AV-06 | `#/criar-conta` → `#/criar-conta/enviado`, `#/confirmar-email` |
+| §2.1.1 D — Recuperação e redefinição | AC-134…AC-136 | 3 | AV-04 → AV-05 · AV-07 | `#/esqueci-senha` → `#/esqueci-senha/enviado`, `#/redefinir-senha?token=…` |
+| §2.1.1 E — Convite e setup aposentado | AC-137…AC-139 | 3 | AV-09 · AV-08 (redirect) · IV-18…IV-23 | `#/convite/:token/aceitar`, `#/entrar?voltar=`, `#/setup`, `#/primeiro-acesso` |
+| §2.1.1 F — Conta, trocar senha e copy | AC-140…AC-142 | 3 | AV-10 · CM-01/CM-02 | `#/trocar-senha`, `#/conta`, `#/conta/definir-senha` |
+| §2.1.2 A — Onde vive a exclusão | AC-143…AC-145 | 3 | E14 (delta [Sua conta]) · A1 (delta) · E21 | `#/campanhas` → `#/conta` → `#/conta/excluir` |
+| §2.1.2 B — Transversais da exclusão | AC-146…AC-156 | 11 | E19→CM-01 · E21 · E24 | `#/conta`, `#/conta/excluir`, `#/conta/excluida` |
+| §2.1.2 C — Consequências (SC-02) | AC-157…AC-163 | 7 | E21 · E24 | `#/conta/excluir` → `#/conta/excluida` |
+| §2.1.2 D — Alternativa antes de apagar | AC-164 | 1 | E21 | `#/conta/excluir` (exportar cópia) |
+| §2.1.2 E — Confirmação forte | AC-165…AC-171 | 7 | E21 · E22 · E23 | `#/conta/excluir` |
+| §2.1.2 F — Efeito e pós-exclusão | AC-172…AC-178 | 7 | E21 · E24 | `#/conta/excluir` → `#/conta/excluida` |
+| §2.1.3 A — Convite (GM): lugar e formulário | AC-179…AC-186 | 8 | IV-01 (· G2 ponteiro) | `#/c/:id/campanha/convites` |
+| §2.1.3 B — Convite (GM): lista, reenviar, revogar | AC-187…AC-194 | 8 | IV-01 · IV-02 | `#/c/:id/campanha/convites` |
+| §2.1.3 C — Convite (jogador): prévia, aceite, sessão | AC-195…AC-202 | 8 | IV-03 · IV-04 · IV-05 · E9 (ponteiro → IV-03) | `#/convite/:token`, `#/convite/:token/aceitar`, `#/entrar?voltar=` |
+| §2.1.3 D — Não vale mais / link incompleto | AC-203…AC-205 | 3 | IV-06 (· variante sem token) | `#/convite`, `#/convite/:token` (inválido) |
+| §2.1.3 E — Transversais do convite | AC-206…AC-212 | 7 | IV-01…IV-06 (estados) | `#/c/:id/campanha/convites`, `#/convite/:token` |
+| §2.1.4 A — Landing pública `/` | AC-213…AC-222 | 10 | LN-01 (· LN-02…LN-04) | `#/` (deslogado) |
+| §2.1.4 B — Logado, boot, estados ruins, 2 temas | AC-223…AC-229 | 7 | LN-01 · LN-02 · LN-07 | `#/` (logado), `#/campanhas`, `#/c/:id/mesa` |
+| §2.1.4 C — `/campanhas` vazia e os dois caminhos | AC-230…AC-237 | 8 | LN-03 · LN-04 | `#/campanhas` (vazia), `#/convite/:token` |
+| §2.1.4 D — Papel por campanha | AC-238…AC-241 | 4 | LN-05 · LN-06 | `#/campanhas` |
+| §2.1.4 E — Setup aposentado e roteamento | AC-242…AC-246 | 5 | E1 (redirect) · LN-07 | `#/setup`, `#/primeiro-acesso`, `#/entrar`, `#/campanhas` |
+| §2.1.4 F — Transversais da landing | AC-247…AC-252 | 6 | LN-01…LN-07 | `#/`, `#/campanhas` |
+| §2.1.5 A — Sua conta e Membros: transversais e IA | AC-253…AC-258 | 6 | CM-01 · CM-02 · CM-03 · CM-04 · CM-05 | `#/conta`, `#/campanhas`, `#/c/:id/campanha` |
+| §2.1.5 B — CM-01 `/conta` | AC-259…AC-266 | 8 | CM-01 · CM-01C · CM-01E · CM-02 | `#/conta`, `#/conta/definir-senha` |
+| §2.1.5 C — CM-02 `/conta/definir-senha` | AC-267…AC-271 | 5 | CM-02 | `#/conta/definir-senha` |
+| §2.1.5 D — CM-03 Membros (mestre) | AC-272…AC-280 | 9 | CM-03 · CM-03R · CM-03T · CM-03U (· G1 ponteiro) | `#/c/:id/campanha` |
+| §2.1.5 E — CM-04 Membros (jogador) e GM único | AC-281…AC-290 | 10 | CM-04 · CM-03 · CM-03U | `#/c/:id/campanha` |
+| §2.1.5 F — CM-05 `/entrar?motivo=sessao` | AC-291…AC-300 | 10 | CM-05 · CM-05C | `#/entrar?motivo=sessao&voltar=…` |
+| §2.1.5 G — CM-OG meta/OG | AC-301…AC-305 | 5 | CM-OG · LN-01 (`<head>`) | `https://mestral-rpg.com.br/` (`<head>`) |
+| §2.1.5 H — Copy e becos | AC-306…AC-308 | 3 | CM-01…CM-05 · CM-OG | rotas CM |
+| §2.1.5 I — Rotas, `voltar` Google, arquivada | AC-309…AC-310 | 2 | CM-05 · CM-03 · CM-04 | `#/entrar?voltar=`, `#/c/:id/campanha` |
+| §2.2 Campanhas (lista, criar, importar) | AC-058…AC-060 | 3 | E6 · E7 · E14 · E15 · E16 · LN-03/LN-04 | `#/campanhas`, `#/campanhas/importar` |
+| §2.3 Mesa ao vivo | AC-061…AC-070 | 10 | M1 · M2 · M3 · M4 · M5 · M8 | `#/c/:id/mesa` |
+| §2.4 Ficha | AC-071…AC-078 · AC-105 | 9 | F1 · F2 · F4 · F5 · F6 · F7 · F8 · F9 · F10 · F11 | `#/c/:id/ficha*` |
+| §2.5 Combate | AC-079…AC-086 | 8 | C1…C6 · C7–C11 | `#/c/:id/combate`, `/combate/iniciar` |
+| §2.6 Caderno | AC-087…AC-091 | 5 | K1–K6 | `#/c/:id/caderno*` |
+| §2.7 Biblioteca | AC-092…AC-096 | 5 | B1–B8 | `#/c/:id/biblioteca*` |
+| §2.8 Campanha (⚙) | AC-097…AC-100 | 4 | CM-03 · CM-04 · G2 (ponteiro) · G3 · IV-01/IV-02 | `#/c/:id/campanha`, `/campanha/convites`, `/campanha/ajustes` |
+| §2.9 Ajuda e rotas quebradas | AC-101…AC-104 | 4 | A1 · 404 | `#/c/:id/ajuda`, hash desconhecido (404) |
+
+**Cobertura de telas antigas (passe X):** `E1` redireciona (sem tela), `E9` → `IV-03`, `G1` → `CM-03`/`CM-04`, `G2` → `IV-01`/`IV-02`, `E19` → `CM-01`, `E20` → `CM-01E`, `CT-01`/`CT-01C`/`CT-01K`/`CT-01X` → `CM-01`/`CM-01C`/`CM-01E` — **um desenho por rota** (X/REV8-01, padrão FIX1). Nenhum critério desta matriz depende de ponteiro: os ACs apontam para a tela canônica.
+
 ---
 
 # Parte 4 · Template de relatório para o card A9
@@ -849,7 +906,7 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 |---|---|---|---|---|---|---|
 | AC-001 | 360 sem overflow horizontal | P-04 | OK\|FALHA\|NÃO VERIFICÁVEL | scrollWidth=… innerWidth=… (rotas reprovadas: …) | evidencia\screenshots\360x800\AC-001-lista-rotas.png | |
 | AC-002 | Overlays em 360 | P-04, P-56 | … | … | … | |
-| … (AC-003 … AC-106, todos) … | | | | | | |
+| … (AC-003 … AC-310, todos) … | | | | | | |
 | AC-024…034 (tema) | … | P-58–P-62 | … | MED-TEMA: localStorage.mestral.tema=…; data-tema=…; flash: <sim/não>; contraste mín escuro=… claro=… | AC-029-tema-claro-mesa.png (+ ficha, combate) | |
 
 ## Falhas (detalhe reproduzível)
@@ -877,8 +934,8 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 
 | Viewport | OK | FALHA | NÃO VERIFICÁVEL | Total ACs |
 |---|---|---|---|---|
-| 1280×720 | … | … | … | 106 |
-| 360×800  | … | … | … | 106 |
+| 1280×720 | … | … | … | 310 |
+| 360×800  | … | … | … | 310 |
 
 ## Falhas consolidadas (AC · tela · esperado → obtido · print)
 …(lista; repetir o path do screenshot de cada falha)
@@ -929,7 +986,7 @@ SOURCES (navegação)
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\03-arquitetura-informacao.md
  -> Matriz GM×Jogador, estados por tela, medidas 360/desktop, regra dos ~5 s, acessibilidade e §6.4 (Ajuda→Aparência)
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\02-jornadas.md
- -> Jornadas J01–J16 que o roteiro da Parte 3 percorre como noite de jogo
+ -> Jornadas J01–J21 que o roteiro da Parte 3 percorre como noite de jogo
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0009-tema-claro.md
  -> Tema claro: padrão escuro, controle em Ajuda, persistência e aplicação antes do paint (AC-024–034)
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0001-abas.md · ADR-0002 · ADR-0003 · ADR-0004 · ADR-0005 · ADR-0006 · ADR-0007 · ADR-0008

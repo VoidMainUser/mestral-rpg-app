@@ -3739,36 +3739,53 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
       '</div></div></div>';
   }
 
-  /* ---------- CT-01 · Sua conta (SC-01) ---------- */
+  /* ---------- CT-01 · Sua conta — ponteiro para CM-01 (mesma rota, 1 desenho canônico — X/REV8-01) ---------- */
   SCREENS.push({
-    id: 'ct01', n: 'CT-01', g: 'Conta · exclusão', nome: 'Sua conta — SC-01 (/conta): identidade, «Como você entra», [Trocar senha] e o bloco final «Excluir minha conta»',
+    id: 'ct01', n: 'CT-01', g: 'Conta · exclusão', nome: 'Sua conta — ponteiro para CM-01 (mesma rota, um desenho só)',
     role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
-    cinco: ['Sua conta', 'Léo · leo@exemplo.com · «Você entra com e-mail e senha.»', 'Trocar senha · Excluir minha conta (destrutivo, nunca primário)'],
-    why: 'A casa global da conta (E1 §1, SC-01), fora do shell e sem abas: kicker + h1 + identidade (avatar de 48 px, nome, e-mail) + a linha «Você entra com e-mail e senha.» + <b>Trocar senha</b> (a única ação principal) + [← Minhas campanhas] e, no <b>fim</b> da página, a zona de perigo (C34) com «Não tem volta.» e o botão destrutivo — que nunca é primário nem o primeiro controle (ED-01/ED-02). Rodapé com Política de Privacidade e Termos de Serviço. Em 1280 cabe inteira em 720 px no cartão de 600 px (C33, <code>@container</code>).',
-    body: function(){ return cSC01({ p: 'ct01' }); }
-  });
-  SCREENS.push({
-    id: 'ct01c', n: 'CT-01C', g: 'Conta · exclusão', nome: 'Sua conta — SC-01 no tema claro (opção do dispositivo)',
-    role: 'public', tab: null, plain: true, auth: true, tema: 'claro',
-    cinco: ['Sua conta', 'claro (opção do dispositivo) · mesmo desenho, paleta «papel ao sol»', 'Trocar senha · Excluir minha conta'],
-    why: 'A mesma tela no <b>tema claro</b>: nenhum componente duplicado — mudam só os tokens (<code>[data-tema="claro"]</code>). O bloco de perigo continua legível por texto (divisor forte, «Não tem volta.» em negrito) e o botão destrutivo mantém 5,93:1 (ED-09/ED-10).',
-    body: function(){ return cSC01({ p: 'ct01c' }); }
-  });
-  SCREENS.push({
-    id: 'ct01k', n: 'CT-01K', g: 'Conta · exclusão · estados', nome: 'Sua conta — carregando: esqueleto do cartão (aria-busy, «Carregando sua conta…»)',
-    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
-    cinco: ['Sua conta', 'carregando: esqueleto do cartão + aria-busy + «Carregando sua conta…»', 'nenhuma ação: espera a conta abrir'],
-    why: 'Enquanto <code>me</code> não responde, o cartão mostra o esqueleto C17 com <code>role="status"</code>, <code>aria-busy="true"</code> e <code>aria-label="Carregando sua conta"</code> — o texto «Carregando sua conta…» vai junto (ED-11). Sem bloco de perigo e sem botão enquanto não há dado: nenhum controle que prometa o que ainda não chegou.',
-    body: function(){ return cSC01({ estado: 'carregando' }); }
-  });
-  SCREENS.push({
-    id: 'ct01x', n: 'CT-01X', g: 'Conta · exclusão · estados', nome: 'Sua conta — erro de carga («Não consegui abrir sua conta») e offline («precisa de conexão»)',
-    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
-    cinco: ['Sua conta', 'erro de carga: alerta + «Tente de novo em instantes.» · offline: «Abrir sua conta precisa de conexão.»', 'Tentar de novo'],
-    why: 'Os dois estados de falha da carga (E1 §1): o erro de servidor vira um <code>role="alert"</code> com título «Não consegui abrir sua conta», o texto do que fazer e [Tentar de novo] — <b>sem</b> o bloco de perigo, porque o que não carregou não pode ser acionado. A amostra abaixo traz o mesmo bloco na variante aviso do C28 (offline): «Abrir sua conta precisa de conexão.» + [Tentar de novo] (o app mostra um dos dois por vez; ED-13).',
+    cinco: ['Sua conta', 'corpo: ponteiro para CM-01 (desenho único)', 'ver CM-01 · CM-01C'],
+    why: 'A tela canônica de <code>/conta</code> é <a href="#t-cm01"><b>CM-01</b></a> (M3): identidade, «Seu e-mail» em texto (nunca campo), «Como você entra», «Senha» ([Trocar senha] · conta só-Google: [Definir senha] → CM-02), «Sair» e o bloco de perigo por último. O desenho anterior deste CT-01 (só [Trocar senha], sem «Como você entra» nem «Sair») está <b>superado</b> por CM-01 — um corpo por rota (X/REV8-01, padrão FIX1). Estados em CM-01E; o aviso e o pós-exclusão continuam em CT-02/CT-03.',
     body: function(){
-      return cSC01({ estado: 'erro', amostra: '<div class="ms-conta-sec"><p class="ms-nota">Offline: o mesmo bloco na variante aviso (C28) — o app mostra um por vez.</p>' +
-        cAlertaAmostra({ variante: 'aviso', texto: 'Abrir sua conta precisa de conexão.', acao: 'Tentar de novo' }) + '</div>' });
+      return vTela({ tela: 'CT-01', kicker: 'Conta', titulo: 'Sua conta', apoio: 'Desenho único em CM-01 (mesma rota /conta).',
+        corpo: '<div class="ms-cartao"><p class="ms-cartao__titulo">O desenho desta tela está em CM-01</p>' +
+            '<p class="ms-auth__apoio">Identidade, «Seu e-mail» em texto (nunca campo), «Como você entra», «Senha» e «Sair», com o bloco de perigo por último, estão em CM-01 (CM-01C no tema claro; estados descritos em CM-01E do wireframe).</p></div>' +
+          vAcoes('<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="#t-cm01">Abrir CM-01 · Sua conta</a>') });
+    }
+  });
+  SCREENS.push({
+    id: 'ct01c', n: 'CT-01C', g: 'Conta · exclusão', nome: 'Sua conta — ponteiro para CM-01C (tema claro)',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'claro',
+    cinco: ['Sua conta', 'claro (opção do dispositivo) · ponteiro para CM-01C', 'ver CM-01C'],
+    why: 'O tema claro de <code>/conta</code> está em <a href="#t-cm01c"><b>CM-01C</b></a> (M3) — nenhum componente duplicado, só os tokens de <code>[data-tema="claro"]</code>. Este cartão aponta para lá (um corpo por rota — X/REV8-01).',
+    body: function(){
+      return vTela({ tela: 'CT-01C', kicker: 'Conta', titulo: 'Sua conta', apoio: 'Desenho único em CM-01C (tema claro, mesma rota /conta).',
+        corpo: '<div class="ms-cartao"><p class="ms-cartao__titulo">O desenho desta tela está em CM-01C</p>' +
+            '<p class="ms-auth__apoio">A mesma tela no tema claro, com os tokens «papel ao sol», está em CM-01C.</p></div>' +
+          vAcoes('<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="#t-cm01c">Abrir CM-01C · Sua conta (claro)</a>') });
+    }
+  });
+  SCREENS.push({
+    id: 'ct01k', n: 'CT-01K', g: 'Conta · exclusão · estados', nome: 'Sua conta — carregando: ponteiro para CM-01 (estados descritos em CM-01E do wireframe)',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Sua conta', 'carregando: esqueleto do cartão + aria-busy + «Carregando sua conta…» (estado em CM-01E do wireframe; Demo do protótipo)', 'ver CM-01 · CM-01C'],
+    why: 'Os estados de <code>/conta</code> — carregando (esqueleto + <code>role="status"</code> + <code>aria-busy="true"</code> + «Carregando sua conta…»), «Como você entra» por forma de entrar, «Sair» com fila, erro de carga e offline — estão descritos em <b>CM-01E</b> (wireframe `ux/04`) e simuláveis no Demo do protótipo; o desenho hi-fi de <code>/conta</code> é <a href="#t-cm01"><b>CM-01</b></a> (M3). Este cartão é ponteiro (um corpo por rota — X/REV8-01).',
+    body: function(){
+      return vTela({ tela: 'CT-01K', kicker: 'Conta', titulo: 'Sua conta — carregando', apoio: 'O desenho de /conta está em CM-01 (estados em CM-01E do wireframe e no Demo).',
+        corpo: '<div class="ms-cartao"><p class="ms-cartao__titulo">O desenho desta tela está em CM-01</p>' +
+            '<p class="ms-auth__apoio">Carregando, erro de carga, offline e «Sair» com fila são estados de <code>/conta</code> descritos em CM-01E (wireframe) e reproduzíveis no Demo do protótipo.</p></div>' +
+          vAcoes('<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="#t-cm01">Abrir CM-01 · Sua conta</a>') });
+    }
+  });
+  SCREENS.push({
+    id: 'ct01x', n: 'CT-01X', g: 'Conta · exclusão · estados', nome: 'Sua conta — erro de carga e offline: ponteiro para CM-01 (estados descritos em CM-01E do wireframe)',
+    role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['Sua conta', 'erro de carga e offline: estados descritos em CM-01E do wireframe e no Demo do protótipo', 'ver CM-01 · CM-01C'],
+    why: 'Os estados de falha de <code>/conta</code> — «Não consegui abrir sua conta» + [Tentar de novo] e «Abrir sua conta precisa de conexão.» + [Tentar de novo], com <code>role="alert"</code> e sem o bloco de perigo — estão em <b>CM-01E</b> (wireframe) e no Demo do protótipo. O desenho hi-fi de <code>/conta</code> é <a href="#t-cm01"><b>CM-01</b></a> (M3); este cartão é ponteiro (um corpo por rota — X/REV8-01).',
+    body: function(){
+      return vTela({ tela: 'CT-01X', kicker: 'Conta', titulo: 'Sua conta — erro e offline', apoio: 'O desenho de /conta está em CM-01 (estados em CM-01E do wireframe e no Demo).',
+        corpo: '<div class="ms-cartao"><p class="ms-cartao__titulo">O desenho desta tela está em CM-01</p>' +
+            '<p class="ms-auth__apoio">Erro de carga, offline e 429 de <code>/conta</code> são estados descritos em CM-01E (wireframe) e reproduzíveis no Demo do protótipo.</p></div>' +
+          vAcoes('<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="#t-cm01">Abrir CM-01 · Sua conta</a>') });
     }
   });
 
@@ -4808,9 +4825,9 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
           '<p class="ms-memb-conf__texto">Bia Nunes passa a ser o mestre desta mesa e ganha as ações de mestre: convidar, remover e ajustes.</p>' +
           '<p class="ms-memb-conf__texto">Você passa a ser jogador e continua na mesa. Seus personagens continuam seus.</p>' +
           '<label class="ms-conf-check" for="' + p + '-chk-sair">' +
-            '<input type="checkbox" class="ms-conf-check__entrada" id="' + p + '-chk-sair" name="sairDepois">' +
+            '<input type="checkbox" class="ms-conf-check__entrada" id="' + p + '-chk-sair" name="sairDepois" aria-describedby="' + p + '-ajuda-sair">' +
             '<span class="ms-conf-check__marca" aria-hidden="true"></span>' +
-            '<span class="ms-conf-check__texto">Sair da mesa depois de transferir<small>Seus personagens e as suas mensagens ficam na mesa.</small></span>' +
+            '<span class="ms-conf-check__texto">Sair da mesa depois de transferir<small id="' + p + '-ajuda-sair">Seus personagens e as suas mensagens ficam na mesa.</small></span>' +
           '</label>' +
           '<div class="ms-memb-conf__acoes">' +
             '<button type="button" class="ms-btn ms-btn--secundario">Cancelar</button>' +

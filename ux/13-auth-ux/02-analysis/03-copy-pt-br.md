@@ -26,7 +26,7 @@
 
 | Elemento | Texto |
 |---|---|
-| `title` (aba) | «Entrar · Mestral» |
+| `title` (aba) | «Entrar · Mestral RPG» |
 | Kicker (canto/suporte) | «Mestral · D&D 5e 2024» |
 | `h1` | **Entrar na mesa** |
 | Mensagens de motivo (bloco `role="status"` logo abaixo do `h1`) | `motivo=sessao`: «Sua sessão expirou. Entre de novo para continuar.» · `motivo=senha`: «Senha alterada. Entre com a nova senha.» · `motivo=saiu`: «Você saiu. Até a próxima noite de jogo.» · `motivo=configurada`: «A mesa já está configurada. Entre com a sua conta.» · `motivo=confirmado`: «E-mail confirmado. Entre para continuar.» |
@@ -54,7 +54,7 @@
 
 | Elemento | Texto |
 |---|---|
-| `title` | «Criar conta · Mestral» |
+| `title` | «Criar conta · Mestral RPG» |
 | `h1` | **Criar conta** |
 | Linha de apoio | «Sua conta serve para todas as mesas que você jogar ou mestrar.» |
 | Campo 1 | Rótulo **Seu nome** · `autocomplete="name"` `autocapitalize="words"` `enterkeyhint="next"` |
@@ -76,7 +76,7 @@
 
 | Elemento | Texto |
 |---|---|
-| `title` | «Verifique seu e-mail · Mestral» |
+| `title` | «Verifique seu e-mail · Mestral RPG» |
 | `h1` | **Verifique seu e-mail** |
 | Corpo (com e-mail em memória) | «Mandamos um link para **{e-mail}**. Se ele já tem conta no Mestral, o link serve para entrar e criar uma nova senha. O link vale por 24 horas e serve uma vez só. Não achou? Olhe em Spam ou Lixo eletrônico.» |
 | Corpo (após refresh, sem e-mail em memória) | «Mandamos um link para o e-mail que você digitou. Se ele já tem conta no Mestral, o link serve para entrar e criar uma nova senha. O link vale por 24 horas e serve uma vez só. Não achou? Olhe em Spam ou Lixo eletrônico.» |
@@ -89,7 +89,7 @@
 
 | Elemento | Texto |
 |---|---|
-| `title` | «Esqueci minha senha · Mestral» |
+| `title` | «Esqueci minha senha · Mestral RPG» |
 | `h1` | **Esqueci minha senha** |
 | Linha de apoio | «Digite o e-mail da sua conta. Mandamos um link para você criar uma nova senha.» |
 | Campo | Rótulo **E-mail** · `placeholder="voce@exemplo.com"` · `autocomplete="email"` `type="email"` `inputmode="email"` `autocapitalize="none"` `spellcheck="false"` `enterkeyhint="send"` |
@@ -104,7 +104,7 @@
 
 | Elemento | Texto |
 |---|---|
-| `title` | «Verifique seu e-mail · Mestral» |
+| `title` | «Verifique seu e-mail · Mestral RPG» |
 | `h1` | **Verifique seu e-mail** |
 | Corpo (com e-mail em memória) | «Se existir uma conta com **{e-mail}**, enviamos um link para criar uma nova senha. O link vale por 30 minutos e serve uma vez só. Não achou? Olhe em Spam ou Lixo eletrônico.» |
 | Corpo (após refresh) | «Se existir uma conta com esse e-mail, enviamos um link para criar uma nova senha. O link vale por 30 minutos e serve uma vez só. Não achou? Olhe em Spam ou Lixo eletrônico.» |
@@ -117,7 +117,7 @@
 
 | Estado | Texto |
 |---|---|
-| `title` | «Confirmar e-mail · Mestral» |
+| `title` | «Confirmar e-mail · Mestral RPG» |
 | `h1` (carregando) | **Confirmar e-mail** · corpo «Confirmando seu e-mail…» (`aria-busy`) |
 | Sucesso (fallback se o redirecionar falhar) | `h1` **E-mail confirmado** · «Sua conta está pronta. Boas sessões de jogo.» · **[Continuar]** → `/campanhas` (ou `voltar`) |
 | Token expirado/usado/inválido | `h1` **Não deu para confirmar este e-mail** · «Este link expirou ou já foi usado. Entre com a sua conta; se ainda não ativou, peça outro link ao entrar.» · **[Ir para Entrar]** → `/entrar` · **[Criar conta de novo]** → `/criar-conta` |
@@ -130,7 +130,7 @@
 
 | Estado | Texto |
 |---|---|
-| `title` | «Redefinir senha · Mestral» |
+| `title` | «Redefinir senha · Mestral RPG» |
 | `h1` (carregando) | **Redefinir senha** · corpo «Conferindo o link…» (`aria-busy`) |
 | Válido | `h1` **Redefinir senha** · apoio «Crie uma nova senha para a sua conta. Ao salvar, as outras sessões desta conta serão encerradas.» · Campo **Nova senha** (`autocomplete="new-password"` `minlength="10"` `enterkeyhint="send"`, ajuda «Pelo menos 10 caracteres. Pode ser uma frase.», [Mostrar]) · **[Salvar nova senha]** · ocupado «Salvando…» · sucesso → `/entrar?motivo=senha` |
 | Senha <10 | «A senha precisa de pelo menos 10 caracteres.» (inline) |
@@ -144,7 +144,7 @@
 
 | Elemento | Texto |
 |---|---|
-| `title` | «Primeiro acesso · Mestral» |
+| `title` | «Primeiro acesso · Mestral RPG» |
 | Kicker | «Primeiro acesso» (**mudança**: sai «· 0 usuários`) |
 | `h1` | **Sua mesa começa aqui** |
 | Apoio | «Você é o primeiro a chegar: crie a conta de mestre. Depois a mesa guia convite → ficha → primeira rolagem.» |
@@ -174,7 +174,7 @@
 
 | Elemento | Texto |
 |---|---|
-| `title` | «Trocar senha · Mestral» |
+| `title` | «Trocar senha · Mestral RPG» |
 | Kicker | «Sua conta · {nome}» |
 | `h1` | **Trocar senha** |
 | Apoio | «Confirme a senha atual e escolha a nova. Ao salvar, as outras sessões desta conta serão encerradas.» |

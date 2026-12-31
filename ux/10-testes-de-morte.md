@@ -14,7 +14,7 @@
 | `ux\03` :223–231 (§3.3 Combate) | ordem, turno, condições, ações do GM | **ausente**: nada sobre PV 0 / caído / morte / teste no Combate |
 | `ux\03` :398–413 (§8.3/§8.4 estados) | estados de Ficha e Combate | **ausente**: nenhuma linha para PV 0 / teste de morte |
 | `ux\04` F1 (linha 1936) | nota «Em 0 PV: estado de morte (consciente → morrendo → estável → morto) e testes contra a morte na folha de PV» | só uma frase de rodapé |
-| `ux\04` F4 (linhas 2046, 2051, 2054) | «Em 0 PV: **testes contra a morte** (3 sucessos / 3 falhas)»; «a folha mostra o estado de morte (morrendo → estável com 3 sucessos → morto com 3 falhas) e os testes contra a morte» | citado, **sem desenho do estado**: a folha F4 só foi desenhada com PV 9/12; não há contador 3×3, nem gesto de teste, nem como o resultado entra no feed |
+| `ux\04` F4 (linhas 2877, 2979, 2984 no HEAD do passe X) | «Em 0 PV: **testes contra a morte** (3 sucessos / 3 falhas)»; «a folha mostra o estado de morte (morrendo → estável com 3 sucessos → morto com 3 falhas) e os testes contra a morte» | citado, **sem desenho do estado**: a folha F4 só foi desenhada com PV 9/12; não há contador 3×3, nem gesto de teste, nem como o resultado entra no feed |
 | `ux\04` C1–C6 (linhas 2198–2400) | combate ativo, jogador, vazio, iniciar, ações, combatente | **ausente**: nenhuma linha em 0 PV, nenhum selo Caída/Estável/Morta, nenhum banner de teste de morte, nenhum contador |
 | `ux\04` M1/M3/Mesa | feed com cartão `hp` («PV · Lira · 12 → 9 de 12», M3) | `hp` existe; **ausente** cartão de teste de morte e estado `deathState` no cartão |
 | `ux\00` :374, :383 | `deathState` derivado; evento `hp` carrega `deathState` | **existe no servidor** e não estava desenhado |

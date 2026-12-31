@@ -16,6 +16,10 @@ Na mesma página: **Padrões** (P1–P7: cartões do feed, compositor e chips, a
 
 **Card T (tema claro, ADR-0009):** o app ganhou tema claro **opcional** — o **escuro continua o padrão**. O controle vive em **Ajuda → «Este dispositivo» → Aparência** (A1, atualizada nos dois viewports): segmented **Escuro | Claro**, 44+ px por opção, `aria-pressed`, persistido no dispositivo (`localStorage · mestral.tema`) e aplicado antes do paint; não vai para o servidor. Sem tela nova (continuam 66 + S0 do card S = 67 àquela altura; o grupo **Conta** E19–E24 soma 6 — ver acima e o total no topo): o wireframe segue **lo-fi cinza** — o tema não colore o desenho. O alternador **Tema (prévia)** da barra fixa clareia só o harness e mostra o controle de A1 no estado escolhido + a anotação; G3 (Ajustes) registra que tema não é ajuste de campanha.
 
+## Passe X — consistência (2026-12-30)
+
+Um desenho por rota (padrão FIX1, achado REV8-01): **G1** (Campanha · Membros) virou **ponteiro para CM-03/CM-04**; **E19** (Sua conta) é **ponteiro para CM-01** e **E20** (estados) **ponteiro para CM-01E**; **G2** já era ponteiro para IV-01. Os ids e âncoras foram preservados. `⚙` é visível a todos nas notas de foco (Convites/Ajustes só do mestre — CM-03/CM-04). O `<head>` declara o favicon `data:,` (zero 404 de `/favicon.ico` — REV8-06). Títulos de aba das telas de convite/campanhas usam o sufixo único « · Mestral RPG». Contagens: **95 telas · 190 quadros** (95×2) · 95 links no índice · 0 âncora quebrada.
+
 ## Como abrir
 
 Com servidor local (recomendado para copiar a URL):
@@ -39,7 +43,7 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/04-wireframes/index.ht
 
 | id | Tela | Rota | Papel | Tipo |
 |---|---|---|---|---|
-| E1 | Primeiro acesso — setup do mestre (AV-08; sem Google, com [Mostrar] e regra 10+) | `/primeiro-acesso` | Mestre (setupRequired, sem «0 usuários») | Tela |
+| E1 | Primeiro acesso — rota aposentada: só redirect (0 contas → `/criar-conta`; ≥ 1 → `/entrar`), **sem tela nem formulário** (REV5-01) | `/setup` · `/primeiro-acesso` | Qualquer (logado ou não) | Redirecionamento |
 | E2 | Entrar na mesa — Google + e-mail/senha (AV-01) | `/entrar` | Público | Tela |
 | E3 | Criar conta (AV-02) | `/criar-conta` | Público | Tela |
 | E4 | Verifique seu e-mail — cadastro (AV-03) | `/criar-conta/enviado` | Público | Tela |
@@ -57,8 +61,8 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/04-wireframes/index.ht
 | E16 | Importar campanha | `/campanhas/importar` | Autenticado | Tela |
 | E17 | Criar conta e «link enviado» — estados (erro de campo · requisito ok · enviando · rede/5xx · offline · cooldown) | `/criar-conta` → `/criar-conta/enviado` | Público | Estado |
 | E18 | Redefinir senha — estados do link (conferindo · válido · expirado/usado · sem token · offline) | `/redefinir-senha?token=…` | Público | Estado |
-| E19 | Sua conta (SC-01; conta com senha) — identidade, [Trocar senha] e o bloco final «Excluir minha conta» | `/conta` | Autenticado | Tela |
-| E20 | Sua conta — estados (só-Google · com Google · carregando · erro de carga · offline) | `/conta` (estados de SC-01) | Autenticado | Estado |
+| E19 | Sua conta — **ponteiro** para **CM-01** (mesma rota, desenho único — X/REV8-01) | `/conta` | Autenticado | Ponteiro |
+| E20 | Sua conta — estados: **ponteiro** para **CM-01E** (mesma rota, desenho único — X/REV8-01) | `/conta` | Autenticado | Ponteiro |
 | E21 | Excluir minha conta (SC-02) — o que é apagado · suas mesas · o que não é apagado · cópia · confirmar | `/conta/excluir` | Autenticado | Tela |
 | E22 | Excluir minha conta — estados de confirmação (falta/pronto · senha errada · 409 · 429 · 5xx · offline · enviando) | `/conta/excluir` (estados de SC-02) | Autenticado | Estado |
 | E23 | Excluir minha conta — perfis (só-Google · jogador · mestre único · sem mesas · única conta) | `/conta/excluir` (perfis) | Autenticado | Estado |
@@ -107,8 +111,8 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/04-wireframes/index.ht
 | B6 | NPC — bloco, campos compartilhados e ações | `/c/:id/biblioteca/minha/:id` | Mestre dono | 2º nível |
 | B7 | Editor de NPC — schema e anotações privadas à parte | `/c/:id/biblioteca/minha/novo` | Mestre | 2º nível |
 | B8 | Compartilhar NPC — os 18 campos, um a um | `/c/:id/biblioteca/minha/:id` → Compartilhar | Mestre dono | Folha |
-| G1 | Campanha · Membros — remover e gerar código (delta: vazio «Convide seus jogadores pelo e-mail para a mesa.») | `/c/:id/campanha` | Mestre | Tela |
-| G2 | Campanha · Convites — convidar por e-mail + lista (desenho novo = IV-01; substitui o antigo link/token) | `/c/:id/campanha/convites` | Mestre | Tela |
+| G1 | Campanha · Membros — **ponteiro** para **CM-03** (mestre) e **CM-04** (jogador) — mesma rota, desenho único (X/REV8-01) | `/c/:id/campanha` | Membros (Convites/Ajustes só mestre) | Ponteiro |
+| G2 | Campanha · Convites — **ponteiro** para **IV-01** (formulário por e-mail + lista) e **IV-02** (linha e ações) | `/c/:id/campanha/convites` | Mestre | Ponteiro |
 | G3 | Campanha · Ajustes — exportar, arquivar, excluir | `/c/:id/campanha/ajustes` | Mestre | Tela |
 | A1 | Ajuda — este dispositivo (tema), como usar, apontamentos, sua conta, glossário e licença (delta: [Sua conta] → /conta) | `/c/:id/ajuda` | Mestre (jogador sem «Primeiros passos») | Tela |
 | LN-01 | Landing `/` — deslogado: herói, 4 blocos, fecho e rodapé (sem prova ilustrativa — LA-10) | `/` | Público (deslogado) | Tela |

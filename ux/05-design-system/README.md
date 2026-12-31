@@ -28,6 +28,13 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/05-design-system/index
 - **6 · Como consumir** — prefixos, 10 regras, mapa de composição para os mockups (A6), onde cada estado nasce e **6.5** a receita do tema claro (copiar os dois blocos de token + script antes do paint + C22 em Ajuda).
 - **7 · Verificação** — o que foi medido (nos dois temas) em Chrome headless e o que ficou «Não verificado».
 
+## Passe X — consistência (2026-12-30)
+
+- **C62** (confirmação inline + checkbox «Sair da mesa depois de transferir»): os dois palcos estáticos ganharam `id` na ajuda e `aria-describedby` no `<input>` (REV8-02 — o protótipo já estava certo).
+- Lead do documento sem a cauda duplicada do convite (REV8-05); o título de rota passa a citar o sufixo único « · Mestral RPG».
+- Link «Tema claro» do bloco «O que revisar» corrigido para `#tema-claro` (era `#tema`, âncora inexistente).
+- Contagens reconferidas em Chromium: **64** componentes · **121** tokens · 0 âncora quebrada · 0 erro de console · 0 overflow em 360 e 1280 · `theme-color` #12100d ⇄ #ece3d0.
+
 ## Índice dos componentes
 
 | | Componente | | Componente |

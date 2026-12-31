@@ -6,6 +6,7 @@
 <title>Mestral RPG · Wireframes lo-fi anotados (A4) — 1280×720 e 360×800</title>
 <meta name="description" content="Wireframes lo-fi anotados da reconstrução UI-driven do Mestral RPG: 95 telas em 360×800 e 1280×720, com anotações de foco, estados e prioridade.">
 <meta name="theme-color" content="#12100d">
+<link rel="icon" href="data:,">
 <style>
 :root{
   --ink:#1b1b1b; --ink2:#3d3d3a; --ink3:#5e5e5a; --ink4:#7c7c77;
@@ -479,9 +480,9 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
     <div>
       <h2>Telas cobertas</h2>
       <p>O <a href="#indice">índice navegável</a> agrupa as telas por superfície: <b>Entrada</b> — o <b>Auth v2</b> (primeiro acesso, entrar com Google + e-mail/senha, criar conta, «verifique seu e-mail» do cadastro e da redefinição, confirmar e-mail, esqueci minha senha, redefinir senha com token, convite — prévia e aceite, trocar senha) com as folhas de estado em <b>E12 · E17 · E18</b>, mais licença, documentos, minhas campanhas, criar e importar —, <b>Mesa</b>, <b>Ficha</b> (folha, vazia, fichas da mesa, PV, editor, template), <b>Combate</b>, <b>Caderno</b> (notas, sessões, crônica), <b>Biblioteca</b> (catálogo, registro, NPCs da mesa, minha biblioteca, NPC, editor, compartilhar), <b>Campanha</b> (membros, convites, ajustes) e <b>Ajuda</b>.</p>
-      <p><b>Convite</b> (6 telas, G1/G2) — o convite <b>por e-mail</b> substitui o antigo «link para copiar»: <b>IV-01</b> Convites do GM (<code>/c/:id/campanha/convites</code>: formulário «Convidar por e-mail», estado «Convite enviado» uniforme e lista), <b>IV-02</b> linha e ações (não saiu · cooldown · confirmação inline de revogar · Aceito/Revogado/Expirado/legado), <b>IV-03</b> prévia deslogada (<code>/convite/:token</code>: Para mascarado + quem convidou), <b>IV-04</b> aceite (<code>/convite/:token/aceitar</code>: Google primeiro + 409), <b>IV-05</b> convite com sessão (mesmo e-mail · outro e-mail · já membro) e <b>IV-06</b> «Este convite não vale mais» (404 único) + link incompleto. <b>Deltas:</b> o cartão «Próximo passo» de <b>M2</b> abre no passo 1 «Convide seus jogadores» com [Convidar jogadores] → Convites; o vazio de <b>G1</b> (Membros) diz «Convide seus jogadores pelo e-mail para a mesa.»; <b>E9</b> ganha «Para» mascarado e o novo texto de inválido; <b>G2</b> passa a desenhar o formulário por e-mail + lista (substitui o desenho de «link»).</p>
+      <p><b>Convite</b> (6 telas, IV-01…IV-06) — o convite <b>por e-mail</b> substitui o antigo «link para copiar»: <b>IV-01</b> Convites do GM (<code>/c/:id/campanha/convites</code>: formulário «Convidar por e-mail», estado «Convite enviado» uniforme e lista), <b>IV-02</b> linha e ações (não saiu · cooldown · confirmação inline de revogar · Aceito/Revogado/Expirado/legado), <b>IV-03</b> prévia deslogada (<code>/convite/:token</code>: Para mascarado + quem convidou), <b>IV-04</b> aceite (<code>/convite/:token/aceitar</code>: Google primeiro + 409), <b>IV-05</b> convite com sessão (mesmo e-mail · outro e-mail · já membro) e <b>IV-06</b> «Este convite não vale mais» (404 único) + link incompleto. <b>Deltas:</b> o cartão «Próximo passo» de <b>M2</b> abre no passo 1 «Convide seus jogadores» com [Convidar jogadores] → Convites; o vazio de <b>CM-03</b> (Membros) diz «Convide seus jogadores pelo e-mail para a mesa.»; <b>E9</b> ganha «Para» mascarado e o novo texto de inválido; <b>G2</b> é ponteiro para <b>IV-01</b>/<b>IV-02</b> (mesma rota, um desenho só).</p>
       <p><b>Landing e entrada</b> (7 telas, H1/H2/H3) — a porta pública de <code>/</code>: <b>LN-01</b> landing (herói com os 2 CTAs, 4 blocos, fecho e rodapé; <b>sem</b> prova ilustrativa — LA-10), <b>LN-02</b> boot · offline · erro de boot, <b>LN-03</b> <code>/campanhas</code> vazia pós-cadastro (dois caminhos: criar a 1ª campanha ou ter um convite), <b>LN-04</b> «Tenho um convite» aberto/erro (painel inline, sem modal), <b>LN-05</b> só-jogadora, <b>LN-06</b> mista (papel por cartão) e <b>LN-07</b> rotas aposentadas <code>/setup</code> · <code>/primeiro-acesso</code> e <code>/</code> logado (redirects sem tela). A landing <b>não</b> redireciona para login/setup; a primeira conta nasce em <code>/criar-conta</code> e só vira mestre ao criar uma campanha.</p>
-      <p><b>Conta</b> — a exclusão da própria conta em <b>página</b> (nunca diálogo/modal, ED-26): <b>E19</b> Sua conta (<code>/conta</code>), <b>E20</b> estados da conta, <b>E21</b> Excluir minha conta (<code>/conta/excluir</code>), <b>E22</b> estados de confirmação, <b>E23</b> perfis de conta e de mesas e <b>E24</b> Conta excluída (<code>/conta/excluida</code>) — com 2 deltas: o cartão da conta de <b>E14</b> ganha [Sua conta] antes de [Sair] e o bloco «Sua conta» de <b>A1</b> ganha [Sua conta] → <code>/conta</code> (nenhuma exclusão em <code>/campanhas</code> nem na Ajuda; 5 abas, sem 6ª).</p>
+      <p><b>Conta</b> — a exclusão da própria conta em <b>página</b> (nunca diálogo/modal, ED-26): <b>E19</b> Sua conta (ponteiro para <b>CM-01</b>), <b>E20</b> estados da conta (ponteiro para <b>CM-01E</b>), <b>E21</b> Excluir minha conta (<code>/conta/excluir</code>), <b>E22</b> estados de confirmação, <b>E23</b> perfis de conta e de mesas e <b>E24</b> Conta excluída (<code>/conta/excluida</code>) — com 2 deltas: o cartão da conta de <b>E14</b> ganha [Sua conta] antes de [Sair] e o bloco «Sua conta» de <b>A1</b> ganha [Sua conta] → <code>/conta</code> (nenhuma exclusão em <code>/campanhas</code> nem na Ajuda; 5 abas, sem 6ª).</p>
             <p><b>Conta e membros</b> (8 telas, M1 <code>ux/21-conta-membros</code> → M2 <code>ux/22-conta-membros-ui</code>) — a conta e a mesa: <b>CM-01</b> Sua conta (<code>/conta</code>: 360 coluna única, 1280 em 2 colunas no cartão 980; e-mail como <b>texto</b> somente leitura; perigo «Excluir minha conta» por último), <b>CM-01E</b> estados (só-Google com [Definir senha] · sair com fila · carregando · erro · offline), <b>CM-02</b> Definir senha (<code>/conta/definir-senha</code>), <b>CM-03</b> Membros — mestre (sub-abas só mestre, [Ir para Convites], «Sair da mesa» sem botão), <b>CM-03T</b> confirmações inline e transferir (sem modal, Esc devolve o foco), <b>CM-03U</b> mestre único (vazio + aviso de GM único), <b>CM-04</b> Membros — jogador (somente leitura + «Sair da campanha») e <b>CM-05</b> Entrar — sessão expirada (<code>/entrar?motivo=sessao</code>, faixa <code>role=status</code>). Critérios MC-01…MC-58 (AC-253…AC-310).</p>
       <p>As peças repetidas estão em <a href="#padroes">Padrões</a>: os 8 cartões do feed, compositor, ajuda de primeiro uso, banners e medidas. As escolhas de desenho desta folha e o que ficou de fora estão em <a href="#decisoes">Decisões A4</a>.</p>
     </div>
@@ -868,10 +869,10 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
   <table>
     <thead><tr><th>Direção / escopo</th><th>Telas e peças</th></tr></thead>
     <tbody>
-      <tr><td>Acesso: setup do mestre (aposentado), login, reset sem e-mail</td><td>E1 (ficha de redirect — sem tela; /setup · /primeiro-acesso) · E2 · E3 · LN-07</td></tr>
+      <tr><td>Acesso: login (Google primeiro), criar conta, recuperação por link do e-mail, trocar/definir senha; setup do mestre aposentado (redirect)</td><td>E1 (ficha de redirect — sem tela; /setup · /primeiro-acesso) · E2 · E3 · LN-07 · CM-02 · CM-05</td></tr>
       <tr><td>Landing pública `/` + modelo de papéis (conta sem papel; papel por campanha) + onboarding pós-cadastro</td><td>LN-01 · LN-02 · LN-03 · LN-04 · LN-05 · LN-06 · LN-07 (H1 `ux/19-landing`, H2 `ux/20-landing-ui`, H3)</td></tr>
       <tr><td>Campanhas: listar, criar, importar; convite por link (prévia, aceite, revogar) — histórico</td><td>E4 · E5 · E7 · E8 · E9 · G2</td></tr>
-      <tr><td>Convite por e-mail: GM convida/reenvia/revoga; jogador vê prévia, aceita, entra com sessão, não vale mais</td><td>IV-01 · IV-02 · IV-03 · IV-04 · IV-05 · IV-06 · deltas M2 · G1 · E9 · G2 (ux/17 e ux/18)</td></tr>
+      <tr><td>Convite por e-mail: GM convida/reenvia/revoga; jogador vê prévia, aceita, entra com sessão, não vale mais</td><td>IV-01 · IV-02 · IV-03 · IV-04 · IV-05 · IV-06 · deltas M2 · E9 (ux/17 e ux/18)</td></tr>
       <tr><td>Mesa ao vivo: feed dos 8 tipos + compositor de 2 linhas; rolar em 1 gesto; resultado para todos</td><td>M1 · M2 · M3 · P1 · P2</td></tr>
       <tr><td>Rolagem com CD e veredito, privada do mestre, fila offline idempotente</td><td>M4 · M5 · M8 · P1 · P2</td></tr>
       <tr><td>Ficha 5e 2024 derivada no servidor; rolagem por linha; PV/CA/iniciativa; dano/cura/descanso; edição por dono e mestre</td><td>F1 · F4 · F5</td></tr>
@@ -883,7 +884,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
       <tr><td>Ajuda de primeiro uso (cartão, apontamento, vazio que ensina) e ? Ajuda</td><td>M2 · F2 · c3 · A1 · P3</td></tr>
       <tr><td>PWA: instalar, ler offline, nova versão</td><td>M8 · M9 · P4</td></tr>
       <tr><td>Abas (claras no desktop, polegar no celular) e sub-abas</td><td>M1–M3 (barra) · K1/K4 · B1/B4/B5 · P5</td></tr>
-      <tr><td>Campanha (⚙): membros, convites, ajustes</td><td>G1 · G2 · G3</td></tr>
+      <tr><td>Campanha (⚙): membros (para todos — CM-03/CM-04), convites e ajustes (só mestre)</td><td>CM-03 · CM-03T · CM-03U · CM-04 · G1 (ponteiro → CM-03) · G2 (ponteiro → IV-01) · G3</td></tr>
       <tr><td>Conta e membros (M1/M2): sua conta fora do shell, definir senha, membros mestre/jogador com confirmações inline, sessão expirada e meta/OG da landing</td><td>CM-01 · CM-01E · CM-02 · CM-03 · CM-03T · CM-03U · CM-04 · CM-05 (MC-01…MC-58 · AC-253…AC-310)</td></tr>
       <tr><td>Celular 360×800 cidadão de primeira classe (alvos, teclado, área segura, uma mão)</td><td>todos os quadros <code>--m</code> · P6</td></tr>
       <tr><td>Acessibilidade desde o wireframe (foco, ordem, aria, contraste, sem hover)</td><td>anotações de cada tela · P6 · notas «360×800 · alvos · acessibilidade»</td></tr>
@@ -1861,7 +1862,7 @@ S({
     '«Sair» é o único lugar de sair da conta: limpa o que está guardado no aparelho e a fila; com itens na fila avisa «N itens guardados serão perdidos ao sair».',
     '<b>Delta ED-01/02:</b> o cartão da conta (avatar + Léo + e-mail) ganha <b>[Sua conta]</b> → /conta, <b>antes</b> de [Sair], no mesmo grupo de botões (secundário, 48) — é a única entrada nova em /campanhas e <b>continua sem qualquer controle de exclusão</b> aqui. É a porta do hub: /campanhas → [Sua conta] → [Excluir minha conta] = 2 toques. A barra de cima segue como estava (nada mais novo).'
   ],
-  second: 'Dentro da campanha: as 5 abas e, para o mestre, Campanha (⚙) → Membros · Convites · Ajustes. O jogador não tem ⚙. A conta mora em E19 (/conta), fora do shell e sem aba nova.',
+  second: 'Dentro da campanha: as 5 abas e, para o mestre, Campanha (⚙) → Membros · Convites · Ajustes. O ⚙ Campanha é visível a todos (M3/CM-04): o jogador abre Membros somente leitura e sai por «Sair da campanha»; Convites/Ajustes são só do mestre. A conta mora em E19 → CM-01 (/conta), fora do shell e sem aba nova.',
   marks: [
     ['1', '<b>Delta:</b> [Sua conta] (48, ≥ 44) vem antes de [Sair] no cartão da conta — única entrada nova; nenhum controle de exclusão em /campanhas (ED-01/02)']
   ],
@@ -2035,94 +2036,57 @@ const wfBtnBloco = (txt, cls) => '<span class="b ' + (cls || 'b--s') + ' b--48" 
 const wfDestrutivo = (txt, dis) => '<span class="b b--s b--48 b--f' + (dis ? ' b--dis' : '') + '" style="border-width:2px;border-color:#1b1b1b;font-weight:700;white-space:normal;overflow-wrap:anywhere">' + txt + '</span>';
 const wfLink = (txt) => '<span class="b b--g t13" style="align-self:flex-start;min-height:44px">' + txt + '</span>';
 
-/* ---------- E19 · Sua conta (SC-01, conta com senha) ---------- */
+/* ---------- E19 · Sua conta — ponteiro para CM-01 (mesma rota, 1 desenho canônico — X/REV8-01) ---------- */
 S({
-  id: 'e19', n: 'E19', g: 'Conta', k: 'tela', mode: 'auth', wide: true,
-  t: 'Sua conta — conta com senha (SC-01)', c: 'Sua conta',
+  id: 'e19', n: 'E19', g: 'Conta', k: 'tela', mode: 'auth', wide: true, more: true,
+  t: 'Sua conta — ponteiro para CM-01 (mesma rota, 1 desenho canônico — X/REV8-01)', c: 'Sua conta',
   r: '/conta', w: 'Autenticado (Mestre ou Jogador)',
-  why: 'Casa global da conta, <b>fora do shell</b> (sem barra de abas, como /trocar-senha): identidade, forma de entrar, [Trocar senha] e — só no <b>fim</b> — o bloco de perigo «Excluir minha conta». <b>ED-01/02/03:</b> a exclusão é o último bloco, nunca o 1º controle focável e nunca o botão primário; /campanhas → [Sua conta] → [Excluir minha conta] são 2 toques; 5 abas (nenhuma 6ª); nada de modal (ED-26).',
+  why: '<b>Desenho único em CM-01 (X/REV8-01).</b> A rota <code>/conta</code> tem <b>um</b> desenho normativo — <a href="#cm01"><b>CM-01 · Sua conta</b></a> (M1/M2, fora do shell, sem abas): identidade, «Seu e-mail» como texto somente leitura, «Como você entra» (senha / Google / ambos), blocos «Senha» ([Trocar senha] ou [Definir senha] → CM-02) e «Sair», [← Minhas campanhas], e só no <b>fim</b> o perigo «Excluir minha conta». O corpo antigo (só [Trocar senha], sem «Como você entra» nem «Sair») foi <b>superado</b> pelo M3.',
   body: () =>
     '<p class="up">Sua conta</p>' +
     '<h1 class="t22">Sua conta</h1>' +
     wfContaId +
-    '<p class="t14 mut">Você entra com e-mail e senha.</p>' +
-    wfBtnBloco('Trocar senha') +
-    wfLink('← Minhas campanhas') +
-    '<div class="sec" style="border-top:2.5px solid #1b1b1b;margin-top:4px">' +
-      wfH2c('Excluir minha conta') +
-      '<p class="t14">Apaga sua conta, seus personagens e o que você escreveu nas mesas. <b>Não tem volta.</b></p>' +
-      '<span class="b b--s b--48 b--f" style="width:100%;border-width:2px;border-color:#1b1b1b;font-weight:700">Excluir minha conta ' + pin(1) + '</span>' +
-      '<p class="t12 mut">Antes de confirmar, mostramos exatamente o que é apagado e o que fica. ' + pin(2) + '</p>' +
-    '</div>' +
-    '<p class="t12 mut2">Privacidade: <span class="b--g t13">Política de Privacidade</span> · <span class="b--g t13">Termos de Serviço</span></p>',
-  five: ['«Sua conta»', 'avatar + Léo + leo@exemplo.com · «Você entra com e-mail e senha.»', '[Trocar senha] é a única ação principal; «Excluir minha conta» é o último bloco'],
-  focus: ['h1 (tabindex=-1) ao abrir', 'Trocar senha', '← Minhas campanhas', 'Excluir minha conta (último bloco — nunca o 1º controle focável)', 'Política de Privacidade → Termos de Serviço'],
+    '<div class="note"><b>O desenho desta tela está em <a href="#cm01">CM-01 · Sua conta</a>.</b> ' +
+      'Mesma rota <code>/conta</code>: e-mail em texto (nunca campo), «Como você entra», «Senha» ([Trocar senha] — conta só-Google: [Definir senha] → CM-02), «Sair» (com a fila, confirmação inline) e o bloco de perigo por último, depois de [← Minhas campanhas]. ' +
+      'O desenho anterior — conta com senha, [Trocar senha] como única ação, «Excluir minha conta» em seguida — está superado por CM-01 (M3).</div>' +
+    '<p class="t12 mut2" style="margin:0">Ponteiro: mesma rota de CM-01 — ver <a href="#cm01">CM-01</a> · <a href="#cm02">CM-02</a>.</p>',
+  five: ['«Sua conta»', 'corpo: ponteiro para CM-01 (desenho único)', 'perigo «Excluir minha conta» por último — em CM-01'],
+  focus: ['h1 (tabindex=-1) ao abrir', 'conteúdo: a ordem de foco é a de CM-01 (← Minhas campanhas → [Trocar/Definir senha] → [Sair] → [Excluir minha conta] → privacidade)'],
   beh: [
-    'Identidade do cartão da conta (avatar + nome + e-mail) e a linha «Você entra com…»: senha (esta tela), só-Google ou ambos (E20).',
-    '[Trocar senha] é a <b>única</b> ação principal → /trocar-senha (48, secundário); conta só-Google segue o AV-10 (a tela de trocar senha explica que ainda não há senha).',
-    'O bloco «Excluir minha conta» é o <b>último</b> da página, depois de [Trocar senha]: seção com h2 próprio, «Não tem volta» em texto, botão destrutivo (48, nunca primário) e a nota «Antes de confirmar…». <b>ED-01.</b>',
-    '<b>ED-02:</b> /campanhas → [Sua conta] → [Excluir minha conta] em <b>2 toques</b>; [Sua conta] é ≥ 44 nos dois lugares (E14 e A1); abrir /conta/excluir por URL funciona com sessão.',
-    'Sem 6ª aba e sem ícone novo no cabeçalho: a tela está fora do shell (marca + tema do PublicShell, sem barra de abas). Nada de modal nem «tem certeza?» (ED-26).',
-    'Sem sessão → /entrar?voltar=/conta. «Política de Privacidade» → /privacidade e «Termos de Serviço» → /termos.',
-    'Uma ação principal por tela (ED-03): [Trocar senha]; o destrutivo não compete com ela.'
+    'Esta tela não tem corpo próprio: é a mesma rota de <b>CM-01</b> (<code>/conta</code>). Anatomia, estados e copy estão em CM-01/CM-02 e em AC-253…AC-271.'
   ],
-  second: 'O aviso completo e a confirmação são a página E21 (/conta/excluir); os estados de conta e de carga são E20; o pós-exclusão é E24 (/conta/excluida).',
-  marks: [
-    ['1', 'Botão destrutivo (48, borda espessa, <b>não</b> primário) — [Excluir minha conta] → /conta/excluir; é o último bloco da página'],
-    ['2', 'Nota do bloco de perigo: «Antes de confirmar, mostramos exatamente o que é apagado e o que fica.»']
-  ],
+  second: 'O aviso completo e a confirmação continuam em E21 (/conta/excluir); o pós-exclusão é E24 (/conta/excluida). Os estados de /conta estão em E20.',
   st: [
-    'n/a — a identidade sempre existe; conta só-Google e conta com Google mudam a linha de apoio (E20).',
-    'Esqueleto do cartão + <code>aria-busy</code> + <code>aria-label</code> «Carregando sua conta» (<code>role=status</code> «Carregando sua conta…»).',
-    '<code>role=alert</code> «Não consegui abrir sua conta» / «Tente de novo em instantes.» + [Tentar de novo]; o bloco de perigo não aparece.',
-    '«Abrir sua conta precisa de conexão.» + [Tentar de novo].'
+    'Vazio, carregando, erro e offline de /conta: em E20 (estados) e CM-01.'
   ],
-  mob: [A.alvoSemAbas, A.foco, 'h1 em ~96 px; avatar + identidade + [Trocar senha] nos primeiros 400 px; o bloco «Excluir minha conta» fica abaixo da dobra (rolagem) — é o último bloco.', 'Botões de 48 de largura total; links de 44; alvos vizinhos com ≥ 8 px; e-mail longo quebra sem rolar de lado (overflow-wrap:anywhere).'],
-  next: [['e20', 'E20 · Sua conta — estados'], ['e21', 'E21 · Excluir minha conta'], ['e14', 'E14 · Minhas campanhas (delta [Sua conta])']]
+  mob: [A.alvoSemAbas, A.foco, 'Ver CM-01 (coluna única em 360; perigo por último).'],
+  next: [['cm01', 'CM-01 · Sua conta'], ['e20', 'E20 · Sua conta — estados'], ['e21', 'E21 · Excluir minha conta'], ['e14', 'E14 · Minhas campanhas (delta [Sua conta])']]
 });
 
-/* ---------- E20 · Sua conta — estados ---------- */
+/* ---------- E20 · Sua conta — estados: ponteiro para CM-01E (mesma rota, 1 desenho canônico — X/REV8-01) ---------- */
 S({
   id: 'e20', n: 'E20', g: 'Conta', k: 'estado', mode: 'auth', wide: true, more: true,
-  t: 'Sua conta — estados da conta e de carga', c: 'Sua conta · estados',
-  r: '/conta → só-Google · com Google · carregando · erro · offline', w: 'Autenticado',
-  why: 'Os estados que mudam o corpo de E19: a <b>linha de apoio</b> conforme a forma de entrar (senha, Google, ambos), o <b>carregando</b> (esqueleto + <code>aria-busy</code>), o <b>erro de carga</b> e o <b>offline</b>. O resto do cartão — identidade, [Trocar senha], bloco de perigo — não muda.',
+  t: 'Sua conta — estados: ponteiro para CM-01E (mesma rota, 1 desenho canônico — X/REV8-01)', c: 'Sua conta · estados',
+  r: '/conta → só-Google · com Google · sair com fila · carregando · erro · offline', w: 'Autenticado',
+  why: '<b>Desenho único em CM-01E (X/REV8-01).</b> Os estados de <code>/conta</code> — «Como você entra» (só-Google · com Google · ambos), bloco «Senha» ([Trocar senha] · só-Google: [Definir senha] → CM-02), sair com fila, carregando, erro de carga e offline — estão desenhados em <a href="#cm01e"><b>CM-01E · Sua conta — estados</b></a> (M3). O cartão normal é <a href="#cm01">CM-01</a>.',
   body: () =>
     '<p class="up">Sua conta · estados</p>' +
-    '<h1 class="t22">Os estados de «Sua conta»</h1>' +
-    '<div class="card soft"><div class="t11 mut2 b7">A · CONTA SÓ-GOOGLE</div>' + wfContaId + '<p class="t14" style="margin:0">Você entra com o Google.</p><div class="t12 mut2">mesmo cartão · [Trocar senha] leva à tela que explica que ainda não há senha (AV-10)</div></div>' +
-    '<div class="card soft"><div class="t11 mut2 b7">B · CONTA COM SENHA E GOOGLE</div><p class="t14" style="margin:0">Você entra com e-mail e senha e com o Google.</p><div class="t12 mut2">identidade, [Trocar senha] e bloco de perigo iguais aos de E19</div></div>' +
-    '<div class="note t12"><b>C · carregando:</b> esqueleto do cartão, <code>aria-busy</code>, <code>aria-label</code> «Carregando sua conta» e <code>role=status</code> «Carregando sua conta…» — sem bloco de perigo.</div>' +
-    '<div class="col g6" aria-busy="true">' +
-      '<div class="card card--dash" style="min-height:44px"><span class="t13 mut2">esqueleto · identidade</span></div>' +
-      '<div class="card card--dash" style="min-height:44px"><span class="t13 mut2">esqueleto · linha de apoio</span></div>' +
-      '<div class="card card--dash" style="min-height:44px"><span class="t13 mut2">esqueleto · botão</span></div>' +
-    '</div>' +
-    wfAlerta('Não consegui abrir sua conta', 'Tente de novo em instantes.', '<div class="r" style="margin-top:6px;flex-wrap:wrap"><span class="b b--s b--48">Tentar de novo</span></div><div class="t12 mut2" style="margin-top:4px">role=alert + foco no bloco · sem o bloco de perigo</div>') +
-    wfAlertaUnico('Abrir sua conta precisa de conexão.', '<div class="r" style="margin-top:6px;flex-wrap:wrap"><span class="b b--s b--48">Tentar de novo</span></div><div class="t12 mut2" style="margin-top:4px">offline · role=alert (aviso) · não finge e não guarda</div>'),
-  five: ['«Sua conta · estados»', 'só-Google · com Google · carregando · erro de carga · offline', 'cada estado de falha tem [Tentar de novo] (48); o cartão normal continua o de E19'],
-  focus: ['carregando → nada focável além do h1', 'erro/offline → foco no bloco role=alert; a saída é [Tentar de novo]', 'só-Google/ambos → mesma ordem de E19: h1 → [Trocar senha] → [← Minhas campanhas] → [Excluir minha conta] → privacidade'],
+    '<h1 class="t22">Sua conta — estados</h1>' +
+    '<div class="note"><b>O desenho dos estados desta tela está em <a href="#cm01e">CM-01E · Sua conta — estados</a>.</b> ' +
+      'Mesma rota <code>/conta</code>: «Como você entra» conforme a forma de entrar (senha / Google / ambos), «Senha» ([Trocar senha] · conta só-Google: [Definir senha] → CM-02, condicional a DM-03), «Sair» com fila (confirmação inline), carregando com esqueleto + <code>aria-busy</code>, erro de carga e offline com <code>role=alert</code> + [Tentar de novo] e sem o bloco de perigo. ' +
+      'O desenho anterior (linha de apoio antiga, [Trocar senha] como única ação) está superado por CM-01/CM-01E.</div>' +
+    '<p class="t12 mut2" style="margin:0">Ponteiro: mesma rota de CM-01E — ver <a href="#cm01e">CM-01E</a> · <a href="#cm01">CM-01</a>.</p>',
+  five: ['«Sua conta · estados»', 'corpo: ponteiro para CM-01E (desenho único)', 'só-Google · com Google · sair com fila · carregando · erro · offline — em CM-01E'],
+  focus: ['h1 (tabindex=-1) ao abrir', 'conteúdo: a ordem de foco dos estados é a de CM-01E'],
   beh: [
-    'A linha de apoio muda com a forma de entrar: «Você entra com e-mail e senha.» · «Você entra com o Google.» · «Você entra com e-mail e senha e com o Google.»; identidade, [Trocar senha] e bloco de perigo são os mesmos.',
-    'Carregando: esqueleto com <code>aria-busy</code> + <code>aria-label</code> «Carregando sua conta» + <code>role=status</code>; nenhum spinner infinito (> 10 s vira erro com saída).',
-    'Erro de carga: <code>role=alert</code> «Não consegui abrir sua conta» / «Tente de novo em instantes.» + [Tentar de novo]; sem o bloco de perigo (não há impacto carregado).',
-    'Offline: «Abrir sua conta precisa de conexão.» + [Tentar de novo].',
-    '[Tentar de novo] refaz a mesma chamada; com a rede de volta, a tela desenha o cartão de E19 e libera o caminho para E21.'
+    'Esta tela não tem corpo próprio: é a mesma rota de <b>CM-01E</b> (<code>/conta</code> em estados). Carregando, erro, offline, «Como você entra» e «Sair» com fila estão em CM-01E e em MC-01…MC-19 → AC-253…AC-266.'
   ],
-  second: 'O cartão normal é E19 (/conta); a confirmação e seus estados são E21/E22; o pós-exclusão é E24.',
-  marks: [
-    ['1', 'Linha de apoio condicional (senha · Google · ambos) — é o único texto que muda entre as formas de entrar'],
-    ['2', 'Esqueleto com <code>aria-busy</code> e <code>aria-label</code> «Carregando sua conta»'],
-    ['3', 'Erro de carga e offline são <code>role=alert</code> com [Tentar de novo] — e sem bloco de perigo']
-  ],
+  second: 'O cartão normal é CM-01 (/conta) e a criação de senha é CM-02 (/conta/definir-senha); a confirmação e seus estados são E21/E22; o pós-exclusão é E24.',
   st: [
-    'n/a — os dois «vazios» possíveis são as linhas de apoio só-Google e com Google.',
-    'Esqueleto do cartão + <code>aria-busy</code> + «Carregando sua conta…».',
-    '«Não consegui abrir sua conta» / «Tente de novo em instantes.» + [Tentar de novo].',
-    '«Abrir sua conta precisa de conexão.» + [Tentar de novo].'
+    'Vazio, carregando, erro e offline: em CM-01E (o desenho canônico).'
   ],
-  mob: [A.alvoSemAbas, A.campo, A.foco, 'Blocos de alerta na largura do cartão; [Tentar de novo] com 48 de altura; o texto quebra sem estourar em 360.'],
-  next: [['e19', 'E19 · Sua conta'], ['e21', 'E21 · Excluir minha conta']]
+  mob: [A.alvoSemAbas, A.campo, A.foco, 'Ver CM-01E (blocos de alerta na largura do cartão; [Tentar de novo] 48).'],
+  next: [['cm01e', 'CM-01E · Sua conta — estados'], ['cm01', 'CM-01 · Sua conta'], ['e21', 'E21 · Excluir minha conta']]
 });
 
 /* ---------- E21 · Excluir minha conta (SC-02, página do aviso) ---------- */
@@ -2441,7 +2405,7 @@ S({
   body: (v) => mesaEmJogo(v, true),
   five: ['«Crônicas do Vale» + papel Mestre na barra; a cena é o feed', '«● 3 na mesa · ao vivo» no sub-cabeçalho', 'Rolar (rodapé, 1 toque) · Enviar'],
   marks: [[1, 'Sub-cabeçalho de estado (presença + Filtrar): aria-live="polite".'], [2, 'Compositor em 2 linhas, 48 + 48: mensagem/sussurro em cima, rolagem embaixo (mais perto do polegar).'], [3, 'Rolar dispara com a expressão do chip (1d20) e o CD do chip; 「1d20 ▾」 abre a folha de expressão (M4).']],
-  focus: ['← Campanhas', '? Ajuda · ⚙ Campanha (⚙ só mestre)', 'sub-cabeçalho: Filtrar', 'feed: «↑ Carregar eventos anteriores»; cartões e seus links (Abrir nota)', 'compositor: Para: a mesa ▾ → campo → Enviar → 1d20 ▾ → Rolar → CD — → Privada', 'abas: Mesa (atual) · Ficha · Combate (R2) · Caderno · Biblioteca'],
+  focus: ['← Campanhas', '? Ajuda · ⚙ Campanha (Membros para todos; Convites/Ajustes só do mestre)', 'sub-cabeçalho: Filtrar', 'feed: «↑ Carregar eventos anteriores»; cartões e seus links (Abrir nota)', 'compositor: Para: a mesa ▾ → campo → Enviar → 1d20 ▾ → Rolar → CD — → Privada', 'abas: Mesa (atual) · Ficha · Combate (R2) · Caderno · Biblioteca'],
   beh: [
     'Feed único de 8 tipos de evento. Abre com os últimos 100 (tail=1), rolado para o fim; «↑ Carregar eventos anteriores» no topo quando há mais.',
     'Rolar em 1 gesto: o toque em Rolar dispara com a expressão e o CD atuais, sem confirmação; entra «Rolando…» e o cartão vira o resultado do servidor. Nunca há total calculado no cliente.',
@@ -2511,7 +2475,7 @@ S({
   hmid: '<span class="wf-dot"></span> 3 na mesa',
   t: 'Mesa — o jogador vê o mesmo feed, filtrado', c: 'Mesa (jogador)',
   r: '/c/:id/mesa', w: 'Jogador',
-  why: 'Mesma geografia e mesmas 5 abas do mestre. Muda a ação dentro da aba: sem ⚙, sem 「Privada」, destinatário só «a mesa / Sussurro para o mestre».',
+  why: 'Mesma geografia e mesmas 5 abas do mestre. Muda a ação dentro da aba: ⚙ Campanha abre Membros somente leitura (sem Convites/Ajustes), sem 「Privada」, destinatário só «a mesa / Sussurro para o mestre» (M3/CM-04).',
   subhead: subPresence('3 na mesa · ao vivo'), more: true,
   body: () =>
     '<div class="apont">' +
@@ -2524,9 +2488,9 @@ S({
     fHandout('Os olhos na escuridão', '20:45', '', false, '<span class="tag tag--dash">Só mestre</span>') +
     '<div class="card fcard card--wash"><div class="fmeta"><span class="tag">PV</span><b>Lira</b><span>· 20:47</span></div><p class="fbody t14"><b>Lira</b>: 12 → 9 de 12</p></div>',
   five: ['«Crônicas do Vale» + Jogador', '«● 3 na mesa · ao vivo»', 'Rolar · Enviar (rodapé)'],
-  focus: ['← Campanhas', '? Ajuda (sem ⚙)', 'sub-cabeçalho: Filtrar', 'apontamento → cartões do feed (o handout Só mestre não tem link)', 'compositor: Para: a mesa → campo → Enviar → 1d20 → Rolar → CD —', 'abas: Mesa · Ficha · Combate (R2) · Caderno · Biblioteca'],
+  focus: ['← Campanhas', '? Ajuda · ⚙ Campanha (Membros: só leitura)', 'sub-cabeçalho: Filtrar', 'apontamento → cartões do feed (o handout Só mestre não tem link)', 'compositor: Para: a mesa → campo → Enviar → 1d20 → Rolar → CD —', 'abas: Mesa · Ficha · Combate (R2) · Caderno · Biblioteca'],
   beh: [
-    'O que muda do mestre: sem ⚙ Campanha, sem o chip 「Privada」, destinatário só «Para a mesa / Sussurro para o mestre», e o feed filtrado (público + os seus sussurros com o mestre).',
+    'O que muda do mestre: o ⚙ Campanha abre Membros somente leitura (Convites/Ajustes só do mestre — CM-04), sem o chip 「Privada」, destinatário só «Para a mesa / Sussurro para o mestre», e o feed filtrado (público + os seus sussurros com o mestre).',
     'Sussurro entre jogadores não é oferecido (o par é sempre GM ↔ jogador).',
     'Handout de nota Só mestre chega sem trecho e sem «Abrir nota» (excerpt vazio vindo do servidor).',
     'Rolagem privada do mestre e sussurros alheios nunca chegam a este cliente.',
@@ -2905,7 +2869,7 @@ S({
       '</div>' +
     '</div>',
   five: ['«Lira» · Guerreira 1 (nome do personagem)', '«PV 9/12 · CA 16 · Iniciativa +2» na faixa de números', 'tocar em perícia/ataque para rolar; «Editar» (dono/mestre)'],
-  focus: ['← Campanhas → ? Ajuda (⚙ só no mestre)', '«Editar»', 'PV 9/12 (abre a folha de PV)', 'Iniciativa +2 (rolar)', 'ataques: Acerto → Dano de cada ataque', 'perícias (18) e salvaguardas (6): cada linha tem o botão de rolar', 'abas (Ficha atual)'],
+  focus: ['← Campanhas → ? Ajuda → ⚙ Campanha', '«Editar»', 'PV 9/12 (abre a folha de PV)', 'Iniciativa +2 (rolar)', 'ataques: Acerto → Dano de cada ataque', 'perícias (18) e salvaguardas (6): cada linha tem o botão de rolar', 'abas (Ficha atual)'],
   beh: [
     'Todos os bônus e expressões vêm derivados do servidor; o selo «Calculado» marca o derivado (override no editor vira «Manual»).',
     'Rolar pela ficha usa a expressão derivada e cai no feed da Mesa — o mesmo cartão para todos. O rótulo («Atletismo») fica só nesta tela (limitação verificada).',
@@ -2942,7 +2906,7 @@ S({
       '<p class="t12 mut2">A sua ficha abre para você e para o mestre.</p>' +
     '</div>',
   five: ['«Você ainda não tem personagem nesta mesa»', 'nenhum personagem ainda — vazio que ensina', 'Criar personagem'],
-  focus: ['← Campanhas → ? Ajuda (⚙ só mestre)', 'Criar personagem', 'Preencher ficha em branco (link discreto)', 'abas'],
+  focus: ['← Campanhas → ? Ajuda → ⚙ Campanha', 'Criar personagem', 'Preencher ficha em branco (link discreto)', 'abas'],
   beh: [
     'Vazio que ensina: frase do que falta + a única ação que resolve. «Preencher ficha em branco» fica como link discreto para quem já tem ficha em papel.',
     '«Criar personagem» abre o template (F6); «Preencher ficha em branco» abre o editor com o documento padrão (nível 1, 8 PV, atributos 10).',
@@ -3064,7 +3028,7 @@ S({
       '<div class="sec"><h3>Perícias</h3>' + skRow('FOR', 'Atletismo', '+5', true) + skRow('SAB', 'Percepção', '+1') + '</div>' +
     '</div>',
   five: ['«Lira · Caída» e PV 0/12 em destaque', 'contador 3×3 (1/3 sucessos · 0/3 falhas) e «fora de combate não há turno»', 'Rolar teste de morte (1d20) · Abrir dano/cura'],
-  focus: ['← Campanhas → ? Ajuda (⚙ só mestre)', '«Editar»', 'PV 0/12 (abre a folha F4)', 'Rolar teste de morte (1d20)', 'Abrir dano/cura', 'ataques → perícias', 'abas'],
+  focus: ['← Campanhas → ? Ajuda → ⚙ Campanha', '«Editar»', 'PV 0/12 (abre a folha F4)', 'Rolar teste de morte (1d20)', 'Abrir dano/cura', 'ataques → perícias', 'abas'],
   beh: [
     'Sem combate não existe turno: o teste não é cobrado automaticamente. O bloco mostra o estado e os contadores e oferece a ação explícita — nunca um beco.',
     '«Rolar teste de morte (1d20)» é 1 gesto: POST /rolls { expression: 1d20, dc: 10 } → cartão «Teste de morte» no feed visível a todos; o contador atualiza (PUT /sheet com deathSaves). Nat 1 = 2 falhas; nat 20 = 1 PV e consciente.',
@@ -3112,7 +3076,7 @@ S({
       '</div>' +
     '</div>',
   five: ['«Dado das rolagens» com Normal · Vantagem · Desvantagem', 'estado «Cancelado» (Envenenado + alvo Caído) → Normal', 'tocar em Acerto / perícia rola com o modo escolhido'],
-  focus: ['← Campanhas → ? Ajuda (⚙ só mestre)', '«Editar» → PV → Iniciativa', 'Dado: Normal · Vantagem · Desvantagem (segmento)', 'Acerto → Dano de cada ataque', 'perícias (cada linha com o botão de rolar)', 'abas'],
+  focus: ['← Campanhas → ? Ajuda → ⚙ Campanha', '«Editar» → PV → Iniciativa', 'Dado: Normal · Vantagem · Desvantagem (segmento)', 'Acerto → Dano de cada ataque', 'perícias (cada linha com o botão de rolar)', 'abas'],
   beh: [
     'O segmento de 3 opções (cada ≥ 44 px, aria-pressed) vale para as próximas rolagens de Acerto e perícia desta tela; volta a Normal ao sair da aba (não persiste — é escolha da rolagem).',
     'Vantagem = 2d20kh1+mod · Desvantagem = 2d20kl1+mod · Normal = 1d20+mod; a rolagem cai no feed da Mesa como qualquer rolagem da ficha.',
@@ -3305,7 +3269,7 @@ S({
   why: 'Mesma ordem para todos, sem nenhum controle de mutação: o jogador lê e descobre «Sua vez» na própria linha e no badge da aba.',
   body: () => combateBody('pl'),
   five: ['«Emboscada na estrada»', '«Rodada 2 · Turno 1/5 · Próximo: Goblin A» + «Sua vez» na linha da Lira', 'ler a ordem; rolar e cuidar da ficha pelas outras abas'],
-  focus: ['← Campanhas → ? Ajuda (sem ⚙)', 'linhas (somente leitura) e o texto de orientação', 'abas: Combate com badge «Sua vez»'],
+  focus: ['← Campanhas → ? Ajuda → ⚙ Campanha (Membros: só leitura)', 'linhas (somente leitura) e o texto de orientação', 'abas: Combate com badge «Sua vez»'],
   beh: [
     'Sem ⋯, sem barra «Próximo turno», sem remover condição: nenhum controle que o servidor recusaria (403) é desenhado.',
     '«Sua vez» aparece na linha do combatente do jogador quando é o turno dele; o badge da aba mostra «Sua vez».',
@@ -3500,7 +3464,7 @@ S({
   }),
   five: ['«Turno de Lira — Teste de morte» na faixa + selo «Sua vez»', 'PV 0/12 · Caída · contador 3×3 (2 sucessos, 1 falha)', 'Rolar teste de morte (1d20) — barra de 48 no polegar'],
   marks: [[1, 'Faixa de turno (aria-live): quando o atual é um vinculado em 0 PV e dying, troca para «Turno de <nome> — Teste de morte» com o CD 10.'], [2, 'Linha do caído: selo Caída + PV 0/12 + contador 3×3 (✓ sucessos, ✗ falhas; cifras + aria-label, não só cor).'], [3, 'Ação primária de 48: «Rolar teste de morte (1d20)» — 1 gesto; desabilita enquanto envia; o resultado vira cartão no feed.']],
-  focus: ['← Campanhas → ? Ajuda (sem ⚙)', 'faixa de turno (anunciada, não focável)', 'linha do caído (leitura) + contador 3×3 (leitura para o jogador)', 'Rolar teste de morte (1d20) (barra)', 'abas (Combate com badge «Sua vez»)'],
+  focus: ['← Campanhas → ? Ajuda → ⚙ Campanha (Membros: só leitura)', 'faixa de turno (anunciada, não focável)', 'linha do caído (leitura) + contador 3×3 (leitura para o jogador)', 'Rolar teste de morte (1d20) (barra)', 'abas (Combate com badge «Sua vez»)'],
   beh: [
     'O banner de turno (aria-live="polite") muda para «Turno de Lira — Teste de morte · role 1d20 · CD 10» quando a ordem de iniciativa chega a um vinculado com PV 0 e dying.',
     '1 gesto: «Rolar teste de morte (1d20)» → POST /rolls { expression:"1d20", dc:10, requestId } → cartão «Teste de morte» no feed, visível a todos; o contador atualiza (PUT /sheet com deathSaves).',
@@ -4214,7 +4178,7 @@ S({
 });
 
 /* ============================================================
-   G · CAMPANHA (⚙, mestre) — G1…G3  ·  A · AJUDA — A1
+   G · CAMPANHA (⚙; Membros para todos — CM-03/CM-04; Convites/Ajustes só do mestre) — G1…G3 + CM-03 · CM-04  ·  A · AJUDA — A1
    ============================================================ */
 
 const subCampanha = (on) =>
@@ -4230,39 +4194,32 @@ const memberCard = (ini, nome, desde) =>
     '<div class="r" style="gap:6px"><span class="b b--s b--mini">Remover</span></div>' +
   '</div>';
 
-/* ---------- G1 ---------- */
+/* ---------- G1 · Membros (mestre) — ponteiro para CM-03 (mesma rota, 1 desenho canônico — X/REV8-01) ---------- */
 S({
   id: 'g1', n: 'G1', g: 'Campanha', k: 'tela', tab: null, role: 'gm', badges: G_BADGES, back: 'Mesa',
-  t: 'Campanha · Membros — quem está na mesa e remover (FIX0/REV-03: sem código do mestre)', c: 'Campanha · Membros',
-  r: '/c/:id/campanha', w: 'Mestre (o jogador não tem ⚙)',
-  why: 'Quem está na mesa e a única ação de manutenção por jogador: <b>remover</b>. <b>FIX0/REV-03 (auth v2):</b> o «código de redefinição do mestre» foi <b>aposentado</b> (AC-054 substituído por AC-134…AC-136): a senha se recupera só pelo link do e-mail em «Esqueci minha senha» — nenhum código aparece, é exibido ou é aceito. O convite por e-mail (IV-01) é a outra ação do mestre, na sub-aba Convites.',
+  t: 'Campanha · Membros — ponteiro para CM-03 (mesma rota, 1 desenho canônico — X/REV8-01)', c: 'Campanha · Membros',
+  r: '/c/:id/campanha', w: 'Membros para todos · Convites/Ajustes só do mestre',
+  why: '<b>Desenho único em CM-03 (X/REV8-01, padrão FIX1).</b> A rota <code>/c/:id/campanha</code> tem <b>um</b> desenho normativo: <a href="#cm03"><b>CM-03</b></a> (mestre) e <a href="#cm04"><b>CM-04</b></a> (jogador), com a <b>⚙ Campanha visível a todos</b> (<code>aria-label="Campanha"</code>) e as sub-abas Convites/Ajustes só do mestre. O corpo antigo desta tela (só mestre, remover com «o personagem dele fica na campanha», sem transferir mestre e sem «Sair da campanha») foi <b>superado</b> pelo M3 (ux/21-conta-membros): não há desenho próprio aqui.',
   body: () =>
-    '<h1 class="t22">Campanha</h1>' +
-    '<p class="t13 mut">4 membros · 1 mestre</p>' +
+    '<p class="up">Campanha · Membros</p>' +
+    '<h1 class="t22">Membros</h1>' +
     subCampanha('membros') +
-    '<div class="lrow"><span class="ava">Você</span><div class="grow"><b>Você</b> <span class="tag">Mestre</span><div class="sub">desde 01/12/2026</div></div></div>' +
-    memberCard('Lé', 'Léo', '02/12/2026') +
-    memberCard('Ni', 'Nina', '12/12/2026') +
-    memberCard('Ra', 'Rafa', '14/12/2026') +
-    '<p class="t12 mut2">Você não vê «Remover» no próprio cartão, e o último mestre nunca pode ser removido.</p>',
-  five: ['«Campanha» + estado «4 membros · 1 mestre»', 'sub-abas Membros · Convites · Ajustes', 'por jogador: Remover (a recuperação de senha é pelo link do e-mail — REV-03)'],
-  focus: ['← Mesa → ?', 'sub-abas: Membros → Convites → Ajustes (tablist, setas ←/→)', 'por jogador: Remover (o seu cartão não tem ações)', 'abas'],
+    '<div class="note"><b>O desenho desta tela está em <a href="#cm03">CM-03 · Membros (mestre)</a> e <a href="#cm04">CM-04 · Membros (jogador)</a>.</b> ' +
+      'Mesma rota <code>/c/:id/campanha</code>: ⚙ Campanha visível a todos; Membros é de todos (o mestre remove e transfere o papel de mestre; o jogador só lê e sai por «Sair da campanha»); Convites/Ajustes seguem só do mestre. ' +
+      'O desenho anterior (somente mestre, sem «Sair da campanha», sem transferir GM, confirmação com «o personagem dele fica na campanha») está superado por CM-03/CM-04 (M3/FIX6).</div>' +
+    '<p class="t12 mut2" style="margin:0">Ponteiro: mesma rota de CM-03 — ver <a href="#cm03">CM-03</a> · <a href="#cm04">CM-04</a>.</p>',
+  five: ['«Membros» + «Campanha · Membros»', 'sub-abas Membros · Convites · Ajustes (Convites/Ajustes só do mestre)', 'corpo: ponteiro para CM-03/CM-04 (desenho único)'],
+  focus: ['← Mesa → ?', 'sub-abas: Membros → Convites → Ajustes (só do mestre)', 'conteúdo: o foco segue para a tela canônica em CM-03'],
   beh: [
-    'Lista {nome, papel, desde}. O mestre não vê «Remover» para si; o último mestre nunca é removido (botão ausente). Nenhum código de redefinição é gerado ou exibido aqui (auth v2: a senha se recupera pelo link do e-mail).',
-    '«Remover» pede confirmação: «O personagem dele fica na campanha; ele perde o acesso».',
-    '«Remover» exige conexão; o jogador recupera a senha por «Esqueci minha senha» → link no e-mail (AC-134…AC-136). Não há código nem validade de código nesta tela (REV-03).',
-    'O jogador não tem esta tela (não há ⚙ no cabeçalho dele).',
-    'Não existe «Sair da campanha» para o jogador (lacuna declarada).'
+    'Esta tela não tem corpo próprio: é a mesma rota de <b>CM-03</b> (mestre) e <b>CM-04</b> (jogador) em <code>/c/:id/campanha</code>.',
+    'Membros é para todos: ⚙ Campanha visível a todos (<code>aria-label="Campanha"</code>); remover, transferir mestre, sair, mestre único e arquivada estão em CM-03/CM-04 e em AC-272…AC-290.'
   ],
-  second: 'Convites (IV-01, G3) e Ajustes são as outras sub-abas. Convidar é por e-mail (IV-01/IV-02); a recuperação de senha do jogador é sempre pelo link do e-mail.',
+  second: 'Convites (IV-01/IV-02) e Ajustes (G3) são as outras sub-abas — só do mestre. Copy e comportamento em ux/21-conta-membros e ux/22-conta-membros-ui.',
   st: [
-    '<b>Delta (G1):</b> só você → «Convide seus jogadores pelo e-mail para a mesa.» (vazio «Só você nesta mesa») + [Ir para Convites] → IV-01.',
-    'Esqueleto de linhas.',
-    '«Não é possível remover a si mesmo» (o botão não aparece); o último mestre não tem «Remover».',
-    'Membros guardados no aparelho com selo; remover «precisa de conexão».'
+    'Vazio, carregando, erro e offline: em CM-03/CM-04 (o desenho canônico).'
   ],
-  mob: [A.alvo, 'Cada jogador é um cartão com 2 botões de 44+ na segunda linha; o seu cartão é uma linha só.', 'Sub-abas como tablist com 44 de altura; setas ←/→ e Home/End.', A.foco, A.semcor],
-  next: [['g2', 'G2 · Convites'], ['g3', 'G3 · Ajustes'], ['m1', 'M1 · Mesa (mestre)']]
+  mob: [A.alvo, 'Ver CM-03/CM-04 (lista empilhada, ações 44+ na linha do membro).', A.foco],
+  next: [['cm03', 'CM-03 · Membros (mestre)'], ['cm04', 'CM-04 · Membros (jogador)'], ['g2', 'G2 · Convites'], ['g3', 'G3 · Ajustes']]
 });
 
 /* ---------- G2 ---------- */
@@ -4331,7 +4288,7 @@ S({
     'Exportar (só mestre; não grava evento): JSON mestral-campaign v2 com membros por e-mail, fichas, notas inclusive Só mestre, sessões, combates, NPCs com anotações privadas e eventos. Não vai: sussurros. 413 → «A campanha passou do tamanho do arquivo…».',
     'Arquivar: a campanha continua na lista com selo «Arquivada»; reabrir é «Reabrir campanha» na mesma tela.',
     'Excluir: confirmação forte com o nome digitado («apaga a campanha inteira… Não tem volta»); apaga em cascata. O botão só habilita com o nome certo.',
-    'Só mestre: o jogador não tem ⚙ e não vê esta tela.',
+    'Só mestre: o jogador vê o ⚙ (Membros somente leitura — CM-04), mas Convites/Ajustes não existem para ele; digitar a URL volta à Mesa com «Só o mestre da mesa faz isso.».',
     'Tema não mora aqui: claro × escuro é preferência do dispositivo (Ajuda → Este dispositivo → Aparência, A1; ADR-0009) — não é dado da campanha nem vai no export.'
   ],
   second: 'Exportar é o inverso de Importar campanha (E9), que vive em /campanhas. O arquivo sai como download do navegador.',
@@ -4769,7 +4726,7 @@ S({
     'Carregando: esqueleto do cartão + aria-busy=true + «Conferindo o convite…» (nunca tela em branco). Offline: «O convite precisa de conexão para ser conferido» + «O convite não fica guardado no aparelho. Conecte-se e abra o link de novo.» + [Tentar de novo].',
     '5xx: «Não consegui conferir o convite agora» + «Tente de novo em instantes.» + [Tentar de novo]; nada da mesa é revelado.'
   ],
-  second: 'IV-03 é a prévia válida; IV-04 o aceite; IV-05 a sessão. O GM revoga/reenvia em IV-01/IV-02. Título da aba: «Convite · Mestral».',
+  second: 'IV-03 é a prévia válida; IV-04 o aceite; IV-05 a sessão. O GM revoga/reenvia em IV-01/IV-02. Título da aba: «Convite · Mestral RPG».',
   marks: [
     ['1', '404 único: «Este convite não vale mais» → cartão «Convite inválido» + «Ele pode ter expirado, sido revogado pelo mestre ou já ter sido usado.»'],
     ['2', 'Frase-chave: «Peça a quem te convidou um novo convite pelo e-mail.» (sem «peça um novo link»)'],
@@ -4922,7 +4879,7 @@ S({
   five: ['«Minhas campanhas» + «Nenhuma campanha ainda»', 'conta nova: 0 campanhas · dois caminhos (criar a sua mesa · entrar por convite) + importar', '[Criar minha primeira campanha] (48, primário) · [Tenho um convite] (48, secundário)'],
   focus: ['h1 (tabindex=-1) recebe foco ao abrir', 'Criar minha primeira campanha', 'Tenho um convite (aria-expanded=false, aria-controls=convite-colar)', 'Importar campanha', 'Sua conta · Sair'],
   beh: [
-    'Seção (não diálogo): o cartão de onboarding vive em /campanhas quando a conta tem 0 campanhas. Título da aba: «Minhas campanhas · Mestral».',
+    'Seção (não diálogo): o cartão de onboarding vive em /campanhas quando a conta tem 0 campanhas. Título da aba: «Minhas campanhas · Mestral RPG».',
     '[Criar minha primeira campanha] → abre o diálogo «Criar campanha» (E15): título «Criar campanha», texto «Só o nome basta. A campanha nasce D&D 5e 2024, ativa, com você como mestre dela.», campo «Nome da campanha» (maxLength=120) com foco, [Cancelar] e [Criar campanha]. Nenhum POST antes de submeter; dois toques = 1 campanha; Esc/[Cancelar] fecham e devolvem o foco. Vazio → «Dê um nome à campanha.»; offline → «Criar campanha precisa de conexão.»; 5xx → «Não foi possível criar agora. Tente de novo em instantes.».',
     '[Tenho um convite] → aria-expanded=true, painel #convite-colar visível logo abaixo, foco no campo «Cole o link do convite»; segundo toque ou Esc → fecha e devolve o foco ao botão (LN-04). Sem role=dialog/aria-modal.',
     'Criar (201) → /c/:id/mesa como mestre daquela campanha, com o cartão «Próximo passo»; toast «Campanha criada: {nome}»; em /campanhas o cartão mostra meta «Mestre · D&D 5e 2024…». /api/auth/me não ganha papel global (LA-20/LA-26).',

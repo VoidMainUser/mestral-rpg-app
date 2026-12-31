@@ -2350,7 +2350,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 <header class="ds-topo" id="topo">
   <p class="ds-kicker">Mestral RPG · Reconstrução UI-driven · Fase A (UX) · Card A5</p>
   <h1>Direção visual <em>«Vela e tinta»</em> — design system</h1>
-  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. <b>O escuro é o padrão</b>; o <b>tema claro</b> («papel ao sol») é opção do dispositivo e usa <b>os mesmos tokens</b>, sobrescritos em <code>[data-tema="claro"]</code> — ADR-0009. Aqui estão os <b><span data-total-tokens>121</span> tokens</b>, os <b><span data-total-componentes>64</span> componentes com todos os estados</b>, o <b>contraste AA medido nos dois temas</b>, os <b>alvos ≥ 44 px</b>, os <b>9 componentes do Auth v2</b> (C24–C32: cartão de auth, botão Google, campo de senha com revelar, requisitos, alerta, banner de status, botão-link, «enviando» e divisor) os <b>9 da exclusão de conta</b> (C33–C41: moldura de conta, zona de perigo, consequências, cartão de mesa, linha «Falta», confirmar, diálogo fora do fluxo, tela final e deltas) e os <b>9 do convite por e-mail</b> (C42–C50: moldura da aba Convites, formulário de convidar, «Convite enviado» uniforme, seção/lista, linha com status, confirmação inline de revogar, cartão de dados da prévia, aviso de sessão e tela «não vale mais»), os <b>7 da landing</b> (C51 tela/cabeçalho, C52 herói com os CTAs 48, C54 blocos de valor, C55 fecho, C56 rodapé, C57 faixa de estado e C58 boot — C53 seção/prova retirado, LA-10) os <b>7 de Sua conta e membros</b> (C59 seção «Sua conta» com e-mail somente leitura, C60 selo de papel «Mestre/Jogador», C61 linha de membro, C62 confirmação inline de membro + checkbox, C63 bloco «Sair da mesa/campanha», C64 aviso de sessão expirada e C65 cartão OG 1200×630) que o frontend e os mockups (A6) vão consumir. moldura da aba Convites, formulário de convidar, «Convite enviado» uniforme, seção/lista, linha com status, confirmação inline de revogar, cartão de dados da prévia, aviso de sessão e tela «não vale mais») que o frontend e os mockups (A6) vão consumir.</p>
+  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. <b>O escuro é o padrão</b>; o <b>tema claro</b> («papel ao sol») é opção do dispositivo e usa <b>os mesmos tokens</b>, sobrescritos em <code>[data-tema="claro"]</code> — ADR-0009. Aqui estão os <b><span data-total-tokens>121</span> tokens</b>, os <b><span data-total-componentes>64</span> componentes com todos os estados</b>, o <b>contraste AA medido nos dois temas</b>, os <b>alvos ≥ 44 px</b>, os <b>9 componentes do Auth v2</b> (C24–C32: cartão de auth, botão Google, campo de senha com revelar, requisitos, alerta, banner de status, botão-link, «enviando» e divisor) os <b>9 da exclusão de conta</b> (C33–C41: moldura de conta, zona de perigo, consequências, cartão de mesa, linha «Falta», confirmar, diálogo fora do fluxo, tela final e deltas) e os <b>9 do convite por e-mail</b> (C42–C50: moldura da aba Convites, formulário de convidar, «Convite enviado» uniforme, seção/lista, linha com status, confirmação inline de revogar, cartão de dados da prévia, aviso de sessão e tela «não vale mais»), os <b>7 da landing</b> (C51 tela/cabeçalho, C52 herói com os CTAs 48, C54 blocos de valor, C55 fecho, C56 rodapé, C57 faixa de estado e C58 boot — C53 seção/prova retirado, LA-10) os <b>7 de Sua conta e membros</b> (C59 seção «Sua conta» com e-mail somente leitura, C60 selo de papel «Mestre/Jogador», C61 linha de membro, C62 confirmação inline de membro + checkbox, C63 bloco «Sair da mesa/campanha», C64 aviso de sessão expirada e C65 cartão OG 1200×630) que o frontend e os mockups (A6) vão consumir.</p>
 
   <div class="ds-nota">
     <div>
@@ -2366,7 +2366,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
         <li><a href="#contraste">Contraste AA</a> — razões <b>medidas no navegador</b>.</li>
         <li><a href="#alvos">Alvos</a> — medidas reais dos componentes (≥ 44 px).</li>
         <li><a href="#componentes">Componentes</a> — 64 fichas com estados + anatomia (C22 = controle de tema; C23 = marca e splash; C24–C32 = Auth v2; C33–C41 = exclusão de conta; C42–C50 = convite por e-mail; C51–C58 = landing, com C53 retirado — LA-10; C59–C65 = Sua conta e membros — M2).</li>
-        <li><a href="#tema">Tema claro</a> — tokens em 2.11, contraste nos dois temas em 3 e o C22/C23 em 5.</li>
+        <li><a href="#tema-claro">Tema claro</a> — tokens em 2.11, contraste nos dois temas em 3 e o C22/C23 em 5.</li>
       </ul>
     </div>
     <div>
@@ -4946,7 +4946,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
   &lt;/main&gt;
 &lt;/div&gt;</code></pre></div>
       <div><h4>ARIA</h4><ul>
-        <li><code>&lt;html lang="pt-BR"&gt;</code>; o <code>title</code> da rota muda por tela («Entrar · Mestral», …).</li>
+        <li><code>&lt;html lang="pt-BR"&gt;</code>; o <code>title</code> da rota muda por tela e usa o sufixo único « · Mestral RPG» («Entrar · Mestral RPG», …).</li>
         <li>Marca = <code>a[aria-label="Mestral — início"]</code> com o nome visível; tema = <code>button[aria-label="Tema: claro"|"Tema: escuro"]</code>.</li>
         <li>O <code>h1</code> tem <code>tabindex="-1"</code> e recebe <code>focus({preventScroll:true})</code> ao abrir a rota; <code>.ms-auth__titulo:focus-visible{outline:none}</code> (destino de foco, não controle).</li>
         <li><code>@container (min-width:720px)</code> troca a moldura; <b>nunca</b> <code>@media</code> (quadro de mockup tem largura própria).</li>
@@ -5610,7 +5610,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
         <li>O <code>h1</code> tem <code>tabindex="-1"</code> e recebe <code>focus({preventScroll:true})</code> ao abrir a rota nas 3 telas; o título não tem anel (destino de foco, não controle).</li>
       </ul></div>
       <div><h4>Foco e teclado</h4><ul>
-        <li>Ordem em SC-01: <code>h1</code> → marca → tema → [Trocar senha] → [Minhas campanhas] → [Excluir minha conta] → links do rodapé. DOM = visual.</li>
+        <li>Ordem em SC-01 — hoje a tela canônica de <code>/conta</code> é <b>CM-01</b> (M3; C59–C64), que amplia este C33: <code>h1</code> → marca → tema → [← Minhas campanhas] → [Trocar senha]/[Definir senha] → [Sair] → [Excluir minha conta] → links do rodapé. O aviso SC-02 e o pós-exclusão SC-03 seguem com a moldura deste C33. DOM = visual.</li>
         <li>@container (min-width:720px) sobre <code>.ms-auth</code> troca a moldura; nunca @media em quadro de catálogo.</li>
         <li>Alvos: avatar 48×48 (decorativo), botões 48, botão-link 44, seções sem controles.</li>
       </ul></div>
@@ -7818,7 +7818,7 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
         <h3 class="ms-memb-conf__titulo" id="c62-tra-1">Transferir mestre para Marina Costa?</h3>
         <p class="ms-memb-conf__texto">Marina Costa passa a ser o mestre desta mesa e ganha as ações de mestre: convidar, remover e ajustes.</p>
         <p class="ms-memb-conf__texto">Você passa a ser jogador e continua na mesa. Seus personagens continuam seus.</p>
-        <label class="ms-conf-check" for="chk-sair-c62" data-medir="c62-checkbox-sair"><input type="checkbox" class="ms-conf-check__entrada" id="chk-sair-c62" name="sairDepois"><span class="ms-conf-check__marca" aria-hidden="true"></span><span class="ms-conf-check__texto">Sair da mesa depois de transferir<small>Seus personagens e as suas mensagens ficam na mesa.</small></span></label>
+        <label class="ms-conf-check" for="chk-sair-c62" data-medir="c62-checkbox-sair"><input type="checkbox" class="ms-conf-check__entrada" id="chk-sair-c62" name="sairDepois" aria-describedby="ajuda-sair-c62"><span class="ms-conf-check__marca" aria-hidden="true"></span><span class="ms-conf-check__texto">Sair da mesa depois de transferir<small id="ajuda-sair-c62">Seus personagens e as suas mensagens ficam na mesa.</small></span></label>
         <div class="ms-memb-conf__acoes">
           <button type="button" class="ms-btn ms-btn--secundario" data-acao="cancelar" data-medir="c62-cancelar-transferir">Cancelar</button>
           <button type="button" class="ms-btn ms-btn--primario ms-btn--48" data-acao="confirmar-transferir" data-medir="c62-transferir-mestre">Transferir mestre</button>
@@ -7833,7 +7833,7 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
         <h3 class="ms-memb-conf__titulo" id="c62-tra-2">Transferir mestre para Marina Costa?</h3>
         <p class="ms-memb-conf__texto">Marina Costa passa a ser o mestre desta mesa e ganha as ações de mestre: convidar, remover e ajustes.</p>
         <p class="ms-memb-conf__texto">Você passa a ser jogador e continua na mesa. Seus personagens continuam seus.</p>
-        <label class="ms-conf-check" for="chk-sair-c62-c"><input type="checkbox" class="ms-conf-check__entrada" id="chk-sair-c62-c" name="sairDepois" checked><span class="ms-conf-check__marca" aria-hidden="true"></span><span class="ms-conf-check__texto">Sair da mesa depois de transferir<small>Seus personagens e as suas mensagens ficam na mesa.</small></span></label>
+        <label class="ms-conf-check" for="chk-sair-c62-c"><input type="checkbox" class="ms-conf-check__entrada" id="chk-sair-c62-c" name="sairDepois" aria-describedby="ajuda-sair-c62-c" checked><span class="ms-conf-check__marca" aria-hidden="true"></span><span class="ms-conf-check__texto">Sair da mesa depois de transferir<small id="ajuda-sair-c62-c">Seus personagens e as suas mensagens ficam na mesa.</small></span></label>
         <div class="ms-memb-conf__acoes">
           <button type="button" class="ms-btn ms-btn--secundario" data-acao="cancelar">Cancelar</button>
           <button type="button" class="ms-btn ms-btn--primario ms-btn--48" data-acao="confirmar-transferir">Transferir mestre</button>

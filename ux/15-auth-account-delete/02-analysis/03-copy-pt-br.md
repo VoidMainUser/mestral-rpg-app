@@ -18,7 +18,7 @@
 
 | Elemento | Texto |
 |---|---|
-| `title` (aba) | «Sua conta · Mestral» |
+| `title` (aba) | «Sua conta · Mestral RPG» |
 | kicker | «Sua conta» |
 | `h1` | **Sua conta** |
 | Identidade | (cartão da conta existente: avatar + `{nome}` + `{e-mail}`) |
@@ -38,7 +38,7 @@
 
 | Elemento | Texto |
 |---|---|
-| `title` | «Excluir minha conta · Mestral» |
+| `title` | «Excluir minha conta · Mestral RPG» |
 | kicker | «Sua conta · {nome}» |
 | `h1` | **Excluir minha conta** |
 | Intro (logo abaixo do `h1`) | «Apaga a sua conta e o que é seu. **Não tem volta.** Veja com calma o que acontece antes de confirmar.» |
@@ -119,7 +119,7 @@
 
 | Elemento | Texto |
 |---|---|
-| `title` | «Conta excluída · Mestral» |
+| `title` | «Conta excluída · Mestral RPG» |
 | kicker | «Mestral» |
 | `h1` | **Sua conta foi excluída** |
 | Corpo 1 | «Apagamos sua conta e o que era seu. Você saiu de todas as mesas e de todos os aparelhos.» |

@@ -127,7 +127,7 @@
 | **Carregando** | `Conferindo o convite…` (esqueleto do cartão, `aria-busy="true"`) |
 | **Offline** | título `O convite precisa de conexão para ser conferido` · corpo `O convite não fica guardado no aparelho. Conecte-se e abra o link de novo.` · `[Tentar de novo]` |
 | **5xx** | título `Não consegui conferir o convite agora` · corpo `Tente de novo em instantes.` · `[Tentar de novo]` |
-| `<title>` | `Convite · Mestral` |
+| `<title>` | `Convite · Mestral RPG` |
 
 ## 5 · IV-E1 · Texto do e-mail de convite (o copy conta)
 

@@ -1,7 +1,7 @@
 # 02 · Jornadas — o roteiro de uma noite de jogo (Card A2)
 
-- **Missão:** Fase A (UX) da reconstrução UI-driven do Mestral RPG. Este documento desdobra as personas e os princípios de `01-pesquisa.md` em passos, cliques e estados para as 16 jornadas críticas.
-- **Data:** 2026-12-29.
+- **Missão:** Fase A (UX) da reconstrução UI-driven do Mestral RPG. Este documento desdobra as personas e os princípios de `01-pesquisa.md` em passos, cliques e estados para as 21 jornadas críticas (16 originais + J17–J21 do passe X).
+- **Data:** 2026-12-29 · **Passe X (consistência global, 2026-12-30):** J01, J02, J15 e J16 reescritas e jornadas novas J17–J21 (Google/login e sessão expirada, convite por e-mail no lado do mestre, aceite com conta existente, excluir a própria conta, Sua conta) — alinhadas às decisões da Fase B (auth v2, convite por e-mail, exclusão de conta, landing/papéis por campanha, Sua conta e Membros).
 - **Base de comportamento:** `ux\00-inventario-funcional.md` (verificado no servidor do original) + docs permitidas (`docs\fichas.md`, `docs\combate.md`, `docs\catalogo-mesa.md`, `docs\pwa.md`, `docs\exportacao.md`). Nada do `web\` do original, de `docs\plano\`, `docs\investigacao\` ou de material de design anterior foi consultado.
 - **Convenção de evidência:** `[V]` + `00 §x` = comportamento verificado no inventário; `docs/<arq>` = documento permitido; **[D]** = decisão de design desta reconstrução (proposta, não comportamento verificado); **[NV]** = não verificável.
 
@@ -36,22 +36,24 @@
 
 | Momento | O que a mesa está fazendo | Jornadas |
 |---|---|---|
-| **Antes** | o mestre prepara (na primeira vez: conta, campanha, convite, ficha); NPC e regra à mão | J01 · J03 · J14 |
-| **Chegada** | cada jogador abre o link, entra e abre a ficha | J02 |
+| **Antes** | a porta é a **landing `/`** → **Criar conta** → `/campanhas` vazia → «Criar minha primeira campanha» (vira mestre dela) → convite por e-mail → ficha; NPC e regra à mão | J01 · J03 · J14 |
+| **Chegada** | cada jogador abre o link do **e-mail** do convite, cria a conta (ou entra com a que já tem / Google) e abre a ficha | J02 · J18 · J19 |
 | **Ao vivo** | rolagem rápida com CD; sussurro e handout; rolagem da ficha; PV, cura e descanso | J04 · J05 · J06 · J07 · J14 |
 | **Combate** | começar das fichas; turno, condição, dano, encerrar | J08 · J09 |
 | **Fim da noite** | sessão registrada; notas; crônica; o que ficou para a próxima | J10 |
 | **Depois** | backup/restauração da campanha | J11 |
 | **Se a rede cair** | leitura do que já carregou; fila; reconexão sem buraco | J12 |
 | **Uma vez** | instalar o app e aceitar atualização | J13 |
-| **Manutenção** | destravar a senha de um jogador; arquivar, remover membro, excluir | J15 · J16 |
+| **Se a senha some** | «Esqueci minha senha» → link do e-mail → redefinir (não há código do mestre) | J15 |
+| **Conta** | entrar com senha ou Google; Sua conta (e-mail em texto, definir/trocar senha, sair); excluir a própria conta | J17 · J20 · J21 |
+| **Manutenção** | arquivar, remover membro, transferir mestre, sair, excluir a campanha | J16 |
 
 ## Índice das jornadas
 
 | # | Jornada | Ator | Recorrência | Base |
 |---|---|---|---|---|
-| J01 | Primeiro uso do mestre — do zero à primeira ficha | Mestre | 1ª vez | 00 §2.1–2.3, §7.3 |
-| J02 | Jogador entra pelo convite e abre a ficha | Visitante → Jogador | 1ª vez | 00 §2.3, §2.5–2.6 |
+| J01 | Primeiro uso — da landing à primeira mesa (cadastro → `/campanhas` vazia → criar a 1ª campanha) | Visitante → Mestre da campanha | 1ª vez | 00 §2.1–2.3, §7.3; H1/H2/H3 |
+| J02 | Jogador entra pelo convite por e-mail e abre a ficha (conta nova) | Visitante → Jogador | 1ª vez | 00 §2.3, §2.5–2.6; G1/G2 |
 | J03 | O NPC do catálogo vai para a mesa | Mestre | preparação | 00 §5.4–5.5 |
 | J04 | Rolagem rápida com CD | Todos | ao vivo (muitas) | 00 §5.2 |
 | J05 | Sussurro e handout | Mestre ↔ Jogador | ao vivo | 00 §1.2, §2.9–2.10 |
@@ -64,117 +66,129 @@
 | J12 | Queda de rede — leitura offline, fila, reconexão | Todos | imprevisto | 00 §5.8; docs/pwa.md |
 | J13 | Instalar o PWA e atualizar | Todos | 1ª vez + raro | 00 §5.8 |
 | J14 | Consulta rápida de regra no catálogo | Todos | ao vivo / preparação | 00 §5.4 |
-| J15 | Redefinir senha sem e-mail | Mestre + Jogador | quando a senha some | 00 §2.17 |
-| J16 | Administrar a campanha — arquivar, remover, excluir | Mestre | manutenção | 00 §2.2 |
+| J15 | Recuperar a senha pelo link do e-mail («esqueci → link → redefinir») | Qualquer com conta | quando a senha some | U1 (AV-04/05/07) |
+| J16 | Administrar a campanha — arquivar, remover membro, transferir mestre, sair, excluir | Mestre (e Jogador para sair) | manutenção | 00 §2.2; M1/M2 (AC-272…AC-290) |
+| J17 | Entrar na mesa — e-mail e senha ou Google; sessão expirada | Qualquer com conta | todo dia | U1/U2 (AV-01); M1 (CM-05) |
+| J18 | Convite por e-mail — convidar, status, reenviar, revogar | Mestre | por convite | G1/G2 (AC-179…AC-194) |
+| J19 | Aceite de quem já tem conta (ou já é membro) | Conta existente | por convite | G1/G2 (AC-199…AC-201) |
+| J20 | Excluir a própria conta | Qualquer com conta | raro | E1/E2 (AC-143…AC-178) |
+| J21 | Sua conta — e-mail, como entra, definir/trocar senha, sair | Qualquer com conta | raro | M1/M2 (AC-253…AC-271) |
 
 ---
 
-### J01 · Primeiro uso do mestre — do zero à primeira ficha
+### J01 · Primeiro uso — da landing à primeira mesa (cadastro → `/campanhas` vazia → criar a 1ª campanha)
+
+> **Reescrita no passe X (2026-12-30).** O «setup do primeiro mestre» (`/setup`, `/primeiro-acesso`) foi **aposentado** (H1/H2/H3; LA-30…LA-32): a primeira conta de uma instância vazia nasce no **cadastro comum** e **não é mestre de nada**; o papel `gm` nasce no `POST /api/campanhas`. O caminho antigo (J01 «Sua mesa começa aqui» → «Criar conta de mestre» → link de convite copiável) não existe mais.
 
 | | |
 |---|---|
-| **Ator** | Mestre, primeiro acesso (ainda não existe conta) |
-| **Objetivo** | Ter a mesa pronta para a noite: conta, campanha, link de convite e primeira ficha jogável |
-| **Pré-condição** | Servidor com 0 usuários (`GET /api/auth/status` → `setupRequired: true`) [V 00 §2.1]. Em mãos: e-mail, nome (2–80), senha (10–200) |
-| **Base verificada** | 00 §2.1, §2.2, §2.3, §2.5, §5.1, §7.3; `docs/fichas.md` |
+| **Ator** | Visitante sem conta (vai virar mestre **de uma campanha** — não de um «papel») |
+| **Objetivo** | Ter a mesa pronta para a noite: conta, campanha, convite por e-mail e primeira ficha jogável |
+| **Pré-condição** | Sem sessão, com rede. Pode haver 0 contas ou mil — a entrada é a mesma: `/`. Em mãos: nome (2–80), e-mail, senha (10–200) |
+| **Base verificada** | `ux\19-landing\` (H1), `ux\20-landing-ui\` (H2), `ux\13-auth-ux\` (U1) e `ux\03` §1.7/§7 — decisões da Fase B (2026-12-30) |
 
 **Passos**
 
-1. **Vê:** a entrada em estado de primeiro acesso — título "Sua mesa começa aqui", campos **Seu nome**, **E-mail**, **Senha** (com a regra à vista: "pelo menos 10 caracteres") e uma única ação **Criar conta de mestre**. Uma linha de ajuda explica que esta conta é o mestre da mesa [D].
-   **Faz:** preenche e toca.
-   **Retorno:** a sessão abre na hora (cookie) e a tela seguinte é a lista de campanhas.
-   *Estados:* **carregando** — esqueleto dos campos enquanto o status responde; **erro** — validação local no campo (nome 2–80; senha 10–200) antes de enviar; `409 setup_closed` → a tela vira "Entrar" e explica "A mesa já está configurada — entre com a sua conta"; **offline** — "Para configurar a mesa, conecte-se à internet".
+1. **Vê:** `/` deslogado — a **landing** (L-01): `h1` «Mestral RPG», 1 frase de apoio, **[Criar conta]** (primário, 48) e **[Entrar]** (secundário, 48) na dobra, 4 blocos «O que tem na mesa», fecho, rodapé legal (Licença e créditos · Privacidade · Termos) e, em texto, a linha do convite («Recebeu um convite? Abra o link que chegou no seu e-mail.»). **Sem** campo, **sem** prova ilustrativa (`<figure>`/`<img>` — LA-10) e **sem** redirecionar para login/setup.
+   **Faz:** toca **Criar conta**.
+   *Estados:* **carregando** — não há: a landing é estática (o boot com sessão guardada mostra o esqueleto de boot, LN-02); **erro** — `/api/auth/status` ou `/me` com `5xx`/offline sem sessão → a landing continua e entra a faixa `role=status` «Não consegui falar com o servidor agora. Tente de novo em instantes.» + **[Tentar de novo]** (boot > 10 s vira o mesmo estado — LA-15); **offline** — faixa «Você está sem conexão. Esta página abre offline; criar conta e entrar precisam de internet.»; os CTAs seguem clicáveis e levam ao «precisa de conexão» de cada tela.
 
-2. **Vê:** o estado vazio de campanhas — "Sua mesa ainda não tem campanhas", uma frase ("Crie a primeira para começar") e a ação **Criar campanha**.
-   **Faz:** toca; o formulário tem **só** o **Nome da campanha** (1–120) e **Criar**.
-   **Retorno:** a campanha nasce com você como **Mestre** e é aberta.
-   *Estados:* **erro** — nome vazio → "Dê um nome à campanha"; **carregando** — botão em "Criando…" desabilitado (1 toque = 1 envio; `requestId` gerado uma vez para o retry não duplicar).
+2. **Faz:** preenche **Seu nome**, **E-mail** e **Senha** (regra à vista: «Pelo menos 10 caracteres. Pode ser uma frase.», com [Mostrar]) e toca **[Criar conta]** (AV-02). **Vê:** «Verifique seu e-mail» (AV-03) — link válido por **24 h**, [Reenviar link] (cooldown 30 s), [Trocar e-mail], [Já tenho conta — entrar]. A resposta é **uniforme** com ou sem conta (não denuncia e-mail existente). No mesmo cartão existe **[Continuar com o Google]** (entra pelo Google e cria a conta na hora — ver J17), depois do formulário.
+   **Retorno:** o e-mail chega em ~1 min; o botão **[Abrir o link do e-mail]** (só no protótipo) simula o clique.
+   *Estados:* **erro** — validação local nos 3 campos com foco no 1º inválido; `429` → «Muitas tentativas. Aguarde N s e tente de novo.»; `5xx`/rede → «Não consegui criar sua conta agora. Tente de novo em instantes.»; **offline** — «Criar conta precisa de conexão. Tente de novo quando o sinal voltar.»; **carregando** — «Criando conta…» (botão desabilitado).
 
-3. **Vê:** a campanha recém-criada com o cartão de primeiro uso: "A mesa está de pé. Próximo passo: convide seus jogadores." + **Gerar link de convite**.
-   **Faz:** toca. O convite nasce com validade padrão de 72 h ("mudar validade" é opção, 1–168 h — segundo nível).
-   **Retorno:** o cartão mostra o **link completo** com **Copiar** e o aviso em destaque: **"Este link aparece uma só vez aqui — copie agora."** O token só é devolvido na criação; um retry devolve `token: null` [V 00 §2.3]. A lista de convites mostra criado, expira em, foi usado e **Revogar**.
-   *Estados:* **erro** — 429 → "Espere alguns segundos e tente de novo"; **offline** — "Criar convite precisa de conexão"; **vazio** — nenhum convite ainda → só a ação.
+3. **Faz:** abre o link do e-mail → `/confirmar-email?token=…` (AV-06). **Retorno:** «E-mail confirmado» + [Continuar] → sessão aberta → **`/campanhas` vazia (L-02)**. A conta nasceu **sem papel**: `GET /api/auth/me` não tem papel; nada na tela diz «mestre» ou «jogador» ainda.
+   *Estados:* **erro** — link expirado/usado → «Não deu para confirmar este e-mail» + [Pedir outro link] / [Já tenho conta — entrar]; sem token → «Link incompleto»; **offline** — «Confirmar e-mail precisa de conexão.».
 
-4. **Faz:** toca **Criar personagem**. **Vê:** o template de personagem (feature nova pedida pelo dono — não existe rota de template; o app monta a ficha e grava pelas rotas normais [V 00 §7.4]):
-   - **Nome do personagem** (1–80) — primeiro campo;
-   - **Classe** — 12, com dado de vida e "escolher N perícias";
-   - **Espécie** — 9; se existir **subespécie** para a espécie, ela aparece em seguida (24 no total);
-   - **Antecedente** — 4 (com o talento de origem);
-   - **Perícias da classe** — escolher exatamente `N` (N = o `choose` da classe: 1 a 4).
-   **Atributos, equipamento e magias vêm preenchidos com padrão sensato** (10 + bônus de antecedente; primeiro conjunto de equipamento; truques e magias de nível 1 para conjuradores) e ficam editáveis depois — não ocupam o caminho básico [V 00 §7.3, passo 11].
-   *Estados:* **carregando** — esqueleto das listas (vêm do catálogo, que exige sessão); **erro** — "Escolha exatamente N perícias" / "Escolha uma classe"; `503 catalog_unavailable` → "Não consegui carregar as classes agora — tentar de novo"; **offline** — o template precisa de conexão (o catálogo não é cacheado [V 00 §5.8]).
+4. **Vê:** `/campanhas` **vazia** (L-02) — cartão «Nenhuma campanha ainda» + os **dois caminhos**: **[Criar minha primeira campanha]** (primário, 48) e **[Tenho um convite]** (secundário, 48, expande o painel **L-03** «Cole o link do convite»); em terceiro nível, Importar campanha; o cartão da conta (nome · e-mail · [Sua conta] · [Sair]).
+   **Faz:** toca **Criar minha primeira campanha**.
+   *Estados:* **vazio** — é o próprio L-02; **erro** — refetch da lista falhou: «Não consegui carregar suas campanhas» + [Tentar de novo], o resto do hub fica; **carregando** — esqueleto de 3 cartões `aria-busy`; **offline** — última lista guardada com selo `--cache`, criar/importar dizem «precisa de conexão».
 
-5. **Faz:** toca **Salvar personagem** → "Salvando…". O app executa `POST /api/campaigns/:id/characters {name}` → `PUT /api/characters/:id/sheet {sheet}` e, como a ficha nova nasce com 8 PV [V 00 §7.3 passo 9], lê `derived.hp.max` e faz um segundo `PUT` gravando `hp.current = max`.
-   **Retorno:** abre a ficha salva com o que o **servidor** derivou — "**Lira** · Guerreira 1 · PV 12/12 · CA 16 · Iniciativa +2" e o selo de origem (`Calculado`/`Manual`).
-   *Estados:* **erro** — `400 invalid_input` com `issues` em PT-BR → o campo apontado é focado e marcado (`aria-invalid`); `409 conflict` não deve acontecer (ninguém mais editando) — se acontecer, "recarregar ficha"; **carregando** — esqueleto da ficha até os derivados chegarem.
+5. **Faz:** digita só o **Nome da campanha** (1–120) e toca **Criar** → `POST /api/campanhas`. **Retorno:** `201` — a campanha nasce com você como **mestre (`gm`) dela** (o **único** ato que «faz alguém mestre»), e o app abre **`/c/:id/mesa`**. É a primeira vez que a palavra «Mestre» aparece na sua conta — no cabeçalho daquela campanha, não na conta.
+   *Estados:* **erro** — nome vazio → «Dê um nome à campanha» inline + foco; `429`; `5xx` → «Não consegui criar a campanha agora. Nada foi criado…»; **carregando** — botão «Criando…» desabilitado (1 toque = 1 envio, `requestId` estável); **offline** — «Criar campanha precisa de conexão»; **vazio** — sem outro.
 
-6. **Fim do primeiro uso:** a ajuda aparece **no lugar** (não em modal): três apontamentos — "A Mesa é onde a noite acontece", "Sua ficha é aqui", "Rolar fica no compositor da Mesa". Botão **Entendi** (dispensar) e um **?** permanente para reabrir [D — direção do dono]. A mesa está pronta: campanha, link e ficha.
+6. **Vê:** a Mesa nova com o cartão **«Próximo passo»** (camada A da ajuda): 1 «Convide seus jogadores» → **[Convidar jogadores]**; 2 «Crie a primeira ficha» → **[Criar personagem]**; 3 «Role o primeiro d20» → realça o **Rolar**.
+   **Faz:** toca **[Convidar jogadores]** → `/c/:id/campanha/convites` (IV-01) com o campo **E-mail do jogador** focado. Digita o e-mail, vê «Mais opções» (Validade 1/3/7 dias, padrão 7) e toca **[Enviar convite]**.
+   **Retorno:** `201` → estado **uniforme** «Convite enviado para {email}. A pessoa recebe um e-mail com o link para entrar na mesa. O convite vale até {data}.» (mesmo texto e altura com ou sem conta no e-mail) + **[Enviar outro convite]** + a linha **Pendente** no topo da lista. **Não existe link na tela do mestre** — só o e-mail (DI-01); o link canônico no e-mail é `https://mestral-rpg.com.br/convite/<token>`.
+   *Estados:* **erro** — e-mail vazio/inválido → inline + foco; duplicado (mesmo e-mail pendente) → «Este e-mail já tem um convite pendente — ele está na lista abaixo.» + foco em [Reenviar]; provedor falhou → `201 {emailSent:false}` + `role=alert` «Convite criado, mas o e-mail não saiu» + [Reenviar]; `429` → «Muitos convites seguidos. Aguarde N s e tente de novo.»; `5xx` → «Não foi possível enviar o convite agora. Nenhum convite foi criado.»; **offline** — «Enviar convite precisa de conexão» (lista guardada com selo, ações `disabled`); **vazio** — «Nenhum convite ainda».
 
-**Cliques/taps:** ≈ 12–15 (7 fixos: Criar conta · Criar campanha · Criar · Gerar link · Copiar · Criar personagem · Salvar; + 5–8 escolhas do template: classe, espécie, subespécie 0–1, antecedente, N perícias).
+7. **Faz:** toca **Criar personagem** (cartão «Próximo passo», passo 2). **Vê:** o template de personagem (F6) — **Nome do personagem** (1–80), **Classe** (12, com dado de vida e «escolher N perícias»), **Espécie** (9; subespécie 24 quando existir), **Antecedente** (4) e **Perícias da classe** (exatamente N). Atributos, equipamento e magias vêm com padrão sensato e ficam editáveis depois [V 00 §7.3].
+   *Estados:* **erro** — «Escolha exatamente N perícias» / «Escolha uma classe»; `503 catalog_unavailable` → «Não consegui carregar as classes agora — tentar de novo»; **offline** — o template precisa de conexão (o catálogo não é cacheado); **carregando** — esqueleto das listas.
 
-**Retorno imediato:** conta → lista de campanhas na mesma navegação; campanha → aberta, você como Mestre; convite → link na tela com "Copiado"; ficha → PV/CA/iniciativa vindos do servidor.
+8. **Faz:** **Salvar personagem** → `POST /api/campanhas/:id/characters {name}` → `PUT /api/characters/:id/sheet` → segundo `PUT` com `hp.current = derived.hp.max` (a ficha nasce com 8 PV) [V 00 §7.3]. **Retorno:** a ficha abre com o que o **servidor** derivou — «**Lira** · Guerreira 1 · PV 12/12 · CA 16 · Iniciativa +2» e o selo de origem.
+   *Estados:* **erro** — `400 invalid_input` com `issues` em PT-BR → campo focado e `aria-invalid`; `409 conflict` → «recarregar ficha»; **carregando** — esqueleto da ficha.
 
-**Fim:** o mestre tem campanha, link e uma ficha jogável; o cartão de primeiro uso sumiu.
+9. **Fim do primeiro uso:** a ajuda aparece **no lugar** (não em modal): apontamento da aba («Rolar e conversar ficam aqui embaixo…») + cartão «Próximo passo» (passo 3 «Role o primeiro d20», que some ao rolar) + **?** permanente para reabrir. A mesa está pronta: campanha, convite por e-mail e ficha.
+
+**Cliques/taps:** ≈ 11–14 (Criar conta · (link do e-mail) · Criar minha primeira campanha · Criar campanha · Convidar jogadores · Enviar convite · Criar personagem · Salvar + 5–8 escolhas do template).
+
+**Retorno imediato:** landing → cadastro → `#/campanhas` vazia → 1ª campanha aberta na Mesa (você como **Mestre daquela** campanha); convite → «Convite enviado» uniforme + linha Pendente; ficha → derivados do servidor.
+
+**Fim:** você tem uma conta **sem papel**, uma campanha em que é **mestre**, um convite pendente por e-mail e uma ficha jogável; o cartão «Próximo passo» some ao concluir os 3 passos.
 
 **Becos a evitar:**
-- mostrar **login** quando `setupRequired` é verdadeiro (não existe conta ainda) — ou **setup** quando já existe;
-- pedir para "entrar de novo" depois do setup (o cookie já está lá);
-- esconder o link do convite atrás de "regerar": o token aparece **uma vez** — o aviso tem que estar na cara e copiar deve ser 1 toque;
-- tutorial em modal bloqueante de 8 slides: a ajuda é no lugar, dispensável e reabrível;
-- template com a ficha inteira no caminho básico (atributos, inventário, magias, ajustes) — isso é "Avançado";
-- gravar a ficha com PV 8 quando o PV máximo é maior (o servidor nasce com 8);
-- prometer subclasse no nível 1 (subclasse só a partir do nível 3 [V 00 §7.4]) ou tradução do SRD (espécies/antecedentes vêm em inglês; rótulo PT-BR só para perícias/condições);
-- 429 durante o template: o salvamento tem limite de escrita — mostrar espera; não repetir o POST sem `requestId`.
+- dizer «conta de mestre» ou «você é mestre» antes de existir uma campanha (o papel nasce no `POST /api/campanhas` — §1.7 do `ux\03`);
+- mandar o deslogado para `/entrar` ou `/setup` — o deslogado em `/` vê a **landing**; `/setup` e `/primeiro-acesso` só redirecionam (0 contas → `/criar-conta`; ≥ 1 → `/entrar`);
+- esconder o convite do primeiro uso atrás de «Criar campanha»: na Mesa nova o passo 1 é **convite por e-mail**, não um link para copiar;
+- mostrar «Gerar link»/«Copiar link»/token na tela do GM — o convite é **por e-mail** (IV-01; AC-179);
+- prometer que o e-mail tem conta (a resposta é uniforme para e-mail novo, existente e já membro);
+- indicar no e-mail do convite que «a pessoa precisa criar conta» (quem já tem conta entra pelo link, J19);
+- tutorial em modal bloqueante: a ajuda é no lugar, dispensável e reabrível;
+- template com a ficha inteira no caminho básico;
+- gravar a ficha com PV 8 quando o máximo é maior;
+- prometer subclasse no nível 1 (só a partir do nível 3 [V 00 §7.4]);
+- 429 durante o template: o salvamento tem limite de escrita — mostrar espera e não repetir o POST sem `requestId`.
 
-**Estados desta jornada:** **vazio** — lista de campanhas ensina a criar; **carregando** — esqueleto no status, no formulário e nas listas do template; **erro** — 409 setup_closed, 400 com `issues`, 429, 503 catálogo; **offline** — setup, convite e template exigem rede; o que já foi salvo continua legível.
+**Estados desta jornada:** **vazio** — `/campanhas` vazia (L-02) com os dois caminhos; **carregando** — esqueleto do hub, do formulário, das listas do template e da ficha; **erro** — validações inline, 409 do link, 429, 503 do catálogo, provedor de e-mail falhou; **offline** — criar conta, criar campanha, convitar e o template precisam de rede; o que já foi salvo continua legível.
 
 ---
 
-### J02 · Jogador entra pelo convite e abre a ficha
+### J02 · Jogador entra pelo convite **por e-mail** e abre a ficha (conta nova)
+
+> **Reescrita no passe X (2026-12-30).** O convite deixou de ser «um link que o mestre gera e copia» (G1/G2/G3): o mestre digita o e-mail e o convite **chega por e-mail** com o link `https://mestral-rpg.com.br/convite/<token>`. O aceite é o **AV-09** (Google primeiro + 3 campos) e deixa de criar **sempre** conta nova: quem já tem conta entra pelo fluxo de J19.
 
 | | |
 |---|---|
-| **Ator** | Visitante do convite → Jogador |
+| **Ator** | Visitante do convite (sem sessão) → Jogador |
 | **Objetivo** | Conferir a mesa, criar a conta e estar olhando a própria ficha em menos de um minuto |
-| **Pré-condição** | Link válido criado em J01 (não expirado, não revogado, não usado) [V 00 §2.3]. **Se já tem conta, o convite não serve** — ver becos |
-| **Base verificada** | 00 §2.3, §2.5, §2.6; `docs/fichas.md`; `server/src/routes/invites.route.js:147-197` |
+| **Pré-condição** | Convite **pendente** criado em J01.6 (não aceito, não revogado, não expirado — padrão 7 dias), com o e-mail enviado ao endereço convidado [G1/G3] |
+| **Base verificada** | `ux\17-invite-email\` (G1), `ux\18-invite-email-ui\` (G2), `ux\13-auth-ux\` (U1 AV-09) — Fase B (2026-12-30) |
 
 **Passos**
 
-1. **Vê:** a página pública do convite (sem login): "Você foi convidado para **Crônicas do Vale** — como **jogador**. O link vale até 01/01, 20:00." + ação **Aceitar convite** + link discreto **Já tenho conta — entrar**. Nada de formulário antes disto [V 00 §2.3: a prévia devolve `campaignName`, `role`, `expiresAt`].
-   *Estados:* **carregando** — esqueleto do cartão; **erro** — `404 invite_invalid` → "Este convite não vale mais (expirou, foi usado ou foi revogado). Peça um novo link ao mestre." + **Já tenho conta — entrar** (o servidor não distingue o motivo — a mensagem lista os três); **offline** — "O convite precisa de conexão para ser conferido."
+1. **Vê:** a página pública da prévia do convite (**IV-03**, `/convite/:token`, **0 campos**): `h1` «Você foi convidado para «Crônicas do Vale»», «Léo convidou você…», o cartão **Mesa · Seu papel (Jogador) · Para (`r•••@exemplo.com` — e-mail mascarado) · Validade (até dd/mm, hh:mm)**, **[Aceitar convite]** (primário, 48) e **[Já tenho conta — entrar]** → `/entrar?voltar=/convite/:token`. Nada da mesa aparece antes de entrar (AC-044).
+   *Estados:* **carregando** — esqueleto do cartão («Conferindo o convite…»); **erro** — link expirado, revogado, usado ou inventado → **a mesma tela** «Este convite não vale mais» + «Peça a quem te convidou um novo convite pelo e-mail.» (sem nome de mesa, papel ou data) — o servidor não distingue o motivo; `/convite` sem token → «Link de convite incompleto»; `429`; `5xx` → «Não consegui abrir o convite agora» + [Tentar de novo]; **offline** — «O convite precisa de conexão para ser conferido.» + [Tentar de novo].
 
-2. **Faz:** toca **Aceitar convite**. **Vê:** o formulário — **Seu nome** (2–80), **E-mail**, **Senha** (10–200) — e uma linha que diz a verdade: "O convite cria uma conta nova nesta mesa." (o aceite sempre cria usuário [V `invites.route.js:147-197`]).
-   *Estados:* **erro** — `409 email_taken` → "Este e-mail já tem conta. Use 'Entrar' e peça um novo convite ao mestre." (o servidor não deixa usuário pela metade); `404 invite_invalid` (o link venceu no meio do caminho — o servidor desfaz o usuário) → mesma mensagem do passo 1; `429` → espera; validação local nos campos.
+2. **Faz:** toca **Aceitar convite** → `/convite/:token/aceitar` (**IV-04 · AV-09**). **Vê:** **[Continuar com o Google]** como **1ª ação** (48, 1º alvo de Tab), o divisor «ou crie sua conta com e-mail e senha», **Seu nome** (maxlength 80), **E-mail** (prefill com o e-mail convidado), **Senha** (mín. 10, [Mostrar] com `aria-pressed`, dica «Pelo menos 10 caracteres. Pode ser uma frase.»), **[Aceitar convite e entrar]** (48), «Já tem conta? Entrar» → `/entrar?voltar=/convite/<token>` e «Voltar à prévia do convite».
+   **Faz:** preenche e envia → `201` → o vínculo `player` nasce e a sessão abre; o app cai **direto na Mesa** (`/c/:id/mesa`), sem passar por `/campanhas`. O convite vira **Aceito** na lista do mestre (J18).
+   **Vê:** «Você entrou na mesa de Crônicas do Vale» (aviso dispensável) e a Mesa com o feed recente e a presença de quem está online.
+   *Estados:* **erro** — `409 email_taken` → alerta «Este e-mail já tem conta no Mestral» + «Seu convite continua valendo — entre com a sua conta e toque em «Entrar nesta mesa».» + **[Entrar]** → `/entrar?voltar=/convite/:token` (**o convite não é consumido** — depois do login, ver J19); `404 invite_invalid` (venceu no meio) → a mesma mensagem da prévia; validação local com foco no 1º campo inválido; `429` → «Muitas tentativas…»; `5xx` → «Não consegui aceitar agora. Nada foi criado…»; **offline** — «O aceite precisa de conexão. Nada foi criado.» + [Tentar de novo]; **carregando** — «Criando sua conta…» (campos e botão travados).
 
-3. **Faz:** envia. **Retorno:** o servidor marca o convite como usado, cria o vínculo de **jogador** e abre a sessão; a resposta traz `campaignId`. O app entra **direto na Mesa** (não passa por lista de campanhas).
-   **Vê:** "Você entrou na mesa de Crônicas do Vale" (banner dispensável) e a Mesa com o histórico recente (abertura pelo presente, `tail=1`: os últimos eventos visíveis, padrão 100 [V 00 §3]) e a presença de quem está online.
-   *Estados:* **carregando** — esqueleto do feed; **erro** — se a Mesa não abrir: "Não consegui abrir a mesa agora" + **Tentar de novo**; **vazio** — "A mesa ainda está em silêncio. Diga oi!" (se nunca houve mensagem).
-
-4. **Faz:** toca **Minha ficha** (ou o cartão "Você ainda não tem personagem").
+3. **Faz:** toca **Minha ficha** (ou o cartão «Você ainda não tem personagem»).
    - **Se o mestre já criou a ficha dele:** a ficha abre com os derivados do servidor.
-   - **Se não:** vazio que ensina — "Você ainda não tem personagem nesta mesa" + **Criar personagem** (o template de J01.4–5, com o nome do jogador; qualquer membro pode criar personagem [V 00 §2.5]) e, em segundo nível, "Preencher ficha em branco".
+   - **Se não:** vazio que ensina — «Você ainda não tem personagem nesta mesa» + **Criar personagem** (o template de J01.7–8) e, em segundo nível, «Preencher ficha em branco». Qualquer membro pode criar personagem [V 00 §2.5].
    **Vê:** PV/CA/iniciativa, perícias, ataques, condições. **Editar** aparece só para o dono (e para o mestre) [V 00 §5.1].
-   *Estados:* **carregando** — esqueleto dos blocos; **erro** — `404 not_found` se o personagem sumiu → "Esta ficha não está mais aqui" + voltar; **offline** — ficha em cache (se já aberta com rede), com selo "em cache".
+   *Estados:* **carregando** — esqueleto dos blocos; **erro** — `404 not_found` se o personagem sumiu → «Esta ficha não está mais aqui» + voltar; **offline** — ficha em cache (se já aberta com rede), com selo «em cache».
 
-5. **Fim:** o jogador está na mesa, vê o feed e a própria ficha. A ajuda de primeiro uso aparece em três apontamentos ("A Mesa", "Sua ficha", "Rolar"), dispensável e reabrível [D].
+4. **Fim:** o jogador está na mesa, vê o feed e a própria ficha. A ajuda de primeiro uso aparece em três apontamentos («A Mesa», «Sua ficha», «Rolar»), dispensável e reabrível [D].
 
-**Cliques/taps:** 3 + template (se não tiver ficha): Aceitar convite → (preencher) → Enviar → Minha ficha.
+**Cliques/taps:** 3 + template (se não tiver ficha): Aceitar convite → (preencher) → Aceitar convite e entrar → Minha ficha.
 
 **Retorno imediato:** prévia em 1 tela; aceite → direto na Mesa; ficha → derivados do servidor.
 
-**Fim:** jogador dentro da campanha, com sessão e ficha acessível.
+**Fim:** jogador dentro da campanha, com sessão e ficha acessível; convite marcado **Aceito** na lista do mestre.
 
 **Becos a evitar:**
-- **Conta existente:** não há rota para entrar em campanha com conta já existente — o aceite tenta criar usuário e devolve `409 email_taken`; não há rota de adicionar membro entre as 70 [V 00 §2] — a prévia avisa e oferece **Entrar**; não desenhar um "aceitar logado" que o servidor não tem (lacuna declarada);
-- mostrar "erro 404" cru no link vencido — o motivo é um dos três e o mestre é quem resolve;
-- cair numa tela vazia depois do aceite: o aceite leva à **Mesa**;
-- tratar o papel como incerto: o convite é **sempre** `player`; a prévia diz isso;
-- pedir o nome do personagem antes de aceitar o convite;
-- exigir que o mestre crie a ficha antes de o jogador entrar: qualquer membro cria a própria (o template resolve);
-- guardar o token do convite no aparelho depois de usado (ele já não vale).
+- desenhar «Copiar mensagem para o mestre» ou um código de convite — saiu (DI-01; IV-19);
+- mostrar o e-mail completo do convidado na prévia (é mascarado: `r•••@exemplo.com`; AC-196);
+- distinguir no 404 o motivo (expirado/revogado/usado) — a mensagem é uma só, com o mesmo texto e DOM (AC-203);
+- consumir o convite no `409` ou no «Já tenho conta — entrar»: o convite segue **pendente** até o aceite de fato;
+- substituir «Já tenho conta? Entrar» por um cadastro novo — quem já tem conta entra por J19;
+- cair numa tela vazia depois do aceite: o aceite leva à **Mesa** (sem passar por `/campanhas`);
+- tratar o papel como incerto: o convite é **sempre** `player` daquela campanha; a prévia diz isso;
+- pedir o nome do personagem antes de aceitar o convite.
 
-**Estados desta jornada:** **vazio** — feed "em silêncio", ficha "você ainda não tem personagem"; **carregando** — prévia, Mesa, ficha; **erro** — 404 invite_invalid, 409 email_taken, 429; **offline** — o convite não é cacheado (precisa de rede); a Mesa e a ficha já carregadas ficam legíveis com selo.
+**Estados desta jornada:** **vazio** — feed «em silêncio», ficha «você ainda não tem personagem»; **carregando** — prévia, aceite, Mesa, ficha; **erro** — 404 único, 409 email_taken, 429, 5xx; **offline** — o convite não é cacheado; a Mesa e a ficha já carregadas ficam legíveis com selo.
 
 ---
 
@@ -629,7 +643,7 @@
 
 1. **A rede cai.** **Vê** um banner **não bloqueante**: **"Sem conexão. Você continua vendo o que já carregou; mensagens, sussurros e rolagens ficam na fila."** [D — o comportamento verificado é o banner de conectividade que aparece ao ficar offline e nunca bloqueia a mesa]. O WebSocket cai; o feed para de crescer; a presença fica com o último retrato, rotulada **"ao vivo pausado"** [D].
 
-2. **Leitura:** o que já abriu — a campanha e suas listas (`GET /api/campaigns` e `GET /api/campaigns/{id}/…`, **exceto** `invites`, `export` e `password-reset`) — é servido do cache e marcado **"dados em cache"** com a hora em que foi baixado [V cache escopado, `x-mestral-cached: 1`]. **Nunca** dados de outro usuário/campanha. **Não** são cacheados: catálogo, biblioteca de NPCs (rota fora da campanha), convites, export, login [V `docs/pwa.md` §2]. Esses dizem "precisa de conexão".
+2. **Leitura:** o que já abriu — a campanha e suas listas (`GET /api/campaigns` e `GET /api/campaigns/{id}/…`, **exceto** `invites`, `export` e as rotas de auth (`/api/auth/*`) — o antigo `password-reset` do mestre foi aposentado) — é servido do cache e marcado **"dados em cache"** com a hora em que foi baixado [V cache escopado, `x-mestral-cached: 1`]. **Nunca** dados de outro usuário/campanha. **Não** são cacheados: catálogo, biblioteca de NPCs (rota fora da campanha), convites, export, login [V `docs/pwa.md` §2]. Esses dizem "precisa de conexão".
    *Estados:* **erro** — resposta de erro do servidor (4xx/5xx) **não** cai no cache: ela chega à tela como erro [V]; **offline** — se a página foi aberta fria (sem escopo), nada vem do cache [V].
 
 3. **Escrita enfileirável:** **mensagem**, **sussurro** e **rolagem** → o cartão entra na fila com selo **"guardada · aguardando conexão"** (teto **50**). O campo limpa **só depois** de guardar; o palco de rolagem diz "a rolagem foi guardada" em vez de um total [V].
@@ -745,77 +759,275 @@
 
 ---
 
-### J15 · Redefinir senha sem e-mail
+### J15 · Recuperar a senha pelo link do e-mail («esqueci → link → redefinir»)
+
+> **Reescrita no passe X (2026-12-30).** O «código de redefinição do mestre» foi **aposentado** (FIX0/REV-03; AC-054 substituído por AC-134…AC-136): não existe código, nem validade de código, nem `password-reset` pelo mestre. A senha se recupera **só** pelo link enviado ao e-mail da conta (Resend). Em `Campanha → Membros` não há mais «Gerar código».
 
 | | |
 |---|---|
-| **Ator** | Mestre (gera o código) + Jogador (usa o código) |
-| **Objetivo** | Destravar o acesso de um jogador sem depender de e-mail |
-| **Pré-condição** | Alvo é `player` da campanha; o mestre é GM da campanha [V 00 §2.17] |
-| **Base verificada** | 00 §2.17; `server/src/routes/password-reset.route.js` |
+| **Ator** | Qualquer pessoa com conta (mestre ou jogador) que esqueceu a senha |
+| **Objetivo** | Entrar de novo na conta sem depender de outra pessoa |
+| **Pré-condição** | Acesso à caixa de entrada do **e-mail da conta** (e-mail é o identificador; quem entrou só pelo Google não tem senha — ver J21). Com rede |
+| **Base verificada** | `ux\13-auth-ux\` (U1: AV-04, AV-05, AV-07), `ux\03` §3.7 (rotas), `ux\14-auth-ui\` (U2) |
 
 **Passos**
 
-1. **Mestre — Faz:** abre **Campanha → Membros**, escolhe um jogador → **Gerar código de redefinição** → escolhe a validade (padrão 30 min; 5–1440) → `POST /api/campaigns/:id/members/:userId/password-reset`.
-   **Vê:** o código **uma vez**: "Entregue este código ao jogador por fora (chat, voz). Ele aparece uma só vez. Vale até HH:mm." + **Copiar** [V 00 §2.17].
-   *Estados:* **erro** — alvo não é `player` → "Só é possível gerar código para jogadores" (400/404); `429`; **offline** — precisa de rede; **vazio** — campanha com um único membro (você): a lista não tem jogador → "Convide um jogador primeiro".
+1. **Vê:** na tela **Entrar** (`/entrar`, AV-01), o link **[Esqueci minha senha]** abaixo do campo de senha. **Faz:** toca → `/esqueci-senha`.
+   *Estados:* — (é só navegação).
 
-2. **Jogador — Faz:** abre **Redefinir senha** (página pública), cola o código + nova senha (10–200) → `POST /api/auth/password-reset`.
-   **Retorno:** `200 { user }` + sessão nova aberta; **as sessões antigas são revogadas** [V]. **Vê:** "Senha alterada. Suas outras sessões foram encerradas." e cai na lista de campanhas.
-   *Estados:* **erro** — `404 reset_invalid` → "Código inválido ou expirado. Peça um novo ao mestre." (o servidor não diz o motivo); `429` (10/min por IP) → espere; validação local da senha (10–200).
+2. **Vê:** **Esqueci minha senha** (AV-04): um campo **E-mail**, um botão **[Enviar link]** (48) e o link «Voltar a entrar». **Faz:** digita o e-mail e envia → `POST /api/auth/forgot`.
+   **Retorno:** `202` **sempre o mesmo** (exista ou não a conta) → `/esqueci-senha/enviado` (AV-05): «Verifique seu e-mail», «Se o endereço estiver cadastrado, o link chega em instantes.», validade **30 min**, [Reenviar link] (cooldown 30 s), [Usei outro e-mail], [Voltar a entrar].
+   *Estados:* **erro** — campo vazio/formato inválido → inline + foco; `429` → «Muitas tentativas. Aguarde N s e tente de novo.»; `5xx`/rede → «Não consegui enviar o link agora. Tente de novo em instantes.»; **offline** — «Enviar o link precisa de conexão.»; **carregando** — «Enviando…».
 
-3. **Fim:** o jogador volta para a mesa com sessão nova; o código não vale mais.
+3. **Faz:** abre o link do e-mail → `/redefinir-senha?token=…` (AV-07). **Vê:** **Nova senha** (mín. 10, [Mostrar], dica «Pelo menos 10 caracteres. Pode ser uma frase.») + **[Salvar nova senha]** (48). **Faz:** define e envia → `POST /api/auth/reset` → `200`.
+   **Retorno:** «Senha alterada. Suas outras sessões foram encerradas.» → **`/entrar?motivo=senha`** («Senha alterada. Entre com a nova senha.») → login → `/campanhas` (ou 1 ativa → Mesa). **Todas** as sessões antigas são revogadas [U1]. O link vale **uma vez só**; o token é hash no banco.
+   *Estados:* **erro** — `404 reset_invalid` (expirado, usado ou desconhecido) → «Este link não vale mais» + [Pedir outro link] → `/esqueci-senha`; sem token → «Link incompleto»; `429` (10/min por IP) → espere; validação local da senha (10–200) inline + foco; **carregando** — esqueleto do cartão «Conferindo o link…» → «Salvando…»; **offline** — «Redefinir senha precisa de conexão.» + [Tentar de novo].
 
-**Cliques/taps:** mestre = 3 (Membros → jogador → Gerar código → Copiar); jogador = 2 (Redefinir → Enviar).
+4. **Fim:** a conta tem senha nova; o link não vale mais; nenhuma sessão antiga continua viva.
 
-**Retorno imediato:** código na tela do mestre com o aviso de uso único; senha trocada e sessão aberta para o jogador.
+**Cliques/taps:** 3 (Esqueci minha senha · Enviar link · Salvar nova senha) + o link no e-mail.
 
-**Fim:** o acesso do jogador foi restaurado.
+**Retorno imediato:** 202 uniforme em 1 tela; senha trocada e login aberto; sessões antigas encerradas.
+
+**Fim:** o acesso foi restaurado sem ninguém gerar código por você.
 
 **Becos a evitar:**
-- mostrar o código de novo depois (o servidor só devolve em claro na criação);
-- tentar gerar para o **GM**: o alvo precisa ser `player` da campanha — **o GM não tem reset** (lacuna verificada; não prometer);
-- esconder que o código expira;
-- procurar "esqueci minha senha" por e-mail (não há SMTP);
-- não avisar que as sessões antigas caem.
+- dizer se o e-mail tem conta (a resposta é sempre a mesma; o texto é o mesmo com ou sem conta);
+- voltar o «código do mestre» em qualquer tela — não existe código (AC-134…AC-136); `Campanha → Membros` não tem «Gerar código»;
+- prometer validade de 30 dias ou reutilização do link: vale **30 min** e **uma vez**;
+- deixar as sessões antigas vivas depois do reset;
+- mandar para `/campanhas` sem pedir login: o destino depois do reset é `/entrar?motivo=senha`;
+- mostrar «link inválido» como erro 404 cru — a frase é «Este link não vale mais» com saída para pedir outro.
 
-**Estados desta jornada:** **vazio** — sem jogador na campanha, sem código; **carregando** — botão "Gerando…"; **erro** — 400/404/429; **offline** — precisa de rede.
+**Estados desta jornada:** **vazio** — n/a; **carregando** — conferindo o link, enviando; **erro** — campo inválido, `429`, `5xx`, link expirado/usado/incompleto; **offline** — enviar o link e redefinir exigem rede.
 
 ---
 
-### J16 · Administrar a campanha — arquivar, remover membro, excluir
+### J16 · Administrar a campanha — renomear, arquivar, remover membro, transferir mestre, sair, excluir
+
+> **Atualizada no passe X (2026-12-30).** A tela `Campanha → Membros` (`/c/:id/campanha`) deixou de ser «só do mestre» e de negar «Sair da campanha» (M1/M2 → M3; ver J18/J19): o **⚙ Campanha** é visível a **todos** (`aria-label="Campanha"`), **Membros** é para todos, o **mestre remove** (confirmação inline) e **transfere o papel de mestre**, o **jogador sai da campanha** e o **mestre único** é avisado. O texto antigo «o personagem **dele** fica na campanha» e as lacunas «não existe sair da campanha / transferir GM» saíram.
 
 | | |
 |---|---|
-| **Ator** | Mestre |
-| **Objetivo** | Renomear, arquivar/reabrir, remover um membro e excluir a campanha com segurança |
-| **Pré-condição** | GM da campanha [V 00 §2.2] |
-| **Base verificada** | 00 §1.1, §2.2 |
+| **Ator** | Mestre (renomear, arquivar, remover, transferir, excluir) · Jogador (sair) |
+| **Objetivo** | Renomear, arquivar/reabrir, remover um membro, transferir o papel de mestre, sair e excluir a campanha com segurança |
+| **Pré-condição** | Membro da campanha; as ações de mestre exigem `gm` naquela campanha [V 00 §2.2] |
+| **Base verificada** | 00 §1.1, §2.2; `ux\21-conta-membros\` (M1) → `ux\22-conta-membros-ui\` (M2) → M3; AC-272…AC-290 |
 
 **Passos**
 
-1. **Vê:** em **Campanha → Ajustes** (segundo nível): **Nome** (editar), **Arquivar / Reabrir**, **Membros** (lista com papel e entrada), **Excluir campanha** (perigo, separada) [D para a organização; as ações existem em 00 §2.2].
-2. **Renomear:** edita **Nome** e salva → `PATCH /api/campaigns/:id {name}` → nome novo no topo e na lista. *Estados:* **erro** — 400 nome vazio; 403 (não é GM); **offline** — precisa de rede.
-3. **Arquivar:** `PATCH {status:'archived'}` → a campanha continua na lista, com selo **"Arquivada"** (reabrir = `status:'active'`). *Estados:* **erro** — 400/403.
-4. **Remover membro:** na lista de membros, **Remover** → confirmação que diz o que fica e o que sai: **"Remover [nome]? O personagem dele fica na campanha; ele perde o acesso."** → `DELETE /api/campaigns/:id/members/:userId` → some da lista [V: personagens ficam]. O mestre **não** vê "Remover" para si mesmo (o servidor responde 400) [V].
-5. **Excluir campanha:** confirmação forte — **"Excluir [nome] apaga a campanha inteira (personagens, notas, combates, eventos, retratos). Não tem volta."** → `DELETE /api/campaigns/:id` → 204 → volta para a lista [V cascata total + arquivos de retrato apagados após o commit].
-6. **Fim:** a campanha está no estado pedido; quem devia perder acesso perdeu; nada foi apagado por engano.
+1. **Vê:** **⚙ Campanha** no cabeçalho (todos) → `/c/:id/campanha` (**CM-03** mestre · **CM-04** jogador): `h1` «Membros», kicker «Campanha · Membros», meta «N membros · 1 mestre · M jogadores» e a lista `ul.ms-membros` (avatar, nome + «(você)», meta «Mestre/Jogador · desde dd/mm/aaaa», selo «Mestre», «Personagem: {X}» quando há). **Mestre:** sub-abas **Membros · Convites · Ajustes** e, por jogador, **[Transferir mestre]** e **[Remover]**; **[Ir para Convites]** no topo. **Jogador:** a mesma lista **sem botões** e sem sub-abas; bloco final **«Sair da campanha»**.
+2. **Renomear:** em **Ajustes** (`/c/:id/campanha/ajustes`, só mestre) edita **Nome** e salva → `PATCH /api/campanhas/:id {name}` → nome novo no topo e na lista. *Estados:* **erro** — 400 nome vazio; 403 (não é GM); **offline** — precisa de rede.
+3. **Arquivar:** `PATCH {status:'archived'}` → a campanha continua na lista de campanhas, com o selo **«Arquivada»** em palavra (DM-07: mesma regra da ativa, o selo diz o estado; reabrir = `status:'active'`). *Estados:* **erro** — 400/403.
+4. **Remover membro (mestre):** **[Remover]** → confirmação **inline** na própria linha (`role="group"`, `aria-labelledby`, «Remover {nome} da mesa?») com as consequências por 0/1/2/3+ personagens (**«O personagem fica na mesa.»** — nunca «dele»; 3+ usa «… e mais {k}»), «As mensagens e rolagens … ficam no feed.» e «Para voltar, só com um convite novo.»; **[Cancelar]** com foco inicial → **[Remover da mesa]**; `Esc` devolve o foco ao gatilho; sem modal/diálogo (ED-26) → `DELETE /api/campanhas/:id/members/:userId` → `role=status` «{nome} não está mais na mesa. O personagem fica na mesa.» O mestre **não** vê «Remover» para si e o **último mestre** nunca pode ser removido (botão ausente) [V + M1].
+5. **Transferir mestre (mestre):** **[Transferir mestre]** → painel inline com as consequências e a checkbox **«Sair da mesa depois de transferir»** (ajuda «Seus personagens e as suas mensagens ficam na mesa.», ligada por `aria-describedby`), **[Cancelar]** → **[Transferir mestre]** → `POST /api/campanhas/:id/transfer-gm`. Sem marcar a checkbox você vira **jogador** e continua na mesa (`role=status` «Agora {nome} é o mestre desta mesa. Você passou a jogador.»); com a checkbox marcada, vai a `/campanhas` com «Você transferiu a mesa para {nome} e saiu.» Se o mestre tentar **sair** sem transferir: `409` → «Agora você é o mestre desta mesa. Para sair, transfira o papel de mestre para outra pessoa.» e a tela vira CM-03.
+6. **Sair da campanha (jogador):** bloco final **«Sair da campanha»** com a consequência (os personagens e as mensagens ficam; volta só com convite novo — mesma conta recupera os personagens) + **[Sair da campanha]** (48, último controle) → confirmação inline **[Cancelar]** primeiro → `POST /api/campanhas/:id/leave` → `204` → `/campanhas` com «Você saiu de «{mesa}»».
+7. **Mestre único:** o bloco «Sair da mesa» mostra «Você é o único membro desta mesa. Enquanto for assim, não dá para sair: transfira o papel de mestre — precisa de outra pessoa na mesa — ou exclua a campanha.» + **[Abrir Ajustes]** (sem [Sair] e sem «Excluir campanha» em Membros).
+8. **Excluir campanha (mestre):** em **Ajustes**, confirmação forte — **«Excluir [nome] apaga a campanha inteira (personagens, notas, combates, eventos, retratos). Não tem volta.»** → `DELETE /api/campanhas/:id` → 204 → volta para a lista [V cascata total + arquivos de retrato apagados após o commit].
+9. **Fim:** a campanha está no estado pedido; quem devia perder acesso perdeu; o personagem de quem saiu ou foi removido ficou na mesa; nada foi apagado por engano.
 
-**Cliques/taps:** 2–3 por ação (Ajustes → ação → confirmar).
+**Cliques/taps:** 2–3 por ação (⚙ → ação → confirmar).
 
-**Retorno imediato:** o nome muda na hora; o selo "Arquivada" aparece; o membro some da lista; a campanha some da lista após excluir.
+**Retorno imediato:** o nome muda na hora; o selo «Arquivada» aparece; o membro sai da lista com aviso `role=status`; a campanha some da lista após excluir.
 
-**Fim:** a mesa está administrada como o mestre pediu.
+**Fim:** a mesa está administrada como o mestre pediu — e o jogador tem uma saída de verdade.
 
 **Becos a evitar:**
-- **jogador não tem "sair da campanha"** — só o mestre remove (lacuna verificada); não desenhar um botão que não existe;
-- não existe transferir GM, promover ou rebaixar — não oferecer (não há rota);
-- excluir sem confirmação forte, ou com o nome errado na frase;
-- achar que remover membro apaga o personagem (não apaga);
+- repetir «o jogador não tem ⚙» ou «não existe Sair da campanha»: **⚙ é de todos** e **Membros** é de todos (CM-04); só **Convites** e **Ajustes** são do mestre;
+- texto de remoção com posse/gênero («o personagem dele»): a frase é «O personagem fica na mesa.» (MC-21/22/32);
+- perguntar «tem certeza?» em modal/diálogo: a confirmação é **inline** na linha (ED-26);
+- esconder do mestre único que ele não pode sair sem transferir;
+- achar que remover membro apaga o personagem (não apaga — a ficha fica na mesa);
 - achar que arquivar some da lista (continua, com selo);
-- mostrar "Excluir" para jogador (o servidor responde 403).
+- mostrar «Excluir campanha» em Membros: «Excluir campanha» mora em **Ajustes**; a exclusão da **conta** mora em `/conta` (J20);
+- mostrar «Excluir campanha» para jogador (o servidor responde 403 e a UI não desenha).
 
-**Estados desta jornada:** **vazio** — sem outros membros, "Remover" não existe; **carregando** — "Salvando…"/"Removendo…"; **erro** — 400, 403, 404; **offline** — precisa de rede.
+**Estados desta jornada:** **vazio** — mestre com 0 jogadores (cartão «Convide seus jogadores para a mesa» + [Ir para Convites]); **carregando** — «Carregando os membros», esqueleto de 5 linhas; **erro** — 400/403/404/409/429/5xx dentro da confirmação (`role=alert`); **offline** — remover/transferir/sair precisam de conexão.
+
+---
+
+### J17 · Entrar na mesa — e-mail e senha ou Google (AV-01) e sessão expirada (CM-05)
+
+| | |
+|---|---|
+| **Ator** | Quem já tem conta (mestre ou jogador, indistinto — conta sem papel) |
+| **Objetivo** | Abrir a sessão em ≤ 2 gestos, com senha ou com o Google, e voltar para onde estava |
+| **Pré-condição** | Conta existente (J01/J02). Sem sessão. Com rede |
+| **Base verificada** | `ux\13-auth-ux\` (U1, AV-01), `ux\14-auth-ui\` (U2), `ux\21-conta-membros\` (M1, CM-05) — Fase B |
+
+**Passos**
+
+1. **Vê:** `/entrar` (AV-01): kicker, `h1` «Entrar na mesa», **[Continuar com o Google]** como **1ª ação** (48, 1º alvo de Tab), o divisor «ou entre com e-mail e senha», **E-mail** (`type=email`, `autocomplete=email`), **Senha** (`autocomplete=current-password`, [Mostrar]/[Ocultar] com `aria-pressed`), **[Entrar]** (48), **[Esqueci minha senha]** (→ J15), **[Criar conta]** (→ J01) e [Voltar ao convite] só quando há `?voltar=`.
+   **Faz (senha):** preenche e envia → `POST /api/auth/login` → sessão (cookie `mestral_sid`) → destino: `voltar` interno (sanitizado) ou a regra do logado em `/` (1 campanha ativa → `/c/:id/mesa`; 0 ou ≥ 2 ativas → `/campanhas`).
+   **Faz (Google):** toca **[Continuar com o Google]** → `accounts.google.com` → `/api/auth/google/callback` → mesma regra de destino. O Google entra na **mesma conta** de e-mail verificado igual (ADR-0018); não cria conta duplicada.
+   *Estados:* **erro** — `401` → alerta «Não foi possível entrar» + «E-mail ou senha não conferem. Confira e tente de novo.» (sem dizer se o e-mail existe); `403` → aviso «Falta confirmar seu e-mail» + [Reenviar link de ativação]; `429` → «Muitas tentativas. Aguarde N s e tente de novo.»; `?erro=google_*` → os 5 textos do U1; **carregando** — «Entrando…» (campos + Google desabilitados) ou «Abrindo o Google…»; **offline** — «Entrar precisa de conexão. Tente de novo quando o sinal voltar.» + [Tentar de novo]; Google: «Continuar com o Google precisa de conexão.» sem navegar; **vazio** — validação local inline (e-mail vazio/formato; senha vazia) com foco no 1º inválido.
+2. **Já logado em `/entrar`:** vai para o `voltar` sanitizado (≤ 512, caminho interno; externo/`//` descartado) ou `/campanhas` — nunca um laço (AC-300).
+3. **Sessão expirada (CM-05):** com sessão vencida, qualquer rota autenticada (GET, escrita ou WS `4401`) → `replace` para `/entrar?motivo=sessao&voltar=<rota>[&perdidos=N]`. **Vê:** um único aviso `role=status` abaixo do `h1` — «Sua sessão expirou.» + «Entre de novo para continuar.» (+ «Depois de entrar, você volta para onde estava.» se `voltar` foi aceito; + «Você tinha N itens ainda não enviados — eles não foram entregues.» se `perdidos=N≥1`, singular em 1). `motivo`/`perdidos` somem da URL ao anunciar (`replaceState`) — F5 não repete; `voltar` fica até o login. **Não** é `alert`, não é toast, não recebe foco (o foco é o `h1`); offline, `5xx`, 403, 404, 429 e `401 invalid_credentials` **não** disparam.
+4. **Outros `?motivo=`:** `senha` (depois do reset — J15), `saiu` (depois de sair — J21), `confirmado` (e-mail confirmado). `motivo=configurada` **não existe mais** (o setup foi aposentado).
+5. **Fim:** sessão aberta na rota certa; a sessão expirada devolve o usuário ao ponto de origem com um aviso único.
+
+**Cliques/taps:** 2 (e-mail/senha → Entrar) ou 2 (Google → conta Google).
+
+**Retorno imediato:** «Entrando…» no botão; sessão aberta e navegação para a Mesa/campanhas; erro inline em ≤ 1 resposta.
+
+**Fim:** o usuário está dentro, na rota que pediu.
+
+**Becos a evitar:**
+- abrir a página com o formulário antes do Google: **Google é o 1º alvo** em AV-01 e AV-09;
+- usar popup ou script de terceiros no Google (GIS/redirect de topo — ADR-0016);
+- aceitar `voltar` externo, `//outro.host` ou rota de auth (open redirect);
+- dizer «e-mail não cadastrado» (enumeração);
+- tratar `motivo=sessao` como `alert`/toast ou deixá-lo na URL (o F5 repetiria o aviso);
+- disparar o aviso de sessão em erro de rede/5xx.
+
+**Estados desta jornada:** **vazio** — campo vazio → inline; **carregando** — esqueletos e «Entrando…»/«Abrindo o Google…»; **erro** — 401/403/429/`google_*`; **offline** — «Entrar precisa de conexão» (senha e Google).
+
+---
+
+### J18 · Convite por e-mail — o mestre convida, acompanha o status, reenvia e revoga
+
+| | |
+|---|---|
+| **Ator** | Mestre da campanha |
+| **Objetivo** | Convidar por e-mail, ver quem já aceitou, reenviar o que não chegou e revogar o que não vale mais — sem link na tela |
+| **Pré-condição** | `gm` na campanha; `Resend`/`MAIL_FROM` configurados no servidor (U4). Com rede |
+| **Base verificada** | `ux\17-invite-email\` (G1), `ux\18-invite-email-ui\` (G2), `ux\03` §3.6 — AC-179…AC-194, AC-206…AC-212 |
+
+**Passos**
+
+1. **Vê:** `/c/:id/campanha/convites` (**IV-01**, **IV-02**): `h1` «Convites», meta «Os convidados recebem um e-mail com o link para entrar na mesa como Jogador.», o cartão **Convidar por e-mail** — **E-mail do jogador** (`type=email`, `inputmode=email`, `autocomplete=off`, `maxlength=254`, ajuda «É para este endereço que o convite vai.»), **Nome ou apelido (opcional)** (maxlength 40), `▸ Mais opções` com **Validade do convite** (1 / 3 / 7 dias, padrão **7**) — e uma só ação primária **[Enviar convite]** (48), sob a nota «O convite vai só para o e-mail acima — não aparece nenhum link aqui para copiar.».
+   **Faz:** digita e envia. **Vê:** o estado **uniforme** (mesmo texto e altura para e-mail novo, com conta e já membro): `role=status` «Convite enviado para {email}. A pessoa recebe um e-mail com o link para entrar na mesa. O convite vale até {data}.» + **[Enviar outro convite]** (devolve o foco ao campo E-mail); campos limpos; a linha **Pendente** entra no topo da lista.
+   *Estados:* **erro** — e-mail vazio/formato → inline + foco; apelido 41 → inline; duplicado (mesmo e-mail já pendente): `role=status` «Este e-mail já tem um convite pendente — ele está na lista abaixo.» + foco em [Reenviar]; provedor falhou → `201 {emailSent:false}` + `role=alert` «Convite criado, mas o e-mail não saiu» + «O convite está na lista. Toque em «Reenviar» para tentar de novo.» (a linha ganha `Pendente · e-mail não saiu` e [Reenviar] sem cooldown); `429` → «Muitos convites seguidos. Aguarde N s e tente de novo.»; `5xx` → «Não foi possível enviar o convite agora. Nenhum convite foi criado.»; **offline** — «Enviar convite precisa de conexão» (sem fila, sem convite pela metade); **carregando** — «Enviando…» (`aria-busy`).
+2. **Lista «Convites desta mesa»:** e-mail em destaque (`overflow-wrap:anywhere`), apelido quando há, **selo em palavra** + meta `dd/mm, hh:mm`; mais recente primeiro; o histórico nunca some. Status e ações: **Pendente** → [Reenviar] (≥ 44) e [Revogar] (contorno destrutivo ≥ 44); **Pendente · e-mail não saiu** → [Reenviar] sem cooldown; **Aceito** → sem ação; **Revogado** e **Expirado** → só **[Convidar de novo]** (pré-preenche e foca o campo E-mail; o antigo fica no histórico); **convite por link (anterior)** (linha legada) → só [Revogar]. Nomes acessíveis completos («Reenviar convite para {email}», «Revogar convite para {email}», «Convidar de novo {email}»); [Atualizar] + refetch ao voltar o foco/visibilidade (sem polling).
+3. **Reenviar:** cooldown de **60 s** («Reenviar em m:ss», `disabled`, contagem sem `aria-live` por segundo; F5 mantém pelo `resendAvailableAt`; ao zerar, `role=status` «Pode reenviar para {email} de novo.»). `429` → «Muitos reenvios seguidos. Aguarde N s e tente de novo.» A validade do convite **não** muda.
+4. **Revogar:** **confirmação inline** na própria linha (`role=group` «Confirmar revogação»): «Revogar este convite? O link enviado por e-mail deixa de funcionar.» + **[Revogar convite]** (destrutivo, 48) + **[Cancelar]** (44) com **foco inicial em [Cancelar]**; `Esc` cancela e devolve o foco ao [Revogar]; **sem modal/diálogo** (ED-26) → confirmar → a linha vira **Revogado** no histórico e o foco vai ao e-mail da linha (`h3 tabindex=-1`).
+   *Estados:* **vazio** — «Nenhum convite ainda» + «Convide um jogador pelo e-mail no formulário acima. O convite vale 7 dias e ele entra como Jogador.» (o formulário continua no topo); **carregando** — esqueleto de 4 linhas + «Carregando os convites» (`aria-busy`); **erro de refetch** — não apaga a lista atual; **offline** — última lista guardada com selo `--cache` e ações `disabled`.
+5. **Fim:** o convite existe no servidor (`email`, `token_hash` ≥ 32 B, `expires_at`, `status`), o e-mail foi entregue (ou marcado «não saiu»), o aceite vira **Aceito** e o revogado não vale mais.
+
+**Cliques/taps:** 3 (⚙ → aba Convites → Enviar convite); revogar = 2 (+ confirmar); reenviar = 1.
+
+**Retorno imediato:** «Enviando…» → bloco uniforme + linha Pendente; linha muda de selo na hora; cooldown visível no botão.
+
+**Fim:** o mestre sabe, pela lista, quem foi convidado, quem aceitou e quem precisa de um novo envio.
+
+**Becos a evitar:**
+- mostrar «Gerar link», «Copiar link», token ou `invite-link` na tela do GM (AC-179) — o único caminho é o e-mail;
+- revelar se o e-mail tem conta (o bloco é uniforme — MED-UNIFORME);
+- pedir confirmação em modal para revogar (é inline);
+- reenviar sem cooldown ou dentro dele;
+- apagar a linha revogada do histórico;
+- dizer que o convite venceu o botão «Convidar de novo» com o e-mail pré-preenchido;
+- enfileirar convite offline (não é enfileirável).
+
+**Estados desta jornada:** **vazio** — «Nenhum convite ainda»; **carregando** — esqueleto, «Enviando…», «Atualizando…»; **erro** — validação, duplicado, provedor falhou, 429, 5xx; **offline** — lista guardada com selo, ações `disabled`.
+
+---
+
+### J19 · Aceite de quem já tem conta (ou já é membro) — Google ou senha
+
+| | |
+|---|---|
+| **Ator** | Quem já tem conta (ou já está na mesa) e abre um link de convite por e-mail |
+| **Objetivo** | Entrar na mesa pelo convite usando a conta que já tem — sem criar outra — ou entender que já está nela |
+| **Pré-condição** | Convite pendente (J18) e sessão ativa (ou o caminho `/entrar?voltar=`) |
+| **Base verificada** | `ux\17-invite-email\` (G1, DI-03), `ux\18-invite-email-ui\` (G2, IV-05) — AC-199…AC-201, AC-137 |
+
+**Passos**
+
+1. **Vê** (com sessão, `/convite/:token`): a prévia (mesa, papel **Jogador**, «Para» mascarado, validade, quem convidou) e **uma** das três variantes:
+   - **(a) mesmo e-mail da sessão:** aviso «Você está conectado como {nome} ({e-mail})» + **[Entrar nesta mesa]** (primário, 1 toque) → `POST /api/campanhas/:id/join` → `/c/:id/mesa`;
+   - **(b) outro e-mail:** aviso «Este convite foi enviado para r•••@exemplo.com. Você está conectado como l•••@exemplo.com.» + **[Entrar nesta mesa]** (secundário, continua disponível) + **[Sair e usar outra conta]** (sai e volta à prévia **deslogada** do mesmo token, sem consumir);
+   - **(c) já é membro:** «Você já está nesta mesa» + **[Ir para a mesa]** (não consome o convite).
+2. **Sem sessão, veio do `409` de J02:** «Este e-mail já tem conta no Mestral» → **[Entrar]** → `/entrar?voltar=/convite/:token` → login (senha ou Google) → volta à prévia **com sessão** → cai em (a), (b) ou (c) → **[Entrar nesta mesa]** → Mesa. **O convite não foi consumido no `409`.**
+3. **Sessão vencida no meio do aceite:** `401` → `/entrar?motivo=sessao&voltar=…` (CM-05) → depois do login, volta à prévia do convite e ao [Entrar nesta mesa].
+4. **Fim:** a conta existente virou membro `player` da campanha; o convite vira **Aceito** (J18); nenhuma conta nova foi criada.
+
+**Cliques/taps:** 1 ([Entrar nesta mesa]) ou 2–3 (Entrar → login → [Entrar nesta mesa]).
+
+**Retorno imediato:** «Entrando na mesa…» e a Mesa; no (b), «Sair e usar outra conta» desloga na hora e mostra a prévia deslogada.
+
+**Fim:** a mesma conta pode ser mestre numa campanha e jogadora noutra (§1.7 do `ux\03`).
+
+**Becos a evitar:**
+- tratar o convite como «só cria conta nova» (o `409` mantém o convite e manda para o login);
+- oferecer «Entrar nesta mesa» com o e-mail errado sem avisar — a variante (b) diz para onde o convite foi e oferece trocar de conta;
+- consumir o convite no (c) (já membro) ou no simples fato de abrir o link;
+- esconder a saída [Sair e usar outra conta] no (b).
+
+**Estados desta jornada:** **carregando** — «Entrando na mesa…»; **erro** — 404 único (convite não vale mais), 409 de papel/membro, 429, 5xx, sessão expirada (CM-05); **offline** — «O aceite precisa de conexão.».
+
+---
+
+### J20 · Excluir a própria conta (da conta à página final)
+
+| | |
+|---|---|
+| **Ator** | Qualquer pessoa com conta (mestre ou jogador, conta por senha ou só-Google) |
+| **Objetivo** | Apagar a própria conta com consciência das consequências — em página, sem diálogo, com cópia antes de ir |
+| **Pré-condição** | Sessão ativa e senha atual (ou, conta só-Google, o e-mail da conta digitado). Com rede. Onde vive: **`/conta` → [Excluir minha conta] → `/conta/excluir` → `/conta/excluida`** (E1/SC-01…03; 2 toques do hub, 3 de dentro de uma mesa) |
+| **Base verificada** | `ux\15-auth-account-delete\` (E1), `ux\16-auth-account-delete-ui\` (E2), `ux\21-conta-membros\` (M1 — `/conta` é a casa) — AC-143…AC-178 |
+
+**Passos**
+
+1. **Vê:** `/campanhas` → **[Sua conta]** (antes de [Sair]) ou **? Ajuda → Sua conta** → **[Sua conta]** → `/conta` (**CM-01**, fora do shell, sem abas): identidade, «Seu e-mail» em **texto** (nunca campo), «Como você entra», «Senha», «Sair» e, **por último**, o bloco de perigo **[Excluir minha conta]** (destrutivo 48, nunca primário, nunca o 1º foco).
+2. **Faz:** toca **[Excluir minha conta]** → `/conta/excluir` (**SC-02**). **Vê** o aviso em **página** (nunca diálogo/modal — ED-26), em 5 blocos: (1) **o que é apagado** (conta, personagens, o que você escreveu nas mesas); (2) **suas mesas** — por campanha em que você é mestre, um `select` de **quem passa a ser o mestre**; se for o único membro, a mesa inteira é apagada e o bloco diz isso; onde você é jogador, o **personagem fica na mesa** e o aviso é honesto; (3) **o que não é apagado** (o que é de outras pessoas); (4) **exportar a cópia** (opcional, por mesa); (5) **confirmar** — senha atual (conta só-Google: digitar o e-mail da conta) + digitar **EXCLUIR**, com a linha **«Falta: …»** e o botão **[Excluir minha conta]** travado até não faltar nada.
+   **Faz:** preenche e confirma → `POST/DELETE /api/auth/account` → **`200`**: a exclusão é **imediata** (sem carência, sem «recuperar conta», sem login fantasma), todas as sessões são revogadas e a conta sai do ar.
+   *Estados:* **erro** — senha atual incorreta (ou e-mail que não confere) → inline + foco, nada apagado; `409` → alerta «A mesa mudou» + [Conferir de novo] (re-seleciona o novo mestre); `429` → «Muitas tentativas. Aguarde N s e tente de novo.» e botão desabilitado; `5xx`/offline → «Não foi possível excluir» · «Nada foi apagado» + [Tentar de novo]; **carregando** — «Excluindo…», campos travados, `aria-busy` no formulário.
+3. **Vê:** `/conta/excluida` (**SC-03**, **pública**, sobrevive a F5): `h1` «Sua conta foi excluída», o selo ​✓, o eco do e-mail (só em memória — some no F5), o corpo «Não guardamos cópia para recuperar depois.», **[Entrar]** (48), «Quero criar outra conta» e [Licença e créditos]. Nada sugere desfazer. O `h1` recebe o foco.
+4. **Fim:** a conta não existe mais; ninguém perdeu dados por acidente (mesas de terceiros foram preservadas); o e-mail de aviso saiu pelo Resend.
+
+**Cliques/taps:** 4–6 (Sua conta · Excluir minha conta · (exportar) · senha · EXCLUIR · exibir · Excluir minha conta).
+
+**Retorno imediato:** folha de confirmação em página; botão travado até completar; depois do `200`, a tela final.
+
+**Fim:** a conta foi apagada e o usuário sabe o que ficou e o que não ficou.
+
+**Becos a evitar:**
+- usar diálogo/modal ou `window.confirm` (`ED-26` proíbe no fluxo da conta);
+- excluir conta **como** se fosse «Excluir campanha»: são coisas diferentes (campanha em Ajustes; conta em `/conta`);
+- prometer «carência de 30 dias» ou «cancelar exclusão» — a exclusão é imediata;
+- apagar dados de terceiros na cascata (mesas e personagens de outras pessoas);
+- deixar o botão habilitado sem a senha/e-mail e sem o EXCLUIR;
+- deixar a tela final com sessão aberta ou sugerindo desfazer.
+
+**Estados desta jornada:** **vazio** — sem mesas (a página diz que você é a única conta, se for); **carregando** — «Excluindo…»; **erro** — senha errada, 409, 429, 5xx, offline (nada apagado); **offline** — «Excluir minha conta precisa de conexão».
+
+---
+
+### J21 · Sua conta — e-mail, como você entra, definir/trocar senha e sair (CM-01/CM-02)
+
+| | |
+|---|---|
+| **Ator** | Qualquer pessoa com sessão (mestre ou jogador) |
+| **Objetivo** | Ver com o que entra, criar senha se entrou só pelo Google, trocar a senha e sair — sem tocar em dados da mesa |
+| **Pré-condição** | Sessão ativa. Com rede para salvar/sair sem fila |
+| **Base verificada** | `ux\21-conta-membros\` (M1), `ux\22-conta-membros-ui\` (M2) — MC-01…MC-19, AC-253…AC-271 |
+
+**Passos**
+
+1. **Vê:** `/conta` (**CM-01**, fora do shell, sem barra de abas; `document.title` «Sua conta · Mestral RPG»): kicker + `h1` «Sua conta», avatar + nome; **«Seu e-mail»** como texto (`<p data-readonly="true">`) + «Ainda não dá para trocar o e-mail aqui.»; coluna «Como você entra» (e-mail e senha · Google · ambos); bloco **«Senha»** — **[Trocar senha]** → `/trocar-senha` (AV-10); conta só-Google: **[Definir senha]** → `/conta/definir-senha` (**CM-02**, condicional a DM-03); bloco **«Sair»**; **[← Minhas campanhas]**; e por último o bloco de perigo (J20). Duas entradas: `/campanhas` → [Sua conta] e **? Ajuda → Sua conta** → [Sua conta] (2 toques do `?`, 3 de dentro de uma mesa).
+2. **Definir senha (CM-02, só-Google):** `/conta/definir-senha` — 1 campo **Nova senha** (`type=password`, `autocomplete=new-password`, `minlength=10`, `maxlength=200`, [Mostrar], «Pelo menos 10 caracteres. Pode ser uma frase.») + **[Salvar senha]** (48) → `POST /api/auth/set-password` → `/conta` com `role=status` «Senha criada. Agora você também entra com e-mail e senha.». Gabarito: conta que já tem senha (ou `409`) → «Esta conta já tem senha. Para trocar, use «Trocar senha».» + [Ir para Trocar senha] sem campos. *Estados:* validação inline + foco; `429`; `5xx`; offline — «Salvar senha precisa de conexão.».
+3. **Trocar senha (AV-10):** `/trocar-senha` — Senha atual + Nova senha ([Mostrar], ≥ 10) → sucesso: todas as outras sessões caem e a atual continua. Conta só-Google não tem campos e é mandada para «Esqueci minha senha» (J15).
+4. **Sair:** [Sair] em `/conta` (e no cartão da conta de `/campanhas`): sem fila, sai direto → `/entrar?motivo=saiu` («Você saiu. Até a próxima noite de jogo.»); **com itens na fila**, confirmação **inline** «Confirmar saída» («Você tem N itens ainda não enviados. Eles serão perdidos ao sair.», [Cancelar] com foco inicial → **[Sair mesmo assim]** destrutivo 48; N=1 no singular; `Esc` devolve o foco). **Falha de rede/`5xx` não sai e não limpa nada** («Não foi possível sair agora. Nada mudou. Tente de novo.» + [Tentar de novo]; é o que impede a sessão de «ressuscitar» com o cookie de 30 dias). Sair limpa cache e fila deste aparelho [V 00 §5.8].
+5. **Fim:** a conta tem o que precisa (senha criada ou trocada) e a saída é segura.
+
+**Cliques/taps:** 2 para abrir; definir senha = 2; trocar = 2; sair = 1 (ou 2 com fila).
+
+**Retorno imediato:** `role=status` do sucesso; erro inline com foco; saída imediata com o motivo na tela de entrar.
+
+**Fim:** você entra dos dois jeitos (se criou senha) ou saiu de verdade do aparelho.
+
+**Becos a evitar:**
+- colocar `/conta` como 6ª aba ou ícone no cabeçalho (ela mora fora do shell; entra por `/campanhas` e pela Ajuda);
+- mostrar o e-mail como campo editável (é texto; troca de e-mail não existe);
+- oferecer [Definir senha] para quem já tem senha;
+- mostrar [Sair] sem a confirmação inline quando há fila;
+- limpar a fila e o cache antes de o servidor confirmar a saída (cookie de 30 dias: a sessão ressuscita);
+- voltar a `motivo=configurada` ou `?motivo=` desconhecido.
+
+**Estados desta jornada:** **vazio** — só-Google × com Google × ambos na linha «Como você entra»; **carregando** — esqueleto do cartão + «Carregando sua conta» (CM-01E); **erro** — «Não consegui abrir sua conta» + [Tentar de novo]; senha errada inline; **offline** — «Abrir sua conta precisa de conexão.»; salvar/sair exigem rede.
+
+---
 
 ---
 
@@ -823,8 +1035,8 @@
 
 | Item pedido no card | Jornada(s) | Evidência âncora |
 |---|---|---|
-| Primeiro uso do mestre com ajuda (setup → campanha → convite → primeira ficha por template) | J01 | 00 §2.1–2.3, §7.3 |
-| Jogador entra pelo convite e abre a ficha | J02 | 00 §2.3, §2.5–2.6 |
+| Primeiro uso com ajuda (landing → Criar conta → `/campanhas` vazia → «Criar minha primeira campanha» → convite por e-mail → primeira ficha por template) | J01 | 00 §2.1–2.3, §7.3; H1/H2/H3 |
+| Jogador entra pelo convite por e-mail e abre a ficha | J02 · J19 | 00 §2.3, §2.5–2.6; G1/G2 |
 | Rolagem rápida com CD | J04 | 00 §5.2; `docs/combate.md` |
 | Sussurro e handout | J05 | 00 §1.2, §2.9–2.10 |
 | Rolagem a partir da ficha | J06 | 00 §5.1–5.2 |
@@ -835,8 +1047,9 @@
 | Queda de rede, leitura offline, reconexão e instalação do PWA | J12, J13 | 00 §5.8; `docs/pwa.md` |
 | **Extras** — dano/cura/descanso/edição de ficha | J07 | 00 §5.1; `docs/fichas.md` |
 | **Extras** — consulta de regra | J14 | 00 §5.4 |
-| **Extras** — reset de senha sem e-mail | J15 | 00 §2.17 |
-| **Extras** — arquivar, remover membro, excluir | J16 | 00 §2.2 |
+| **Extras** — recuperar a senha pelo link do e-mail (sem código do mestre) | J15 | U1 (AV-04/05/07) |
+| **Extras** — arquivar, remover membro, transferir mestre, sair, excluir a campanha | J16 | 00 §2.2; M1 (AC-272…AC-290) |
+| **Novas (passe X)** — login com senha/Google e sessão expirada · convite por e-mail (status/reenviar/revogar) · aceite com conta existente · excluir a própria conta · Sua conta (definir/trocar senha, sair) | J17 · J18 · J19 · J20 · J21 | U1/U2 (AV-01, CM-05); G1/G2 (IV-01…IV-34); E1/E2 (SC-01…03); M1/M2 (CM-01/CM-02) |
 
 ## Requisitos do card conferidos nestas jornadas
 
@@ -853,7 +1066,7 @@
 2. **Crônica da sessão (AR-5) e "kit sessão zero":** o documento que os descreve está fora da lista permitida; a superfície "Crônica" de J10 é **[D]** sobre a base verificada (sessões, notas com `sessionId`, histórico paginado do feed).
 3. **"Reusar lineup anterior"** (`docs/combate.md:69`): reconstrução no cliente a partir de eventos de combate; **não há rota nem regra de servidor** — não foi incluída em nenhuma jornada (cortada; ver 01 §6.2).
 4. **Veredito por CA ("Acerto · CA N") e crítico/falha crítica:** lógica de cliente descrita em `docs/combate.md`; o servidor guarda só `dc` 0–100. As jornadas usam **só CD**; CA-alvo não foi proposto.
-5. **Troca de senha autenticada:** comentário em `password-reset.route.js:59-61` cita fluxo autenticado, mas **nenhuma rota existe** entre as 70.
+5. **Troca de senha autenticada:** no servidor atual (70 rotas do original) nenhuma rota existia; a Fase B define `POST /api/auth/change-password`/`set-password` no contrato do auth v2 (U4) — o desenho de J15/J21 é da especificação, não do original.
 6. **`NOTICE.md`:** fora da lista permitida; créditos verificados pela rota `GET /api/catalog/license` e `README`.
 7. **Filtro/ordenação do feed, auto-recuperação de scroll, `combatSubtitle`, `DiceSvg`:** citados em docs como cliente; o desenho de filtros e da apresentação da rolagem é do Card A3 (não decidido aqui).
 8. **Reação do painel de combate ao evento `hp`** (reconsultar o combate): o evento `hp` é verificado [V]; a reconsulta é **[D]**.
@@ -862,12 +1075,11 @@
 
 | Lacuna | Onde aparece | Efeito no desenho |
 |---|---|---|
-| Aceitar convite com conta existente | J02 | hoje: `409 email_taken`; a prévia avisa e manda para o login |
 | Rótulo da rolagem viajar para todos | J06 | hoje: os outros veem só a expressão |
 | PV de combatente avulso | J09 | hoje: só vinculado tem PV |
-| "Sair da campanha" pelo jogador | J16 | hoje: só o GM remove |
-| Reset do GM | J15 | hoje: alvo precisa ser `player` |
 | Crônica no servidor | J10 | hoje: cliente monta sobre sessões + notas |
+
+> **Resolvidas na Fase B (2026-12-30) — saíram desta tabela:** *aceitar convite com conta existente* (J02/J19: `409` mantém o convite, `/join` logado e fluxo por sessão — G1/G2), *«sair da campanha» pelo jogador* e *transferir mestre* (J16: `leave`/`transfer-gm` — M1), *reset do GM* (J15: o código do mestre foi **aposentado**; a recuperação é pelo link do e-mail para qualquer conta — U1). O `ux\00-inventario-funcional.md` descreve o **original** e por isso ainda lista essas lacunas.
 
 ---
 
@@ -881,6 +1093,11 @@
 - `C:\Users\jonna\Documents\mestral-rpg-app\docs\pwa.md` — manifest, service worker, cache escopado, outbox (50), banners, instalação, atualização e limites do offline.
 - `C:\Users\jonna\Documents\mestral-rpg-app\docs\exportacao.md` — formato `mestral-campaign` v2, export (GM), import (qualquer usuário), dedupe, limites e exclusões.
 - `C:\Users\jonna\Documents\mestral-rpg-app\server\src\routes\invites.route.js` — aceite de convite (cria usuário; `409 email_taken`) — relido para a lacuna de J02.
-- `C:\Users\jonna\Documents\mestral-rpg-app\server\src\routes\password-reset.route.js` e `server\src\password-reset.js` — reset por código do GM (alvo `player`, 5–1440 min, sessões revogadas).
+- `C:\Users\jonna\Documents\mestral-rpg-app\server\src\routes\password-reset.route.js` e `server\src\password-reset.js` — reset por código do GM **no original** (aposentado na Fase B: J15 usa o link do e-mail).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\13-auth-ux\` · `ux\14-auth-ui\` — login v2 (AV-01…AV-10), Google, recuperação, trocar/definir senha (J17, J15, J21).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\15-auth-account-delete\` · `ux\16-auth-account-delete-ui\` — exclusão da própria conta (J20).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\17-invite-email\` · `ux\18-invite-email-ui\` — convite por e-mail (J02, J18, J19).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\19-landing\` · `ux\20-landing-ui\` — landing, papéis por campanha, `/campanhas` vazia (J01).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\21-conta-membros\` · `ux\22-conta-membros-ui\` — Sua conta, Membros, sessão expirada (J16, J17, J19, J21).
 - `C:\Users\jonna\Documents\mestral-rpg-app\server\src\routes\` e `server\src\` (demais regras) — ver `00 §2`–§5 para as evidências por rota.
 

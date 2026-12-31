@@ -82,7 +82,7 @@
 
 | Elemento | Texto |
 |---|---|
-| `title` | «Minhas campanhas · Mestral» (como hoje) |
+| `title` | «Minhas campanhas · Mestral RPG» (como hoje) |
 | `h1` | **Minhas campanhas** (`tabindex="-1"`, foco ao abrir) |
 | Cartão de onboarding — `h2` | **Nenhuma campanha ainda** |
 | Introdução | «Você ainda não está em nenhuma mesa. Peça um convite ao seu mestre ou crie a sua.» |
