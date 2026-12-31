@@ -56,6 +56,11 @@ export function sensitiveFamily(pathname) {
   if (/^\/api\/campaigns\/[^/]+\/handouts$/.test(pathname)) return 'handout'
   // S-01/BF: troca de senha autenticada (senha atual) na família sensível
   if (pathname === '/api/auth/change-password') return 'password'
+  // Auth v2 (contrato-auth §1.1): set-password (senha em conta só-Google) e
+  // exclusão da conta na família sensível; convites (criação/reenvio) também.
+  if (pathname === '/api/auth/set-password') return 'password'
+  if (pathname === '/api/auth/account/delete') return 'account_delete'
+  if (/^\/api\/campaigns\/[^/]+\/invites(\/[^/]+\/resend)?$/.test(pathname)) return 'invite'
   // Fase B (contrato-api.md §3.3): teste de morte na familia sensivel (120/min)
   if (/^\/api\/campaigns\/[^/]+\/characters\/[^/]+\/death-save$/.test(pathname)) return 'death_save'
   return null

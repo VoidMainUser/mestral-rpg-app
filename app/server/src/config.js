@@ -70,7 +70,6 @@ export function loadConfig(env = process.env) {
   // IP real do cliente atrás do proxy (X-Forwarded-For).
   const wsMaxSocketsPerUser = positiveOr(env.WS_MAX_SOCKETS_PER_USER, 12)
   const wsMaxSocketsPerIp = positiveOr(env.WS_MAX_SOCKETS_PER_IP, 50)
-  const logLevel = env.LOG_LEVEL || 'info'
   // D1 (dominio proprio mestral-rpg.com.br): origem canonica. Vazia = desligado
   // (comportamento anterior). Quando definida, GET/HEAD no host `www.<apex>`
   // sao redirecionados 301 para a origem canonica; /api e /ws nunca sao
@@ -87,6 +86,48 @@ export function loadConfig(env = process.env) {
       canonicalHost = ''
     }
   }
+
+  // Auth v2 (ADRs 0016–0023): Google GIS (ID token, sem client_secret),
+  // e-mail transacional (Resend em produção / stub em dev+teste) e link base
+  // canônico dos e-mails. Nada disso derruba o boot: valor ausente/inválido
+  // desliga o recurso (providers.google/email = false) e loga no uso.
+  const googleClientId = typeof env.GOOGLE_CLIENT_ID === 'string' ? env.GOOGLE_CLIENT_ID.trim() : ''
+  const googleJwksUrl =
+    (typeof env.GOOGLE_JWKS_URL === 'string' && env.GOOGLE_JWKS_URL.trim()) ||
+    'https://www.googleapis.com/oauth2/v3/certs'
+  const resendApiKey = typeof env.RESEND_API_KEY === 'string' ? env.RESEND_API_KEY.trim() : ''
+  const resendApiUrl =
+    (typeof env.RESEND_API_URL === 'string' && env.RESEND_API_URL.trim()) ||
+    'https://api.resend.com/emails'
+  const mailFrom = typeof env.MAIL_FROM === 'string' ? env.MAIL_FROM.trim() : ''
+  // Transporte: produção = Resend; fora de produção = stub em memória (testes
+  // leem o outbox) — MAIL_TRANSPORT força 'resend' | 'memory' | 'file'.
+  const rawTransport = typeof env.MAIL_TRANSPORT === 'string' ? env.MAIL_TRANSPORT.trim().toLowerCase() : ''
+  const mailTransport = ['resend', 'memory', 'file'].includes(rawTransport)
+    ? rawTransport
+    : nodeEnv === 'production'
+      ? 'resend'
+      : 'memory'
+  const mailStubFile = typeof env.MAIL_STUB_FILE === 'string' && env.MAIL_STUB_FILE.trim()
+    ? resolve(env.MAIL_STUB_FILE)
+    : ''
+  const rawLinkBase =
+    (typeof env.MAIL_LINK_BASE === 'string' && env.MAIL_LINK_BASE.trim()) ||
+    canonicalOrigin ||
+    'http://localhost:3000'
+  let mailLinkBase = 'http://localhost:3000'
+  try {
+    mailLinkBase = new URL(rawLinkBase).origin
+  } catch {
+    mailLinkBase = 'http://localhost:3000'
+  }
+  const googleEnabled = googleClientId !== ''
+  const emailEnabled = mailFrom !== '' && (mailTransport !== 'resend' || resendApiKey !== '')
+  // Auth v2: bucket próprio de auth pública (login/register/forgot/reset/google…)
+  // 30/min por IP (contrato-auth §1.1). Configurável para os testes de rota.
+  const authRateLimitPerIp = positiveOr(env.AUTH_RATE_LIMIT_PER_IP, 30)
+  const authRateLimitWindowMs = positiveOr(env.AUTH_RATE_LIMIT_WINDOW_MS, 60000)
+  const logLevel = env.LOG_LEVEL || 'info'
 
   return Object.freeze({
     port,
@@ -119,6 +160,18 @@ export function loadConfig(env = process.env) {
     logLevel,
     canonicalOrigin,
     canonicalHost,
+    googleClientId,
+    googleJwksUrl,
+    googleEnabled,
+    resendApiKey,
+    resendApiUrl,
+    mailFrom,
+    mailTransport,
+    mailStubFile,
+    mailLinkBase,
+    emailEnabled,
+    authRateLimitPerIp,
+    authRateLimitWindowMs,
     bodyLimit: BODY_LIMIT,
     maxUploadBytes: MAX_UPLOAD_BYTES,
   })

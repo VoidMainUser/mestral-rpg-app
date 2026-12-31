@@ -18,6 +18,10 @@ primary_region = "iad"
   # D1: dominio proprio canonico. www.mestral-rpg.com.br -> 301 para o apex
   # (GET/HEAD fora de /api e /ws); mestral-rpg.fly.dev segue como alias.
   CANONICAL_ORIGIN = "https://mestral-rpg.com.br"
+  # Auth v2 (ADR-0016): client id público do Google Identity Services (GIS) —
+  # não é segredo; o fluxo por ID token não usa client_secret.
+  GOOGLE_CLIENT_ID = "971150384877-2gpum1mlom3od9tbui7shmehr3dav8r0.apps.googleusercontent.com"
+  # RESEND_API_KEY e MAIL_FROM vêm de `fly secrets` (nunca neste arquivo).
 
 [mounts]
   source = "mestral_data"

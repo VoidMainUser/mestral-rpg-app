@@ -22,22 +22,26 @@ export function isOriginAllowed(request) {
   return originHost !== '' && originHost.toLowerCase() === host.toLowerCase()
 }
 
-export async function createUser(db, { email, name, password }) {
+export async function createUser(db, { email, name, password, emailVerifiedAt }) {
   const normalizedEmail = String(email).trim().toLowerCase()
   const id = randomUUID()
   const createdAt = new Date().toISOString()
-  const passwordHash = await hashPassword(password)
+  const passwordHash = password === null || password === undefined ? null : await hashPassword(password)
+  // Auth v2 (ADR-0018): por padrão a conta nasce verificada (setup, aceite de
+  // convite, testes); o cadastro aberto passa `emailVerifiedAt: null`.
+  const verifiedAt = emailVerifiedAt === undefined ? createdAt : emailVerifiedAt
   try {
     db.prepare(
-      'INSERT INTO users (id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)',
-    ).run(id, normalizedEmail, name, passwordHash, createdAt)
+      `INSERT INTO users (id, email, name, password_hash, email_verified_at, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    ).run(id, normalizedEmail, name, passwordHash, verifiedAt, createdAt)
   } catch (error) {
     if (typeof error.code === 'string' && error.code.startsWith('SQLITE_CONSTRAINT')) {
       throw Object.assign(new Error('email_taken'), { code: 'EMAIL_TAKEN' })
     }
     throw error
   }
-  return { id, email: normalizedEmail, name, createdAt }
+  return { id, email: normalizedEmail, name, createdAt, emailVerifiedAt: verifiedAt }
 }
 
 export async function createFirstUser(db, { email, name, password }) {
@@ -51,8 +55,9 @@ export async function createFirstUser(db, { email, name, password }) {
     if (total > 0) return
     try {
       db.prepare(
-        'INSERT INTO users (id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)',
-      ).run(id, normalizedEmail, name, passwordHash, createdAt)
+        `INSERT INTO users (id, email, name, password_hash, email_verified_at, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      ).run(id, normalizedEmail, name, passwordHash, createdAt, createdAt)
       created = true
     } catch (error) {
       if (typeof error.code === 'string' && error.code.startsWith('SQLITE_CONSTRAINT')) return
@@ -60,7 +65,7 @@ export async function createFirstUser(db, { email, name, password }) {
     }
   }).immediate()
   if (!created) return null
-  return { id, email: normalizedEmail, name, createdAt }
+  return { id, email: normalizedEmail, name, createdAt, emailVerifiedAt: createdAt }
 }
 
 let dummyPasswordHashPromise = null
@@ -72,18 +77,68 @@ function getDummyPasswordHash() {
   return dummyPasswordHashPromise
 }
 
+// Trabalho computacional equivalente ao login (Argon2id) para rotas que não
+// podem revelar existência de conta (login inexistente/só-Google, forgot).
+export async function equalizeAuthTiming(password = 'dummy-password') {
+  await verifyPassword(await getDummyPasswordHash(), password)
+}
+
+export function normalizeEmail(email) {
+  return String(email).trim().toLowerCase()
+}
+
+// Auth v2 (ADR-0018 §3): devolve o desfecho em vez de null/objeto:
+// - `{ outcome: 'invalid' }` para inexistente, só-Google (hash nulo) e senha
+//   errada (mesmo trabalho e mesma resposta 401);
+// - `{ outcome: 'unverified', user }` só DEPOIS da senha conferir;
+// - `{ outcome: 'ok', user }`.
 export async function authenticate(db, { email, password }) {
-  const normalizedEmail = String(email).trim().toLowerCase()
+  const normalizedEmail = normalizeEmail(email)
   const row = db
-    .prepare('SELECT id, email, name, password_hash FROM users WHERE email = ? COLLATE NOCASE')
+    .prepare(
+      `SELECT id, email, name, password_hash AS passwordHash, email_verified_at AS emailVerifiedAt
+       FROM users WHERE email = ? COLLATE NOCASE`,
+    )
     .get(normalizedEmail)
-  if (!row) {
-    await verifyPassword(await getDummyPasswordHash(), password)
-    return null
+  if (!row || row.passwordHash == null) {
+    await equalizeAuthTiming(password)
+    return { outcome: 'invalid' }
   }
-  const valid = await verifyPassword(row.password_hash, password)
-  if (!valid) return null
-  return { id: row.id, email: row.email, name: row.name }
+  const valid = await verifyPassword(row.passwordHash, password)
+  if (!valid) return { outcome: 'invalid' }
+  const user = { id: row.id, email: row.email, name: row.name }
+  if (row.emailVerifiedAt == null) return { outcome: 'unverified', user }
+  return { outcome: 'ok', user }
+}
+
+// DTO público da conta (ADR-0018/0022): { id, email, name, hasPassword, hasGoogle }
+// — nunca role, password_hash ou email_verified_at.
+export function publicUser(db, userId) {
+  const row = db
+    .prepare(
+      `SELECT u.id, u.email, u.name,
+              (u.password_hash IS NOT NULL) AS hasPassword,
+              EXISTS(
+                SELECT 1 FROM user_identities i
+                 WHERE i.user_id = u.id AND i.provider = 'google'
+              ) AS hasGoogle
+       FROM users u WHERE u.id = ?`,
+    )
+    .get(userId)
+  if (!row) return null
+  return {
+    id: row.id,
+    email: row.email,
+    name: row.name,
+    hasPassword: row.hasPassword === 1 || row.hasPassword === true,
+    hasGoogle: row.hasGoogle === 1 || row.hasGoogle === true,
+  }
+}
+
+export function revokeAllSessions(db, userId, nowIso = new Date().toISOString()) {
+  db.prepare(
+    'UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL',
+  ).run(nowIso, userId)
 }
 
 export function createSession(db, userId, { ttlDays = 30, now = new Date() } = {}) {
@@ -137,18 +192,18 @@ export async function changePassword(
   const row = db
     .prepare('SELECT id, email, name, password_hash AS passwordHash FROM users WHERE id = ?')
     .get(userId)
-  if (!row) return null
+  if (!row) return { error: 'unauthorized' }
+  // Conta só-Google: não há senha atual para conferir (contrato-auth §3.6).
+  if (row.passwordHash == null) return { error: 'password_not_set' }
   const valid = await verifyPassword(row.passwordHash, currentPassword)
-  if (!valid) return null
+  if (!valid) return { error: 'invalid_credentials' }
   const passwordHash = await hashPassword(newPassword)
   const nowDate = now instanceof Date ? now : new Date(now)
   const nowIso = nowDate.toISOString()
   let token = null
   const apply = db.transaction(() => {
     db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash, userId)
-    db.prepare(
-      'UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL',
-    ).run(nowIso, userId)
+    revokeAllSessions(db, userId, nowIso)
     token = createSession(db, userId, { ttlDays: sessionTtlDays, now: nowDate })
   })
   apply.immediate()

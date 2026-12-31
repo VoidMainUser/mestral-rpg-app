@@ -222,4 +222,85 @@ export default async function campaignRoutes(app, { ctx }) {
       return reply.code(204).send()
     },
   )
+
+  // Fase B / Auth v2 (ADR-0022) — transferir o papel de GM para um jogador da
+  // mesa (contrato-auth §3.23). Nunca 0 GM; sem evento no feed; updated_at da
+  // campanha inalterado. `leave:true` remove a membership do antigo GM.
+  app.post(
+    '/api/campaigns/:campaignId/transfer-gm',
+    { preHandler: [requireAuth(db), requireGm(db)] },
+    async (request, reply) => {
+      const transferSchema = z.strictObject({
+        toUserId: z.uuid(),
+        leave: z.boolean().optional(),
+      })
+      const data = parseBody(transferSchema, request.body)
+      if (!data) return reply.code(400).send({ error: 'invalid_input' })
+      const { campaignId } = request.params
+      const leave = data.leave === true
+      let result = null
+      try {
+        result = db.transaction(() => {
+          const campaign = getCampaignRow(db, campaignId)
+          if (!campaign) {
+            throw Object.assign(new Error('campaign_not_found'), { code: 'CAMPAIGN_NOT_FOUND' })
+          }
+          const target = db
+            .prepare(
+              "SELECT role FROM memberships WHERE campaign_id = ? AND user_id = ? AND role = 'player'",
+            )
+            .get(campaignId, data.toUserId)
+          if (!target) return null
+          db.prepare(
+            "UPDATE memberships SET role = 'gm' WHERE campaign_id = ? AND user_id = ?",
+          ).run(campaignId, data.toUserId)
+          if (leave) {
+            db.prepare('DELETE FROM memberships WHERE campaign_id = ? AND user_id = ?').run(
+              campaignId,
+              request.user.id,
+            )
+          } else {
+            db.prepare(
+              "UPDATE memberships SET role = 'player' WHERE campaign_id = ? AND user_id = ?",
+            ).run(campaignId, request.user.id)
+          }
+          const members = db
+            .prepare(
+              `SELECT m.user_id AS userId, u.name, m.role, m.joined_at AS joinedAt
+               FROM memberships m
+               JOIN users u ON u.id = m.user_id
+               WHERE m.campaign_id = ?
+               ORDER BY m.joined_at ASC, m.rowid ASC`,
+            )
+            .all(campaignId)
+          return { campaign: toCampaign(getCampaignRow(db, campaignId)), members, left: leave }
+        }).immediate()
+      } catch (error) {
+        if (error?.code === 'CAMPAIGN_NOT_FOUND') {
+          return reply.code(404).send({ error: 'campaign_not_found' })
+        }
+        throw error
+      }
+      if (!result) return reply.code(404).send({ error: 'not_found' })
+      return reply.code(200).send(result)
+    },
+  )
+
+  // Fase B / Auth v2 (ADR-0022) — sair da campanha (contrato-auth §3.24).
+  // GM não sai sem transferir (409 gm_must_transfer); o que é dele fica.
+  app.delete(
+    '/api/campaigns/:campaignId/memberships/me',
+    { preHandler: [requireAuth(db), requireMember(db)] },
+    async (request, reply) => {
+      if (request.membership?.role === 'gm') {
+        return reply.code(409).send({ error: 'gm_must_transfer' })
+      }
+      const { campaignId } = request.params
+      db.prepare('DELETE FROM memberships WHERE campaign_id = ? AND user_id = ?').run(
+        campaignId,
+        request.user.id,
+      )
+      return reply.code(204).send()
+    },
+  )
 }

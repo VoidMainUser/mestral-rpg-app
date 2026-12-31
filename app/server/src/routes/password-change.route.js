@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { isOriginAllowed, requireAuth, setSessionCookie, changePassword } from '../auth.js'
+import { isOriginAllowed, publicUser, requireAuth, setSessionCookie, changePassword } from '../auth.js'
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../passwords.js'
 
 // S-01/BF (correção do reset delegado): o fluxo antigo em que o GM gerava um
@@ -34,9 +34,14 @@ export default async function passwordChangeRoutes(app, { ctx }) {
         newPassword: data.newPassword,
         sessionTtlDays: config.sessionTtlDays,
       })
-      if (!result) return reply.code(401).send({ error: 'invalid_credentials' })
+      if (result.error === 'password_not_set') {
+        return reply.code(409).send({ error: 'password_not_set' })
+      }
+      if (result.error) return reply.code(401).send({ error: result.error })
       setSessionCookie(reply, config, result.session.token)
-      return reply.code(200).send({ user: result.user })
+      return reply
+        .code(200)
+        .send({ user: publicUser(db, request.user.id) ?? result.user })
     },
   )
 }

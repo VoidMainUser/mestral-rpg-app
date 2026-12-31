@@ -13,6 +13,7 @@
 //   pré-MEL-21, ver docs/higiene-dados-mel21.md) são podados junto para não
 //   ficarem órfãos quando o evento some.
 const DAY_MS = 86400000
+import { purgeAuthTokens } from './auth-tokens.js'
 
 function toMs(now) {
   if (now instanceof Date) return now.getTime()
@@ -146,7 +147,10 @@ export function runHousekeeping(db, config = {}, { now = new Date() } = {}) {
     now,
     retentionDays: config.whisperRetentionDays ?? 30,
   })
-  return { sessionsPurged, ...pruned, whispersPruned }
+  // Auth v2: tokens de e-mail (verificação/reset) expirados há mais de 7 dias
+  // (ou já usados/revogados antigos) são lixo operacional — sem PII.
+  const tokensPurged = purgeAuthTokens(db, { now, retentionDays: 7 })
+  return { sessionsPurged, ...pruned, whispersPruned, tokensPurged }
 }
 
 // Agendador interno: uma passada no boot + timer (unref, não segura o
