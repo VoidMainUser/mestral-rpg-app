@@ -21,6 +21,13 @@ import { ALLOWED_IMAGE_MIMES, deleteUploadFile, resolveUploadPath } from '../upl
 // ordenadas) para que a ordem das propriedades não mude a chave. Guardado em
 // `campaigns.request_id` (slot único já existente da migração 010), com prefixo
 // `import-` que não colide com requestId de cliente (formato A-Za-z0-9._-).
+//
+// FIX-RT (BETA-RT-02): o envelope do export traz `exportedAt`, gerado de novo
+// a cada GET /export e sem relação com o conteúdo da campanha. Com o campo no
+// hash, o MESMO export reexportado (só o carimbo mudava) nunca casava com a
+// importação anterior e o retry criava outra campanha inteira (201+201). A
+// chave canônica ignora apenas esse metadado volátil; nome, datas e coleções
+// continuam no hash (mudar conteúdo = retrato novo, não retry).
 function canonicalJson(value) {
   if (value === null || value === undefined) return 'null'
   if (Array.isArray(value)) return `[${value.map((item) => canonicalJson(item)).join(',')}]`
@@ -33,7 +40,7 @@ function canonicalJson(value) {
   return JSON.stringify(value) ?? 'null'
 }
 
-export function campaignImportKey(userId, payload) {
+function importKeyHash(userId, payload) {
   const hash = createHash('sha256')
   hash.update('mestral-campaign-import-v1\n')
   hash.update(String(userId ?? ''))
@@ -42,8 +49,43 @@ export function campaignImportKey(userId, payload) {
   return `import-${hash.digest('hex')}`
 }
 
+// Envelope estável: só o carimbo de exportação (`exportedAt`, topo do arquivo)
+// fica de fora do hash de conteúdo. Tudo o mais — formato, versão, campanha e
+// coleções — é conteúdo e muda a chave.
+function stableImportPayload(payload) {
+  if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) return payload
+  if (!Object.hasOwn(payload, 'exportedAt')) return payload
+  const { exportedAt: _exportedAt, ...rest } = payload
+  return rest
+}
+
+// Chave canônica (gravada em `campaigns.request_id`): hash do conteúdo estável
+// + importador. Mesmo export reexportado (exportedAt novo) → mesma chave.
+export function campaignImportKey(userId, payload) {
+  return importKeyHash(userId, stableImportPayload(payload))
+}
+
+// Chave legada (pré-FIX-RT): o hash do payload inteiro, incluindo `exportedAt`.
+// Só existe para LEITURA: campanhas importadas antes da correção guardaram
+// essa chave e continuam deduplicando o arquivo byte-idêntico. Nunca é gravada.
+export function legacyCampaignImportKey(userId, payload) {
+  return importKeyHash(userId, payload)
+}
+
+// Chaves a consultar no dedup, em ordem de preferência: a canônica e, se
+// diferente, a legada (payload com `exportedAt` presente).
+export function campaignImportKeys(userId, payload) {
+  const canonical = campaignImportKey(userId, payload)
+  const legacy = legacyCampaignImportKey(userId, payload)
+  return legacy === canonical ? [canonical] : [canonical, legacy]
+}
+
 export function findImportedCampaign(db, importKey, userId = null) {
-  if (typeof importKey !== 'string' || importKey === '') return null
+  const keys = (Array.isArray(importKey) ? importKey : [importKey]).filter(
+    (key) => typeof key === 'string' && key !== '',
+  )
+  if (keys.length === 0) return null
+  const placeholders = keys.map(() => '?').join(', ')
   // S-03/BF: além da chave derivada (que já inclui o importador), confirma a
   // participação do chamador na campanha encontrada para nunca devolver
   // recurso de outra conta.
@@ -53,10 +95,10 @@ export function findImportedCampaign(db, importKey, userId = null) {
           .prepare(
             `SELECT c.id FROM campaigns c
              JOIN memberships m ON m.campaign_id = c.id AND m.user_id = ?
-             WHERE c.request_id = ?`,
+             WHERE c.request_id IN (${placeholders})`,
           )
-          .get(userId, importKey)
-      : db.prepare('SELECT id FROM campaigns WHERE request_id = ?').get(importKey)
+          .get(userId, ...keys)
+      : db.prepare(`SELECT id FROM campaigns WHERE request_id IN (${placeholders})`).get(...keys)
   return row ? { campaignId: row.id, deduped: true } : null
 }
 
@@ -65,18 +107,24 @@ export function importCampaignExport(db, {
   payload,
   now = new Date(),
   config,
-  importKey = null,
+  importKeys = null,
 } = {}) {
   const data = parseCampaignImport(payload)
   const iso = toDate(now).toISOString()
   const copiedStoragePaths = []
-  // A chave derivada (hash do conteúdo + importador) é a que vive em
-  // `campaigns.request_id`; `requestId` explícito segue aceito na rota como
-  // fallback de retry legado.
-  const idempotencyKey = importKey ?? campaignImportKey(userId, payload)
+  // A chave canônica (índice 0: hash do conteúdo estável + importador) é a
+  // que vive em `campaigns.request_id`. `importKeys` pode trazer também a
+  // legada (pré-FIX-RT, com `exportedAt`), usada só para LEITURA: campanhas
+  // importadas antes da correção continuam deduplicando o arquivo exato.
+  const keys =
+    Array.isArray(importKeys) && importKeys.length > 0
+      ? importKeys
+      : campaignImportKeys(userId, payload)
+  const idempotencyKey = keys[0]
+  const lookupKeys = keys
 
   const execute = db.transaction(() => {
-    const existing = findImportedCampaign(db, idempotencyKey, userId)
+    const existing = findImportedCampaign(db, lookupKeys, userId)
     if (existing) return existing
     const campaignId = randomUUID()
     db.prepare(
@@ -407,7 +455,7 @@ export function importCampaignExport(db, {
     // `campaigns.request_id` barra a segunda; devolve a campanha da primeira
     // em vez de 500 (os arquivos copiados já foram limpos acima).
     if (typeof error?.code === 'string' && error.code.startsWith('SQLITE_CONSTRAINT')) {
-      const existing = findImportedCampaign(db, idempotencyKey, userId)
+      const existing = findImportedCampaign(db, lookupKeys, userId)
       if (existing) return existing
     }
     if (error instanceof TransferError) throw error

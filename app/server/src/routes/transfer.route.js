@@ -9,7 +9,7 @@ import {
   importCampaignExport,
 } from '../campaign-transfer.js'
 import {
-  campaignImportKey,
+  campaignImportKeys,
   findImportedCampaign,
 } from '../transfer/import.js'
 
@@ -56,8 +56,10 @@ export default async function transferRoutes(app, { ctx }) {
       // — devolve a campanha já criada (200 `{ campaignId, deduped: true }`)
       // em vez de duplicar a mesa inteira. Precisa acontecer ANTES da cota de
       // importação: retry do mesmo arquivo não pode virar 429.
+      // FIX-RT (BETA-RT-02): a chave ignora o `exportedAt` do envelope, então
+      // o mesmo export reexportado (carimbo novo) também cai no dedup.
       const requestId = resolveRequestId(request)
-      const importKey = campaignImportKey(request.user.id, request.body)
+      const importKeys = campaignImportKeys(request.user.id, request.body)
       if (requestId) {
         // S-03/BF: idempotência escopada pelo dono (membership do chamador).
         // O requestId só casa com chave gravada para este usuário; o id de
@@ -74,7 +76,7 @@ export default async function transferRoutes(app, { ctx }) {
           return reply.code(200).send({ campaignId: existing.id, deduped: true })
         }
       }
-      const existingByContent = findImportedCampaign(db, importKey, request.user.id)
+      const existingByContent = findImportedCampaign(db, importKeys, request.user.id)
       if (existingByContent) {
         return reply.code(200).send(existingByContent)
       }
@@ -98,7 +100,7 @@ export default async function transferRoutes(app, { ctx }) {
           now: new Date(),
           config,
           requestId,
-          importKey,
+          importKeys,
         })
         if (result.deduped) return reply.code(200).send(result)
         return reply.code(201).send(result)
