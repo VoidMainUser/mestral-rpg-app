@@ -118,18 +118,45 @@ O binário v0.5.21 (SHA-256 fixado) entra na imagem (`app/Dockerfile:20-30`, `:5
 
 ## 6. Segredos (só nomes — nunca valores)
 
-Estado ao vivo em 30/12/2026: `flyctl secrets list -a mestral-rpg` **vazio** (nenhum secret Fly configurado; o app não tem segredo de sessão — token opaco em banco).
+Estado ao vivo em 31/12/2026 (após o deploy do auth v2, U9): `flyctl secrets list -a mestral-rpg` mostra **`MAIL_FROM` e `RESEND_API_KEY`** (status `Deployed`, só nomes/digests); `GOOGLE_CLIENT_ID` mora no `[env]` do `app/fly.toml`. O app não tem segredo de sessão — token opaco em banco.
 
 | Nome | Onde mora | Para que serve | Estado |
 |---|---|---|---|
 | `FLY_API_TOKEN` | GitHub Actions secret (não é Fly secret) |acorda/baixa backup e deploy pelo `deploy.yml` | **ausente** no repo em 30/12/2026 (`docs/operacao/ci.md:105-110`) |
 | `LITESTREAM_BUCKET`, `LITESTREAM_ENDPOINT`, `LITESTREAM_REGION`, `LITESTREAM_ACCESS_KEY_ID`, `LITESTREAM_SECRET_ACCESS_KEY` | Fly secrets (`flyctl secrets set NOME=… -a mestral-rpg`) | destino S3/R2 do Litestream (§5.4) | não configurados; só necessários se ligar o Litestream (`app/litestream.yml:6-11`) |
-| `GOOGLE_CLIENT_ID` | `[env]` do `app/fly.toml` (**não é segredo**) | `aud` do ID token do Google (auth v2, ADR-0016) | a definir na implementação (U5): `971150384877-2gpum1mlom3od9tbui7shmehr3dav8r0.apps.googleusercontent.com` (criado pelo dono em 30/12/2026) |
-| `RESEND_API_KEY` | **Fly secret** (`flyctl secrets set RESEND_API_KEY=… -a mestral-rpg`) | envio de e-mail (verificação, redefinição, convite, exclusão — ADR-0017) | **pendente do dono** (criar no Resend e gravar como secret); ausente ⇒ rotas de envio `503 mail_unavailable` |
-| `MAIL_FROM` | `[env]` do `app/fly.toml` | remetente dos e-mails | a definir: `Mestral RPG <nao-responda@mestral-rpg.com.br>` |
-| `MAIL_LINK_BASE` | `[env]` (opcional) | base dos links de e-mail | padrão = `CANONICAL_ORIGIN` (`https://mestral-rpg.com.br`) |
+| `GOOGLE_CLIENT_ID` | `[env]` do `app/fly.toml` (**não é segredo**) | `aud` do ID token do Google (auth v2, ADR-0016) | **definido** em `app/fly.toml`: `971150384877-2gpum1mlom3od9tbui7shmehr3dav8r0.apps.googleusercontent.com` (client Web criado pelo dono em 30/12/2026). Vazio ⇒ `providers.google=false` em `/api/auth/status` e `503 google_unavailable` |
+| `RESEND_API_KEY` | **Fly secret** (`flyctl secrets set RESEND_API_KEY=… -a mestral-rpg`) | envio de e-mail (verificação, redefinição, convite, exclusão — ADR-0017) | **Deployed** (dono, 30/12/2026). Ausente em produção ⇒ `providers.email=false` e `503 mail_unavailable` nas rotas de envio |
+| `MAIL_FROM` | **Fly secret** (`flyctl secrets set MAIL_FROM=… -a mestral-rpg`) — a arquitetura previa `[env]`, o dono gravou como secret | remetente dos e-mails | **Deployed** (dono, 30/12/2026), valor `Mestral RPG <nao-responda@mestral-rpg.com.br>`. Ausente ⇒ `email=false` / `503 mail_unavailable` |
+| `MAIL_LINK_BASE` | `[env]` (opcional) | base dos links de e-mail | padrão = `CANONICAL_ORIGIN` (`https://mestral-rpg.com.br`); em produção, cair em `localhost` (sem `MAIL_LINK_BASE` nem `CANONICAL_ORIGIN`) desliga o provedor e loga `config_warning` (`app/server/src/config.js` FIX-S/SA-09) |
 
 > **Ordem de implantação do auth v2 (DL-02, `app/docs/fase-b/auth-v2/arquitetura-auth.md` §8):** publicar `GOOGLE_CLIENT_ID`/`MAIL_FROM` no `[env]` e `RESEND_API_KEY` nos secrets **antes** de subir a imagem com a 014; testar cadastro/convite reais; só então o cliente aposenta o setup. Guardar os registros DNS de e-mail no registro.br conforme `docs/operacao/dominio.md` §7.
+
+### 6.1 Auth v2 — envs, consoles e fluxo de e-mail (operado em 31/12/2026)
+
+**Envs que ligam o auth v2** (`app/server/src/config.js:94-141`; nada disso derruba o boot — valor ausente desliga o recurso):
+
+- `GOOGLE_CLIENT_ID` (público, `[env]` do `fly.toml`) → `providers.google`. Fluxo por **ID token** do GIS: **não** usa `client_secret` e **não** há `redirect_uri`.
+- `RESEND_API_KEY` (Fly secret) + `MAIL_FROM` (Fly secret) → `providers.email`. Em `NODE_ENV=production` o transporte é **sempre** `resend`; `MAIL_TRANSPORT`/`MAIL_STUB_FILE` são ignorados em produção (stub `memory`/`file` **só** em teste/e2e, para capturar os links em `/api/test/mail-outbox`).
+- `MAIL_LINK_BASE` (opcional; padrão `CANONICAL_ORIGIN`) → links dos e-mails apontam para `https://mestral-rpg.com.br`.
+
+**Conferir o estado (só nomes, nunca valores):**
+
+```bash
+flyctl secrets list -a mestral-rpg          # MAIL_FROM, RESEND_API_KEY (Deployed)
+curl -sS https://mestral-rpg.com.br/api/auth/status
+# esperado: {"setupRequired":false,"providers":{"google":true,"email":true}}
+```
+
+**Console do Google (identidade):** Cloud Console → *APIs & Services → Credentials* → OAuth 2.0 Client ID tipo **Web** `971150384877-2gpum1mlom3od9tbui7shmehr3dav8r0…`:
+
+- **Origens JavaScript autorizadas:** `https://mestral-rpg.com.br`, `https://www.mestral-rpg.com.br`, `https://mestral-rpg.fly.dev`, `http://localhost:5173` (sem `redirect_uri` — o GIS devolve ID token no popup). Origem ausente ⇒ o botão «Continuar com o Google» falha no GIS (`401 google_token_invalid`/erro de origem).
+- O app precisa estar **publicado (Production)** no app OAuth (senão só contas de teste entram), e o `client_secret` que circulou no chat deve ser **rotacionado/removido** — o GIS não o usa (`docs/operacao/dominio.md` §7; checklist §8.1 da `arquitetura-auth.md`).
+- Falha do Google em runtime: `503 google_unavailable` (JWKS `www.googleapis.com/oauth2/v3/certs` fora/timeout) — o login por e-mail e senha não depende do Google (§9 item 8).
+- **CSP e GIS:** o header CSP libera `script-src https://accounts.google.com/gsi/client`, `frame-src`/`connect-src https://accounts.google.com/gsi/`, `style-src https://accounts.google.com/gsi/style` e o hash `'sha256-88QphsXJQwxKP9xXR175ZSMzpaq6Swzj9u3QQ+G2Wig='` do `<style>` inline que o próprio GIS injeta ao abrir o prompt (achado e correção do U9 em `app/server/src/app.js`; **sem** `unsafe-inline`). Se o Google mudar esse CSS, o console do browser mostra violação de `style-src` — copiar o hash sugerido na mensagem e atualizar o header; não usar `unsafe-inline`.
+
+**Console do Resend (e-mail):** painel → *Domains*: o domínio de envio precisa estar **Verified**; os registros DNS (MX/SPF/DKIM/DMARC) são os que o painel mostrar, conforme `docs/operacao/dominio.md` §7 (não inventar valores; não tocar nos 5 registros do D1). API key só com permissão de envio, restrita ao domínio, gravada como `RESEND_API_KEY` (§6). Sem isso os e-mails não chegam, mas o app responde `202` uniforme nas rotas públicas e loga `mail.failed` (§9 item 7).
+
+**Links de e-mail e redefinição de senha:** os links usam `https://mestral-rpg.com.br` (`/confirmar-email?token=…`, `/redefinir-senha?token=…`, `/convite/<token>`). A tela `/redefinir-senha` **confere o token na montagem** por `GET /api/auth/reset-password/:token/verify` (FIX-W1 — público, só leitura, sempre `200 {valido:true}` ou `{valido:false,motivo}`, sem consumir) e só abre o formulário com `valido:true`; o `POST /api/auth/reset-password` consome o token (single-use, 30 min) e devolve `410 link_invalid` para inválido/expirado/usado. Token fora do formato (`^[A-Za-z0-9_-]{43}$`) é recusado no cliente sem chamar o servidor.
 
 ```bash
 flyctl secrets list -a mestral-rpg          # SÓ nomes/digests — nunca imprima valor
