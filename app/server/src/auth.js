@@ -8,9 +8,14 @@ export function sha256Hex(value) {
   return createHash('sha256').update(value).digest('hex')
 }
 
-export function isOriginAllowed(request) {
+// FIX-S/SA-06: alinhado ao `checkMutationOrigin` de app.js — em produção,
+// `Origin` ausente é rejeitado também nas rotas que repetem a checagem
+// (defesa em profundidade; o hook global já cobre toda escrita `/api/*`).
+export function isOriginAllowed(request, config = null) {
   const origin = request.headers.origin
-  if (origin === undefined) return true
+  if (origin === undefined || origin === '') {
+    return config?.nodeEnv === 'production' ? false : true
+  }
   const host = request.headers.host
   if (typeof origin !== 'string' || typeof host !== 'string') return false
   let originHost

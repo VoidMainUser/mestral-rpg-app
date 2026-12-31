@@ -14,13 +14,18 @@ import { buildAccountImpact, deleteAccount } from '../account-delete.js'
 import { renderAccountDeleted } from '../mail-templates.js'
 import { deleteUploadFile } from '../uploads.js'
 import { parseBody } from '../validation.js'
+import { verifyReauth } from '../reauth.js'
 
 const UNBOUNDED_IP = Number.MAX_SAFE_INTEGER
 
 const deleteSchema = z.strictObject({
   confirm: z.literal('EXCLUIR'),
   password: z.string().min(1).max(200).optional(),
-  email: z.string().trim().pipe(z.email()).optional(),
+  email: z.string().trim().max(254).pipe(z.email()).optional(),
+  // FIX-S/SA2-01: reautenticação da conta só-Google (ID token Google fresco
+  // ou token de confirmação por e-mail) — ver `src/reauth.js`.
+  credential: z.string().min(100).max(8192).optional(),
+  token: z.string().min(20).max(200).optional(),
   transfers: z
     .record(z.uuid(), z.uuid())
     .refine((value) => Object.keys(value).length <= 50, { message: 'too_many_transfers' })
@@ -36,7 +41,8 @@ function safeAudit(logger, fields, event) {
 }
 
 export default async function accountRoutes(app, { ctx }) {
-  const { db, config, logger = null, mailer } = ctx
+  const { db, config, logger = null, mailer, googleVerifier } = ctx
+  const googleReplayGuard = ctx.googleReplayGuard ?? null
   const impactLimiter = createFixedWindowLimiter({
     windowMs: 60000,
     max: 60,
@@ -68,7 +74,7 @@ export default async function accountRoutes(app, { ctx }) {
   })
 
   app.post('/api/auth/account/delete', { preHandler: requireAuth(db) }, async (request, reply) => {
-    if (!isOriginAllowed(request)) return reply.code(403).send({ error: 'forbidden' })
+    if (!isOriginAllowed(request, config)) return reply.code(403).send({ error: 'forbidden' })
     const limited = limitByUser(deleteLimiter, request, reply, 'delete')
     if (limited) return limited
     const data = parseBody(deleteSchema, request.body)
@@ -82,7 +88,9 @@ export default async function accountRoutes(app, { ctx }) {
     if (!row) return reply.code(401).send({ error: 'unauthorized' })
 
     // Confirmação forte (fora da transação): senha atual p/ conta com senha;
-    // e-mail da conta p/ conta só-Google (sem ida ao Google).
+    // conta só-Google exige REAUTENTICAÇÃO (FIX-S/SA2-01: ID token Google
+    // fresco ou confirmação por e-mail — digitar o e-mail visível na tela
+    // não prova posse da conta).
     if (row.passwordHash != null) {
       if (typeof data.password !== 'string' || data.password === '') {
         return reply.code(401).send({ error: 'invalid_credentials' })
@@ -90,8 +98,18 @@ export default async function accountRoutes(app, { ctx }) {
       const valid = await verifyPassword(row.passwordHash, data.password)
       if (!valid) return reply.code(401).send({ error: 'invalid_credentials' })
     } else {
+      const reauth = await verifyReauth({
+        db,
+        config,
+        googleVerifier,
+        googleReplayGuard,
+        userId: request.user.id,
+        credential: data.credential,
+        token: data.token,
+      })
+      if (!reauth.ok) return reply.code(reauth.status).send({ error: reauth.error })
       if (
-        typeof data.email !== 'string' ||
+        data.email !== undefined &&
         normalizeEmail(data.email) !== String(row.email).toLowerCase()
       ) {
         return reply.code(401).send({ error: 'email_mismatch' })

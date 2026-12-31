@@ -15,7 +15,7 @@
 // JWKS fora do ar/timeout → `{ ok: false, error: 'google_unavailable' }` (503,
 // fail-closed). `email_verified !== true` NÃO é decidido aqui (a rota responde
 // 403 google_email_unverified só depois da assinatura válida).
-import { createPublicKey, verify as cryptoVerify } from 'node:crypto'
+import { createHash, createPublicKey, verify as cryptoVerify } from 'node:crypto'
 
 export const GOOGLE_ISSUERS = Object.freeze([
   'https://accounts.google.com',
@@ -185,4 +185,56 @@ export function createGoogleVerifier({
   }
 
   return { verify, _cacheSize: () => keys.size }
+}
+
+// FIX-S/SA-04: guarda de replay do ID token (anti-reuso). A chave é `jti`
+// quando o token traz; senão `sub + iat` (um token novo do GIS tem outro
+// `iat`); sem `iat` (payloads sintéticos de teste) cai no sha256 da
+// credencial. TTL = até `exp` do token (teto 24 h; padrão 1 h). Uma
+// credencial só é aceita UMA vez no processo (instância única).
+const DEFAULT_REPLAY_TTL_MS = 60 * 60 * 1000
+const MAX_REPLAY_TTL_MS = 24 * 60 * 60 * 1000
+const REPLAY_PRUNE_THRESHOLD = 2048
+
+export function createGoogleReplayGuard({ now = () => Date.now(), ttlMs = DEFAULT_REPLAY_TTL_MS } = {}) {
+  const seen = new Map()
+
+  function prune(currentMs) {
+    for (const [key, expiresAt] of seen) {
+      if (expiresAt <= currentMs) seen.delete(key)
+    }
+  }
+
+  function keyFor(payload, credential) {
+    if (typeof payload?.jti === 'string' && payload.jti !== '') return `jti:${payload.jti}`
+    if (
+      typeof payload?.sub === 'string' &&
+      typeof payload?.iat === 'number' &&
+      Number.isFinite(payload.iat)
+    ) {
+      return `sub:${payload.sub}:iat:${payload.iat}`
+    }
+    return `cred:${createHash('sha256').update(String(credential ?? '')).digest('hex')}`
+  }
+
+  function consume({ payload, credential } = {}) {
+    const current = now()
+    if (seen.size >= REPLAY_PRUNE_THRESHOLD) prune(current)
+    const key = keyFor(payload, credential)
+    const existing = seen.get(key)
+    if (existing !== undefined && existing > current) return false
+    let expiresAt = current + ttlMs
+    if (payload && typeof payload.exp === 'number' && Number.isFinite(payload.exp)) {
+      const expMs = payload.exp * 1000
+      if (expMs > current) expiresAt = Math.min(expMs, current + MAX_REPLAY_TTL_MS)
+    }
+    seen.set(key, expiresAt)
+    return true
+  }
+
+  return {
+    consume,
+    size: () => seen.size,
+    clear: () => seen.clear(),
+  }
 }

@@ -159,8 +159,27 @@ describe('mailer (ADR-0017): transporte Resend | memory | file', () => {
         NODE_ENV: 'production',
         MAIL_FROM: 'Mestral RPG <nao-responda@mestral-rpg.com.br>',
         RESEND_API_KEY: 're_x',
+        CANONICAL_ORIGIN: 'https://mestral-rpg.com.br',
       }).emailEnabled,
     ).toBe(true)
+    // FIX-S/SA-09: em produção SEM CANONICAL_ORIGIN/MAIL_LINK_BASE o link
+    // cairia em localhost → provider desligado (nunca manda link quebrado).
+    const prodNoBase = loadConfig({
+      NODE_ENV: 'production',
+      MAIL_FROM: 'Mestral RPG <nao-responda@mestral-rpg.com.br>',
+      RESEND_API_KEY: 're_x',
+    })
+    expect(prodNoBase.emailEnabled).toBe(false)
+    expect(prodNoBase.mailLinkBaseMisconfigured).toBe(true)
+    expect(prodNoBase.mailLinkBase).toBe('http://localhost:3000')
+    const prodWithBase = loadConfig({
+      NODE_ENV: 'production',
+      MAIL_FROM: 'Mestral RPG <nao-responda@mestral-rpg.com.br>',
+      RESEND_API_KEY: 're_x',
+      CANONICAL_ORIGIN: 'https://mestral-rpg.com.br',
+    })
+    expect(prodWithBase.mailLinkBaseMisconfigured).toBe(false)
+    expect(prodWithBase.mailLinkBase).toBe('https://mestral-rpg.com.br')
     expect(
       loadConfig({
         NODE_ENV: 'test',
@@ -177,6 +196,7 @@ describe('mailer (ADR-0017): transporte Resend | memory | file', () => {
       MAIL_TRANSPORT: 'memory',
       MAIL_FROM: from,
       RESEND_API_KEY: 're_123',
+      CANONICAL_ORIGIN: 'https://mestral-rpg.com.br',
     })
     expect(prodMemory.mailTransport).toBe('resend')
     expect(prodMemory.emailEnabled).toBe(true)
@@ -195,6 +215,7 @@ describe('mailer (ADR-0017): transporte Resend | memory | file', () => {
       MAIL_FROM: from,
       MAIL_STUB_FILE: 'C:/temp/outbox.jsonl',
       RESEND_API_KEY: 're_123',
+      CANONICAL_ORIGIN: 'https://mestral-rpg.com.br',
     })
     expect(prodFile.mailTransport).toBe('resend')
     expect(prodFile.emailEnabled).toBe(true)

@@ -61,9 +61,9 @@ describe('Fase B: aceite de convite com conta existente (/join) e remocao de ret
   })
 
   let inviteSeq = 0
-  async function createInvite() {
+  async function createInvite(emailOverride = null) {
     inviteSeq += 1
-    const email = `convite-${inviteSeq}@example.com`
+    const email = emailOverride ?? `convite-${inviteSeq}@example.com`
     const res = await ctx.app.inject({
       method: 'POST',
       url: `/api/campaigns/${campaignId}/invites`,
@@ -82,7 +82,17 @@ describe('Fase B: aceite de convite com conta existente (/join) e remocao de ret
   it('join: 401 sem sessao, 404 invite invalido, 200 cria membership e consome o convite sem evento', async () => {
     const newcomer = seedUser(ctx.db, { name: 'Novato' })
     const newcomerTok = sessionFor(ctx.db, newcomer.id).token
-    const invite = await createInvite()
+    // FIX-S/SA3-02: convite com e-mail definido só entra a sessão desse e-mail.
+    const invite = await createInvite(newcomer.email)
+    const otherInvite = await createInvite('outra-pessoa@example.com')
+    const mismatched = await ctx.app.inject({
+      method: 'POST',
+      url: `/api/invites/${otherInvite.token}/join`,
+      headers: jsonHeaders(newcomerTok),
+      payload: {},
+    })
+    expect(mismatched.statusCode).toBe(403)
+    expect(mismatched.json().error).toBe('invite_email_mismatch')
     const noAuth = await ctx.app.inject({
       method: 'POST',
       url: `/api/invites/${invite.token}/join`,
@@ -150,7 +160,7 @@ describe('Fase B: aceite de convite com conta existente (/join) e remocao de ret
   })
 
   it('join: usuario que ja e membro com convite valido -> 200 alreadyMember true sem consumir', async () => {
-    const invite = await createInvite()
+    const invite = await createInvite(p1.email)
     const res = await ctx.app.inject({
       method: 'POST',
       url: `/api/invites/${invite.token}/join`,
@@ -168,10 +178,20 @@ describe('Fase B: aceite de convite com conta existente (/join) e remocao de ret
       .prepare('SELECT used_at AS usedAt FROM invites WHERE id = ?')
       .get(invite.id)
     expect(row.usedAt).toBeNull()
-    // convite continua valido para outro
-    const p2Join = await ctx.app.inject({
+    // outro e-mail não usa este convite (FIX-S/SA3-02)...
+    const p2Mismatch = await ctx.app.inject({
       method: 'POST',
       url: `/api/invites/${invite.token}/join`,
+      headers: jsonHeaders(p2Tok),
+      payload: {},
+    })
+    expect(p2Mismatch.statusCode).toBe(403)
+    expect(p2Mismatch.json().error).toBe('invite_email_mismatch')
+    // ...mas o convite dele mesmo continua valido para outro (p2)
+    const inviteP2 = await createInvite(p2.email)
+    const p2Join = await ctx.app.inject({
+      method: 'POST',
+      url: `/api/invites/${inviteP2.token}/join`,
       headers: jsonHeaders(p2Tok),
       payload: {},
     })

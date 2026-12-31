@@ -4,7 +4,10 @@ import {
   authHeaders,
   createTestContext,
   extractInviteToken,
+  extractToken,
+  flushMails,
   jsonHeaders,
+  lastMailTo,
   outbox,
   seedCampaign,
   seedUser,
@@ -234,7 +237,7 @@ describe('auth v2 — convite por e-mail (ADR-0020)', () => {
     }
   })
 
-  it('aceite: cria conta verificada (DTO estendido), 409 email_taken, /join existente, expirado, legado e inválido', async () => {
+  it('aceite: cria conta pendente (não verificada) só no e-mail convidado, 403 invite_email_mismatch, 409 email_taken, /join existente, expirado, legado e inválido', async () => {
     const { ctx, gm, gmTok, campaignId } = await setup()
     try {
       // convite novo → aceite com senha curta/extra → 400; aceite feliz → 201
@@ -246,6 +249,17 @@ describe('auth v2 — convite por e-mail (ADR-0020)', () => {
         password: 'curta',
       })
       expect(shortPass.statusCode).toBe(400)
+      // FIX-S/SA3-01 (P3 do U8): outro e-mail → 403 invite_email_mismatch, zero usuário criado
+      const mismatch = await call(ctx, 'POST', `/api/invites/${token}/accept`, {
+        email: 'outro@exemplo.com',
+        name: 'Outro',
+        password: 'senha-outro-123',
+      })
+      expect(mismatch.statusCode).toBe(403)
+      expect(mismatch.json().error).toBe('invite_email_mismatch')
+      expect(
+        ctx.db.prepare('SELECT COUNT(*) AS n FROM users WHERE email = ?').get('outro@exemplo.com').n,
+      ).toBe(0)
       const accepted = await call(ctx, 'POST', `/api/invites/${token}/accept`, {
         email: 'novo@exemplo.com',
         name: 'Novo',
@@ -263,7 +277,28 @@ describe('auth v2 — convite por e-mail (ADR-0020)', () => {
       const novo = ctx.db
         .prepare('SELECT id, email_verified_at AS verified FROM users WHERE email = ?')
         .get('novo@exemplo.com')
-      expect(novo.verified).toBeTruthy()
+      // FIX-S/SA3-01: convite com e-mail NÃO cria conta já verificada
+      expect(novo.verified).toBeNull()
+      // e-mail de verificação é enviado para a caixa convidada
+      await flushMails()
+      const verifyMail = lastMailTo(ctx.app, 'novo@exemplo.com')
+      expect(verifyMail.template).toBe('verify_email')
+      // login por senha antes de confirmar o e-mail → 403 email_not_verified
+      const loginPending = await call(ctx, 'POST', '/api/auth/login', {
+        email: 'novo@exemplo.com',
+        password: 'senha-nova-123',
+      })
+      expect(loginPending.statusCode).toBe(403)
+      expect(loginPending.json().error).toBe('email_not_verified')
+      // confirma o e-mail pelo token recebido
+      const verifyNew = await call(ctx, 'POST', '/api/auth/verify-email', {
+        token: extractToken(verifyMail),
+      })
+      expect(verifyNew.statusCode).toBe(200)
+      expect(
+        ctx.db.prepare('SELECT email_verified_at AS verified FROM users WHERE id = ?').get(novo.id)
+          .verified,
+      ).toBeTruthy()
       const membership = ctx.db
         .prepare('SELECT role FROM memberships WHERE campaign_id = ? AND user_id = ?')
         .get(campaignId, novo.id)
@@ -318,10 +353,19 @@ describe('auth v2 — convite por e-mail (ADR-0020)', () => {
       })
       expect(taken.statusCode).toBe(409)
       expect(taken.json().error).toBe('email_taken')
-      // conta existente usa /join (ADR-0012)
+      // conta existente usa /join (ADR-0012); FIX-S/SA3-02: convite com
+      // e-mail só entra a sessão desse e-mail.
       const existente = seedUser(ctx.db, { email: 'existente@exemplo.com', name: 'Existente' })
       const existenteTok = sessionFor(ctx.db, existente.id).token
-      const joined = await call(ctx, 'POST', `/api/invites/${tokenExisting}/join`, {}, { token: existenteTok })
+      // token do convite do gm (outro e-mail) → 403 invite_email_mismatch
+      const joinMismatch = await call(ctx, 'POST', `/api/invites/${tokenExisting}/join`, {}, { token: existenteTok })
+      expect(joinMismatch.statusCode).toBe(403)
+      expect(joinMismatch.json().error).toBe('invite_email_mismatch')
+      await inviteTo(ctx, campaignId, gmTok, 'existente@exemplo.com')
+      const tokenExistente = extractInviteToken(
+        outbox(ctx.app).filter((m) => m.to === 'existente@exemplo.com').pop(),
+      )
+      const joined = await call(ctx, 'POST', `/api/invites/${tokenExistente}/join`, {}, { token: existenteTok })
       expect(joined.statusCode).toBe(200)
       expect(joined.json()).toMatchObject({ campaignId, role: 'player', alreadyMember: false })
       expect(
@@ -336,6 +380,11 @@ describe('auth v2 — convite por e-mail (ADR-0020)', () => {
       const expToken = extractInviteToken(outbox(ctx.app).filter((m) => m.to === 'expira@exemplo.com').pop())
       ctx.db
         .prepare("UPDATE invites SET expires_at = '2020-01-01T00:00:00.000Z' WHERE id = ?")
+        .run(expId)
+      // FIX-S/SA3-03: cooldown persistido por (campanha, e-mail) — o convite
+      // expirado "de dias atrás" também tem last_sent_at antigo.
+      ctx.db
+        .prepare("UPDATE invites SET last_sent_at = '2020-01-01T00:00:00.000Z' WHERE id = ?")
         .run(expId)
       expect((await call(ctx, 'GET', `/api/invites/${expToken}`)).statusCode).toBe(404)
       expect(

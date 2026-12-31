@@ -16,6 +16,16 @@ export function escapeHtml(value) {
     .replaceAll("'", '&#39;')
 }
 
+// FIX-S/SA3-04: valor de cabeçalho (assunto) nunca leva CR/LF/TAB/controle —
+// remove `[\u0000-\u001f\u007f-\u009f]` e colapsa espaços. Defesa em
+// profundidade: os nomes também são validados no Zod na entrada.
+export function sanitizeHeaderValue(value) {
+  return String(value ?? '')
+    .replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+}
+
 export function formatSaoPaulo(dateInput) {
   const date = dateInput instanceof Date ? dateInput : new Date(dateInput)
   if (Number.isNaN(date.getTime())) return ''
@@ -170,10 +180,12 @@ export function renderPasswordReset({ base, token, expiresIn = '30 minutos' }) {
 
 export function renderInviteEmail({ base, token, campaignName, inviterName, expiresAt }) {
   const link = `${base}/convite/${encodeURIComponent(token)}`
-  const master = inviterName && inviterName.trim() !== '' ? inviterName.trim() : null
+  // FIX-S/SA3-04: assunto é cabeçalho — nunca interpola CR/LF/controle.
+  const master = inviterName && sanitizeHeaderValue(inviterName) !== '' ? sanitizeHeaderValue(inviterName) : null
+  const tableName = sanitizeHeaderValue(campaignName)
   const subject = master
-    ? `${master} convidou você para a mesa «${campaignName}»`
-    : `Você foi convidado para a mesa «${campaignName}»`
+    ? `${master} convidou você para a mesa «${tableName}»`
+    : `Você foi convidado para a mesa «${tableName}»`
   const validity = formatSaoPaulo(expiresAt)
   const text = [
     master

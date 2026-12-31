@@ -127,6 +127,8 @@ Test Files  27 passed (27)
 Tests       154 passed (154)
 ```
 
+(Atualizado no FIX-S/U8: **28 arquivos · 171 testes** — ver §8.)
+
 (No U5, antes do FIX-B: 27 arquivos, 147 testes. O FIX-B somou 7 casos: REV10-01 forgot uniforme, REV10-01/06 register/resend uniforme + 3/min, REV10-02 stub em produção, REV10-03 vínculo Google duplicado, REV10-06a falha no meio da transação, REV10-06b `requestId` do convite; o teste de 5/min por usuário da exclusão passou a variar o IP — REV10-05.)
 
 Arquivos novos: `test\auth-v2.test.js`, `test\auth-v2-invites.test.js`, `test\auth-v2-account-delete.test.js`, `test\auth-v2-members.test.js`, `test\google-auth.test.js`, `test\mailer.test.js`. Atualizados: `migrations.test.js` (13→14 + cenário 014 sobre 013 com dados, FKs de exclusão, índices/constraints), `contrato-rotas.test.js` (75→87), `auth-security.test.js` (status/providers, DTO, schemaVersion), `correcoes-seguranca.test.js`, `backup-restore.test.js`, `routes-coverage.test.js` e `join-portrait.test.js` (convite por e-mail + token lido do outbox), `helpers.js` (injeção de `clock`/`logger`).
@@ -163,6 +165,50 @@ Arquivos novos: `test\auth-v2.test.js`, `test\auth-v2-invites.test.js`, `test\au
 - **DE-05 (canal de contato oficial)**: o e-mail de exclusão usa a Política de Privacidade (`/privacidade`) como orientação; texto final do canal depende do dono.
 - **`password_resets` (012)**: tabela legada intacta, sem escritor/leitor.
 - **Nada foi publicado**: commits locais na `main`, sem push (U9 empurra); `fly secrets`/deploy não verificados daqui.
+
+---
+
+## 8 · FIX-S (U8) — correções de segurança do auth v2
+
+Origem: revisão U8 (`seguranca-auth.md`, commit `96e5bc5` — REPROVADO por 2 bloqueadores). Este card corrigiu os 2 bloqueadores e os 8 atritos; a evidência item a item está em `evidencia\pos-fase-b\fixs-u8.md` e as emendas de contrato em `contrato-auth.md §9`.
+
+| Achado | Arquivo(s) | Correção |
+|---|---|---|
+| SA-01 (bloqueador) | `src\routes\auth.route.js` | `verify-email` e vinculação Google zeram `password_hash` ao ativar conta pendente (pré-sequestro eliminado; P1/P2 → login do registrante 401). |
+| SA3-01 (bloqueador) | `src\routes\invites.route.js` | `accept` exige `data.email === invite.email` quando `invite.email != null` (`403 invite_email_mismatch`); cria conta pendente (`email_verified_at = NULL`) + envia `verify_email`; legado (`email IS NULL`) segue verificado. |
+| SA-02 | `src\routes\auth.route.js` | Freio por conta: 10 falhas/15 min por e-mail (sha256, em memória) → `429` + `Retry-After`; sucesso limpa. |
+| SA-03 | `src\routes\password-change.route.js` | Bucket 5/min por usuário (`changeLimiter`) + auditoria `auth.change_password outcome:'invalid'`. |
+| SA-04 | `src\google-auth.js`, `src\app.js`, `src\routes\auth.route.js` | `createGoogleReplayGuard` (uma credencial vale uma vez; chave `jti` → `sub+iat` → hash da credencial; TTL até `exp`/teto 24 h) decorado em `app`; `nonce` opcional em `/api/auth/google` validado contra o claim; replay → `401` + auditoria `outcome:'replay'`. |
+| SA2-01 | `src\reauth.js` (novo), `src\routes\account.route.js` | Conta só-Google exige `credential` (ID token Google fresco da identidade vinculada, uso único) **ou** `token` (confirmação por e-mail `password_reset`); `401 reauth_required` sem reauth. |
+| SA3-02 | `src\routes\join.route.js` | `join` recusa sessão com e-mail diferente do convite (`403 invite_email_mismatch`); legado aberto. |
+| SA3-03 | `src\routes\invites.route.js` | Cooldown 60 s persistido por `(campanha, e-mail)` via `invites.last_sent_at` (qualquer status) + teto diário 20/campanha e 50/criador → `429` + `Retry-After`. Sem migração nova. |
+| SA3-04 | `src\mail-templates.js`, `src\mailer.js`, `src\routes\{auth,invites,campaigns}.route.js` | `sanitizeHeaderValue` no assunto (`renderInviteEmail` e `mailer.send`); nomes de usuário/mesa/aceite rejeitam `[\u0000-\u001f\u007f-\u009f]` no Zod; nome do Google token sanitizado em `deriveDisplayName`. |
+| SM-01 | `src\reauth.js`, `src\routes\auth.route.js` | `set-password` exige reautenticação (`credential` Google ou `token` de confirmação por e-mail); token consumido na transação; revoga tokens abertos e sessões. |
+| SA-05 | `src\app.js` | CSP: `style-src 'self' https://accounts.google.com/gsi/style` + `form-action 'self'`. **Não validado com Google real** (sem credencial/consentimento aqui). |
+| SA-06 | `src\auth.js` (+ chamadas nas rotas) | `isOriginAllowed(request, config)` rejeita Origin ausente em `NODE_ENV=production` (mesma regra do hook global). |
+| SA-08 | `auth.route.js`, `invites.route.js`, `account.route.js` | E-mail com `.max(254)` no Zod. |
+| SA-09 | `src\config.js`, `src\app.js` | Prod com `mailLinkBase` em localhost → `mailLinkBaseMisconfigured=true`, `emailEnabled=false`, `config_warning` no boot. |
+| SM-03 | `src\routes\campaigns.route.js` | `assertGmInTransaction` relê `role='gm'` dentro da transação em `transfer-gm`, `DELETE …/members/:userId` e `DELETE /campaigns/:id`. |
+| SA-10/SA-11/SA2-02 | `contrato-auth.md §9` | Decisões mantidas e documentadas (não alteradas). |
+| SA-07 | `contrato-auth.md §9` | Adiado (cookie `__Host-` quebraria dev/test/e2e; TTL absoluto de 30 d mantido). |
+| SM-02 | (frontend) | Não tocado (é `app\web`, FIX-U6 / card de front). |
+
+### Resultado real de `npm test` (após FIX-S)
+
+```
+Test Files  28 passed (28)
+Tests       171 passed (171)
+```
+
+Novo arquivo `test\fix-u8-seguranca.test.js` (17 casos) cobre SA-01 P1/P2, SA3-01 P3 + legado, SA-02, SA-03, SA-04 (replay/nonce + guarda), SA2-01/SM-01, SA3-03, SA3-04, SA-05/06/08/09 e SM-03; testes herdados ajustados às novas semânticas (`auth-v2`, `auth-v2-invites`, `auth-v2-account-delete`, `join-portrait`, `routes-coverage`, `correcoes-seguranca`, `mailer`).
+
+### Pendências de UI (card de front)
+
+- **SA-04:** gerar `nonce` aleatório por tentativa de login, passar ao `google.accounts.id.initialize({ nonce })` e enviar o mesmo `nonce` em `POST /api/auth/google`; pedir credencial nova do GIS a cada ação sensível.
+- **SA2-01:** exclusão de conta só-Google precisa reabrir o prompt/botão Google e enviar `credential` (ou confirmar por e-mail e enviar `token`).
+- **SM-01:** `/conta/definir-senha` precisa pedir credencial Google fresca (`credential`) em conta com Google; em conta sem Google, orientar `esqueci-senha` → `/redefinir-senha` (ou enviar `token`).
+- **SA3-01/SA-02 (UX):** `/accept` cria conta pendente → UI deve orientar a confirmação de e-mail (e, após `verify-email`, a pessoa define a senha pelo fluxo de e-mail — `hasPassword:false`).
+- **SM-02:** `voltarSeguro` (frontend) rejeitar `..`/`%5C` codificados (fora deste card).
 
 ---
 

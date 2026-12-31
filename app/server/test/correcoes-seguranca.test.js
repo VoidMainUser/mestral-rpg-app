@@ -174,7 +174,7 @@ describe('S-09/BF: schemas Zod estritos rejeitam chave extra com 400', () => {
     const accept = await ctx.app.inject({
       method: 'POST',
       url: `/api/invites/${token}/accept`,
-      payload: { email: 'novo@example.com', name: 'Novo', password: 'senha-forte-123' },
+      payload: { email: 'convidado@example.com', name: 'Novo', password: 'senha-forte-123' },
     })
     expect(accept.statusCode).toBe(201)
   })

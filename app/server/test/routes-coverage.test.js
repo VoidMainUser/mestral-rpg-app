@@ -169,17 +169,32 @@ describe('cobertura das rotas herdadas restantes (sucesso + erro)', () => {
     })
     expect(badAccept.statusCode).toBe(400)
 
-    // email ja existente (gm) -> 409 email_taken
+    // email ja existente (gm) em convite de outro email → 403 invite_email_mismatch (SA3-01)
     const taken = await call('POST', `/api/invites/${token}/accept`, null, {
       email: gm.email,
       name: 'Duplicado',
       password: 'senha-boa-1234',
     })
-    expect(taken.statusCode).toBe(409)
-    expect(taken.json().error).toBe('email_taken')
+    expect(taken.statusCode).toBe(403)
+    expect(taken.json().error).toBe('invite_email_mismatch')
+    // convite para o e-mail do gm → 409 email_taken
+    const gmInvite = await call('POST', `/api/campaigns/${campaignId}/invites`, gmTok, {
+      email: gm.email,
+    })
+    expect(gmInvite.statusCode).toBe(201)
+    const gmToken = extractInviteToken(
+      outbox(ctx.app).filter((m) => m.to === gm.email).pop(),
+    )
+    const takenReal = await call('POST', `/api/invites/${gmToken}/accept`, null, {
+      email: gm.email,
+      name: 'Duplicado',
+      password: 'senha-boa-1234',
+    })
+    expect(takenReal.statusCode).toBe(409)
+    expect(takenReal.json().error).toBe('email_taken')
 
     const accept = await call('POST', `/api/invites/${token}/accept`, null, {
-      email: `novo-${Date.now()}@example.com`,
+      email: 'convite-2@example.com',
       name: 'Novo Jogador',
       password: 'senha-boa-1234',
     })

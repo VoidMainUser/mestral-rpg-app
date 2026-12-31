@@ -410,8 +410,17 @@ describe('auth v2 — exclusão da própria conta (ADR-0019)', () => {
     expect(ctx.db.prepare('SELECT COUNT(*) AS n FROM events WHERE campaign_id = ? AND actor_user_id IS NULL').get(playerCampaign).n).toBe(0)
   })
 
-  it('conta só-Google: confirmação por e-mail (401 email_mismatch); sessões invalidadas; e-mail falho → emailSent:false', async () => {
-    const ctx = await newCtx()
+  it('conta só-Google: exige reautenticação (ID token Google fresco); sessões invalidadas; e-mail falho → emailSent:false', async () => {
+    const verifier = {
+      state: { result: { ok: false, error: 'google_token_invalid' } },
+      async verify() {
+        return verifier.state.result
+      },
+    }
+    const ctx = await newCtx({
+      env: { ...MAIL_ENV, GOOGLE_CLIENT_ID: 'test-client-id.apps.googleusercontent.com' },
+      googleVerifier: verifier,
+    })
     const gina = await createUser(ctx.db, {
       email: 'gina@exemplo.com',
       name: 'Gina',
@@ -431,25 +440,28 @@ describe('auth v2 — exclusão da própria conta (ADR-0019)', () => {
     })
     expect(impact.json().user).toMatchObject({ hasPassword: false, hasGoogle: true })
 
-    const noEmail = await call(
+    // FIX-S/SA2-01: sem reautenticação (nem e-mail digitado, nem senha, nem
+    // credential/token) → 401 reauth_required — nada é apagado.
+    const noReauth = await call(
       ctx,
       'POST',
       '/api/auth/account/delete',
       { confirm: 'EXCLUIR' },
       { headers: { cookie } },
     )
-    expect(noEmail.statusCode).toBe(401)
-    expect(noEmail.json().error).toBe('email_mismatch')
-    const wrongEmail = await call(
+    expect(noReauth.statusCode).toBe(401)
+    expect(noReauth.json().error).toBe('reauth_required')
+    // digitar o e-mail exibido na tela NÃO basta mais
+    const emailOnly = await call(
       ctx,
       'POST',
       '/api/auth/account/delete',
-      { confirm: 'EXCLUIR', email: 'outra@exemplo.com' },
+      { confirm: 'EXCLUIR', email: 'gina@exemplo.com' },
       { headers: { cookie } },
     )
-    expect(wrongEmail.statusCode).toBe(401)
-    expect(wrongEmail.json().error).toBe('email_mismatch')
-    // senha enviada para conta só-Google não substitui o e-mail
+    expect(emailOnly.statusCode).toBe(401)
+    expect(emailOnly.json().error).toBe('reauth_required')
+    // senha para conta só-Google também não substitui a reautenticação
     const passInstead = await call(
       ctx,
       'POST',
@@ -458,13 +470,33 @@ describe('auth v2 — exclusão da própria conta (ADR-0019)', () => {
       { headers: { cookie } },
     )
     expect(passInstead.statusCode).toBe(401)
-    expect(passInstead.json().error).toBe('email_mismatch')
+    expect(passInstead.json().error).toBe('reauth_required')
+    // credential de OUTRA identidade Google → 401 google_token_invalid
+    verifier.state.result = {
+      ok: true,
+      payload: { sub: 'sub-outra', email: 'gina@exemplo.com', email_verified: true },
+    }
+    const wrongIdentity = await call(
+      ctx,
+      'POST',
+      '/api/auth/account/delete',
+      { confirm: 'EXCLUIR', credential: 'c'.repeat(120) },
+      { headers: { cookie } },
+    )
+    expect(wrongIdentity.statusCode).toBe(401)
+    expect(wrongIdentity.json().error).toBe('google_token_invalid')
+    expect(ctx.db.prepare('SELECT COUNT(*) AS n FROM users WHERE id = ?').get(gina.id).n).toBe(1)
 
+    // credential fresco da PRÓPRIA identidade → apaga
+    verifier.state.result = {
+      ok: true,
+      payload: { sub: 'sub-gina', email: 'gina@exemplo.com', email_verified: true },
+    }
     const deleted = await call(
       ctx,
       'POST',
       '/api/auth/account/delete',
-      { confirm: 'EXCLUIR', email: ' GINA@Exemplo.com ' },
+      { confirm: 'EXCLUIR', credential: 'k'.repeat(120) },
       { headers: { cookie } },
     )
     expect(deleted.statusCode).toBe(200)

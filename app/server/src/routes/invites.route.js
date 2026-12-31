@@ -18,28 +18,45 @@ import {
   sha256Hex,
 } from '../auth.js'
 import { requireGm } from '../access.js'
+import { VERIFY_TTL_MS, mintAuthToken } from '../auth-tokens.js'
 import { requestIdSchema, resolveRequestId } from '../request-id.js'
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../passwords.js'
-import { renderInviteEmail } from '../mail-templates.js'
+import { renderInviteEmail, renderVerifyEmail } from '../mail-templates.js'
 import { parseBody } from '../validation.js'
 
 const HOUR_MS = 3600000
 const DAY_MS = 24 * HOUR_MS
 const INVITE_COOLDOWN_MS = 60 * 1000
 const MAX_PENDING_INVITES = 50
+// FIX-S/SA3-03: teto diário de convites NOVOS (24 h móveis) por campanha e
+// por criador — além do cooldown persistido por (campanha, e-mail).
+const MAX_INVITES_PER_DAY_PER_CAMPAIGN = 20
+const MAX_INVITES_PER_DAY_PER_USER = 50
+const MAX_EMAIL_LENGTH = 254
+
+const inviteEmailInput = z.string().trim().max(MAX_EMAIL_LENGTH).pipe(z.email())
 
 const createInviteSchema = z.strictObject({
-  email: z.string().trim().pipe(z.email()),
+  email: inviteEmailInput,
   note: z.string().trim().max(40).optional(),
   expiresInDays: z.number().int().min(1).max(7).optional(),
   requestId: requestIdSchema.optional(),
 })
 
 const acceptSchema = z.strictObject({
-  email: z.string().trim().pipe(z.email()),
-  name: z.string().trim().min(2).max(80),
+  email: inviteEmailInput,
+  name: z
+    .string()
+    .trim()
+    .min(2)
+    .max(80)
+    .regex(/^[^\u0000-\u001f\u007f-\u009f]+$/, { message: 'control_chars' }),
   password: z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH),
 })
+
+function codedError(code, extra = {}) {
+  return Object.assign(new Error(code), { code, ...extra })
+}
 
 const INVITE_SELECT = `
   SELECT i.id, i.campaign_id AS campaignId, i.email, i.note, i.role,
@@ -168,11 +185,28 @@ export default async function inviteRoutes(app, { ctx }) {
                 ORDER BY i.created_at DESC, i.rowid DESC LIMIT 1`,
             )
             .get(campaignId, email)
-          if (existingOpen) {
-            if (existingOpen.expiresAt > nowIso) {
-              outcome = { kind: 'duplicate', row: existingOpen }
-              return
+          if (existingOpen && existingOpen.expiresAt > nowIso) {
+            outcome = { kind: 'duplicate', row: existingOpen }
+            return
+          }
+          // FIX-S/SA3-03: cooldown persistido por (campanha, e-mail) — olha
+          // TODOS os convites dessa caixa na mesa (revogado/expirado/aceito
+          // incluídos), então revogar e recriar não burla os 60 s.
+          const lastSend = db
+            .prepare(
+              `SELECT last_sent_at AS lastSentAt FROM invites
+                WHERE campaign_id = ? AND email IS NOT NULL AND lower(email) = ?
+                  AND last_sent_at IS NOT NULL
+                ORDER BY last_sent_at DESC LIMIT 1`,
+            )
+            .get(campaignId, email)
+          if (lastSend?.lastSentAt) {
+            const waitMs = Date.parse(lastSend.lastSentAt) + INVITE_COOLDOWN_MS - now.getTime()
+            if (Number.isFinite(waitMs) && waitMs > 0) {
+              throw codedError('INVITE_COOLDOWN', { retryAfterMs: waitMs })
             }
+          }
+          if (existingOpen) {
             // Expirado aberto: revoga antes de criar (índice único parcial).
             db.prepare('UPDATE invites SET revoked_at = ? WHERE id = ?').run(nowIso, existingOpen.id)
           }
@@ -184,7 +218,33 @@ export default async function inviteRoutes(app, { ctx }) {
             )
             .get(campaignId, nowIso)
           if (n >= MAX_PENDING_INVITES) {
-            throw Object.assign(new Error('invite_limit'), { code: 'INVITE_LIMIT' })
+            throw codedError('INVITE_LIMIT')
+          }
+          // FIX-S/SA3-03: teto diário (24 h móveis) por campanha e por criador.
+          const dayCutoff = new Date(now.getTime() - DAY_MS).toISOString()
+          const campaignDay = db
+            .prepare(
+              `SELECT COUNT(*) AS n, MIN(created_at) AS oldest FROM invites
+                WHERE campaign_id = ? AND created_at > ?`,
+            )
+            .get(campaignId, dayCutoff)
+          if (campaignDay.n >= MAX_INVITES_PER_DAY_PER_CAMPAIGN) {
+            const waitMs = Date.parse(campaignDay.oldest) + DAY_MS - now.getTime()
+            throw codedError('INVITE_DAILY_LIMIT', {
+              retryAfterMs: Number.isFinite(waitMs) && waitMs > 0 ? waitMs : 60000,
+            })
+          }
+          const userDay = db
+            .prepare(
+              `SELECT COUNT(*) AS n, MIN(created_at) AS oldest FROM invites
+                WHERE created_by = ? AND created_at > ?`,
+            )
+            .get(request.user.id, dayCutoff)
+          if (userDay.n >= MAX_INVITES_PER_DAY_PER_USER) {
+            const waitMs = Date.parse(userDay.oldest) + DAY_MS - now.getTime()
+            throw codedError('INVITE_DAILY_LIMIT', {
+              retryAfterMs: Number.isFinite(waitMs) && waitMs > 0 ? waitMs : 60000,
+            })
           }
           newId = randomUUID()
           token = randomBytes(32).toString('base64url')
@@ -212,6 +272,11 @@ export default async function inviteRoutes(app, { ctx }) {
       } catch (error) {
         if (error?.code === 'INVITE_LIMIT') {
           return reply.code(409).send({ error: 'invite_limit' })
+        }
+        if (error?.code === 'INVITE_COOLDOWN' || error?.code === 'INVITE_DAILY_LIMIT') {
+          const seconds = Math.max(1, Math.ceil((error.retryAfterMs ?? 60000) / 1000))
+          reply.header('retry-after', String(seconds))
+          return reply.code(429).send({ error: 'too_many_requests' })
         }
         throw error
       }
@@ -393,22 +458,36 @@ export default async function inviteRoutes(app, { ctx }) {
   })
 
   app.post('/api/invites/:token/accept', async (request, reply) => {
-    if (!isOriginAllowed(request)) return reply.code(403).send({ error: 'forbidden' })
+    if (!isOriginAllowed(request, config)) return reply.code(403).send({ error: 'forbidden' })
     const invite = findValidInvite(db, request.params.token, new Date().toISOString())
     if (!invite) return reply.code(404).send({ error: 'invite_invalid' })
     const data = parseBody(acceptSchema, request.body)
     if (!data) return reply.code(400).send({ error: 'invalid_input' })
+    // FIX-S/SA3-01: convite com e-mail definido só pode ser aceito por ESSE
+    // e-mail (o convite legado, sem e-mail, continua aberto).
+    if (invite.email != null && normalizeEmail(data.email) !== normalizeEmail(invite.email)) {
+      return reply.code(403).send({ error: 'invite_email_mismatch' })
+    }
 
-    const joinedAt = new Date().toISOString()
+    const now = new Date()
+    const joinedAt = now.toISOString()
+    const legacyLinkOnly = invite.email == null
     let user
     try {
-      // Conta criada pelo aceite nasce verificada (ADR-0018 §6).
-      user = await createUser(db, { ...data, emailVerifiedAt: joinedAt })
+      // FIX-S/SA3-01: convite com e-mail definido cria conta PENDENTE
+      // (`email_verified_at = NULL`) — o aceite não é prova de posse da
+      // caixa. Convite legado (email IS NULL) mantém o comportamento antigo
+      // (nasce verificada).
+      user = await createUser(db, {
+        ...data,
+        emailVerifiedAt: legacyLinkOnly ? joinedAt : null,
+      })
     } catch (error) {
       if (error.code === 'EMAIL_TAKEN') return reply.code(409).send({ error: 'email_taken' })
       throw error
     }
 
+    let verifyMail = null
     try {
       db.transaction(() => {
         const stillValid = db
@@ -428,6 +507,19 @@ export default async function inviteRoutes(app, { ctx }) {
         db.prepare(
           'INSERT INTO memberships (campaign_id, user_id, role, joined_at) VALUES (?, ?, ?, ?)',
         ).run(invite.campaignId, user.id, 'player', joinedAt)
+        if (!legacyLinkOnly && mailer?.enabled) {
+          const minted = mintAuthToken(db, {
+            userId: user.id,
+            purpose: 'email_verify',
+            ttlMs: VERIFY_TTL_MS,
+            now,
+          })
+          verifyMail = {
+            to: user.email,
+            template: 'verify_email',
+            ...renderVerifyEmail({ base: config.mailLinkBase, token: minted.token }),
+          }
+        }
       }).immediate()
     } catch (error) {
       if (error.code === 'INVITE_INVALID') {
@@ -437,6 +529,11 @@ export default async function inviteRoutes(app, { ctx }) {
       throw error
     }
 
+    if (verifyMail) {
+      setImmediate(() => {
+        Promise.resolve(mailer?.send(verifyMail)).catch(() => {})
+      })
+    }
     const session = createSession(db, user.id, { ttlDays: config.sessionTtlDays })
     setSessionCookie(reply, config, session.token)
     return reply.code(201).send({

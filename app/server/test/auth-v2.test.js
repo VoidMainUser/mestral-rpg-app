@@ -151,23 +151,53 @@ describe('auth v2 — cadastro, ativação, recuperação de senha e sessões', 
       // 3) verify-email → 200 + cookie + DTO estendido; token é single-use
       const verify = await call(ctx, 'POST', '/api/auth/verify-email', { token: verifyToken })
       expect(verify.statusCode).toBe(200)
+      // FIX-S/SA-01: ativar conta pendente zera a senha do registrante —
+      // DTO já sai com hasPassword=false (vítima define a própria senha).
       expect(verify.json().user).toEqual({
         id: ana.id,
         email: 'ana@exemplo.com',
         name: 'Ana',
-        hasPassword: true,
+        hasPassword: false,
         hasGoogle: false,
       })
       expect(cookieOf(verify)).toContain('mestral_sid=')
       expect(verify.json().user).not.toHaveProperty('role')
+      expect(
+        ctx.db.prepare('SELECT password_hash AS hash FROM users WHERE id = ?').get(ana.id).hash,
+      ).toBeNull()
+      // P1 do U8: a senha do registrante NÃO autentica mais.
+      const loginAfterClear = await call(ctx, 'POST', '/api/auth/login', {
+        email: 'ana@exemplo.com',
+        password: 'senha-forte-123',
+      })
+      expect(loginAfterClear.statusCode).toBe(401)
+      expect(loginAfterClear.json().error).toBe('invalid_credentials')
       const me = await call(ctx, 'GET', '/api/auth/me', undefined, {
         headers: { cookie: cookieOf(verify) },
       })
       expect(me.statusCode).toBe(200)
-      expect(me.json().user.hasPassword).toBe(true)
+      expect(me.json().user.hasPassword).toBe(false)
       const reusedVerify = await call(ctx, 'POST', '/api/auth/verify-email', { token: verifyToken })
       expect(reusedVerify.statusCode).toBe(410)
       expect(reusedVerify.json().error).toBe('link_invalid')
+
+      // A vítima define a própria senha pelo link de e-mail (forgot → reset).
+      ctx.db
+        .prepare("UPDATE auth_tokens SET created_at = '2020-01-01T00:00:00.000Z' WHERE user_id = ?")
+        .run(ana.id)
+      passEmailCooldown()
+      const forgotSet = await call(ctx, 'POST', '/api/auth/forgot-password', {
+        email: 'ana@exemplo.com',
+      })
+      expect(forgotSet.statusCode).toBe(202)
+      await flushMails()
+      const setMail = lastMailTo(ctx.app, 'ana@exemplo.com')
+      expect(setMail.template).toBe('password_reset')
+      const resetToDefine = await call(ctx, 'POST', '/api/auth/reset-password', {
+        token: extractToken(setMail),
+        newPassword: 'senha-forte-123',
+      })
+      expect(resetToDefine.statusCode).toBe(200)
 
       // 4) register de e-mail já verificado: cooldown 60 s (derivado de auth_tokens)
       //    e depois 202 + e-mail existing_account sem token; senha antiga continua.
@@ -501,16 +531,17 @@ describe('auth v2 — Google (GIS), set-password e DTO estendido', () => {
         providers: { google: true, email: true },
       })
 
-      const credential = 'x'.repeat(120)
+      let credSeq = 0
+      const credential = () => 'x'.repeat(118) + String(++credSeq).padStart(2, '0')
 
       // token inválido → 401 google_token_invalid
-      const invalid = await call(ctx, 'POST', '/api/auth/google', { credential })
+      const invalid = await call(ctx, 'POST', '/api/auth/google', { credential: credential() })
       expect(invalid.statusCode).toBe(401)
       expect(invalid.json().error).toBe('google_token_invalid')
 
       // JWKS fora do ar → 503 google_unavailable
       verifier.state.result = { ok: false, error: 'google_unavailable' }
-      const unavailable = await call(ctx, 'POST', '/api/auth/google', { credential })
+      const unavailable = await call(ctx, 'POST', '/api/auth/google', { credential: credential() })
       expect(unavailable.statusCode).toBe(503)
       expect(unavailable.json().error).toBe('google_unavailable')
 
@@ -524,7 +555,7 @@ describe('auth v2 — Google (GIS), set-password e DTO estendido', () => {
           name: 'Gina',
         },
       }
-      const unverified = await call(ctx, 'POST', '/api/auth/google', { credential })
+      const unverified = await call(ctx, 'POST', '/api/auth/google', { credential: credential() })
       expect(unverified.statusCode).toBe(403)
       expect(unverified.json().error).toBe('google_email_unverified')
       expect(ctx.db.prepare('SELECT COUNT(*) AS n FROM users').get().n).toBe(0)
@@ -539,7 +570,7 @@ describe('auth v2 — Google (GIS), set-password e DTO estendido', () => {
           name: 'Gina',
         },
       }
-      const created = await call(ctx, 'POST', '/api/auth/google', { credential })
+      const created = await call(ctx, 'POST', '/api/auth/google', { credential: credential() })
       expect(created.statusCode).toBe(200)
       expect(created.json()).toEqual({
         user: {
@@ -563,8 +594,8 @@ describe('auth v2 — Google (GIS), set-password e DTO estendido', () => {
         .get(ginaRow.id)
       expect(identity).toEqual({ provider: 'google', sub: 'g-1' })
 
-      // mesma identidade de novo → conta existente (sem duplicar)
-      const again = await call(ctx, 'POST', '/api/auth/google', { credential })
+      // mesma identidade de novo → conta existente (sem duplicar; credencial nova)
+      const again = await call(ctx, 'POST', '/api/auth/google', { credential: credential() })
       expect(again.statusCode).toBe(200)
       expect(again.json()).toMatchObject({ created: false, linked: false })
       expect(ctx.db.prepare('SELECT COUNT(*) AS n FROM users').get().n).toBe(1)
@@ -588,12 +619,23 @@ describe('auth v2 — Google (GIS), set-password e DTO estendido', () => {
       expect(changeOnGoogle.statusCode).toBe(409)
       expect(changeOnGoogle.json().error).toBe('password_not_set')
 
-      // set-password (DM-03) → 200, hasPassword true, sessão nova; repetir → 409
-      const setPass = await call(
+      // FIX-S/SM-01: set-password SEM reautenticação → 401 reauth_required
+      const setNoReauth = await call(
         ctx,
         'POST',
         '/api/auth/set-password',
         { newPassword: 'senha-da-gina-123' },
+        { headers: { cookie: cookieOf(created) } },
+      )
+      expect(setNoReauth.statusCode).toBe(401)
+      expect(setNoReauth.json().error).toBe('reauth_required')
+
+      // set-password (DM-03) COM ID token Google fresco → 200, hasPassword true, sessão nova; repetir → 409
+      const setPass = await call(
+        ctx,
+        'POST',
+        '/api/auth/set-password',
+        { newPassword: 'senha-da-gina-123', credential: credential() },
         { headers: { cookie: cookieOf(created) } },
       )
       expect(setPass.statusCode).toBe(200)
@@ -640,7 +682,7 @@ describe('auth v2 — Google (GIS), set-password e DTO estendido', () => {
         ok: true,
         payload: { sub: 'g-2', email: 'bruno@exemplo.com', email_verified: true, name: 'Bruno G' },
       }
-      const linked = await call(ctx, 'POST', '/api/auth/google', { credential })
+      const linked = await call(ctx, 'POST', '/api/auth/google', { credential: credential() })
       expect(linked.statusCode).toBe(200)
       expect(linked.json()).toMatchObject({
         user: { id: bruno.id, hasPassword: true, hasGoogle: true },
@@ -667,15 +709,25 @@ describe('auth v2 — Google (GIS), set-password e DTO estendido', () => {
         ok: true,
         payload: { sub: 'g-3', email: 'duda@exemplo.com', email_verified: true, name: 'Duda' },
       }
-      const activated = await call(ctx, 'POST', '/api/auth/google', { credential })
+      const activated = await call(ctx, 'POST', '/api/auth/google', { credential: credential() })
       expect(activated.statusCode).toBe(200)
       expect(activated.json()).toMatchObject({ created: false, linked: true })
-      expect(activated.json().user).toMatchObject({ hasPassword: true, hasGoogle: true })
+      // FIX-S/SA-01 (P2 do U8): vincular Google a conta pendente ativa E zera
+      // a senha definida no cadastro (a do registrante não autentica mais).
+      expect(activated.json().user).toMatchObject({ hasPassword: false, hasGoogle: true })
+      const dudaRow = ctx.db
+        .prepare('SELECT email_verified_at AS verified, password_hash AS hash FROM users WHERE email = ?')
+        .get('duda@exemplo.com')
+      expect(dudaRow.verified).toBeTruthy()
+      expect(dudaRow.hash).toBeNull()
       expect(
-        ctx.db
-          .prepare('SELECT email_verified_at AS verified FROM users WHERE email = ?')
-          .get('duda@exemplo.com').verified,
-      ).toBeTruthy()
+        (
+          await call(ctx, 'POST', '/api/auth/login', {
+            email: 'duda@exemplo.com',
+            password: 'senha-duda-123',
+          })
+        ).statusCode,
+      ).toBe(401)
     } finally {
       await ctx.cleanup()
     }
@@ -727,14 +779,15 @@ describe('auth v2 — Google (GIS), set-password e DTO estendido', () => {
         name: 'Ana',
         password: 'senha-ana-12345',
       })
-      const credential = 'z'.repeat(120)
+      const credA = 'z'.repeat(118) + 'A1'
+      const credB = 'z'.repeat(118) + 'B2'
 
       // 1º vínculo Google no e-mail da conta existente → 200 linked
       verifier.state.result = {
         ok: true,
         payload: { sub: 'google-A', email: 'ana@exemplo.com', email_verified: true, name: 'Ana' },
       }
-      const linked = await call(ctx, 'POST', '/api/auth/google', { credential })
+      const linked = await call(ctx, 'POST', '/api/auth/google', { credential: credA })
       expect(linked.statusCode).toBe(200)
       expect(linked.json()).toMatchObject({ created: false, linked: true })
       const identitiesAfterFirst = ctx.db
@@ -747,7 +800,7 @@ describe('auth v2 — Google (GIS), set-password e DTO estendido', () => {
         ok: true,
         payload: { sub: 'google-B', email: 'ana@exemplo.com', email_verified: true, name: 'Ana' },
       }
-      const conflict = await call(ctx, 'POST', '/api/auth/google', { credential })
+      const conflict = await call(ctx, 'POST', '/api/auth/google', { credential: credB })
       expect(conflict.statusCode).toBe(401)
       expect(conflict.json()).toEqual({ error: 'google_token_invalid' })
       expect(conflict.headers['set-cookie']).toBeUndefined()

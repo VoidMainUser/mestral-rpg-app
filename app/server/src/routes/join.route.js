@@ -6,7 +6,7 @@
 // membership role 'player'. Convite invalido/revogado/usado/expirado -> 404
 // invite_invalid.
 import { z } from 'zod'
-import { isOriginAllowed, requireAuth, sha256Hex } from '../auth.js'
+import { isOriginAllowed, normalizeEmail, requireAuth, sha256Hex } from '../auth.js'
 
 const joinSchema = z
   .object({
@@ -23,7 +23,7 @@ const joinSchema = z
 function findValidInvite(db, token, nowIso) {
   const row = db
     .prepare(
-      `SELECT i.id, i.campaign_id AS campaignId, i.role, i.expires_at AS expiresAt,
+      `SELECT i.id, i.campaign_id AS campaignId, i.role, i.email, i.expires_at AS expiresAt,
               c.name AS campaignName
        FROM invites i
        JOIN campaigns c ON c.id = i.campaign_id
@@ -37,23 +37,38 @@ function findValidInvite(db, token, nowIso) {
 }
 
 export default async function joinRoutes(app, { ctx }) {
-  const { db } = ctx
+  const { db, config } = ctx
 
   app.post(
     '/api/invites/:token/join',
     { preHandler: requireAuth(db) },
     async (request, reply) => {
-      if (!isOriginAllowed(request)) return reply.code(403).send({ error: 'forbidden' })
+      if (!isOriginAllowed(request, config)) return reply.code(403).send({ error: 'forbidden' })
       const parsed = joinSchema.safeParse(request.body ?? {})
       if (!parsed.success) return reply.code(400).send({ error: 'invalid_input' })
 
       const now = new Date().toISOString()
       const invite = findValidInvite(db, request.params.token, now)
       if (!invite) return reply.code(404).send({ error: 'invite_invalid' })
+      // FIX-S/SA3-02: convite com e-mail definido só entra com a sessão desse
+      // e-mail (link vazado não coloca outra pessoa na mesa). Convite legado
+      // (`email IS NULL`) continua aberto.
+      if (
+        invite.email != null &&
+        normalizeEmail(request.user.email) !== normalizeEmail(invite.email)
+      ) {
+        return reply.code(403).send({ error: 'invite_email_mismatch' })
+      }
 
       const run = db.transaction(() => {
         const fresh = findValidInvite(db, request.params.token, now)
         if (!fresh) throw Object.assign(new Error('invite_invalid'), { code: 'INVITE_INVALID' })
+        if (
+          fresh.email != null &&
+          normalizeEmail(request.user.email) !== normalizeEmail(fresh.email)
+        ) {
+          throw Object.assign(new Error('invite_email_mismatch'), { code: 'INVITE_EMAIL_MISMATCH' })
+        }
         const existing = db
           .prepare('SELECT role FROM memberships WHERE campaign_id = ? AND user_id = ?')
           .get(fresh.campaignId, request.user.id)
@@ -90,6 +105,9 @@ export default async function joinRoutes(app, { ctx }) {
       } catch (error) {
         if (error?.code === 'INVITE_INVALID') {
           return reply.code(404).send({ error: 'invite_invalid' })
+        }
+        if (error?.code === 'INVITE_EMAIL_MISMATCH') {
+          return reply.code(403).send({ error: 'invite_email_mismatch' })
         }
         throw error
       }

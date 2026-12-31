@@ -124,8 +124,24 @@ export function loadConfig(env = process.env) {
   } catch {
     mailLinkBase = 'http://localhost:3000'
   }
+  // FIX-S/SA-09: em produção, cair em localhost (sem MAIL_LINK_BASE nem
+  // CANONICAL_ORIGIN) mandaria links quebrados nos e-mails. Sinaliza a
+  // configuração inválida, desliga o provedor (503 mail_unavailable em vez
+  // de mandar link errado) e o boot loga `config_warning`.
+  let mailLinkBaseMisconfigured = false
+  if (nodeEnv === 'production') {
+    try {
+      const linkHost = new URL(mailLinkBase).hostname
+      if (linkHost === 'localhost' || linkHost === '127.0.0.1' || linkHost === '::1' || linkHost === '[::1]') {
+        mailLinkBaseMisconfigured = true
+      }
+    } catch {
+      mailLinkBaseMisconfigured = true
+    }
+  }
   const googleEnabled = googleClientId !== ''
-  const emailEnabled = mailFrom !== '' && (mailTransport !== 'resend' || resendApiKey !== '')
+  const emailEnabled =
+    !mailLinkBaseMisconfigured && mailFrom !== '' && (mailTransport !== 'resend' || resendApiKey !== '')
   // Auth v2: bucket próprio de auth pública (login/register/forgot/reset/google…)
   // 30/min por IP (contrato-auth §1.1). Configurável para os testes de rota.
   const authRateLimitPerIp = positiveOr(env.AUTH_RATE_LIMIT_PER_IP, 30)
@@ -172,6 +188,7 @@ export function loadConfig(env = process.env) {
     mailTransport,
     mailStubFile,
     mailLinkBase,
+    mailLinkBaseMisconfigured,
     emailEnabled,
     authRateLimitPerIp,
     authRateLimitWindowMs,

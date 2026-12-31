@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createMetrics } from './metrics.js'
 import { createWriteLimiter, pathnameOf } from './write-limit.js'
 import { createMailer } from './mailer.js'
-import { createGoogleVerifier } from './google-auth.js'
+import { createGoogleReplayGuard, createGoogleVerifier } from './google-auth.js'
 import { createAuthRateLimiter } from './auth-rate.js'
 
 const ROUTES_DIR = fileURLToPath(new URL('./routes/', import.meta.url))
@@ -123,7 +123,10 @@ const API_SECURITY_HEADERS = Object.freeze({
   'content-security-policy':
     // Fase B / Auth v2 (ADR-0016 §5): exceção mínima para o GIS (script,
     // frame e connect em accounts.google.com/gsi) — nada mais muda.
-    "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+    // FIX-S/SA-05: `style-src` inclui `https://accounts.google.com/gsi/style`
+    // (CSS do One Tap/prompt do GIS) e `form-action 'self'` fecha POST de
+    // formulário para outro destino.
+    "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
   'strict-transport-security': 'max-age=31536000; includeSubDomains',
 })
 
@@ -205,6 +208,15 @@ export async function buildApp({ db, config, logger = false, rng, mailer, google
     googleVerifier ??
     createGoogleVerifier({ clientId: config.googleClientId, jwksUrl: config.googleJwksUrl })
   app.decorate('googleVerifier', activeGoogleVerifier)
+  // FIX-S/SA-04: guarda de replay do ID token (uma credencial vale uma vez).
+  const googleReplayGuard = createGoogleReplayGuard()
+  app.decorate('googleReplayGuard', googleReplayGuard)
+
+  // FIX-S/SA-09: em produção, base de link em localhost desliga o envio
+  // (nunca manda link quebrado) e avisa no boot.
+  if (config.mailLinkBaseMisconfigured && log) {
+    safeLog(log, 'warn', { mail_link_base_misconfigured: true }, 'config_warning')
+  }
 
   app.addHook('onRequest', async (request, reply) => {
     request.startTime = process.hrtime.bigint()
@@ -372,6 +384,7 @@ export async function buildApp({ db, config, logger = false, rng, mailer, google
     logger: log,
     mailer: activeMailer,
     googleVerifier: activeGoogleVerifier,
+    googleReplayGuard,
   }
   const routeFiles = readdirSync(ROUTES_DIR)
     .filter((name) => name.endsWith('.route.js'))

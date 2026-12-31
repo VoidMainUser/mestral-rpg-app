@@ -28,7 +28,7 @@ export default async function testSupportRoutes(app, { ctx }) {
   }))
 
   app.delete('/api/test/mail-outbox', async (request, reply) => {
-    if (!isOriginAllowed(request)) return reply.code(403).send({ error: 'forbidden' })
+    if (!isOriginAllowed(request, config)) return reply.code(403).send({ error: 'forbidden' })
     mailer.clearOutbox()
     return reply.code(204).send()
   })

@@ -13,6 +13,7 @@
 import { appendFileSync, mkdirSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { dirname } from 'node:path'
+import { sanitizeHeaderValue } from './mail-templates.js'
 
 function toResendPayload({ from, to, subject, text, html }) {
   return { from, to: [to], subject, text, html }
@@ -93,12 +94,15 @@ export function createMailer({ config, logger = null, fetchImpl = globalThis.fet
     if (typeof to !== 'string' || to.trim() === '') {
       return { ok: false, status: 0, stub: false, template }
     }
+    // FIX-S/SA3-04: assunto é cabeçalho — remove CR/LF/controle no último
+    // ponto antes de qualquer provedor (defesa em profundidade).
+    const safeSubject = sanitizeHeaderValue(subject)
     const message = {
       id: randomUUID(),
       at: now().toISOString(),
       to,
       template,
-      subject,
+      subject: safeSubject,
       text,
       html,
     }

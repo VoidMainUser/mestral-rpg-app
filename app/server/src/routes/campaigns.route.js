@@ -6,7 +6,26 @@ import { DEFAULT_RULESET_ID } from '../rulesets/index.js'
 import { deleteUploadFile } from '../uploads.js'
 import { requestIdSchema, resolveRequestId, scopedRequestId } from '../request-id.js'
 
-const nameSchema = z.string().trim().min(1).max(120)
+// FIX-S/SA3-04: nome da mesa vai para o assunto do e-mail de convite — sem
+// caracteres de controle (CR/LF/TAB/NUL/C1).
+const nameSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(120)
+  .regex(/^[^\u0000-\u001f\u007f-\u009f]+$/, { message: 'control_chars' })
+
+// FIX-S/SM-03: relê o papel do chamador DENTRO da transação (o `requireGm`
+// do preHandler decide antes; a garantia de atomicidade não pode depender de
+// não haver `await`/interleaving entre a checagem e a escrita).
+export function assertGmInTransaction(db, campaignId, userId) {
+  const row = db
+    .prepare('SELECT role FROM memberships WHERE campaign_id = ? AND user_id = ?')
+    .get(campaignId, userId)
+  if (!row) throw Object.assign(new Error('campaign_not_found'), { code: 'CAMPAIGN_NOT_FOUND' })
+  if (row.role !== 'gm') throw Object.assign(new Error('forbidden'), { code: 'FORBIDDEN' })
+  return row
+}
 
 const createSchema = z.strictObject({
   name: nameSchema,
@@ -180,6 +199,7 @@ export default async function campaignRoutes(app, { ctx }) {
       const { campaignId } = request.params
       let uploadPaths = []
       const remove = db.transaction(() => {
+        assertGmInTransaction(db, campaignId, request.user.id)
         uploadPaths = db
           .prepare('SELECT storage_path AS storagePath FROM uploads WHERE campaign_id = ?')
           .all(campaignId)
@@ -187,7 +207,16 @@ export default async function campaignRoutes(app, { ctx }) {
         const result = db.prepare('DELETE FROM campaigns WHERE id = ?').run(campaignId)
         return result.changes
       })
-      const changes = remove.immediate()
+      let changes
+      try {
+        changes = remove.immediate()
+      } catch (error) {
+        if (error?.code === 'CAMPAIGN_NOT_FOUND') {
+          return reply.code(404).send({ error: 'campaign_not_found' })
+        }
+        if (error?.code === 'FORBIDDEN') return reply.code(403).send({ error: 'forbidden' })
+        throw error
+      }
       if (changes === 0) return reply.code(404).send({ error: 'campaign_not_found' })
       for (const storagePath of uploadPaths) {
         deleteUploadFile(ctx.config, storagePath)
@@ -213,11 +242,21 @@ export default async function campaignRoutes(app, { ctx }) {
       if (!target) return reply.code(404).send({ error: 'not_found' })
 
       const remove = db.transaction(() => {
+        assertGmInTransaction(db, campaignId, request.user.id)
         return db
           .prepare('DELETE FROM memberships WHERE campaign_id = ? AND user_id = ?')
           .run(campaignId, userId).changes
       })
-      const changes = remove.immediate()
+      let changes
+      try {
+        changes = remove.immediate()
+      } catch (error) {
+        if (error?.code === 'CAMPAIGN_NOT_FOUND') {
+          return reply.code(404).send({ error: 'campaign_not_found' })
+        }
+        if (error?.code === 'FORBIDDEN') return reply.code(403).send({ error: 'forbidden' })
+        throw error
+      }
       if (changes === 0) return reply.code(404).send({ error: 'not_found' })
       return reply.code(204).send()
     },
@@ -241,6 +280,7 @@ export default async function campaignRoutes(app, { ctx }) {
       let result = null
       try {
         result = db.transaction(() => {
+          assertGmInTransaction(db, campaignId, request.user.id)
           const campaign = getCampaignRow(db, campaignId)
           if (!campaign) {
             throw Object.assign(new Error('campaign_not_found'), { code: 'CAMPAIGN_NOT_FOUND' })
@@ -279,6 +319,7 @@ export default async function campaignRoutes(app, { ctx }) {
         if (error?.code === 'CAMPAIGN_NOT_FOUND') {
           return reply.code(404).send({ error: 'campaign_not_found' })
         }
+        if (error?.code === 'FORBIDDEN') return reply.code(403).send({ error: 'forbidden' })
         throw error
       }
       if (!result) return reply.code(404).send({ error: 'not_found' })
