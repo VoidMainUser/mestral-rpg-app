@@ -85,9 +85,15 @@ Não reescrita por regra do card (histórico do que foi executado na época, con
 
 O workflow de deploy usa `mestral-rpg.fly.dev` como `HEALTH_URL` (alias técnico que responde 200). Não foi alterado: o card é de docs/artefatos e mexer no workflow exige rodar o CI/deploy de novo. Se o dono quiser, uma tarefa futura troca `HEALTH_URL` para `https://mestral-rpg.com.br/api/health` (o canônico responde 200 no `/api/health`, ver `docs/operacao/dominio.md` §5.1) e ajusta `ci.md:95` junto.
 
-## 4 · Registro do commit e do Pages
+## 4 · Commit, push e GitHub Pages
 
-Ver `docs/operacao/dominio.md` §8 (seção «Varredura do domínio canônico e GitHub Pages»), com o SHA do commit, o `git diff --stat`, o status do Pages e os HTTP conferidos.
+- **Commit 1 — `29e5000`** `docs: dominio canonico mestral-rpg.com.br em docs e artefatos` (10 arquivos, +135/−24: as 8 trocas + `docs/operacao/dominio.md` §8 + este arquivo). `git diff --stat` das trocas: `README.md 10`, `app/docs/fase-b/deploy-fly.md 4`, `app/docs/fase-b/plano-implementacao.md 2`, `app/docs/fase-b/pwa-instalacao.md 14`, `app/docs/fase-b/pwa-update.md 2`, `docs/operacao/runbook.md 8`, `gate-1/relatorio.md 6`, `index.html 2` (24 inserções, 24 deleções).
+- **Push:** `git push origin main` fast-forward `434a86c..29e5000` (sem force).
+- **GitHub Pages (após o push):** build `1524371410` — `status: built`, `commit: 29e5000b37e4a158ca914b4db0b4b4226bb10b56` (== `origin/main`), 38,8 s, sem erro; `gh api …/pages` → `status: built`.
+- **HTTP (cache-busting, corpo baixado):** `/` **200** (5215 B), `/ux/04-wireframes/` **200** (532200 B), `/ux/05-design-system/` **200** (822106 B), `/ux/06-mockups/` **200** (426875 B), `/ux/07-prototipo/` **200** (750573 B) — todos com sha256 **igual** ao arquivo local do repo nesse commit.
+- **Conteúdo novo confirmado:** raiz já serve o link `https://mestral-rpg.com.br` (0 ocorrência de `fly.dev`); wireframes e protótipo trazem o auth v2 («Continuar com o Google», «Esqueci»).
+- **Commit 2** registra esta conferência em `docs/operacao/dominio.md` §8 e aqui; o Pages rebuilda a partir dele (conteúdo publicado inalterado).
+- Detalhe: no Git Bash desta máquina `curl -o /dev/null` devolve `rc=23` («client returned ERROR on write») mesmo com HTTP 200; a conferência acima baixou o corpo em memória (Python `urllib`) e comparou sha256.
 
 SOURCES
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\docs\operacao\dominio.md` — §8: varredura + conferência do GitHub Pages; §1–§7: domínio, DNS, alias.

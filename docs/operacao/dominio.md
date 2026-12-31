@@ -166,7 +166,19 @@ Notas: o TTL 3600 do registro.br fez o `8.8.8.8`/`1.1.1.1` divergirem por alguns
 
 Motivo por arquivo e linha: `evidencia/pos-fase-b/sweep-dominio.md`. O `HEALTH_URL` do workflow de deploy continua no alias (infra, fora do escopo de docs) — nota em `sweep-dominio.md` §3.3.
 
-**GitHub Pages:** PENDENTE_PAGES
+**GitHub Pages:** **GitHub Pages** (conferido em 31/12/2026, após o push ff `434a86c..29e5000` da `main`):
+
+| Item | Resultado |
+|---|---|
+| `gh api repos/VoidMainUser/mestral-rpg-app/pages` | `status: built` (source `main:/`, build type `legacy`, `https_enforced: true`) |
+| `…/pages/builds/latest` | build `1524371410` · `status: built` · `commit: 29e5000b37e4a158ca914b4db0b4b4226bb10b56` (== `origin/main` no momento) · `2026-12-31T08:17:54Z → 08:18:32Z` (38,8 s) · sem erro |
+| `https://voidmainuser.github.io/mestral-rpg-app/` | **200** · 5215 B · sha256 igual ao `index.html` local · já publica `https://mestral-rpg.com.br` (0 ocorrência de `fly.dev`) |
+| `…/ux/04-wireframes/` | **200** · 532200 B · sha256 igual ao local · contém o auth v2 («Continuar com o Google», «Esqueci») |
+| `…/ux/05-design-system/` | **200** · 822106 B · sha256 igual ao local |
+| `…/ux/06-mockups/` | **200** · 426875 B · sha256 igual ao local |
+| `…/ux/07-prototipo/` | **200** · 750573 B · sha256 igual ao local · contém o auth v2 («Continuar com o Google», «Esqueci») |
+
+Ou seja: o Pages serve exatamente os arquivos do commit `29e5000` (títulos: «Mestral RPG — artefatos de design (Fase A)», «Mestral RPG · Wireframes lo-fi anotados (A4) — 1280×720 e 360×800», «Mestral RPG · Design system A5 — direção visual «Vela e tinta»», «Mestral RPG · Mockups hi-fi A6 — telas-chave em 360×800 e 1280×720», «Mestral RPG · Protótipo navegável (Card A7)»). O commit seguinte só registra esta conferência em docs — o Pages rebuilda e o conteúdo é o mesmo.
 
 SOURCES
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\arquitetura-auth.md` — auth v2: Google GIS, Resend, env/secrets e checklist do dono (§8).
