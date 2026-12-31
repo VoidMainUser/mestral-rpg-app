@@ -451,7 +451,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
   <h1>Wireframes lo-fi anotados
     <span class="h1-sub">Mestral RPG — mesa online de D&amp;D 5e (2024, SRD 5.2.1) em pt-BR · Mestre e jogadores</span>
   </h1>
-  <p class="lead">Todas as telas dos fluxos da Fase A — <b><span data-total-telas>79</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). <b>Tema claro existe e é opcional</b>: o escuro é o padrão e o controle vive em <b>Ajuda → Este dispositivo → Aparência</b> (A1), com a escolha persistindo no dispositivo — ADR-0009. Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
+  <p class="lead">Todas as telas dos fluxos da Fase A e da Fase B — <b><span data-total-telas>79</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). <b>Tema claro existe e é opcional</b>: o escuro é o padrão e o controle vive em <b>Ajuda → Este dispositivo → Aparência</b> (A1), com a escolha persistindo no dispositivo — ADR-0009. Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
   <div class="howto">
     <div>
       <h2>Como alternar o viewport</h2>
@@ -474,6 +474,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
       <h2>Telas cobertas</h2>
       <p>O <a href="#indice">índice navegável</a> agrupa as telas por superfície: <b>Entrada</b> — o <b>Auth v2</b> (primeiro acesso, entrar com Google + e-mail/senha, criar conta, «verifique seu e-mail» do cadastro e da redefinição, confirmar e-mail, esqueci minha senha, redefinir senha com token, convite — prévia e aceite, trocar senha) com as folhas de estado em <b>E12 · E17 · E18</b>, mais licença, minhas campanhas, criar e importar —, <b>Mesa</b>, <b>Ficha</b> (folha, vazia, fichas da mesa, PV, editor, template), <b>Combate</b>, <b>Caderno</b> (notas, sessões, crônica), <b>Biblioteca</b> (catálogo, registro, NPCs da mesa, minha biblioteca, NPC, editor, compartilhar), <b>Campanha</b> (membros, convites, ajustes) e <b>Ajuda</b>.</p>
       <p><b>Convite</b> (6 telas, G1/G2) — o convite <b>por e-mail</b> substitui o antigo «link para copiar»: <b>IV-01</b> Convites do GM (<code>/c/:id/campanha/convites</code>: formulário «Convidar por e-mail», estado «Convite enviado» uniforme e lista), <b>IV-02</b> linha e ações (não saiu · cooldown · confirmação inline de revogar · Aceito/Revogado/Expirado/legado), <b>IV-03</b> prévia deslogada (<code>/convite/:token</code>: Para mascarado + quem convidou), <b>IV-04</b> aceite (<code>/convite/:token/aceitar</code>: Google primeiro + 409), <b>IV-05</b> convite com sessão (mesmo e-mail · outro e-mail · já membro) e <b>IV-06</b> «Este convite não vale mais» (404 único) + link incompleto. <b>Deltas:</b> o cartão «Próximo passo» de <b>M2</b> abre no passo 1 «Convide seus jogadores» com [Convidar jogadores] → Convites; o vazio de <b>G1</b> (Membros) diz «Convide seus jogadores pelo e-mail para a mesa.»; <b>E9</b> ganha «Para» mascarado e o novo texto de inválido; <b>G2</b> passa a desenhar o formulário por e-mail + lista (substitui o desenho de «link»).</p>
+      <p><b>Landing e entrada</b> (7 telas, H1/H2/H3) — a porta pública de <code>/</code>: <b>LN-01</b> landing (herói com os 2 CTAs, 4 blocos, fecho e rodapé; <b>sem</b> prova ilustrativa — LA-10), <b>LN-02</b> boot · offline · erro de boot, <b>LN-03</b> <code>/campanhas</code> vazia pós-cadastro (dois caminhos: criar a 1ª campanha ou ter um convite), <b>LN-04</b> «Tenho um convite» aberto/erro (painel inline, sem modal), <b>LN-05</b> só-jogadora, <b>LN-06</b> mista (papel por cartão) e <b>LN-07</b> rotas aposentadas <code>/setup</code> · <code>/primeiro-acesso</code> e <code>/</code> logado (redirects sem tela). A landing <b>não</b> redireciona para login/setup; a primeira conta nasce em <code>/criar-conta</code> e só vira mestre ao criar uma campanha.</p>
       <p><b>Conta</b> — a exclusão da própria conta em <b>página</b> (nunca diálogo/modal, ED-26): <b>E19</b> Sua conta (<code>/conta</code>), <b>E20</b> estados da conta, <b>E21</b> Excluir minha conta (<code>/conta/excluir</code>), <b>E22</b> estados de confirmação, <b>E23</b> perfis de conta e de mesas e <b>E24</b> Conta excluída (<code>/conta/excluida</code>) — com 2 deltas: o cartão da conta de <b>E14</b> ganha [Sua conta] antes de [Sair] e o bloco «Sua conta» de <b>A1</b> ganha [Sua conta] → <code>/conta</code> (nenhuma exclusão em <code>/campanhas</code> nem na Ajuda; 5 abas, sem 6ª).</p>
       <p>As peças repetidas estão em <a href="#padroes">Padrões</a>: os 8 cartões do feed, compositor, ajuda de primeiro uso, banners e medidas. As escolhas de desenho desta folha e o que ficou de fora estão em <a href="#decisoes">Decisões A4</a>.</p>
     </div>
@@ -860,7 +861,8 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
   <table>
     <thead><tr><th>Direção / escopo</th><th>Telas e peças</th></tr></thead>
     <tbody>
-      <tr><td>Acesso: setup do mestre, login, reset sem e-mail</td><td>E1 · E2 · E3</td></tr>
+      <tr><td>Acesso: setup do mestre (aposentado), login, reset sem e-mail</td><td>E1 (legado — rota redireciona) · E2 · E3 · LN-07</td></tr>
+      <tr><td>Landing pública `/` + modelo de papéis (conta sem papel; papel por campanha) + onboarding pós-cadastro</td><td>LN-01 · LN-02 · LN-03 · LN-04 · LN-05 · LN-06 · LN-07 (H1 `ux/19-landing`, H2 `ux/20-landing-ui`, H3)</td></tr>
       <tr><td>Campanhas: listar, criar, importar; convite por link (prévia, aceite, revogar) — histórico</td><td>E4 · E5 · E7 · E8 · E9 · G2</td></tr>
       <tr><td>Convite por e-mail: GM convida/reenvia/revoga; jogador vê prévia, aceita, entra com sessão, não vale mais</td><td>IV-01 · IV-02 · IV-03 · IV-04 · IV-05 · IV-06 · deltas M2 · G1 · E9 · G2 (ux/17 e ux/18)</td></tr>
       <tr><td>Mesa ao vivo: feed dos 8 tipos + compositor de 2 linhas; rolar em 1 gesto; resultado para todos</td><td>M1 · M2 · M3 · P1 · P2</td></tr>
@@ -1258,6 +1260,12 @@ const plainTopVoltar = (title) => (v) =>
   v === 'm'
     ? '<header class="wf-hd"><span class="wf-ico" aria-hidden="true">←</span><div class="wf-t"><b>' + title + '</b><span>Minhas campanhas</span></div></header>'
     : '<header class="wf-hd"><span class="wf-hd-back">← Campanhas</span><span class="wf-hd-title">' + title + '</span><span class="wf-hd-mid">Mestral</span></header>';
+
+
+const plainTopLanding = (v) =>
+  v === 'm'
+    ? '<header class="wf-hd"><div class="wf-t"><b>◈ Mestral</b><span>mesa online · D&amp;D 5e 2024</span></div><span class="wf-ico" aria-hidden="true">☾</span></header>'
+    : '<header class="wf-hd"><span class="wm">◈ Mestral</span><span class="wf-hd-title">Landing `/` (deslogado)</span><span class="wf-hd-mid">D&amp;D 5e 2024 · SRD 5.2.1</span><span class="wf-hd-act">☾ Tema</span></header>';
 
 /* ---------- S0 · Splashscreen de abertura (cold start) ---------- */
 S({
@@ -4709,6 +4717,367 @@ S({
   ],
   mob: [A.alvoSemAbas, 'Saídas 48/44 empilhadas, largura total, visíveis na 1ª dobra do 360×800; h1 em ~96 px.', A.foco, 'Nenhum nome de mesa/papel/data no 404; texto quebra sem rolagem horizontal.'],
   next: [['iv03', 'IV-03 · Convite — prévia'], ['iv04', 'IV-04 · Convite — aceitar'], ['iv05', 'IV-05 · Convite com sessão']]
+});
+
+
+/* ============================================================
+   L · LANDING E ENTRADA (H1/H2/H3) — LN-01…LN-07
+   Landing pública `/` (L-01), boot/offline/erro, /campanhas vazia
+   (L-02), convite colado (L-03), só-jogadora (L-04), mista (L-05)
+   e as rotas aposentadas (`/setup`, `/primeiro-acesso` → redirect).
+   ============================================================ */
+
+/* ---------- LN-01 · Landing `/` (L-01) ---------- */
+S({
+  id: 'ln01', n: 'LN-01', g: 'Landing e entrada', k: 'tela', mode: 'plain', top: plainTopLanding, more: true,
+  t: 'Landing `/` — deslogado: herói com os 2 CTAs, 4 blocos, fecho e rodapé (L-01)', c: 'Landing `/`',
+  r: '/', w: 'Público (deslogado, fora do shell)',
+  why: 'A porta de entrada do domínio canônico: em ~5 s o visitante entende o que é (mesa de D&amp;D 5e 2024 ao vivo, no celular) e tem <b>[Criar conta]</b> e <b>[Entrar]</b> sem rolar. <b>Sem prova ilustrativa</b> (LA-10: sem captura real, a seção não existe — H2 FIX4); os blocos numerados dizem o que tem na mesa. O boot de sessão aparece antes (LN-02).',
+  body: () =>
+    '<p class="up">D&amp;D 5e 2024 · SRD 5.2.1</p>' +
+    '<div class="r" style="gap:10px;align-items:center"><span class="ava" aria-hidden="true">◈</span><h1 class="t22" style="margin:0">Mestral RPG</h1></div>' +
+    '<p class="t14">A mesa do seu grupo de D&amp;D 5e 2024, no celular: chat e rolagem em tempo real, fichas que se calculam sozinhas.</p>' +
+    '<div class="col g8">' +
+      '<span class="b b--p b--48" style="width:100%">Criar conta ' + pin(1) + '</span>' +
+      '<span class="b b--s b--48" style="width:100%">Entrar ' + pin(1) + '</span>' +
+    '</div>' +
+    '<p class="t13 mut">Recebeu um convite? Abra o link que chegou no seu e-mail.</p>' +
+    '<div class="card card--dash" style="min-height:84px;align-items:center;justify-content:center"><span class="t12 mut2">Prancha decorativa (só ≥ 720): símbolo #i-dado 148 px · coluna direita ' + pin(2) + '</span></div>' +
+    '<p class="up">O que tem na mesa</p>' +
+    '<div class="card" style="gap:2px;border-radius:0;border-left:0;border-right:0;border-bottom:0">' +'<span class="up">01</span><b class="t16">Mesa ao vivo</b><p class="t13" style="margin:0">Chat e rolagem em tempo real. Você rola em 1 toque e todo mundo vê a mesma expressão, os dados e o total — na hora, e fica registrado no feed.</p></div>' +'<div class="card" style="gap:2px;border-radius:0;border-left:0;border-right:0;border-bottom:0">' +'<span class="up">02</span><b class="t16">Ficha que faz as contas</b><p class="t13" style="margin:0">Fichas de D&amp;D 5e 2024: CA, PV, iniciativa e perícias saem calculados. Comece por um modelo de personagem e role a perícia em 1 toque direto da ficha.</p></div>' +'<div class="card" style="gap:2px;border-radius:0;border-left:0;border-right:0;border-bottom:0">' +'<span class="up">03</span><b class="t16">Regra à mão e NPCs da mesa</b><p class="t13" style="margin:0">Magias, monstros, itens mágicos, equipamentos, classes e mais: 1.326 registros do SRD 5.2.1 no catálogo. NPCs da mesa com o que o mestre publicou; as notas dele ficam só com ele.</p></div>' +'<div class="card" style="gap:2px;border-radius:0;border-left:0;border-right:0;border-bottom:0">' +'<span class="up">04</span><b class="t16">Sem sinal, a mesa continua</b><p class="t13" style="margin:0">Instale na tela inicial. O que já carregou continua legível sem conexão; mensagens e rolagens esperam o sinal e sobem quando a internet voltar.</p></div>' +
+    '<div class="card soft" style="gap:8px">' +
+      '<b class="t18">Comece a sua mesa</b>' +
+      '<div class="r" style="gap:8px;flex-wrap:wrap"><span class="b b--p b--48">Criar conta</span><span class="b b--s b--48">Entrar</span></div>' +
+    '</div>' +
+    '<div class="note t12"><b>Rodapé:</b> <span class="danger">Licença e créditos</span> · <span class="danger">Privacidade</span> · <span class="danger">Termos</span> — cada um ≥ 44 de altura.<br>Mestral RPG · D&amp;D 5e 2024 (SRD 5.2.1, CC BY 4.0). Não afiliado à Wizards of the Coast.</div>',
+  five: ['«Mestral RPG» + kicker «D&amp;D 5e 2024 · SRD 5.2.1» + 1 frase', 'herói limpo: sem faixa de estado; 4 blocos numerados + fecho + rodapé legal', '[Criar conta] (48, primário) · [Entrar] (48, secundário) — no herói e no fecho'],
+  focus: ['Pular para o conteúdo (1º Tab)', 'Mestral — início (marca → /)', 'Mudar para o tema claro/escuro (44)', 'Herói [Criar conta] → [Entrar]', 'Fecho [Criar conta] → [Entrar]', 'Licença e créditos → Privacidade → Termos', 'fim → body (sem armadilha)'],
+  beh: [
+    'Pública: NÃO redireciona para /entrar nem para setup; o boot de sessão (/api/auth/status + /me) decide logado × deslogado. Nunca chama POST /api/auth/setup (LA-01).',
+    '[Criar conta] → /criar-conta (AV-02, rota canônica); [Entrar] → /entrar (AV-01). Ambos são <a href>, nunca botão onClick; no herói há UM primário visível (LA-05).',
+    'A linha «Recebeu um convite?…» é texto simples (<p>), não link/botão; nenhum campo nem «Tenho um convite» na landing (LA-06).',
+    'Prova visual: ZERO <figure>/<img> (sem captura real — LA-10). O h2 «A mesa por dentro» só existe quando houver captura real; nenhum placeholder nem «em breve».',
+    'Cabeçalho: marca «Mestral — início» → / (aria-label; 98×44) e botão de tema 44×44; sem CTAs na barra. Rodapé: 3 links legais (≥ 44) + crédito literal (LA-07).',
+    'Boot sem sessão → mostra LN-01 (nada mais é anunciado). Deslogado em base com 0 contas ou ≥ 1: idêntica (LA-01). <head>: title «Mestral RPG — sua mesa de D&D 5e 2024 ao vivo», canonical https://mestral-rpg.com.br/, description e og literais; og:image só com captura real (LA-08).'
+  ],
+  second: 'LN-02 são os estados (boot/offline/erro). [Criar conta] → E3 (AV-02); [Entrar] → E2 (AV-01); [Licença e créditos] → E13. Logado em `/` nunca vê a landing: cai em M1/M3 (1 ativa) ou E14 (0 ou ≥ 2 ativas) — LN-07.',
+  marks: [
+    ['1', 'Herói em ~5 s: kicker, h1 «Mestral RPG» (símbolo #i-dado 40 px ao lado), 1 frase, [Criar conta] (48, primário) e [Entrar] (48, secundário) — em 360: topo de [Criar conta] 244 px, [Entrar] 304 px (ambos na dobra de 800)'],
+    ['2', 'Em ≥ 720: 2 colunas (texto+CTAs | prancha decorativa 148 px, aria-hidden) e os 4 blocos em grade 2×2; em 360 tudo em coluna única']
+  ],
+  st: [
+    'n/a — a landing sempre tem conteúdo (não há vazio). Sem sessão, mostra a landing; o vazio da conta nova é em /campanhas (LN-03).',
+    'Boot (LN-02): lockup do C23 (símbolo 96 + «Mestral» 34) + <p role=status> «Abrindo o Mestral…» (aria-busy=true); sem h1/hero/CTA',
+    '5xx/sem resposta no boot (LN-02): landing + faixa erro role=status «Não consegui falar com o servidor agora. Tente de novo em instantes.» + [Tentar de novo] (48, secundário) — zero tela de setup (LA-14)',
+    'Sem conexão (LN-02): landing inteira + faixa info role=status «Você está sem conexão. Esta página abre offline; criar conta e entrar precisam de internet.»; CTAs seguem clicáveis (LA-13)'
+  ],
+  mob: [
+    '360: 1 coluna; CTAs empilhados, 48 de altura cada, largura total; [Criar conta] antes de [Entrar] no DOM. h1 34 px, frase 16 px (3 linhas), kicker 12 px.',
+    'Alvos: todos os controles ≥ 44; CTAs 48; marca 98×44; tema 44×44; links do rodapé min-height 44. Skip-link «Pular para o conteúdo» é o 1º Tab e aparece ao focar.',
+    'Contraste AA nos 2 temas (medido no H2: texto mín. 7,33:1 escuro e 5,11:1 claro; UI mín. 4,13:1 / 4,38:1). Tema antes do paint; theme-color #12100d / #ece3d0 (LA-16).',
+    'prefers-reduced-motion: sem animação de entrada (hero/prancha/boot). Um só h1; header/main/footer únicos; símbolo e prancha aria-hidden. Teclado sem armadilha (LA-35).'
+  ],
+  next: [['ln02', 'LN-02 · Landing — boot, offline e erro'], ['e3', 'E3 · Criar conta (AV-02)'], ['e2', 'E2 · Entrar (AV-01)'], ['ln03', 'LN-03 · /campanhas vazia (L-02)']]
+});
+
+/* ---------- LN-02 · Landing — boot, offline e erro de boot (LN-02…LN-04 do H2) ---------- */
+S({
+  id: 'ln02', n: 'LN-02', g: 'Landing e entrada', k: 'estado', mode: 'plain', top: plainTopLanding, more: true,
+  t: 'Landing `/` — boot (sessão em checagem), offline e erro de boot (LN-02 · LN-03 · LN-04)', c: 'Landing · estados',
+  r: '/ (boot · offline · 5xx) — estados de LN-01', w: 'Público',
+  why: 'Os três estados ruins da landing, sem tela nova: <b>boot</b> = só o lockup + <code>role=status</code> «Abrindo o Mestral…» (nenhum frame da landing, nenhum formulário); <b>offline</b> = landing inteira + faixa info; <b>erro de boot</b> = landing + faixa erro + <b>[Tentar de novo]</b>. O erro é anunciado como <code>role=status</code>, não <code>alert</code>.',
+  body: () =>
+    '<p class="up">Boot — enquanto /api/auth/status e /me respondem</p>' +
+    '<div class="card card--dash" style="align-items:center;gap:8px;padding:18px 10px">' +
+      '<span class="t12 mut2">◈ (símbolo #i-dado 96) · Mestral (34)</span>' +
+      '<b class="t14" role="status">Abrindo o Mestral…</b>' +
+      '<span class="t12 mut2">aria-busy=true · sem h1, sem hero, sem CTA, sem campo</span>' +
+    '</div>' +
+    '<p class="up">Offline — sem conexão (faixa info)</p>' +
+    '<div class="note t13" style="border-width:2px"><b>ⓘ Você está sem conexão.</b> Esta página abre offline; criar conta e entrar precisam de internet.</div>' +
+    '<p class="t12 mut2">+ a landing inteira (herói, 4 blocos, CTAs, rodapé) — role=status; CTAs clicáveis.</p>' +
+    '<p class="up">Erro de boot — 5xx / sem rede</p>' +
+    '<div class="note t13" style="border-width:2px"><b>⚠ Não consegui falar com o servidor agora.</b> Tente de novo em instantes.<br><span class="b b--s b--48">Tentar de novo</span></div>' +
+    '<p class="t12 mut2">+ a landing inteira — role=status; [Tentar de novo] (48) refaz o boot. Nunca «Sua mesa começa aqui» nem formulário de setup. Teto de 10 s no boot vira este erro (LA-15).</p>' +
+    '<div class="note t12"><b>Logado em `/` (não renderiza a landing):</b> 0 ou ≥ 2 campanhas ativas → /campanhas; exatamente 1 ativa → /c/&lt;idDaAtiva&gt;/mesa (replace). «Ativa» = status ≠ archived. Nenhum frame da landing para quem tem sessão (LA-11/LA-12).</div>',
+  five: ['«Abrindo o Mestral…» · faixa offline · faixa de erro', 'boot = só lockup+status; offline/erro = landing + faixa sob o cabeçalho', 'boot: nenhuma (espera); offline: CTAs normais; erro: [Tentar de novo] (48)'],
+  focus: ['boot: nenhum tabulável (só status)', 'offline/erro: mesma ordem de LN-01 + [Tentar de novo] quando houver erro', 'sem armadilha; activeElement inicial = body (sem autofocus)'],
+  beh: [
+    'Boot (auth.carregando): LN-02 com aria-busy=true e <p role=status> «Abrindo o Mestral…»; landing NÃO monta antes de saber se há sessão (0 frames — LA-12).',
+    'Offline sem sessão guardada: a landing inteira renderiza + faixa info role=status; clicar [Entrar]/[Criar conta] leva ao estado «precisa de conexão» do Auth v2 (LA-13). Com sessão guardada válida e offline, o app reabre em cache — a landing não aparece.',
+    'Erro de boot (5xx ou 10 s sem resposta): landing + faixa erro role=status + [Tentar de novo] (48, secundário) que refaz o boot; zero POST /api/auth/setup; se o retry responder logado → regra do logado (LA-14/LA-15).',
+    'O splash C23 (1×/sessão, ≤ 1,2 s) é irmão do app e não conta como frame da landing no MED-BOOT; não rouba foco.'
+  ],
+  second: 'LN-01 é a landing em si; a regra do logado está em LN-07. O tema (claro/escuro) vale para os 3 estados (tokens).',
+  marks: [
+    ['1', 'Boot: lockup C23 (símbolo 96 + «Mestral») + «Abrindo o Mestral…» em role=status — sem h1/hero/CTA/campo'],
+    ['2', 'Offline/erro: a faixa fica sob o cabeçalho; no 360 o h1 sobe para 172 (offline) / 228 (erro) e [Criar conta] para 308 / 364 — ainda < 560 (LA-02)']
+  ],
+  st: [
+    'n/a — estado de carregamento/erro; o vazio não se aplica à landing.',
+    'Boot é o próprio estado de carregando: lockup + role=status + aria-busy=true; nenhuma tela em branco e nenhum spinner sem nome.',
+    '5xx: faixa erro role=status + [Tentar de novo] (48). Nunca «Sua mesa começa aqui»/formulário de setup (LA-14).',
+    'Sem conexão: faixa info role=status; o shell em cache renderiza a landing inteira (LA-13); com sessão guardada, reabre em cache (LA-11).'
+  ],
+  mob: [
+    'Boot: coluna centrada; min-height 100dvh; padding 40 16; símbolo 96 e «Mestral» 34 (C23).',
+    'Faixas: flex-wrap; texto flex 1 1 180px; botão desce quando não cabe; 64 px (offline) e 120 px (erro) de altura no 360.',
+    'Alvos ≥ 44; [Tentar de novo] 48. 0 overflow horizontal nos 2 viewports; texto ≥ 16 px.',
+    'Anúncio por role=status (não alert). reduced-motion desliga a animação do lockup/fechos. Tema claro/escuro idênticos em estrutura.'
+  ],
+  next: [['ln01', 'LN-01 · Landing `/`'], ['ln07', 'LN-07 · `/` logado e setup aposentado'], ['e12', 'E12 · Entrar — estados']]
+});
+
+/* ---------- LN-03 · /campanhas vazia pós-cadastro (L-02) ---------- */
+S({
+  id: 'ln03', n: 'LN-03', g: 'Landing e entrada', k: 'tela', mode: 'plain', top: plainTopCampanhas, more: true,
+  t: '`/campanhas` vazia pós-cadastro — «Nenhuma campanha ainda» + os dois caminhos (L-02)', c: 'Campanhas · vazia',
+  r: '/campanhas (conta nova, 0 campanhas)', w: 'Autenticado (conta recém-confirmada)',
+  why: 'A conta está pronta e ainda não está em nenhuma mesa: um cartão de onboarding diz isso e oferece <b>dois caminhos</b> — <b>Criar a sua mesa</b> ([Criar minha primeira campanha], 48) e <b>Entrar por convite</b> ([Tenho um convite], 48, expande L-03) — mais o terciário importar. Nenhum papel global: «Você vira mestre <b>da campanha que criar</b>».',
+  body: () =>
+    '<h1 class="t22" tabindex="-1">Minhas campanhas</h1>' +
+    '<p class="t13 mut">Rafa · rafa@exemplo.com</p>' +
+    '<div class="card" style="gap:10px">' +
+      '<h2 class="t18 b7" style="margin:0">Nenhuma campanha ainda</h2>' +
+      '<p class="t14" style="margin:0">Você ainda não está em nenhuma mesa. Peça um convite ao seu mestre ou crie a sua.</p>' +
+      '<span class="up" style="margin:0">Criar a sua mesa</span>' +
+      '<ol class="t13" style="margin:0;padding-left:18px;display:grid;gap:3px"><li>Dê um nome à campanha.</li><li>Convide os jogadores pelo e-mail.</li><li>Abra a Mesa e role o primeiro d20.</li></ol>' +
+      '<p class="t12 mut2" style="margin:0">Você vira mestre da campanha que criar — e continua podendo jogar em outras.</p>' +
+      '<span class="b b--p b--48" style="width:100%">Criar minha primeira campanha ' + pin(1) + '</span>' +
+      '<span class="up" style="margin:0">Entrar por convite</span>' +
+      '<p class="t14" style="margin:0">O convite chega no seu e-mail, com um link para a mesa.</p>' +
+      '<span class="b b--s b--48" style="width:100%">Tenho um convite ' + pin(2) + '</span>' +
+    '</div>' +
+    '<p class="t13">Já tem um arquivo do Mestral? <span class="b b--g" style="min-height:44px">Importar campanha</span></p>' +
+    '<div class="card soft" style="gap:6px">' +
+      '<div class="r" style="gap:10px"><span class="ava" aria-hidden="true">R</span><div class="grow"><b class="t15">Rafa</b><div class="t12 mut">rafa@exemplo.com</div></div></div>' +
+      '<div class="r" style="gap:8px;flex-wrap:wrap"><span class="b b--s b--48 b--f">Sua conta</span><span class="b b--s b--48 b--f">Sair</span></div>' +
+    '</div>',
+  five: ['«Minhas campanhas» + «Nenhuma campanha ainda»', 'conta nova: 0 campanhas · dois caminhos (criar a sua mesa · entrar por convite) + importar', '[Criar minha primeira campanha] (48, primário) · [Tenho um convite] (48, secundário)'],
+  focus: ['h1 (tabindex=-1) recebe foco ao abrir', 'Criar minha primeira campanha', 'Tenho um convite (aria-expanded=false, aria-controls=convite-colar)', 'Importar campanha', 'Sua conta · Sair'],
+  beh: [
+    'Seção (não diálogo): o cartão de onboarding vive em /campanhas quando a conta tem 0 campanhas. Título da aba: «Minhas campanhas · Mestral».',
+    '[Criar minha primeira campanha] → abre o diálogo «Criar campanha» (E15): título «Criar campanha», texto «Só o nome basta. A campanha nasce D&D 5e 2024, ativa, com você como mestre dela.», campo «Nome da campanha» (maxLength=120) com foco, [Cancelar] e [Criar campanha]. Nenhum POST antes de submeter; dois toques = 1 campanha; Esc/[Cancelar] fecham e devolvem o foco. Vazio → «Dê um nome à campanha.»; offline → «Criar campanha precisa de conexão.»; 5xx → «Não foi possível criar agora. Tente de novo em instantes.».',
+    '[Tenho um convite] → aria-expanded=true, painel #convite-colar visível logo abaixo, foco no campo «Cole o link do convite»; segundo toque ou Esc → fecha e devolve o foco ao botão (LN-04). Sem role=dialog/aria-modal.',
+    'Criar (201) → /c/:id/mesa como mestre daquela campanha, com o cartão «Próximo passo»; toast «Campanha criada: {nome}»; em /campanhas o cartão mostra meta «Mestre · D&D 5e 2024…». /api/auth/me não ganha papel global (LA-20/LA-26).',
+    'Zero «Sua mesa ainda não tem campanhas», «você como mestre», «conta de mestre/jogador». Terciário «Já tem um arquivo do Mestral?» [Importar campanha] → /campanhas/importar (E16).'
+  ],
+  second: 'LN-04 é o painel do convite aberto; E15 é o diálogo «Criar campanha»; M2 é a Mesa nova (Próximo passo). A conta mora em E19 (/conta) e [Sair] é o único lugar de sair.',
+  marks: [
+    ['1', 'Caminho A «Criar a sua mesa»: os 3 passos (ol) + a nota «Você vira mestre da campanha que criar — e continua podendo jogar em outras.» + [Criar minha primeira campanha] (48, primário)'],
+    ['2', 'Caminho B «Entrar por convite»: «O convite chega no seu e-mail, com um link para a mesa.» + [Tenho um convite] (48, secundário; aria-expanded=false → true; aria-controls=convite-colar) — o painel abre em LN-04']
+  ],
+  st: [
+    'Este é o vazio da conta nova (L-02): h1 + «Nenhuma campanha ainda» + introdução + dois caminhos + importar. Nunca «Sua mesa ainda não tem campanhas».',
+    'h1 + esqueleto de 3 cartões «Carregando suas campanhas» (aria-busy=true) — SEM o cartão de onboarding (LA-25).',
+    '500 → «Não consegui carregar suas campanhas.» + «Você continua na sua conta. Tente de novo em instantes.» + [Tentar de novo] (sem onboarding). 401 → /entrar.',
+    'Sem cache → «Sem conexão e sem lista guardada neste aparelho.» + [Tentar de novo] (sem onboarding). Com cache, a última lista + selo «guardado no aparelho».'
+  ],
+  mob: [
+    '360: cartão único em coluna; botões 48 de largura total; o ol dos 3 passos quebra em linhas legíveis; nome de campanha de 120 chars e e-mail de 254 quebram (overflow-wrap:anywhere) sem rolagem horizontal (LA-39).',
+    'h1 com foco ao abrir; ordem de Tab: h1 → caminho A → caminho B → importar → conta/Sair → licença; [Tenho um convite] com aria-expanded/aria-controls; Esc fecha o painel e devolve o foco.',
+    'Alvos ≥ 44; ações 48; contraste AA nos 2 temas (texto ≥ 4,5:1; bordas/selo/cartão ≥ 3:1) com os tokens do DS; nenhum papel global em título/aria-label.',
+    'O diálogo «Criar campanha» prende o foco, fecha com Esc/[Cancelar] e devolve ao gatilho; carregando/erro com role/aria-busy (LA-36).'
+  ],
+  next: [['ln04', 'LN-04 · «Tenho um convite» aberto'], ['e15', 'E15 · Criar campanha (folha)'], ['m2', 'M2 · Mesa nova (Próximo passo)'], ['ln01', 'LN-01 · Landing `/`']]
+});
+
+/* ---------- LN-04 · «Tenho um convite» aberto/erro (L-03) ---------- */
+S({
+  id: 'ln04', n: 'LN-04', g: 'Landing e entrada', k: 'estado', mode: 'plain', top: plainTopCampanhas, more: true,
+  t: '`/campanhas` vazia — «Tenho um convite» aberto e erro (L-03): painel inline, sem modal', c: 'Campanhas · convite colado',
+  r: '/campanhas (estado de L-02) → /convite/:token', w: 'Autenticado (conta nova, 0 campanhas)',
+  why: 'O segundo caminho aberto: um painel <b>inline</b> (não é diálogo) com o campo «Cole o link do convite», ajuda de formato, <b>[Abrir convite]</b> (48) e o lembrete de reenvio. Erro inline no campo (vazio ou link inválido) com foco mantido; sucesso só navega para <code>/convite/&lt;token&gt;</code> — nenhuma chamada a <code>/api/invites/</code> antes (LA-22/LA-23).',
+  body: () =>
+    '<h1 class="t22">Minhas campanhas</h1>' +
+    '<p class="t13 mut">Rafa · rafa@exemplo.com</p>' +
+    '<div class="card" style="gap:10px">' +
+      '<h2 class="t18 b7" style="margin:0">Nenhuma campanha ainda</h2>' +
+      '<p class="t14" style="margin:0">Você ainda não está em nenhuma mesa. Peça um convite ao seu mestre ou crie a sua.</p>' +
+      '<b class="t14">Entrar por convite</b>' +
+      '<span class="b b--s b--48" aria-expanded="true" aria-controls="convite-colar">Tenho um convite ' + pin(1) + '</span>' +
+      '<div class="card soft" style="gap:8px">' +
+        '<span class="up" style="margin:0">Cole o link do convite</span>' +
+        '<div class="fld" style="min-height:48px"><span>https://mestral-rpg.com.br/convite/…</span></div>' +
+        '<span class="t12 mut2">Pode colar o endereço inteiro ou só a parte que começa em /convite/.</span>' +
+        '<span class="b b--p b--48" style="width:100%">Abrir convite ' + pin(2) + '</span>' +
+        '<span class="t13 mut">Ainda não recebeu? Peça a quem te convidou para reenviar o convite.</span>' +
+      '</div>' +
+    '</div>' +
+    '<p class="up">Erros inline (campo com aria-invalid=true + aria-describedby; foco permanece no campo)</p>' +
+    '<div class="note t13" style="border-width:2px"><b>Vazio:</b> «Cole o link que veio no seu e-mail.»<br><b>Formato/host:</b> «Esse link não parece um convite. Ele deve terminar em /convite/ seguido do código.»</div>' +
+    '<p class="t12 mut2">Vale URL absoluta só de mestral-rpg.com.br / www.mestral-rpg.com.br (localhost/127.0.0.1 só em dev) ou caminho relativo /convite/…; a barra final e /aceitar são descartados.</p>',
+  five: ['«Minhas campanhas» com o painel «Cole o link do convite» aberto', 'painel inline (não modal) logo abaixo de [Tenho um convite] · campo url + ajuda + lembrete', '[Abrir convite] (48, primário) · Enter no campo também envia'],
+  focus: ['h1 ao abrir', 'Tenho um convite (aria-expanded=true)', 'campo «Cole o link do convite» — recebe o foco ao expandir', 'Abrir convite', 'ao fechar (2º toque ou Esc): foco volta a [Tenho um convite]'],
+  beh: [
+    'Abrir: aria-expanded=true, #convite-colar visível, foco no campo; fechar pelo botão ou por Esc → painel some, aria-expanded=false, foco volta ao botão. Zero role=dialog/aria-modal (LA-21).',
+    'Campo: tipo url (ou text), inputMode=url, autocomplete=off, autocapitalize=none, spellcheck=false, placeholder https://mestral-rpg.com.br/convite/…, maxLength=500, sem required nativo (validação própria; Enter envia).',
+    'Vazio → «Cole o link que veio no seu e-mail.»; qualquer outro inválido → «Esse link não parece um convite. Ele deve terminar em /convite/ seguido do código.»; campo com aria-invalid=true + aria-describedby (ajuda+erro), foco permanece no campo, URL inalterada, 0 requisição, erro anunciado por role=alert (ou padrão do Campo); corrigir e enviar funciona.',
+    'Link válido → navega para /convite/<token> (só o token, sem barra final nem /aceitar); host precisa ser o do Mestral (mestral-rpg.com.br / www.mestral-rpg.com.br; localhost/127.0.0.1 só em dev); caminho relativo /convite/… vale em qualquer host; ZERO GET /api/invites/ antes da navegação — a prévia IV-03/IV-06 faz a própria chamada.',
+    'Zero campo de e-mail/«reenviar convite» para o jogador (quem reenvia é o mestre — IV-01); zero «token»/«link mágico» no texto visível.'
+  ],
+  second: 'IV-03 é a prévia do convite (a próxima tela); IV-06 é o convite que não vale mais; IV-01 é onde o mestre reenvia. O vazio da tela é LN-03.',
+  marks: [
+    ['1', '[Tenho um convite] com aria-expanded=true e aria-controls=convite-colar; o painel aparece logo abaixo (sem modal)'],
+    ['2', 'Painel: rótulo visível «Cole o link do convite», campo (inputMode=url, autocomplete=off, maxLength=500), ajuda de formato, [Abrir convite] (48, primário) e o lembrete «Ainda não recebeu? Peça a quem te convidou para reenviar o convite.»']
+  ],
+  st: [
+    'Sem erro o painel é o da LN-03 (fechado). Aqui o painel está aberto; o erro de campo (vazio/formato) é inline, nunca um diálogo.',
+    'n/a — o painel abre instantâneo (sem chamada de rede); o campo focado recebe o cursor.',
+    'Link inválido → mensagem inline + aria-invalid + foco no campo; nada navega; 0 requisição.',
+    'A navegação para /convite/<token> é só hash/rota: offline, a prévia mostra o estado «precisa de conexão» (IV-06). Nenhuma chamada antes de sair de /campanhas.'
+  ],
+  mob: [
+    '360: painel ocupa a largura do cartão; campo com texto 16 px (sem zoom no iOS); botão [Abrir convite] 48 de largura total; URL longa quebra sem estourar (LA-39).',
+    'Foco ao abrir vai para o campo; Esc fecha e devolve o foco ao botão [Tenho um convite] (LA-21/LA-36).',
+    'Alvos ≥ 44; erros não sobrepõem o botão; aria-describedby liga ajuda + erro; anúncio por role=alert.',
+    'Teclado: Enter no campo envia; Tab percorre botão → campo → ajuda → [Abrir convite] → lembrete; sem armadilha.'
+  ],
+  next: [['iv03', 'IV-03 · Convite — prévia'], ['iv06', 'IV-06 · Convite não vale mais'], ['ln03', 'LN-03 · /campanhas vazia']]
+});
+
+/* ---------- LN-05 · /campanhas só-jogadora (L-04) ---------- */
+S({
+  id: 'ln05', n: 'LN-05', g: 'Landing e entrada', k: 'tela', mode: 'plain', top: plainTopCampanhas,
+  t: '`/campanhas` — conta só-jogadora: vê as mesas dela e o caminho para ter a sua (L-04)', c: 'Campanhas · só-jogadora',
+  r: '/campanhas (≥ 1 mesa como Jogador, 0 próprias)', w: 'Autenticado (jogadora)',
+  why: 'A conta entra por convite e cai aqui: a lista mostra as mesas dela com <b>«Jogador» em cada cartão</b> (papel por campanha) e, <b>depois da lista</b>, o bloco compacto «Nenhuma campanha sua ainda» com [Criar campanha] (≥ 44). O bloco só existe quando a conta tem 0 campanhas como mestre (LA-27).',
+  body: () =>
+    '<h1 class="t22" tabindex="-1">Minhas campanhas</h1>' +
+    '<p class="t13 mut">Nina · nina@exemplo.com</p>' +
+    '<div class="col g6">' +
+      '<div class="lrow lrow--b"><div class="grow"><b>Crônicas do Vale</b><div class="sub">Jogador · D&amp;D 5e 2024 · criada em 12/11/2026</div></div><span class="chev">›</span></div>' +
+    '</div>' +
+    '<div class="card" style="gap:6px">' +
+      '<h2 class="t18 b7" style="margin:0">Nenhuma campanha sua ainda</h2>' +
+      '<p class="t14" style="margin:0">Peça um convite ao seu mestre ou crie a sua.</p>' +
+      '<span class="b b--s" style="align-self:flex-start;min-width:180px">Criar campanha ' + pin(1) + '</span>' +
+    '</div>' +
+    '<div class="card soft" style="gap:6px">' +
+      '<div class="r" style="gap:10px"><span class="ava" aria-hidden="true">N</span><div class="grow"><b class="t15">Nina</b><div class="t12 mut">nina@exemplo.com</div></div></div>' +
+      '<div class="r" style="gap:8px;flex-wrap:wrap"><span class="b b--s b--48 b--f">Sua conta</span><span class="b b--s b--48 b--f">Sair</span></div>' +
+    '</div>',
+  five: ['«Minhas campanhas» (só-jogadora)', 'cartão com «Jogador» · depois da lista: «Nenhuma campanha sua ainda» + «Peça um convite ao seu mestre ou crie a sua.»', '[Criar campanha] (secundário, ≥ 44) → mesmo diálogo «Criar campanha»'],
+  focus: ['h1 ao abrir', 'cartão da mesa (abrir → /c/:id/mesa)', 'Criar campanha (bloco depois da lista)', 'Sua conta · Sair'],
+  beh: [
+    'A lista é a mesma de E14 (papel por cartão: «Mestre»/«Jogador» + sistema + criada em). O bloco «Nenhuma campanha sua ainda» aparece SÓ para quem tem 0 campanhas como gm — nunca para A/C/D (LA-27).',
+    '[Criar campanha] abre o mesmo diálogo «Criar campanha» de LA-19 (só o nome; «com você como mestre dela.»). Ao criar: o bloco some e a lista passa a mostrar as duas (LN-06).',
+    'Nenhum texto chama a conta de «jogadora»; o papel vive no cartão. Cabeçalho da tela com ≥ 1 campanha: [Criar campanha] · [Importar campanha] + conta/Sair existentes.',
+    'A conta criada pelo convite (IV-04) cai direto na Mesa e depois aparece aqui como «Jogador», sem onboarding (LA-29).'
+  ],
+  second: 'LN-06 é a conta mista; LN-03 é o vazio pós-cadastro; IV-04/IV-05 é o aceite do convite. E14 é a lista completa (com papel por cartão).',
+  marks: [
+    ['1', 'Bloco depois da lista: h2 «Nenhuma campanha sua ainda» + «Peça um convite ao seu mestre ou crie a sua.» + [Criar campanha] (secundário, ≥ 44) — só para 0 campanhas como mestre']
+  ],
+  st: [
+    'n/a — esta tela é o estado com ≥ 1 mesa; a conta com 0 campanhas é a LN-03.',
+    'h1 + esqueleto de 3 cartões «Carregando suas campanhas»; o bloco só aparece com a lista pronta.',
+    '500/offline sem cache → bloco de erro + [Tentar de novo] (sem onboarding; LA-25).',
+    'Com cache: última lista + selo «guardado no aparelho»; ações de criar são desabilitadas com «precisa de conexão».'
+  ],
+  mob: [
+    'Cartões de 56+ de altura, largura total; meta «Jogador · D&D 5e 2024 · criada em dd/mm/aaaa»; nome de 120 chars quebra.',
+    'Sem título que diga «Suas mesas como jogadora»: o papel é do cartão; nenhum aria-label global de papel.',
+    'Bloco após a lista; alvo do [Criar campanha] ≥ 44; hierarquia: 1 h1, cartões, h2 do bloco.',
+    'Contraste AA nos 2 temas; temas sem flash; 0 overflow horizontal em 360/1280 (LA-38/LA-39).'
+  ],
+  next: [['ln06', 'LN-06 · /campanhas mista'], ['e15', 'E15 · Criar campanha'], ['m3', 'M3 · Mesa (jogador)'], ['ln03', 'LN-03 · /campanhas vazia']]
+});
+
+/* ---------- LN-06 · /campanhas mista (L-05) ---------- */
+S({
+  id: 'ln06', n: 'LN-06', g: 'Landing e entrada', k: 'tela', mode: 'plain', top: plainTopCampanhas,
+  t: '`/campanhas` — conta mista: as duas mesas na mesma lista, cada uma com o seu papel (L-05)', c: 'Campanhas · mista',
+  r: '/campanhas (≥ 1 como Mestre e ≥ 1 como Jogador)', w: 'Autenticado (mista)',
+  why: 'A mesma conta mestra uma mesa e joga noutra — <b>o papel é por campanha</b>. A lista mostra as duas lado a lado, cada cartão com o seu papel na meta («Mestre»/«Jogador»), e <b>não</b> existe o bloco «Nenhuma campanha sua ainda». Sem seções obrigatórias de «como mestre/como jogador» (LA-28).',
+  body: () =>
+    '<h1 class="t22" tabindex="-1">Minhas campanhas</h1>' +
+    '<p class="t13 mut">Léo · leo@exemplo.com</p>' +
+    '<div class="r" style="gap:8px;flex-wrap:wrap"><span class="b b--p b--48 b--f">Criar campanha</span><span class="b b--s b--48 b--f">Importar campanha</span></div>' +
+    '<div class="col g6">' +
+      '<div class="lrow lrow--b"><div class="grow"><b>Crônicas do Vale</b><div class="sub">Mestre · D&amp;D 5e 2024 · criada em 12/11/2026</div></div><span class="chev">›</span></div>' +
+      '<div class="lrow"><div class="grow"><b>As Crônicas de Aurora</b><div class="sub">Jogador · D&amp;D 5e 2024 · criada em 03/10/2026</div></div><span class="chev">›</span></div>' +
+    '</div>' +
+    '<div class="note t12">Sem bloco «Nenhuma campanha sua ainda» (a conta já tem uma campanha como mestre). Nenhum título diz «Você é mestre/jogador» — o papel é da meta de cada cartão.</div>' +
+    '<div class="card soft" style="gap:6px">' +
+      '<div class="r" style="gap:10px"><span class="ava" aria-hidden="true">L</span><div class="grow"><b class="t15">Léo</b><div class="t12 mut">leo@exemplo.com</div></div></div>' +
+      '<div class="r" style="gap:8px;flex-wrap:wrap"><span class="b b--s b--48 b--f">Sua conta</span><span class="b b--s b--48 b--f">Sair</span></div>' +
+    '</div>',
+  five: ['«Minhas campanhas» (mista)', '2+ cartões: «Mestre» no da campanha criada, «Jogador» no da que entrou por convite', 'abrir cada cartão → /c/:id/mesa da campanha certa'],
+  focus: ['h1 ao abrir', 'Criar campanha · Importar campanha', 'cartões (abrir)', 'Sua conta · Sair'],
+  beh: [
+    'Ordem a mesma de hoje; ambos os cartões abrem /c/:id/mesa da campanha certa.',
+    'Sem o bloco «Nenhuma campanha sua ainda» (existe ≥ 1 campanha como gm). Sem seções/headings obrigatórios de «como mestre/como jogador» — os dois cartões visíveis sem toque extra.',
+    'Nenhuma página, título, h1 ou aria-label dá papel à pessoa (LA-26); /api/auth/me só devolve a conta (id/nome/e-mail).',
+    'Criar outra campanha acrescenta um cartão «Mestre»; arquivadas aparecem com selo «Arquivada» (texto) e não mudam a regra do logado em `/` (LN-07).'
+  ],
+  second: 'LN-05 é a só-jogadora; LN-07 é a regra de `/` com /campanhas (1 ativa × 0/≥ 2 ativas). E14 é a lista com todos os detalhes (Sua conta, Sair, importar).',
+  marks: [
+    ['1', 'Cartão «Crônicas do Vale» com meta «Mestre · D&D 5e 2024 · criada em …»'],
+    ['2', 'Cartão «As Crônicas de Aurora» com meta «Jogador · D&D 5e 2024 · criada em …» — o mesmo cálculo de papel por campanha de E14']
+  ],
+  st: [
+    'n/a — a conta mista tem ≥ 2 cartões; não há onboarding de vazio.',
+    'h1 + esqueleto de 3 cartões «Carregando suas campanhas».',
+    '500 → bloco de erro + [Tentar de novo]; 401 → /entrar.',
+    'Lista em cache + selo; criar/importar desabilitados com «precisa de conexão».'
+  ],
+  mob: [
+    'Lista em coluna; cada cartão ≥ 56 de altura; a meta quebra em linhas legíveis (papel · sistema · criada em).',
+    'Sem seções extras: os dois cartões ficam visíveis sem toque adicional (LA-28).',
+    'Alvos ≥ 44; ações 48; 0 overflow em 360 com nome de 120 chars.',
+    'Contraste AA nos 2 temas; selo «Arquivada» textual com borda ≥ 3:1 (LA-38).'
+  ],
+  next: [['ln05', 'LN-05 · /campanhas só-jogadora'], ['ln07', 'LN-07 · `/` logado e setup aposentado'], ['m1', 'M1 · Mesa (mestre)'], ['m3', 'M3 · Mesa (jogador)']]
+});
+
+/* ---------- LN-07 · `/` logado e setup aposentado (redirects, sem tela) ---------- */
+S({
+  id: 'ln07', n: 'LN-07', g: 'Landing e entrada', k: 'estado', mode: 'plain', top: plainTopLanding, more: true,
+  t: 'Rotas aposentadas e `/` logado — redirects sem tela (LA-11 · LA-30 · LA-33)', c: 'Redirecionamentos',
+  r: '/setup · /primeiro-acesso → /criar-conta | /entrar · / (logado) → /c/:id/mesa | /campanhas', w: 'Qualquer (logado ou não)',
+  why: '<b>Não há tela</b> para estas rotas: elas só redirecionam com <code>replace</code>, sem formulário, sem query preservada e sem <code>POST /api/auth/setup</code>. <b>/setup</b> e <b>/primeiro-acesso</b> são a mesma entrada aposentada: 0 contas → <b>/criar-conta</b>; ≥ 1 conta → <b>/entrar</b>. <b>/</b> com sessão nunca mostra a landing: exatamente 1 campanha ativa → <b>/c/&lt;idDaAtiva&gt;/mesa</b>; 0 ou ≥ 2 ativas → <b>/campanhas</b> (LA-11/LA-12).',
+  body: () =>
+    '<div class="card" style="gap:6px">' +
+      '<span class="up" style="margin:0">/setup e /primeiro-acesso — aposentadas (replace)</span>' +
+      '<div class="lrow lrow--b"><div class="grow"><b>0 contas</b><div class="sub">setupRequired=true → /criar-conta (AV-02)</div></div><span class="tag">redirect</span></div>' +
+      '<div class="lrow"><div class="grow"><b>≥ 1 conta</b><div class="sub">setupRequired=false → /entrar (AV-01)</div></div><span class="tag">redirect</span></div>' +
+      '<p class="t12 mut2" style="margin:0">Query descartada; sem toast «mesa configurada»; «Voltar» não reabre; 0 frames do formulário antigo («Sua mesa começa aqui» / «Criar conta de mestre» saem do ar).</p>' +
+    '</div>' +
+    '<div class="card" style="gap:6px">' +
+      '<span class="up" style="margin:0">/ com sessão — regra por campanhas ATIVAS (status ≠ archived)</span>' +
+      '<div class="lrow lrow--b"><div class="grow"><b>1 ativa</b><div class="sub">→ /c/&lt;idDaAtiva&gt;/mesa (replace) — mesmo com arquivadas ao lado</div></div><span class="tag">mesa</span></div>' +
+      '<div class="lrow"><div class="grow"><b>0 ou ≥ 2 ativas</b><div class="sub">→ /campanhas (replace) — 0 campanhas, só arquivadas ou 2+</div></div><span class="tag">campanhas</span></div>' +
+      '<p class="t12 mut2" style="margin:0">checarAcesso recebe campanhas: [{id, role, status}]; nenhum frame da landing para quem tem sessão (LA-12). Boot: LN-02 (só «Abrindo o Mestral…»).</p>' +
+    '</div>' +
+    '<div class="note t12"><b>O que NÃO muda:</b> /entrar segue AV-01 (sem ?motivo=configurada; ?motivo=sessao|senha|saiu, ?erro=google_*, ?voltar= continuam); /criar-conta é a rota canônica (sem /cadastrar); /convite/:token é público e não passa pela landing; setupRequired não gateia mais /entrar, /criar-conta, /esqueci-senha (LA-33/LA-34/LA-40).</div>',
+  five: ['«Redirecionamentos» — /setup, /primeiro-acesso e `/` logado', 'não há tela: 0 contas → /criar-conta; ≥ 1 → /entrar; `/` logado → Mesa (1 ativa) ou /campanhas', 'nada para tocar: replace automático, sem formulário e sem POST /api/auth/setup'],
+  focus: ['n/a — rota sem tela; o foco cai no h1 do destino (Mesa ou Minhas campanhas)', 'sem armadilha; botão Voltar não reabre a rota legada'],
+  beh: [
+    '/setup e /primeiro-acesso: 0 contas → /criar-conta; ≥ 1 → /entrar; replace; 0 frames do formulário antigo ou h1 «Sua mesa começa aqui»; 0 POST /api/auth/setup; query descartada; sem toast «mesa configurada» (LA-30).',
+    'Nenhum texto antigo do setup sobrevive em rota alcançável: «Sua mesa começa aqui», «conta de mestre», «Criar conta de mestre», «Primeiro acesso», «0 usuários», «A mesa já está configurada» (LA-31).',
+    'A primeira conta nasce em /criar-conta (AV-02: 3 campos + Google, sem «mestre») → /criar-conta/enviado → /confirmar-email → /campanhas (LN-03); só POST /api/campaigns a torna gm daquela campanha (LA-32).',
+    '/ logado: 1 ativa → /c/<idDaAtiva>/mesa; 0/≥ 2 ativas → /campanhas; «ativa» = status !== archived; decisão no checarAcesso com campanhas [{id, role, status}]; offline com sessão guardada vale a mesma regra com as campanhas do cache (LA-11).',
+    'LA-34: a marca do topo («Mestral — início», ≥ 44) aponta sempre para / (deslogado → landing; logado → destino de LA-11); /convite/:token continua público e ?voltar=/convite/<token> volta à prévia depois do login.'
+  ],
+  second: 'LN-01 é a landing deslogada; LN-03/LN-05/LN-06 são os destinos em /campanhas; M1/M3 são a Mesa quando há exatamente 1 ativa. E2 é /entrar e E3 é /criar-conta.',
+  marks: [
+    ['1', 'Aposentadas (/setup · /primeiro-acesso): 0 contas → /criar-conta; ≥ 1 → /entrar — replace, sem tela'],
+    ['2', '`/` logado: 1 ativa → Mesa; 0 ou ≥ 2 ativas → /campanhas — nenhum frame da landing']
+  ],
+  st: [
+    'n/a — rotas de redirecionamento, não telas; o destino decide o estado (boot/erro/offline) a partir do cadastro/entrar.',
+    'A rota que redireciona não pinta tela própria: o boot é o LN-02 até /api/auth/status e /me responderem.',
+    'Se /status falhar no boot, `/` mostra a landing + faixa de erro (LN-02); /setup e /primeiro-acesso dependem de setupRequired — com falha, não chama /api/auth/setup (LA-14/LA-30).',
+    'Com sessão guardada e offline, `/` aplica LA-11 com as campanhas do cache e abre o app em cache; sem sessão guardada, mostra a landing + faixa offline (LN-02).'
+  ],
+  mob: [
+    'Sem tela própria: nada para medir em 360; o destino mantém os alvos ≥ 44 e 0 overflow.',
+    'Redireciona com replace: history.length não cresce e Voltar não reabre a rota legada (LA-30).',
+    'Nenhum texto de setup em nenhuma rota alcançável (LA-31); a sessão expirada continua indo a /entrar?motivo=sessao (não a `/`).',
+    'A marca leva a `/` em todas as telas (aria-label «Mestral — início», ≥ 44) — LA-34.'
+  ],
+  next: [['ln01', 'LN-01 · Landing `/`'], ['ln03', 'LN-03 · /campanhas vazia'], ['e2', 'E2 · Entrar (AV-01)'], ['e3', 'E3 · Criar conta (AV-02)']]
 });
 
 /* ---------------- boot ---------------- */

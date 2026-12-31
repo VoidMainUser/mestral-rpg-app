@@ -2101,7 +2101,11 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
    copiado de ux/18-invite-email-ui/css/extensoes-convite.css
    (classes .ms-conv-* + C1 variante «perigo» + token do cartão público)
    ========================================================================= */
-:root{ --largura-convite-cartao: 560px; }
+:root{ --largura-convite-cartao: 560px;
+  /* LANDING `/` (H1/H2/H3) — 8 tokens novos (só px; C53 retirado — LA-10) */
+  --largura-landing: 1120px; --land-hero-titulo-sm: 34px; --land-hero-titulo-lg: 56px;
+  --land-hero-frase-sm: 16px; --land-hero-frase-lg: 20px; --land-simbolo-hero-sm: 40px;
+  --land-simbolo-prancha: 148px; --land-prancha-min: 180px; }
 .ms-btn--perigo{ background: transparent; border-color: var(--cor-destrutivo-borda); color: var(--cor-destrutivo-borda); }
 .ms-btn--perigo:hover:not(:disabled):not([aria-disabled="true"]), .ms-btn--perigo.is-hover{ background: var(--cor-erro-fundo); border-color: var(--cor-destrutivo-borda); color: var(--cor-destrutivo-borda); }
 .ms-btn--perigo:active:not(:disabled):not([aria-disabled="true"]), .ms-btn--perigo.is-pressionado{ background: var(--cor-erro-fundo); transform: translateY(1px); }
@@ -2247,6 +2251,170 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   .ms-conv-publico .ms-conv-cartao .ms-cartao{ background: var(--cor-superficie-2); box-shadow: none; }
   .ms-conv-publico .ms-conv-cartao .ms-auth__titulo{ font-size: var(--t-2xl); }
 }
+
+
+/* =========================================================================
+   LANDING `/` (H1/H2/H3) — .ms-land* (C51…C58; C53 retirado — LA-10)
+   Copiado de ux/20-landing-ui/css/extensoes-landing.css (H2 FIX4).
+   ========================================================================= */
+.ms-land{
+  position: relative; display: flex; flex-direction: column; min-height: 100dvh;
+  background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size;
+}
+.ms-land-pular{
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--cor-primaria); color: var(--cor-texto-sobre-primaria);
+  padding: 12px 16px; font-weight: var(--peso-forte); text-decoration: none; border-radius: 0 0 var(--raio-md) 0;
+}
+.ms-land-pular:focus{ left: 0; }
+.ms-land-topo{
+  flex: none; display: flex; align-items: center; gap: var(--esp-3);
+  min-height: var(--altura-cabecalho); padding: 0 var(--esp-4);
+  background: var(--cor-fundo); border-bottom: 1px solid var(--cor-linha);
+}
+.ms-land-topo__marca{
+  display: inline-flex; align-items: center; gap: var(--esp-2); min-height: var(--alvo-min);
+  color: var(--cor-texto); text-decoration: none; border-radius: var(--raio-sm);
+}
+.ms-land-topo__simbolo{
+  width: 24px; height: 24px; flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-land-topo__nome{ font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo); line-height: 1; letter-spacing: -.01em; }
+.ms-land-topo__tema{ margin-left: auto; color: var(--cor-texto-2); }
+.ms-land-topo__tema:hover{ color: var(--cor-texto); }
+.ms-land__principal{ flex: 1 1 auto; }
+.ms-land__principal:focus{ outline: none; }
+.ms-land-conteudo{ width: 100%; max-width: var(--largura-landing); margin: 0 auto; padding: 0 var(--esp-4); }
+.ms-land-faixa{
+  flex: none; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--esp-2) var(--esp-3);
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--cor-info-fundo); border-bottom: 1px solid var(--cor-info-borda); color: var(--cor-texto);
+}
+.ms-land-faixa__icone{ width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--cor-info); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ms-land-faixa__texto{
+  flex: 1 1 180px; min-width: 0; margin: 0;
+  font-size: var(--t-sm); line-height: var(--lh-corpo); overflow-wrap: anywhere; text-wrap: pretty;
+}
+.ms-land-faixa__acao{ flex: none; }
+.ms-land-faixa--erro{ background: var(--cor-erro-fundo); border-bottom-color: var(--cor-erro-borda); }
+.ms-land-faixa--erro .ms-land-faixa__icone{ color: var(--cor-erro); }
+.ms-land-hero{ padding: var(--esp-5) 0 var(--esp-6); display: flex; flex-direction: column; gap: var(--esp-4); }
+.ms-land-hero__texto{ display: flex; flex-direction: column; align-items: flex-start; gap: var(--esp-3); min-width: 0; }
+.ms-land-kicker{
+  margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte);
+  letter-spacing: var(--esp-letra-kicker); color: var(--cor-primaria);
+}
+.ms-land-hero__marca{ display: flex; align-items: center; gap: var(--esp-3); min-width: 0; animation: ms-land-subir var(--dur-lenta) var(--ease-saida) both; }
+.ms-land-hero__simbolo{
+  width: var(--land-simbolo-hero-sm); height: var(--land-simbolo-hero-sm); flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-land-hero__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--land-hero-titulo-sm); line-height: 1.05;
+  font-weight: var(--peso-maximo); letter-spacing: -.015em; color: var(--cor-texto); text-wrap: balance;
+  outline: none;
+}
+.ms-land-hero__titulo:focus-visible{ outline: none; }
+.ms-land-hero__frase{
+  margin: 0; max-width: 40ch; font-size: var(--land-hero-frase-sm); line-height: 1.55;
+  color: var(--cor-texto-2); text-wrap: pretty; overflow-wrap: anywhere;
+}
+.ms-land-hero__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); width: 100%; }
+.ms-land-hero__acoes .ms-btn{ width: 100%; }
+.ms-land-convite{ margin: 0; max-width: 42ch; font-size: var(--t-sm); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-land-hero__prancha{ display: none; }
+@keyframes ms-land-subir{ from{ opacity: 0; transform: translateY(8px); } to{ opacity: 1; transform: none; } }
+.ms-land-secao{ padding: var(--esp-6) 0 0; }
+.ms-land-secao__titulo{
+  margin: 0 0 var(--esp-4); font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto); text-wrap: balance;
+}
+.ms-land-blocs__grade{ display: grid; grid-template-columns: minmax(0, 1fr); }
+.ms-land-bloco{ padding: var(--esp-5) 0; border-top: 1px solid var(--cor-linha); min-width: 0; }
+.ms-land-bloco__num{ margin: 0 0 var(--esp-1); font-family: var(--fonte-dado); font-size: var(--t-xs); font-weight: var(--peso-forte); letter-spacing: .06em; color: var(--cor-primaria); }
+.ms-land-bloco__titulo{ margin: 0 0 var(--esp-1); font-family: var(--fonte-titulo); font-size: var(--t-xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-land-bloco__texto{ margin: 0; max-width: 52ch; font-size: var(--t-md); line-height: 1.55; color: var(--cor-texto-2); overflow-wrap: anywhere; text-wrap: pretty; }
+.ms-land-fecho{
+  margin: var(--esp-7) 0 0; padding: var(--esp-6) var(--esp-4);
+  display: flex; flex-direction: column; gap: var(--esp-4);
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg);
+}
+.ms-land-fecho__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-land-fecho__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-land-fecho__acoes .ms-btn{ width: 100%; }
+.ms-land-rodape{ flex: none; margin-top: var(--esp-7); border-top: 1px solid var(--cor-linha); padding: var(--esp-3) 0 var(--esp-8); }
+.ms-land-rodape__linha{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-land-rodape__links{ margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--esp-1); }
+.ms-land-rodape__links a{
+  display: inline-flex; align-items: center; min-height: var(--alvo-min); padding: 0 var(--esp-2); border-radius: var(--raio-sm);
+  font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-primaria);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.ms-land-rodape__links li:first-child a{ padding-left: 0; }
+.ms-land-rodape__links a:hover{ color: var(--cor-primaria-hover); background: var(--cor-superficie-1); }
+.ms-land-rodape__credito{ margin: 0; max-width: 68ch; font-size: var(--t-sm); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; text-wrap: pretty; }
+.ms-land-boot{
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--esp-5);
+  min-height: 100dvh; padding: var(--esp-8) var(--esp-4);
+  background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size;
+}
+.ms-land-boot .ms-marca{ animation: ms-land-boot-marca var(--dur-lenta) var(--ease-saida) both; }
+.ms-land-boot__status{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); text-align: center; }
+@keyframes ms-land-boot-marca{ from{ opacity: 0; transform: scale(.97); } to{ opacity: 1; transform: scale(1); } }
+.ms-land .is-foco{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+@container (min-width: 720px){
+  .ms-land-topo{ padding: 0 var(--esp-6); }
+  .ms-land-conteudo{ padding: 0 var(--esp-6); }
+  .ms-land-faixa{ padding: var(--esp-3) var(--esp-6); }
+  .ms-land-faixa__texto{ flex: 1 1 0; }
+  .ms-land-hero{
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: var(--esp-9); align-items: center; padding: var(--esp-4) 0 var(--esp-4);
+  }
+  .ms-land-hero__titulo{ font-size: var(--land-hero-titulo-lg); line-height: 1.02; }
+  .ms-land-hero__frase{ font-size: var(--land-hero-frase-lg); max-width: 60ch; }
+  .ms-land-convite{ max-width: 60ch; }
+  .ms-land-hero__acoes{ flex-direction: row; flex-wrap: wrap; width: auto; }
+  .ms-land-hero__acoes .ms-btn{ width: auto; min-width: 172px; padding: 0 var(--esp-5); }
+  .ms-land-hero__prancha{
+    display: flex; align-items: center; justify-content: center;
+    min-height: var(--land-prancha-min); padding: var(--esp-4);
+    background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg); box-shadow: var(--sombra-2);
+    animation: ms-land-subir var(--dur-lenta) var(--ease-saida) 60ms both;
+  }
+  .ms-land-prancha__simbolo{
+    width: var(--land-simbolo-prancha); height: var(--land-simbolo-prancha); flex: none; color: var(--cor-primaria);
+    fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .ms-land-secao{ padding-top: var(--esp-3); }
+  .ms-land-secao__titulo{ margin-bottom: var(--esp-3); }
+  .ms-land-blocs{ padding-top: var(--esp-8); }
+  .ms-land-blocs .ms-land-secao__titulo{ margin-bottom: var(--esp-6); }
+  .ms-land-blocs__grade{ grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--esp-9); }
+  .ms-land-bloco{ padding: var(--esp-6) 0; }
+  .ms-land-fecho{ flex-direction: row; align-items: center; justify-content: space-between; gap: var(--esp-6); padding: var(--esp-5) var(--esp-6); }
+  .ms-land-fecho__titulo{ font-size: var(--t-3xl); }
+  .ms-land-fecho__acoes{ flex-direction: row; gap: var(--esp-3); flex: none; }
+  .ms-land-fecho__acoes .ms-btn{ width: auto; min-width: 172px; }
+  .ms-land-rodape__links{ column-gap: var(--esp-2); }
+  .ms-land-rodape__credito{ max-width: none; }
+}
+@media (prefers-reduced-motion: reduce){
+  .ms-land-hero__marca, .ms-land-hero__prancha, .ms-land-boot .ms-marca{ animation: none; }
+}
+/* onboarding pós-cadastro (L-02 · L-03 · L-04) */
+.ln-passos{ margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: var(--t-md); color: var(--cor-texto-2); }
+.ln-cartao{ display: grid; gap: var(--esp-3); }
+.ln-cartao h2,.ln-cartao h3,.ln-cartao p{ margin: 0; }
+.ln-cartao h2{ font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ln-cartao h3{ font-family: var(--fonte-titulo); font-size: var(--t-xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); margin-top: var(--esp-2); }
+.ln-cartao__intro{ color: var(--cor-texto-2); font-size: var(--t-md); }
+.ln-cartao__painel{ display: grid; gap: var(--esp-3); padding-top: var(--esp-2); }
+.ln-erro{ margin: 0; font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-erro); }
+.ln-foot{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ln-foot a{ display: inline-flex; align-items: center; min-height: var(--alvo-min); color: var(--cor-primaria); font-weight: var(--peso-forte); text-underline-offset: 3px; }
+.ln-so-jogadora{ display: grid; gap: var(--esp-2); }
 
 </style>
 </head>
@@ -2696,7 +2864,9 @@ var UI = {          // estado efêmero da interface (não persiste)
   conviteEnviado: null,    // { email, ate } — bloco «Convite enviado» (C44)
   conviteConfirmando: null,// id do convite com a confirmação inline aberta (C47)
   convitesLista: 'ok',     // ok | carregando | refetch-erro (refetch falho não apaga a lista)
-  conviteAviso: null       // { tipo, titulo, texto } — aviso do convite (GM e jogador)
+  conviteAviso: null,      // { tipo, titulo, texto } — aviso do convite (GM e jogador)
+  lnConviteAberto: false,  // H3 · painel «Tenho um convite» (L-03)
+  lnConviteFoco: null      // H3 · 'campo' | 'botao' — foco depois de re-renderizar
 };
 
 function agoraISO() { return new Date().toISOString(); }
@@ -3378,16 +3548,18 @@ function soMembro(r) {
 function checarAcesso(r) {
   var hashAtual = location.hash || '#/';
   if (r.tela === 'raiz') {
-    if (!S.db.setupFeito) return '#/primeiro-acesso';
-    if (!S.db.usuario) return '#/entrar';
+    /* H1/H2/H3: deslogado → landing (L-01); logado → 1 campanha ativa → Mesa; 0 ou ≥ 2 ativas → /campanhas */
+    if (!S.db.usuario) return null;
+    var ativas = S.db.campanhas.filter(function (c) {
+      return !c.arquivada && c.membros.some(function (m) { return m.id === S.db.usuario; });
+    });
+    if (ativas.length === 1) return '#/c/' + ativas[0].id + '/mesa';
     return '#/campanhas';
   }
-  if (r.tela === 'primeiro-acesso') {
-    if (S.db.setupFeito) { toast('A mesa já está configurada — entre com sua conta.', { tipo: 'aviso' }); return '#/entrar'; }
-    return null;
+  /* setup e primeiro-acesso APOSENTADAS (LA-30): 0 contas → /criar-conta; ≥ 1 → /entrar; replace; sem tela */
+  if (r.tela === 'primeiro-acesso' || r.tela === 'setup') {
+    return S.db.setupFeito ? '#/entrar' : '#/criar-conta';
   }
-  /* ED-36: sem nenhuma conta (ex.: a última conta foi excluída), /entrar cai no primeiro acesso (U1 AX-33). */
-  if (r.tela === 'entrar' && !S.db.setupFeito) return '#/primeiro-acesso';
   var publicas = ['entrar', 'criar-conta', 'criar-conta-enviado', 'esqueci-senha', 'esqueci-senha-enviado', 'confirmar-email', 'redefinir-senha', 'convite', 'licenca', 'conta-excluida', 'privacidade', 'termos'];
   if (publicas.indexOf(r.tela) >= 0) return null;
   if (!S.db.usuario) return '#/entrar?voltar=' + encodeURIComponent(hashAtual);
@@ -3439,7 +3611,7 @@ function render() {
   /* convites (G3): o estado efêmero do convite é limpo no hashchange */
 
   var res = montarTela(r);
-  document.title = (res.titulo ? res.titulo + ' · ' : '') + 'Mestral RPG';
+  document.title = res.tituloCompleto ? res.tituloCompleto : ((res.titulo ? res.titulo + ' · ' : '') + 'Mestral RPG');
   var barraDemo = document.getElementById('demo-barra');
   if (barraDemo) barraDemo.innerHTML = barraDemoHTML();
   document.getElementById('app').innerHTML = res.html;
@@ -3465,6 +3637,7 @@ function render() {
   if (r.aba === 'mesa' && res.mesaVista) {
     var c = campanhaAtiva(); if (c) { c.vistoSeq = c.seq; salvar(); }
   }
+  if (typeof lnConvitePos === 'function') lnConvitePos();
   if (typeof posRender === 'function') posRender(r);
 }
 
@@ -3600,7 +3773,7 @@ function barraDemoHTML() {
 }
 
 var ROTEIRO = [
-  { n: 1, t: 'Primeiro uso do mestre', d: 'Recomeça do zero: setup (E1) → campanha (E7/E8) → convite (G2) → primeira ficha pelo template (F6). O cartão «Próximo passo» guia os 3 passos.', acao: 'rot-primeiro-uso' },
+  { n: 1, t: 'Primeiro uso: landing `/` → criar conta → Campanhas vazia → criar a 1ª campanha', d: 'Recomeça do zero (0 contas): `/` mostra a landing → [Criar conta] → cria conta → «Verifique seu e-mail» → «Abrir o link do e-mail (simulação)» → `/campanhas` vazia (L-02) → [Criar minha primeira campanha] → vira mestre da campanha que criar e cai na Mesa. O cartão «Próximo passo» guia convite → ficha.', acao: 'rot-primeiro-uso' },
   { n: 2, t: 'Jogador entra pelo convite e abre a ficha', d: 'Visitante vê a prévia do convite (E4), aceita criando a conta (E5), cai na Mesa e abre Ficha (vazia → Criar personagem).', acao: 'rot-convite' },
   { n: 3, t: 'Rolagem rápida com CD (1 gesto)', d: 'Na Mesa como jogador: toque em «CD —», digite 15 e toque em Rolar. O resultado vai para o feed de todos; troque para Mestre para ver o mesmo cartão.', acao: 'rot-rolagem' },
   { n: 4, t: 'Sussurro do mestre e handout', d: 'Como Mestre na Mesa: destinatário «Sussurro para …», envie; depois Caderno → abra a nota pública → «Publicar no feed (handout)». Troque para jogador e confira o que cada um vê.', acao: 'rot-sussurro' },
@@ -3614,7 +3787,9 @@ var ROTEIRO = [
   { n: 12, t: 'Splash de abertura (cold start)', d: 'Aparece ao abrir o app (1× por sessão; o botão abaixo revê sem recarregar): símbolo + «Mestral» ao centro, some sozinho em ~1 s ou com toque/clique/Enter/Esc — nunca bloqueia o app. Confira nos dois temas e com prefers-reduced-motion (sem animação).', acao: 'rot-splash' },
   { n: 13, t: 'Entrar, criar conta e recuperar a senha (Auth v2)', d: 'Sai para /entrar: «Continuar com o Google» (simulado — fora do protótipo) + e-mail e senha com [Mostrar]. «Criar conta» → «Verifique seu e-mail» (resposta uniforme). «Esqueci minha senha» → «Verifique seu e-mail» → «Abrir o link do e-mail (simulação)» → nova senha → /entrar?motivo=senha.', acao: 'rot-auth' },
   { n: 14, t: 'Excluir a própria conta (E1/E2)', d: 'Minhas campanhas → [Sua conta] (ou ? Ajuda → Sua conta) → [Excluir minha conta]: leia o aviso, escolha quem passa a ser mestre, baixe a cópia (opcional), digite a senha (demo: mesa-forte-2026) e EXCLUIR → tela final «Sua conta foi excluída». Em «Demo · Exclusão de conta (E3)»: perfil (só Google, mestre único, sem mesas, única conta) e erros (409, 429, 5xx). O caminho é página — nunca um diálogo (ED-26).', acao: 'rot-conta' },
-  { n: 15, t: 'Convidar por e-mail e aceitar como visitante', d: 'Campanha → Convites: preencha o e-mail em «Convidar por e-mail» e toque em [Enviar convite] (bloco «Convite enviado» + linha Pendente no topo). Na linha, [Reenviar] (cooldown de 60 s), [Revogar] (confirmação inline, foco em [Cancelar]) e [Convidar de novo] (preenche o e-mail). Sem token nem link na tela do mestre. Depois abra o link como visitante (Demo → Convite por e-mail (G3) → «Abrir convite como visitante»): prévia com «Para» mascarado → [Aceitar convite] → criar conta → Mesa; a linha vira Aceito. Erros em Demo: 429, 5xx, e-mail não saiu, duplicado; offline no chip Rede.', acao: 'rot-convite-email' }
+  { n: 15, t: 'Convidar por e-mail e aceitar como visitante', d: 'Campanha → Convites: preencha o e-mail em «Convidar por e-mail» e toque em [Enviar convite] (bloco «Convite enviado» + linha Pendente no topo). Na linha, [Reenviar] (cooldown de 60 s), [Revogar] (confirmação inline, foco em [Cancelar]) e [Convidar de novo] (preenche o e-mail). Sem token nem link na tela do mestre. Depois abra o link como visitante (Demo → Convite por e-mail (G3) → «Abrir convite como visitante»): prévia com «Para» mascarado → [Aceitar convite] → criar conta → Mesa; a linha vira Aceito. Erros em Demo: 429, 5xx, e-mail não saiu, duplicado; offline no chip Rede.', acao: 'rot-convite-email' },
+  { n: 16, t: 'Landing `/` → Entrar → Mesa (regra do logado)', d: 'Com sessão, `/` nunca mostra a landing: exatamente 1 campanha ativa (status ≠ arquivada) → Mesa dela; 0 ou ≥ 2 ativas → `/campanhas`. Teste com o chip «Convite» do card (0/1/2/arquivada) ou clique na marca → `/`.', acao: 'rot-logado-raiz' },
+  { n: 17, t: 'Conta sem campanha: «Tenho um convite» (link colado → prévia)', d: 'Conta nova sem nenhuma mesa. Em `/campanhas`: [Tenho um convite] → painel inline (sem modal) com «Cole o link do convite»; cole `/convite/convite-pendente` (ou `https://mestral-rpg.com.br/convite/convite-pendente`) → [Abrir convite] → prévia IV-03; link inválido mostra erro inline e não navega; Esc fecha e devolve o foco ao botão.', acao: 'rot-convite-colado' }
 ];
 
 function abrirDemoDialog() {
@@ -3673,6 +3848,11 @@ function abrirDemoDialog() {
         convTokenBtn('valido', 'Convite válido') + convTokenBtn('expirado', 'Expirado') + convTokenBtn('revogado', 'Revogado') + convTokenBtn('usado', 'Usado') + convTokenBtn('inventado', 'Inventado') +
       '</div>' +
       '<p class="dp-nota">No app, o convite chega por e-mail com o link <code>https://mestral-rpg.com.br/convite/&lt;token&gt;</code>. Aqui os chips deslogam e abrem <code>#/convite/&lt;token&gt;</code> — a simulação local desse link (o token nunca aparece na tela do mestre).</p></section>' +
+    '<section class="demo-sec"><h3 class="ap-h3">Landing `/` e onboarding (H3)</h3><div class="demo-chips">' +
+      '<button type="button" class="ms-chip" data-act="rot-landing">' + ic('mesa', 16) + 'Ver a landing `/` (deslogado)</button>' +
+      '<button type="button" class="ms-chip" data-act="rot-convite-colado">' + ic('envelope', 16) + 'Conta sem campanha (convite)</button>' +
+      '<button type="button" class="ms-chip" data-act="rot-logado-raiz">' + ic('seta-direita', 16) + 'Logado em `/` (1 ativa → Mesa)</button>' +
+      '</div><p class="dp-nota">A landing mostra LN-01…LN-04 pelo chip «Estado da tela» (Carregando = boot; Erro = faixa de erro + [Tentar de novo]) e pelo chip «Rede» (Offline = faixa info). `/setup` e `/primeiro-acesso` redirecionam (0 contas → `/criar-conta`; ≥ 1 → `/entrar`).</p></section>' +
     '<section class="demo-sec"><h3 class="ap-h3">Recomeçar</h3><div class="demo-chips">' +
       '<button type="button" class="ms-btn ms-btn--secundario" data-act="demo-reset">' + ic('atualizar', 18) + 'Restaurar dados de exemplo</button>' +
       '<button type="button" class="ms-btn ms-btn--destrutivo" data-act="demo-zerar">' + ic('lixo', 18) + 'Recomeçar do primeiro uso</button>' +
@@ -3680,7 +3860,7 @@ function abrirDemoDialog() {
   abrirDialogo({ titulo: 'Demonstração do protótipo', corpo: corpo });
 }
 function abrirRoteiroDialog() {
-  var corpo = '<p class="ms-dialogo__texto">O roteiro da noite de jogo inteiro, em 15 paradas. Cada botão prepara os dados de exemplo (quando precisa) e leva à tela do passo. Use a barra <b>Demo</b> para trocar papel, rede e estado.</p>' +
+  var corpo = '<p class="ms-dialogo__texto">O roteiro da noite de jogo inteiro, em 17 paradas. Cada botão prepara os dados de exemplo (quando precisa) e leva à tela do passo. Use a barra <b>Demo</b> para trocar papel, rede e estado.</p>' +
     '<ol class="roteiro-lista">' + ROTEIRO.map(function (p) {
       return '<li class="roteiro-item"><div class="roteiro-item__cab"><span class="roteiro-num">' + p.n + '</span><b>' + esc(p.t) + '</b></div>' +
         '<p class="dp-nota">' + p.d + '</p>' +
@@ -3784,7 +3964,7 @@ function pubShell(conteudo, opts) {
   return '<div class="app app--publica">' +
     '<a class="ms-skip-link" href="#conteudo">Pular para o conteúdo</a>' +
     '<header class="pub-cab">' +
-      '<a class="pub-marca" href="' + (S.db.usuario ? '#/campanhas' : '#/') + '" aria-label="Mestral — início">' + ic('dado', 22) + 'Mestral</a>' +
+      '<a class="pub-marca" href="#/" aria-label="Mestral — início">' + ic('dado', 22) + 'Mestral</a>' +
       '<span class="pub-cab__esp"></span>' + (opts.direita || '') +
     '</header>' +
     '<main class="pub-corpo" id="conteudo"><div class="pub-col' + (opts.largo ? ' pub-col--largo' : '') + '">' + conteudo + '</div></main>' +
@@ -3891,7 +4071,7 @@ function authShell(o) {
   var claro = temaAtual() === 'claro';
   var marca = '<span class="ms-auth__marca"><svg class="ms-auth__marca-simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth__marca-nome">Mestral</span></span>';
   var topo = '<header class="ms-auth-topo">' +
-    '<a class="ms-auth-topo__marca" href="' + (S.db.usuario ? '#/campanhas' : '#/') + '" aria-label="Mestral — início"><svg class="ms-auth-topo__simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth-topo__nome">Mestral</span></a>' +
+    '<a class="ms-auth-topo__marca" href="#/" aria-label="Mestral — início"><svg class="ms-auth-topo__simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth-topo__nome">Mestral</span></a>' +
     '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Tema: ' + (claro ? 'escuro' : 'claro') + '" data-act="tema-auth"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-' + (claro ? 'lua' : 'sol') + '"></use></svg></button>' +
     '</header>';
   var rodape = '<p class="ms-auth__rodape"><a class="ms-btn-link ms-btn-link--sm" href="#/licenca">Licença e créditos</a></p>';
@@ -3939,7 +4119,6 @@ function authMotivoTexto(m) {
     sessao: 'Sua sessão expirou. Entre de novo para continuar.',
     senha: 'Senha alterada. Entre com a nova senha.',
     saiu: 'Você saiu. Até a próxima noite de jogo.',
-    configurada: 'A mesa já está configurada. Entre com a sua conta.',
     confirmado: 'E-mail confirmado. Entre para continuar.'
   };
   return map[m] || '';
@@ -3994,25 +4173,67 @@ function authDemoAtalhos() {
     '<p class="ap-nota">Mestre: <code>voce@exemplo.com</code> · Jogador: <code>rafa@exemplo.com</code> · Senha: <code>mesa-forte-2026</code></p></div>';
 }
 
-/* ---------- AV-08 · /primeiro-acesso ---------- */
-function viewPrimeiroAcesso(r) {
-  if (UI.demoEstado === 'carregando') {
-    return { html: authShell({ kicker: 'Primeiro acesso', titulo: 'Sua mesa começa aqui', corpo: authEsqueleto() }), titulo: 'Primeiro acesso', chaveTela: 'primeiro-acesso' };
-  }
-  var corpo = '';
-  if (!online()) corpo += authStatusHtml('Para configurar a mesa, conecte-se à internet.', 'info', true);
-  corpo += '<form class="ms-auth__form" data-form="setup" novalidate>' +
-    '<div class="form-erros" data-erros="setup"></div>' +
-    authPilha(
-      authCampo({ id: 'f-nome', name: 'nome', rot: 'Seu nome', attrs: 'autocomplete="name" maxlength="80" placeholder="Ex.: Léo"' }) +
-      authCampo({ id: 'f-email', name: 'email', rot: 'E-mail', type: 'email', attrs: 'inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="next" placeholder="voce@exemplo.com" maxlength="254"' }) +
-      authSenha({ id: 'f-senha', name: 'senha', rot: 'Senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })
-    ) +
-    '<button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario">Criar conta de mestre</button>' +
-    authLinks([['Já tem uma mesa configurada? Entrar', '#/entrar']]) +
-    '</form>';
-  return { html: authShell({ kicker: 'Primeiro acesso', titulo: 'Sua mesa começa aqui', apoio: 'Você é o primeiro a chegar: crie a conta de <b>mestre</b>. Depois a mesa guia convite → ficha → primeira rolagem.', corpo: corpo }), titulo: 'Primeiro acesso', chaveTela: 'primeiro-acesso' };
+
+/* =========================================================================
+   H3 · Landing `/` (L-01) — rota `raiz` deslogada (LN-01…LN-04)
+   ========================================================================= */
+function lnSvg(cls, sym, extra) { return '<svg class="' + cls + '" aria-hidden="true" focusable="false"' + (extra || '') + '><use href="#' + sym + '"></use></svg>'; }
+var LN_BLOCOS = [
+  ['Mesa ao vivo', 'Chat e rolagem em tempo real. Você rola em 1 toque e todo mundo vê a mesma expressão, os dados e o total — na hora, e fica registrado no feed.'],
+  ['Ficha que faz as contas', 'Fichas de D&amp;D 5e 2024: CA, PV, iniciativa e perícias saem calculados. Comece por um modelo de personagem e role a perícia em 1 toque direto da ficha.'],
+  ['Regra à mão e NPCs da mesa', 'Magias, monstros, itens mágicos, equipamentos, classes e mais: 1.326 registros do SRD 5.2.1 no catálogo. NPCs da mesa com o que o mestre publicou; as notas dele ficam só com ele.'],
+  ['Sem sinal, a mesa continua', 'Instale na tela inicial. O que já carregou continua legível sem conexão; mensagens e rolagens esperam o sinal e sobem quando a internet voltar.']
+];
+function lnLandTopo() {
+  var claro = temaAtual() === 'claro';
+  return '<a class="ms-land-pular" href="#conteudo">Pular para o conteúdo</a>' +
+    '<header class="ms-land-topo">' +
+      '<a class="ms-land-topo__marca" href="#/" aria-label="Mestral — início">' + lnSvg('ms-land-topo__simbolo', 'i-dado') + '<span class="ms-land-topo__nome">Mestral</span></a>' +
+      '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-land-topo__tema" aria-label="' + (claro ? 'Mudar para o tema escuro' : 'Mudar para o tema claro') + '" data-act="tema-auth">' + lnSvg('ms-icone', claro ? 'i-lua' : 'i-sol') + '</button>' +
+    '</header>';
 }
+function lnLandFaixa(kind) {
+  if (kind === 'offline') {
+    return '<div class="ms-land-faixa">' + lnSvg('ms-land-faixa__icone', 'i-info') + '<p class="ms-land-faixa__texto" role="status">Você está sem conexão. Esta página abre offline; criar conta e entrar precisam de internet.</p></div>';
+  }
+  return '<div class="ms-land-faixa ms-land-faixa--erro">' + lnSvg('ms-land-faixa__icone', 'i-alerta') + '<p class="ms-land-faixa__texto" role="status">Não consegui falar com o servidor agora. Tente de novo em instantes.</p>' +
+    '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ms-land-faixa__acao" data-act="tentar-de-novo">Tentar de novo</button></div>';
+}
+function viewLanding(r) {
+  if (UI.demoEstado === 'carregando') {
+    return { html: '<div class="ms-land-boot" aria-busy="true"><span class="ms-marca" aria-hidden="true">' + lnSvg('ms-marca__simbolo', 'i-dado') + '<span class="ms-marca__nome">Mestral</span></span>' +
+      '<p class="ms-land-boot__status" role="status">Abrindo o Mestral…</p></div>', titulo: 'Abrindo', tituloCompleto: 'Abrindo o Mestral… · Mestral RPG', chaveTela: 'landing-boot', foco: '.ms-land-boot__status' };
+  }
+  var faixa = UI.demoEstado === 'erro' ? lnLandFaixa('erro') : (!online() ? lnLandFaixa('offline') : '');
+  var blocos = '';
+  for (var i = 0; i < LN_BLOCOS.length; i++) {
+    blocos += '<article class="ms-land-bloco"><p class="ms-land-bloco__num" aria-hidden="true">0' + (i + 1) + '</p>' +
+      '<h3 class="ms-land-bloco__titulo">' + LN_BLOCOS[i][0] + '</h3><p class="ms-land-bloco__texto">' + LN_BLOCOS[i][1] + '</p></article>';
+  }
+  var html = '<div class="ms-land">' + lnLandTopo() + faixa +
+    '<main class="ms-land__principal" id="conteudo" tabindex="-1"><div class="ms-land-conteudo">' +
+      '<section class="ms-land-hero"><div class="ms-land-hero__texto">' +
+        '<p class="ms-land-kicker">D&amp;D 5e 2024 · SRD 5.2.1</p>' +
+        '<div class="ms-land-hero__marca">' + lnSvg('ms-land-hero__simbolo', 'i-dado') + '<h1 class="ms-land-hero__titulo" tabindex="-1">Mestral RPG</h1></div>' +
+        '<p class="ms-land-hero__frase">A mesa do seu grupo de D&amp;D 5e 2024, no celular: chat e rolagem em tempo real, fichas que se calculam sozinhas.</p>' +
+        '<div class="ms-land-hero__acoes">' +
+          '<a class="ms-btn ms-btn--primario ms-btn--48" href="#/criar-conta">Criar conta</a>' +
+          '<a class="ms-btn ms-btn--secundario ms-btn--48" href="#/entrar">Entrar</a>' +
+        '</div>' +
+        '<p class="ms-land-convite">Recebeu um convite? Abra o link que chegou no seu e-mail.</p>' +
+      '</div><div class="ms-land-hero__prancha" aria-hidden="true">' + lnSvg('ms-land-prancha__simbolo', 'i-dado', ' width="148" height="148"') + '</div></section>' +
+      '<section class="ms-land-secao ms-land-blocs" aria-labelledby="h-blocs"><h2 class="ms-land-secao__titulo" id="h-blocs">O que tem na mesa</h2><div class="ms-land-blocs__grade">' + blocos + '</div></section>' +
+      '<section class="ms-land-fecho" aria-labelledby="h-fecho"><h2 class="ms-land-fecho__titulo" id="h-fecho">Comece a sua mesa</h2>' +
+        '<div class="ms-land-fecho__acoes"><a class="ms-btn ms-btn--primario ms-btn--48" href="#/criar-conta">Criar conta</a><a class="ms-btn ms-btn--secundario ms-btn--48" href="#/entrar">Entrar</a></div></section>' +
+    '</div></main>' +
+    '<footer class="ms-land-rodape"><div class="ms-land-conteudo ms-land-rodape__linha">' +
+      '<nav aria-label="Legal"><ul class="ms-land-rodape__links"><li><a href="#/licenca">Licença e créditos</a></li><li><a href="#/privacidade">Privacidade</a></li><li><a href="#/termos">Termos</a></li></ul></nav>' +
+      '<p class="ms-land-rodape__credito">Mestral RPG · D&amp;D 5e 2024 (SRD 5.2.1, CC BY 4.0). Não afiliado à Wizards of the Coast.</p>' +
+    '</div></footer></div>';
+  return { html: html, titulo: 'Mestral RPG', tituloCompleto: 'Mestral RPG — sua mesa de D&D 5e 2024 ao vivo', chaveTela: 'landing', foco: '#conteudo h1' };
+}
+
+/* AV-08 (/primeiro-acesso) e /setup foram APOSENTADAS (H1/H3): a rota só redireciona (LA-30/LA-31). */
 
 /* ---------- AV-01 · /entrar ---------- */
 function viewEntrar(r) {
@@ -4039,7 +4260,6 @@ function viewEntrar(r) {
       ) +
       '<button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario">Entrar</button>' +
       authLinks([['Esqueci minha senha', '#/esqueci-senha'], ['Criar conta', '#/criar-conta']].concat(authVoltarInterno(q.voltar) ? [['Voltar ao convite', q.voltar]] : [])) +
-      (S.db.setupFeito ? '' : '<p class="ap-nota">A mesa ainda não foi configurada. <a href="#/primeiro-acesso">Criar a conta de mestre</a>.</p>') +
     '</form>';
   return { html: authShell({ kicker: 'Mestral · D&amp;D 5e 2024', titulo: 'Entrar na mesa', corpo: corpo, extra: authDemoAtalhos() }), titulo: 'Entrar', chaveTela: 'entrar' };
 }
@@ -4072,6 +4292,8 @@ function viewCriarContaEnviado() {
       '<div class="form-erros" data-erros="reenviar"></div>' +
       '<button type="submit" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario">Reenviar link</button>' +
     '</form>' +
+    '<div class="auth-sim"><p class="auth-sim__rot">Simulação do e-mail — o link que chegaria na sua caixa de entrada:</p>' +
+      '<a class="ms-btn-link" href="#/confirmar-email?token=confirmacao">Abrir o link do e-mail (simulação)</a></div>' +
     authLinks([['Trocar e-mail', '#/criar-conta'], ['Já tenho conta — entrar', '#/entrar']]);
   return { html: authShell({ kicker: 'Criar conta', titulo: 'Verifique seu e-mail', apoio: 'Mandamos um link para ' + (email ? '<b>' + esc(email) + '</b>' : 'o e-mail que você digitou') + '. Se ele já tem conta no Mestral, o link serve para entrar e criar uma nova senha. O link vale por <b>24 horas</b> e serve <b>uma vez só</b>. Não achou? Olhe em Spam ou Lixo eletrônico.', corpo: corpo }), titulo: 'Verifique seu e-mail', chaveTela: 'criar-conta-enviado' };
 }
@@ -4116,6 +4338,11 @@ function viewConfirmarEmail(r) {
     html = authShell({ kicker: 'Confirmar e-mail', titulo: 'Não deu para confirmar este e-mail', apoio: 'Este link expirou ou já foi usado. Entre com a sua conta; se ainda não ativou, peça outro link ao entrar.',
       corpo: '<div class="ms-auth__acoes"><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario" href="#/entrar">Ir para Entrar</a><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario" href="#/criar-conta">Criar conta de novo</a></div>' });
   } else {
+    /* H1/H3: clicar o link do e-mail confirma a conta e abre a sessão (sem papel global); cai em /campanhas (L-02) */
+    if (!S.db.usuario && S.db.authEmail) {
+      var pend = S.db.usuarios.filter(function (x) { return String(x.email).toLowerCase() === String(S.db.authEmail).toLowerCase(); })[0];
+      if (pend) { S.db.usuario = pend.id; S.db.setupFeito = true; S.db.demoPapel = 'player'; salvar(); }
+    }
     html = authShell({ kicker: 'Confirmar e-mail', titulo: 'E-mail confirmado', apoio: 'Sua conta está pronta. Boas sessões de jogo.',
       corpo: '<div class="ms-auth__acoes"><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--primario" href="' + (S.db.usuario ? '#/campanhas' : '#/entrar?motivo=confirmado') + '">Continuar</a></div>' });
   }
@@ -4394,6 +4621,60 @@ function viewLicenca(r) {
   return { html: pubShell(h + voltar), titulo: 'Licença e créditos', chaveTela: 'licenca' };
 }
 
+
+/* H1/H3 · L-02/L-03 — vazio pós-cadastro: dois caminhos + painel inline «Tenho um convite» */
+function lnVaziaHTML() {
+  var aberto = !!UI.lnConviteAberto;
+  var painel = aberto
+    ? '<div class="ln-cartao__painel" id="convite-colar" role="group" aria-label="Entrar por convite">' +
+        '<form class="ln-cartao__painel" data-form="convite-colar" novalidate>' +
+          '<label class="ms-campo__rotulo" for="f-link">Cole o link do convite</label>' +
+          '<div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-link" name="link" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="https://mestral-rpg.com.br/convite/…" aria-describedby="dica-link ln-convite-erro"></div>' +
+          '<p class="ap-nota" id="dica-link" style="margin:0">Pode colar o endereço inteiro ou só a parte que começa em /convite/.</p>' +
+          '<p class="ln-erro" id="ln-convite-erro" role="alert" hidden></p>' +
+          '<button type="submit" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco">Abrir convite</button>' +
+          '<p class="ln-cartao__intro" style="font-size:var(--t-sm)">Ainda não recebeu? Peça a quem te convidou para reenviar o convite.</p>' +
+        '</form>' +
+      '</div>'
+    : '';
+  return '<h1 class="ap-h1" tabindex="-1">Minhas campanhas</h1>' +
+    '<p class="ap-meta">' + esc(usuarioAtual().nome) + ' · ' + esc(usuarioAtual().email) + ' · 0 campanhas</p>' +
+    '<section class="ms-cartao ln-cartao" aria-labelledby="h-vazia">' +
+      '<h2 id="h-vazia">Nenhuma campanha ainda</h2>' +
+      '<p class="ln-cartao__intro">Você ainda não está em nenhuma mesa. Peça um convite ao seu mestre ou crie a sua.</p>' +
+      '<h3>Criar a sua mesa</h3>' +
+      '<ol class="ln-passos"><li>Dê um nome à campanha.</li><li>Convide os jogadores pelo e-mail.</li><li>Abra a Mesa e role o primeiro d20.</li></ol>' +
+      '<p class="ap-nota" style="margin:0">Você vira mestre da campanha que criar — e continua podendo jogar em outras.</p>' +
+      '<button type="button" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" data-act="abrir-criar-campanha">Criar minha primeira campanha</button>' +
+      '<h3>Entrar por convite</h3>' +
+      '<p class="ln-cartao__intro">O convite chega no seu e-mail, com um link para a mesa.</p>' +
+      '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" aria-expanded="' + (aberto ? 'true' : 'false') + '" aria-controls="convite-colar" data-act="ln-convite-toggle">Tenho um convite</button>' +
+      painel +
+    '</section>' +
+    '<p class="ln-foot">Já tem um arquivo do Mestral? <a href="#/campanhas/importar">Importar campanha</a></p>';
+}
+function lnTokenDoLink(v) {
+  v = String(v || '').trim();
+  if (!v) return '';
+  var m = v.match(/^\/convite\/([^\/?#]+)\/?(?:\?[^#]*)?$/);
+  if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+  var u;
+  try { u = new URL(v); } catch (e) { return ''; }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+  var host = u.hostname.toLowerCase();
+  var okHost = host === 'mestral-rpg.com.br' || host === 'www.mestral-rpg.com.br' || host === 'localhost' || host === '127.0.0.1';
+  if (!okHost) return '';
+  var mm = u.pathname.match(/^\/convite\/([^\/]+)(\/aceitar)?\/?$/);
+  if (!mm) return '';
+  try { return decodeURIComponent(mm[1]); } catch (e) { return mm[1]; }
+}
+function lnConvitePos() {
+  if (UI.lnConviteFoco === 'campo') { UI.lnConviteFoco = null; var c = document.getElementById('f-link'); if (c) { try { c.focus(); } catch (e) {} return true; } }
+  if (UI.lnConviteFoco === 'botao') { UI.lnConviteFoco = null; var b = document.querySelector('[data-act="ln-convite-toggle"]'); if (b) { try { b.focus(); } catch (e) {} return true; } }
+  return false;
+}
+
+
 function viewCampanhas(r) {
   var u = usuarioAtual();
   var minhas = S.db.campanhas.filter(function (c) { return c.membros.some(function (m) { return m.id === u.id; }); });
@@ -4403,11 +4684,7 @@ function viewCampanhas(r) {
   } else if (UI.demoEstado === 'erro') {
     corpo = '<h1 class="ap-h1">Minhas campanhas</h1>' + blocoErro('Não consegui carregar suas campanhas.', 'Você continua na sua conta. Tente de novo em instantes.');
   } else if (UI.demoEstado === 'vazio' || !minhas.length) {
-    corpo = '<h1 class="ap-h1" tabindex="-1">Minhas campanhas</h1>' +
-      '<div class="ms-cartao">' + vazioHTML('dado', 'Sua mesa ainda não tem campanhas',
-        'Crie a primeira campanha — só o nome basta. O resto já vem posto: D&amp;D 5e 2024, ativo, você como mestre.',
-        '<button type="button" class="ms-btn ms-btn--primario ms-btn--48" data-act="abrir-criar-campanha">Criar campanha</button>' +
-        '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="ir-importar">Importar campanha</button>') + '</div>';
+    corpo = lnVaziaHTML();
   } else {
     corpo = '<div class="cab-tela"><h1 class="ap-h1" tabindex="-1">Minhas campanhas</h1>' +
       '<div class="cab-tela__acoes">' +
@@ -4422,7 +4699,13 @@ function viewCampanhas(r) {
           '<p class="ms-cartao__meta">' + (m.papel === 'gm' ? 'Mestre' : 'Jogador') + ' · ' + esc(c.sistema) + ' · criada em ' + dataBR(c.criadaEm) + '</p>' +
           '<p class="ms-cartao__meta">' + membrosResumo(c) + (c.combate ? ' · combate em andamento (rodada ' + c.combate.rodada + ')' : '') + '</p>' +
           '</a></li>';
-      }).join('') + '</ul>';
+      }).join('') + '</ul>' +
+      /* L-04 (só-jogadora): bloco compacto DEPOIS da lista, só quando não há campanha como mestre (LA-27) */
+      (!minhas.some(function (c) { return c.membros.some(function (m) { return m.id === u.id && m.papel === 'gm'; }); })
+        ? '<section class="ms-cartao ln-cartao ln-so-jogadora" aria-labelledby="h-sem-mesa"><h2 id="h-sem-mesa" style="font-size:var(--t-xl)">Nenhuma campanha sua ainda</h2>' +
+          '<p class="ln-cartao__intro">Peça um convite ao seu mestre ou crie a sua.</p>' +
+          '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48" style="justify-self:start" data-act="abrir-criar-campanha">Criar campanha</button></section>'
+        : '');
   }
   var conta = '<div class="conta-card ms-cartao">' +
     '<div class="conta-card__dados">' + avatar(u.nome, 5) + '<div><b>' + esc(u.nome) + '</b><span>' + esc(u.email) + '</span></div></div>' +
@@ -6961,7 +7244,7 @@ function viewLegal(qual) {
 
 function montarTela(r) {
   switch (r.tela) {
-    case 'primeiro-acesso': return viewPrimeiroAcesso(r);
+    case 'raiz': return viewLanding(r);
     case 'entrar': return viewEntrar(r);
     case 'criar-conta': return viewCriarConta(r);
     case 'criar-conta-enviado': return viewCriarContaEnviado(r);
@@ -6997,6 +7280,30 @@ function montarTela(r) {
    ========================================================================= */
 
 var H = {}, F = {}, C = {}, I = {};
+
+/* H3 · L-03 — painel «Tenho um convite» (inline, sem modal) */
+H['ln-convite-toggle'] = function () {
+  UI.lnConviteAberto = !UI.lnConviteAberto;
+  UI.lnConviteFoco = UI.lnConviteAberto ? 'campo' : 'botao';
+  render(); lnConvitePos();
+};
+F['convite-colar'] = function (f) {
+  var input = f.querySelector('#f-link');
+  var err = f.querySelector('#ln-convite-erro');
+  var val = input ? input.value : '';
+  function falha(msg) {
+    if (input) { input.setAttribute('aria-invalid', 'true'); try { input.focus(); } catch (e) {} }
+    if (err) { err.textContent = msg; err.hidden = false; }
+    return false;
+  }
+  if (!String(val || '').trim()) { falha('Cole o link que veio no seu e-mail.'); return; }
+  var token = lnTokenDoLink(val);
+  if (!token) { falha('Esse link não parece um convite. Ele deve terminar em /convite/ seguido do código.'); return; }
+  if (input) input.removeAttribute('aria-invalid');
+  if (err) { err.hidden = true; err.textContent = ''; }
+  UI.lnConviteAberto = false; UI.lnConviteFoco = null;
+  navegarPara('#/convite/' + encodeURIComponent(token));
+};
 
 /* ------------------------------------------------------------- exclusão de conta (E3) */
 function contaLimparErros(f) {
@@ -7185,24 +7492,7 @@ function mostrarErrosForm(f, erros) {
 function focar(sel) { var el = document.querySelector(sel); if (el) { try { el.focus(); } catch (e) {} } }
 
 /* ------------------------------------------------------------- autenticação */
-F.setup = function (f) {
-  if (!online()) { authErroAcao(f, '', 'Para configurar a mesa, conecte-se à internet.'); return; }
-  var nome = valor(f, 'nome'), email = valor(f, 'email').toLowerCase(), senha = valor(f, 'senha');
-  var erros = [];
-  if (nome.length < 2) erros.push({ campo: 'nome', msg: nome ? 'O nome precisa de pelo menos 2 caracteres.' : 'Digite seu nome.' });
-  else if (nome.length > 80) erros.push({ campo: 'nome', msg: 'O nome pode ter até 80 caracteres.' });
-  if (!email) erros.push({ campo: 'email', msg: 'Digite seu e-mail.' });
-  else if (!emailValido(email)) erros.push({ campo: 'email', msg: 'Use um e-mail como nome@exemplo.com.' });
-  if (senha.length < 10) erros.push({ campo: 'senha', msg: 'A senha precisa de pelo menos 10 caracteres.' });
-  if (erros.length) { authMostrarErrosCampos(f, erros); return; }
-  if (S.db.setupFeito) { authErroAcao(f, 'A mesa já está configurada.', 'Entre com a sua conta.'); return; }
-  S.db.usuarios.push({ id: 'u-gm', nome: nome, email: email, senha: senha });
-  S.db.setupFeito = true; S.db.usuario = 'u-gm'; S.db.demoPapel = 'gm';
-  salvar();
-  toast('Conta de mestre criada. Agora crie a sua primeira campanha.', { tipo: 'sucesso' });
-  navegarPara('#/campanhas');
-};
-
+/* F.setup removido (H3): a rota /setup redireciona; nenhuma tela chama POST /api/auth/setup. */
 F.entrar = function (f) {
   if (!online()) { authErroAcao(f, '', 'Entrar precisa de conexão. Tente de novo quando o sinal voltar.'); return; }
   var email = valor(f, 'email').toLowerCase(), senha = valor(f, 'senha');
@@ -7248,6 +7538,7 @@ F['criar-conta'] = function (f) {
   /* resposta uniforme: exista ou não a conta, a tela seguinte é sempre «Verifique seu e-mail» */
   if (!S.db.usuarios.some(function (x) { return String(x.email).toLowerCase() === email; })) {
     S.db.usuarios.push({ id: uid('u'), nome: nome, email: email, senha: senha });
+    S.db.setupFeito = true;
   }
   UI.authEmail = email; S.db.authEmail = email; salvar();
   navegarPara('#/criar-conta/enviado');
@@ -7433,9 +7724,9 @@ H['abrir-criar-campanha'] = function () {
   if (!online()) { toast('Criar campanha precisa de conexão.', { tipo: 'erro' }); return; }
   var corpo = '<form class="form-col" data-form="criar-campanha" novalidate>' +
     '<div class="form-erros" data-erros="criar-campanha"></div>' +
-    '<p class="ms-dialogo__texto">Só o <b>nome</b> — o resto já vem posto: D&amp;D 5e 2024 (SRD 5.2.1), campanha ativa, você como <b>mestre</b>.</p>' +
+    '<p class="ms-dialogo__texto">Só o nome basta. A campanha nasce D&amp;D 5e 2024, ativa, com você como <b>mestre dela</b>.</p>' +
     '<label class="ms-campo"><span class="ms-campo__rotulo">Nome da campanha</span>' +
-      '<input class="ms-campo__entrada" name="nome" maxlength="80" placeholder="Ex.: Crônicas do Vale" required data-autofoco></label>' +
+      '<input class="ms-campo__entrada" name="nome" maxlength="120" placeholder="Ex.: Crônicas do Vale" required data-autofoco></label>' +
     '<div class="ms-dialogo__acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="fechar-dialogo">Cancelar</button>' +
     '<button type="submit" class="ms-btn ms-btn--primario ms-btn--48">Criar campanha</button></div></form>';
   abrirDialogo({ titulo: 'Criar campanha', corpo: corpo, folha: true });
@@ -7444,9 +7735,10 @@ F['criar-campanha'] = function (f) {
   if (!online()) { mostrarErrosForm(f, [{ msg: 'Criar campanha precisa de conexão.' }]); return; }
   var nome = valor(f, 'nome');
   if (nome.length < 1) { mostrarErrosForm(f, [{ campo: 'nome', msg: 'Dê um nome à campanha.' }]); return; }
+  if (nome.length > 120) { mostrarErrosForm(f, [{ campo: 'nome', msg: 'O nome da campanha pode ter até 120 caracteres.' }]); return; }
   var u = usuarioAtual();
   var c = {
-    id: uid('c'), nome: nome.slice(0, 80), sistema: 'D&D 5e 2024 · SRD 5.2.1', criadaEm: agoraISO(),
+    id: uid('c'), nome: nome.slice(0, 120), sistema: 'D&D 5e 2024 · SRD 5.2.1', criadaEm: agoraISO(),
     arquivada: false, nova: true, proximoDispensado: false,
     membros: [{ id: u.id, nome: u.nome, papel: 'gm', desde: hojeISO() }],
     convites: [], personagens: [], combate: null, eventos: [], seq: 0, vistoSeq: 0,
@@ -8901,7 +9193,7 @@ H['demo-papel'] = function (el) { fecharTodosDialogos(); trocarPapel(el.dataset.
 H['demo-rede'] = function (el) { definirRede(el.dataset.v); };
 H['demo-estado'] = function (el) { UI.demoEstado = el.dataset.v; fecharTodosDialogos(); render(); };
 H['demo-reset'] = function () { fecharTodosDialogos(); reiniciarDemo(); S.db.usuario = 'u-gm'; S.db.demoPapel = 'gm'; S.db.ativaId = 'cr'; salvar(); navegarPara('#/c/cr/mesa'); toast('Dados de exemplo restaurados.', { tipo: 'sucesso' }); };
-H['demo-zerar'] = function () { fecharTodosDialogos(); reiniciarPrimeiroUso(); S.db.usuario = null; salvar(); navegarPara('#/primeiro-acesso'); };
+H['demo-zerar'] = function () { fecharTodosDialogos(); reiniciarPrimeiroUso(); S.db.usuario = null; UI.lnConviteAberto = false; salvar(); navegarPara('#/'); toast('Recomeçou do zero: 0 contas, 0 campanhas — a landing é a porta.', { tipo: 'info' }); };
 H['demo-nova-versao'] = function () { UI.novaVersao = true; fecharTodosDialogos(); render(); };
 H['demo-oferta-instalar'] = function () { S.db.instalacao = 'oferta'; fecharTodosDialogos(); render(); };
 H['demo-atividade'] = function () {
@@ -8932,7 +9224,25 @@ function tokenConviteValido(c) {
   var novo = novoConvite('convite@exemplo.com', null, 7);
   c.convites.push(novo); return novo.token;
 }
-H['rot-primeiro-uso'] = function () { fecharTodosDialogos(); reiniciarPrimeiroUso(); S.db.usuario = null; salvar(); navegarPara('#/primeiro-acesso'); };
+H['rot-landing'] = function () { fecharTodosDialogos(); garantirCampanhaDemo(); S.db.usuario = null; S.db.demoPapel = 'visitante'; S.db.demoRede = 'online'; UI.demoEstado = 'normal'; UI.lnConviteAberto = false; salvar(); navegarPara('#/'); };
+H['rot-logado-raiz'] = function () {
+  fecharTodosDialogos();
+  reiniciarDemo();
+  S.db.usuario = 'u-gm'; S.db.demoPapel = 'gm'; S.db.ativaId = 'cr'; S.db.demoRede = 'online';
+  UI.demoEstado = 'normal'; UI.lnConviteAberto = false; salvar();
+  navegarPara('#/');
+};
+H['rot-convite-colado'] = function () {
+  fecharTodosDialogos();
+  reiniciarDemo();
+  S.db.usuarios.push({ id: 'u-nova', nome: 'Nina Nova', email: 'nina.nova@exemplo.com', senha: 'mesa-forte-2026' });
+  S.db.usuario = 'u-nova'; S.db.demoPapel = 'player'; S.db.ativaId = null; S.db.demoRede = 'online';
+  UI.demoEstado = 'normal'; UI.lnConviteAberto = false; UI.lnConviteFoco = null;
+  salvar();
+  navegarPara('#/campanhas');
+  toast('Conta sem campanha: toque em «Tenho um convite» e cole o link.', { tipo: 'info' });
+};
+H['rot-primeiro-uso'] = function () { fecharTodosDialogos(); reiniciarPrimeiroUso(); S.db.usuario = null; S.db.authEmail = null; UI.lnConviteAberto = false; UI.demoEstado = 'normal'; salvar(); navegarPara('#/'); };
 H['rot-convite'] = function () {
   garantirCampanhaDemo();
   var c = campanhaPorId('cr');
@@ -9138,6 +9448,16 @@ var SPLASH = (function () {
       if (prox.getAttribute('href')) location.hash = prox.getAttribute('href').replace(/^#/, '');
       else prox.focus();
     }
+  });
+
+  /* ---------- H3 · Esc fecha o painel «Tenho um convite» (L-03) e devolve o foco ao botão ---------- */
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape' || !UI.lnConviteAberto) return;
+    if (document.querySelector('dialog[open]')) return;
+    if (parseRota().tela !== 'campanhas') return;
+    ev.preventDefault();
+    UI.lnConviteAberto = false; UI.lnConviteFoco = 'botao';
+    render(); lnConvitePos();
   });
 
   /* ---------- Esc cancela a confirmação inline de revogar (C47) ---------- */

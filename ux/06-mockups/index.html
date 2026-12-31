@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <title>Mestral RPG · Mockups hi-fi A6 — telas-chave em 360×800 e 1280×720</title>
-<meta name="description" content="Mockups hi-fi da reconstrução UI-driven do Mestral RPG (card A6 + splash do card S): 93 telas-chave (24 da A6 + 27 do Auth v2 + 22 da exclusão de conta + 20 do convite por e-mail) em 360×800 e 1280×720, consumindo os tokens e componentes do design system «Vela e tinta» nos dois temas (escuro padrão, claro opcional). Arquivo único offline.">
+<meta name="description" content="Mockups hi-fi da reconstrução UI-driven do Mestral RPG (card A6 + splash do card S): 103 telas-chave (24 da A6 + 27 do Auth v2 + 22 da exclusão de conta + 20 do convite por e-mail + 10 da landing) em 360×800 e 1280×720, consumindo os tokens e componentes do design system «Vela e tinta» nos dois temas (escuro padrão, claro opcional). Arquivo único offline.">
 <link rel="icon" href="data:,">
 <style>
 /* =====================================================================
@@ -1429,6 +1429,16 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
    ========================================================================= */
 :root{
   --largura-convite-cartao: 560px;   /* C48/C50 · cartão público do convite em >= 720 px */
+
+  /* LANDING `/` (H1/H2/H3) — 8 tokens novos (só px; C53 retirado — LA-10) */
+  --largura-landing: 1120px;
+  --land-hero-titulo-sm: 34px;
+  --land-hero-titulo-lg: 56px;
+  --land-hero-frase-sm: 16px;
+  --land-hero-frase-lg: 20px;
+  --land-simbolo-hero-sm: 40px;
+  --land-simbolo-prancha: 148px;
+  --land-prancha-min: 180px;
 }
 
 /* Mockup: a moldura .ms-campanha vive no mesmo contêiner de rolagem de .ms-auth */
@@ -1620,6 +1630,169 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   .ms-conv-cartao .ms-auth__titulo{ font-size: var(--t-2xl); }
 }
 
+
+/* =========================================================================
+   LANDING `/` (H1/H2/H3) — C51, C52, C54, C55, C56, C57, C58
+   Copiado de ux/20-landing-ui/css/extensoes-landing.css (H2 FIX4).
+   C53 seção/prova NÃO existe (LA-10). 8 tokens novos no :root acima.
+   ========================================================================= */
+.app--land{ overflow-y: auto; }
+.app--land .ms-land{ min-height: 100%; }
+.app--land .ms-land-boot{ min-height: 100%; }
+.ms-land{
+  position: relative; display: flex; flex-direction: column; min-height: 100%;
+  background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size;
+}
+.ms-land-pular{
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--cor-primaria); color: var(--cor-texto-sobre-primaria);
+  padding: 12px 16px; font-weight: var(--peso-forte); text-decoration: none; border-radius: 0 0 var(--raio-md) 0;
+}
+.ms-land-pular:focus{ left: 0; }
+.ms-land-topo{
+  flex: none; display: flex; align-items: center; gap: var(--esp-3);
+  min-height: var(--altura-cabecalho); padding: 0 var(--esp-4);
+  background: var(--cor-fundo); border-bottom: 1px solid var(--cor-linha);
+}
+.ms-land-topo__marca{
+  display: inline-flex; align-items: center; gap: var(--esp-2); min-height: var(--alvo-min);
+  color: var(--cor-texto); text-decoration: none; border-radius: var(--raio-sm);
+}
+.ms-land-topo__simbolo{
+  width: 24px; height: 24px; flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-land-topo__nome{ font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo); line-height: 1; letter-spacing: -.01em; }
+.ms-land-topo__tema{ margin-left: auto; color: var(--cor-texto-2); }
+.ms-land-topo__tema:hover{ color: var(--cor-texto); }
+.ms-land__principal{ flex: 1 1 auto; }
+.ms-land__principal:focus{ outline: none; }
+.ms-land-conteudo{ width: 100%; max-width: var(--largura-landing); margin: 0 auto; padding: 0 var(--esp-4); }
+.ms-land-faixa{
+  flex: none; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--esp-2) var(--esp-3);
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--cor-info-fundo); border-bottom: 1px solid var(--cor-info-borda); color: var(--cor-texto);
+}
+.ms-land-faixa__icone{ width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--cor-info); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ms-land-faixa__texto{
+  flex: 1 1 180px; min-width: 0; margin: 0;
+  font-size: var(--t-sm); line-height: var(--lh-corpo); overflow-wrap: anywhere; text-wrap: pretty;
+}
+.ms-land-faixa__acao{ flex: none; }
+.ms-land-faixa--erro{ background: var(--cor-erro-fundo); border-bottom-color: var(--cor-erro-borda); }
+.ms-land-faixa--erro .ms-land-faixa__icone{ color: var(--cor-erro); }
+.ms-land-hero{ padding: var(--esp-5) 0 var(--esp-6); display: flex; flex-direction: column; gap: var(--esp-4); }
+.ms-land-hero__texto{ display: flex; flex-direction: column; align-items: flex-start; gap: var(--esp-3); min-width: 0; }
+.ms-land-kicker{
+  margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte);
+  letter-spacing: var(--esp-letra-kicker); color: var(--cor-primaria);
+}
+.ms-land-hero__marca{ display: flex; align-items: center; gap: var(--esp-3); min-width: 0; animation: ms-land-subir var(--dur-lenta) var(--ease-saida) both; }
+.ms-land-hero__simbolo{
+  width: var(--land-simbolo-hero-sm); height: var(--land-simbolo-hero-sm); flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-land-hero__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--land-hero-titulo-sm); line-height: 1.05;
+  font-weight: var(--peso-maximo); letter-spacing: -.015em; color: var(--cor-texto); text-wrap: balance;
+  outline: none;
+}
+.ms-land-hero__titulo:focus-visible{ outline: none; }
+.ms-land-hero__frase{
+  margin: 0; max-width: 40ch; font-size: var(--land-hero-frase-sm); line-height: 1.55;
+  color: var(--cor-texto-2); text-wrap: pretty; overflow-wrap: anywhere;
+}
+.ms-land-hero__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); width: 100%; }
+.ms-land-hero__acoes .ms-btn{ width: 100%; }
+.ms-land-convite{ margin: 0; max-width: 42ch; font-size: var(--t-sm); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-land-hero__prancha{ display: none; }
+@keyframes ms-land-subir{ from{ opacity: 0; transform: translateY(8px); } to{ opacity: 1; transform: none; } }
+.ms-land-secao{ padding: var(--esp-6) 0 0; }
+.ms-land-secao__titulo{
+  margin: 0 0 var(--esp-4); font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto); text-wrap: balance;
+}
+.ms-land-blocs__grade{ display: grid; grid-template-columns: minmax(0, 1fr); }
+.ms-land-bloco{ padding: var(--esp-5) 0; border-top: 1px solid var(--cor-linha); min-width: 0; }
+.ms-land-bloco__num{ margin: 0 0 var(--esp-1); font-family: var(--fonte-dado); font-size: var(--t-xs); font-weight: var(--peso-forte); letter-spacing: .06em; color: var(--cor-primaria); }
+.ms-land-bloco__titulo{ margin: 0 0 var(--esp-1); font-family: var(--fonte-titulo); font-size: var(--t-xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-land-bloco__texto{ margin: 0; max-width: 52ch; font-size: var(--t-md); line-height: 1.55; color: var(--cor-texto-2); overflow-wrap: anywhere; text-wrap: pretty; }
+.ms-land-fecho{
+  margin: var(--esp-7) 0 0; padding: var(--esp-6) var(--esp-4);
+  display: flex; flex-direction: column; gap: var(--esp-4);
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg);
+}
+.ms-land-fecho__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-land-fecho__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-land-fecho__acoes .ms-btn{ width: 100%; }
+.ms-land-rodape{ flex: none; margin-top: var(--esp-7); border-top: 1px solid var(--cor-linha); padding: var(--esp-3) 0 var(--esp-8); }
+.ms-land-rodape__linha{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-land-rodape__links{ margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--esp-1); }
+.ms-land-rodape__links a{
+  display: inline-flex; align-items: center; min-height: var(--alvo-min); padding: 0 var(--esp-2); border-radius: var(--raio-sm);
+  font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-primaria);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.ms-land-rodape__links li:first-child a{ padding-left: 0; }
+.ms-land-rodape__links a:hover{ color: var(--cor-primaria-hover); background: var(--cor-superficie-1); }
+.ms-land-rodape__credito{ margin: 0; max-width: 68ch; font-size: var(--t-sm); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; text-wrap: pretty; }
+.ms-land-boot{
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--esp-5);
+  min-height: 100%; padding: var(--esp-8) var(--esp-4);
+  background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size;
+}
+.ms-land-boot .ms-marca{ animation: ms-land-boot-marca var(--dur-lenta) var(--ease-saida) both; }
+.ms-land-boot__status{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); text-align: center; }
+@keyframes ms-land-boot-marca{ from{ opacity: 0; transform: scale(.97); } to{ opacity: 1; transform: scale(1); } }
+.ms-land .is-foco{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+@container (min-width: 720px){
+  .ms-land-topo{ padding: 0 var(--esp-6); }
+  .ms-land-conteudo{ padding: 0 var(--esp-6); }
+  .ms-land-faixa{ padding: var(--esp-3) var(--esp-6); }
+  .ms-land-faixa__texto{ flex: 1 1 0; }
+  .ms-land-hero{
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: var(--esp-9); align-items: center; padding: var(--esp-4) 0 var(--esp-4);
+  }
+  .ms-land-hero__titulo{ font-size: var(--land-hero-titulo-lg); line-height: 1.02; }
+  .ms-land-hero__frase{ font-size: var(--land-hero-frase-lg); max-width: 60ch; }
+  .ms-land-convite{ max-width: 60ch; }
+  .ms-land-hero__acoes{ flex-direction: row; flex-wrap: wrap; width: auto; }
+  .ms-land-hero__acoes .ms-btn{ width: auto; min-width: 172px; padding: 0 var(--esp-5); }
+  .ms-land-hero__prancha{
+    display: flex; align-items: center; justify-content: center;
+    min-height: var(--land-prancha-min); padding: var(--esp-4);
+    background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg); box-shadow: var(--sombra-2);
+    animation: ms-land-subir var(--dur-lenta) var(--ease-saida) 60ms both;
+  }
+  .ms-land-prancha__simbolo{
+    width: var(--land-simbolo-prancha); height: var(--land-simbolo-prancha); flex: none; color: var(--cor-primaria);
+    fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .ms-land-secao{ padding-top: var(--esp-3); }
+  .ms-land-secao__titulo{ margin-bottom: var(--esp-3); }
+  .ms-land-blocs{ padding-top: var(--esp-8); }
+  .ms-land-blocs .ms-land-secao__titulo{ margin-bottom: var(--esp-6); }
+  .ms-land-blocs__grade{ grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--esp-9); }
+  .ms-land-bloco{ padding: var(--esp-6) 0; }
+  .ms-land-fecho{ flex-direction: row; align-items: center; justify-content: space-between; gap: var(--esp-6); padding: var(--esp-5) var(--esp-6); }
+  .ms-land-fecho__titulo{ font-size: var(--t-3xl); }
+  .ms-land-fecho__acoes{ flex-direction: row; gap: var(--esp-3); flex: none; }
+  .ms-land-fecho__acoes .ms-btn{ width: auto; min-width: 172px; }
+  .ms-land-rodape__links{ column-gap: var(--esp-2); }
+  .ms-land-rodape__credito{ max-width: none; }
+}
+@media (prefers-reduced-motion: reduce){
+  .ms-land-hero__marca, .ms-land-hero__prancha, .ms-land-boot .ms-marca{ animation: none; }
+}
+/* onboarding pós-cadastro (LN-05…LN-08) */
+.ln-passos{ margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: var(--t-md); color: var(--cor-texto-2); }
+.ln-cartao{ display: grid; gap: var(--esp-3); }
+.ln-cartao h2,.ln-cartao h3,.ln-cartao p{ margin: 0; }
+.ln-cartao h3{ font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); margin-top: var(--esp-2); }
+.foot-ln{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.foot-ln a{ display: inline-flex; align-items: center; min-height: var(--alvo-min); color: var(--cor-primaria); font-weight: var(--peso-forte); text-underline-offset: 3px; }
+
 </style>
 </head>
 <body data-view="ambos">
@@ -1659,7 +1832,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
 <header class="mk-topo" id="topo">
   <p class="mk-kicker">Mestral RPG · Reconstrução UI-driven · Fase A (UX) · Card A6</p>
   <h1>Mockups hi-fi <em>«Vela e tinta»</em> — as telas-chave nos dois viewports</h1>
-  <p class="mk-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada <b>de folha em branco</b> com os tokens e as classes do design system A5/T: <b><span id="mk-n-telas">93</span> telas-chave</b>, cada uma em <b>360×800</b> (celular, desenhado primeiro) e <b>1280×720</b> (desktop), em <b><span id="mk-n-quadros">186</span> quadros</b> com viewport literal. <b>Escuro é o padrão</b>; <b>claro</b> aparece nas telas marcadas (Mesa do jogador, Combate, Splash, Auth v2, Conta e Convite) e pode ser ligado em qualquer quadro pelo controle de revisão. Os dados de exemplo são plausíveis e consistentes entre as telas (campanha «Crônicas do Vale», mestre Você, Léo, Nina e Rafa; Lira, Tomo e Yara). O grupo <b>Auth v2</b> traz as 10 telas AV-01…AV-10 (U1/U2) nos dois viewports, 13 estados principais (erros, 429, 403, offline, rede, ?voltar, 409, convite com sessão, só-Google) e 4 quadros no tema claro. O grupo <b>Conta · exclusão</b> (E1/E2) traz as 3 telas do fluxo — <b>SC-01 «Sua conta»</b>, <b>SC-02 «Excluir minha conta»</b> e <b>SC-03 «Conta excluída»</b> — nos estados e nos 2 temas, o diálogo destrutivo <b>C39</b> como componente <b>fora do fluxo</b> (ED-26 fixa página) e os 2 deltas ([Sua conta] em Minhas campanhas e na Ajuda): 22 telas em 44 quadros. O grupo <b>Convite · e-mail</b> (G2 — substitui o antigo «link que aparece uma só vez») traz o convite por e-mail do mestre e do jogador (C42–C50): <b>IV-01</b> Convites, <b>IV-02</b> as linhas de convite, <b>IV-03</b> a prévia, <b>IV-04</b> o aceite com o Google primeiro, <b>IV-05A/B/C</b> a prévia com sessão e <b>IV-06</b> o 404 único, mais 6 quadros de estados (erro de campo, «não saiu»/duplicado, 429/5xx/offline, carregando/vazio/erro/offline da lista, cooldown e confirmação inline, não vale mais logado e link incompleto), 4 quadros no tema claro e os 2 deltas (Mesa «Próximo passo» passo 1 e Membros vazio): 20 telas em 40 quadros.</p>
+  <p class="mk-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada <b>de folha em branco</b> com os tokens e as classes do design system A5/T: <b><span id="mk-n-telas">103</span> telas-chave</b>, cada uma em <b>360×800</b> (celular, desenhado primeiro) e <b>1280×720</b> (desktop), em <b><span id="mk-n-quadros">206</span> quadros</b> com viewport literal. <b>Escuro é o padrão</b>; <b>claro</b> aparece nas telas marcadas (Mesa do jogador, Combate, Splash, Auth v2, Conta e Convite) e pode ser ligado em qualquer quadro pelo controle de revisão. Os dados de exemplo são plausíveis e consistentes entre as telas (campanha «Crônicas do Vale», mestre Você, Léo, Nina e Rafa; Lira, Tomo e Yara). O grupo <b>Auth v2</b> traz as 10 telas AV-01…AV-10 (U1/U2) nos dois viewports, 13 estados principais (erros, 429, 403, offline, rede, ?voltar, 409, convite com sessão, só-Google) e 4 quadros no tema claro. O grupo <b>Conta · exclusão</b> (E1/E2) traz as 3 telas do fluxo — <b>SC-01 «Sua conta»</b>, <b>SC-02 «Excluir minha conta»</b> e <b>SC-03 «Conta excluída»</b> — nos estados e nos 2 temas, o diálogo destrutivo <b>C39</b> como componente <b>fora do fluxo</b> (ED-26 fixa página) e os 2 deltas ([Sua conta] em Minhas campanhas e na Ajuda): 22 telas em 44 quadros. O grupo <b>Landing</b> (H1/H2/H3) traz a landing pública `/` e o onboarding pós-cadastro: <b>LN-01</b> landing deslogado (herói com os 2 CTAs 48, 4 blocos, fecho e rodapé — sem prova ilustrativa, LA-10), <b>LN-01C</b> no tema claro, <b>LN-02</b> boot, <b>LN-03</b> offline, <b>LN-04</b> erro de boot, <b>LN-05</b> `/campanhas` vazia pós-cadastro (dois caminhos), <b>LN-05C</b> no claro, <b>LN-06</b> «Tenho um convite» aberto, <b>LN-07</b> só-jogadora e <b>LN-08</b> mista: 10 telas em 20 quadros, 2 no tema claro. O grupo <b>Convite · e-mail</b> (G2 — substitui o antigo «link que aparece uma só vez») traz o convite por e-mail do mestre e do jogador (C42–C50): <b>IV-01</b> Convites, <b>IV-02</b> as linhas de convite, <b>IV-03</b> a prévia, <b>IV-04</b> o aceite com o Google primeiro, <b>IV-05A/B/C</b> a prévia com sessão e <b>IV-06</b> o 404 único, mais 6 quadros de estados (erro de campo, «não saiu»/duplicado, 429/5xx/offline, carregando/vazio/erro/offline da lista, cooldown e confirmação inline, não vale mais logado e link incompleto), 4 quadros no tema claro e os 2 deltas (Mesa «Próximo passo» passo 1 e Membros vazio): 20 telas em 40 quadros.</p>
   <div class="mk-notas">
     <div>
       <h2>Como abrir</h2>
@@ -1673,7 +1846,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     </div>
     <div>
       <h2>Dois temas, o escuro é o padrão</h2>
-      <p><b>Escuro</b> é o padrão (a noite de jogo); <b>claro</b> («papel ao sol») é opção do dispositivo, com os mesmos tokens sobrescritos em <code class="mk-code">[data-tema="claro"]</code> (ADR-0009) — nenhum componente ou cor é duplicado. A Mesa do jogador (M3), o Combate (C1, C2, C5), o Splash (S0C), o Auth v2 (AV-01C, AV-02C, AV-04C, AV-07C), a Conta (CT-01C, CT-02C, CT-03C) e o Convite (IV-01C, IV-02C, IV-03C, IV-04C) estão no <b>claro</b>; cada quadro tem um alternador de revisão <b>Escuro | Claro</b> que troca só a paleta. No app, o controle de tema (C22) vive em <b>Ajuda → «Este dispositivo» → Aparência</b> — não no cabeçalho (ux/03 §6.4).</p>
+      <p><b>Escuro</b> é o padrão (a noite de jogo); <b>claro</b> («papel ao sol») é opção do dispositivo, com os mesmos tokens sobrescritos em <code class="mk-code">[data-tema="claro"]</code> (ADR-0009) — nenhum componente ou cor é duplicado. A Mesa do jogador (M3), o Combate (C1, C2, C5), o Splash (S0C), o Auth v2 (AV-01C, AV-02C, AV-04C, AV-07C), a Conta (CT-01C, CT-02C, CT-03C) o Convite (IV-01C, IV-02C, IV-03C, IV-04C) e a Landing (LN-01C, LN-05C) estão no <b>claro</b>; cada quadro tem um alternador de revisão <b>Escuro | Claro</b> que troca só a paleta. No app, o controle de tema (C22) vive em <b>Ajuda → «Este dispositivo» → Aparência</b> — não no cabeçalho (ux/03 §6.4).</p>
     </div>
   </div>
 </header>
@@ -1726,18 +1899,18 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
 
   <section class="mk-sec" id="conferencia" aria-labelledby="conferencia-t">
     <h2 id="conferencia-t">Conferência <small>o que foi medido no navegador</small></h2>
-    <p class="mk-p">A página foi servida por <code class="mk-code">python3 -m http.server</code> e aberta em <b>Chrome headless</b> (Playwright/Chromium) em <b>1440×1000</b>, <b>390×844</b> e <b>360×800</b>: <b>93 telas · 186 quadros · 0 erros de console · 0 recursos externos · 0 rolagem horizontal da página</b>.</p>
+    <p class="mk-p">A página foi servida por <code class="mk-code">python3 -m http.server</code> e aberta em <b>Chrome headless</b> (Playwright/Chromium) em <b>1440×1000</b>, <b>390×844</b> e <b>360×800</b>: <b>103 telas · 206 quadros · 0 erros de console · 0 recursos externos · 0 rolagem horizontal da página</b>.</p>
     <ul class="mk-p" style="padding-left:18px">
-      <li><b>Quadros:</b> <b>186</b> <code class="mk-code">div.fr</code> medidos com <code class="mk-code">getBoundingClientRect()</code> — 93 com <b>360×800</b> e 93 com <b>1280×720</b> exatos, escala 1:1 (sem transform). Nenhum elemento escapa das laterais do quadro (nem nos <b>40 quadros novos</b> do grupo Convite · e-mail).</li>
+      <li><b>Quadros:</b> <b>206</b> <code class="mk-code">div.fr</code> medidos com <code class="mk-code">getBoundingClientRect()</code> — 103 com <b>360×800</b> e 103 com <b>1280×720</b> exatos, escala 1:1 (sem transform). Nenhum elemento escapa das laterais do quadro (nem nos <b>40 quadros novos</b> do grupo Convite · e-mail).</li>
       <li><b>Rolagem horizontal da página:</b> 0 nas 9 combinações medidas — 1440, 390 e 360 px × as três opções do harness (Ambos, 360×800, 1280×720). Em janela menor que 1280, o quadro desktop rola dentro do próprio contêiner (<code class="mk-code">.mk-palco</code>).</li>
       <li><b>Recursos externos:</b> 0 — nenhuma requisição fora do próprio arquivo (CSS, JS e sprite SVG inline; fontes do sistema; único <code class="mk-code">data:</code> é o chevron do select, herdado do DS).</li>
-      <li><b>Contraste AA (texto):</b> <b>5.072 nós de texto</b> medidos nos 186 quadros (cada quadro no seu tema de origem: 4.179 no escuro + 893 no claro; fundo efetivo composto pela cadeia de ancestrais, <code class="mk-code">getComputedStyle</code>; inclui Auth v2, Conta e Convite) — <b>escuro mínimo 5,44:1</b> (placeholder do campo falso/hora da rolagem, M1/M2) e <b>claro mínimo 5,11:1</b> (kicker do auth, AV-01C/E4); <b>0 falhas</b> abaixo de 4,5:1. <b>FIX0/REV-13:</b> o «Próximo passo» (M2) usava <code class="mk-code">--cor-texto-3</code> e ficava em 4,50:1; passou a <code class="mk-code">--cor-texto-2</code> (6,62:1 sobre o cartão no escuro), então o mínimo escuro do documento subiu de 4,50 para 5,44:1. Só nos <b>40 quadros novos de Convite</b>: 1.006 nós por tema, escuro mínimo <b>5,93:1</b> ([Revogar convite], branco sobre <code class="mk-code">--cor-destrutivo</code>) e claro mínimo <b>5,11:1</b> (kicker «Campanha · só mestre»), 0 falhas; os selos <code class="mk-code">--cache</code> (hachura) leram 15,63:1 no escuro e 13,78:1 no claro. Isentos (WCAG 1.4.3): 44 nós desabilitados/travados/esqueleto por tema — mínimo 4,07:1 no escuro (botão desabilitado) e 2,70:1 no claro ([Mostrar] de um campo travado em CT-02ENV).</li>
-      <li><b>Alvos ≥ 44 px:</b> <b>1.129 controles</b> (<code class="mk-code">a</code>, <code class="mk-code">button</code>, <code class="mk-code">input</code>, <code class="mk-code">select</code> dos 186 quadros) medidos com <code class="mk-code">getBoundingClientRect()</code>; <b>menor lado 44 px</b> (o link da marca, 98×44), <b>0 abaixo</b>; nenhuma ação <code class="mk-code">.ms-btn--48</code> abaixo de 48 px de altura. Os 40 quadros novos têm 359 controles, 0 abaixo de 44. Os controles do harness (viewport, tema por quadro, links do índice) também têm 44 px de altura.</li>
-      <li><b>Temas:</b> 32 quadros nascem no <b>claro</b> (M3 Mesa do jogador, C1/C2/C5 Combate, S0C Splash, AV-01C/AV-02C/AV-04C/AV-07C, CT-01C/CT-02C/CT-03C e IV-01C/IV-02C/IV-03C/IV-04C, nos dois viewports) e 154 no <b>escuro</b> (padrão). O alternador de revisão de cada quadro (186 botões, 93 grupos) troca <code class="mk-code">data-tema</code> e <code class="mk-code">aria-pressed</code>; fundo computado do frame <code class="mk-code">rgb(18,16,13)</code> ↔ <code class="mk-code">rgb(236,227,208)</code>. O tema do quadro é só do quadro — não persiste nem muda o harness.</li>
-      <li><b>Harness:</b> viewport (persistido em <code class="mk-code">localStorage</code>, chave <code class="mk-code">mestral.mock.view.v1</code>), índice com <b>93 telas</b> e <b>372 links</b> (tela, 360×800, 1280×720), JS validado com <code class="mk-code">node --check</code>.</li>
+      <li><b>Contraste AA (texto):</b> <b>5.072 nós de texto</b> medidos nos quadros anteriores (cada quadro no seu tema de origem: 4.179 no escuro + 893 no claro; fundo efetivo composto pela cadeia de ancestrais, <code class="mk-code">getComputedStyle</code>; inclui Auth v2, Conta e Convite) — <b>escuro mínimo 5,44:1</b> (placeholder do campo falso/hora da rolagem, M1/M2) e <b>claro mínimo 5,11:1</b> (kicker do auth, AV-01C/E4); <b>0 falhas</b> abaixo de 4,5:1. <b>FIX0/REV-13:</b> o «Próximo passo» (M2) usava <code class="mk-code">--cor-texto-3</code> e ficava em 4,50:1; passou a <code class="mk-code">--cor-texto-2</code> (6,62:1 sobre o cartão no escuro), então o mínimo escuro do documento subiu de 4,50 para 5,44:1. Só nos <b>40 quadros novos de Convite</b>: 1.006 nós por tema, escuro mínimo <b>5,93:1</b> ([Revogar convite], branco sobre <code class="mk-code">--cor-destrutivo</code>) e claro mínimo <b>5,11:1</b> (kicker «Campanha · só mestre»), 0 falhas; os selos <code class="mk-code">--cache</code> (hachura) leram 15,63:1 no escuro e 13,78:1 no claro. Isentos (WCAG 1.4.3): 44 nós desabilitados/travados/esqueleto por tema — mínimo 4,07:1 no escuro (botão desabilitado) e 2,70:1 no claro ([Mostrar] de um campo travado em CT-02ENV). <b>Landing (LN-01…LN-08, H3):</b> 446 nós de texto nos 20 quadros — escuro <b>343 nós, mínimo 6,02:1</b> («Você vira mestre da campanha que criar…», <code>--cor-texto-3</code> sobre S1) e claro <b>103 nós, mínimo 5,11:1</b> (kicker «D&amp;D 5e 2024 · SRD 5.2.1»); <b>0 falhas</b>.</li>
+      <li><b>Alvos ≥ 44 px:</b> <b>1.259 controles</b> (<code class="mk-code">a</code>, <code class="mk-code">button</code>, <code class="mk-code">input</code>, <code class="mk-code">select</code> dos 206 quadros) medidos com <code class="mk-code">getBoundingClientRect()</code>; <b>menor lado 44 px</b> (o link da marca, 98×44), <b>0 abaixo</b>; nenhuma ação <code class="mk-code">.ms-btn--48</code> abaixo de 48 px de altura. Os 20 quadros novos da <b>Landing</b> têm 130 controles, 0 abaixo de 44 e 0 ações 48 abaixo de 48. Os controles do harness (viewport, tema por quadro, links do índice) também têm 44 px de altura.</li>
+      <li><b>Temas:</b> 36 quadros nascem no <b>claro</b> (M3 Mesa do jogador, C1/C2/C5 Combate, S0C Splash, AV-01C/AV-02C/AV-04C/AV-07C, CT-01C/CT-02C/CT-03C, IV-01C/IV-02C/IV-03C/IV-04C e LN-01C/LN-05C, nos dois viewports) e 170 no <b>escuro</b> (padrão). O alternador de revisão de cada quadro (206 botões, 103 grupos) troca <code class="mk-code">data-tema</code> e <code class="mk-code">aria-pressed</code>; fundo computado do frame <code class="mk-code">rgb(18,16,13)</code> ↔ <code class="mk-code">rgb(236,227,208)</code>. O tema do quadro é só do quadro — não persiste nem muda o harness.</li>
+      <li><b>Harness:</b> viewport (persistido em <code class="mk-code">localStorage</code>, chave <code class="mk-code">mestral.mock.view.v1</code>), índice com <b>103 telas</b> e <b>412 links</b> (tela, 360×800, 1280×720), JS validado com <code class="mk-code">node --check</code>.</li>
       <li><b>Rolagem interna (de propósito):</b> 70 quadros cortam conteúdo abaixo da dobra — feed da Mesa (M1 e M3, em 360 e 1280), Ajuda (360), Ficha (360), template (360), editor de nota (360), Ajustes (360), diálogo de campanha (360), E4 (nos dois), 13 quadros do Auth v2 (inclui AV-09 nos dois), os <b>24 quadros de SC-02</b> (12 telas × 2 viewports — a página do aviso é longa por natureza) e 21 do grupo Convite (IV-01/IV-01C, IV-02/IV-02C, IV-04/IV-04C, IV-01F/N/X/K e IV-02K); os demais <b>116</b> cabem inteiros (os 4 quadros do Splash S0/S0C cabem inteiros). Nos <code class="mk-code">.ap-rolar</code> o <code class="mk-code">.is-cut</code> ganha máscara de 26 px no rodapé; nos <code class="mk-code">.app--auth</code> (Auth v2, Conta e Convite) quem rola é o próprio quadro.</li>
     </ul>
-    <p class="mk-p"><b>Não verificado:</b> leitor de tela real (NVDA/VoiceOver), Safari/iOS (<code class="mk-code">env(safe-area-inset-*)</code>, <code class="mk-code">visualViewport</code> com teclado, zoom de campo), Firefox (<code class="mk-code">color-mix()</code>) e zoom 200% / alto contraste do Windows. O documento é estático: nenhum controle do app é clicável de verdade — o que existe de vivo é o harness (viewport, tema por quadro, índice). O tema claro foi conferido nos dois temas em todos os 186 quadros pela auditoria de contraste e pelos alternadores (o Splash S0C tem quadros estáticos nos dois temas; ver `evidencia/pos-splash.md`).</p>
+    <p class="mk-p"><b>Não verificado:</b> leitor de tela real (NVDA/VoiceOver), Safari/iOS (<code class="mk-code">env(safe-area-inset-*)</code>, <code class="mk-code">visualViewport</code> com teclado, zoom de campo), Firefox (<code class="mk-code">color-mix()</code>) e zoom 200% / alto contraste do Windows. O documento é estático: nenhum controle do app é clicável de verdade — o que existe de vivo é o harness (viewport, tema por quadro, índice). O tema claro foi conferido nos dois temas em todos os 206 quadros pela auditoria de contraste e pelos alternadores (o Splash S0C tem quadros estáticos nos dois temas; ver `evidencia/pos-splash.md`).</p>
   </section>
 </main>
 
@@ -1937,6 +2110,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   }
   function appFrame(s, vp, corpo, opt){
     opt = opt || {};
+    if(s.land){ return '<div class="app app--land">' + corpo + (s.overlay ? s.overlay(vp) : '') + '</div>'; }
     if(s.auth){ return '<div class="app app--auth">' + corpo + (s.overlay ? s.overlay(vp) : '') + '</div>'; }
     var html = '<div class="app">';
     if(!s.plain) html += cab(s, vp);
@@ -4036,6 +4210,207 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
           '<p class="ms-vazio__texto">Convide seus jogadores pelo e-mail para a mesa.</p>' +
           '<a class="ms-btn ms-btn--primario ms-btn--48" href="/c/9f3a/campanha/convites">Ir para Convites</a>' +
         '</div></section>', { tab: 'membros' });
+    }
+  });
+
+
+  /* =====================================================================
+     LANDING `/` E ONBOARDING PÓS-CADASTRO (H1/H2/H3) — LN-01…LN-08
+     ===================================================================== */
+  var LN_KICKER = 'D&amp;D 5e 2024 · SRD 5.2.1';
+  var LN_FRASE = 'A mesa do seu grupo de D&amp;D 5e 2024, no celular: chat e rolagem em tempo real, fichas que se calculam sozinhas.';
+  var LN_CONVITE = 'Recebeu um convite? Abra o link que chegou no seu e-mail.';
+  var LN_CREDITO = 'Mestral RPG · D&amp;D 5e 2024 (SRD 5.2.1, CC BY 4.0). Não afiliado à Wizards of the Coast.';
+  var LN_BLOCOS = [
+    ['Mesa ao vivo', 'Chat e rolagem em tempo real. Você rola em 1 toque e todo mundo vê a mesma expressão, os dados e o total — na hora, e fica registrado no feed.'],
+    ['Ficha que faz as contas', 'Fichas de D&amp;D 5e 2024: CA, PV, iniciativa e perícias saem calculados. Comece por um modelo de personagem e role a perícia em 1 toque direto da ficha.'],
+    ['Regra à mão e NPCs da mesa', 'Magias, monstros, itens mágicos, equipamentos, classes e mais: 1.326 registros do SRD 5.2.1 no catálogo. NPCs da mesa com o que o mestre publicou; as notas dele ficam só com ele.'],
+    ['Sem sinal, a mesa continua', 'Instale na tela inicial. O que já carregou continua legível sem conexão; mensagens e rolagens esperam o sinal e sobem quando a internet voltar.']
+  ];
+  function lSvg(cls, sym, extra){ return '<svg class="' + cls + '" aria-hidden="true" focusable="false"' + (extra || '') + '><use href="#' + sym + '"></use></svg>'; }
+  function lnTopo(tema){
+    var claro = tema === 'claro';
+    return '<a class="ms-land-pular" href="#conteudo">Pular para o conteúdo</a>' +
+      '<header class="ms-land-topo">' +
+        '<a class="ms-land-topo__marca" href="/" aria-label="Mestral — início">' + lSvg('ms-land-topo__simbolo', 'i-dado') + '<span class="ms-land-topo__nome">Mestral</span></a>' +
+        '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-land-topo__tema" aria-label="' + (claro ? 'Mudar para o tema escuro' : 'Mudar para o tema claro') + '">' + lSvg('ms-icone', claro ? 'i-lua' : 'i-sol') + '</button>' +
+      '</header>';
+  }
+  function lnHero(comPrancha){
+    return '<section class="ms-land-hero"><div class="ms-land-hero__texto">' +
+      '<p class="ms-land-kicker">' + LN_KICKER + '</p>' +
+      '<div class="ms-land-hero__marca">' + lSvg('ms-land-hero__simbolo', 'i-dado') + '<h1 class="ms-land-hero__titulo" tabindex="-1">Mestral RPG</h1></div>' +
+      '<p class="ms-land-hero__frase">' + LN_FRASE + '</p>' +
+      '<div class="ms-land-hero__acoes">' +
+        '<a class="ms-btn ms-btn--primario ms-btn--48" href="/criar-conta">Criar conta</a>' +
+        '<a class="ms-btn ms-btn--secundario ms-btn--48" href="/entrar">Entrar</a>' +
+      '</div>' +
+      '<p class="ms-land-convite">' + LN_CONVITE + '</p>' +
+      '</div>' +
+      '<div class="ms-land-hero__prancha" aria-hidden="true">' + (comPrancha || lSvg('ms-land-prancha__simbolo', 'i-dado', ' width="148" height="148"')) + '</div>' +
+      '</section>';
+  }
+  function lnBlocos(){
+    var its = '';
+    for(var i = 0; i < LN_BLOCOS.length; i++){
+      its += '<article class="ms-land-bloco"><p class="ms-land-bloco__num" aria-hidden="true">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</p>' +
+        '<h3 class="ms-land-bloco__titulo">' + LN_BLOCOS[i][0] + '</h3><p class="ms-land-bloco__texto">' + LN_BLOCOS[i][1] + '</p></article>';
+    }
+    return '<section class="ms-land-secao ms-land-blocs" aria-labelledby="h-blocs"><h2 class="ms-land-secao__titulo" id="h-blocs">O que tem na mesa</h2><div class="ms-land-blocs__grade">' + its + '</div></section>';
+  }
+  function lnFecho(){
+    return '<section class="ms-land-fecho" aria-labelledby="h-fecho"><h2 class="ms-land-fecho__titulo" id="h-fecho">Comece a sua mesa</h2>' +
+      '<div class="ms-land-fecho__acoes"><a class="ms-btn ms-btn--primario ms-btn--48" href="/criar-conta">Criar conta</a><a class="ms-btn ms-btn--secundario ms-btn--48" href="/entrar">Entrar</a></div></section>';
+  }
+  function lnRodape(){
+    return '<footer class="ms-land-rodape"><div class="ms-land-conteudo ms-land-rodape__linha">' +
+      '<nav aria-label="Legal"><ul class="ms-land-rodape__links"><li><a href="/licenca">Licença e créditos</a></li><li><a href="/privacidade">Privacidade</a></li><li><a href="/termos">Termos</a></li></ul></nav>' +
+      '<p class="ms-land-rodape__credito">' + LN_CREDITO + '</p></div></footer>';
+  }
+  function lnFaixa(kind){
+    if(kind === 'offline'){
+      return '<div class="ms-land-faixa">' + lSvg('ms-land-faixa__icone', 'i-info') + '<p class="ms-land-faixa__texto" role="status">Você está sem conexão. Esta página abre offline; criar conta e entrar precisam de internet.</p></div>';
+    }
+    return '<div class="ms-land-faixa ms-land-faixa--erro">' + lSvg('ms-land-faixa__icone', 'i-alerta') + '<p class="ms-land-faixa__texto" role="status">Não consegui falar com o servidor agora. Tente de novo em instantes.</p>' +
+      '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ms-land-faixa__acao">Tentar de novo</button></div>';
+  }
+  function lnLanding(vp, tema, variant){
+    if(variant === 'boot'){
+      return '<div class="ms-land-boot" aria-busy="true"><span class="ms-marca" aria-hidden="true">' + lSvg('ms-marca__simbolo', 'i-dado') + '<span class="ms-marca__nome">Mestral</span></span>' +
+        '<p class="ms-land-boot__status" role="status">Abrindo o Mestral…</p></div>';
+    }
+    var faixa = variant === 'offline' ? lnFaixa('offline') : (variant === 'erro' ? lnFaixa('erro') : '');
+    return '<div class="ms-land">' + lnTopo(tema) + faixa +
+      '<main class="ms-land__principal" id="conteudo" tabindex="-1"><div class="ms-land-conteudo">' + lnHero(vp === '1280') + lnBlocos() + lnFecho() + '</div></main>' + lnRodape() + '</div>';
+  }
+  function lnPl(vp, tema, corpo){
+    var t = tema === 'claro' ? ' data-tema="claro"' : '';
+    if(vp === '360'){ return plainCab(btn('Sair', 'ms-btn--terciario')) + '<div class="pl-corpo"' + t + '>' + corpo + '</div>'; }
+    return plainCab(btn('Sair', 'ms-btn--terciario')) + '<div class="pl-corpo"' + t + '><div class="pl-col pl-col--camp">' + corpo + '</div></div>';
+  }
+  function lnConta(letra, nome, email){
+    return '<div class="ms-cartao ms-cartao-conta">' + cId(nome, email, letra) +
+      '<div class="ms-cartao-conta__acoes"><a class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario" href="/conta">Sua conta</a><button type="button" class="ms-btn ms-btn--48 ms-btn--bloco ms-btn--secundario">Sair</button></div>' +
+      '<p class="ms-nota">Sair é o único lugar de sair da conta.</p></div>';
+  }
+
+  /* ---------- LN-01 · Landing `/` — escuro e claro ---------- */
+  SCREENS.push({
+    id: 'ln01', n: 'LN-01', g: 'Landing', nome: 'Landing `/` deslogado — herói com os 2 CTAs, 4 blocos, fecho e rodapé',
+    role: 'public', tab: null, plain: true, land: true, tema: 'escuro',
+    cinco: ['«Mestral RPG» + kicker «D&D 5e 2024 · SRD 5.2.1» + 1 frase', 'herói limpo, 4 blocos numerados, fecho e rodapé legal (sem prova ilustrativa — LA-10)', '[Criar conta] (48, primário) · [Entrar] (48, secundário)'],
+    why: 'A landing pública em <code>/</code> (deslogado): <b>herói</b> com símbolo <code>#i-dado</code> 40 + <code>h1</code> «Mestral RPG», a 1 frase, <b>[Criar conta]</b> (primário 48) antes de <b>[Entrar]</b> (secundário 48) e a linha do convite em texto; <b>4 blocos</b> numerados («O que tem na mesa»), <b>fecho</b> «Comece a sua mesa» com a mesma dupla e <b>rodapé</b> com 3 links legais (≥ 44) + crédito. <b>Sem prova ilustrativa</b>: sem captura real, a seção não existe (LA-10). Em ≥ 720 o herói é 2 colunas com a prancha decorativa (148 px); os CTAs ficam na dobra (245 px).',
+    body: function(vp){ return lnLanding(vp, 'escuro'); }
+  });
+  SCREENS.push({
+    id: 'ln01c', n: 'LN-01C', g: 'Landing · claro', nome: 'Landing `/` deslogado — tema claro (opção do dispositivo)',
+    role: 'public', tab: null, plain: true, land: true, tema: 'claro',
+    cinco: ['«Mestral RPG» no tema claro', 'mesmo DOM, mesmos tokens (papel ao sol) — nenhum componente duplicado', '[Criar conta] · [Entrar]'],
+    why: 'A mesma landing no <b>tema claro</b>: só os tokens mudam (ADR-0009). O kicker âmbar sobre papel é o menor par do tema (<b>5,11:1</b>), o primário é âmbar fundo com texto claro (6,41:1) e o crédito usa <code>--cor-texto-2</code> (8,34:1) — 0 falhas AA nos 2 temas (H2).',
+    body: function(vp){ return lnLanding(vp, 'claro'); }
+  });
+  SCREENS.push({
+    id: 'ln02', n: 'LN-02', g: 'Landing · estados', nome: 'Boot — «Abrindo o Mestral…» (sessão em checagem, sem landing)',
+    role: 'public', tab: null, plain: true, land: true, tema: 'escuro',
+    cinco: ['Lockup #i-dado 96 + «Mestral» 34', 'aria-busy=true + role=status «Abrindo o Mestral…»', 'nenhuma ação: espera o boot (teto 10 s → erro)'],
+    why: 'O estado de <b>boot</b> da sessão (LN-02): só o lockup do C23 e <code>&lt;p role="status"&gt;</code> «Abrindo o Mestral…» com <code>aria-busy="true"</code> — <b>sem</b> h1/hero/CTA (nenhum frame da landing para quem tem sessão, LA-12). Não é o splash C23 (camada irmã, 1×/sessão, ≤ 1,2 s). Acima de 10 s vira erro com [Tentar de novo] (LN-04).',
+    body: function(vp, t){ return lnLanding(vp, 'escuro', 'boot'); }
+  });
+  SCREENS.push({
+    id: 'ln03', n: 'LN-03', g: 'Landing · estados', nome: 'Offline — a landing inteira + faixa info (role=status)',
+    role: 'public', tab: null, plain: true, land: true, tema: 'escuro',
+    cinco: ['Landing + faixa info sob o cabeçalho', '«Você está sem conexão. Esta página abre offline; criar conta e entrar precisam de internet.»', 'CTAs seguem clicáveis (o Auth v2 dirá que precisa de conexão)'],
+    why: 'Sem conexão e sem sessão guardada: a landing <b>inteira</b> renderiza (hero, 4 blocos, CTAs, rodapé) e a <b>faixa info</b> <code>role="status"</code> avisa que abrir a página funciona offline, mas criar conta e entrar precisam de internet. Nenhuma promessa de sucesso offline (LA-13).',
+    body: function(vp){ return lnLanding(vp, 'escuro', 'offline'); }
+  });
+  SCREENS.push({
+    id: 'ln04', n: 'LN-04', g: 'Landing · estados', nome: 'Erro de boot (5xx / sem rede) — faixa erro + [Tentar de novo] (48)',
+    role: 'public', tab: null, plain: true, land: true, tema: 'escuro',
+    cinco: ['Landing + faixa erro role=status', '«Não consegui falar com o servidor agora. Tente de novo em instantes.»', 'Tentar de novo (48, secundário) → refaz o boot'],
+    why: 'O boot falhou (5xx ou estouro dos 10 s): a landing continua na tela e a <b>faixa erro</b> <code>role="status"</code> (não <code>alert</code>) traz [Tentar de novo] 48 que refaz o boot. <b>Zero</b> «Sua mesa começa aqui», formulário de setup ou POST /api/auth/setup (LA-14/LA-15).',
+    body: function(vp){ return lnLanding(vp, 'escuro', 'erro'); }
+  });
+
+  /* ---------- LN-05 · /campanhas vazia pós-cadastro (L-02) ---------- */
+  function lnVaziaCorpo(tema, expandido){
+    var painel = '';
+    if(expandido){
+      painel = '<div class="ln-cartao" id="convite-colar" role="group" aria-label="Entrar por convite">' +
+        '<label class="ms-campo__rotulo" for="f-link">Cole o link do convite</label>' +
+        '<input class="ms-campo__entrada" id="f-link" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="https://mestral-rpg.com.br/convite/…">' +
+        '<p class="ms-campo__dica">Pode colar o endereço inteiro ou só a parte que começa em /convite/.</p>' +
+        '<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="/convite/abc123">Abrir convite</a>' +
+        '<p class="ln-cartao" style="font-size:var(--t-sm);color:var(--cor-texto-2)">Ainda não recebeu? Peça a quem te convidou para reenviar o convite.</p>' +
+      '</div>';
+    }
+    return '<div><h1 class="ap-h1" tabindex="-1">Minhas campanhas</h1><p class="ap-meta">Rafa · rafa@exemplo.com · 0 campanhas</p></div>' +
+      '<section class="ms-cartao ln-cartao" aria-labelledby="h-vazia">' +
+        '<h2 id="h-vazia">Nenhuma campanha ainda</h2>' +
+        '<p style="color:var(--cor-texto-2);font-size:var(--t-md)">Você ainda não está em nenhuma mesa. Peça um convite ao seu mestre ou crie a sua.</p>' +
+        '<h3>Criar a sua mesa</h3>' +
+        '<ol class="ln-passos"><li>Dê um nome à campanha.</li><li>Convide os jogadores pelo e-mail.</li><li>Abra a Mesa e role o primeiro d20.</li></ol>' +
+        '<p class="ms-nota">Você vira mestre da campanha que criar — e continua podendo jogar em outras.</p>' +
+        '<a class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" href="/campanhas?criar=1">Criar minha primeira campanha</a>' +
+        '<h3>Entrar por convite</h3>' +
+        '<p style="color:var(--cor-texto-2);font-size:var(--t-md)">O convite chega no seu e-mail, com um link para a mesa.</p>' +
+        '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" aria-expanded="' + (expandido ? 'true' : 'false') + '" aria-controls="convite-colar">Tenho um convite</button>' +
+        painel +
+      '</section>' +
+      '<p class="foot-ln">Já tem um arquivo do Mestral? <a href="/campanhas/importar">Importar campanha</a></p>' +
+      lnConta('R', 'Rafa', 'rafa@exemplo.com');
+  }
+  SCREENS.push({
+    id: 'ln05', n: 'LN-05', g: 'Landing · vazio pós-cadastro', nome: 'Minhas campanhas — pós-cadastro: «Nenhuma campanha ainda» + os dois caminhos (L-02)',
+    role: 'public', tab: null, plain: true, tema: 'escuro',
+    cinco: ['«Minhas campanhas» + «Nenhuma campanha ainda»', 'conta nova, 0 campanhas: criar a 1ª campanha (vira mestre dela) ou entrar por convite', '[Criar minha primeira campanha] (48, primário) · [Tenho um convite] (48, secundário)'],
+    why: 'O onboarding pós-cadastro em <code>/campanhas</code> (L-02): o cartão «Nenhuma campanha ainda» diz o que falta e oferece <b>dois caminhos</b> — <b>Criar a sua mesa</b> (3 passos + [Criar minha primeira campanha] primário 48 → diálogo só-nome → Mesa como <b>mestre daquela</b> campanha) e <b>Entrar por convite</b> ([Tenho um convite] 48, <code>aria-expanded</code>, abre o painel inline de LN-06) — mais «Importar campanha». <b>Nenhum papel global</b>: ninguém é «mestre» antes de criar.',
+    body: function(vp){ return lnPl(vp, 'escuro', lnVaziaCorpo('escuro', false)); }
+  });
+  SCREENS.push({
+    id: 'ln05c', n: 'LN-05C', g: 'Landing · vazio pós-cadastro · claro', nome: 'Minhas campanhas pós-cadastro — tema claro',
+    role: 'public', tab: null, plain: true, tema: 'claro',
+    cinco: ['«Nenhuma campanha ainda» no tema claro', 'mesmos dois caminhos, mesmos tokens', '[Criar minha primeira campanha] · [Tenho um convite]'],
+    why: 'O vazio pós-cadastro no <b>tema claro</b>: o cartão sobe para <code>--cor-superficie-1</code> e o âmbar fundo assume o CTA primário (6,41:1); nenhum desenho novo — só tokens (ADR-0009).',
+    body: function(vp){ return lnPl(vp, 'claro', lnVaziaCorpo('claro', false)); }
+  });
+  SCREENS.push({
+    id: 'ln06', n: 'LN-06', g: 'Landing · vazio pós-cadastro', nome: 'Minhas campanhas — «Tenho um convite» aberto: painel inline, sem modal (L-03)',
+    role: 'public', tab: null, plain: true, tema: 'escuro',
+    cinco: ['Painel «Cole o link do convite» aberto', 'aria-expanded=true · foco no campo · ajuda de formato + [Abrir convite] + lembrete', 'Abrir convite (48, primário) → /convite/<token>'],
+    why: 'O segundo caminho aberto (L-03): painel <b>inline</b> logo abaixo de [Tenho um convite] (que passa a <code>aria-expanded="true"</code>) — <b>não</b> é diálogo/modal. Campo <code>type=url</code>, <code>inputmode=url</code>, <code>autocomplete=off</code>, <code>maxlength=500</code>, ajuda «Pode colar o endereço inteiro ou só a parte que começa em /convite/.», [Abrir convite] 48 e o lembrete de reenvio. Erro inline (vazio/formato) mantém o foco no campo; sucesso só navega para <code>/convite/&lt;token&gt;</code> (0 chamada a <code>/api/invites/</code> antes).',
+    body: function(vp){ return lnPl(vp, 'escuro', lnVaziaCorpo('escuro', true)); }
+  });
+
+  /* ---------- LN-07 · /campanhas só-jogadora (L-04) ---------- */
+  function lnLinha(titulo, meta){
+    return '<li class="ms-lista__linha" style="min-height:56px;padding:8px 12px"><span class="ms-lista__principal"><span class="ms-lista__titulo">' + titulo + '</span><span class="ms-lista__meta">' + meta + '</span></span><span class="ms-lista__fim">' + ic('seta-direita', 18) + '</span></li>';
+  }
+  SCREENS.push({
+    id: 'ln07', n: 'LN-07', g: 'Landing · papéis por campanha', nome: 'Minhas campanhas — só-jogadora: cartões com «Jogador» + «Nenhuma campanha sua ainda» (L-04)',
+    role: 'public', tab: null, plain: true, tema: 'escuro',
+    cinco: ['«Minhas campanhas» (só-jogadora)', 'lista com «Jogador» por cartão · depois da lista: «Nenhuma campanha sua ainda» + [Criar campanha]', 'Criar campanha (secundário, ≥ 44) → mesmo diálogo só-nome'],
+    why: 'A conta que entrou por convite vê as mesas dela com o papel <b>no cartão</b> («Jogador · D&amp;D 5e 2024 · criada em 12/11/2026») e, <b>depois da lista</b>, o bloco «Nenhuma campanha sua ainda» + «Peça um convite ao seu mestre ou crie a sua.» + [Criar campanha]. O bloco só existe quando a conta tem 0 campanhas como mestre (0 como <code>gm</code> com ao menos 1 como <code>player</code>) — nunca um papel global na pessoa (LA-26/LA-27).',
+    body: function(vp){
+      var c = '<div><h1 class="ap-h1" tabindex="-1">Minhas campanhas</h1><p class="ap-meta">Nina · nina@exemplo.com · 1 campanha</p></div>' +
+        '<ul class="ms-lista">' + lnLinha('Crônicas do Vale', 'Jogador · D&amp;D 5e 2024 · criada em 12/11/2026') + '</ul>' +
+        '<section class="ms-cartao ln-cartao" aria-labelledby="h-sem-mesa"><h2 id="h-sem-mesa">Nenhuma campanha sua ainda</h2>' +
+        '<p style="color:var(--cor-texto-2);font-size:var(--t-md)">Peça um convite ao seu mestre ou crie a sua.</p>' +
+        '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48" style="justify-self:start">Criar campanha</button></section>' +
+        lnConta('N', 'Nina', 'nina@exemplo.com');
+      return lnPl(vp, 'escuro', c);
+    }
+  });
+  SCREENS.push({
+    id: 'ln08', n: 'LN-08', g: 'Landing · papéis por campanha', nome: 'Minhas campanhas — mista: «Mestre» e «Jogador» na mesma lista, sem bloco de vazio (L-05)',
+    role: 'public', tab: null, plain: true, tema: 'escuro',
+    cinco: ['«Minhas campanhas» (mista)', '2 cartões: «Mestre» no da campanha criada e «Jogador» no da que entrou por convite', 'sem «Nenhuma campanha sua ainda»; cada cartão abre a Mesa certa'],
+    why: 'A mesma conta mestra uma mesa e joga noutra — <b>o papel é por campanha</b>. A lista mostra as duas, cada uma com o seu papel na meta («Mestre»/«Jogador»), mais [Criar campanha] · [Importar campanha] no topo; <b>não</b> existe o bloco «Nenhuma campanha sua ainda» nem seções de «como mestre/como jogador» (LA-28). Nenhum título ou <code>aria-label</code> dá papel à pessoa (LA-26).',
+    body: function(vp){
+      var c = '<div><h1 class="ap-h1" tabindex="-1">Minhas campanhas</h1><p class="ap-meta">Léo · leo@exemplo.com · 2 campanhas</p></div>' +
+        '<div class="ap-row ap-row--wrap"><button type="button" class="ms-btn ms-btn--primario ms-btn--48">Criar campanha</button><button type="button" class="ms-btn ms-btn--secundario ms-btn--48">Importar campanha</button></div>' +
+        '<ul class="ms-lista">' + lnLinha('Crônicas do Vale', 'Mestre · D&amp;D 5e 2024 · criada em 12/11/2026') + lnLinha('As Crônicas de Aurora', 'Jogador · D&amp;D 5e 2024 · criada em 03/10/2026') + '</ul>' +
+        lnConta('L', 'Léo', 'leo@exemplo.com');
+      return lnPl(vp, 'escuro', c);
     }
   });
 
