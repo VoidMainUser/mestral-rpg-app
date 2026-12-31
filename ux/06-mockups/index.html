@@ -1490,7 +1490,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
 
 /* Mockup: a moldura .ms-campanha vive no mesmo contêiner de rolagem de .ms-auth */
 .app--auth > .ms-campanha{ flex: 1 1 auto; }
-/* a faixa «⚙ Campanha» já tem o divisor; as sub-abas não ganham um segundo */
+/* a faixa «< Mesa» já tem o divisor; as sub-abas não ganham um segundo */
 .ms-cab__faixa .ms-subabas{ border-bottom: 0; }
 /* estado congelado de foco (só no quadro estático — em produção vale :focus-visible) */
 .ms-btn.is-foco{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
@@ -2180,7 +2180,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     </div>
     <div>
       <h2>Dois temas, o escuro é o padrão</h2>
-      <p><b>Escuro</b> é o padrão (a noite de jogo); <b>claro</b> («papel ao sol») é opção do dispositivo, com os mesmos tokens sobrescritos em <code class="mk-code">[data-tema="claro"]</code> (ADR-0009) — nenhum componente ou cor é duplicado. A Mesa do jogador (M3), o Combate (C1, C2, C5), o Splash (S0C), o Auth v2 (AV-01C, AV-02C, AV-04C, AV-07C), a Conta (CT-01C, CT-02C, CT-03C) o Convite (IV-01C, IV-02C, IV-03C, IV-04C), a Landing (LN-01C, LN-05C) e a Conta · membros (CM-01C, CM-03C, CM-04C, CM-05C) estão no <b>claro</b>; cada quadro tem um alternador de revisão <b>Escuro | Claro</b> que troca só a paleta. No app, o controle de tema (C22) vive em <b>Ajuda → «Este dispositivo» → Aparência</b> — não no cabeçalho (ux/03 §6.4).</p>
+      <p><b>Escuro</b> é o padrão (a noite de jogo); <b>claro</b> («papel ao sol») é opção do dispositivo, com os mesmos tokens sobrescritos em <code class="mk-code">[data-tema="claro"]</code> (ADR-0009) — nenhum componente ou cor é duplicado. A Mesa do jogador (M3), o Combate (C1, C2, C5), o Splash (S0C), o Auth v2 (AV-01C, AV-02C, AV-04C, AV-07C), a Conta (CT-01C, CT-02C, CT-03C) o Convite (IV-01C, IV-02C, IV-03C, IV-04C), a Landing (LN-01C, LN-05C) e a Conta · membros (CM-01C, CM-03C, CM-04C, CM-05C) estão no <b>claro</b>; cada quadro tem um alternador de revisão <b>Escuro | Claro</b> que troca só a paleta. No app, o tema tem <b>dois controles sincronizados</b>: o botão do topo (C66, 44×44, lua/sol, em todos os cabeçalhos) e o segmented <b>Ajuda → «Este dispositivo» → Aparência</b> (C22, ux/03 §6.4).</p>
     </div>
   </div>
 </header>
@@ -2269,6 +2269,22 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
       '<svg class="ms-icone ic-tema-escuro" width="24" height="24" aria-hidden="true" focusable="false"><use href="#i-lua"></use></svg>' +
       '<svg class="ms-icone ic-tema-claro" width="24" height="24" aria-hidden="true" focusable="false"><use href="#i-sol"></use></svg>' +
     '</span>';
+  }
+  /* REV19-02: o nome/título do botão de tema segue o TEMA DO QUADRO (ação, não estado):
+     escuro → «Mudar para o tema claro» / «Tema escuro — toque para claro»;
+     claro  → «Mudar para o tema escuro» / «Tema claro — toque para escuro». */
+  var ROTULO_TEMA = {
+    escuro: { label: 'Mudar para o tema claro', title: 'Tema escuro — toque para claro' },
+    claro: { label: 'Mudar para o tema escuro', title: 'Tema claro — toque para escuro' }
+  };
+  function aplicarRotuloTema(raiz, tema){
+    var r = ROTULO_TEMA[tema] || ROTULO_TEMA.escuro;
+    Array.prototype.forEach.call(raiz.querySelectorAll('.ms-topo-btn[role="button"]'), function(b){
+      if(b.querySelector('.ic-tema-claro')){
+        b.setAttribute('aria-label', r.label);
+        b.setAttribute('title', r.title);
+      }
+    });
   }
   /* C66 · botão de topo só-ícone (Ajuda · Configurações da campanha); cur='ajuda'|'config' marca aria-current="page" */
   function btnTopo(icone, label, cur){
@@ -4002,7 +4018,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   });
   SCREENS.push({
     id: 'del02', n: 'DEL-02', g: 'Conta · exclusão · deltas', nome: 'Ajuda → bloco «Conta» — [Sua conta] ao lado de [Trocar senha] e [Sair da conta] (sem exclusão)',
-    role: 'gm', tab: null, back: 'Voltar', tema: 'escuro',
+    role: 'gm', tab: null, back: 'Voltar', tema: 'escuro', topAtual: 'ajuda',
     titulo: 'Ajuda', cabSub: 'Crônicas do Vale · Mestre',
     cinco: ['Ajuda', 'delta C41: bloco «Conta» com identidade + [Sua conta] + [Trocar senha] + [Sair da conta]', 'Sua conta · Trocar senha · Sair da conta'],
     why: 'O bloco «Conta» da Ajuda (dentro da mesa) ganha <b>[Sua conta]</b> → <code>/conta</code>, secundário de 48 px, ao lado de [Trocar senha] e [Sair da conta] — a mesma porta da <code>/campanhas</code>, para quem está com a mesa aberta (3 toques até o aviso; ED-02). <b>Nenhum controle de exclusão</b> na Ajuda (ED-01): a Ajuda só leva à «Sua conta». O resto da Ajuda não muda (o bloco «Este dispositivo»/Aparência continua logo abaixo).',
@@ -5211,6 +5227,8 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     if(!indice || !telas) return;
     indice.innerHTML = idxHTML();
     telas.innerHTML = SCREENS.map(telaHTML).join('');
+    /* REV19-02: quadros claros nascem com o rótulo/título do estado CLARO (ação para escuro) */
+    Array.prototype.forEach.call(document.querySelectorAll('.mk-frame-wrap[data-tema="claro"]'), function(w){ aplicarRotuloTema(w, 'claro'); });
     document.getElementById('mk-n-telas').textContent = SCREENS.length;
     document.getElementById('mk-n-quadros').textContent = SCREENS.length * 2;
     document.getElementById('mk-idx-n').textContent = SCREENS.length;
@@ -5248,6 +5266,8 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
         var wrap = quadro.querySelector('.mk-frame-wrap');
         var fr = quadro.querySelector('.fr');
         wrap.setAttribute('data-tema', tema);
+        /* REV19-02: o alternador de revisão do quadro troca também o nome/título do botão de tema */
+        aplicarRotuloTema(wrap, tema);
         /* REV5-04: theme-color do documento acompanha o tema do quadro em revisão (#12100d ↔ #ece3d0) */
         var metaTema = document.querySelector('meta[name="theme-color"]');
         if(metaTema) metaTema.setAttribute('content', tema === 'claro' ? '#ece3d0' : '#12100d');

@@ -1224,7 +1224,8 @@ code, kbd{ font-family: var(--fonte-dado); font-size: .92em; background: var(--c
 .ms-topo-btn[aria-current="page"]:hover{ background: var(--cor-primaria-suave); border-color: var(--cor-primaria-hover); color: var(--cor-primaria-hover); }
 @media (prefers-reduced-motion: reduce){ .ms-topo-btn{ transition: none; } }
 .app-cab__acoes{ display: flex; flex: none; align-items: center; gap: var(--esp-topo); }
-.app-cab__voltar:hover{ background: var(--cor-superficie-2); color: var(--cor-texto); }
+/* REV19-04: 0,3,0 e depois de .ms-btn--terciario:hover:not(:disabled) (0,3,0) — o fundo de hover passa a acontecer */
+.app-cab .app-cab__voltar:hover{ background: var(--cor-superficie-2); color: var(--cor-texto); }
 .app-cab__voltar:focus-visible{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
 .voltar-mesa{ flex: none; align-self: flex-start; }
 .voltar-mesa + .app-subabas{ margin-top: 0; }
@@ -10052,9 +10053,12 @@ H['confirmar-excluir-campanha'] = function () {
 
 /* ------------------------------------------------------------- Ajuda */
 H['rever-apontamentos'] = function () {
-  var origem = UI.abaOrigemAjuda && UI.abaOrigemAjuda !== 'ajuda' ? UI.abaOrigemAjuda : 'mesa';
+  var origemBruta = UI.abaOrigemAjuda && UI.abaOrigemAjuda !== 'ajuda' ? UI.abaOrigemAjuda : 'mesa';
+  /* REV19-12: mesma normalização de viewAjuda — vinda das configurações ('campanha') religa a aba Mesa */
+  var origem = origemBruta === 'campanha' ? 'mesa' : origemBruta;
   religarApontamento(S.db.usuario, origem);
-  toast('Apontamento religado para a aba ' + origem + '. Volte até ela para ver.', { tipo: 'sucesso' });
+  var nomeOrigem = origemBruta === 'campanha' ? 'Mesa' : ((ABAS.filter(function (a) { return a.id === origem; })[0] || { nome: 'Mesa' }).nome);
+  toast('Apontamento religado para a aba ' + nomeOrigem + '. Volte até ela para ver.', { tipo: 'sucesso' });
   render();
 };
 H['rever-proximo'] = function () {
