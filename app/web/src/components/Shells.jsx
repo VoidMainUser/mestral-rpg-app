@@ -203,11 +203,9 @@ export function CampaignShell({ aba, children, rodape, classeCorpo, classeCol })
         <Link className="ms-btn ms-btn--secundario ms-btn--icone" to={'/c/' + camp.cid + '/ajuda'} aria-label="Ajuda">
           <Icon n="ajuda" s={20} />
         </Link>
-        {gm ? (
-          <Link className="ms-btn ms-btn--secundario ms-btn--icone" to={'/c/' + camp.cid + '/campanha'} aria-label="Campanha (membros, convites, ajustes)">
-            <Icon n="engrenagem" s={20} />
-          </Link>
-        ) : null}
+        <Link className="ms-btn ms-btn--secundario ms-btn--icone" to={'/c/' + camp.cid + '/campanha'} aria-label="Campanha">
+          <Icon n="engrenagem" s={20} />
+        </Link>
       </header>
       <AbasDesktop ativa={aba} />
       <div className="app-banners" id="banners">

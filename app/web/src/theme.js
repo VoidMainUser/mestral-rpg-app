@@ -7,10 +7,17 @@ export function lerTemaSalvo() {
   try { return localStorage.getItem(TEMA_KEY) === 'claro' ? 'claro' : 'escuro' } catch { return 'escuro' }
 }
 
+export const THEME_COLOR = { escuro: '#12100d', claro: '#ece3d0' }
+
 export function aplicarTema(t) {
   const raiz = document.documentElement
   if (t === 'claro') raiz.setAttribute('data-tema', 'claro')
   else raiz.removeAttribute('data-tema')
+  /* LA-16: o meta theme-color acompanha o tema (escuro #12100d ↔ claro #ece3d0). */
+  try {
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', t === 'claro' ? THEME_COLOR.claro : THEME_COLOR.escuro)
+  } catch { /* ignora */ }
 }
 
 export function definirTema(t) {

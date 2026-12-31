@@ -1,0 +1,30 @@
+/* Landing pública `/` (H1/H2 · L-01) — sobre o PublicShell e os tokens do DS. */
+.ln-hero{ display: flex; flex-direction: column; gap: 12px; padding: 10px 0 6px; }
+.ln-hero__marca{ display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ln-hero__dado{ width: 44px; height: 44px; flex: none; color: var(--cor-primaria); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ln-hero__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: clamp(2rem, 8vw, 3rem); line-height: 1.08; font-weight: var(--peso-maximo); letter-spacing: -.01em; color: var(--cor-texto); overflow-wrap: anywhere; }
+.ln-hero__frase{ margin: 0; font-size: var(--t-lg); line-height: 1.45; color: var(--cor-texto-2); max-width: 42ch; }
+.ln-acoes{ display: flex; flex-direction: column; gap: 10px; }
+.ln-convite{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-3); }
+.ln-bloco{ display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 1px solid var(--cor-linha); }
+.ln-h2{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: 1.2; font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ln-grade{ display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.ln-card{ display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ln-card__t{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo); line-height: 1.25; color: var(--cor-texto); }
+.ln-card__x{ margin: 0; font-size: var(--t-sm); line-height: 1.55; color: var(--cor-texto-2); }
+.ln-fecho{ display: flex; flex-direction: column; gap: 12px; padding-top: 16px; margin-top: 4px; border-top: 1px solid var(--cor-linha); }
+.ln-rodape{ display: flex; flex-direction: column; gap: 8px; padding-top: 14px; margin-top: 8px; border-top: 1px solid var(--cor-linha); }
+.ln-rodape__links{ flex-direction: row; flex-wrap: wrap; gap: 0 16px; }
+.ln-rodape__links a{ min-width: var(--alvo-min); justify-content: center; padding: 0 4px; }
+
+@media (min-width: 720px){
+  .ln-hero{ padding-top: 28px; }
+  .ln-acoes{ flex-direction: row; flex-wrap: wrap; }
+  .ln-acoes .ms-btn{ flex: 0 1 auto; min-width: 180px; width: auto; }
+  .ln-grade{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ln-fecho{ align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .ln-hero__dado{ animation: none; }
+}

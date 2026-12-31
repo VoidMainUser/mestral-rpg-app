@@ -1,9 +1,16 @@
-/* Router próprio (History API) — 36 rotas + 404 do protótipo aprovado (ux\07-prototipo).
+/* Router próprio (History API) — rotas do protótipo aprovado (ux\07-prototipo) + auth v2
+   (ux\13…ux\21: landing, criar conta, esqueci, confirmar e-mail, sua conta, setup aposentado).
    Sem biblioteca de roteamento (ADR-0010). */
 
+import { voltarSeguro } from './auth/voltar.js'
+
 export const ROTAS = [
-  '/', '/primeiro-acesso', '/entrar', '/redefinir-senha', '/convite/:token',
-  '/convite/:token/aceitar', '/licenca', '/privacidade', '/termos', '/documentos',
+  '/', '/entrar', '/criar-conta', '/criar-conta/enviado', '/esqueci-senha', '/esqueci-senha/enviado',
+  '/confirmar-email', '/redefinir-senha', '/trocar-senha',
+  '/conta', '/conta/definir-senha', '/conta/excluir', '/conta/excluida',
+  '/convite/:token', '/convite/:token/aceitar',
+  '/setup', '/primeiro-acesso',
+  '/licenca', '/privacidade', '/termos', '/documentos',
   '/campanhas', '/campanhas/importar',
   '/c/:id/mesa', '/c/:id/ficha', '/c/:id/ficha/novo', '/c/:id/ficha/:fid',
   '/c/:id/ficha/:fid/editar', '/c/:id/combate', '/c/:id/combate/iniciar',
@@ -19,6 +26,16 @@ export const ROTAS = [
 ]
 
 const ABAS = ['mesa', 'ficha', 'combate', 'caderno', 'biblioteca', 'campanha', 'ajuda']
+
+/* Rotas de entrada que só fazem sentido deslogadas (com sessão → /campanhas ou voltar). */
+const SO_ANONIMO = ['entrar', 'criar-conta', 'criar-conta-enviado', 'esqueci-senha', 'esqueci-senha-enviado', 'redefinir-senha', 'confirmar-email']
+
+/* Rotas públicas (alcance sem sessão). */
+const PUBLICAS = [
+  'raiz', 'entrar', 'criar-conta', 'criar-conta-enviado', 'esqueci-senha', 'esqueci-senha-enviado',
+  'confirmar-email', 'redefinir-senha', 'convite', 'convite-aceitar', 'licenca', 'privacidade',
+  'termos', 'documentos', 'conta-excluida', 'nao-encontrada',
+]
 
 function decodificar(s) {
   try { return decodeURIComponent(s) } catch { return s }
@@ -51,20 +68,35 @@ export function casarRota(pathname, search = '') {
     return r
   }
   const t = seg[0]
-  if (t === 'primeiro-acesso' && seg.length === 1) { r.nome = 'primeiro-acesso'; return r }
-  if (t === 'entrar' && seg.length === 1) { r.nome = 'entrar'; return r }
-  if (t === 'redefinir-senha' && seg.length === 1) { r.nome = 'redefinir-senha'; return r }
-  if (t === 'licenca' && seg.length === 1) { r.nome = 'licenca'; return r }
-  if (t === 'privacidade' && seg.length === 1) { r.nome = 'privacidade'; return r }
-  if (t === 'termos' && seg.length === 1) { r.nome = 'termos'; return r }
-  if (t === 'documentos' && seg.length === 1) { r.nome = 'documentos'; return r }
+  if (seg.length === 1) {
+    if (t === 'entrar') { r.nome = 'entrar'; return r }
+    if (t === 'redefinir-senha') { r.nome = 'redefinir-senha'; return r }
+    if (t === 'trocar-senha') { r.nome = 'trocar-senha'; return r }
+    if (t === 'confirmar-email') { r.nome = 'confirmar-email'; return r }
+    if (t === 'conta') { r.nome = 'conta'; return r }
+    if (t === 'setup') { r.nome = 'setup'; return r }
+    if (t === 'primeiro-acesso') { r.nome = 'primeiro-acesso'; return r }
+    if (t === 'licenca') { r.nome = 'licenca'; return r }
+    if (t === 'privacidade') { r.nome = 'privacidade'; return r }
+    if (t === 'termos') { r.nome = 'termos'; return r }
+    if (t === 'documentos') { r.nome = 'documentos'; return r }
+    if (t === 'campanhas') { r.nome = 'campanhas'; return r }
+  }
+  if (seg.length === 2) {
+    if (t === 'criar-conta' && seg[1] === 'enviado') { r.nome = 'criar-conta-enviado'; return r }
+    if (t === 'esqueci-senha' && seg[1] === 'enviado') { r.nome = 'esqueci-senha-enviado'; return r }
+    if (t === 'conta' && seg[1] === 'definir-senha') { r.nome = 'conta-definir-senha'; return r }
+    if (t === 'conta' && seg[1] === 'excluir') { r.nome = 'conta-excluir'; return r }
+    if (t === 'conta' && seg[1] === 'excluida') { r.nome = 'conta-excluida'; return r }
+    if (t === 'campanhas' && seg[1] === 'importar') { r.nome = 'importar'; return r }
+  }
+  if (t === 'criar-conta' && seg.length === 1) { r.nome = 'criar-conta'; return r }
+  if (t === 'esqueci-senha' && seg.length === 1) { r.nome = 'esqueci-senha'; return r }
   if (t === 'convite' && seg.length >= 2 && seg.length <= 3 && (seg.length === 2 || seg[2] === 'aceitar')) {
     r.nome = seg[2] === 'aceitar' ? 'convite-aceitar' : 'convite'
     r.params = { token: seg[1] }
     return r
   }
-  if (t === 'campanhas' && seg.length === 1) { r.nome = 'campanhas'; return r }
-  if (t === 'campanhas' && seg.length === 2 && seg[1] === 'importar') { r.nome = 'importar'; return r }
   return r
 }
 
@@ -80,29 +112,51 @@ export function rotaAtualPath() {
   return window.location.pathname + window.location.search
 }
 
+/* `/` logado: exatamente 1 campanha ativa → Mesa dela; 0 ou ≥2 → /campanhas (contrato-auth §3.26). */
+export function destinoRaizLogado(campanhas) {
+  const ativas = (campanhas || []).filter((c) => c && c.status !== 'archived')
+  if (ativas.length === 1) return '/c/' + ativas[0].id + '/mesa'
+  return '/campanhas'
+}
+
 /* Redirects de acesso (puro — testável). ctx: {setupRequired, user, campanhas}
-   campanhas: [{id, role}] (role = 'gm' | 'player'). Devolve {para, aviso} ou null. */
+   campanhas: [{id, role, status}] (role = 'gm' | 'player'; status('archived')).
+   Devolve {para, aviso} ou null. */
 export function checarAcesso(r, ctx) {
   const { setupRequired, user, campanhas = [] } = ctx || {}
   const caminho = r.path + (Object.keys(r.query || {}).length ? '?' + new URLSearchParams(r.query).toString() : '')
+
+  /* Setup aposentado (H1 §5): /setup e /primeiro-acesso só redirecionam. */
+  if (r.nome === 'setup' || r.nome === 'primeiro-acesso') {
+    return { para: setupRequired ? '/criar-conta' : '/entrar' }
+  }
+
   if (r.nome === 'raiz') {
-    if (setupRequired) return { para: '/primeiro-acesso' }
-    if (!user) return { para: '/entrar' }
+    if (!user) return null
+    return { para: destinoRaizLogado(campanhas) }
+  }
+
+  /* Rotas só-anônimas: com sessão vão embora (exceto `/entrar?voltar=` válido). */
+  if (SO_ANONIMO.includes(r.nome)) {
+    if (!user) return null
+    if (r.nome === 'entrar') {
+      const v = voltarSeguro(r.query.voltar)
+      if (v) return { para: v }
+    }
     return { para: '/campanhas' }
   }
-  if (r.nome === 'primeiro-acesso') {
-    if (!setupRequired) return { para: '/entrar?motivo=configurada', aviso: { titulo: 'A mesa já está configurada.', texto: 'Entre com a sua conta.', tipo: 'info' } }
-    return null
-  }
-  const publicas = ['entrar', 'redefinir-senha', 'convite', 'convite-aceitar', 'licenca', 'privacidade', 'termos', 'documentos', 'nao-encontrada']
-  if (publicas.includes(r.nome)) return null
+
+  if (PUBLICAS.includes(r.nome)) return null
+
   if (!user) return { para: '/entrar?voltar=' + encodeURIComponent(caminho || '/') }
   if (r.nome === 'campanhas' || r.nome === 'importar') return null
+  if (r.nome === 'conta' || r.nome === 'conta-definir-senha' || r.nome === 'conta-excluir' || r.nome === 'trocar-senha') return null
   if (r.nome === 'campanha-shell') {
     const c = campanhas.find((x) => x.id === r.cid)
     if (!c) return { para: '/campanhas', aviso: { titulo: 'Campanha não encontrada.', texto: 'Ela pode ter sido excluída, ou você não é membro.', tipo: 'erro' } }
     const gm = c.role === 'gm'
-    const rotaGm = r.aba === 'campanha'
+    /* Membros (`/c/:id/campanha`) agora é de qualquer membro (CM-04: jogador vê Membros e Sair da campanha). */
+    const rotaGm = (r.aba === 'campanha' && !!r.sub)
       || (r.aba === 'biblioteca' && r.sub === 'minha')
       || (r.aba === 'caderno' && r.sub === 'notas' && r.sub2 === 'nova')
       || (r.aba === 'caderno' && r.sub === 'sessoes' && r.sub2 === 'nova')

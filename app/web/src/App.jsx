@@ -6,6 +6,8 @@ import { useToast } from './components/ui.jsx'
 import { AvisoAtualizacao } from './components/AvisoAtualizacao.jsx'
 import { informarEscopo } from './pwa.js'
 
+const TITULO_LANDING = 'Mestral RPG — sua mesa de D&D 5e 2024 ao vivo'
+
 /* R2-17: code-splitting por tela (dynamic import) — o chunk inicial fica abaixo de 500 kB;
    o service worker precacheia todos os chunks do dist (funciona offline). */
 const lazyNamed = (loader, nome) => lazy(() => loader().then((m) => ({ default: m[nome] })))
@@ -33,18 +35,28 @@ const Membros = lazyNamed(() => import('./screens/Campanha.jsx'), 'Membros')
 const Convites = lazyNamed(() => import('./screens/Campanha.jsx'), 'Convites')
 const Ajustes = lazyNamed(() => import('./screens/Campanha.jsx'), 'Ajustes')
 const Ajuda = lazyNamed(() => import('./screens/Ajuda.jsx'), 'Ajuda')
-const PrimeiroAcesso = lazyNamed(() => import('./screens/Publicas.jsx'), 'PrimeiroAcesso')
-const Entrar = lazyNamed(() => import('./screens/Publicas.jsx'), 'Entrar')
-const TrocarSenha = lazyNamed(() => import('./screens/Publicas.jsx'), 'TrocarSenha')
+const Landing = lazyNamed(() => import('./screens/Landing.jsx'), 'Landing')
+const Entrar = lazyNamed(() => import('./screens/Auth.jsx'), 'Entrar')
+const CriarConta = lazyNamed(() => import('./screens/Auth.jsx'), 'CriarConta')
+const CriarContaEnviado = lazyNamed(() => import('./screens/Auth.jsx'), 'CriarContaEnviado')
+const EsqueciSenha = lazyNamed(() => import('./screens/Auth.jsx'), 'EsqueciSenha')
+const EsqueciSenhaEnviado = lazyNamed(() => import('./screens/Auth.jsx'), 'EsqueciSenhaEnviado')
+const ConfirmarEmail = lazyNamed(() => import('./screens/Auth.jsx'), 'ConfirmarEmail')
+const RedefinirSenha = lazyNamed(() => import('./screens/Auth.jsx'), 'RedefinirSenha')
+const TrocarSenha = lazyNamed(() => import('./screens/Auth.jsx'), 'TrocarSenha')
+const Conta = lazyNamed(() => import('./screens/Conta.jsx'), 'Conta')
+const DefinirSenha = lazyNamed(() => import('./screens/Conta.jsx'), 'DefinirSenha')
+const ExcluirConta = lazyNamed(() => import('./screens/Conta.jsx'), 'ExcluirConta')
+const ContaExcluida = lazyNamed(() => import('./screens/Conta.jsx'), 'ContaExcluida')
 const Convite = lazyNamed(() => import('./screens/Publicas.jsx'), 'Convite')
 const ConviteAceitar = lazyNamed(() => import('./screens/Publicas.jsx'), 'ConviteAceitar')
 const Licenca = lazyNamed(() => import('./screens/Publicas.jsx'), 'Licenca')
-const Privacidade = lazyNamed(() => import('./screens/Legais.jsx'), 'Privacidade')
-const Termos = lazyNamed(() => import('./screens/Legais.jsx'), 'Termos')
-const Documentos = lazyNamed(() => import('./screens/Legais.jsx'), 'Documentos')
 const Campanhas = lazyNamed(() => import('./screens/Publicas.jsx'), 'Campanhas')
 const Importar = lazyNamed(() => import('./screens/Publicas.jsx'), 'Importar')
 const NaoEncontrada = lazyNamed(() => import('./screens/Publicas.jsx'), 'NaoEncontrada')
+const Privacidade = lazyNamed(() => import('./screens/Legais.jsx'), 'Privacidade')
+const Termos = lazyNamed(() => import('./screens/Legais.jsx'), 'Termos')
+const Documentos = lazyNamed(() => import('./screens/Legais.jsx'), 'Documentos')
 
 function CarregandoTela() {
   return (
@@ -59,7 +71,6 @@ function CarregandoTela() {
 function TelaCampanha({ rota }) {
   const { aba, sub, sub2, sub3 } = rota
   const cid = rota.cid
-  const isGm = true
   if (aba === 'mesa') return <Mesa />
   if (aba === 'ficha') {
     if (sub === 'novo') return <FichaNovo />
@@ -133,7 +144,7 @@ export function App() {
     return checarAcesso(rota, {
       setupRequired: auth.setupRequired,
       user: auth.user,
-      campanhas: (auth.campanhas || []).map((c) => ({ id: c.id, role: c.role })),
+      campanhas: (auth.campanhas || []).map((c) => ({ id: c.id, role: c.role, status: c.status })),
     })
   }, [rota, auth.carregando, auth.setupRequired, auth.user, auth.campanhas])
 
@@ -152,14 +163,17 @@ export function App() {
     const feed = document.getElementById('feed-mesa')
     if (feed) feed.scrollTop = feed.scrollHeight
     const titulos = {
-      raiz: '', 'primeiro-acesso': 'Primeiro acesso', entrar: 'Entrar', 'redefinir-senha': 'Trocar senha',
+      raiz: '', entrar: 'Entrar', 'criar-conta': 'Criar conta', 'criar-conta-enviado': 'Verifique seu e-mail',
+      'esqueci-senha': 'Esqueci minha senha', 'esqueci-senha-enviado': 'Verifique seu e-mail',
+      'confirmar-email': 'Confirmar e-mail', 'redefinir-senha': 'Redefinir senha', 'trocar-senha': 'Trocar senha',
+      conta: 'Sua conta', 'conta-definir-senha': 'Definir senha', 'conta-excluir': 'Excluir minha conta', 'conta-excluida': 'Conta excluída',
       convite: 'Convite', 'convite-aceitar': 'Aceitar convite', licenca: 'Licença e créditos',
       privacidade: 'Política de Privacidade', termos: 'Termos de Serviço', documentos: 'Documentos',
       campanhas: 'Minhas campanhas', importar: 'Importar campanha', 'nao-encontrada': 'Não encontrada',
       'campanha-shell': (rota.aba || '') + (rota.sub ? ' · ' + rota.sub : ''),
     }
-    const t = titulos[rota.nome] || ''
-    document.title = (t ? t + ' · ' : '') + 'Mestral RPG'
+    const t = rota.nome === 'raiz' ? TITULO_LANDING : (titulos[rota.nome] || '')
+    document.title = rota.nome === 'raiz' ? TITULO_LANDING : ((t ? t + ' · ' : '') + 'Mestral RPG')
     if (rota.nome === 'campanha-shell' && rota.aba && rota.aba !== 'ajuda') {
       try { sessionStorage.setItem('mestral.ajuda.origem', rota.aba) } catch { /* ignora */ }
     }
@@ -172,23 +186,29 @@ export function App() {
   if (auth.carregando) {
     return (
       <div className="app app--publica" aria-busy="true">
-        <main className="pub-corpo" id="conteudo"><div className="pub-col"><div className="ms-esqueleto-lista" role="status" aria-label="Carregando o Mestral"><div className="ms-esqueleto-lista__linha"><div><span className="ms-esqueleto ms-esqueleto--titulo"></span><span className="ms-esqueleto ms-esqueleto--texto"></span></div></div></div></div></main>
+        <main className="pub-corpo" id="conteudo"><div className="pub-col"><div className="ms-esqueleto-lista" role="status" aria-label="Abrindo o Mestral"><div className="ms-esqueleto-lista__linha"><div><span className="ms-esqueleto ms-esqueleto--titulo"></span><span className="ms-esqueleto ms-esqueleto--texto"></span></div></div></div></div></main>
       </div>
     )
   }
   if (red) return null
-  if (auth.erro && rota.nome === 'raiz') {
-    return <Suspense fallback={<CarregandoTela />}><PrimeiroAcesso /></Suspense>
-  }
 
   const conteudo = (() => {
     switch (rota.nome) {
-      case 'raiz': return <NaoEncontrada />
-      case 'primeiro-acesso': return <PrimeiroAcesso />
+      case 'raiz': return <Landing />
       case 'entrar': return <Entrar query={rota.query} />
-      case 'redefinir-senha': return <TrocarSenha />
-      case 'convite': return <Convite token={rota.params.token} />
-      case 'convite-aceitar': return <ConviteAceitar token={rota.params.token} />
+      case 'criar-conta': return <CriarConta />
+      case 'criar-conta-enviado': return <CriarContaEnviado />
+      case 'esqueci-senha': return <EsqueciSenha />
+      case 'esqueci-senha-enviado': return <EsqueciSenhaEnviado />
+      case 'confirmar-email': return <ConfirmarEmail query={rota.query} />
+      case 'redefinir-senha': return <RedefinirSenha query={rota.query} />
+      case 'trocar-senha': return <TrocarSenha />
+      case 'conta': return <Conta />
+      case 'conta-definir-senha': return <DefinirSenha />
+      case 'conta-excluir': return <ExcluirConta />
+      case 'conta-excluida': return <ContaExcluida />
+      case 'convite': return <Convite token={rota.params.token || ''} />
+      case 'convite-aceitar': return <ConviteAceitar token={rota.params.token || ''} />
       case 'licenca': return <Licenca />
       case 'privacidade': return <Privacidade />
       case 'termos': return <Termos />

@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PublicShell } from '../components/Shells.jsx'
-import { Avatar, Aviso, BlocoErro, Campo, Dialogo, EsqueletoCartoes, EsqueletoLinhas, Icon, Selo, Vazio, useRecurso, useToast } from '../components/ui.jsx'
+import { Avatar, Aviso, BlocoErro, Campo, Dialogo, EsqueletoCartoes, EsqueletoLinhas, Icon, Selo, Vazio, useRecurso, useToast, Link } from '../components/ui.jsx'
+import { BotaoEnviar, CampoSenha, CampoTexto, AlertaAuth, mensagemRede, mensagem429, errosDeCampoEmail } from '../components/auth.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { navegar } from '../router.js'
 import { api, get, post, mensagemErro, novoRequestId, ehOffline } from '../api.js'
-import { Link } from '../components/ui.jsx'
+import { useGoogle, LinhaGoogle } from './Auth.jsx'
 
 function dataBR(iso) {
   if (!iso) return ''
@@ -24,208 +25,42 @@ export function NaoEncontrada() {
     <PublicShell>
       <h1 className="ap-h1">Página não encontrada</h1>
       <p className="ap-meta">Essa tela não existe no Mestral.</p>
-      <Link className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" to="/campanhas">Ir para Minhas campanhas</Link>
+      <Link className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" to="/">Ir para o início</Link>
     </PublicShell>
   )
 }
 
-export function PrimeiroAcesso() {
-  const auth = useAuth()
-  const toast = useToast()
-  const [f, setF] = useState({ nome: '', email: '', senha: '' })
-  const [erros, setErros] = useState({})
-  const [geral, setGeral] = useState('')
-  const [ocupado, setOcupado] = useState(false)
-
-  async function enviar(ev) {
-    ev.preventDefault()
-    setGeral('')
-    const e = {}
-    if (f.nome.trim().length < 2) e.nome = 'Informe seu nome (2–80).'
-    if (!emailValido(f.email)) e.email = 'Informe um e-mail válido.'
-    if (f.senha.length < 10) e.senha = 'A senha precisa de pelo menos 10 caracteres.'
-    setErros(e)
-    if (Object.keys(e).length) { setGeral('Confira os campos destacados.'); return }
-    setOcupado(true)
-    try {
-      const r = await post('/api/auth/setup', { name: f.nome.trim(), email: f.email.trim(), password: f.senha }, { noAuthRedirect: true })
-      await auth.entrar(r.user)
-      toast('Mesa configurada. Bem-vindo, ' + r.user.name + '!', { tipo: 'sucesso' })
-      navegar('/campanhas')
-    } catch (err) {
-      if (err.code === 'setup_closed') { toast('A mesa já está configurada — entre com sua conta.', { tipo: 'aviso' }); navegar('/entrar?motivo=configurada') }
-      else if (err.code === 'invalid_input' && err.issues?.length) {
-        const mapa = {}
-        for (const i of err.issues) { const k = Array.isArray(i.path) ? i.path[0] : null; if (k) mapa[k === 'password' ? 'senha' : k === 'name' ? 'nome' : k] = i.message }
-        setErros(mapa); setGeral('O servidor recusou os dados: ' + err.issues.map((i) => i.message).join(' · '))
-      } else setGeral(mensagemErro(err))
-    } finally { setOcupado(false) }
-  }
-
+/* =====================================================================
+   Convite por e-mail — IV-03 (prévia), IV-05 (com sessão), IV-06 (não vale mais)
+   ===================================================================== */
+export function ConviteInvalido({ logado, semToken }) {
   return (
     <PublicShell>
-      <p className="ap-kicker">Primeiro acesso · 0 usuários</p>
-      <h1 className="ap-h1" tabIndex={-1}>Sua mesa começa aqui</h1>
-      <p className="ap-meta">Você é o primeiro a chegar: crie a <b>conta de mestre</b>. Depois a mesa guia convite → ficha → primeira rolagem.</p>
-      <form className="form-col" onSubmit={enviar} noValidate>
-        {geral ? <div className="ms-alerta" role="alert"><Icon n="alerta" s={20} /><div className="ms-alerta__corpo"><p className="ms-alerta__titulo">Confira os campos</p><p className="ms-alerta__texto">{geral}</p></div></div> : null}
-        <Campo rotulo="Seu nome" erro={erros.nome}>
-          <input className="ms-campo__entrada" name="nome" autoComplete="name" maxLength={80} required value={f.nome} onChange={(e) => setF((x) => ({ ...x, nome: e.target.value }))} autoFocus />
-        </Campo>
-        <Campo rotulo="E-mail" erro={erros.email}>
-          <input className="ms-campo__entrada" name="email" type="email" autoComplete="email" inputMode="email" placeholder="voce@exemplo.com" required value={f.email} onChange={(e) => setF((x) => ({ ...x, email: e.target.value }))} />
-        </Campo>
-        <Campo rotulo="Senha" dica="Pelo menos 10 caracteres." erro={erros.senha}>
-          <input className="ms-campo__entrada" name="senha" type="password" autoComplete="new-password" minLength={10} required value={f.senha} onChange={(e) => setF((x) => ({ ...x, senha: e.target.value }))} />
-        </Campo>
-        <button type="submit" className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" disabled={ocupado}>{ocupado ? 'Criando…' : 'Criar conta de mestre'}</button>
-        <p className="ap-nota">Já tem uma mesa configurada? <Link to="/entrar">Entrar</Link>.</p>
-      </form>
-    </PublicShell>
-  )
-}
-
-export function Entrar({ query }) {
-  const auth = useAuth()
-  const toast = useToast()
-  const [f, setF] = useState({ email: '', senha: '' })
-  const [erro, setErro] = useState('')
-  const [ocupado, setOcupado] = useState(false)
-  const motivo = query?.motivo
-  const msg = motivo === 'configurada' ? { t: 'A mesa já está configurada.', x: 'Entre com a sua conta.', tipo: 'info' }
-    : motivo === 'sessao' ? { t: 'Sua sessão expirou.', x: 'Entre de novo para continuar.', tipo: 'info' }
-      : motivo === 'senha' ? { t: 'Senha alterada.', x: 'Entre com a nova senha.', tipo: 'sucesso' }
-        : motivo === 'saiu' ? { t: 'Você saiu.', x: 'Até a próxima noite de jogo.', tipo: 'info' } : null
-  const voltar = typeof query?.voltar === 'string' && query.voltar.startsWith('/') && !query.voltar.startsWith('//') ? query.voltar : null
-
-  async function enviar(ev) {
-    ev.preventDefault()
-    setErro('')
-    if (!emailValido(f.email) || !f.senha) { setErro('Informe e-mail e senha.'); return }
-    setOcupado(true)
-    try {
-      const r = await post('/api/auth/login', { email: f.email.trim(), password: f.senha }, { noAuthRedirect: true })
-      await auth.entrar(r.user)
-      toast('Bem-vindo, ' + r.user.name + '!', { tipo: 'sucesso' })
-      navegar(voltar || '/campanhas')
-    } catch (err) {
-      if (err.code === 'invalid_credentials') setErro('E-mail ou senha incorretos.')
-      else if (err.code === 'too_many_requests') setErro('Muitas tentativas. Espere ' + (err.retryAfter || 60) + ' s e tente de novo.')
-      else setErro(mensagemErro(err))
-    } finally { setOcupado(false) }
-  }
-
-  return (
-    <PublicShell>
-      <p className="ap-kicker">Mestral · D&amp;D 5e 2024</p>
-      <h1 className="ap-h1" tabIndex={-1}>Entrar na mesa</h1>
-      {msg ? <Aviso titulo={msg.t} texto={msg.x} tipo={msg.tipo} /> : null}
-      {auth.erro?.offline && !auth.user ? (
-        <div className="ms-alerta ms-alerta--aviso" role="status" data-boot="offline">
-          <Icon n="alerta" s={20} />
-          <div className="ms-alerta__corpo">
-            <p className="ms-alerta__titulo">Sem conexão</p>
-            <p className="ms-alerta__texto">Não consegui confirmar sua sessão agora. Se você já estava conectado, abra a mesa de novo quando a rede voltar — nada foi perdido.</p>
-            <div className="ms-alerta__acao"><button type="button" className="ms-btn ms-btn--secundario" onClick={() => auth.recarregar()}>Tentar de novo</button></div>
+      <p className="ap-kicker">Convite</p>
+      <h1 className="ap-h1" tabIndex={-1}>{semToken ? 'Link de convite incompleto' : 'Este convite não vale mais'}</h1>
+      {semToken ? (
+        <p className="ap-meta">Abra o e-mail de novo. Se o botão não funcionar, copie o endereço inteiro do e-mail e cole no navegador.</p>
+      ) : (
+        <>
+          <div className="ms-cartao ms-cartao--erro">
+            <p className="ms-cartao__titulo"><Icon n="alerta" s={20} /> Convite inválido</p>
+            <p className="ms-cartao__meta">Ele pode ter expirado, sido revogado pelo mestre ou já ter sido usado.</p>
           </div>
-        </div>
-      ) : null}
-      <form className="form-col" onSubmit={enviar} noValidate>
-        {erro ? <div className="ms-alerta" role="alert"><Icon n="alerta" s={20} /><div className="ms-alerta__corpo"><p className="ms-alerta__titulo">Não foi possível entrar</p><p className="ms-alerta__texto">{erro}</p></div></div> : null}
-        <Campo rotulo="E-mail">
-          <input className="ms-campo__entrada" name="email" type="email" autoComplete="username" inputMode="email" placeholder="voce@exemplo.com" required value={f.email} onChange={(e) => setF((x) => ({ ...x, email: e.target.value }))} autoFocus />
-        </Campo>
-        <Campo rotulo="Senha">
-          <input className="ms-campo__entrada" name="senha" type="password" autoComplete="current-password" required value={f.senha} onChange={(e) => setF((x) => ({ ...x, senha: e.target.value }))} />
-        </Campo>
-        <button type="submit" className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" disabled={ocupado}>{ocupado ? 'Entrando…' : 'Entrar'}</button>
-      </form>
-      <div className="entrar-links">
-        <Link to="/redefinir-senha">Trocar senha</Link>
-        {voltar && voltar.includes('convite') ? <Link to={voltar}>Voltar ao convite</Link> : null}
-        <Link to="/licenca">Licença e créditos</Link>
-        <Link to="/privacidade">Política de Privacidade</Link>
-        <Link to="/termos">Termos de Serviço</Link>
+          <p className="ap-meta">Peça a quem te convidou um novo convite pelo e-mail.</p>
+        </>
+      )}
+      <div className="acoes-col">
+        {logado
+          ? <Link className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" to="/campanhas">Ir para Minhas campanhas</Link>
+          : (
+            <>
+              <Link className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" to="/entrar">Já tenho conta — entrar</Link>
+              <Link className="ms-btn ms-btn--terciario ms-btn--44" to="/">Ir para o início</Link>
+            </>
+          )}
       </div>
-      <p className="ap-nota">A senha só é trocada pelo próprio usuário conectado (em «Trocar senha»). O Mestral não envia e-mail nem gera código de redefinição pelo mestre.</p>
-      {auth.setupRequired && !auth.erro ? <p className="ap-meta">A mesa ainda não foi configurada. <Link to="/primeiro-acesso">Criar a conta de mestre</Link>.</p> : null}
     </PublicShell>
   )
-}
-
-/* FF/S-01: o reset delegado (código gerado pelo mestre) foi removido no BF. A senha só é
-   trocada pelo próprio usuário autenticado, informando a senha atual (POST /api/auth/change-password). */
-export function TrocarSenha() {
-  const auth = useAuth()
-  const toast = useToast()
-  const [atual, setAtual] = useState('')
-  const [nova, setNova] = useState('')
-  const [erro, setErro] = useState('')
-  const [ocupado, setOcupado] = useState(false)
-
-  async function enviar(ev) {
-    ev.preventDefault()
-    setErro('')
-    if (!atual) { setErro('Informe a senha atual.'); return }
-    if (nova.length < 10) { setErro('A nova senha precisa de pelo menos 10 caracteres.'); return }
-    setOcupado(true)
-    try {
-      // noAuthRedirect: senha atual errada devolve 401 invalid_credentials e não deve derrubar a sessão
-      await post('/api/auth/change-password', { currentPassword: atual, newPassword: nova }, { noAuthRedirect: true })
-      setAtual(''); setNova('')
-      toast('Senha alterada. As outras sessões desta conta foram encerradas.', { tipo: 'sucesso' })
-      navegar('/campanhas')
-    } catch (err) {
-      if (err.code === 'invalid_credentials') setErro('Senha atual incorreta.')
-      else if (err.code === 'too_many_requests') setErro('Muitas tentativas. Espere ' + (err.retryAfter || 60) + ' s.')
-      else setErro(mensagemErro(err))
-    } finally { setOcupado(false) }
-  }
-
-  if (!auth.user) {
-    return (
-      <PublicShell>
-        <p className="ap-kicker">Sua conta</p>
-        <h1 className="ap-h1" tabIndex={-1}>Trocar senha</h1>
-        <p className="ap-meta">Entre com a sua conta para trocar a senha. Por segurança, a senha só é trocada pelo próprio usuário conectado — o mestre não gera código nem redefine a senha de ninguém.</p>
-        <Link className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" to="/entrar?voltar=%2Fredefinir-senha">Entrar para trocar a senha</Link>
-      </PublicShell>
-    )
-  }
-
-  return (
-    <PublicShell>
-      <p className="ap-kicker">Sua conta · {auth.user.name}</p>
-      <h1 className="ap-h1" tabIndex={-1}>Trocar senha</h1>
-      <p className="ap-meta">Confirme a senha atual e escolha a nova. Ao salvar, as outras sessões desta conta são encerradas.</p>
-      <form className="form-col" onSubmit={enviar} noValidate>
-        {erro ? <div className="ms-alerta" role="alert"><Icon n="alerta" s={20} /><div className="ms-alerta__corpo"><p className="ms-alerta__titulo">Não foi possível trocar a senha</p><p className="ms-alerta__texto">{erro}</p></div></div> : null}
-        <Campo rotulo="Senha atual">
-          <input className="ms-campo__entrada" name="senhaAtual" type="password" autoComplete="current-password" required value={atual} onChange={(e) => setAtual(e.target.value)} autoFocus />
-        </Campo>
-        <Campo rotulo="Nova senha" dica="Pelo menos 10 caracteres.">
-          <input className="ms-campo__entrada" name="novaSenha" type="password" autoComplete="new-password" minLength={10} required value={nova} onChange={(e) => setNova(e.target.value)} />
-        </Campo>
-        <button type="submit" className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" disabled={ocupado}>{ocupado ? 'Salvando…' : 'Trocar senha'}</button>
-        <p className="ap-nota"><Link to="/campanhas">Voltar para Minhas campanhas</Link></p>
-      </form>
-    </PublicShell>
-  )
-}
-
-function mensagemConviteMestre(nomeCampanha, email) {
-  return 'Oi! Meu convite para a mesa «' + (nomeCampanha || '') + '» não entra porque o e-mail ' + (email || '') + ' já tem conta no Mestral — o aceite de convite só cria conta nova. Pode me orientar ou mandar um convite para outro e-mail?'
-}
-
-function usarConvite() {
-  const [estado, setEstado] = useState({ carregando: true, convite: null, erro: null })
-  const [tick, setTick] = useState(0)
-  useEffect(() => {
-    let vivo = true
-    setEstado({ carregando: true, convite: null, erro: null })
-    return () => { vivo = false }
-  }, [tick])
-  return { ...estado, setEstado, recarregar: () => setTick((t) => t + 1) }
 }
 
 export function Convite({ token }) {
@@ -236,28 +71,43 @@ export function Convite({ token }) {
   const [carregando, setCarregando] = useState(true)
   const [tick, setTick] = useState(0)
   const [ocupado, setOcupado] = useState(false)
+  const [erroAcao, setErroAcao] = useState(null)
   useEffect(() => {
     let vivo = true
     setCarregando(true); setErro(null)
     get('/api/invites/' + encodeURIComponent(token), { noAuthRedirect: true }).then((r) => { if (vivo) { setConvite(r); setCarregando(false) } })
       .catch((err) => { if (vivo) { setErro(err); setCarregando(false) } })
     return () => { vivo = false }
-  }, [token, tick])
+  }, [token, tick, auth.user?.id])
 
   async function entrarNestaMesa() {
-    setOcupado(true)
+    setOcupado(true); setErroAcao(null)
     try {
       const r = await post('/api/invites/' + encodeURIComponent(token) + '/join', {})
       toast(r.alreadyMember ? 'Você já é membro desta mesa.' : 'Você entrou em «' + r.campaignName + '».', { tipo: 'sucesso' })
       await auth.carregarCampanhas().catch(() => {})
       navegar('/c/' + r.campaignId + '/mesa')
     } catch (err) {
-      if (err.code === 'invite_invalid') { setConvite(null); setErro(err) }
-      else toast(mensagemErro(err), { tipo: 'erro' })
+      if (err.code === 'invite_invalid') { setConvite(null); setErro(Object.assign(new Error('invite'), { status: 404 })) }
+      else if (err.code === 'too_many_requests') setErroAcao('Muitas tentativas. Aguarde ' + (err.retryAfter || 60) + ' s e tente de novo.')
+      else if (err.offline) setErroAcao('Entrar nesta mesa precisa de conexão. O convite continua valendo.')
+      else if (err.status >= 500) setErroAcao('Não consegui entrar nesta mesa agora. O convite continua valendo — tente de novo.')
+      else setErroAcao(mensagemErro(err))
     } finally { setOcupado(false) }
   }
 
-  if (carregando) return <PublicShell><h1 className="ap-h1">Convite</h1><EsqueletoLinhas n={5} rotulo="Conferindo o convite" /></PublicShell>
+  async function sairUsarOutra() {
+    setOcupado(true); setErroAcao(null)
+    try {
+      await auth.sair()
+      setTick((t) => t + 1)
+    } catch {
+      setErroAcao('Não consegui sair agora. Nada mudou. Tente de novo.')
+    } finally { setOcupado(false) }
+  }
+
+  if (!token) return <ConviteInvalido logado={!!auth.user} semToken />
+  if (carregando) return <PublicShell><p className="ap-kicker">Convite</p><h1 className="ap-h1">Convite</h1><EsqueletoLinhas n={5} rotulo="Conferindo o convite…" /></PublicShell>
   if (erro?.offline) {
     return (
       <PublicShell>
@@ -269,49 +119,62 @@ export function Convite({ token }) {
     )
   }
   if (erro && erro.status !== 404) {
-    return <PublicShell><h1 className="ap-h1">Convite</h1><BlocoErro titulo="Não consegui conferir o convite agora." texto="Tente de novo em instantes." onTentar={() => setTick((t) => t + 1)} /></PublicShell>
+    return <PublicShell><p className="ap-kicker">Convite</p><h1 className="ap-h1">Convite</h1><BlocoErro titulo="Não consegui conferir o convite agora" texto="Tente de novo em instantes." onTentar={() => setTick((t) => t + 1)} /></PublicShell>
   }
-  if (!convite || erro?.status === 404) {
+  if (!convite || erro?.status === 404) return <ConviteInvalido logado={!!auth.user} />
+
+  const sess = auth.user
+  const jaMembro = !!(sess && convite.alreadyMember)
+  const outroEmail = !!(sess && convite.sessionEmailMatches === false)
+
+  if (jaMembro) {
+    const minha = (auth.campanhas || []).find((c) => c.id === convite.campaignId)
+    const papel = minha?.role === 'gm' ? 'Mestre' : 'Jogador'
     return (
       <PublicShell>
         <p className="ap-kicker">Convite</p>
-        <h1 className="ap-h1" tabIndex={-1}>Este convite não vale mais</h1>
-        <div className="ms-cartao ms-cartao--erro">
-          <p className="ms-cartao__titulo"><Icon n="alerta" s={20} /> Convite inválido</p>
-          <p className="ms-cartao__meta">Ele expirou, já foi usado ou foi revogado. Peça um novo link ao mestre.</p>
-        </div>
-        <div className="acoes-col">
-          <Link className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" to="/entrar">Já tenho conta — entrar</Link>
-          <Link className="ms-btn ms-btn--terciario" to="/licenca">Licença e créditos</Link>
-        </div>
+        <h1 className="ap-h1" tabIndex={-1}>Você já está nesta mesa</h1>
+        <p className="ap-meta">Sua conta já participa de «{convite.campaignName}» como {papel}.</p>
+        <Link className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" to={'/c/' + convite.campaignId + '/mesa'}>Ir para a mesa</Link>
+        <p className="ap-nota">Se você abriu o convite por engano, pode fechar esta página.</p>
       </PublicShell>
     )
   }
 
-  const sess = auth.user
   return (
     <PublicShell>
-      <p className="ap-kicker">Convite · prévia pública</p>
+      <p className="ap-kicker">Convite</p>
       <h1 className="ap-h1" tabIndex={-1}>Você foi convidado para «{convite.campaignName}»</h1>
-      <p className="ap-meta">Esta prévia não pede cadastro: veja a mesa, o papel e a validade antes de aceitar.</p>
+      <p className="ap-meta">{convite.inviterName ? convite.inviterName + ' convidou você pelo e-mail.' : 'Veja a mesa e o seu papel antes de aceitar.'}</p>
       <div className="ms-cartao convite-card">
         <div className="conv-linha"><span className="ap-up">Mesa</span><b>{convite.campaignName}</b></div>
-        <div className="conv-linha"><span className="ap-up">Sistema</span><span>D&amp;D 5e 2024 · SRD 5.2.1</span></div>
         <div className="conv-linha"><span className="ap-up">Seu papel</span><span><Selo tipo="ms-selo--info">Jogador</Selo></span></div>
+        {convite.emailMasked ? <div className="conv-linha"><span className="ap-up">Para</span><span>{convite.emailMasked}</span></div> : null}
         <div className="conv-linha"><span className="ap-up">Validade</span><span>até {dataHoraBR(convite.expiresAt)}</span></div>
       </div>
+
+      {erroAcao ? <AlertaAuth tipo="erro" texto={erroAcao} foco={false} /> : null}
+
       {sess ? (
         <>
-          <Aviso titulo="Você já está na sua conta" texto={'Conectado como ' + sess.name + ' (' + sess.email + '). «Entrar nesta mesa» aceita o convite com a sua conta atual — sem criar conta nova.'} tipo="info" />
-          <button type="button" className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" onClick={entrarNestaMesa} disabled={ocupado}>Entrar nesta mesa</button>
-          <Link className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" to="/campanhas">Ir para Minhas campanhas</Link>
-          <p className="ap-nota">Prefere usar outra conta? Saia em Minhas campanhas e abra o link de novo.</p>
+          {outroEmail ? (
+            <Aviso titulo={'Este convite foi enviado para ' + (convite.emailMasked || 'outro e-mail') + '.'} texto={'Você está conectado como ' + sess.name + ' (' + sess.email + '). «Entrar nesta mesa» usa a sua conta atual.'} tipo="aviso" />
+          ) : (
+            <Aviso titulo={'Você está conectado como ' + sess.name + ' (' + sess.email + ').'} texto="«Entrar nesta mesa» usa a sua conta atual — sem criar conta nova." tipo="info" />
+          )}
+          <button type="button" className={'ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco' + (ocupado ? ' is-carregando' : '')} onClick={entrarNestaMesa} disabled={ocupado} aria-busy={ocupado ? 'true' : undefined}>{ocupado ? 'Entrando…' : 'Entrar nesta mesa'}</button>
+          {outroEmail ? (
+            <button type="button" className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" onClick={sairUsarOutra} disabled={ocupado}>Sair e usar outra conta</button>
+          ) : (
+            <Link className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" to="/campanhas">Ir para Minhas campanhas</Link>
+          )}
+          <p className="ap-nota">{outroEmail ? 'Ao sair, você volta para esta mesma página.' : 'Prefere usar outra conta? Saia em Minhas campanhas e abra o link de novo.'}</p>
         </>
       ) : (
         <>
           <Link className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" to={'/convite/' + encodeURIComponent(token) + '/aceitar'}>Aceitar convite</Link>
           <Link className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" to={'/entrar?voltar=' + encodeURIComponent('/convite/' + token)}>Já tenho conta — entrar</Link>
-          <p className="ap-nota">Aceitar cria sua conta nova nesta mesa e leva você direto para a Mesa. Se o seu e-mail já tem conta, use «Já tenho conta» — o convite é aceito com a sua conta.</p>
+          <p className="ap-nota">O convite cria sua conta e leva você direto para a Mesa. Se o seu e-mail já tem conta no Mestral, use «Já tenho conta» — o convite é aceito com a sua conta.</p>
         </>
       )}
     </PublicShell>
@@ -326,10 +189,12 @@ export function ConviteAceitar({ token }) {
   const [carregando, setCarregando] = useState(true)
   const [tick, setTick] = useState(0)
   const [f, setF] = useState({ nome: '', email: '', senha: '' })
-  const [erro, setErro] = useState('')
+  const [erros, setErros] = useState({})
+  const [geral, setGeral] = useState(null)
   const [emailTaken, setEmailTaken] = useState(false)
   const [ocupado, setOcupado] = useState(false)
-  const msgRef = useRef(null)
+  const refs = { nome: useRef(null), email: useRef(null), senha: useRef(null) }
+  const google = useGoogle({ destino: '/convite/' + encodeURIComponent(token || '') })
 
   useEffect(() => {
     let vivo = true
@@ -339,74 +204,60 @@ export function ConviteAceitar({ token }) {
     return () => { vivo = false }
   }, [token, tick])
 
+  /* Com sessão o aceite não se aplica: quem já entrou volta para a prévia (com «Entrar nesta mesa»). */
+  useEffect(() => {
+    if (auth.user && token) {
+      const alvo = '/convite/' + encodeURIComponent(token)
+      if (window.location.pathname !== alvo) navegar(alvo, { substituir: true })
+    }
+  }, [auth.user, token])
+
   async function aceitar(ev) {
     ev.preventDefault()
-    setErro(''); setEmailTaken(false)
-    if (f.nome.trim().length < 2) { setErro('Informe seu nome (2–80).'); return }
-    if (!emailValido(f.email)) { setErro('Informe um e-mail válido.'); return }
-    if (f.senha.length < 10) { setErro('A senha precisa de pelo menos 10 caracteres.'); return }
+    setGeral(null); setEmailTaken(false)
+    const e = {}
+    const nome = f.nome.trim()
+    if (!nome) e.nome = 'Digite como você quer aparecer na mesa.'
+    else if (nome.length < 2) e.nome = 'O nome precisa ter pelo menos 2 letras.'
+    e.email = errosDeCampoEmail(f.email)
+    if (!f.senha) e.senha = 'Digite uma senha.'
+    else if (f.senha.length < 10) e.senha = 'A senha precisa de pelo menos 10 caracteres.'
+    setErros(e)
+    const primeiro = ['nome', 'email', 'senha'].find((k) => e[k])
+    if (primeiro) { (refs[primeiro].current || {}).focus?.(); return }
     setOcupado(true)
     try {
-      const r = await post('/api/invites/' + encodeURIComponent(token) + '/accept', { name: f.nome.trim(), email: f.email.trim(), password: f.senha }, { noAuthRedirect: true })
+      const r = await post('/api/invites/' + encodeURIComponent(token) + '/accept', { name: nome, email: f.email.trim(), password: f.senha }, { noAuthRedirect: true })
       await auth.entrar(r.user)
       await auth.carregarCampanhas().catch(() => {})
       toast('Bem-vindo à mesa, ' + r.user.name + '!', { tipo: 'sucesso' })
       navegar('/c/' + r.campaignId + '/mesa')
     } catch (err) {
       if (err.code === 'email_taken') setEmailTaken(true)
-      else if (err.code === 'invite_invalid') { setErro('Este convite não vale mais (expirou, foi usado ou revogado). Peça outro ao mestre.'); setConvite(null) }
-      else if (err.code === 'invalid_input' && err.issues?.length) setErro('Confira os campos: ' + err.issues.map((i) => i.message).join(' · '))
-      else setErro(mensagemErro(err))
+      else if (err.code === 'invite_invalid') { setConvite(null); setErroConvite(Object.assign(new Error('invite'), { status: 404 })) }
+      else if (err.code === 'too_many_requests') setGeral({ titulo: '', texto: mensagem429(err) })
+      else if (err.offline) setGeral({ titulo: 'Não consegui aceitar agora', texto: 'O aceite precisa de conexão. Nada foi criado.' })
+      else if (err.status >= 500) setGeral({ titulo: 'Não consegui aceitar agora', texto: 'Nada foi criado. Tente de novo em instantes.' })
+      else if (err.code === 'invalid_input') setGeral({ titulo: 'Confira os campos', texto: 'Confira os campos destacados e tente de novo.' })
+      else setGeral({ titulo: 'Não consegui aceitar agora', texto: mensagemErro(err) })
     } finally { setOcupado(false) }
   }
 
-  async function entrarNestaMesa() {
-    setOcupado(true); setErro('')
-    try {
-      const r = await post('/api/invites/' + encodeURIComponent(token) + '/join', {})
-      await auth.carregarCampanhas().catch(() => {})
-      toast(r.alreadyMember ? 'Você já é membro desta mesa.' : 'Você entrou em «' + r.campaignName + '».', { tipo: 'sucesso' })
-      navegar('/c/' + r.campaignId + '/mesa')
-    } catch (err) {
-      if (err.code === 'invite_invalid') { setConvite(null) } else setErro(mensagemErro(err))
-    } finally { setOcupado(false) }
-  }
-
-  if (carregando) return <PublicShell><h1 className="ap-h1">Aceitar convite</h1><EsqueletoLinhas n={4} rotulo="Carregando" /></PublicShell>
+  if (carregando) return <PublicShell><p className="ap-kicker">Convite</p><h1 className="ap-h1">Aceitar convite</h1><EsqueletoLinhas n={4} rotulo="Carregando" /></PublicShell>
   if (erroConvite?.offline) {
     return <PublicShell><h1 className="ap-h1" tabIndex={-1}>Aceitar convite</h1><Vazio icone="info" titulo="O aceite precisa de conexão" texto="Nada foi criado. Conecte-se e tente de novo."><button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={() => setTick((t) => t + 1)}>Tentar de novo</button></Vazio></PublicShell>
   }
   if (erroConvite && erroConvite.status !== 404) {
-    return <PublicShell><h1 className="ap-h1">Aceitar convite</h1><BlocoErro titulo="Não consegui falar com o servidor." texto="Nada foi criado. Tente de novo." onTentar={() => setTick((t) => t + 1)} /></PublicShell>
+    return <PublicShell><p className="ap-kicker">Convite</p><h1 className="ap-h1">Aceitar convite</h1><BlocoErro titulo="Não consegui falar com o servidor." texto="Nada foi criado. Tente de novo." onTentar={() => setTick((t) => t + 1)} /></PublicShell>
   }
-  if (!convite || erroConvite?.status === 404) {
-    return (
-      <PublicShell>
-        <p className="ap-kicker">Convite</p>
-        <h1 className="ap-h1" tabIndex={-1}>Este convite não vale mais</h1>
-        <p className="ap-meta">Ele expirou, foi usado ou foi revogado. Peça um novo link ao mestre.</p>
-        <Link className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" to="/entrar">Já tenho conta — entrar</Link>
-      </PublicShell>
-    )
-  }
-
+  if (!convite || erroConvite?.status === 404) return <ConviteInvalido logado={!!auth.user} />
   if (auth.user) {
-    const msg = mensagemConviteMestre(convite.campaignName, auth.user.email)
     return (
       <PublicShell>
         <p className="ap-kicker">Convite</p>
         <h1 className="ap-h1" tabIndex={-1}>Você já está na sua conta</h1>
-        <div className="ms-cartao">
-          <p className="ms-cartao__titulo"><Icon n="info" s={20} /> Convite para «{convite.campaignName}»</p>
-          <p className="ms-cartao__meta">Conectado como <b>{auth.user.name}</b> ({auth.user.email}). «Entrar nesta mesa» aceita o convite com a sua conta atual e leva você direto para a Mesa — sem criar conta nova.</p>
-        </div>
-        <button type="button" className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" onClick={entrarNestaMesa} disabled={ocupado}>Entrar nesta mesa</button>
-        <Link className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" to="/campanhas">Ir para Minhas campanhas</Link>
-        <p className="ap-nota">Se o convite é para outra pessoa, saia da conta e abra o link de novo. Problema? Copie a mensagem para o mestre:</p>
-        <Campo rotulo="Mensagem pronta para o mestre">
-          <textarea className="ms-campo__entrada ms-area" id="convite-msg" readOnly rows={3} value={msg} onFocus={(e) => e.target.select()} />
-        </Campo>
-        <Link className="ap-nota" to={'/convite/' + encodeURIComponent(token)}>Voltar à prévia do convite</Link>
+        <p className="ap-meta">Voltando para a prévia do convite…</p>
+        <Link className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" to={'/convite/' + encodeURIComponent(token)}>Abrir a prévia do convite</Link>
       </PublicShell>
     )
   }
@@ -415,34 +266,39 @@ export function ConviteAceitar({ token }) {
     <PublicShell>
       <p className="ap-kicker">Passo 2 de 2</p>
       <h1 className="ap-h1" tabIndex={-1}>Entrar em «{convite.campaignName}»</h1>
-      <p className="ap-meta">O aceite <b>cria uma conta nova</b> nesta mesa (papel Jogador). Depois do cadastro você cai direto na Mesa; a Ficha vazia ensina a criar o personagem.</p>
+      <p className="ap-meta">Você entra como Jogador e cai direto na Mesa. A Ficha vazia ensina a criar o personagem depois.</p>
+
       {emailTaken ? (
         <>
           <div className="ms-cartao ms-cartao--erro">
-            <p className="ms-cartao__titulo"><Icon n="alerta" s={20} /> E-mail já tem conta no Mestral</p>
-            <p className="ms-cartao__meta">O aceite de convite só cria conta nova. Entre com a sua conta e use o mesmo link — o convite é aceito com a conta que existe.</p>
+            <p className="ms-cartao__titulo"><Icon n="alerta" s={20} /> Este e-mail já tem conta no Mestral</p>
+            <p className="ms-cartao__meta">Seu convite continua valendo — entre com a sua conta e toque em «Entrar nesta mesa».</p>
           </div>
-          <Link className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" to={'/entrar?voltar=' + encodeURIComponent('/convite/' + token)}>Já tenho conta — entrar</Link>
-          <Campo rotulo="Mensagem pronta para o mestre">
-            <textarea className="ms-campo__entrada ms-area" id="convite-msg" readOnly rows={3} value={mensagemConviteMestre(convite.campaignName, f.email)} onFocus={(e) => e.target.select()} />
-          </Campo>
+          <Link className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" to={'/entrar?voltar=' + encodeURIComponent('/convite/' + token)}>Entrar</Link>
           <Link className="ap-nota" to={'/convite/' + encodeURIComponent(token)}>Voltar à prévia do convite</Link>
         </>
       ) : (
-        <form className="form-col" onSubmit={aceitar} noValidate>
-          {erro ? <div className="ms-alerta" role="alert"><Icon n="alerta" s={20} /><div className="ms-alerta__corpo"><p className="ms-alerta__titulo">Não foi possível aceitar</p><p className="ms-alerta__texto">{erro}</p></div></div> : null}
-          <Campo rotulo="Seu nome">
-            <input className="ms-campo__entrada" name="nome" autoComplete="name" maxLength={80} required value={f.nome} onChange={(e) => setF((x) => ({ ...x, nome: e.target.value }))} autoFocus />
-          </Campo>
-          <Campo rotulo="E-mail">
-            <input className="ms-campo__entrada" name="email" type="email" autoComplete="email" inputMode="email" placeholder="voce@exemplo.com" required value={f.email} onChange={(e) => setF((x) => ({ ...x, email: e.target.value }))} />
-          </Campo>
-          <Campo rotulo="Senha" dica="Pelo menos 10 caracteres.">
-            <input className="ms-campo__entrada" name="senha" type="password" autoComplete="new-password" minLength={10} required value={f.senha} onChange={(e) => setF((x) => ({ ...x, senha: e.target.value }))} />
-          </Campo>
-          <button type="submit" className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" disabled={ocupado}>{ocupado ? 'Entrando…' : 'Aceitar convite e entrar'}</button>
-          <p className="ap-nota"><Link to={'/convite/' + encodeURIComponent(token)}>Voltar à prévia do convite</Link></p>
-        </form>
+        <>
+          {geral ? <AlertaAuth tipo="erro" titulo={geral.titulo} texto={geral.texto} /> : null}
+          <LinhaGoogle google={google} />
+          <p className="ms-auth-divisor"><span>ou crie sua conta com e-mail e senha</span></p>
+          <form className="ms-auth__form" onSubmit={aceitar} noValidate>
+            <CampoTexto rotulo="Seu nome" erro={erros.nome}>
+              {(p) => (
+                <input {...p} ref={refs.nome} className="ms-campo__entrada" name="nome" autoComplete="name" maxLength={80} required disabled={ocupado} value={f.nome} onChange={(e) => setF((x) => ({ ...x, nome: e.target.value }))} />
+              )}
+            </CampoTexto>
+            <CampoTexto rotulo="E-mail" erro={erros.email}>
+              {(p) => (
+                <input {...p} ref={refs.email} className="ms-campo__entrada" name="email" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} placeholder="voce@exemplo.com" required disabled={ocupado} value={f.email} onChange={(e) => setF((x) => ({ ...x, email: e.target.value }))} />
+              )}
+            </CampoTexto>
+            <CampoSenha rotulo="Senha" name="senha" value={f.senha} onChange={(e) => setF((x) => ({ ...x, senha: e.target.value }))} autoComplete="new-password" minLength={10} maxLength={200} enterKeyHint="send" erro={erros.senha} disabled={ocupado} required requisitos entradaRef={refs.senha} />
+            <BotaoEnviar ocupado={ocupado} rotulo="Aceitar convite e entrar" textoOcupado="Entrando…" />
+          </form>
+          <p className="ms-auth__linha"><span>Já tem conta?</span> <Link className="ms-btn-link" to={'/entrar?voltar=' + encodeURIComponent('/convite/' + token)}>Entrar</Link></p>
+          <Link className="ap-nota" to={'/convite/' + encodeURIComponent(token)}>Voltar à prévia do convite</Link>
+        </>
       )}
     </PublicShell>
   )
@@ -482,11 +338,33 @@ export function Licenca() {
               <Link to="/termos">Termos de Serviço</Link>
               <Link to="/documentos">Documentos</Link>
             </div>
-            <Link className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" to="/entrar">Voltar para Entrar</Link>
+            <Link className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" to="/">Voltar para o início</Link>
           </>
         )}
     </PublicShell>
   )
+}
+
+/* Extrai o caminho `/convite/<código>` de um link colado (L-03 · H1 §3). */
+export function extrairConvite(valor) {
+  const v = String(valor || '').trim()
+  if (!v) return { erro: 'Cole o link que veio no seu e-mail.' }
+  const erroFormato = 'Esse link não parece um convite. Ele deve terminar em /convite/ seguido do código.'
+  let caminho = ''
+  if (v.startsWith('/convite/')) caminho = v
+  else if (/^https?:\/\//i.test(v)) {
+    let u
+    try { u = new URL(v) } catch { return { erro: erroFormato } }
+    const hosts = ['mestral-rpg.com.br', 'www.mestral-rpg.com.br']
+    const mesmoHost = typeof window !== 'undefined' && window.location && u.host === window.location.host
+    const dev = typeof window !== 'undefined' && window.location && /^localhost(:\d+)?$/.test(u.host)
+    if (!hosts.includes(u.hostname) && !mesmoHost && !dev) return { erro: erroFormato }
+    caminho = u.pathname
+  } else return { erro: erroFormato }
+  const limpo = caminho.split('?')[0].split('#')[0].replace(/\/+$/, '')
+  const m = /^\/convite\/([A-Za-z0-9_-]{10,200})$/.exec(limpo)
+  if (!m) return { erro: erroFormato }
+  return { caminho: '/convite/' + m[1] }
 }
 
 export function Campanhas() {
@@ -498,6 +376,12 @@ export function Campanhas() {
   const [nome, setNome] = useState('')
   const [erroForm, setErroForm] = useState('')
   const [ocupado, setOcupado] = useState(false)
+  const [erroSair, setErroSair] = useState('')
+  const [colarAberto, setColarAberto] = useState(false)
+  const [linkColado, setLinkColado] = useState('')
+  const [erroLink, setErroLink] = useState('')
+  const colarRef = useRef(null)
+  const abrirRef = useRef(null)
   const contaRef = useRef(null)
   const u = auth.user
 
@@ -506,6 +390,11 @@ export function Campanhas() {
     try { await auth.carregarCampanhas() } catch (err) { setErro(err) } finally { setCarregando(false) }
   }
   useEffect(() => { carregar() /* eslint-disable-next-line */ }, [])
+
+  useEffect(() => {
+    if (colarAberto) { const t = setTimeout(() => { (colarRef.current || {}).focus?.() }, 0); return () => clearTimeout(t) }
+    return undefined
+  }, [colarAberto])
 
   async function criar(ev) {
     ev?.preventDefault()
@@ -519,15 +408,42 @@ export function Campanhas() {
       setDlg(false); setNome('')
       toast('Campanha criada: ' + r.campaign.name, { tipo: 'sucesso' })
       navegar('/c/' + r.campaign.id + '/mesa')
-    } catch (err) { setErroForm(mensagemErro(err)) } finally { setOcupado(false) }
+    } catch (err) {
+      if (err.status >= 500) setErroForm('Não foi possível criar agora. Tente de novo em instantes.')
+      else setErroForm(mensagemErro(err))
+    } finally { setOcupado(false) }
   }
   async function sair() {
-    await auth.sair()
-    navegar('/entrar?motivo=saiu')
+    setErroSair('')
+    try {
+      await auth.sair()
+      navegar('/entrar?motivo=saiu')
+    } catch (err) {
+      if (err && err.code === 'too_many_requests') setErroSair('Muitas tentativas. Aguarde ' + (err.retryAfter || 60) + ' s e tente de novo.')
+      else setErroSair('Não foi possível sair agora. Nada mudou. Tente de novo.')
+    }
+  }
+
+  function abrirConvite(ev) {
+    ev?.preventDefault()
+    setErroLink('')
+    const r = extrairConvite(linkColado)
+    if (r.erro) { setErroLink(r.erro); return }
+    navegar(r.caminho)
+  }
+
+  function aoTeclaColar(ev) {
+    if (ev.key === 'Escape') {
+      ev.preventDefault()
+      setColarAberto(false)
+      setErroLink('')
+      ;(abrirRef.current || {}).focus?.()
+    }
   }
 
   const minhas = auth.campanhas || []
   const offline = auth.online === false || !!erro?.offline
+  const temGm = minhas.some((c) => c.role === 'gm')
   const direita = u ? (
     <button type="button" className="pub-cab__conta" onClick={() => contaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })} aria-label={'Sua conta: ' + u.name}>
       <Avatar nome={u.name} cor={5} />
@@ -541,11 +457,50 @@ export function Campanhas() {
     corpo = (
       <>
         <h1 className="ap-h1" tabIndex={-1}>Minhas campanhas</h1>
-        <div className="ms-cartao">
-          <Vazio icone="dado" titulo="Sua mesa ainda não tem campanhas" texto="Crie a primeira campanha — só o nome basta. O resto já vem posto: D&D 5e 2024, ativo, você como mestre.">
-            <button type="button" className="ms-btn ms-btn--primario ms-btn--48" onClick={() => { setErroForm(''); setDlg(true) }}>Criar campanha</button>
-            <Link className="ms-btn ms-btn--secundario ms-btn--48" to="/campanhas/importar">Importar campanha</Link>
-          </Vazio>
+        <div className="ms-cartao ln-caminhos">
+          <h2 className="ap-h2-tela">Nenhuma campanha ainda</h2>
+          <p className="ap-p">Você ainda não está em nenhuma mesa. Peça um convite ao seu mestre ou crie a sua.</p>
+          <div className="ln-caminho">
+            <h3 className="ap-h3">Criar a sua mesa</h3>
+            <ol className="ficha-lista-txt">
+              <li>Dê um nome à campanha.</li>
+              <li>Convide os jogadores pelo e-mail.</li>
+              <li>Abra a Mesa e role o primeiro d20.</li>
+            </ol>
+            <p className="ap-nota">Você vira mestre da campanha que criar — e continua podendo jogar em outras.</p>
+            <button type="button" className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco" onClick={() => { setErroForm(''); setDlg(true) }}>Criar minha primeira campanha</button>
+          </div>
+          <div className="ln-caminho">
+            <h3 className="ap-h3">Entrar por convite</h3>
+            <p className="ap-p">O convite chega no seu e-mail, com um link para a mesa.</p>
+            <button type="button" ref={abrirRef} className="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" aria-expanded={colarAberto ? 'true' : 'false'} aria-controls="convite-colar" onClick={() => { setColarAberto((v) => !v); setErroLink('') }}>Tenho um convite</button>
+            {colarAberto ? (
+              <form id="convite-colar" className="ln-colar" onSubmit={abrirConvite} onKeyDown={aoTeclaColar} noValidate>
+                <CampoTexto rotulo="Cole o link do convite" erro={erroLink} dica="Pode colar o endereço inteiro ou só a parte que começa em /convite/.">
+                  {(p) => (
+                    <input
+                      {...p}
+                      ref={colarRef}
+                      className="ms-campo__entrada"
+                      name="linkConvite"
+                      type="url"
+                      inputMode="url"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      maxLength={500}
+                      placeholder="https://mestral-rpg.com.br/convite/…"
+                      value={linkColado}
+                      onChange={(e) => setLinkColado(e.target.value)}
+                    />
+                  )}
+                </CampoTexto>
+                <button type="submit" className="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco">Abrir convite</button>
+                <p className="ap-note">Ainda não recebeu? Peça a quem te convidou para reenviar o convite.</p>
+              </form>
+            ) : null}
+          </div>
+          <p className="ap-nota">Já tem um arquivo do Mestral? <Link to="/campanhas/importar">Importar campanha</Link></p>
         </div>
       </>
     )
@@ -573,6 +528,13 @@ export function Campanhas() {
             </li>
           ))}
         </ul>
+        {!temGm ? (
+          <div className="ms-cartao ln-caminho">
+            <h2 className="ap-h3">Nenhuma campanha sua ainda</h2>
+            <p className="ap-p">Peça um convite ao seu mestre ou crie a sua.</p>
+            <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={() => { setErroForm(''); setDlg(true) }}>Criar campanha</button>
+          </div>
+        ) : null}
       </>
     )
   }
@@ -586,14 +548,18 @@ export function Campanhas() {
             <Avatar nome={u.name} cor={5} />
             <div><b>{u.name}</b><span>{u.email}</span></div>
           </div>
-          <button type="button" className="ms-btn ms-btn--secundario" onClick={sair}><Icon n="sair" s={18} />Sair</button>
+          <div className="conta-card__acoes">
+            <Link className="ms-btn ms-btn--secundario" to="/conta" aria-label="Sua conta">Sua conta</Link>
+            <button type="button" className="ms-btn ms-btn--secundario" onClick={sair}><Icon n="sair" s={18} />Sair</button>
+          </div>
         </div>
       ) : null}
-      <p className="ap-nota">Sair é o único lugar de sair da conta. <Link to="/licenca">Licença e créditos</Link>.</p>
+      {erroSair ? <AlertaAuth tipo="erro" titulo="Não foi possível sair" texto={erroSair} foco={false} /> : null}
+      <p className="ap-nota">Sua conta e seus dados ficam em <Link to="/conta">Sua conta</Link>. <Link to="/licenca">Licença e créditos</Link>.</p>
 
       <Dialogo aberto={dlg} titulo="Criar campanha" onFechar={() => setDlg(false)}>
         <form className="form-col" onSubmit={criar} noValidate>
-          <p className="ms-dialogo__texto">Só o nome basta. A campanha nasce D&amp;D 5e 2024, ativa, com você como <b>mestre</b>.</p>
+          <p className="ms-dialogo__texto">Só o nome basta. A campanha nasce D&amp;D 5e 2024, ativa, com você como <b>mestre dela</b>.</p>
           {erroForm ? <div className="ms-alerta" role="alert"><Icon n="alerta" s={20} /><div className="ms-alerta__corpo"><p className="ms-alerta__titulo">Não foi possível criar</p><p className="ms-alerta__texto">{erroForm}</p></div></div> : null}
           <Campo rotulo="Nome da campanha">
             <input className="ms-campo__entrada" name="nome" maxLength={120} value={nome} onChange={(e) => setNome(e.target.value)} required autoFocus />

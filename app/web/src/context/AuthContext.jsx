@@ -1,24 +1,32 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { api, get, limparCacheLocal, guardarSessaoLocal, lerSessaoLocal, limparSessaoLocal } from '../api.js'
-import { limparFila, limparFilaLegada } from '../outbox.js'
+import { limparFila, limparFilaLegada, lerFila } from '../outbox.js'
 import { limparAjudaLocal } from '../help.js'
 import { limparCachesSW } from '../pwa.js'
 import { useToast } from '../components/ui.jsx'
 
 const AuthCtx = createContext(null)
+const SEM_PROVEDORES = Object.freeze({ google: false, email: false })
 
 function navOnline() {
   return typeof navigator === 'undefined' || navigator.onLine !== false
 }
 
+function provedores(st) {
+  const p = st && st.providers
+  return {
+    google: !!(p && p.google),
+    email: !!(p && p.email),
+  }
+}
+
 export function AuthProvider({ children }) {
-  const [estado, setEstado] = useState({ carregando: true, setupRequired: false, user: null, campanhas: [], erro: null, offlineBoot: false })
+  const [estado, setEstado] = useState({ carregando: true, setupRequired: false, user: null, campanhas: [], erro: null, offlineBoot: false, providers: SEM_PROVEDORES })
   const [online, setOnline] = useState(navOnline)
   const ref = useRef(estado)
   ref.current = estado
-  const toast = useToast()
 
-  /* Limpeza local de sessão (logout explícito e expiração/401 — S-07/B6):
+  /* Limpeza local de sessão (logout explícito, exclusão da própria conta e expiração/401 — S-07/B6):
      cache de leitura do usuário, snapshot de sessão, fila offline, ajuda, fila legada global e caches do SW. */
   const limparLocal = useCallback((uid) => {
     try { limparCacheLocal(uid) } catch { /* ignora */ }
@@ -57,21 +65,22 @@ export function AuthProvider({ children }) {
           if (err.status !== 401) throw err
         }
       }
+      const providers = provedores(st)
       guardarSessaoLocal({ setupRequired: !!st.setupRequired, user, campanhas })
-      setEstado({ carregando: false, setupRequired: !!st.setupRequired, user, campanhas, erro: null, offlineBoot: false })
+      setEstado({ carregando: false, setupRequired: !!st.setupRequired, user, campanhas, erro: null, offlineBoot: false, providers })
     } catch (err) {
       /* BETA-J5-02: erro de rede no boot NÃO é «mesa não configurada». Sem rede, reabre a
          última sessão conhecida deste aparelho (a mesa lê o cache e avisa que está offline). */
       if (err && err.offline) {
         const salvo = lerSessaoLocal()
         if (salvo) {
-          setEstado({ carregando: false, setupRequired: !salvo.user && !!salvo.setupRequired, user: salvo.user || null, campanhas: salvo.campanhas || [], erro: err, offlineBoot: true })
+          setEstado((s) => ({ ...s, carregando: false, setupRequired: !salvo.user && !!salvo.setupRequired, user: salvo.user || null, campanhas: salvo.campanhas || [], erro: err, offlineBoot: true }))
           return
         }
-        setEstado({ carregando: false, setupRequired: false, user: null, campanhas: [], erro: err, offlineBoot: true })
+        setEstado((s) => ({ ...s, carregando: false, setupRequired: false, user: null, campanhas: [], erro: err, offlineBoot: true }))
         return
       }
-      setEstado({ carregando: false, setupRequired: false, user: null, campanhas: [], erro: err, offlineBoot: false })
+      setEstado((s) => ({ ...s, carregando: false, setupRequired: false, user: null, campanhas: [], erro: err, offlineBoot: false }))
     }
   }, [])
 
@@ -97,39 +106,55 @@ export function AuthProvider({ children }) {
       const campanhas = data.campaigns || []
       guardarSessaoLocal({ setupRequired: false, user, campanhas })
       setEstado((s) => ({ ...s, campanhas }))
-    } catch { /* o guard leva para /campanhas */ }
+      return campanhas
+    } catch { return [] }
   }, [])
 
-  // sessão expirada (401 em qualquer chamada): limpa o aparelho e volta para /entrar lembrando de onde estava
+  /* Sessão expirada (401 em qualquer chamada — contrato-auth §4): sem toast; conta a fila antes de
+     limpar o aparelho; volta para /entrar?motivo=sessao&voltar=…&perdidos=N (N 1–99). */
   useEffect(() => {
     const on401 = () => {
       const u = ref.current.user
       if (!u) return
+      let perdidos = 0
+      try { perdidos = lerFila(u.id).length } catch { perdidos = 0 }
       limparLocal(u.id)
       const p = window.location.pathname
       setEstado((s) => ({ ...s, user: null, campanhas: [] }))
-      toast('Sua sessão expirou.', { tipo: 'info' })
       if (p !== '/entrar') {
         const voltar = p + window.location.search
-        window.history.replaceState(null, '', '/entrar?motivo=sessao&voltar=' + encodeURIComponent(voltar))
+        let destino = '/entrar?motivo=sessao&voltar=' + encodeURIComponent(voltar)
+        if (perdidos >= 1 && perdidos <= 99) destino += '&perdidos=' + perdidos
+        window.history.replaceState(null, '', destino)
         window.dispatchEvent(new CustomEvent('mestral:navegar'))
       }
     }
     window.addEventListener('mestral:nao-autorizado', on401)
     return () => window.removeEventListener('mestral:nao-autorizado', on401)
-  }, [limparLocal, toast])
+  }, [limparLocal])
+
   const definirCampanhas = useCallback((campanhas) => {
     const atual = ref.current
     guardarSessaoLocal({ setupRequired: atual.setupRequired, user: atual.user, campanhas })
     setEstado((s) => ({ ...s, campanhas }))
   }, [])
 
+  /* Logout (contrato §4.9): só depois do 204 o cliente limpa sessão/cache/fila. Falha de rede/5xx/429
+     lança para a tela mostrar «Nada mudou. Tente de novo.» — nada é limpo. */
   const sair = useCallback(async () => {
     const uid = ref.current.user?.id
-    try { await api('/api/auth/logout', { method: 'POST', noAuthRedirect: true }) } catch { /* idempotente */ }
+    await api('/api/auth/logout', { method: 'POST', noAuthRedirect: true })
     limparLocal(uid)
     try { limparSessaoLocal() } catch { /* ignora */ }
     setEstado((s) => ({ ...s, user: null, campanhas: [], offlineBoot: false }))
+  }, [limparLocal])
+
+  /* Exclusão da própria conta: o servidor já limpou o cookie; esquece a sessão local sem chamar logout. */
+  const esquecerSessao = useCallback(() => {
+    const uid = ref.current.user?.id
+    limparLocal(uid)
+    try { limparSessaoLocal() } catch { /* ignora */ }
+    setEstado((s) => ({ ...s, setupRequired: false, user: null, campanhas: [], erro: null, offlineBoot: false }))
   }, [limparLocal])
 
   const valor = useMemo(() => ({
@@ -137,11 +162,12 @@ export function AuthProvider({ children }) {
     online,
     entrar,
     sair,
+    esquecerSessao,
     definirCampanhas,
     carregarCampanhas,
     recarregar: iniciar,
     definirUsuario: (user) => setEstado((s) => ({ ...s, user })),
-  }), [estado, online, entrar, sair, definirCampanhas, carregarCampanhas, iniciar])
+  }), [estado, online, entrar, sair, esquecerSessao, definirCampanhas, carregarCampanhas, iniciar])
 
   return <AuthCtx.Provider value={valor}>{children}</AuthCtx.Provider>
 }

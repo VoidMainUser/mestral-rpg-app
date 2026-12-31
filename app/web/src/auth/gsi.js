@@ -1,0 +1,78 @@
+/* GIS oficial do Google — carregado SOB DEMANDA e só nas telas de entrada
+   (ADR-0016; CSP do servidor permite https://accounts.google.com/gsi/client).
+   O client_id NÃO é hardcode no bundle: vem do config em runtime
+   (`/config.json` em web/public, copiado para dist — ou window.__MESTRAL_CONFIG__). */
+
+export const GIS_SRC = 'https://accounts.google.com/gsi/client'
+
+let promessa = null
+
+export function gisDisponivel() {
+  return typeof window !== 'undefined' && !!window.google?.accounts?.id
+}
+
+export async function carregarGis({ timeoutMs = 8000 } = {}) {
+  if (gisDisponivel()) return window.google.accounts.id
+  if (typeof document === 'undefined') throw new Error('gis_indisponivel')
+  if (!promessa) {
+    promessa = new Promise((resolve, reject) => {
+      let resolvido = false
+      const falhar = () => {
+        if (resolvido) return
+        resolvido = true
+        promessa = null
+        reject(new Error('gis_indisponivel'))
+      }
+      const script = document.createElement('script')
+      script.src = GIS_SRC
+      script.async = true
+      script.defer = true
+      script.onload = () => {
+        if (resolvido) return
+        const id = window.google?.accounts?.id
+        if (!id) { falhar(); return }
+        resolvido = true
+        resolve(id)
+      }
+      script.onerror = falhar
+      setTimeout(() => { if (!gisDisponivel()) falhar() }, timeoutMs)
+      document.head.appendChild(script)
+    })
+  }
+  return promessa
+}
+
+export async function obterClientIdGoogle() {
+  if (typeof window !== 'undefined') {
+    const injetado = window.__MESTRAL_CONFIG__ && window.__MESTRAL_CONFIG__.googleClientId
+    if (typeof injetado === 'string' && injetado.trim()) return injetado.trim()
+  }
+  try {
+    const res = await fetch('/config.json', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    if (!res || !res.ok) return ''
+    const json = await res.json()
+    const id = json && typeof json.googleClientId === 'string' ? json.googleClientId.trim() : ''
+    return id
+  } catch {
+    return ''
+  }
+}
+
+/* Fluxo completo: carrega o GIS, inicializa com o client_id e abre o prompt.
+   `onCredential(credential)` recebe o ID token (JWT) para POST /api/auth/google. */
+export async function iniciarGoogle({ onCredential }) {
+  const clientId = await obterClientIdGoogle()
+  if (!clientId) throw new Error('gis_sem_client_id')
+  const id = await carregarGis()
+  id.initialize({
+    client_id: clientId,
+    auto_select: false,
+    cancel_on_tap_outside: true,
+    ux_mode: 'popup',
+    callback: (resposta) => {
+      const credencial = resposta && resposta.credential
+      if (typeof credencial === 'string' && credencial.length > 0) onCredential(credencial)
+    },
+  })
+  id.prompt(() => { /* notificação de dispensa: nada a fazer (o usuário segue no formulário) */ })
+}

@@ -29,9 +29,18 @@ export function Ajuda() {
     toast(t === 'claro' ? 'Claro selecionado — vale só neste aparelho.' : 'Escuro selecionado (padrão) — vale só neste aparelho.', { tipo: 'info' })
   }
 
+  const [saindo, setSaindo] = useState(false)
+  const [erroSair, setErroSair] = useState('')
+
   async function sair() {
-    await auth.sair()
-    navegar('/entrar?motivo=saiu')
+    setErroSair(''); setSaindo(true)
+    try {
+      await auth.sair()
+      navegar('/entrar?motivo=saiu')
+    } catch (err) {
+      if (err && err.code === 'too_many_requests') setErroSair('Muitas tentativas. Aguarde ' + (err.retryAfter || 60) + ' s e tente de novo.')
+      else setErroSair('Não foi possível sair agora. Nada mudou. Tente de novo.')
+    } finally { setSaindo(false) }
   }
 
   return (
@@ -108,10 +117,12 @@ export function Ajuda() {
           <h2 className="ap-h3">Conta</h2>
           <p className="ap-p"><b>{auth.user?.name || 'Sua conta'}</b>{auth.user?.email ? ' · ' + auth.user.email : ''}</p>
           <div className="ajuda-acoes">
-            <Link className="ms-btn ms-btn--secundario ms-btn--48" to="/redefinir-senha"><Icon n="chave" s={18} />Trocar senha</Link>
-            <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={sair}><Icon n="sair" s={18} />Sair da conta</button>
+            <Link className="ms-btn ms-btn--secundario ms-btn--48" to="/conta"><Icon n="ficha" s={18} />Sua conta</Link>
+            <Link className="ms-btn ms-btn--secundario ms-btn--48" to="/trocar-senha"><Icon n="chave" s={18} />Trocar senha</Link>
+            <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={sair} disabled={saindo}><Icon n="sair" s={18} />{saindo ? 'Saindo…' : 'Sair da conta'}</button>
           </div>
-          <p className="ap-note">Sair também está em Minhas campanhas (cartão da conta, ao abrir o avatar) — aqui fica ao alcance de um toque em qualquer aba.</p>
+          {erroSair ? <p className="ap-nota" role="alert">{erroSair}</p> : null}
+          <p className="ap-note">Sua conta, a senha e a exclusão da conta ficam em «Sua conta». Sair também está em Minhas campanhas (cartão da conta, ao abrir o avatar).</p>
         </section>
         <section className="ms-cartao ajuda-sec">
           <h2 className="ap-h3">Licença e créditos</h2>

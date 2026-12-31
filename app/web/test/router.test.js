@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { casarRota, checarAcesso, eventosVisiveis, ROTAS } from '../src/router.js'
+import { casarRota, checarAcesso, eventosVisiveis, ROTAS, destinoRaizLogado } from '../src/router.js'
+import { voltarSeguro, destinoPosLogin, textoPerdidos } from '../src/auth/voltar.js'
 
-const ctxGm = { setupRequired: false, user: { id: 'u-gm', name: 'Mestre' }, campanhas: [{ id: 'c1', role: 'gm' }] }
-const ctxPlayer = { setupRequired: false, user: { id: 'u-rafa', name: 'Rafa' }, campanhas: [{ id: 'c1', role: 'player' }] }
+const ctxGm = { setupRequired: false, user: { id: 'u-gm', name: 'Mestre' }, campanhas: [{ id: 'c1', role: 'gm', status: 'active' }] }
+const ctxPlayer = { setupRequired: false, user: { id: 'u-rafa', name: 'Rafa' }, campanhas: [{ id: 'c1', role: 'player', status: 'active' }] }
 const ctxAnon = { setupRequired: false, user: null, campanhas: [] }
 
 function rota(path) {
@@ -10,9 +11,13 @@ function rota(path) {
   return casarRota(u.pathname, u.search)
 }
 
-describe('casarRota — as 36 rotas do protótipo + as 3 públicas de documentos + 404', () => {
+describe('casarRota — rotas do protótipo + auth v2 (landing, conta, setup aposentado)', () => {
   const esperado = [
-    ['/', 'raiz'], ['/primeiro-acesso', 'primeiro-acesso'], ['/entrar', 'entrar'], ['/redefinir-senha', 'redefinir-senha'],
+    ['/', 'raiz'], ['/entrar', 'entrar'], ['/criar-conta', 'criar-conta'], ['/criar-conta/enviado', 'criar-conta-enviado'],
+    ['/esqueci-senha', 'esqueci-senha'], ['/esqueci-senha/enviado', 'esqueci-senha-enviado'],
+    ['/confirmar-email', 'confirmar-email'], ['/redefinir-senha', 'redefinir-senha'], ['/trocar-senha', 'trocar-senha'],
+    ['/conta', 'conta'], ['/conta/definir-senha', 'conta-definir-senha'], ['/conta/excluir', 'conta-excluir'], ['/conta/excluida', 'conta-excluida'],
+    ['/setup', 'setup'], ['/primeiro-acesso', 'primeiro-acesso'],
     ['/convite/abc', 'convite'], ['/convite/abc/aceitar', 'convite-aceitar'], ['/licenca', 'licenca'],
     ['/privacidade', 'privacidade'], ['/termos', 'termos'], ['/documentos', 'documentos'],
     ['/campanhas', 'campanhas'], ['/campanhas/importar', 'importar'],
@@ -29,12 +34,12 @@ describe('casarRota — as 36 rotas do protótipo + as 3 públicas de documentos
     ['/c/c1/campanha', 'campanha-shell'], ['/c/c1/campanha/convites', 'campanha-shell'],
     ['/c/c1/campanha/ajustes', 'campanha-shell'], ['/c/c1/ajuda', 'campanha-shell'],
   ]
-  it('reconhece as 36 rotas + privacidade, termos e documentos', () => {
-    expect(ROTAS.length).toBe(39)
+  it('reconhece todas as rotas listadas', () => {
+    expect(ROTAS.length).toBe(50)
     for (const [path, nome] of esperado) expect(casarRota(new URL(path, 'http://x').pathname).nome, path).toBe(nome)
   })
   it('rota desconhecida cai em 404', () => {
-    for (const p of ['/nao-existe', '/c/x/inexistente', '/convite', '/c/só/dois']) {
+    for (const p of ['/nao-existe', '/c/x/inexistente', '/convite', '/c/só/dois', '/conta/qualquer']) {
       expect(casarRota(new URL(p, 'http://x').pathname).nome, p).toBe('nao-encontrada')
     }
   })
@@ -52,38 +57,52 @@ describe('casarRota — as 36 rotas do protótipo + as 3 públicas de documentos
   })
 })
 
-describe('checarAcesso — guards por papel (nenhum controle do GM visível a jogador)', () => {
-  it('raiz redireciona conforme o estado', () => {
-    expect(checarAcesso(rota('/'), { setupRequired: true, user: null }).para).toBe('/primeiro-acesso')
-    expect(checarAcesso(rota('/'), ctxAnon).para).toBe('/entrar')
-    expect(checarAcesso(rota('/'), ctxGm).para).toBe('/campanhas')
+describe('checarAcesso — landing, auth v2 e guards por papel', () => {
+  it('raiz: deslogado fica na landing; logado vai para Mesa (1 ativa) ou /campanhas', () => {
+    expect(checarAcesso(rota('/'), ctxAnon)).toBeNull()
+    expect(checarAcesso(rota('/'), { setupRequired: true, user: null })).toBeNull()
+    expect(checarAcesso(rota('/'), ctxGm).para).toBe('/c/c1/mesa')
+    expect(destinoRaizLogado([{ id: 'c1', role: 'gm', status: 'archived' }])).toBe('/campanhas')
+    expect(destinoRaizLogado([{ id: 'c1', role: 'gm' }, { id: 'c2', role: 'player' }])).toBe('/campanhas')
+    expect(destinoRaizLogado([])).toBe('/campanhas')
   })
-  it('primeiro acesso fechado depois do setup', () => {
-    const r = checarAcesso(rota('/primeiro-acesso'), ctxGm)
-    expect(r.para).toMatch(/^\/entrar\?motivo=configurada/)
+  it('setup aposentado: /setup e /primeiro-acesso redirecionam', () => {
+    expect(checarAcesso(rota('/setup'), { setupRequired: true, user: null }).para).toBe('/criar-conta')
+    expect(checarAcesso(rota('/primeiro-acesso'), { setupRequired: true, user: null }).para).toBe('/criar-conta')
+    expect(checarAcesso(rota('/setup'), ctxGm).para).toBe('/entrar')
+    expect(checarAcesso(rota('/primeiro-acesso'), ctxGm).para).toBe('/entrar')
   })
   it('rotas públicas não pedem sessão', () => {
-    for (const p of ['/entrar', '/redefinir-senha', '/licenca', '/privacidade', '/termos', '/documentos', '/convite/tok', '/convite/tok/aceitar']) {
+    for (const p of ['/entrar', '/criar-conta', '/criar-conta/enviado', '/esqueci-senha', '/esqueci-senha/enviado', '/redefinir-senha', '/confirmar-email', '/conta/excluida', '/licenca', '/privacidade', '/termos', '/documentos', '/convite/tok', '/convite/tok/aceitar']) {
       expect(checarAcesso(rota(p), ctxAnon), p).toBeNull()
     }
   })
+  it('com sessão, telas só-anônimas vão para campanhas (ou voltar seguro)', () => {
+    for (const p of ['/entrar', '/criar-conta', '/esqueci-senha', '/redefinir-senha', '/confirmar-email', '/criar-conta/enviado']) {
+      expect(checarAcesso(rota(p), ctxGm).para, p).toBe('/campanhas')
+    }
+    expect(checarAcesso(rota('/entrar?voltar=%2Fconvite%2Ftok'), ctxGm).para).toBe('/convite/tok')
+    expect(checarAcesso(rota('/entrar?voltar=%2F%2Fevil.com'), ctxGm).para).toBe('/campanhas')
+  })
   it('visitante sem sessão em rota interna volta para /entrar com voltar=', () => {
-    const r = checarAcesso(rota('/c/c1/mesa'), ctxAnon)
-    expect(r.para).toBe('/entrar?voltar=' + encodeURIComponent('/c/c1/mesa'))
+    expect(checarAcesso(rota('/c/c1/mesa'), ctxAnon).para).toBe('/entrar?voltar=' + encodeURIComponent('/c/c1/mesa'))
+    expect(checarAcesso(rota('/conta'), ctxAnon).para).toBe('/entrar?voltar=' + encodeURIComponent('/conta'))
+    expect(checarAcesso(rota('/conta/excluir'), ctxAnon).para).toBe('/entrar?voltar=' + encodeURIComponent('/conta/excluir'))
+    expect(checarAcesso(rota('/trocar-senha'), ctxAnon).para).toBe('/entrar?voltar=' + encodeURIComponent('/trocar-senha'))
   })
   it('não-membro cai em /campanhas', () => {
-    const r = checarAcesso(rota('/c/c2/mesa'), ctxPlayer)
-    expect(r.para).toBe('/campanhas')
+    expect(checarAcesso(rota('/c/c2/mesa'), ctxPlayer).para).toBe('/campanhas')
   })
-  it('jogador não acessa rotas do mestre', () => {
-    for (const p of ['/c/c1/campanha', '/c/c1/campanha/convites', '/c/c1/campanha/ajustes', '/c/c1/biblioteca/minha', '/c/c1/biblioteca/minha/novo', '/c/c1/caderno/notas/nova', '/c/c1/caderno/sessoes/nova', '/c/c1/caderno/sessoes/s1/editar', '/c/c1/combate/iniciar']) {
+  it('jogador acessa Membros (/c/:id/campanha) mas não convites/ajustes', () => {
+    expect(checarAcesso(rota('/c/c1/campanha'), ctxPlayer)).toBeNull()
+    for (const p of ['/c/c1/campanha/convites', '/c/c1/campanha/ajustes', '/c/c1/biblioteca/minha', '/c/c1/biblioteca/minha/novo', '/c/c1/caderno/notas/nova', '/c/c1/caderno/sessoes/nova', '/c/c1/caderno/sessoes/s1/editar', '/c/c1/combate/iniciar']) {
       const r = checarAcesso(rota(p), ctxPlayer)
       expect(r && r.para, p).toBe('/c/c1/mesa')
       expect(r.aviso.titulo).toBe('Só o mestre da mesa faz isso.')
     }
   })
-  it('jogador acessa mesa, ficha, combate, caderno, biblioteca e ajuda', () => {
-    for (const p of ['/c/c1/mesa', '/c/c1/ficha', '/c/c1/ficha/f1', '/c/c1/combate', '/c/c1/caderno', '/c/c1/caderno/notas/n1', '/c/c1/caderno/sessoes/s1', '/c/c1/biblioteca', '/c/c1/biblioteca/npcs-da-mesa', '/c/c1/ajuda']) {
+  it('jogador acessa mesa, ficha, combate, caderno, biblioteca, ajuda e sua conta', () => {
+    for (const p of ['/c/c1/mesa', '/c/c1/ficha', '/c/c1/ficha/f1', '/c/c1/combate', '/c/c1/caderno', '/c/c1/caderno/notas/n1', '/c/c1/caderno/sessoes/s1', '/c/c1/biblioteca', '/c/c1/biblioteca/npcs-da-mesa', '/c/c1/ajuda', '/conta', '/conta/excluir']) {
       expect(checarAcesso(rota(p), ctxPlayer), p).toBeNull()
     }
   })
@@ -91,6 +110,27 @@ describe('checarAcesso — guards por papel (nenhum controle do GM visível a jo
     for (const p of ['/c/c1/campanha', '/c/c1/campanha/convites', '/c/c1/campanha/ajustes', '/c/c1/biblioteca/minha', '/c/c1/caderno/notas/nova', '/c/c1/combate/iniciar']) {
       expect(checarAcesso(rota(p), ctxGm), p).toBeNull()
     }
+  })
+})
+
+describe('voltar seguro (contrato-auth §4.3) e perdidos', () => {
+  it('aceita caminho interno válido e recusa o resto', () => {
+    for (const ok of ['/c/c1/mesa', '/convite/abc', '/conta?x=1', '/campanhas']) expect(voltarSeguro(ok), ok).toBe(ok)
+    for (const bad of ['//evil.com', 'https://evil.com', '/api/auth/me', '/entrar', '/criar-conta', '/criar-conta/enviado', '/esqueci-senha', '/redefinir-senha', '/confirmar-email', '/conta/excluida', '/setup', '/primeiro-acesso', '/', '', null, 42, '/' + 'a'.repeat(520), '/x y']) {
+      expect(voltarSeguro(bad), String(bad)).toBeNull()
+    }
+  })
+  it('destino pós-login usa /campanhas quando não há voltar válido', () => {
+    expect(destinoPosLogin('/c/c1/mesa')).toBe('/c/c1/mesa')
+    expect(destinoPosLogin('//evil')).toBe('/campanhas')
+    expect(destinoPosLogin(undefined)).toBe('/campanhas')
+  })
+  it('perdidos 1–99 vira texto; fora disso some', () => {
+    expect(textoPerdidos(1)).toBe('Você tinha 1 item ainda não enviado — ele não foi entregue.')
+    expect(textoPerdidos('2')).toBe('Você tinha 2 itens ainda não enviados — eles não foram entregues.')
+    expect(textoPerdidos(0)).toBeNull()
+    expect(textoPerdidos(100)).toBeNull()
+    expect(textoPerdidos('abc')).toBeNull()
   })
 })
 
@@ -103,11 +143,9 @@ describe('eventosVisiveis — audiência do feed no cliente (espelha o servidor)
     { id: 5, type: 'death_save', visibility: 'public', actor: { id: 'u-gm' }, payload: {} },
   ]
   it('jogador não vê rolagem privada nem sussurro alheio', () => {
-    const v = eventosVisiveis(eventos, { user: { id: 'u-rafa' }, role: 'player' }).map((e) => e.id)
-    expect(v).toEqual([1, 3, 5])
+    expect(eventosVisiveis(eventos, { user: { id: 'u-rafa' }, role: 'player' }).map((e) => e.id)).toEqual([1, 3, 5])
   })
   it('mestre vê rolagem privada e sussurros em que participa (não o de outro par)', () => {
-    const v = eventosVisiveis(eventos, { user: { id: 'u-gm' }, role: 'gm' }).map((e) => e.id)
-    expect(v).toEqual([1, 2, 3, 4, 5])
+    expect(eventosVisiveis(eventos, { user: { id: 'u-gm' }, role: 'gm' }).map((e) => e.id)).toEqual([1, 2, 3, 4, 5])
   })
 })
