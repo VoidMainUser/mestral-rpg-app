@@ -126,7 +126,11 @@ const API_SECURITY_HEADERS = Object.freeze({
     // FIX-S/SA-05: `style-src` inclui `https://accounts.google.com/gsi/style`
     // (CSS do One Tap/prompt do GIS) e `form-action 'self'` fecha POST de
     // formulário para outro destino.
-    "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+    // U9 (smoke em prod, 31/12/2026): ao abrir o prompt o próprio GIS injeta um
+    // <style> inline e o Chromium bloqueava por CSP (hash reportado pelo
+    // console). O hash abaixo libera SÓ esse bloco (sem `unsafe-inline`);
+    // se o Google mudar o CSS do GIS, volta a ser bloqueado (reextrair o hash).
+    "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style 'sha256-88QphsXJQwxKP9xXR175ZSMzpaq6Swzj9u3QQ+G2Wig='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
   'strict-transport-security': 'max-age=31536000; includeSubDomains',
 })
 

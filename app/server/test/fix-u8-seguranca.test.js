@@ -859,4 +859,17 @@ describe('U9 · login 5/min por ip+e-mail e override do harness e2e', () => {
       await ctx.cleanup()
     }
   })
+
+  it('CSP libera o <style> inline que o GIS injeta ao abrir o prompt (hash do smoke de prod) e mantém unsafe-inline fora', async () => {
+    const ctx = await createTestContext({ env: MAIL_ENV })
+    try {
+      const health = await call(ctx, 'GET', '/api/health')
+      const csp = health.headers['content-security-policy']
+      expect(csp).toContain("style-src 'self' https://accounts.google.com/gsi/style 'sha256-")
+      expect(csp).not.toContain('unsafe-inline')
+      expect(csp).not.toContain('unsafe-eval')
+    } finally {
+      await ctx.cleanup()
+    }
+  })
 })
