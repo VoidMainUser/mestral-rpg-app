@@ -408,7 +408,7 @@ Notas de implementação:
 
 - Backup/restore inalterados (`npm run backup` / `restore.mjs`; `modelo-dados.md` §7): `users`, `campaigns`, `schema_migrations` continuam sendo as tabelas validadas.
 - **Rollback de código não reverte a 014:** a imagem anterior (pré-auth v2) rodaria contra `users` com `password_hash` nullable e `notes.created_by` nullable — o código antigo insere valores preenchidos e continua funcionando, mas `invites` com colunas novas e `POST …/invites` antigo (sem `email`) criariam convites `legacy_link_only` (aceitáveis). Não há garantia de compatibilidade total de UI — registrar no runbook (`docs/operacao/runbook.md` §3 já alerta «rollback não reverte migrações»).
-- `schemaVersion` do `/api/health` passa a reportar **14** (lido de `schema_migrations`).
+- `schemaVersion` do `/api/health` reporta o **nome da última migração** (`"014-auth-v2.sql"`, lido de `schema_migrations` — formato já existente do health; emenda FIX-B/REV10-07 ao «14» antes escrito aqui).
 
 ---
 

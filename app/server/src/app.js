@@ -177,7 +177,7 @@ function etagMatches(header, etag) {
   })
 }
 
-export async function buildApp({ db, config, logger = false, rng, mailer, googleVerifier } = {}) {
+export async function buildApp({ db, config, logger = false, rng, mailer, googleVerifier, clock } = {}) {
   if (!db) throw new Error('buildApp requer db')
   if (!config) throw new Error('buildApp requer config')
 
@@ -368,6 +368,7 @@ export async function buildApp({ db, config, logger = false, rng, mailer, google
     db,
     config,
     rng,
+    clock,
     logger: log,
     mailer: activeMailer,
     googleVerifier: activeGoogleVerifier,

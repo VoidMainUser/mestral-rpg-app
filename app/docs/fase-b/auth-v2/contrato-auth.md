@@ -50,7 +50,7 @@
 
 ### 1.2 Rate limit × cooldown de e-mail
 
-O cooldown de 60 s por e-mail é **estado de negócio** (não é só rate limit em memória): para `invites` está persistido em `invites.resend_available_at` e sobrevive a F5/restart; para `register`/`forgot` é **derivado de `auth_tokens.created_at`** (último token emitido para o usuário/e-mail nos últimos 60 s → `429` com `Retry-After` = restante). Assim o cooldown não depende do processo.
+O cooldown de 60 s por e-mail é **uniforme** — vale igualmente para e-mail com conta e sem conta (nunca é oráculo de existência). Em `register`, `register/resend` e `forgot-password` ele é um **bucket em memória com chave `sha256(emailNormalizado)`** (1 pedido por e-mail a cada 60 s → `429` com `Retry-After` = segundos restantes), consumido antes da transação nos dois lados (exista ou não a conta); `auth_tokens.created_at` fica como **reforço** para contas com token recente (nunca como fonte única — sozinho só existiria para quem tem conta). Para `invites` o cooldown continua persistido em `invites.resend_available_at` (sobrevive a F5/restart). O bucket em memória morre no restart (aceito; o teto por IP cobre a rajada — §1.1). *(Emenda FIX-B/REV10-01: antes o cooldown só existia para contas com token e o trabalho computacional só era pago no caminho sem conta.)*
 
 ---
 
@@ -261,7 +261,7 @@ O cooldown de 60 s por e-mail é **estado de negócio** (não é só rate limit 
   - `hasPassword=true` → `password` obrigatória; ausente ou errada → **`401 invalid_credentials`** (o `confirm` errado é `400 invalid_input`);
   - `hasPassword=false` → `email` obrigatório; comparado `trim().toLowerCase()` com o e-mail da conta → diferente/ausente → **`401 email_mismatch`**; **sem** ida ao Google.
 - **Regras (transação `IMMEDIATE`):**
-  1. relê memberships e contagens; toda mesa `gm` com `memberCount > 1` exige entrada em `transfers` → senão **`409 transfer_required`**; cada alvo precisa ser `player` daquela mesa → senão **`409 transfer_invalid`**; se o conjunto mudou em relação ao que o `transfers` cobre (ex.: mesa `gm` única ganhou membro) → **`409 membership_changed`**;
+  1. relê memberships e contagens; toda mesa `gm` com `memberCount > 1` exige entrada em `transfers` → senão **`409 transfer_required`**; cada alvo precisa ser `player` daquela mesa → senão **`409 transfer_invalid`**; se o conjunto mudou em relação ao que o `transfers` cobre (ex.: mesa `gm` única ganhou membro) → **`409 membership_changed`** (na prática o servidor devolve `transfer_required` quando uma mesa `gm` passou a ter >1 membro e não veio em `transfers`, e `membership_changed` quando veio chave que não é mais `gm` multi; os dois levam à mesma ação de UI — ver `implementacao-backend.md §6`);
   2. mesas `gm` com `memberCount > 1`: alvo → `gm`; apaga a membership do chamador; a mesa **fica** (autoria anonimizada pelas FKs `SET NULL` da 014);
   3. mesas `gm` com `memberCount = 1`: coleta `uploads.storage_path` da campanha e apaga a campanha (cascata de `DELETE /campaigns`);
   4. mesas em que é `player`: apaga `events` com `actor_user_id = usuário`; apaga `rolls` dele; em **todas** as campanhas apaga sussurros (`visibility='whisper'`) com `actor_user_id` **ou** `recipient_user_id` = usuário;

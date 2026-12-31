@@ -91,7 +91,14 @@ describe('auth v2 — provedores, schemas estritos e indisponibilidade', () => {
 
 describe('auth v2 — cadastro, ativação, recuperação de senha e sessões', () => {
   it('register → verify-email → login; duplicados uniformes; forgot uniforme; reset revoga sessões', async () => {
-    const ctx = await createTestContext({ env: MAIL_ENV })
+    // Relógio injetado: só o bucket de cooldown por e-mail o usa. Avançar
+    // 61 s simula o fim do cooldown de 60 s (além de envelhecer o token no
+    // banco, que é o reforço lido de auth_tokens.created_at).
+    const clock = { now: Date.now() }
+    const ctx = await createTestContext({ env: MAIL_ENV, clock: () => clock.now })
+    const passEmailCooldown = () => {
+      clock.now += 61000
+    }
     try {
       // 1) cadastro feliz → 202 uniforme, conta pendente, token só como hash
       const reg = await call(ctx, 'POST', '/api/auth/register', {
@@ -174,6 +181,7 @@ describe('auth v2 — cadastro, ativação, recuperação de senha e sessões', 
       ctx.db
         .prepare("UPDATE auth_tokens SET created_at = '2020-01-01T00:00:00.000Z' WHERE user_id = ?")
         .run(ana.id)
+      passEmailCooldown()
       const mailsBefore = outbox(ctx.app).length
       const dupVerified = await call(ctx, 'POST', '/api/auth/register', {
         name: 'Outra',
@@ -217,6 +225,7 @@ describe('auth v2 — cadastro, ativação, recuperação de senha e sessões', 
       ctx.db
         .prepare("UPDATE auth_tokens SET created_at = '2020-01-01T00:00:00.000Z' WHERE user_id = ?")
         .run(bruno.id)
+      passEmailCooldown()
       const regB2 = await call(ctx, 'POST', '/api/auth/register', {
         name: 'Bruno 2',
         email: 'bruno@exemplo.com',
@@ -257,6 +266,7 @@ describe('auth v2 — cadastro, ativação, recuperação de senha e sessões', 
       ctx.db
         .prepare("UPDATE auth_tokens SET created_at = '2020-01-01T00:00:00.000Z' WHERE user_id = ?")
         .run(ana.id)
+      passEmailCooldown()
       const forgot = await call(ctx, 'POST', '/api/auth/forgot-password', { email: 'ana@exemplo.com' })
       expect(forgot.statusCode).toBe(202)
       expect(forgot.json()).toEqual({ status: 'link_sent' })
@@ -337,6 +347,7 @@ describe('auth v2 — cadastro, ativação, recuperação de senha e sessões', 
       ctx.db
         .prepare("UPDATE auth_tokens SET created_at = '2020-01-01T00:00:00.000Z' WHERE user_id = ?")
         .run(ana.id)
+      passEmailCooldown()
       await call(ctx, 'POST', '/api/auth/forgot-password', { email: 'ana@exemplo.com' })
       await flushMails()
       const expiredToken = extractToken(lastMailTo(ctx.app, 'ana@exemplo.com'))
@@ -364,6 +375,7 @@ describe('auth v2 — cadastro, ativação, recuperação de senha e sessões', 
       ctx.db
         .prepare("UPDATE auth_tokens SET created_at = '2020-01-01T00:00:00.000Z' WHERE user_id = ?")
         .run(carla.id)
+      passEmailCooldown()
       const forgotPending = await call(ctx, 'POST', '/api/auth/forgot-password', {
         email: 'carla@exemplo.com',
       })
@@ -690,6 +702,231 @@ describe('auth v2 — Google (GIS), set-password e DTO estendido', () => {
         remoteAddress: '10.0.0.88',
       })
       expect(otherIp.statusCode).toBe(401)
+    } finally {
+      await ctx.cleanup()
+    }
+  })
+
+  it('REV10-03: 2º vínculo Google no mesmo e-mail → 401 google_token_invalid + auditoria link_conflict (nunca 500)', async () => {
+    const logged = []
+    const logger = {
+      info: (fields, message) => logged.push({ fields, message }),
+      warn: (fields, message) => logged.push({ fields, message }),
+      error: (fields, message) => logged.push({ fields, message }),
+      debug: () => {},
+    }
+    const verifier = makeVerifier()
+    const ctx = await createTestContext({
+      env: { ...MAIL_ENV, GOOGLE_CLIENT_ID, AUTH_RATE_LIMIT_PER_IP: '1000' },
+      googleVerifier: verifier,
+      logger,
+    })
+    try {
+      const ana = await createUser(ctx.db, {
+        email: 'ana@exemplo.com',
+        name: 'Ana',
+        password: 'senha-ana-12345',
+      })
+      const credential = 'z'.repeat(120)
+
+      // 1º vínculo Google no e-mail da conta existente → 200 linked
+      verifier.state.result = {
+        ok: true,
+        payload: { sub: 'google-A', email: 'ana@exemplo.com', email_verified: true, name: 'Ana' },
+      }
+      const linked = await call(ctx, 'POST', '/api/auth/google', { credential })
+      expect(linked.statusCode).toBe(200)
+      expect(linked.json()).toMatchObject({ created: false, linked: true })
+      const identitiesAfterFirst = ctx.db
+        .prepare('SELECT provider_sub AS sub FROM user_identities WHERE user_id = ?')
+        .all(ana.id)
+      expect(identitiesAfterFirst).toEqual([{ sub: 'google-A' }])
+
+      // 2º vínculo (outra conta Google, mesmo e-mail) → UNIQUE(user_id, provider)
+      verifier.state.result = {
+        ok: true,
+        payload: { sub: 'google-B', email: 'ana@exemplo.com', email_verified: true, name: 'Ana' },
+      }
+      const conflict = await call(ctx, 'POST', '/api/auth/google', { credential })
+      expect(conflict.statusCode).toBe(401)
+      expect(conflict.json()).toEqual({ error: 'google_token_invalid' })
+      expect(conflict.headers['set-cookie']).toBeUndefined()
+      // nada mudou: uma identidade só, usuário intacto
+      expect(
+        ctx.db.prepare('SELECT provider_sub AS sub FROM user_identities WHERE user_id = ?').all(ana.id),
+      ).toEqual([{ sub: 'google-A' }])
+      expect(ctx.db.prepare('SELECT COUNT(*) AS n FROM users').get().n).toBe(1)
+      // auditoria: auth.google outcome:link_conflict (sem e-mail/segredo no log)
+      const conflictEvent = logged.find(
+        (entry) => entry.fields?.event === 'auth.google' && entry.fields?.outcome === 'link_conflict',
+      )
+      expect(conflictEvent).toBeTruthy()
+      expect(JSON.stringify(logged)).not.toContain('ana@exemplo.com')
+      // senha antiga continua valendo
+      expect(
+        (
+          await call(ctx, 'POST', '/api/auth/login', {
+            email: 'ana@exemplo.com',
+            password: 'senha-ana-12345',
+          })
+        ).statusCode,
+      ).toBe(200)
+    } finally {
+      await ctx.cleanup()
+    }
+  })
+})
+
+describe('auth v2 — REV10-01: forgot-password uniforme (existente × inexistente)', () => {
+  it('mesmo status, mesmo Retry-After e mesmo custo (Argon2id) nos dois lados', async () => {
+    const clock = { now: Date.now() }
+    const ctx = await createTestContext({
+      env: MAIL_ENV,
+      clock: () => clock.now,
+    })
+    let ipSeq = 0
+    const forgot = (email) =>
+      call(ctx, 'POST', '/api/auth/forgot-password', { email }, { remoteAddress: `10.77.0.${++ipSeq}` })
+    try {
+      const ana = await createUser(ctx.db, {
+        email: 'existe@exemplo.com',
+        name: 'Existe',
+        password: 'senha-existe-123',
+      })
+
+      // 1) 1º POST em cada lado → 202 idêntico
+      const existing1 = await forgot('existe@exemplo.com')
+      const unknown1 = await forgot('sem-conta@exemplo.com')
+      expect(existing1.statusCode).toBe(202)
+      expect(unknown1.statusCode).toBe(202)
+      expect(existing1.json()).toEqual({ status: 'link_sent' })
+      expect(unknown1.json()).toEqual({ status: 'link_sent' })
+      await flushMails()
+      expect(lastMailTo(ctx.app, 'existe@exemplo.com').template).toBe('password_reset')
+      expect(lastMailTo(ctx.app, 'sem-conta@exemplo.com')).toBeNull()
+
+      // 2) 2º POST em <60 s → 429 nos DOIS lados, mesmo Retry-After
+      clock.now += 500
+      const existing2 = await forgot('existe@exemplo.com')
+      const unknown2 = await forgot('sem-conta@exemplo.com')
+      expect(existing2.statusCode).toBe(429)
+      expect(unknown2.statusCode).toBe(429)
+      expect(existing2.json()).toEqual({ error: 'too_many_requests' })
+      expect(unknown2.json()).toEqual({ error: 'too_many_requests' })
+      expect(existing2.headers['retry-after']).toBe(unknown2.headers['retry-after'])
+      expect(existing2.headers['retry-after']).toBe('60')
+
+      // 3) passado o cooldown (61 s + token envelhecido no banco) → 202 de novo nos dois
+      clock.now += 61000
+      ctx.db
+        .prepare("UPDATE auth_tokens SET created_at = '2020-01-01T00:00:00.000Z' WHERE user_id = ?")
+        .run(ana.id)
+      expect((await forgot('existe@exemplo.com')).statusCode).toBe(202)
+      expect((await forgot('sem-conta@exemplo.com')).statusCode).toBe(202)
+
+      // 4) custo: Argon2id dummy é pago nos DOIS caminhos (não só no sem-conta).
+      //    Antes: conta existente ~1–2 ms × inexistente ~13–15 ms. Agora ambos
+      //    pagam o mesmo verify (mediana de 5 amostras com e-mails frescos —
+      //    o bucket é 1 por e-mail a cada 60 s).
+      const measure = async (email) => {
+        const startedAt = performance.now()
+        const res = await forgot(email)
+        const elapsed = performance.now() - startedAt
+        expect(res.statusCode, email).toBe(202)
+        return elapsed
+      }
+      const existingTimes = []
+      const unknownTimes = []
+      for (let i = 0; i < 5; i += 1) {
+        await createUser(ctx.db, {
+          email: `custo-existe-${i}@exemplo.com`,
+          name: `Existe ${i}`,
+          password: 'senha-existe-123',
+        })
+        existingTimes.push(await measure(`custo-existe-${i}@exemplo.com`))
+        unknownTimes.push(await measure(`custo-sem-conta-${i}@exemplo.com`))
+      }
+      const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
+      const existingMedian = median(existingTimes)
+      const unknownMedian = median(unknownTimes)
+      expect(existingMedian).toBeGreaterThanOrEqual(5)
+      expect(unknownMedian).toBeGreaterThanOrEqual(5)
+      const ratio =
+        Math.max(existingMedian, unknownMedian) / Math.min(existingMedian, unknownMedian)
+      expect(ratio).toBeLessThan(3)
+    } finally {
+      await ctx.cleanup()
+    }
+  })
+})
+
+describe('auth v2 — register/resend: uniformidade, cooldown e 3/min por IP (REV10-01/REV10-06)', () => {
+  it('register/resend: 202/429 e Retry-After iguais para conta pendente × e-mail sem conta', async () => {
+    const clock = { now: Date.now() }
+    const ctx = await createTestContext({ env: MAIL_ENV, clock: () => clock.now })
+    let ipSeq = 0
+    const resend = (email) =>
+      call(ctx, 'POST', '/api/auth/register/resend', { email }, { remoteAddress: `10.88.0.${++ipSeq}` })
+    try {
+      // e-mail sem conta: 1º 202 (noop), 2º em <60 s → 429
+      const unknown1 = await resend('sem-conta@exemplo.com')
+      expect(unknown1.statusCode).toBe(202)
+      expect(unknown1.json()).toEqual({ status: 'link_sent' })
+      clock.now += 500
+      const unknown2 = await resend('sem-conta@exemplo.com')
+      expect(unknown2.statusCode).toBe(429)
+      expect(unknown2.headers['retry-after']).toBe('60')
+
+      // conta pendente: cadastro consome o bucket; passado o cooldown (e o
+      // token envelhecido no banco) o resend dá 202 e o 2º em <60 s → 429 '60'
+      const reg = await call(ctx, 'POST', '/api/auth/register', {
+        name: 'Pendente',
+        email: 'pendente@exemplo.com',
+        password: 'senha-pendente-123',
+      })
+      expect(reg.statusCode).toBe(202)
+      const pendente = ctx.db.prepare('SELECT id FROM users WHERE email = ?').get('pendente@exemplo.com')
+      clock.now += 61000
+      ctx.db
+        .prepare("UPDATE auth_tokens SET created_at = '2020-01-01T00:00:00.000Z' WHERE user_id = ?")
+        .run(pendente.id)
+      const pending1 = await resend('pendente@exemplo.com')
+      expect(pending1.statusCode).toBe(202)
+      expect(pending1.json()).toEqual({ status: 'link_sent' })
+      await flushMails()
+      expect(lastMailTo(ctx.app, 'pendente@exemplo.com').template).toBe('verify_email')
+      clock.now += 500
+      const pending2 = await resend('pendente@exemplo.com')
+      expect(pending2.statusCode).toBe(429)
+      expect(pending2.headers['retry-after']).toBe('60')
+    } finally {
+      await ctx.cleanup()
+    }
+  })
+
+  it('3/min por IP em register/resend → 4ª 429 com Retry-After; outro IP passa', async () => {
+    const ctx = await createTestContext({ env: MAIL_ENV })
+    try {
+      for (let i = 0; i < 3; i += 1) {
+        const res = await call(ctx, 'POST', '/api/auth/register/resend', {
+          email: `alguem-${i}@exemplo.com`,
+        })
+        expect(res.statusCode, `req ${i}`).toBe(202)
+      }
+      const limited = await call(ctx, 'POST', '/api/auth/register/resend', {
+        email: 'alguem-x@exemplo.com',
+      })
+      expect(limited.statusCode).toBe(429)
+      expect(limited.json()).toEqual({ error: 'too_many_requests' })
+      expect(Number(limited.headers['retry-after'])).toBeGreaterThanOrEqual(1)
+      const otherIp = await call(
+        ctx,
+        'POST',
+        '/api/auth/register/resend',
+        { email: 'alguem-y@exemplo.com' },
+        { remoteAddress: '10.0.0.60' },
+      )
+      expect(otherIp.statusCode).toBe(202)
     } finally {
       await ctx.cleanup()
     }

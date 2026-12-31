@@ -72,11 +72,11 @@
 | `src\google-auth.js` | Valida o ID token do GIS usando **só `node:crypto`**: `alg === 'RS256'`, JWKS `https://www.googleapis.com/oauth2/v3/certs` com cache (`Cache-Control: max-age`, piso 5 min / teto 24 h), timeout 3 s, refetch por `kid` desconhecido **throttled a 1×/min**; `iss`, `aud`, `azp`, `exp`, `iat`, `sub`, `email`. Falha de rede/JWKS → `google_unavailable` (fail-closed). |
 | `src\mailer.js` | Transporte `resend` (HTTP `POST <RESEND_API_URL>` com `Authorization: Bearer $RESEND_API_KEY`, `from: MAIL_FROM`, `to: [destinatário]`, `subject`, `text`, `html`, timeout 5 s, sem retry), `memory` (stub de teste: outbox em memória) e `file` (JSONL em `MAIL_STUB_FILE`, também no outbox). **Nunca lança**; nunca loga destinatário/chave/token/corpo; loga `mail.sent|failed|stub|provider_missing` só com `template`/`status`. |
 | `src\mail-templates.js` | `verify_email`, `existing_account`, `password_reset`, `invite`, `account_deleted` — texto puro **e** HTML simples (escape de toda interpolação, sem pixel/UTM/imagem remota, data em `America/Sao_Paulo`, links em `mailLinkBase`). Copy de `ux\13\02-analysis\02-fluxos-e-estados.md §4`, `ux\15\02-analysis\03-copy-pt-br.md` e `ux\17\02-analysis\03-copy-pt-br-e-email.md §5`. |
-| `src\auth-tokens.js` | `mintAuthToken` (32 B base64url, sha256 hex no banco, revoga abertos do mesmo purpose), `consumeAuthToken` (UPDATE condicional), `revokeOpenTokens`, `revokeAllOpenTokens`, `emailCooldownSeconds` (cooldown 60 s derivado de `auth_tokens.created_at`), `purgeAuthTokens`. |
+| `src\auth-tokens.js` | `mintAuthToken` (32 B base64url, sha256 hex no banco, revoga abertos do mesmo purpose), `consumeAuthToken` (UPDATE condicional), `revokeOpenTokens`, `revokeAllOpenTokens`, `emailCooldownSeconds` (cooldown 60 s derivado de `auth_tokens.created_at` — **reforço** do cooldown uniforme em memória desde o FIX-B/REV10-01), `purgeAuthTokens`. |
 | `src\account-delete.js` | `buildAccountImpact` e `deleteAccount` (transação única + coleta de `storage_path` antes do commit). |
 | `src\auth-rate.js` | Bucket de auth pública (30/min por IP; `AUTH_RATE_LIMIT_PER_IP`/`AUTH_RATE_LIMIT_WINDOW_MS`) + helpers de 429 com `Retry-After`. |
 | `src\auth.js` | `createUser` aceita `password: null` e `emailVerifiedAt` (padrão verificado; cadastro passa `null`); `authenticate` devolve desfecho; `publicUser(db, id)` com `hasPassword`/`hasGoogle`; `revokeAllSessions`; `equalizeAuthTiming`; `changePassword` devolve `password_not_set` em conta só-Google. |
-| `src\config.js` | `googleClientId`, `googleJwksUrl`, `googleEnabled`, `resendApiKey`, `resendApiUrl`, `mailFrom`, `mailTransport`, `mailStubFile`, `mailLinkBase`, `emailEnabled`, `authRateLimitPerIp`, `authRateLimitWindowMs`. Nada derruba o boot; ausência desliga o provedor. |
+| `src\config.js` | `googleClientId`, `googleJwksUrl`, `googleEnabled`, `resendApiKey`, `resendApiUrl`, `mailFrom`, `mailTransport`, `mailStubFile`, `mailLinkBase`, `emailEnabled`, `authRateLimitPerIp`, `authRateLimitWindowMs`. **FIX-B/REV10-02:** em `NODE_ENV=production` o transporte é **sempre** `resend` (stub `memory`/`file` ignorado; sem `RESEND_API_KEY` → `emailEnabled=false`). Nada derruba o boot; ausência desliga o provedor. |
 | `src\app.js` | CSP com a **exceção mínima do GIS** (`script-src 'self' https://accounts.google.com/gsi/client`, `frame-src`/`connect-src` `https://accounts.google.com/gsi/`); `decorate('mailer')`, `decorate('googleVerifier')`, `decorate('authRateLimiter')`; `buildApp` aceita `mailer`/`googleVerifier` injetados; `ctx.logger`. |
 | `src\write-limit.js` | Famílias sensíveis novas: `set-password` (`password`), `account/delete` (`account_delete`), `invites` POST e `resend` (`invite`). |
 | `src\housekeeping.js` | `purgeAuthTokens` no passe de higiene. |
@@ -86,9 +86,11 @@
 ### Rate limits implementados (contrato-auth §1.1)
 - Bucket de auth pública: 30/min por IP em `setup`, `login`, `register`, `register/resend`, `verify-email`, `forgot-password`, `reset-password`, `google`.
 - Por rota (IP): login 5/min `ip:email` (existente); register 10/min; register/resend 3/min; forgot 10/min; verify 10/min; reset 10/min; google 20/min.
-- Cooldown 60 s por e-mail derivado de `auth_tokens.created_at`: register, register/resend, forgot.
-- Autenticadas: impact 60/min por usuário; account/delete 5/min por usuário (+ família sensível); set-password/change-password família sensível (120/min); invites POST/resend família sensível; transfer-gm e memberships/me escrita padrão.
+- **Cooldown 60 s por e-mail uniforme (FIX-B/REV10-01):** bucket em memória com chave `sha256(emailNormalizado)` (1 por e-mail a cada 60 s → `429` + `Retry-After`), consultado antes da transação em `register`, `register/resend` e `forgot-password` **exista ou não a conta**; `auth_tokens.created_at` (`emailCooldownSeconds`) segue como reforço para contas com token recente. O bucket usa `ctx.clock` quando injetado (testes determinísticos via `createTestContext({ clock })`).
+- Custo computacional uniforme: `forgot-password` paga `equalizeAuthTiming('forgot-password')` (Argon2id dummy) em **todos** os caminhos antes do `202`; `register` paga `hashPassword` e `register/resend` paga `equalizeAuthTiming` em todos os caminhos.
+- Autenticadas: impact 60/min por usuário; account/delete 5/min por usuário (+ família sensível); set-password/change-password família sensível (120/min); invites POST/resend família sensível; transfer-gm e memberships/me escrita padrão. **FIX-B/REV10-05:** as chaves desses dois buckets são só `${userId}:impact|delete` (sem IP) — a cota é por usuário; o teto por IP global segue no `onRequest`.
 - Todo `429` sai com `Retry-After` (segundos) e `{ error: 'too_many_requests' }`.
+- **Vínculo Google duplicado (FIX-B/REV10-03):** `INSERT INTO user_identities` que viola `UNIQUE (user_id, provider)` → `401 google_token_invalid` + log `auth.google` `outcome:'link_conflict'` (nunca `500`); nada é criado/alterado.
 
 ---
 
@@ -118,14 +120,16 @@
 - **Resend nos testes unitários:** `test\mailer.test.js` usa `fetchImpl` falso e confere URL, `Authorization: Bearer`, `from/to/subject/text/html`, falha 500/exceção → `ok:false` e log sem destinatário/chave.
 - **Google nos testes:** `test\google-auth.test.js` gera par RSA real e um JWKS falso (cache, rotação de `kid`, throttle, alg, assinatura, aud/iss/exp/iat); `test\auth-v2.test.js` injeta um verifier stub na rota.
 
-### Resultado real de `npm test` (2026-12-30, Node v22.22.3)
+### Resultado real de `npm test` (2026-12-31, Node v22.22.3 — após FIX-B/R9)
 
 ```
 Test Files  27 passed (27)
-Tests       147 passed (147)
+Tests       154 passed (154)
 ```
 
-Arquivos novos: `test\auth-v2.test.js`, `test\auth-v2-invites.test.js`, `test\auth-v2-account-delete.test.js`, `test\auth-v2-members.test.js`, `test\google-auth.test.js`, `test\mailer.test.js`. Atualizados: `migrations.test.js` (13→14 + cenário 014 sobre 013 com dados, FKs de exclusão, índices/constraints), `contrato-rotas.test.js` (75→87), `auth-security.test.js` (status/providers, DTO, schemaVersion), `correcoes-seguranca.test.js`, `backup-restore.test.js`, `routes-coverage.test.js` e `join-portrait.test.js` (convite por e-mail + token lido do outbox), `helpers.js`.
+(No U5, antes do FIX-B: 27 arquivos, 147 testes. O FIX-B somou 7 casos: REV10-01 forgot uniforme, REV10-01/06 register/resend uniforme + 3/min, REV10-02 stub em produção, REV10-03 vínculo Google duplicado, REV10-06a falha no meio da transação, REV10-06b `requestId` do convite; o teste de 5/min por usuário da exclusão passou a variar o IP — REV10-05.)
+
+Arquivos novos: `test\auth-v2.test.js`, `test\auth-v2-invites.test.js`, `test\auth-v2-account-delete.test.js`, `test\auth-v2-members.test.js`, `test\google-auth.test.js`, `test\mailer.test.js`. Atualizados: `migrations.test.js` (13→14 + cenário 014 sobre 013 com dados, FKs de exclusão, índices/constraints), `contrato-rotas.test.js` (75→87), `auth-security.test.js` (status/providers, DTO, schemaVersion), `correcoes-seguranca.test.js`, `backup-restore.test.js`, `routes-coverage.test.js` e `join-portrait.test.js` (convite por e-mail + token lido do outbox), `helpers.js` (injeção de `clock`/`logger`).
 
 ---
 
@@ -134,14 +138,18 @@ Arquivos novos: `test\auth-v2.test.js`, `test\auth-v2-invites.test.js`, `test\au
 1. **Schema de e-mail faz `trim` antes de validar** (`z.string().trim().pipe(z.email())`) nas rotas novas de auth/convite e no `email` do `account/delete`. O contrato diz "normalizado `trim().toLowerCase()` em toda escrita"; validar antes do trim rejeitava `" Ana@x.com "` com 400. Maiúsculas seguem normalizadas para minúsculas na gravação.
 2. **DTO de criação de convite** é um superconjunto do DTO da lista (`§3.17`) + `emailSent`/`emailSentAt` (`§3.16`). O contrato listava os dois formatos com pequenas diferenças (`emailSent` vs `emailSentLast`); devolver o superconjunto satisfaz ambos sem duplicar contratos.
 3. **`register/resend` para e-mail sem conta** responde `202 { status:'link_sent' }` sem enviar nada (não há `name`/`password` para criar conta pendente, e a resposta precisa ser uniforme).
-4. **Cooldown de 60 s derivado de `auth_tokens.created_at`** (contrato §1.2): só existe quando há token recente, ou seja, para contas existentes (pendente/verificada com token recente). E-mail sem conta nunca recebe 429 de cooldown. O `register` em conta verificada que acabou de verificar/resetar também respeita o cooldown (60 s) — é o "último token emitido para o usuário".
-5. **`emailEnabled`** = `MAIL_FROM` presente **e** (`MAIL_TRANSPORT != 'resend'` **ou** `RESEND_API_KEY` presente). Equivale ao contrato (prod sem chave → desligado; fora de prod com `MAIL_FROM` → stub) e permite e2e com `MAIL_TRANSPORT=memory|file` explicitamente.
+4. **Cooldown de 60 s uniforme por e-mail** (contrato §1.2, emendado no FIX-B/REV10-01): bucket em memória por `sha256(emailNormalizado)` (1 por e-mail a cada 60 s), consultado em `register`, `register/resend` e `forgot-password` exista ou não a conta; `auth_tokens.created_at` (`emailCooldownSeconds`) é só **reforço** para contas com token recente. O bucket morre no restart — nesse instante a única barreira é `auth_tokens.created_at` (só para contas) + teto por IP; janela de até 60 s após um restart, aceita conscientemente (instância única).
+5. **`emailEnabled`** = `MAIL_FROM` presente **e** (`MAIL_TRANSPORT != 'resend'` **ou** `RESEND_API_KEY` presente), com `mailTransport` **sempre `resend` em `NODE_ENV=production`** (FIX-B/REV10-02: `MAIL_TRANSPORT=memory|file` é ignorado em produção → sem chave, `emailEnabled=false` e `503 mail_unavailable`; nunca engole e-mail em silêncio). Fora de produção o stub `memory`/`file` vale para testes/e2e.
 6. **`MAIL_FROM` ficou como secret no Fly** (já setado pelo dono), não em `fly.toml [env]` como dizia `arquitetura-auth.md` §8.3 — seguindo o enunciado do card ("`GOOGLE_CLIENT_ID` em `[env]`; `RESEND_API_KEY`/`MAIL_FROM` só por secret").
 7. **`GET /api/invites/:token` com sessão válida de não-membro** devolve `alreadyMember:false, campaignId:null`; convite legado (`email NULL`) devolve `sessionEmailMatches:null`. Sem sessão os três campos são `null` (contrato §3.20).
 8. **JWKS**: falha de rede/timeout é fail-closed (`503 google_unavailable`) mesmo com cache vencido; `kid` desconhecido tenta refetch no máximo 1×/min (throttle também em falha).
 9. **`account/delete`**: o e-mail de confirmação da conta só-Google é comparado com `trim().toLowerCase()` (aceita maiúsculas/espaços nas pontas); qualquer divergência/ausência → `401 email_mismatch` (nunca vai ao Google).
 10. **Rotas contadas**: 87 rotas Fastify + asset `/og` estático do U6 = 88 entradas do contrato.
 11. **`GET /api/auth/status` mudou de forma** (`+ providers`): o e2e existente que compara o corpo precisa ser atualizado (U6/U7).
+12. **`account/delete` — `transfer_required` × `membership_changed`** (FIX-B/REV10-04): `deleteAccount` devolve `transfer_required` quando uma mesa `gm` passou a ter >1 membro e não veio em `transfers`; `membership_changed` só quando veio chave de `transfers` que não é mais `gm` multi. O contrato (§3.15) foi emendado para aceitar os dois códigos — no catálogo (§5) os três (`transfer_required`/`transfer_invalid`/`membership_changed`) levam à mesma ação de UI («Conferir de novo»). Sem fingerprint de impacto não dá para distinguir «ganhou membro» de «nunca teve».
+13. **`/api/health` `schemaVersion` = nome da última migração** (`"014-auth-v2.sql"`, formato pré-existente do health; asserido em `auth-security.test.js`). FIX-B/REV10-07 emendou `arquitetura-auth.md` e `modelo-auth.md` (antes diziam `14`). Zero impacto de runtime.
+14. **Segundo vínculo Google no mesmo e-mail → `401 google_token_invalid`** (FIX-B/REV10-03): `UNIQUE (user_id, provider)` violado no `INSERT INTO user_identities` vira erro tratado (não `500`), com log `auth.google` `outcome:'link_conflict'`; a UI já trata `google_token_invalid` (`?erro=google_falhou`). Não se criou `409` novo.
+15. **Limites de `account/impact` (60/min) e `account/delete` (5/min) são por usuário puro** (FIX-B/REV10-05): chave `${userId}:impact|delete`, sem IP (antes `${ip}:${userId}:…`); o teto de IP global segue no `onRequest`. `buildApp`/`createTestContext` aceitam `clock` injetado (usado só pelo bucket de cooldown por e-mail) para testes determinísticos de `Retry-After`.
 
 ---
 

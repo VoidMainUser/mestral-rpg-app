@@ -18,6 +18,7 @@ import {
   revokeAllSessions,
   revokeSession,
   setSessionCookie,
+  sha256Hex,
 } from '../auth.js'
 import {
   VERIFY_TTL_MS,
@@ -110,6 +111,26 @@ export default async function authRoutes(app, { ctx }) {
   const verifyLimiter = createFixedWindowLimiter({ windowMs: 60000, max: 10 })
   const resetLimiter = createFixedWindowLimiter({ windowMs: 60000, max: 10 })
   const googleLimiter = createFixedWindowLimiter({ windowMs: 60000, max: 20 })
+  // REV10-01: cooldown de 60 s por e-mail UNIFORME (exista ou não conta).
+  // Bucket em memória com chave `sha256(emailNormalizado)` — contrato-auth
+  // §1.2: nunca guarda o e-mail em claro; morre no restart (aceito, o teto
+  // por IP cobre a rajada). `auth_tokens.created_at` segue como reforço.
+  const emailCooldownNow = typeof ctx?.clock === 'function' ? ctx.clock : () => Date.now()
+  const emailCooldownLimiter = createFixedWindowLimiter({
+    windowMs: 60000,
+    max: 1,
+    ipWindowMs: 60000,
+    ipMax: 1,
+    now: emailCooldownNow,
+  })
+
+  // Devolve a reply 429 (com `Retry-After`) já enviada, ou null quando o
+  // e-mail pode prosseguir. Consome o bucket nos dois lados (conta sim/não).
+  function enforceEmailCooldown(email, reply) {
+    const verdict = emailCooldownLimiter.consume(sha256Hex(normalizeEmail(email)))
+    if (verdict.allowed) return null
+    return retryAfterReply(reply, Math.max(1, Math.ceil(verdict.retryAfterMs / 1000)))
+  }
 
   function scheduleMail(message) {
     setImmediate(() => {
@@ -121,6 +142,11 @@ export default async function authRoutes(app, { ctx }) {
     if (!mailer?.enabled) return reply.code(503).send({ error: 'mail_unavailable' })
     const now = new Date()
     const email = normalizeEmail(data.email)
+    // REV10-01: cooldown uniforme por e-mail — bucket em memória consultado
+    // antes da transação, exista ou não a conta. O cooldown derivado de
+    // `auth_tokens.created_at` fica como reforço.
+    const cooled = enforceEmailCooldown(email, reply)
+    if (cooled) return cooled
     const existingRow = findUserByEmail(db, email)
     if (existingRow) {
       const wait = emailCooldownSeconds(db, existingRow.id, { now })
@@ -342,6 +368,10 @@ export default async function authRoutes(app, { ctx }) {
     if (!mailer?.enabled) return reply.code(503).send({ error: 'mail_unavailable' })
     const now = new Date()
     const email = normalizeEmail(data.email)
+    // REV10-01: cooldown 60 s uniforme por e-mail (existente ou não) —
+    // bucket em memória por sha256(e-mail), consumido antes da transação.
+    const cooled = enforceEmailCooldown(email, reply)
+    if (cooled) return cooled
     const existingRow = findUserByEmail(db, email)
     if (existingRow) {
       const wait = emailCooldownSeconds(db, existingRow.id, { now })
@@ -384,7 +414,10 @@ export default async function authRoutes(app, { ctx }) {
       outcome = 'sent'
       userId = row.id
     }).immediate()
-    if (!mail) await equalizeAuthTiming('forgot-password')
+    // REV10-01: o custo computacional (Argon2id dummy) é pago em TODOS os
+    // caminhos — conta existente ou não — antes do 202. Antes só o caminho
+    // sem conta pagava, o que tornava a existência mensurável pelo tempo.
+    await equalizeAuthTiming('forgot-password')
     safeAudit(
       logger,
       { outcome, user_id: userId, template: mail?.template ?? null, request_id: request.id },
@@ -457,55 +490,77 @@ export default async function authRoutes(app, { ctx }) {
     const nowIso = now.toISOString()
     let outcome = null
     let userId = null
-    db.transaction(() => {
-      const identity = db
-        .prepare(
-          `SELECT user_id AS userId FROM user_identities
-           WHERE provider = 'google' AND provider_sub = ?`,
-        )
-        .get(sub)
-      if (identity) {
-        const user = db
-          .prepare('SELECT id, email_verified_at AS emailVerifiedAt FROM users WHERE id = ?')
-          .get(identity.userId)
-        if (user) {
-          if (user.emailVerifiedAt == null) {
-            db.prepare('UPDATE users SET email_verified_at = ? WHERE id = ?').run(nowIso, user.id)
+    try {
+      db.transaction(() => {
+        const identity = db
+          .prepare(
+            `SELECT user_id AS userId FROM user_identities
+             WHERE provider = 'google' AND provider_sub = ?`,
+          )
+          .get(sub)
+        if (identity) {
+          const user = db
+            .prepare('SELECT id, email_verified_at AS emailVerifiedAt FROM users WHERE id = ?')
+            .get(identity.userId)
+          if (user) {
+            if (user.emailVerifiedAt == null) {
+              db.prepare('UPDATE users SET email_verified_at = ? WHERE id = ?').run(nowIso, user.id)
+            }
+            outcome = 'existing'
+            userId = user.id
+            return
           }
-          outcome = 'existing'
-          userId = user.id
+        }
+        const byEmail = db
+          .prepare(
+            'SELECT id, email_verified_at AS emailVerifiedAt FROM users WHERE email = ? COLLATE NOCASE',
+          )
+          .get(email)
+        if (byEmail) {
+          // REV10-03: `UNIQUE (user_id, provider)` — um e-mail já vinculado a
+          // outra conta Google (alias/renomeação) não pode virar 500; vira
+          // `401 google_token_invalid` (já tratado pela UI) + auditoria.
+          try {
+            db.prepare(
+              `INSERT INTO user_identities (id, user_id, provider, provider_sub, email, created_at)
+               VALUES (?, ?, 'google', ?, ?, ?)`,
+            ).run(randomUUID(), byEmail.id, sub, email, nowIso)
+          } catch (error) {
+            if (typeof error?.code === 'string' && error.code.startsWith('SQLITE_CONSTRAINT')) {
+              throw Object.assign(new Error('google_link_conflict'), { code: 'GOOGLE_LINK_CONFLICT' })
+            }
+            throw error
+          }
+          if (byEmail.emailVerifiedAt == null) {
+            db.prepare('UPDATE users SET email_verified_at = ? WHERE id = ?').run(nowIso, byEmail.id)
+          }
+          outcome = 'linked'
+          userId = byEmail.id
           return
         }
-      }
-      const byEmail = db
-        .prepare(
-          'SELECT id, email_verified_at AS emailVerifiedAt FROM users WHERE email = ? COLLATE NOCASE',
-        )
-        .get(email)
-      if (byEmail) {
+        const id = randomUUID()
+        db.prepare(
+          `INSERT INTO users (id, email, name, password_hash, email_verified_at, created_at)
+           VALUES (?, ?, ?, NULL, ?, ?)`,
+        ).run(id, email, displayName, nowIso, nowIso)
         db.prepare(
           `INSERT INTO user_identities (id, user_id, provider, provider_sub, email, created_at)
            VALUES (?, ?, 'google', ?, ?, ?)`,
-        ).run(randomUUID(), byEmail.id, sub, email, nowIso)
-        if (byEmail.emailVerifiedAt == null) {
-          db.prepare('UPDATE users SET email_verified_at = ? WHERE id = ?').run(nowIso, byEmail.id)
-        }
-        outcome = 'linked'
-        userId = byEmail.id
-        return
+        ).run(randomUUID(), id, sub, email, nowIso)
+        outcome = 'created'
+        userId = id
+      }).immediate()
+    } catch (error) {
+      if (error?.code === 'GOOGLE_LINK_CONFLICT') {
+        safeAudit(
+          logger,
+          { outcome: 'link_conflict', user_id: null, request_id: request.id },
+          'auth.google',
+        )
+        return reply.code(401).send({ error: 'google_token_invalid' })
       }
-      const id = randomUUID()
-      db.prepare(
-        `INSERT INTO users (id, email, name, password_hash, email_verified_at, created_at)
-         VALUES (?, ?, ?, NULL, ?, ?)`,
-      ).run(id, email, displayName, nowIso, nowIso)
-      db.prepare(
-        `INSERT INTO user_identities (id, user_id, provider, provider_sub, email, created_at)
-         VALUES (?, ?, 'google', ?, ?, ?)`,
-      ).run(randomUUID(), id, sub, email, nowIso)
-      outcome = 'created'
-      userId = id
-    }).immediate()
+      throw error
+    }
     const session = createSession(db, userId, { ttlDays: config.sessionTtlDays, now })
     setSessionCookie(reply, config, session.token)
     safeAudit(logger, { outcome, user_id: userId, request_id: request.id }, 'auth.google')

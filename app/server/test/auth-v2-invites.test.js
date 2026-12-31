@@ -496,4 +496,63 @@ describe('auth v2 — convite por e-mail (ADR-0020)', () => {
       await failing.cleanup()
     }
   })
+
+  it('REV10-06b: idempotência por requestId — repetir o POST devolve o mesmo convite (200, emailSent:false) sem reenviar e-mail', async () => {
+    const { ctx, gmTok, campaignId } = await setup()
+    try {
+      const first = await inviteTo(ctx, campaignId, gmTok, 'idem@exemplo.com', {
+        requestId: 'req-convite-1',
+      })
+      expect(first.statusCode).toBe(201)
+      expect(first.json().invite.emailSent).toBe(true)
+      expect(outbox(ctx.app).filter((m) => m.to === 'idem@exemplo.com')).toHaveLength(1)
+      const inviteId = first.json().invite.id
+
+      // mesmo requestId no corpo → 200 com o convite existente, sem e-mail novo
+      const second = await inviteTo(ctx, campaignId, gmTok, 'idem@exemplo.com', {
+        requestId: 'req-convite-1',
+      })
+      expect(second.statusCode).toBe(200)
+      expect(second.json()).toMatchObject({ duplicate: false, emailSent: false })
+      expect(second.json().invite.id).toBe(inviteId)
+
+      // mesmo requestId pelo header x-request-id → mesma deduplicação
+      const viaHeader = await call(
+        ctx,
+        'POST',
+        `/api/campaigns/${campaignId}/invites`,
+        { email: 'outro-idem@exemplo.com' },
+        { token: gmTok, headers: { 'x-request-id': 'req-convite-1' } },
+      )
+      expect(viaHeader.statusCode).toBe(200)
+      expect(viaHeader.json().invite.id).toBe(inviteId)
+      expect(outbox(ctx.app).filter((m) => m.to === 'outro-idem@exemplo.com')).toHaveLength(0)
+
+      // um convite só no banco e um só e-mail para o e-mail pedido
+      expect(
+        ctx.db.prepare("SELECT COUNT(*) AS n FROM invites WHERE email = 'idem@exemplo.com'").get().n,
+      ).toBe(1)
+      expect(outbox(ctx.app).filter((m) => m.to === 'idem@exemplo.com')).toHaveLength(1)
+
+      // requestId novo com e-mail já pendente → 200 duplicate (regra de pendente)
+      const other = await inviteTo(ctx, campaignId, gmTok, 'idem@exemplo.com', {
+        requestId: 'req-convite-2',
+      })
+      expect(other.statusCode).toBe(200)
+      expect(other.json().duplicate).toBe(true)
+      expect(other.json().invite.id).toBe(inviteId)
+
+      // mesmo requestId em outra campanha/outro GM não colide (escopo campanha + dono)
+      const outroGm = seedUser(ctx.db, { name: 'Outro GM' })
+      const outroTok = sessionFor(ctx.db, outroGm.id).token
+      const outraCampanha = seedCampaign(ctx.db, { name: 'Mesa do Outro', gmId: outroGm.id })
+      const otherScope = await inviteTo(ctx, outraCampanha, outroTok, 'idem@exemplo.com', {
+        requestId: 'req-convite-1',
+      })
+      expect(otherScope.statusCode).toBe(201)
+      expect(otherScope.json().invite.id).not.toBe(inviteId)
+    } finally {
+      await ctx.cleanup()
+    }
+  })
 })

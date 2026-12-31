@@ -510,13 +510,15 @@ describe('auth v2 — exclusão da própria conta (ADR-0019)', () => {
       password: 'senha-rato-123',
     })
     const cookie = await loginCookie(ctx, 'rato@exemplo.com', 'senha-rato-123')
+    // REV10-05: a cota é POR USUÁRIO — cada POST sai de um IP diferente e a
+    // 6ª ainda é 429 (antes a chave incluía o IP e trocar de rede renovava a cota).
     for (let i = 0; i < 5; i += 1) {
       const res = await call(
         ctx,
         'POST',
         '/api/auth/account/delete',
         { confirm: 'EXCLUIR', password: 'senha-errada-99' },
-        { headers: { cookie }, remoteAddress: '10.5.0.1' },
+        { headers: { cookie }, remoteAddress: `10.5.0.${i + 1}` },
       )
       expect(res.statusCode, `req ${i}`).toBe(401)
     }
@@ -525,12 +527,72 @@ describe('auth v2 — exclusão da própria conta (ADR-0019)', () => {
       'POST',
       '/api/auth/account/delete',
       { confirm: 'EXCLUIR', password: 'senha-rato-123' },
-      { headers: { cookie }, remoteAddress: '10.5.0.1' },
+      { headers: { cookie }, remoteAddress: '10.5.0.99' },
     )
     expect(limited.statusCode).toBe(429)
     expect(limited.json().error).toBe('too_many_requests')
     expect(Number(limited.headers['retry-after'])).toBeGreaterThanOrEqual(1)
     expect(ctx.db.prepare('SELECT COUNT(*) AS n FROM users WHERE id = ?').get(user.id).n).toBe(1)
     void addMember
+  })
+
+  it('REV10-06a: falha forçada no meio da transação de exclusão → nada apagado e foreign_key_check vazio', async () => {
+    const ctx = await newCtx()
+    const gm = await createUser(ctx.db, { email: 'gm@exemplo.com', name: 'GM', password: 'senha-gm-12345' })
+    const p1 = await createUser(ctx.db, { email: 'p1@exemplo.com', name: 'P1', password: 'senha-p1-12345' })
+    const campaignId = seedCampaign(ctx.db, { name: 'Mesa', gmId: gm.id, players: [p1] })
+    const soloCampaign = seedCampaign(ctx.db, { name: 'Mesa Solo', gmId: gm.id })
+    insertEvent(ctx, { campaignId, actorUserId: gm.id, type: 'message' })
+    insertEvent(ctx, { campaignId: soloCampaign, actorUserId: p1.id, type: 'message' })
+    const cookie = await loginCookie(ctx, 'gm@exemplo.com', 'senha-gm-12345')
+    const request = () =>
+      call(
+        ctx,
+        'POST',
+        '/api/auth/account/delete',
+        { confirm: 'EXCLUIR', password: 'senha-gm-12345', transfers: { [campaignId]: p1.id } },
+        { headers: { cookie } },
+      )
+
+    // Trigger temporário aborta o DELETE da membership de GM (passo 2 da
+    // transação: depois do UPDATE que promoveu o alvo, antes de apagar mesas
+    // de GM único, events e o usuário).
+    ctx.db.exec(`
+      CREATE TRIGGER falha_no_meio BEFORE DELETE ON memberships
+      WHEN OLD.role = 'gm'
+      BEGIN
+        SELECT RAISE(ABORT, 'falha forcada no meio da exclusao');
+      END;
+    `)
+    const failed = await request()
+    expect(failed.statusCode).toBe(500)
+    expect(failed.json()).toEqual({ error: 'internal_error' })
+
+    // rollback completo: nada apagado, nada transferido
+    expect(ctx.db.prepare('SELECT COUNT(*) AS n FROM users').get().n).toBe(2)
+    expect(
+      ctx.db.prepare('SELECT COUNT(*) AS n FROM campaigns WHERE id IN (?, ?)').get(campaignId, soloCampaign).n,
+    ).toBe(2)
+    expect(
+      ctx.db.prepare('SELECT role FROM memberships WHERE campaign_id = ? AND user_id = ?').get(campaignId, p1.id),
+    ).toEqual({ role: 'player' })
+    expect(
+      ctx.db.prepare('SELECT role FROM memberships WHERE campaign_id = ? AND user_id = ?').get(campaignId, gm.id),
+    ).toEqual({ role: 'gm' })
+    expect(ctx.db.prepare('SELECT COUNT(*) AS n FROM memberships').get().n).toBe(3)
+    expect(ctx.db.prepare('SELECT COUNT(*) AS n FROM events').get().n).toBe(2)
+    expect(ctx.db.prepare('SELECT COUNT(*) AS n FROM sessions').get().n).toBe(1)
+    expect(ctx.db.pragma('foreign_key_check')).toEqual([])
+    // sessão continua válida (nada foi revogado)
+    expect((await call(ctx, 'GET', '/api/auth/me', undefined, { headers: { cookie } })).statusCode).toBe(200)
+
+    // sem o trigger a mesma exclusão funciona
+    ctx.db.exec('DROP TRIGGER falha_no_meio')
+    const ok = await request()
+    expect(ok.statusCode).toBe(200)
+    expect(ok.json().emailSent).toBe(true)
+    expect(ctx.db.prepare('SELECT COUNT(*) AS n FROM users WHERE id = ?').get(gm.id).n).toBe(0)
+    expect(ctx.db.prepare('SELECT COUNT(*) AS n FROM campaigns WHERE id = ?').get(soloCampaign).n).toBe(0)
+    expect(ctx.db.pragma('foreign_key_check')).toEqual([])
   })
 })

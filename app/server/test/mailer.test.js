@@ -169,4 +169,42 @@ describe('mailer (ADR-0017): transporte Resend | memory | file', () => {
     ).toBe(true)
     expect(loadConfig({ NODE_ENV: 'test' }).emailEnabled).toBe(false)
   })
+
+  it('REV10-02: em produção o stub memory/file é IGNORADO (força resend); sem chave → emailEnabled=false', () => {
+    const from = 'Mestral RPG <nao-responda@mestral-rpg.com.br>'
+    const prodMemory = loadConfig({
+      NODE_ENV: 'production',
+      MAIL_TRANSPORT: 'memory',
+      MAIL_FROM: from,
+      RESEND_API_KEY: 're_123',
+    })
+    expect(prodMemory.mailTransport).toBe('resend')
+    expect(prodMemory.emailEnabled).toBe(true)
+
+    const prodMemoryNoKey = loadConfig({
+      NODE_ENV: 'production',
+      MAIL_TRANSPORT: 'memory',
+      MAIL_FROM: from,
+    })
+    expect(prodMemoryNoKey.mailTransport).toBe('resend')
+    expect(prodMemoryNoKey.emailEnabled).toBe(false)
+
+    const prodFile = loadConfig({
+      NODE_ENV: 'production',
+      MAIL_TRANSPORT: 'file',
+      MAIL_FROM: from,
+      MAIL_STUB_FILE: 'C:/temp/outbox.jsonl',
+      RESEND_API_KEY: 're_123',
+    })
+    expect(prodFile.mailTransport).toBe('resend')
+    expect(prodFile.emailEnabled).toBe(true)
+
+    // fora de produção o stub continua valendo (teste/e2e)
+    const e2eFile = loadConfig({ NODE_ENV: 'e2e', MAIL_TRANSPORT: 'file', MAIL_FROM: from })
+    expect(e2eFile.mailTransport).toBe('file')
+    expect(e2eFile.emailEnabled).toBe(true)
+    expect(loadConfig({ NODE_ENV: 'test', MAIL_TRANSPORT: 'memory', MAIL_FROM: from }).mailTransport).toBe(
+      'memory',
+    )
+  })
 })

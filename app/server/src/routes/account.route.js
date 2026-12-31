@@ -50,8 +50,10 @@ export default async function accountRoutes(app, { ctx }) {
     ipMax: UNBOUNDED_IP,
   })
 
+  // REV10-05: chave só pelo usuário (contrato-auth §1.1 — 60/min e 5/min
+  // **por usuário**); o teto por IP global segue no onRequest do app.
   function limitByUser(limiter, request, reply, suffix) {
-    const verdict = limiter.consume(`${request.ip ?? 'unknown'}:${request.user.id}:${suffix}`)
+    const verdict = limiter.consume(`${request.user.id}:${suffix}`)
     if (verdict.allowed) return null
     reply.header('retry-after', String(Math.max(1, Math.ceil(verdict.retryAfterMs / 1000))))
     return reply.code(429).send({ error: 'too_many_requests' })

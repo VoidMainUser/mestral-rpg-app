@@ -100,14 +100,17 @@ export function loadConfig(env = process.env) {
     (typeof env.RESEND_API_URL === 'string' && env.RESEND_API_URL.trim()) ||
     'https://api.resend.com/emails'
   const mailFrom = typeof env.MAIL_FROM === 'string' ? env.MAIL_FROM.trim() : ''
-  // Transporte: produção = Resend; fora de produção = stub em memória (testes
-  // leem o outbox) — MAIL_TRANSPORT força 'resend' | 'memory' | 'file'.
+  // Transporte: produção = Resend **sempre** (REV10-02: stub `memory`/`file`
+  // é só de teste/e2e — uma env copiada de `.env` de e2e não pode engolir
+  // e-mails em produção); fora de produção = MAIL_TRANSPORT força
+  // 'resend' | 'memory' (padrão) | 'file'.
   const rawTransport = typeof env.MAIL_TRANSPORT === 'string' ? env.MAIL_TRANSPORT.trim().toLowerCase() : ''
-  const mailTransport = ['resend', 'memory', 'file'].includes(rawTransport)
-    ? rawTransport
-    : nodeEnv === 'production'
+  const mailTransport =
+    nodeEnv === 'production'
       ? 'resend'
-      : 'memory'
+      : ['resend', 'memory', 'file'].includes(rawTransport)
+        ? rawTransport
+        : 'memory'
   const mailStubFile = typeof env.MAIL_STUB_FILE === 'string' && env.MAIL_STUB_FILE.trim()
     ? resolve(env.MAIL_STUB_FILE)
     : ''

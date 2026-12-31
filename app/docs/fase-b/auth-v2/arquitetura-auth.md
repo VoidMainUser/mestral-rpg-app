@@ -173,7 +173,7 @@ flowchart TB
 
 - **Eventos de log** (novos): `auth.register`, `auth.verify_email`, `auth.forgot`, `auth.reset`, `auth.google`, `auth.login` (`outcome: ok|invalid|unverified`), `auth.set_password`, `auth.change_password`, `auth.account_delete`, `invite.sent`, `mail.sent|failed|stub|provider_missing`. Sem PII.
 - **Métricas:** `/api/metrics` já agrega por `status`/`code` (`app.js:258-280`) — os códigos novos aparecem sem mudança (`email_not_verified`, `link_invalid`, `google_token_invalid`, `mail_unavailable`, …).
-- **Health:** `/api/health` passa a reportar `schemaVersion: 14`. **Sem** sonda de rede ao Google/Resend no health (o healthcheck do Fly é local e não pode depender de terceiros).
+- **Health:** `/api/health` passa a reportar `schemaVersion: "014-auth-v2.sql"` (nome da última migração em `schema_migrations` — formato já existente do health; emenda FIX-B/REV10-07 ao «14» antes escrito aqui). **Sem** sonda de rede ao Google/Resend no health (o healthcheck do Fly é local e não pode depender de terceiros).
 - **Runbook (`docs\operacao\runbook.md`):** secrets/env novos, migração até 014, e-mail/Google, incidente «e-mail não chega» / «Google 503».
 - **Backup/restore:** inalterados; `users`, `campaigns`, `schema_migrations` continuam validadas pelo `restore.mjs`.
 
@@ -263,7 +263,7 @@ flowchart TB
 - [ ] Toda rota nova valida `Origin` (as escritas) e tem rate limit (tabela §1.1).
 - [ ] Respostas uniformes testadas (register/forgot) e `401 invalid_credentials` idêntico nos 3 casos (inexistente, só-Google, senha errada).
 - [ ] `user` DTO estendido em todas as respostas de auth; `/api/auth/me` sem `role`.
-- [ ] Migração 014 aplicada do zero e sobre 013 com dados; `foreign_key_check` vazio; `schemaVersion: 14`.
+- [ ] Migração 014 aplicada do zero e sobre 013 com dados; `foreign_key_check` vazio; `schemaVersion: "014-auth-v2.sql"`.
 - [ ] Exclusão de conta nos 4 cenários + falha no meio + e-mail com/sem provedor.
 - [ ] Convite: uniformidade, duplicado, expirado, reenvio (cooldown/rotação), revogar aceito, legado.
 - [ ] Sessão expirada: `401`/4401 → `/entrar?motivo=sessao&voltar=…&perdidos=N`, sem toast, `voltar` malicioso neutralizado.
