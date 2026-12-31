@@ -173,12 +173,12 @@ Mapa domínio→HTTP: `NO_ACTIVE_COMBAT→404 combat_not_found`, `COMBATANT_NOT_
 
 | Método | Caminho | Auth | Payload / resposta | Erros | Código |
 |---|---|---|---|---|---|
-| GET | `/api/campaigns/:campaignId/export` | GM | — → `200` JSON `mestral-campaign` v2, `Content-Disposition: attachment`, `Cache-Control: no-store` (sussurros fora; tetos = import) | `404 campaign_not_found`, `413 export_too_large` | `transfer.route.js:20-47` |
-| POST | `/api/campaigns/import` (8 MiB) | auth (qualquer usuário) | corpo `mestral-campaign` v1/v2 → `201 {campaign, summary}`; mesmo arquivo+importador → `200 {campaignId, deduped:true}` | `400 invalid_input`, `413 payload_too_large`, `429` | `transfer.route.js:49-113`; `transfer/import.js:60`, `:372-395` |
+| GET | `/api/campaigns/:campaignId/export` | GM | — → `200` JSON `mestral-campaign` v2, `Content-Disposition: attachment`, `Cache-Control: no-store` (sussurros fora; tetos = import) | `404 campaign_not_found`, `413 export_too_large` | `transfer.route.js:22-49` |
+| POST | `/api/campaigns/import` (8 MiB) | auth (qualquer usuário) | corpo `mestral-campaign` v1/v2 (envelope validado antes do dedup) → `201 {campaign, summary}`; mesmo conteúdo ignorando o `exportedAt` de topo + mesmo importador → `200 {campaignId, deduped:true}`; editado → `201` retrato novo | `400 invalid_input`, `413 payload_too_large`, `429` | `transfer.route.js:51-135`; `transfer/import.js:64-135`, `:466-479` |
 | GET | `/api/health` | pública, cache 5 s, 120/min IP | `200`/`503 {status, rssMb, wsClients, db:{ok,readonly,writable}, dbBytes, walBytes, schemaVersion, lastBackupAt}` | `429` acima da cota | `health.route.js:119-156`, `:297-313` |
 | GET | `/api/metrics` | pública, 120/min IP | `200 text/plain; version=0.0.4` (Prometheus) | `429` | `health.route.js:179-295`, `:318-323` |
 
-No import, `summary.members` é **sempre 0** e `membersIgnored` conta os endereços ignorados — nenhum vínculo é criado a partir do arquivo (S-04/BF, `transfer/import.js:372-395`).
+No import, `summary.members` é **sempre 0** e `membersIgnored` conta os endereços ignorados — nenhum vínculo é criado a partir do arquivo (S-04/BF, `transfer/import.js:466-479`).
 
 ### 8.2 WebSocket `/ws` (1 endpoint)
 

@@ -197,8 +197,8 @@ Todas exigem papel `gm` em **alguma** campanha (`isGmUser`, `statblocks.js:45-50
 
 | Método | Caminho | Auth | Pedido | Resposta | Erros | Origem |
 |---|---|---|---|---|---|---|
-| GET | `/api/campaigns/:campaignId/export` | GM | — | `200` JSON `mestral-campaign` **v2** (`schemaVersion:2`), `Content-Disposition: attachment; filename="mestral-campanha-<slug>-<ts>.json"`, `Cache-Control: no-store`; **sussurros fora** | `413 export_too_large` | `transfer.route.js:20-47`; `transfer/export.js:232-271` |
-| POST | `/api/campaigns/import` (corpo até 8 MiB) | auth (qualquer usuário) | arquivo `mestral-campaign` v1 ou v2 | `201 { campaign, summary }`; mesmo arquivo+mesmo importador → `200 { campaignId, deduped: true }` | `400 invalid_input`, `413 payload_too_large`, `429` | `:49-104`; `transfer/import.js:15-49` |
+| GET | `/api/campaigns/:campaignId/export` | GM | — | `200` JSON `mestral-campaign` **v2** (`schemaVersion:2`), `Content-Disposition: attachment; filename="mestral-campanha-<slug>-<ts>.json"`, `Cache-Control: no-store`; **sussurros fora** | `413 export_too_large` | `transfer.route.js:22-49`; `transfer/export.js:232-271` |
+| POST | `/api/campaigns/import` (corpo até 8 MiB) | auth (qualquer usuário) | arquivo `mestral-campaign` v1 ou v2 (envelope validado antes do dedup) | `201 { campaign, summary }`; mesmo conteúdo ignorando o `exportedAt` de topo + mesmo importador → `200 { campaignId, deduped: true }` (chave legada pré-FIX-RT é promovida à canônica); editado → `201` retrato novo | `400 invalid_input`, `413 payload_too_large`, `429` | `:51-135`; `transfer/import.js:64-135`, `:466-479` |
 
 ### 2.16 Saúde/observabilidade (2) — `health.route.js`
 

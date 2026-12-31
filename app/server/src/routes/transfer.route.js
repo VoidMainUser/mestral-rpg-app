@@ -7,10 +7,12 @@ import {
   buildCampaignExport,
   exportFileName,
   importCampaignExport,
+  parseCampaignImport,
 } from '../campaign-transfer.js'
 import {
   campaignImportKeys,
   findImportedCampaign,
+  promoteLegacyImportKey,
 } from '../transfer/import.js'
 
 export default async function transferRoutes(app, { ctx }) {
@@ -59,6 +61,19 @@ export default async function transferRoutes(app, { ctx }) {
       // FIX-RT (BETA-RT-02): a chave ignora o `exportedAt` do envelope, então
       // o mesmo export reexportado (carimbo novo) também cai no dedup.
       const requestId = resolveRequestId(request)
+      // REV14-03 (R13): valida o envelope ANTES do dedup. A chave de conteúdo
+      // ignora o `exportedAt`; sem esta checagem, um export já importado mas
+      // sem `exportedAt` (ou com o envelope inválido) casaria a chave e
+      // devolveria `200 deduped` em vez de `400 invalid_input`. `parseCampaignImport`
+      // é pura (sem escrita); o dedup continua antes do limiter.
+      try {
+        parseCampaignImport(request.body)
+      } catch (error) {
+        if (error instanceof TransferError) {
+          return reply.code(400).send({ error: 'invalid_input' })
+        }
+        throw error
+      }
       const importKeys = campaignImportKeys(request.user.id, request.body)
       if (requestId) {
         // S-03/BF: idempotência escopada pelo dono (membership do chamador).
@@ -78,6 +93,11 @@ export default async function transferRoutes(app, { ctx }) {
       }
       const existingByContent = findImportedCampaign(db, importKeys, request.user.id)
       if (existingByContent) {
+        // REV14-01: acerto pela chave legada promove a linha para a canônica
+        // (transação própria; o índice único protege a corrida).
+        db.transaction(() =>
+          promoteLegacyImportKey(db, { campaignId: existingByContent.campaignId, importKeys }),
+        ).immediate()
         return reply.code(200).send(existingByContent)
       }
 

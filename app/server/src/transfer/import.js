@@ -80,6 +80,38 @@ export function campaignImportKeys(userId, payload) {
   return legacy === canonical ? [canonical] : [canonical, legacy]
 }
 
+// REV14-01 (R13): quando o dedup acerta pela chave LEGADA (linha importada
+// antes do FIX-RT, com `exportedAt` no hash), promove a linha para a chave
+// canônica. Sem isso, o próximo reexport (exportedAt novo) não casaria nem a
+// canônica nem a legada e criaria outra campanha. O índice único de
+// `campaigns.request_id` protege a corrida: o UPDATE só toca a linha ainda
+// com a chave legada; `changes === 1` confirma a promoção, `changes === 0` (ou
+// constraint) significa que a linha já está na canônica — o dedup segue.
+export function promoteLegacyImportKey(db, { campaignId, importKeys }) {
+  const keys = (Array.isArray(importKeys) ? importKeys : [importKeys]).filter(
+    (key) => typeof key === 'string' && key !== '',
+  )
+  if (keys.length < 2 || typeof campaignId !== 'string' || campaignId === '') return false
+  const [canonical, ...legacy] = keys
+  const legacyKeys = [...new Set(legacy.filter((key) => key !== canonical))]
+  if (legacyKeys.length === 0) return false
+  const placeholders = legacyKeys.map(() => '?').join(', ')
+  try {
+    const result = db
+      .prepare(
+        `UPDATE campaigns SET request_id = ?
+         WHERE id = ? AND request_id IN (${placeholders})`,
+      )
+      .run(canonical, campaignId, ...legacyKeys)
+    return result.changes === 1
+  } catch (error) {
+    if (typeof error?.code === 'string' && error.code.startsWith('SQLITE_CONSTRAINT')) {
+      return false
+    }
+    throw error
+  }
+}
+
 export function findImportedCampaign(db, importKey, userId = null) {
   const keys = (Array.isArray(importKey) ? importKey : [importKey]).filter(
     (key) => typeof key === 'string' && key !== '',
@@ -125,7 +157,12 @@ export function importCampaignExport(db, {
 
   const execute = db.transaction(() => {
     const existing = findImportedCampaign(db, lookupKeys, userId)
-    if (existing) return existing
+    if (existing) {
+      // REV14-01: acerto pela chave legada grava a canônica na mesma linha,
+      // dentro da transação, para o próximo reexport casar pela canônica.
+      promoteLegacyImportKey(db, { campaignId: existing.campaignId, importKeys: lookupKeys })
+      return existing
+    }
     const campaignId = randomUUID()
     db.prepare(
       `INSERT INTO campaigns (id, name, system, status, created_at, updated_at, request_id)
