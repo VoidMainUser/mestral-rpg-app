@@ -167,7 +167,7 @@ ENTRADA — sem barra de abas (landing H1/H2 + Auth v2 — U1/U3; C24…C32, C51
 │          «Link de convite incompleto»                                     │
 │  /trocar-senha (autenticada; Ajuda → Sua conta) ──[200]──► /campanhas     │
 │       └─ sem sessão → /entrar?voltar=/trocar-senha                        │
-│  /licenca · /privacidade · /termos (públicas, sem login; /documentos é o índice)
+│  /licenca · /privacidade · /termos (públicas, sem login; /documentos é o índice — E13b no wireframe, #/documentos no protótipo)
 │                                                                           │
 │  /campanhas (logado) — L-02 (conta nova, 0 campanhas) · L-03 (convite     │
 │       colado, estado de L-02) · L-04 (só-jogadora) · L-05 (mista)         │
@@ -197,7 +197,7 @@ ENTRADA — sem barra de abas (landing H1/H2 + Auth v2 — U1/U3; C24…C32, C51
 | `/setup` · `/primeiro-acesso` | **rota aposentada** — redirect (0 contas → `/criar-conta`; ≥ 1 → `/entrar`) | qualquer | **não é tela**: sem `h1`, sem formulário, sem `?motivo=configurada`; ver a tabela de rotas públicas acima e o §7 |
 | `/convite/:token` · `/convite/:token/aceitar` | **Convite por e-mail** (IV-03/04/05/06 · AV-09) | público | prévia com mesa, papel, **Para mascarado** (`r•••@exemplo.com`), validade e quem convidou — **0 campos**; aceite AV-09 com **Google primeiro** + 3 campos; `409 email_taken` mantém o convite e devolve `/entrar?voltar=/convite/:token` + [Entrar]; com sessão: (a) mesmo e-mail → [Entrar nesta mesa], (b) outro e-mail → aviso + [Entrar nesta mesa] + [Sair e usar outra conta], (c) já membro → «Você já está nesta mesa» + [Ir para a mesa]; expirado/revogado/usado/inválido → 404 único («Peça a quem te convidou um novo convite pelo e-mail.») |
 | `/trocar-senha` | AV-10 · Trocar senha | autenticado | Ajuda → Sua conta → [Trocar senha]; conta só-Google sem campos; sem sessão → `/entrar?voltar=/trocar-senha`; `/redefinir-senha` **não** mostra mais troca de senha logado |
-| `/licenca` · `/privacidade` · `/termos` · `/documentos` | licença, privacidade, termos e índice | público | páginas públicas sem login (LGPD/SRD); links no rodapé das telas de auth e de campanhas |
+| `/licenca` · `/privacidade` · `/termos` · `/documentos` | licença, privacidade, termos e **índice** (`/documentos`) | público | páginas públicas sem login (LGPD/SRD); links no rodapé das telas de auth e de campanhas; `/documentos` é o índice das 3 (E13b no wireframe, `#/documentos` no protótipo, `Legais.jsx · Documentos` no app) e as 3 apontam de volta para ele |
 
 ### 2.2 Shell da campanha — `/c/:campanhaId/*`
 
@@ -815,7 +815,7 @@ Regra de posição: **título e estado no topo** (fixos); **ação principal no 
 | `/trocar-senha` | Trocar senha (AV-10) | autenticado |
 | `/conta` · `/conta/excluir` | Sua conta (SC-01) · Excluir minha conta (SC-02) — fora do shell | autenticado |
 | `/conta/excluida` | Conta excluída (SC-03) — sobrevive a F5, sem o eco | público |
-| `/licenca` · `/privacidade` · `/termos` · `/documentos` | Licença e créditos · Privacidade · Termos · índice de documentos | público |
+| `/licenca` · `/privacidade` · `/termos` · `/documentos` | Licença e créditos · Privacidade · Termos · índice de documentos | público (índice em E13b; `#/documentos` no protótipo) |
 | `/campanhas` · `/campanhas/importar` | Minhas campanhas · Importar | autenticado |
 | `/c/:id/mesa` | **Mesa** (aba 1; padrão ao abrir a campanha) | membro |
 | `/c/:id/ficha` · `/ficha/novo` · `/ficha/:fid` · `/ficha/:fid/editar` | **Ficha** (aba 2) + 2º nível | membro (editar: dono/mestre) |

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#12100d">
 <title>Mestral RPG · Protótipo navegável (Card A7)</title>
 <meta name="description" content="Protótipo funcional navegável da reconstrução UI-driven do Mestral RPG — mesa online de D&amp;D 5e 2024 (SRD 5.2.1) em pt-BR. Arquivo único, offline, sem build e sem backend. Simulação de dados em localStorage.">
 <link rel="icon" href="data:,">
@@ -12,7 +13,11 @@
    por prefers-color-scheme — só a escolha gravada neste dispositivo (ADR-0009). */
 (function(){
   try{
-    if(localStorage.getItem("mestral.tema") === "claro"){ document.documentElement.setAttribute("data-tema","claro"); }
+    var claro = localStorage.getItem("mestral.tema") === "claro";
+    if(claro){ document.documentElement.setAttribute("data-tema","claro"); }
+    /* LA-16 (REV5-04): theme-color troca JUNTO com data-tema, antes do paint (#12100d escuro / #ece3d0 claro) */
+    var m = document.querySelector('meta[name="theme-color"]');
+    if(m) m.setAttribute("content", claro ? "#ece3d0" : "#12100d");
   }catch(e){}
   /* Splash de abertura (card S): 1× por sessão do app. Decide ANTES do paint:
      sessão nova → o splash aparece; já visto nesta sessão → .sem-splash esconde no CSS. */
@@ -3424,6 +3429,9 @@ function aplicarTema() {
   try { if (localStorage.getItem(LS_TEMA) === 'claro') t = 'claro'; } catch (e) {}
   if (t === 'claro') document.documentElement.setAttribute('data-tema', 'claro');
   else document.documentElement.removeAttribute('data-tema');
+  /* REV5-04: theme-color troca JUNTO com data-tema (#12100d escuro / #ece3d0 claro) */
+  var metaTema = document.querySelector('meta[name="theme-color"]');
+  if (metaTema) metaTema.setAttribute('content', t === 'claro' ? '#ece3d0' : '#12100d');
 }
 function definirTema(t) {
   try { localStorage.setItem(LS_TEMA, t === 'claro' ? 'claro' : 'escuro'); } catch (e) {}
@@ -3560,7 +3568,7 @@ function checarAcesso(r) {
   if (r.tela === 'primeiro-acesso' || r.tela === 'setup') {
     return S.db.setupFeito ? '#/entrar' : '#/criar-conta';
   }
-  var publicas = ['entrar', 'criar-conta', 'criar-conta-enviado', 'esqueci-senha', 'esqueci-senha-enviado', 'confirmar-email', 'redefinir-senha', 'convite', 'licenca', 'conta-excluida', 'privacidade', 'termos'];
+  var publicas = ['entrar', 'criar-conta', 'criar-conta-enviado', 'esqueci-senha', 'esqueci-senha-enviado', 'confirmar-email', 'redefinir-senha', 'convite', 'licenca', 'conta-excluida', 'privacidade', 'termos', 'documentos'];
   if (publicas.indexOf(r.tela) >= 0) return null;
   if (!S.db.usuario) return '#/entrar?voltar=' + encodeURIComponent(hashAtual);
   if (r.tela === 'campanhas' || r.tela === 'importar' || r.tela === 'trocar-senha' || r.tela === 'conta' || r.tela === 'conta-excluir') return null;
@@ -4617,8 +4625,9 @@ function viewLicenca(r) {
     '<section class="ms-cartao"><h2 class="ms-cartao__titulo">O que é do Mestral</h2>' +
     '<p class="ap-p">A interface, a direção visual «Vela e tinta», os textos de ajuda e os dados de exemplo deste protótipo são deste projeto. As bibliotecas de NPCs criadas pela mesa são privadas de quem as escreveu.</p></section>' +
     '</div>';
+  var links = '<p class="entrar-links" aria-label="Documentos legais"><a href="#/privacidade">Política de Privacidade</a><a href="#/termos">Termos de Serviço</a><a href="#/documentos">Documentos</a></p>';
   var voltar = S.db.usuario ? '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/campanhas">Voltar</a>' : '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/entrar">Voltar para Entrar</a>';
-  return { html: pubShell(h + voltar), titulo: 'Licença e créditos', chaveTela: 'licenca' };
+  return { html: pubShell(h + links + voltar), titulo: 'Licença e créditos', chaveTela: 'licenca' };
 }
 
 
@@ -7238,8 +7247,28 @@ function viewLegal(qual) {
       '<p class="ap-p">Você pode encerrar o uso a qualquer momento e <b>excluir a sua conta pelo próprio app</b>, em Sua conta → Excluir minha conta — o que é apagado, o que continua com os outros participantes e as cópias de segurança estão descritos na <a class="ms-btn-link ms-btn-link--sm" href="#/privacidade">Política de Privacidade</a>. Podemos suspender ou encerrar contas que violem estes termos ou coloquem o serviço em risco, avisando quando possível.</p></section>' +
       '</div>';
   }
-  h += '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/entrar">Voltar para Entrar</a>';
+  h += '<p class="entrar-links" aria-label="Documentos legais"><a href="#/privacidade">Política de Privacidade</a><a href="#/termos">Termos de Serviço</a><a href="#/licenca">Licença e créditos</a><a href="#/documentos">Documentos</a></p>' +
+    '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/entrar">Voltar para Entrar</a>';
   return { html: pubShell(h), titulo: qual === 'privacidade' ? 'Política de Privacidade' : 'Termos de Serviço', chaveTela: qual };
+}
+
+/* ---------- #/documentos — índice das páginas legais (REV5-05; mesmo DOM do app: Legais.jsx · Documentos) ---------- */
+function viewDocumentos() {
+  var h = '<p class="ap-kicker">Público · sem login</p><h1 class="ap-h1" tabindex="-1">Documentos</h1>' +
+    '<p class="ap-meta">Os documentos de transparência do Mestral: privacidade, termos de uso e licenças.</p>' +
+    '<div class="licenca-texto">' +
+      '<section class="ms-cartao"><h2 class="ms-cartao__titulo">Política de Privacidade</h2>' +
+        '<p class="ap-p">Quais dados o Mestral guarda, para quê, quem vê, onde ficam e como exercer seus direitos (LGPD).</p>' +
+        '<a class="ms-btn ms-btn--secundario ms-btn--48" href="#/privacidade">Abrir Política de Privacidade</a></section>' +
+      '<section class="ms-cartao"><h2 class="ms-cartao__titulo">Termos de Serviço</h2>' +
+        '<p class="ap-p">Uso aceitável, conteúdo do usuário, licença do SRD 5.2.1 e disponibilidade «como está».</p>' +
+        '<a class="ms-btn ms-btn--secundario ms-btn--48" href="#/termos">Abrir Termos de Serviço</a></section>' +
+      '<section class="ms-cartao"><h2 class="ms-cartao__titulo">Licença e créditos</h2>' +
+        '<p class="ap-p">SRD 5.2.1 (CC BY 4.0), marcas e afiliação, o que é do Mestral.</p>' +
+        '<a class="ms-btn ms-btn--secundario ms-btn--48" href="#/licenca">Abrir Licença e créditos</a></section>' +
+    '</div>' +
+    '<a class="ms-btn ms-btn--secundario ms-btn--48 ms-btn--bloco" href="#/entrar">Voltar para Entrar</a>';
+  return { html: pubShell(h), titulo: 'Documentos', chaveTela: 'documentos' };
 }
 
 function montarTela(r) {
@@ -7258,6 +7287,7 @@ function montarTela(r) {
     case 'conta-excluida': return viewContaExcluida(r);
     case 'privacidade': return viewLegal('privacidade');
     case 'termos': return viewLegal('termos');
+    case 'documentos': return viewDocumentos();
     case 'convite': return r.aceitar ? viewConviteAceitar(r) : viewConvite(r);
     case 'licenca': return viewLicenca(r);
     case 'campanhas': return viewCampanhas(r);

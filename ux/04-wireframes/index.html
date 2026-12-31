@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mestral RPG · Wireframes lo-fi anotados (A4) — 1280×720 e 360×800</title>
-<meta name="description" content="Wireframes lo-fi anotados da reconstrução UI-driven do Mestral RPG: 79 telas em 360×800 e 1280×720, com anotações de foco, estados e prioridade.">
+<meta name="description" content="Wireframes lo-fi anotados da reconstrução UI-driven do Mestral RPG: 87 telas em 360×800 e 1280×720, com anotações de foco, estados e prioridade.">
+<meta name="theme-color" content="#12100d">
 <style>
 :root{
   --ink:#1b1b1b; --ink2:#3d3d3a; --ink3:#5e5e5a; --ink4:#7c7c77;
@@ -451,7 +452,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
   <h1>Wireframes lo-fi anotados
     <span class="h1-sub">Mestral RPG — mesa online de D&amp;D 5e (2024, SRD 5.2.1) em pt-BR · Mestre e jogadores</span>
   </h1>
-  <p class="lead">Todas as telas dos fluxos da Fase A e da Fase B — <b><span data-total-telas>79</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). <b>Tema claro existe e é opcional</b>: o escuro é o padrão e o controle vive em <b>Ajuda → Este dispositivo → Aparência</b> (A1), com a escolha persistindo no dispositivo — ADR-0009. Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
+  <p class="lead">Todas as telas dos fluxos da Fase A e da Fase B — <b><span data-total-telas>87</span> telas</b>, cada uma nos dois viewports, <b>1280×720</b> (desktop) e <b>360×800</b> (celular, desenhado primeiro) — com anotações de <b>prioridade em ~5 s</b> (título · estado · ação principal), <b>ordem de foco</b>, <b>segundo nível</b>, <b>comportamento</b>, os quatro <b>estados</b> (vazio · carregando · erro · offline), alvos e acessibilidade no celular. Lo-fi cinza, sem skin e sem cor de marca (a cor é do card A5). <b>Tema claro existe e é opcional</b>: o escuro é o padrão e o controle vive em <b>Ajuda → Este dispositivo → Aparência</b> (A1), com a escolha persistindo no dispositivo — ADR-0009. Fontes do sistema, nenhuma biblioteca externa, nenhuma fonte externa — abre offline.</p>
   <div class="howto">
     <div>
       <h2>Como alternar o viewport</h2>
@@ -472,7 +473,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
     </div>
     <div>
       <h2>Telas cobertas</h2>
-      <p>O <a href="#indice">índice navegável</a> agrupa as telas por superfície: <b>Entrada</b> — o <b>Auth v2</b> (primeiro acesso, entrar com Google + e-mail/senha, criar conta, «verifique seu e-mail» do cadastro e da redefinição, confirmar e-mail, esqueci minha senha, redefinir senha com token, convite — prévia e aceite, trocar senha) com as folhas de estado em <b>E12 · E17 · E18</b>, mais licença, minhas campanhas, criar e importar —, <b>Mesa</b>, <b>Ficha</b> (folha, vazia, fichas da mesa, PV, editor, template), <b>Combate</b>, <b>Caderno</b> (notas, sessões, crônica), <b>Biblioteca</b> (catálogo, registro, NPCs da mesa, minha biblioteca, NPC, editor, compartilhar), <b>Campanha</b> (membros, convites, ajustes) e <b>Ajuda</b>.</p>
+      <p>O <a href="#indice">índice navegável</a> agrupa as telas por superfície: <b>Entrada</b> — o <b>Auth v2</b> (primeiro acesso, entrar com Google + e-mail/senha, criar conta, «verifique seu e-mail» do cadastro e da redefinição, confirmar e-mail, esqueci minha senha, redefinir senha com token, convite — prévia e aceite, trocar senha) com as folhas de estado em <b>E12 · E17 · E18</b>, mais licença, documentos, minhas campanhas, criar e importar —, <b>Mesa</b>, <b>Ficha</b> (folha, vazia, fichas da mesa, PV, editor, template), <b>Combate</b>, <b>Caderno</b> (notas, sessões, crônica), <b>Biblioteca</b> (catálogo, registro, NPCs da mesa, minha biblioteca, NPC, editor, compartilhar), <b>Campanha</b> (membros, convites, ajustes) e <b>Ajuda</b>.</p>
       <p><b>Convite</b> (6 telas, G1/G2) — o convite <b>por e-mail</b> substitui o antigo «link para copiar»: <b>IV-01</b> Convites do GM (<code>/c/:id/campanha/convites</code>: formulário «Convidar por e-mail», estado «Convite enviado» uniforme e lista), <b>IV-02</b> linha e ações (não saiu · cooldown · confirmação inline de revogar · Aceito/Revogado/Expirado/legado), <b>IV-03</b> prévia deslogada (<code>/convite/:token</code>: Para mascarado + quem convidou), <b>IV-04</b> aceite (<code>/convite/:token/aceitar</code>: Google primeiro + 409), <b>IV-05</b> convite com sessão (mesmo e-mail · outro e-mail · já membro) e <b>IV-06</b> «Este convite não vale mais» (404 único) + link incompleto. <b>Deltas:</b> o cartão «Próximo passo» de <b>M2</b> abre no passo 1 «Convide seus jogadores» com [Convidar jogadores] → Convites; o vazio de <b>G1</b> (Membros) diz «Convide seus jogadores pelo e-mail para a mesa.»; <b>E9</b> ganha «Para» mascarado e o novo texto de inválido; <b>G2</b> passa a desenhar o formulário por e-mail + lista (substitui o desenho de «link»).</p>
       <p><b>Landing e entrada</b> (7 telas, H1/H2/H3) — a porta pública de <code>/</code>: <b>LN-01</b> landing (herói com os 2 CTAs, 4 blocos, fecho e rodapé; <b>sem</b> prova ilustrativa — LA-10), <b>LN-02</b> boot · offline · erro de boot, <b>LN-03</b> <code>/campanhas</code> vazia pós-cadastro (dois caminhos: criar a 1ª campanha ou ter um convite), <b>LN-04</b> «Tenho um convite» aberto/erro (painel inline, sem modal), <b>LN-05</b> só-jogadora, <b>LN-06</b> mista (papel por cartão) e <b>LN-07</b> rotas aposentadas <code>/setup</code> · <code>/primeiro-acesso</code> e <code>/</code> logado (redirects sem tela). A landing <b>não</b> redireciona para login/setup; a primeira conta nasce em <code>/criar-conta</code> e só vira mestre ao criar uma campanha.</p>
       <p><b>Conta</b> — a exclusão da própria conta em <b>página</b> (nunca diálogo/modal, ED-26): <b>E19</b> Sua conta (<code>/conta</code>), <b>E20</b> estados da conta, <b>E21</b> Excluir minha conta (<code>/conta/excluir</code>), <b>E22</b> estados de confirmação, <b>E23</b> perfis de conta e de mesas e <b>E24</b> Conta excluída (<code>/conta/excluida</code>) — com 2 deltas: o cartão da conta de <b>E14</b> ganha [Sua conta] antes de [Sair] e o bloco «Sua conta» de <b>A1</b> ganha [Sua conta] → <code>/conta</code> (nenhuma exclusão em <code>/campanhas</code> nem na Ajuda; 5 abas, sem 6ª).</p>
@@ -861,7 +862,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
   <table>
     <thead><tr><th>Direção / escopo</th><th>Telas e peças</th></tr></thead>
     <tbody>
-      <tr><td>Acesso: setup do mestre (aposentado), login, reset sem e-mail</td><td>E1 (legado — rota redireciona) · E2 · E3 · LN-07</td></tr>
+      <tr><td>Acesso: setup do mestre (aposentado), login, reset sem e-mail</td><td>E1 (ficha de redirect — sem tela; /setup · /primeiro-acesso) · E2 · E3 · LN-07</td></tr>
       <tr><td>Landing pública `/` + modelo de papéis (conta sem papel; papel por campanha) + onboarding pós-cadastro</td><td>LN-01 · LN-02 · LN-03 · LN-04 · LN-05 · LN-06 · LN-07 (H1 `ux/19-landing`, H2 `ux/20-landing-ui`, H3)</td></tr>
       <tr><td>Campanhas: listar, criar, importar; convite por link (prévia, aceite, revogar) — histórico</td><td>E4 · E5 · E7 · E8 · E9 · G2</td></tr>
       <tr><td>Convite por e-mail: GM convida/reenvia/revoga; jogador vê prévia, aceita, entra com sessão, não vale mais</td><td>IV-01 · IV-02 · IV-03 · IV-04 · IV-05 · IV-06 · deltas M2 · G1 · E9 · G2 (ux/17 e ux/18)</td></tr>
@@ -1193,6 +1194,9 @@ function boot() {
     const claro = tema === 'claro';
     if (claro) document.documentElement.setAttribute('data-wf-tema', 'claro');
     else document.documentElement.removeAttribute('data-wf-tema');
+    /* REV5-04: theme-color troca junto com o tema do documento (#12100d escuro / #ece3d0 claro) */
+    const metaTema = document.querySelector('meta[name="theme-color"]');
+    if (metaTema) metaTema.setAttribute('content', claro ? '#ece3d0' : '#12100d');
     document.querySelectorAll('[data-tema-doc-btn]').forEach(function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-tema-doc-btn') === (claro ? 'claro' : 'escuro') ? 'true' : 'false');
     });
@@ -1296,7 +1300,7 @@ S({
     'Offline: idêntico ao normal (o splash é local); a tela seguinte mostra o que está guardado no aparelho.'
   ],
   mob: [A.alvoSemAbas, A.foco, 'Símbolo 96 px + wordmark 34 px (~235 px de largura): cabe em 360 com margem e respeita a safe-area (topo/base).', 'Dispensa = a tela inteira (toque em qualquer ponto ≥ 44); não há botão pequeno.', '<code>prefers-reduced-motion</code> desliga a única animação (entrada do símbolo e fade).'],
-  next: [['e1', 'E1 · Setup do mestre'], ['e3', 'E3 · Entrar'], ['e7', 'E7 · Minhas campanhas']]
+  next: [['e1', 'E1 · Setup aposentado (redirect)'], ['e3', 'E3 · Entrar'], ['e7', 'E7 · Minhas campanhas']]
 });
 
 /* ---------- peças do auth v2 no desenho lo-fi ---------- */
@@ -1321,43 +1325,46 @@ const wfEsq = (rot, ph) => '<div><div class="fld"><small>' + rot + '</small><div
    E · ENTRADA E AUTH V2 (fora do shell) — E1…E18
    ============================================================ */
 
-/* ---------- E1 · Primeiro acesso (AV-08) ---------- */
+/* ---------- E1 · Primeiro acesso — rota aposentada (redirect, sem tela — REV5-01) ---------- */
 S({
-  id: 'e1', n: 'E1', g: 'Entrada', k: 'tela', mode: 'auth',
-  t: 'Primeiro acesso — setup do mestre', c: 'Setup do mestre',
-  r: '/primeiro-acesso', w: 'Mestre · 0 usuários no servidor (setupRequired)',
-  why: 'Só existe quando o servidor ainda não tem nenhuma conta: cria a conta de mestre. Não é login e <b>não tem botão do Google</b> (corte U1 §7). Com <code>setupRequired=true</code>, todas as outras rotas de auth redirecionam para cá.',
+  id: 'e1', n: 'E1', g: 'Entrada', k: 'estado', mode: 'plain', top: plainTopLanding, more: true,
+  t: 'Primeiro acesso — rota aposentada (redirect, sem tela)', c: 'Redirecionamento',
+  r: '/primeiro-acesso · /setup', w: 'Qualquer (logado ou não)',
+  why: '<b>Não há tela</b>: <code>/setup</code> e <code>/primeiro-acesso</code> são a mesma entrada aposentada e só redirecionam com <code>replace</code> — <b>0 contas → /criar-conta</b>; <b>≥ 1 conta → /entrar</b> (LA-30). Sem <code>h1</code>, sem formulário, sem <code>POST /api/auth/setup</code> e sem query preservada. O quadro canônico (e a regra de <code>/</code> logado) está em <a href="#ln07">LN-07</a>.',
   body: () =>
-    '<p class="up">Primeiro acesso</p>' +
-    '<h1 class="t22">Sua mesa começa aqui</h1>' +
-    '<p class="t14 mut">Você é o primeiro a chegar: crie a conta de <b>mestre</b>. Depois a mesa guia convite → ficha → primeira rolagem.</p>' +
-    '<div class="col g10">' +
-      wfCampo('Seu nome', 'Ex.: Léo', { dica: '2 a 80 caracteres' }) +
-      wfCampo('E-mail', 'voce@exemplo.com') +
-      wfCampo('Senha', '••••••••••', { senha: true, dica: 'Pelo menos 10 caracteres. Pode ser uma frase.' }) +
+    '<div class="card" style="gap:6px">' +
+      '<span class="up" style="margin:0">/primeiro-acesso · /setup — aposentadas (replace)</span>' +
+      '<div class="lrow lrow--b"><div class="grow"><b>0 contas</b><div class="sub">setupRequired=true → /criar-conta (E3 · AV-02)</div></div><span class="tag">redirect</span></div>' +
+      '<div class="lrow"><div class="grow"><b>≥ 1 conta</b><div class="sub">setupRequired=false → /entrar (E2 · AV-01)</div></div><span class="tag">redirect</span></div>' +
+      '<p class="t12 mut2" style="margin:0">Query descartada; sem toast «mesa configurada»; «Voltar» não reabre; 0 frames do formulário antigo (os textos aposentados saem do ar — LA-31).</p>' +
     '</div>' +
-    '<span class="b b--p b--48">Criar conta de mestre</span>' +
-    '<p class="t12 mut2">Já tem uma mesa configurada? <span class="b--g t13">Entrar</span></p>' +
-    '<div class="note t12"><b>Fora desta tela:</b> sem Google, sem confirmação por e-mail; a conta entra direto nas suas campanhas.</div>',
-  five: ['«Sua mesa começa aqui»', '«Primeiro acesso» — só com <code>setupRequired=true</code> (sem «0 usuários»)', 'Criar conta de mestre'],
-  focus: ['Seu nome → E-mail → Senha → [Mostrar]', 'Criar conta de mestre', '«Já tem uma mesa configurada? Entrar»', 'Licença e créditos'],
+    '<div class="note t12"><b>Ficha de redirect (REV5-01):</b> a tela antiga de setup não existe mais — a primeira conta nasce em <code>/criar-conta</code> (E3, sem papel) e só vira mestre ao criar uma campanha (LN-03). Quadro completo em <a href="#ln07">LN-07</a>.</div>',
+  five: ['«Redirecionamentos» — /primeiro-acesso e /setup', 'não há tela: 0 contas → /criar-conta; ≥ 1 conta → /entrar', 'nada para tocar: replace automático, sem formulário e sem POST /api/auth/setup'],
+  focus: ['n/a — rota sem tela; o foco cai no h1 do destino (/criar-conta ou /entrar)', 'sem armadilha; botão Voltar não reabre a rota legada'],
   beh: [
-    'Uma tela = um propósito: criar a conta de mestre. Sem campos de mesa, endereço ou cartão; o nome da campanha vem depois.',
-    'Validação local no campo (nome 2–80, e-mail, senha ≥ 10) com foco no primeiro inválido + <code>aria-invalid</code>.',
-    '201 abre a sessão e cai em <code>/campanhas</code>, já no vazio «Criar campanha». Não pede para «entrar de novo».',
-    '<b>409</b> (setup fechado no meio) → <code>/entrar?motivo=configurada</code> com «A mesa já está configurada. Entre com a sua conta.».',
-    'Senha nova tem [Mostrar] e a regra única de 10 caracteres (AX-22); sem campo de confirmação; sem medidor de força.'
+    '/setup e /primeiro-acesso: 0 contas → /criar-conta; ≥ 1 → /entrar; replace; 0 frames do formulário antigo ou h1 «Sua mesa começa aqui»; 0 POST /api/auth/setup; query descartada; sem toast «mesa configurada» (LA-30).',
+    'Nenhum texto antigo do setup sobrevive em rota alcançável: «Sua mesa começa aqui», «conta de mestre», «Criar conta de mestre», «Primeiro acesso», «0 usuários», «A mesa já está configurada» (LA-31).',
+    'A primeira conta nasce em /criar-conta (E3 · AV-02: 3 campos + Google, sem «mestre») → /criar-conta/enviado → /confirmar-email → /campanhas (LN-03); só POST /api/campaigns a torna gm daquela campanha (LA-32).',
+    'Sem ?motivo=configurada em /entrar (E2): o motivo foi aposentado junto com o setup.'
   ],
-  second: 'Criar a campanha, convidar e criar a primeira ficha ficam em /campanhas → Mesa com o cartão «Próximo passo» (E14 → M2).',
-  marks: [['1', 'Senha com o botão de TEXTO «Mostrar» (44×44, dentro do campo, aria-pressed)'], ['2', 'Ajuda única de senha: «Pelo menos 10 caracteres. Pode ser uma frase.»']],
+  second: 'LN-07 é o quadro canônico dos redirects (inclui `/` logado: 1 ativa → Mesa; 0 ou ≥ 2 ativas → /campanhas). E2 é /entrar e E3 é /criar-conta.',
+  marks: [
+    ['1', 'Aposentadas: 0 contas → /criar-conta; ≥ 1 conta → /entrar — replace, sem tela'],
+    ['2', 'Sem h1, sem formulário e sem POST /api/auth/setup: 0 frames da tela antiga']
+  ],
   st: [
-    'n/a — só existe com 0 usuários; com mesa configurada o roteador manda para «Entrar».',
-    'Esqueleto dos 3 campos e botão «Criando conta…» desabilitado enquanto o status/me responde.',
-    'Validação local (nome 2–80, e-mail, senha ≥ 10); falha de rede → «Não consegui falar com o servidor agora. Tente de novo em instantes.»; 429 → «Muitas tentativas. Aguarde N s…».',
-    '«Para configurar a mesa, conecte-se à internet.»'
+    'n/a — rota de redirecionamento, não tela; o destino decide o estado (boot/erro/offline).',
+    'A rota que redireciona não pinta tela própria: o boot é o LN-02 até /api/auth/status responder.',
+    'Se /status falhar no boot, `/` mostra a landing + faixa de erro (LN-02); /setup e /primeiro-acesso dependem de setupRequired — com falha, não chama /api/auth/setup (LA-14/LA-30).',
+    'Offline: a rota redireciona pelo status guardado; sem status, segue para /criar-conta (0 contas) ou /entrar (≥ 1).'
   ],
-  mob: [A.alvoSemAbas, A.campo, A.foco, 'Pixels de senha: campo de 48 px e texto 16 px; o botão Mostrar cabe dentro do campo (padding-right 84).', A.teclado],
-  next: [['e14', 'E14 · Minhas campanhas'], ['e2', 'E2 · Entrar']]
+  mob: [
+    'Sem tela própria: nada para medir em 360; o destino mantém os alvos ≥ 44 e 0 overflow.',
+    'Redireciona com replace: history.length não cresce e Voltar não reabre a rota legada (LA-30).',
+    'Nenhum texto de setup em nenhuma rota alcançável (LA-31); a sessão expirada continua indo a /entrar?motivo=sessao (não a `/`).',
+    'A marca leva a `/` em todas as telas (aria-label «Mestral — início», ≥ 44) — LA-34.'
+  ],
+  next: [['ln07', 'LN-07 · `/` logado e setup aposentado'], ['e3', 'E3 · Criar conta (AV-02)'], ['e2', 'E2 · Entrar (AV-01)'], ['ln03', 'LN-03 · /campanhas vazia']]
 });
 
 /* ---------- E2 · Entrar (AV-01) ---------- */
@@ -1365,7 +1372,7 @@ S({
   id: 'e2', n: 'E2', g: 'Entrada', k: 'tela', mode: 'auth',
   t: 'Entrar na mesa — Google + e-mail e senha', c: 'Entrar',
   r: '/entrar', w: 'Público',
-  why: 'Porta de retorno de mestres e jogadores. Duas entradas no mesmo cartão: <b>Continuar com o Google</b> (1º alvo) e o formulário de e-mail e senha; abaixo, [Esqueci minha senha] e [Criar conta]. Recebe <code>?motivo=</code> (sessão expirada, senha alterada, saiu, mesa configurada, e-mail confirmado), <code>?erro=</code> do Google e <code>?voltar=</code> do convite.',
+  why: 'Porta de retorno de mestres e jogadores. Duas entradas no mesmo cartão: <b>Continuar com o Google</b> (1º alvo) e o formulário de e-mail e senha; abaixo, [Esqueci minha senha] e [Criar conta]. Recebe <code>?motivo=</code> (sessão expirada, senha alterada, saiu, e-mail confirmado), <code>?erro=</code> do Google e <code>?voltar=</code> do convite.',
   body: () =>
     '<p class="up">Mestral · D&amp;D 5e 2024</p>' +
     '<h1 class="t22">Entrar na mesa</h1>' +
@@ -1383,7 +1390,7 @@ S({
     'Google: redirect de topo, sem popup e sem script de terceiros (AX-17); ocupado → «Abrindo o Google…» com <code>aria-busy</code> e formulário travado; offline → «Continuar com o Google precisa de conexão.» sem navegar.',
     '401 (credencial) → bloco <code>role=alert</code> «Não foi possível entrar» + «E-mail ou senha não conferem. Confira e tente de novo.»; e-mail preservado; foco no alerta.',
     '403 (conta não ativada) → alerta «Falta confirmar seu e-mail» + [Reenviar link de ativação]; 429 → «Muitas tentativas. Aguarde N s e tente de novo.» com [Entrar] desabilitado até zerar.',
-    'Motivos em faixa <code>role=status</code> abaixo do h1: sessão expirada, senha alterada, saiu, mesa já configurada, e-mail confirmado — sem receber foco.',
+    'Motivos em faixa <code>role=status</code> abaixo do h1: sessão expirada, senha alterada, saiu, e-mail confirmado — sem receber foco; <code>?motivo=configurada</code> não existe mais (setup aposentado).',
     'Depois de entrar: <code>voltar</code> interno (só caminho do app) ou <code>/campanhas</code>; <code>voltar</code> externo/`//` é descartado.',
     'Nenhum botão nasce desabilitado por campo vazio (validação só no submit/blur); 1 envio por vez («Entrando…»).'
   ],
@@ -1693,7 +1700,7 @@ S({
   body: () =>
     '<p class="up">Entrar · estados</p>' +
     '<h1 class="t22">Os estados de «Entrar na mesa»</h1>' +
-    '<div class="note t12"><b>A · motivo (?motivo=)</b> — faixa <code>role=status</code> sob o h1: «Sua sessão expirou. Entre de novo para continuar.» · «Senha alterada. Entre com a nova senha.» · «Você saiu. Até a próxima noite de jogo.» · «A mesa já está configurada. Entre com a sua conta.» · «E-mail confirmado. Entre para continuar.»</div>' +
+    '<div class="note t12"><b>A · motivo (?motivo=)</b> — faixa <code>role=status</code> sob o h1: «Sua sessão expirou. Entre de novo para continuar.» · «Senha alterada. Entre com a nova senha.» · «Você saiu. Até a próxima noite de jogo.» · «E-mail confirmado. Entre para continuar.» (sem <code>configurada</code>: o setup foi aposentado — E1/LN-07)</div>' +
     wfStatus('Entre de novo para continuar.') +
     '<div class="col g6">' +
       wfCampo('E-mail', 'leo@exemplo.com', { valor: 'leo@', erro: 'Use um e-mail como nome@exemplo.com.' }) +
@@ -1758,6 +1765,58 @@ S({
   ],
   mob: ['Coluna única, texto com medida confortável; links com alvo ≥ 44 px.', 'Sem rolagem horizontal; «Voltar» no fim do conteúdo e o voltar do telefone funcionam.'],
   next: [['e14', 'E14 · Minhas campanhas'], ['a1', 'A1 · Ajuda']]
+});
+
+/* ---------- E13b · Documentos — índice das páginas legais (REV5-05) ---------- */
+S({
+  id: 'e13b', n: 'E13b', g: 'Entrada', k: 'tela', mode: 'auth', wide: true,
+  t: 'Documentos — índice das páginas legais', c: 'Documentos',
+  r: '/documentos', w: 'Público',
+  why: 'Página pública (sem login) que é o <b>índice</b> das 3 páginas legais: Privacidade (<code>/privacidade</code>), Termos (<code>/termos</code>) e Licença e créditos (<code>/licenca</code>). Mesmo DOM do app real (<code>app/web/src/screens/Legais.jsx</code> · <code>Documentos</code>): <code>h1</code> «Documentos», 1 frase, 3 cartões com título, descrição e botão de 48 px, e [Voltar para Entrar]. Alcançável direto pela URL e pelos links das páginas legais — sem sessão.',
+  body: () =>
+    '<p class="up">Público · sem login</p>' +
+    '<h1 class="t22">Documentos</h1>' +
+    '<p class="t14 mut">Os documentos de transparência do Mestral: privacidade, termos de uso e licenças.</p>' +
+    '<div class="col g10">' +
+      '<div class="card" style="gap:6px">' +
+        '<b class="t15">Política de Privacidade</b>' +
+        '<p class="t13 mut">Quais dados o Mestral guarda, para quê, quem vê, onde ficam e como exercer seus direitos (LGPD).</p>' +
+        '<span class="b b--s b--48" style="align-self:flex-start">Abrir Política de Privacidade</span>' +
+      '</div>' +
+      '<div class="card" style="gap:6px">' +
+        '<b class="t15">Termos de Serviço</b>' +
+        '<p class="t13 mut">Uso aceitável, conteúdo do usuário, licença do SRD 5.2.1 e disponibilidade «como está».</p>' +
+        '<span class="b b--s b--48" style="align-self:flex-start">Abrir Termos de Serviço</span>' +
+      '</div>' +
+      '<div class="card" style="gap:6px">' +
+        '<b class="t15">Licença e créditos</b>' +
+        '<p class="t13 mut">SRD 5.2.1 (CC BY 4.0), marcas e afiliação, o que é do Mestral.</p>' +
+        '<span class="b b--s b--48" style="align-self:flex-start">Abrir Licença e créditos</span>' +
+      '</div>' +
+    '</div>' +
+    '<span class="b b--s b--48">← Voltar para Entrar</span>' +
+    '<p class="t12 mut2">Página pública: abre sem login, em 360 e 1280. Também alcançável pelo link «Documentos» das páginas legais (E13, Privacidade, Termos).</p>',
+  five: ['«Documentos»', 'público · 3 cartões: Privacidade · Termos · Licença e créditos', 'abrir o documento que procura · «Voltar para Entrar»'],
+  focus: ['h1 «Documentos» (recebe o foco ao abrir)', '3 botões de 48 px na ordem Privacidade → Termos → Licença e créditos', 'Voltar para Entrar'],
+  beh: [
+    'Pública, sem login: abre direto pela URL (/documentos) e pelo link «Documentos» das páginas legais; não passa pela landing nem pelo guarda de autenticado.',
+    'Índice curto: 1 frase + 3 cartões (título, 1 frase, botão de 48 px). Nada de acordeão, modal ou carregamento sob demanda.',
+    'Cada botão leva à página correspondente (/privacidade, /termos, /licenca) — que têm o texto completo; o índice não repete o texto.',
+    'Voltar para Entrar → /entrar; a marca do topo leva a / (LA-34). Sem dado de campanha e sem chamada autenticada.'
+  ],
+  second: 'E13 é /licenca; /privacidade e /termos são as outras duas páginas do índice (mesmo padrão de página pública: h1, texto em coluna única e Voltar).',
+  marks: [
+    ['1', '3 cartões com título + 1 frase + botão de 48 px (secundário), na ordem do índice'],
+    ['2', '«Voltar para Entrar» fecha a página — 48 px, bloco']
+  ],
+  st: [
+    'n/a — o índice sempre tem os 3 cartões (não há vazio).',
+    'n/a — página estática, sem busca no servidor; o HTML já traz os 3 cartões.',
+    'Falha de rede ao abrir → mesma mensagem das páginas legais: «Não consegui falar com o servidor agora. Tente de novo em instantes.» + [Tentar de novo] (48).',
+    'Offline → «Documentos precisa de conexão» + [Tentar de novo]; o índice não é guardado no aparelho.'
+  ],
+  mob: ['Coluna única; 3 cartões empilhados, botões de 48 px com largura total; sem rolagem horizontal.', 'Alvos ≥ 44 em todos os controles (botões 48); texto 13–16 px; medida confortável.', 'Ordem de leitura = ordem visual; 1 só h1; sem armadilha de foco.', 'Tema claro/escuro pelos mesmos tokens (superfície + texto); AA nos 2 temas.'],
+  next: [['e13', 'E13 · Licença e créditos'], ['e2', 'E2 · Entrar (AV-01)'], ['e3', 'E3 · Criar conta (AV-02)']]
 });
 
 /* ---------- E14 · Minhas campanhas ---------- */
@@ -4767,7 +4826,7 @@ S({
   ],
   st: [
     'n/a — a landing sempre tem conteúdo (não há vazio). Sem sessão, mostra a landing; o vazio da conta nova é em /campanhas (LN-03).',
-    'Boot (LN-02): lockup do C23 (símbolo 96 + «Mestral» 34) + <p role=status> «Abrindo o Mestral…» (aria-busy=true); sem h1/hero/CTA',
+    'Boot (LN-02): esqueleto de boot — lockup de marca (símbolo 96 + «Mestral» 34), não o splash C23 — + <p role=status> «Abrindo o Mestral…» (aria-busy=true); sem h1/hero/CTA',
     '5xx/sem resposta no boot (LN-02): landing + faixa erro role=status «Não consegui falar com o servidor agora. Tente de novo em instantes.» + [Tentar de novo] (48, secundário) — zero tela de setup (LA-14)',
     'Sem conexão (LN-02): landing inteira + faixa info role=status «Você está sem conexão. Esta página abre offline; criar conta e entrar precisam de internet.»; CTAs seguem clicáveis (LA-13)'
   ],
@@ -5042,7 +5101,7 @@ S({
       '<span class="up" style="margin:0">/setup e /primeiro-acesso — aposentadas (replace)</span>' +
       '<div class="lrow lrow--b"><div class="grow"><b>0 contas</b><div class="sub">setupRequired=true → /criar-conta (AV-02)</div></div><span class="tag">redirect</span></div>' +
       '<div class="lrow"><div class="grow"><b>≥ 1 conta</b><div class="sub">setupRequired=false → /entrar (AV-01)</div></div><span class="tag">redirect</span></div>' +
-      '<p class="t12 mut2" style="margin:0">Query descartada; sem toast «mesa configurada»; «Voltar» não reabre; 0 frames do formulário antigo («Sua mesa começa aqui» / «Criar conta de mestre» saem do ar).</p>' +
+      '<p class="t12 mut2" style="margin:0">Query descartada; sem toast «mesa configurada»; «Voltar» não reabre; 0 frames do formulário antigo (os textos aposentados saem do ar — LA-31).</p>' +
     '</div>' +
     '<div class="card" style="gap:6px">' +
       '<span class="up" style="margin:0">/ com sessão — regra por campanhas ATIVAS (status ≠ archived)</span>' +

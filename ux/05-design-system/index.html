@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#12100d">
 <title>Mestral RPG · Design system A5 — direção visual «Vela e tinta»</title>
 <meta name="description" content="Design system da reconstrução UI-driven do Mestral RPG (Card A5 + tema claro do card T): tokens escuro (padrão) e claro, 23 componentes com todos os estados, contraste AA medido nos dois temas e alvos ≥ 44 px.">
 <link rel="icon" href="data:,">
@@ -12,7 +13,11 @@
    por prefers-color-scheme — só a escolha gravada neste dispositivo (ADR-0009). */
 (function(){
   try{
-    if(localStorage.getItem("mestral.tema") === "claro"){ document.documentElement.setAttribute("data-tema","claro"); }
+    var claro = localStorage.getItem("mestral.tema") === "claro";
+    if(claro){ document.documentElement.setAttribute("data-tema","claro"); }
+    /* LA-16 (REV5-04): theme-color troca JUNTO com data-tema, antes do paint (#12100d escuro / #ece3d0 claro) */
+    var m = document.querySelector('meta[name="theme-color"]');
+    if(m) m.setAttribute("content", claro ? "#ece3d0" : "#12100d");
   }catch(e){}
 })();
 </script>
@@ -4962,7 +4967,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
   <div class="ds-comp__cab">
     <p class="ds-comp__cod">C29</p>
     <h3 id="c29-t">Banner de status (motivo · sucesso · aviso · cooldown)</h3>
-    <p class="ds-comp__desc">Faixa <code>role="status"</code> (<code>aria-live="polite"</code>), <b>sem <code>tabindex</code></b> — <b>nunca recebe foco</b> (AX-04/AX-09). Usos: mensagens de <code>?motivo=…</code> logo abaixo do <code>h1</code> (sessão, senha, saiu, mesa configurada, e-mail confirmado), sucesso do reenvio («Link enviado de novo. Confira sua caixa de entrada.»), cooldown («Reenviar em N s») e offline. <code>--compacto</code> = 1 linha (padding 8/12, ícone 18) para textos curtos. A contagem regressiva anuncia só o início e o «pode pedir de novo».</p>
+    <p class="ds-comp__desc">Faixa <code>role="status"</code> (<code>aria-live="polite"</code>), <b>sem <code>tabindex</code></b> — <b>nunca recebe foco</b> (AX-04/AX-09). Usos: mensagens de <code>?motivo=…</code> logo abaixo do <code>h1</code> (sessão, senha, saiu, e-mail confirmado), sucesso do reenvio («Link enviado de novo. Confira sua caixa de entrada.»), cooldown («Reenviar em N s») e offline. <code>--compacto</code> = 1 linha (padding 8/12, ícone 18) para textos curtos. A contagem regressiva anuncia só o início e o «pode pedir de novo».</p>
   </div>
   <div class="ds-palco ds-palco--coluna" role="group" aria-label="Estados do banner de status">
     <div class="ds-largura-480">
@@ -4980,12 +4985,12 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
       </div>
     </div>
     <div class="ds-largura-480">
-      <span class="ds-estado__rotulo">aviso · motivo=configurada (com título e texto)</span>
+      <span class="ds-estado__rotulo">aviso · offline (com título e texto)</span>
       <div class="ms-alerta ms-alerta--auth ms-alerta--aviso ms-alerta--status" role="status" aria-atomic="true" style="margin-top:6px">
         <svg class="ms-icone ms-alerta__icone" aria-hidden="true"><use href="#i-info"></use></svg>
         <div class="ms-alerta__corpo">
-          <p class="ms-alerta__titulo">A mesa já está configurada.</p>
-          <p class="ms-alerta__texto">Entre com a sua conta.</p>
+          <p class="ms-alerta__titulo">Você está sem conexão.</p>
+          <p class="ms-alerta__texto">Esta página abre offline; criar conta e entrar precisam de internet.</p>
         </div>
       </div>
     </div>
@@ -7320,6 +7325,9 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
     }
     if(tema === 'claro'){ document.documentElement.setAttribute('data-tema','claro'); }
     else { document.documentElement.removeAttribute('data-tema'); }
+    /* REV5-04: theme-color troca JUNTO com data-tema (#12100d escuro / #ece3d0 claro) */
+    var metaTema = document.querySelector('meta[name="theme-color"]');
+    if(metaTema) metaTema.setAttribute('content', tema === 'claro' ? '#ece3d0' : '#12100d');
     Array.prototype.forEach.call(document.querySelectorAll('[data-tema-controle] .ms-tema__opcao'), function(b){
       b.setAttribute('aria-pressed', b.getAttribute('data-tema-opcao') === tema ? 'true' : 'false');
     });

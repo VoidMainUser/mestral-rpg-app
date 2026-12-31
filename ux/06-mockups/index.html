@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#12100d">
 <title>Mestral RPG · Mockups hi-fi A6 — telas-chave em 360×800 e 1280×720</title>
 <meta name="description" content="Mockups hi-fi da reconstrução UI-driven do Mestral RPG (card A6 + splash do card S): 103 telas-chave (24 da A6 + 27 do Auth v2 + 22 da exclusão de conta + 20 do convite por e-mail + 10 da landing) em 360×800 e 1280×720, consumindo os tokens e componentes do design system «Vela e tinta» nos dois temas (escuro padrão, claro opcional). Arquivo único offline.">
 <link rel="icon" href="data:,">
@@ -2971,14 +2972,27 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     }
   });
 
-  /* ---------- AV-08 · Primeiro acesso ---------- */
+  /* ---------- AV-08 · Primeiro acesso — rota aposentada (redirect, sem tela — REV5-01) ---------- */
   SCREENS.push({
-    id: 'av08', n: 'AV-08', g: 'Auth v2', nome: 'Primeiro acesso — setup do 1º mestre (sem Google)', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
-    cinco: ['Sua mesa começa aqui', '«Primeiro acesso» — só com setupRequired=true (sem «0 usuários»)', 'Criar conta de mestre'],
-    why: 'Setup do primeiro mestre (U1 AV-08): cria a conta de mestre quando o servidor ainda não tem nenhuma. <b>Sem botão do Google</b>, com [Mostrar] e a regra 10+; kicker «Primeiro acesso» (sai o «· 0 usuários»). 409 setup_closed redireciona a `/entrar?motivo=configurada`.',
+    id: 'av08', n: 'AV-08', g: 'Auth v2', nome: 'Primeiro acesso — rota aposentada: redirect sem tela (0 contas → /criar-conta; ≥ 1 → /entrar)', role: 'public', tab: null, plain: true, auth: true, tema: 'escuro',
+    cinco: ['«Redirecionamento» — /primeiro-acesso e /setup', 'não há tela: 0 contas → /criar-conta; ≥ 1 conta → /entrar (replace)', 'nada para tocar: sem formulário, sem h1 e sem POST /api/auth/setup'],
+    why: 'A tela antiga de setup (U1 AV-08, «Sua mesa começa aqui» / «Criar conta de mestre») <b>não existe mais</b>: <code>/setup</code> e <code>/primeiro-acesso</code> só redirecionam com <code>replace</code> — 0 contas → <code>/criar-conta</code> (AV-02); ≥ 1 conta → <code>/entrar</code> (AV-01) — sem <code>h1</code>, sem formulário, sem <code>POST /api/auth/setup</code> e sem <code>?motivo=configurada</code> (LA-30/LA-31). O quadro canônico dos redirects é <b>LN-07</b> do wireframe (<code>ux/04-wireframes</code>).',
     body: function(){
-      return aTela({ kicker: 'Primeiro acesso', titulo: 'Sua mesa começa aqui', apoio: 'Você é o primeiro a chegar: crie a conta de <b>mestre</b>. Depois a mesa guia convite → ficha → primeira rolagem.',
-        corpo: aForm(aPilha(aCampoNome('av08-nome') + aCampoEmail('av08-email') + aSenha({ id: 'av08-senha', rot: 'Senha', attrs: 'autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="send"', req: true })) + aBtn({ rot: 'Criar conta de mestre' }) + aLinks([['Entrar', '#/entrar']])) });
+      return '<div class="ms-auth">' +
+        '<header class="ms-auth-topo">' +
+          '<a class="ms-auth-topo__marca" href="#/" aria-label="Mestral — início"><svg class="ms-auth-topo__simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth-topo__nome">Mestral</span></a>' +
+        '</header>' +
+        '<main class="ms-auth__principal"><div class="ms-auth__cartao">' +
+          '<p class="ms-auth__kicker">Redirecionamento · rota aposentada</p>' +
+          '<p class="ms-auth__apoio"><b>/setup · /primeiro-acesso</b> não têm tela: o roteador só redireciona com <code>replace</code> (LA-30).</p>' +
+          '<ul class="ms-lista">' +
+            '<li class="ms-lista__linha" style="min-height:56px;padding:8px 12px"><span class="ms-lista__principal"><span class="ms-lista__titulo">0 contas</span><span class="ms-lista__meta">setupRequired=true → /criar-conta (AV-02)</span></span><span class="ms-lista__fim"><span class="ms-selo ms-selo--neutro">redirect</span></span></li>' +
+            '<li class="ms-lista__linha" style="min-height:56px;padding:8px 12px"><span class="ms-lista__principal"><span class="ms-lista__titulo">≥ 1 conta</span><span class="ms-lista__meta">setupRequired=false → /entrar (AV-01)</span></span><span class="ms-lista__fim"><span class="ms-selo ms-selo--neutro">redirect</span></span></li>' +
+          '</ul>' +
+          '<p class="ms-auth__apoio">Query descartada; 0 frames do formulário antigo (os textos aposentados saem do ar), sem toast «mesa configurada» e sem <code>POST /api/auth/setup</code> (LA-31).</p>' +
+        '</div></main>' +
+        '<p class="ms-auth__rodape"><a class="ms-btn-link ms-btn-link--sm" href="/licenca">Licença e créditos</a></p>' +
+      '</div>';
     }
   });
 
@@ -4505,6 +4519,9 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
         var wrap = quadro.querySelector('.mk-frame-wrap');
         var fr = quadro.querySelector('.fr');
         wrap.setAttribute('data-tema', tema);
+        /* REV5-04: theme-color do documento acompanha o tema do quadro em revisão (#12100d ↔ #ece3d0) */
+        var metaTema = document.querySelector('meta[name="theme-color"]');
+        if(metaTema) metaTema.setAttribute('content', tema === 'claro' ? '#ece3d0' : '#12100d');
         Array.prototype.forEach.call(grupo.querySelectorAll('button'), function(b){
           b.setAttribute('aria-pressed', b.getAttribute('data-set-tema') === tema ? 'true' : 'false');
         });
