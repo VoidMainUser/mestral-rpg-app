@@ -12,13 +12,13 @@
 **Não decide (é deste contrato):** taxonomia (engrenagem = configurações, sol/lua = tema, `?` = Ajuda, seta+texto = voltar); ordem tema → Ajuda → ⚙; rótulos/aria (tabela `04` §3.1); comportamento do tema (ícone = estado atual, nome = ação, sem `aria-pressed`, sync com Ajuda); «< Mesa» acima das sub-abas; padrão de rolagem.
 
 **Entregáveis esperados (conforme o card do IB2):**
-1. **Catálogo de ícones** no formato do DS (`C..` / `#i-…`): **`#i-engrenagem` novo** (dentes + furo, sem raios, distinto de `#i-sol` em 20 px), **`#i-sol`**, **`#i-lua`**, **`#i-ajuda`** (revisar se preciso), **`#i-seta-esquerda`** (para «< Mesa»/voltar). Testar reconhecibilidade em 20, 24 e 44 px, 2 temas (TO-01/02 — prints 1:1; o teste com 5 pessoas é MED-5S, registre ou marque `[NV]`).
-2. **Barra de topo** em 360 e 1280, 2 temas: alvo ≥ 44, respiro ≥ 8, ordem, estados (normal/hover/foco/pressionado/`aria-current`), `aria-label`/`title`, contraste AA; **estado atual** visualmente distinto sem depender só de cor; o botão de tema em PublicShell/AuthShell e no shell da campanha com a mesma aparência base.
-3. **«< Mesa»** igual ao padrão do `VoltarLink`/«Minhas campanhas» (seta + texto, 44), posição acima das sub-abas (M) e acima do kicker (J), foco visível nos 2 temas.
+1. **Catálogo de ícones** no formato do DS (`C..` / `#i-…`): **`#i-engrenagem` novo** (dentes + furo, sem raios, distinto de `#i-sol` em 20 px), **`#i-sol`**, **`#i-lua`**, **`#i-ajuda`** (revisar se preciso), **`#i-seta-esquerda`** (para «< Mesa»/voltar). Testar reconhecibilidade em 20, 24 e 44 px, 2 temas. **TO-01** = inspeção dos glifos; **TO-02** (MED-5S, 5 pessoas, REV16-05) tem dono: o **IB2** entrega os prints 1:1 lado a lado; a rodada é do **IB6** (ou antes do aceite do IB4); até lá `[NV]` declarado — não aprovar por inspeção.
+2. **Barra de topo** em 360 e 1280, 2 temas: alvo ≥ 44, respiro ≥ 8, ordem, estados (normal/hover/foco/pressionado/`aria-current`), `aria-label`/`title` (literal única de `Shells.jsx:25`: `Tema escuro — toque para claro` / `Tema claro — toque para escuro`), contraste AA; **estado atual** visualmente distinto sem depender só de cor; o botão de tema em PublicShell/AuthShell e no shell da campanha com a mesma aparência base.
+3. **«< Mesa»** igual ao padrão do `VoltarLink`/«Minhas campanhas» (seta + texto, 44), posição acima das sub-abas (M) e acima do kicker (J), foco visível nos 2 temas. O «< Mesa» **não** é sticky (rola com o conteúdo); as sub-abas fixam (celular `top:0`, desktop `top:-20px`, `app.css:72,86`); medir a altura **visível** da faixa sticky em 360 e 1280 e entregar o `scroll-margin-top` do `h1`/alvos ≥ essa altura (REV16-03).
 4. **Amostras 1:1** (HTML/CSS com tokens do DS, `telas\…` e um catálogo) + **prints** (360/1280 × escuro/claro) das barras resultantes (Mesa, Ajuda, Membros M, Membros J, Convites, Ajustes, Sua conta, Minhas campanhas como referência) + medições de contraste/alvo/overflow.
 5. Handoff de volta ao IB3/IB4: nomes de ícones/classes/tokens, markup/aria de exemplo, print do antes/depois (use `03-dossiers\icones-topo-atuais-2x.png` como «antes»).
 
-**Atenção:** não altere `ux\04…08` nem `app\web`; não reabra a decisão do tema no header (ADR-0009 §5 está superado pelo dono; ver `00-index`).
+**Atenção:** não altere `ux\04…08` nem `app\web`; não reabra a decisão do tema no header (ADR-0009 §5 está superado pelo dono; ver `00-index`). **Ajustes R14 (FIX-IB1) que afetam o IB2:** `title` do tema em literal única (TO-15), prints 1:1 para TO-02 (rodada no IB6), `scroll-margin-top` medido (TO-18).
 
 ## 2 · Para o IB3 — artefatos + `ux\08` (e `ux\03`, `ux\04…07`)
 
@@ -41,13 +41,13 @@
 
 **Ordem sugerida (P0 primeiro):**
 1. `index.html:63` — trocar o `#i-engrenagem` pelo SVG aprovado no IB2 (não inventar forma: usar o entregue).
-2. `components\auth.jsx` + `styles\auth.css:34,35–39,44` — correção de rolagem do AuthShell (variante C medida); confirmar que `/conta` rola em 360 e 1280.
+2. `components\auth.jsx` + `styles\auth.css:34,35–39,44` — correção de rolagem do AuthShell (variante C medida); confirmar que `/conta` rola em 360 e 1280; `[add]` `tabIndex={-1}` no `<main id="conteudo">` (`auth.jsx:26`) e foco visível no `h1` (`auth.css:53–54`, hoje `outline:none`) — TO-27 em `/conta` (REV16-06).
 3. `theme.js` — assinatura única (`assinarTema`/evento) + `Shells.jsx:16–30` (`BotaoTema` lê/escreve por ela, anúncio vivo, sem `aria-pressed`) + `Ajuda.jsx:7,17,26–30` (sync).
-4. `Shells.jsx:189–190` (papel só quando conhecido), `:202–207` (inserir tema antes da Ajuda, `aria-label="Configurações da campanha"`, `aria-current` no `?`/`⚙`), `VoltarLink` com `ariaLabel`.
-5. `screens\Campanha.jsx` — «< Mesa» em todos os retornos de Membros (M/J, carregando, erro), Convites (carregando/principal), Ajustes (offline/carregando/principal); `Ajuda.jsx:48` recebe `ariaLabel`.
+4. `Shells.jsx:189–190` (papel só quando conhecido), `:202–207` (inserir tema antes da Ajuda, `aria-label="Configurações da campanha"`; `aria-current` no `?`/`⚙` **derivado do pathname** com `rotaAtualPath()` — nunca de `aba`, `Ajuda.jsx:47` passa `origem='campanha'`; REV16-02), `VoltarLink` com `ariaLabel`.
+5. `screens\Campanha.jsx` — «< Mesa» em todos os retornos de Membros (M/J, carregando, erro), Convites (carregando/principal), Ajustes (offline/carregando/principal) — `to={'/c/' + camp.cid + '/mesa'}`; `Ajuda.jsx:18–21, 48` **normaliza a origem**: `origem='campanha'` → texto «Mesa», `to=/c/:id/mesa` e `ariaLabel="Voltar para a Mesa"` (hoje só o texto vira «Mesa» e o href continua `/campanha`; REV16-01); nas 5 abas, `ariaLabel={'Voltar para ' + nomeOrigem}`.
 6. `App.jsx:162–165` — reset do scroller do shell por rota (R-06), mantendo o feed.
 7. Testes unitários (tema/sync, header/rotas/aria, «< Mesa», papel) e rodar `cd app\web && npm test` de verdade; gerar `dist\` se versionado; não editar CSS/arquivos fora do escopo do card (não tocar Mesa `.mesa-corpo`/`.mesa-feed`, PublicShell `.pub-corpo`, `router.js` sem rota nova).
-8. Conferir TO-01…TO-24 no preview; TO-25…TO-30 ficam com o IB5 (mas a correção do item 2 é o que o IB5 valida).
+8. Conferir TO-01…TO-24 no preview (TO-02 só com a rodada do IB6 — declarar `[NV]` até lá); TO-25…TO-30 ficam com o IB5 (a correção do item 2 é o que o IB5 valida, e TO-27 inclui `/conta` explicitamente).
 
 **Pronto quando:** os 3 botões estão no header em todas as telas da campanha (M e J), o tema alterna em 1 toque e sincroniza com a Ajuda, o `⚙` tem o novo ícone e o nome certo, `< Mesa` está nas configurações, `/conta` rola até o fim, testes passam, `git status` sem resíduo.
 
@@ -57,7 +57,7 @@
 
 **O que já está provado (`[M]`):** a causa no `AuthShell` (`.ms-auth` sem `flex/min-height:0` e `.ms-auth__principal` sem `overflow-y:auto`, com `body{overflow:hidden}`); a correção da variante C (rola 777 px em 360 e 666 px em 1280, cabeçalho fixo, último bloco visível); a variante B é alternativa rejeitada (arranca o cabeçalho).
 
-**O que falta (seu card):** (1) reproduzir no app de verdade em `/conta` (360/1280, 2 temas, com dados longos) e registrar `scrollHeight × clientHeight` antes/depois; (2) aplicar a correção no padrão (não por tela) em `app\web`; (3) varrer **todas** as rotas e scrollers internos do escopo ampliado, com a tabela `rota × viewport × tema → OK/FALHA`; (4) testar o reset de rota (R-06) e o foco/teclado (TO-27); (5) teste de regressão e `npm test` + e2e; (6) `evidencia\pos-fase-b\ib5-scroll-conta.md` (ou `ib5-scroll-telas.md`) com reprodução, causa, diff, medições, testes; (7) confirmar TO-25…TO-30; o que não for verificável em aparelho real (iOS/Android, leitor de tela) fica `[NV]`.
+**O que falta (seu card):** (1) reproduzir no app de verdade em `/conta` (360/1280, 2 temas, com dados longos) e registrar `scrollHeight × clientHeight` antes/depois; (2) aplicar a correção no padrão (não por tela) em `app\web`; (3) varrer **todas** as rotas e scrollers internos do escopo ampliado, com a tabela `rota × viewport × tema → OK/FALHA`; (4) testar o reset de rota (R-06) e o foco/teclado (TO-27); (5) teste de regressão e `npm test` + e2e; (6) `evidencia\pos-fase-b\ib5-scroll-conta.md` (ou `ib5-scroll-telas.md`) com reprodução, causa, diff, medições, testes; (7) confirmar TO-25…TO-30 — **incluindo TO-27 explicitamente em `/conta`**: skip-link → `#conteudo` dentro de `.ms-auth__principal`, sem corte por `overflow:hidden`, e foco visível no `h1`/primeiro controle; o que não for verificável em aparelho real (iOS/Android, leitor de tela) fica `[NV]`.
 
 **Atenção:** usar a `sonda-scroll.html` como reprodução mínima se o app não subir; **não** tocar em `.mesa-corpo`/`.mesa-feed` (`app.css:91,102`) — a Mesa já tem o scroller próprio; não «resolver» encolhendo conteúdo ou escondendo blocos; não editar `ux\` (o IB5 escreve `app\web` + evidência).
 

@@ -76,12 +76,12 @@ Os dois símbolos usam **a mesma gramática**: círculo `r=4` + 8 traços radiai
 | Membros carregando/erro | `Campanha.jsx:209–217` | sim (loading/erro) | **Não** `[V]` |
 | Convites `/c/:id/campanha/convites` | `Campanha.jsx:537–667` (`SubCampanha` em `:541`, loading em `:537`) | sim | **Não** `[V]` |
 | Ajustes `/c/:id/campanha/ajustes` | `Campanha.jsx:683–782` (`SubCampanha` em `:686, :693, :741`) | sim | **Não** `[V]` |
-| Ajuda `/c/:id/ajuda` | `Ajuda.jsx:46–134` | não (é seção da Ajuda) | **Sim** — `VoltarLink` para `/c/:cid/:origem`, texto = nome da aba de origem (`Ajuda.jsx:18–21, 48`); por padrão «Mesa» |
+| Ajuda `/c/:id/ajuda` | `Ajuda.jsx:46–134` | não (é seção da Ajuda) | **Sim** — `VoltarLink` para `/c/:cid/:origem`, texto = nome da aba de origem (`Ajuda.jsx:18–21, 48`); por padrão «Mesa». Com origem `campanha` (configurações): texto «Mesa» mas `href` `/c/:cid/campanha` — texto e destino divergem `[V]` (REV16-01) |
 
 - As sub-abas são `SubAbas` (`components\ui.jsx:146–180`): `role="tablist"` + `<a role="tab" aria-selected>` com setas/Home/End; ficam dentro de `.app-subabas` (`app.css:72–75`, sticky `top:0` no celular dentro de `.app-corpo`).
 - `Membros` para o jogador **não desenha sub-abas** (confirmado `[V]`, linha 226) — o jogador chega pelo `⚙`, só lê a lista e tem o bloco «Sair da campanha» (M1/CM-04).
 - A guarda de rota continua mandando jogador que digita `/campanha/convites` ou `/ajustes` de volta para a Mesa (`router.js:165–177`) `[V]`.
-- A `Ajuda` guarda a origem em `sessionStorage` (`App.jsx:178–180`) com o valor de `rota.aba`; quando a origem é `campanha` (configurações), `ABAS.find(a => a.id === 'campanha')` não acha e cai em **«Mesa»** (`Ajuda.jsx:21`) → ou seja, hoje o único «< Mesa» que existe já aparece (por acidente) quando se abre Ajuda de dentro das configurações `[V]`.
+- A `Ajuda` guarda a origem em `sessionStorage` (`App.jsx:178–180`) com o valor de `rota.aba`; quando a origem é `campanha` (configurações), `ABAS.find(a => a.id === 'campanha')` não acha e o **texto** cai em «Mesa» (`Ajuda.jsx:21`), mas o `href` continua `'/c/' + cid + '/campanha'` (`Ajuda.jsx:48`) → hoje o único «< Mesa» que existe aparece com texto «Mesa» e **destino errado** (`/campanha`, não `/mesa`) `[V]`; corrigir normalizando a origem (REV16-01/TO-19).
 - A `Ajuda` tem o bloco «Este dispositivo → Aparência» com o segmented (`Ajuda.jsx:53–61`) e uma nota em Ajustes que diz que o tema não é ajuste de campanha (`Campanha.jsx:769`) `[V]` — continua verdadeiro (o botão do topo é do aparelho, não da campanha).
 
 ## 5 · Tela «Sua conta» (`/conta`) e as demais

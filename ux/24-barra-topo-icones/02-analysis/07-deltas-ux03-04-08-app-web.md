@@ -9,7 +9,7 @@
 | Onde | Ação | Delta |
 |---|---|---|
 | `§2.2` diagrama ASCII do shell da campanha | `[chg]` | No cabeçalho, onde lê `│ [?] Ajuda │ [⚙] Campanha`, passa a ler `│ [tema] │ [?] Ajuda │ [⚙] Configurações` — nota: «3 botões só-ícone à direita; tema (lua/sol) em todos os shells; `⚙` = configurações da campanha (não “Campanha”)». No bloco «SEGUNDO NÍVEL pelo CABEÇALHO», abaixo de `⚙ Campanha`, registrar: «`< Mesa` acima das sub-abas em Membros/Convites/Ajustes (mestre e jogador)». |
-| `§3.6` «Segundo nível pelo cabeçalho» | `[chg]` | Trocar `aria-label="Campanha"` por `aria-label="Configurações da campanha"`; dizer que `?` e `⚙` usam `aria-current="page"` quando são o destino; acrescentar a regra do «< Mesa» (texto, destino, posição acima das sub-abas, também no jogador e nos estados). |
+| `§3.6` «Segundo nível pelo cabeçalho» | `[chg]` | Trocar `aria-label="Campanha"` por `aria-label="Configurações da campanha"`; dizer que `?` e `⚙` usam `aria-current="page"` **derivado do pathname** (nunca da prop `aba`: na Ajuda `aba={origem}` pode ser `campanha`) quando são o destino; acrescentar a regra do «< Mesa» (texto, destino, posição acima das sub-abas, **não sticky**, também no jogador e nos estados) e a da Ajuda: `origem='campanha'` normaliza para texto «Mesa» + destino `/c/:id/mesa` (não só o rótulo). |
 | `§6.4` «Este dispositivo → Aparência» | `[chg]` do racional | O controle **continua** em Ajuda (segmented `Escuro | Claro`, `aria-pressed`, primeiro bloco), **mas** o botão de tema passa a existir também no cabeçalho de todos os shells (decisão do dono, 31/12/2026). Reescrever a tabela «Por que em Ajuda, e não no cabeçalho?»: o tema agora tem **os dois** lugares; o cabeçalho dá o 1 toque em qualquer tela (inclusive campanha), a Ajuda mantém o bloco de preferências com o segmented; os dois ficam sincronizados. Remover a frase «nenhum controle novo fora de Ajuda». |
 | `§9.1` (360) e `§9.2` (1280) | `[chg]` | Tabela «Medidas de 360×800» — Cabeçalho: de «3 alvos 44×44 (←, ?, ⚙)» para **4 alvos 44×44 (←, tema, ?, ⚙)** + título com elipse; registrar o respiro ≥ 8 px e a ordem tema → Ajuda → ⚙. No ASCII de Mesa/Combate, acrescentar `[tema]` antes de `?`. No 1280: ← Campanhas com texto + 3 botões só-ícone; `< Mesa` acima das sub-abas nas configurações. |
 | `§9.4` acessibilidade | `[chg]` | Ordem de foco: skip-link → header (`← Campanhas`, **tema**, `?`, `⚙`) → banner → «< Mesa» (configurações) → sub-abas (desktop: abas do topo antes do conteúdo, como hoje) → conteúdo. Nomes: `Mudar para o tema claro/escuro`, `Ajuda`, `Configurações da campanha`, `Voltar para a Mesa`. |
@@ -21,7 +21,7 @@
 - **Sem novas telas** (contagem de telas do `ux\04` não muda).
 - `[chg]` **Cabeçalho de todas as telas do shell da campanha** (Mesa, Ficha, Combate, Caderno, Biblioteca, Ajuda, Membros, Convites, Ajustes): desenhar o botão de tema (sol/lua) entre o título/papel e o `?`; manter `← Campanhas`; `⚙` continua. Rotular o `⚙` como «Configurações».
 - `[add]` **«< Mesa» acima das sub-abas** nos wireframes de Membros (mestre), Convites e Ajustes; e **acima do kicker** em Membros do jogador (sem sub-abas). Mesmo padrão do `VoltarLink` da Ajuda (seta + «Mesa»).
-- `[chg]` **Ajuda (A1)**: bloco «Este dispositivo → Aparência» permanece; acrescentar a nota de que o tema também está no botão do topo e os dois ficam sincronizados; `VoltarLink` mantém o nome da aba de origem.
+- `[chg]` **Ajuda (A1)**: bloco «Este dispositivo → Aparência» permanece; acrescentar a nota de que o tema também está no botão do topo e os dois ficam sincronizados; `VoltarLink` volta à aba de origem e, vindo das configurações (`origem='campanha'`), normaliza para «Mesa» + destino `/c/:id/mesa` (não `/c/:id/campanha`).
 - `[keep]` Ajuda, 5 abas, dock; nada de 6ª aba.
 - `[add]` Legenda/Decisões do wireframe: registra a decisão do dono (3 botões no topo + < Mesa nas configurações) e a emenda do ADR-0009 §5 (o controle em Ajuda permanece).
 
@@ -75,9 +75,9 @@
 ### 7.2 · `app\web\src\components\Shells.jsx`
 | Linha(s) | Delta |
 |---|---|
-| `:16–30` `BotaoTema` | `[chg]` estado compartilhado (ver `theme.js` abaixo) em vez de `useState` isolado; manter ícone = tema atual; `aria-label` de ação e `title` (tabela `04` §3.1); **sem** `aria-pressed`/`aria-pressed`; `[add]` região viva única do anúncio (`role="status"`, visualmente oculta) — pode ser um componente `AnuncioTema` montado uma vez no shell que tem o botão. |
+| `:16–30` `BotaoTema` | `[chg]` estado compartilhado (ver `theme.js` abaixo) em vez de `useState` isolado; manter ícone = tema atual; `aria-label` de ação e `title` com a **literal única** de `Shells.jsx:25` (`Tema escuro — toque para claro` no escuro / `Tema claro — toque para escuro` no claro; tabela `04` §3.1; REV16-04); **sem** `aria-pressed`; `[add]` região viva única do anúncio (`role="status"`, visualmente oculta) — pode ser um componente `AnuncioTema` montado uma vez no shell que tem o botão. |
 | `:189–190` `papel` | `[chg]` `const papel = gm ? 'Mestre' : camp.papel === 'player' ? 'Jogador' : ''` (omitir `<small>` quando vazio); nunca mostrar «Jogador» enquanto `camp.papel` é `null` (carregando/erro). |
-| `:202–207` header | `[chg]` inserir `<BotaoTema />` **antes** do link Ajuda; manter ordem visual/DOM tema → Ajuda → ⚙; `[chg]` o `⚙` recebe `aria-label="Configurações da campanha"`; `[add]` `aria-current={aba === 'ajuda' ? 'page' : undefined}` no `?` e `aria-current={aba === 'campanha' ? 'page' : undefined}` no `⚙`. |
+| `:202–207` header | `[chg]` inserir `<BotaoTema />` **antes** do link Ajuda; manter ordem visual/DOM tema → Ajuda → ⚙; `[chg]` o `⚙` recebe `aria-label="Configurações da campanha"`; `[add]` `aria-current` **derivado do pathname, nunca da prop `aba`** (REV16-02): importar `rotaAtualPath` de `router.js:111–113` (`:3` já importa `navegar`), `const path = rotaAtualPath().split('?')[0]`; no `?`: `aria-current={/\/ajuda\/?$/.test(path) ? 'page' : undefined}`; no `⚙`: `aria-current={/\/c\/[^/]+\/campanha(\/(convites|ajustes))?\/?$/.test(path) ? 'page' : undefined}`. **Não** usar `aba === 'ajuda'`/`aba === 'campanha'`: a Ajuda passa `aba={origem}` (`Ajuda.jsx:47`) e, vinda de Membros, `origem='campanha'` marcaria o `⚙` na tela de Ajuda. |
 | `:239–245` `VoltarLink` | `[add]` prop opcional `ariaLabel` → `aria-label={ariaLabel}` no `<a>` (para «Mesa» e para a Ajuda); ícone continua decorativo. |
 | `:32–50` / `PublicShell:43` | `[keep]` `<BotaoTema />` depois de `{direita}` (em `/campanhas`: avatar → tema). |
 
@@ -92,7 +92,7 @@
 | Linha(s) | Delta |
 |---|---|
 | `:7`, `:17`, `:26–30` | `[chg]` consumir `assinarTema` (ou hook compartilhado) em vez de `useState` local; `trocar()` continua chamando `definirTema` + toast/status como hoje; quando a troca vier do botão do topo, o `aria-pressed` e `#tema-status` atualizam pelo mesmo estado. |
-| `:48` `VoltarLink` | `[add]` `ariaLabel={'Voltar para ' + nomeOrigem}` (texto visível permanece `{nomeOrigem}`). |
+| `:18–21`, `:48` `origem`/`VoltarLink` | `[chg]` **normalizar a origem, não só o rótulo (REV16-01):** `origem === 'campanha'` → texto visível «Mesa», `to={'/c/' + camp.cid + '/mesa'}`, `ariaLabel="Voltar para a Mesa"`; nas 5 abas → texto `{nomeOrigem}`, `to={'/c/' + camp.cid + '/' + origem}` e `ariaLabel={'Voltar para ' + nomeOrigem}`. Hoje `:21` só resolve o texto («Mesa») e `:48` monta `/c/:cid/campanha` → consertar o destino (ou normalizar `origem` na leitura de `:18–21`). `[keep]` `aba={origem}` em `:47` (barra/dock sem aba marcada quando `campanha` — aceitável; o `aria-current` não usa `aba`, ver §7.2). |
 | `:56–60` segmented | `[keep]` `aria-pressed` por opção e `#tema-status`. |
 
 ### 7.5 · `app\web\src\screens\Campanha.jsx`
@@ -112,17 +112,18 @@
 | `auth.css:34` `.ms-auth` | `[chg]` `display:flex; flex-direction:column; flex:1 1 0; min-height:0; height:100%; background…; container-type:inline-size;` (remover `min-height:100dvh`). |
 | `auth.css:35–39` `.ms-auth-topo` | `[add]` `flex:none;`. |
 | `auth.css:44` `.ms-auth__principal` | `[chg]` `flex:1 1 0; min-height:0; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior-y:contain; width:100%; padding:var(--esp-4);` — manter `:69–77` (`@container`) e `:192–196` (reduced motion). |
-| `auth.jsx:8–49` | `[keep]` DOM do `AuthShell` (header + `<main id="conteudo">` irmãos) — não é necessário mudar. |
+| `auth.jsx:8–49` | `[keep]` DOM do `AuthShell` (header + `<main id="conteudo">` irmãos); `[add]` `tabIndex={-1}` no `<main className="ms-auth__principal" id="conteudo">` (`:26` hoje sem) para o skip-link receber foco — TO-27 em `/conta` (REV16-06). |
+| `auth.css:53–54` `.ms-auth__titulo` | `[chg]` manter `outline:none` no repouso (foco programático do mount não desenha borda) e dar anel em `:focus-visible` (`outline:2px solid var(--cor-foco); outline-offset:4px; border-radius:4px`), além de `:focus-visible` discreto em `main#conteudo` — o foco do skip-link/h1 tem de ficar visível (REV16-06/TO-27). |
 | `app.css:42,64–67,91,102` | `[keep]` `.pub-corpo` e `.app-corpo` já são o padrão; **não** tocar na Mesa (`.mesa-corpo`/`.mesa-feed`). |
 
 ### 7.7 · `app\web\src\App.jsx` (reset de rolagem — R-06)
 | Linha(s) | Delta |
 |---|---|
 | `:162–165` efeito por `path` | `[add]` além de `window.scrollTo(0,0)` e do `#feed-mesa`, zerar o `scrollTop` dos scrollers de shell (`.app-corpo`, `.pub-corpo`, `.ms-auth__principal` se existirem) — o novo conteúdo começa no topo; manter a âncora do feed. Testar em troca de aba do mesmo `CampaignShell`. |
-| `:178–180` origem da Ajuda | `[keep]` (configurações → origem `campanha` → Ajuda mostra «Mesa» — correto). |
+| `:178–180` origem da Ajuda | `[keep]` grava `rota.aba` (inclusive `campanha` para configurações); a normalização do **destino** é na leitura, em `Ajuda.jsx:18–21, 48` (§7.4) — origem `campanha` → texto «Mesa» + `/c/:id/mesa` (REV16-01). |
 
 ### 7.8 · `app\web` — testes e build
-- `[add]` testes unitários (Vitest/RTL, `app\web\test\`): alternância de tema pelo `BotaoTema` (ícone/aria/localStorage) e **sincronia** com o segmented da Ajuda; ordem dos 3 botões no header do shell (tema, Ajuda, Configurações) e labels; `aria-current` em Ajuda/configurações; «< Mesa» presente em Membros/Convites/Ajustes para M e J e ausente nas abas; papel omitido enquanto `camp.papel` é nulo. (jsdom não mede rolagem — a rolagem é e2e/Playwright do IB5.)
+- `[add]` testes unitários (Vitest/RTL, `app\web\test\`): alternância de tema pelo `BotaoTema` (ícone/aria/localStorage) e **sincronia** com o segmented da Ajuda; ordem dos 3 botões no header do shell (tema, Ajuda, Configurações) e labels; `aria-current` em Ajuda/configurações **derivado do pathname** — caso de regressão: Ajuda vinda das configurações (`aba='campanha'`) só marca o `?`, nunca o `⚙` (REV16-02); «< Mesa» presente em Membros/Convites/Ajustes para M e J e ausente nas abas; papel omitido enquanto `camp.papel` é nulo; **regressão REV16-01:** na Ajuda com origem `campanha`, o `VoltarLink` tem `href="/c/:id/mesa"`, texto «Mesa» e `aria-label="Voltar para a Mesa"` e clicar leva a `location.pathname === '/c/:id/mesa'`. (jsdom não mede rolagem — a rolagem é e2e/Playwright do IB5.)
 - `[add]` teste de regressão de rolagem (e2e/Playwright, caminho do IB5) para `/conta` em 360/1280 + 1 caso por tela que falhou.
 - `[keep]` `vitest` existente passa; não editar `dist/` à mão (o build do IB4 gera; `dist/` é versionado no repo — incluir no commit do IB4 se o repo o versiona hoje; conferir `git status` de `app\web\dist\assets`).
 - `[add]` se o teste/roteiro buscar `aria-label="Campanha"` ou o header com 2 botões, atualizar as asserções (ver `05-heuristicas…` R-10).
@@ -139,7 +140,8 @@
 
 - Taxonomia, ordem, rótulos, estados, matriz por tela/papel, «< Mesa», contrato do tema e critérios (TO-01…TO-33).
 - Print dos ícones atuais (`03-dossiers\icones-topo-atuais-2x.png`) e medições da sonda.
-- O **que o IB2 decide** (não está aqui): SVG final da engrenagem/sol/lua/?/seta, traço/peso, tamanho do glifo dentro dos 44 px, realce visual de `aria-current`, tokens/classes novos se necessários, amostras 1:1 e prints medidos (contraste/alvos/overflow), markup/aria exemplar que o IB4 copia.
+- O **que o IB2 decide** (não está aqui): SVG final da engrenagem/sol/lua/?/seta, traço/peso, tamanho do glifo dentro dos 44 px, realce visual de `aria-current`, tokens/classes novos se necessários, amostras 1:1 e prints medidos (contraste/alvos/overflow), markup/aria exemplar que o IB4 copia. **`scroll-margin-top` do `h1` sob sub-abas sticky:** medir a altura visível da faixa em 360 e 1280 e registrar o valor junto com o markup.
+- **Dono do MED-5S (TO-02, REV16-05):** o IB2 entrega os prints 1:1 lado a lado (20/24 px, 2 temas); a rodada com 5 pessoas é do **IB6** (ou antes do aceite do IB4); até lá `[NV]` declarado — nunca aprovado por inspeção.
 
 ## SOURCES (NAVEGAÇÃO)
 

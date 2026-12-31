@@ -33,7 +33,7 @@
 | Passo | Ação | Estado / foco | Critério |
 |---|---|---|---|
 | 1 | Em qualquer aba, tocar `⚙` (ícone de engrenagem com dentes; `aria-label="Configurações da campanha"`) | navega para `/c/:id/campanha` (Membros) | TO-01, TO-05, TO-06 |
-| 2 | Tela Membros (mestre) | «< Mesa» é o **primeiro** item do `<main>`, acima das sub-abas Membros/Convites/Ajustes; `⚙` no topo ganha `aria-current="page"`; `?` e tema continuam | TO-09, TO-17, TO-18 |
+| 2 | Tela Membros (mestre) | «< Mesa» é o **primeiro** item do `<main>`, acima das sub-abas Membros/Convites/Ajustes; `⚙` no topo ganha `aria-current="page"` (pelo `pathname`, §4.2); `?` e tema continuam | TO-09, TO-17, TO-18 |
 | 3 | Trocar para Convites ou Ajustes | «< Mesa» continua no mesmo lugar acima das sub-abas; `⚙` segue atual; a aba ativa das sub-abas muda | TO-17, TO-09 |
 | 4 | Tocar «< Mesa» | vai para `/c/:cid/mesa`; foco vai para o início do conteúdo da Mesa (padrão de troca de tela, AC-016); 0 toast; histórico permite voltar | TO-17, TO-19 |
 | 5 | Alternativa: usar `← Campanhas` do cabeçalho | sai da campanha para `/campanhas` (não é o mesmo destino; rótulo distinto) | TO-18 |
@@ -51,8 +51,8 @@
 |---|---|---|---|
 | 1 | Em Mesa, Ficha, Combate, Caderno ou Biblioteca, tocar `?` | `/c/:id/ajuda`; `?` no topo ganha `aria-current="page"`; a Ajuda guarda a origem (`App.jsx:178–180`) | TO-06, TO-09 |
 | 2 | Topo da Ajuda | `VoltarLink` com o nome da aba de origem (ex.: «Ficha»), `aria-label="Voltar para Ficha"` | TO-19 |
-| 3 | Abrir Ajuda de dentro das configurações (`⚙` → `?`) | origem = `campanha` → o `VoltarLink` mostra «Mesa» e aponta para `/c/:id/mesa` (comportamento atual correto; manter) | TO-19 |
-| 4 | Tocar o `VoltarLink` | volta à rota de origem; foco no conteúdo (AC-016) | TO-19 |
+| 3 | Abrir Ajuda de dentro das configurações (`⚙` → `?`) | `App.jsx:178–180` grava origem `campanha`; o `VoltarLink` **normaliza a origem**: texto «Mesa», `aria-label="Voltar para a Mesa"`, destino `/c/:id/mesa` (não `/c/:id/campanha` — hoje `Ajuda.jsx:48` monta `/campanha`; corrigir no IB4, REV16-01). `?` no topo é o atual (pelo pathname); `⚙` **não** é atual; nenhuma das 5 abas fica marcada no dock/barra (`aba='campanha'`, `Ajuda.jsx:47`) — aceitável | TO-19, TO-09 |
+| 4 | Tocar o `VoltarLink` | volta à rota de origem (ou à Mesa, se a origem foi `campanha`): `location.pathname` = `/c/:id/{aba}` ou `/c/:id/mesa` — **nunca** `/c/:id/campanha`; foco no conteúdo (AC-016) | TO-19 |
 
 ### F-07 · Teclado: percorrer a barra de topo e o «< Mesa»
 | Passo | Ação | Estado / foco | Critério |
@@ -78,7 +78,7 @@
 | **Hover** (mouse) | 3 botões do topo, «< Mesa» | realce discreto; **não** é a única pista (toque/teclado funcionam igual) | TO-23 |
 | **Foco (teclado)** | idem | anel visível 2 px no token de foco, contraste AA nos 2 temas | TO-21 |
 | **Pressionado** | idem | feedback momentâneo; não altera layout | TO-23 |
-| **Destino atual** (`aria-current="page"`) | `?` na Ajuda; `⚙` em Membros/Convites/Ajustes | marca visual além de cor (barra/peso/contorno); continua clicável; não some da barra | TO-09, TO-23 |
+| **Destino atual** (`aria-current="page"`) | `?` na Ajuda; `⚙` em Membros/Convites/Ajustes | derivado do **`pathname`** (nunca da prop `aba`: na Ajuda `aba={origem}` pode ser `campanha` e o `⚙` continua sem `aria-current`); marca visual além de cor (barra/peso/contorno); continua clicável; não some da barra | TO-09, TO-23, TO-24 |
 | **Campanha carregando** | shell da campanha | título «Campanha» (ou nome em cache); **sem papel**; tema/`?`/`⚙` presentes; conteúdo com esqueleto | TO-11 |
 | **Erro ao carregar campanha** | shell | idem; o `⚙` continua levando a `/c/:id/campanha` (que mostra o próprio erro) e «< Mesa» disponível se estiver em configurações | TO-11, TO-32 |
 | **Offline** | shell | banner «Sem conexão…» (`Shells.jsx:132–137`) continua entre header e conteúdo; tema funciona (é local); `?`/`⚙`/«< Mesa» funcionam com o que houver em cache | TO-12, TO-32 |
@@ -100,13 +100,13 @@
 |---|---|---|
 | Botão tema (estado escuro) | `aria-label` | `Mudar para o tema claro` |
 | Botão tema (estado claro) | `aria-label` | `Mudar para o tema escuro` |
-| Botão tema (estado escuro) | `title` | `Tema escuro — mudar para claro` |
-| Botão tema (estado claro) | `title` | `Tema claro — mudar para escuro` |
+| Botão tema (estado escuro) | `title` | `Tema escuro — toque para claro` (literal única, a atual de `Shells.jsx:25`) |
+| Botão tema (estado claro) | `title` | `Tema claro — toque para escuro` (literal única, a atual de `Shells.jsx:25`) |
 | Botão Ajuda | `aria-label` | `Ajuda` |
 | Botão Configurações | `aria-label` | `Configurações da campanha` |
 | Voltar ao hub | `aria-label` | `Voltar para Campanhas` (existente) |
 | «< Mesa» | texto visível / `aria-label` | `Mesa` / `Voltar para a Mesa` |
-| Voltar da Ajuda | texto visível / `aria-label` | `{nome da aba de origem}` / `Voltar para {aba}` |
+| Voltar da Ajuda | texto visível / `aria-label` | `{nome da aba de origem}` / `Voltar para {aba}` — origem `campanha` (configurações) normaliza para `Mesa` / `Voltar para a Mesa` (destino `/c/:id/mesa`) |
 | Link marca (fora do shell) | `aria-label` | `Mestral — início` (existente) |
 
 ### 3.2 · Anúncios (região viva, uma vez por troca)
@@ -151,8 +151,8 @@ skip-link «Pular para o conteúdo»
 | Controle | Elemento/role | `aria-label`/texto | Estado | Decisão |
 |---|---|---|---|---|
 | Tema | `<button type="button">` | ação (claro/escuro) | **sem `aria-pressed`** no botão único; o estado é o ícone + o nome da ação | DT-03; TO-15/22 |
-| Ajuda | `<a href="/c/:id/ajuda">` | `Ajuda` | `aria-current="page"` quando na Ajuda | DT-05 |
-| Configurações | `<a href="/c/:id/campanha">` | `Configurações da campanha` | `aria-current="page"` em `/campanha`, `/campanha/convites`, `/campanha/ajustes` | DT-05 |
+| Ajuda | `<a href="/c/:id/ajuda">` | `Ajuda` | `aria-current="page"` quando o `pathname` é `/c/:id/ajuda` | DT-05 |
+| Configurações | `<a href="/c/:id/campanha">` | `Configurações da campanha` | `aria-current="page"` pelo `pathname` em `/campanha`, `/campanha/convites`, `/campanha/ajustes` — **nunca** na Ajuda (mesmo com `aba='campanha'`) | DT-05 |
 | «< Mesa» | `<a href="/c/:id/mesa">` (mesma anatomia de `VoltarLink`) | texto `Mesa` + `aria-label="Voltar para a Mesa"` | — | DT-04 |
 | Sub-abas | `role="tablist"` + `<a role="tab" aria-selected>` (já em `SubAbas`) | nome da aba | selecionada/`tabindex` (já existe) | manter |
 | Segmentado Ajuda | `role="group"` + 2 `<button aria-pressed>` (já) | `Aparência: Escuro (padrão) ou Claro` (já) | `aria-pressed` por opção | manter e sincronizar |
@@ -168,7 +168,7 @@ skip-link «Pular para o conteúdo»
 
 ### 4.3 · Leitor de tela — o que deve ser anunciado
 - Ao entrar numa tela da campanha, o usuário encontra no header: «Voltar para Campanhas, link» · «Mudar para o tema claro, botão» · «Ajuda, link» · «Configurações da campanha, link» (o atual com «página atual»).
-- Na Ajuda: «Ajuda, link, página atual»; nas configurações: «Configurações da campanha, link, página atual».
+- Na Ajuda: «Ajuda, link, página atual» — o `⚙` **nunca** é anunciado como página atual na Ajuda, mesmo vindo das configurações (`aba='campanha'`); nas configurações: «Configurações da campanha, link, página atual».
 - Em configurações (mestre): «Voltar para a Mesa, link» antes das abas «Membros, aba selecionada» etc.
 - O `aria-label` em pt-BR é a fonte; o `svg` é ignorado (`aria-hidden`). **NVDA/VoiceOver/TalkBack reais: `[NV]`** — o IB6/IB5 registra o que testou (TO-24); fallback objetivo: árvore de acessibilidade do Chromium via CDP (role, name, current, pressed) no relatório.
 
