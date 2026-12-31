@@ -1,0 +1,1468 @@
+{
+ "gerado_em": "2026-12-31T01:15:15.876Z",
+ "quadros": 112,
+ "tema": {
+  "escuro": {
+   "nos_texto": 2488,
+   "min_texto": "5,93:1",
+   "min_texto_onde": "ms-btn ms-btn--48 ms-btn--bloco ms-btn-- — «Excluir minha conta»",
+   "falhas_texto": 0,
+   "falhas_texto_det": [],
+   "isentos_texto": 28,
+   "min_isento": "4,07:1",
+   "controles": 854,
+   "min_alvo": 44,
+   "min_alvo_onde": "a.ms-auth-topo__marca «Mestral» 98×44",
+   "falhas_alvo": 0,
+   "falhas_alvo_det": [],
+   "falhas_48": 0,
+   "falhas_48_det": [],
+   "overflow": 0,
+   "overflow_det": []
+  },
+  "claro": {
+   "nos_texto": 2488,
+   "min_texto": "4,65:1",
+   "min_texto_onde": "ms-btn ms-btn--perigo ms-btn--48 — «Sair da campanha»",
+   "falhas_texto": 0,
+   "falhas_texto_det": [],
+   "isentos_texto": 28,
+   "min_isento": "2,7:1",
+   "controles": 854,
+   "min_alvo": 44,
+   "min_alvo_onde": "a.ms-auth-topo__marca «Mestral» 98×44",
+   "falhas_alvo": 0,
+   "falhas_alvo_det": [],
+   "falhas_48": 0,
+   "falhas_48_det": [],
+   "overflow": 0,
+   "overflow_det": []
+  }
+ },
+ "pares": {
+  "linhas": [
+   {
+    "nome": "Texto principal / fundo",
+    "tokens": "--cor-texto / --cor-fundo",
+    "limite": 4.5,
+    "escuro": "15,63",
+    "claro": "13,78",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Texto principal / cartão (S1)",
+    "tokens": "--cor-texto / --cor-superficie-1",
+    "limite": 4.5,
+    "escuro": "14,41",
+    "claro": "16,15",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Texto principal / superfície 2 (S2)",
+    "tokens": "--cor-texto / --cor-superficie-2",
+    "limite": 4.5,
+    "escuro": "13,01",
+    "claro": "17,14",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Texto secundário / fundo",
+    "tokens": "--cor-texto-2 / --cor-fundo",
+    "limite": 4.5,
+    "escuro": "9,6",
+    "claro": "8,34",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Texto secundário / cartão (S1)",
+    "tokens": "--cor-texto-2 / --cor-superficie-1",
+    "limite": 4.5,
+    "escuro": "8,85",
+    "claro": "9,77",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Texto secundário / S2 (confirmação de transferir)",
+    "tokens": "--cor-texto-2 / --cor-superficie-2",
+    "limite": 4.5,
+    "escuro": "7,99",
+    "claro": "10,37",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Texto terciário (nota) / fundo",
+    "tokens": "--cor-texto-3 / --cor-fundo",
+    "limite": 4.5,
+    "escuro": "6,53",
+    "claro": "5,64",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Texto terciário (nota) / cartão (S1)",
+    "tokens": "--cor-texto-3 / --cor-superficie-1",
+    "limite": 4.5,
+    "escuro": "6,02",
+    "claro": "6,61",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Placeholder / campo (S2)",
+    "tokens": "--cor-texto-3 / --cor-superficie-2",
+    "limite": 4.5,
+    "escuro": "5,44",
+    "claro": "7,02",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Kicker / fundo",
+    "tokens": "--cor-primaria / --cor-fundo",
+    "limite": 4.5,
+    "escuro": "10,1",
+    "claro": "5,11",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Kicker / cartão (S1)",
+    "tokens": "--cor-primaria / --cor-superficie-1",
+    "limite": 4.5,
+    "escuro": "9,32",
+    "claro": "5,99",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Texto sobre botão primário",
+    "tokens": "--cor-texto-sobre-primaria / --cor-primaria",
+    "limite": 4.5,
+    "escuro": "9,72",
+    "claro": "6,41",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Texto sobre primária em hover",
+    "tokens": "--cor-texto-sobre-primaria / --cor-primaria-hover",
+    "limite": 4.5,
+    "escuro": "11,36",
+    "claro": "8,29",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Texto sobre destrutivo",
+    "tokens": "--cor-texto-sobre-destrutivo / --cor-destrutivo",
+    "limite": 4.5,
+    "escuro": "5,93",
+    "claro": "5,93",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Texto sobre destrutivo em hover",
+    "tokens": "--cor-texto-sobre-destrutivo / --cor-destrutivo-hover",
+    "limite": 4.5,
+    "escuro": "4,92",
+    "claro": "4,92",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "[Remover] contorno: texto/borda / cartão (S1)",
+    "tokens": "--cor-destrutivo-borda / --cor-superficie-1",
+    "limite": 4.5,
+    "escuro": "6,68",
+    "claro": "5,45",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "[Remover] contorno: texto/borda / fundo",
+    "tokens": "--cor-destrutivo-borda / --cor-fundo",
+    "limite": 4.5,
+    "escuro": "7,25",
+    "claro": "4,65",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "[Remover] contorno em hover / erro-fundo",
+    "tokens": "--cor-destrutivo-borda / --cor-erro-fundo",
+    "limite": 4.5,
+    "escuro": "6,5",
+    "claro": "4,88",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Selo Mestre: texto / primária-suave",
+    "tokens": "--cor-primaria / --cor-primaria-suave",
+    "limite": 4.5,
+    "escuro": "6,97",
+    "claro": "5,33",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Selo Mestre: borda / primária-suave",
+    "tokens": "--cor-primaria / --cor-primaria-suave",
+    "limite": 3,
+    "escuro": "6,97",
+    "claro": "5,33",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Selo Jogador: texto / cartão (S1)",
+    "tokens": "--cor-texto-2 / --cor-superficie-1",
+    "limite": 4.5,
+    "escuro": "8,85",
+    "claro": "9,77",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Confirmação destrutiva: texto / erro-fundo",
+    "tokens": "--cor-texto / --cor-erro-fundo",
+    "limite": 4.5,
+    "escuro": "14,03",
+    "claro": "14,45",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Confirmação de transferir: texto / S2",
+    "tokens": "--cor-texto / --cor-superficie-2",
+    "limite": 4.5,
+    "escuro": "13,01",
+    "claro": "17,14",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Checkbox: marca / S1",
+    "tokens": "--cor-primaria / --cor-superficie-1",
+    "limite": 3,
+    "escuro": "9,32",
+    "claro": "5,99",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Checkbox: borda da marca / S1",
+    "tokens": "--cor-borda-campo / --cor-superficie-1",
+    "limite": 3,
+    "escuro": "4,24",
+    "claro": "5,13",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Aviso de sessão: título / info-fundo",
+    "tokens": "--cor-info / --cor-info-fundo",
+    "limite": 4.5,
+    "escuro": "10,21",
+    "claro": "6,25",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Aviso de sessão: corpo / info-fundo",
+    "tokens": "--cor-texto / --cor-info-fundo",
+    "limite": 4.5,
+    "escuro": "13,31",
+    "claro": "14,91",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Banner de sucesso: corpo / sucesso-fundo",
+    "tokens": "--cor-texto / --cor-sucesso-fundo",
+    "limite": 4.5,
+    "escuro": "12,73",
+    "claro": "15,16",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Banner de erro: título / erro-fundo",
+    "tokens": "--cor-erro / --cor-erro-fundo",
+    "limite": 4.5,
+    "escuro": "8,45",
+    "claro": "6,22",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Banner de aviso: título / aviso-fundo",
+    "tokens": "--cor-aviso / --cor-aviso-fundo",
+    "limite": 4.5,
+    "escuro": "9,61",
+    "claro": "6,1",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Borda do campo / campo (S2)",
+    "tokens": "--cor-borda-campo / --cor-superficie-2",
+    "limite": 3,
+    "escuro": "3,83",
+    "claro": "5,45",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Borda de painel (linha-forte) / cartão (S1)",
+    "tokens": "--cor-linha-forte / --cor-superficie-1",
+    "limite": 3,
+    "escuro": "3,57",
+    "claro": "3,84",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Anel de foco / fundo",
+    "tokens": "--cor-foco / --cor-fundo",
+    "limite": 3,
+    "escuro": "11,99",
+    "claro": "5,22",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Anel de foco / cartão (S1)",
+    "tokens": "--cor-foco / --cor-superficie-1",
+    "limite": 3,
+    "escuro": "11,05",
+    "claro": "6,12",
+    "ok": true,
+    "isento": false
+   },
+   {
+    "nome": "Texto desabilitado / S2 (isento — WCAG 1.4.3)",
+    "tokens": "--cor-texto-desabilitado / --cor-superficie-2",
+    "limite": 0,
+    "escuro": "4,07",
+    "claro": "3,35",
+    "ok": true,
+    "isento": true
+   },
+   {
+    "nome": "Divisor (linha) / cartão (isento — decorativo)",
+    "tokens": "--cor-linha / --cor-superficie-1",
+    "limite": 0,
+    "escuro": "1,47",
+    "claro": "1,51",
+    "ok": true,
+    "isento": true
+   }
+  ],
+  "min_ui_escuro": "3,57",
+  "min_ui_claro": "3,84",
+  "min_texto": "4,65",
+  "min_texto_desc": "--cor-destrutivo-borda / --cor-fundo — 4,65:1 no claro"
+ },
+ "espec": {
+  "total": 21,
+  "textos": 118,
+  "min": 4.65,
+  "minOnde": "claro · ms-btn ms-btn--perigo ms-btn--48 — «Sair da campanha»",
+  "falhas": [],
+  "controles": 28,
+  "minAlvo": 44,
+  "falhasAlvo": []
+ },
+ "dobra": [
+  {
+   "tela": "CM-01 · padrao",
+   "h1": 156,
+   "acao": 72,
+   "obs": "h1 + e-mail + «Como você entra» acima da dobra; perigo abaixo"
+  },
+  {
+   "tela": "CM-01 · so-google",
+   "h1": 156,
+   "acao": 72,
+   "obs": "h1 + e-mail; [Definir senha] no bloco Senha"
+  },
+  {
+   "tela": "CM-01 · sair-fila",
+   "h1": 156,
+   "acao": 72,
+   "obs": "confirmação inline no bloco Sair"
+  },
+  {
+   "tela": "CM-01 · erro",
+   "h1": 156,
+   "acao": 72,
+   "obs": "alerta + [Tentar de novo]"
+  },
+  {
+   "tela": "CM-02 · padrao",
+   "h1": 156,
+   "acao": 72,
+   "obs": "h1 + campo + [Salvar senha]"
+  },
+  {
+   "tela": "CM-03 · padrao",
+   "h1": 169,
+   "acao": 244,
+   "obs": "h1 + 1ª linha + ações na linha do jogador"
+  },
+  {
+   "tela": "CM-03 · confirmar-remover",
+   "h1": 169,
+   "acao": 244,
+   "obs": "grupo inline na linha da Marina (foco em Cancelar)"
+  },
+  {
+   "tela": "CM-03 · confirmar-transferir",
+   "h1": 169,
+   "acao": 244,
+   "obs": "painel inline de transferir"
+  },
+  {
+   "tela": "CM-03 · mestre-unico",
+   "h1": 169,
+   "acao": 545,
+   "obs": "vazio (convite) + bloco Sair da mesa + [Abrir Ajustes]"
+  },
+  {
+   "tela": "CM-03 · carregando",
+   "h1": 169,
+   "acao": "—",
+   "obs": "esqueleto 5 linhas"
+  },
+  {
+   "tela": "CM-04 · padrao",
+   "h1": 125,
+   "acao": 853,
+   "obs": "h1 + lista somente leitura"
+  },
+  {
+   "tela": "CM-04 · confirmando",
+   "h1": 125,
+   "acao": "—",
+   "obs": "confirmação inline de sair"
+  },
+  {
+   "tela": "CM-05 · padrao",
+   "h1": 96,
+   "acao": 318,
+   "obs": "h1 + aviso (role=status) + Google"
+  },
+  {
+   "tela": "CM-05 · credencial",
+   "h1": 96,
+   "acao": 242,
+   "obs": "401 do login = erro de campo, sem aviso de sessão"
+  }
+ ],
+ "dobra1280": [
+  {
+   "id": "fr-cm-01-padrao-1280",
+   "h1": 205,
+   "acao": 125,
+   "linha1": null,
+   "altura": 788,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-01-so-google-1280",
+   "h1": 205,
+   "acao": 125,
+   "linha1": null,
+   "altura": 811,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-01-so-google-sem-1280",
+   "h1": 205,
+   "acao": 125,
+   "linha1": null,
+   "altura": 732,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-01-so-senha-1280",
+   "h1": 205,
+   "acao": 125,
+   "linha1": null,
+   "altura": 788,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-01-sair-fila-1280",
+   "h1": 205,
+   "acao": 125,
+   "linha1": null,
+   "altura": 891,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-01-sucesso-1280",
+   "h1": 266,
+   "acao": 125,
+   "linha1": null,
+   "altura": 849,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-01-carregando-1280",
+   "h1": 205,
+   "acao": 125,
+   "linha1": null,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-01-erro-1280",
+   "h1": 205,
+   "acao": 125,
+   "linha1": null,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-01-offline-1280",
+   "h1": 205,
+   "acao": 125,
+   "linha1": null,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-01-erro-429-1280",
+   "h1": 205,
+   "acao": 125,
+   "linha1": null,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-01-longos-1280",
+   "h1": 205,
+   "acao": 125,
+   "linha1": null,
+   "altura": 836,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-02-padrao-1280",
+   "h1": 209,
+   "acao": 129,
+   "linha1": null,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-02-vazio-1280",
+   "h1": 209,
+   "acao": 129,
+   "linha1": null,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-02-curta-1280",
+   "h1": 209,
+   "acao": 129,
+   "linha1": null,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-02-enviando-1280",
+   "h1": 209,
+   "acao": 129,
+   "linha1": null,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-02-ja-tem-senha-1280",
+   "h1": 209,
+   "acao": 129,
+   "linha1": null,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-02-erro-429-1280",
+   "h1": 209,
+   "acao": 129,
+   "linha1": null,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-02-erro-5xx-1280",
+   "h1": 209,
+   "acao": 129,
+   "linha1": null,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-02-offline-1280",
+   "h1": 209,
+   "acao": 129,
+   "linha1": null,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-02-carregando-1280",
+   "h1": 209,
+   "acao": 129,
+   "linha1": null,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-02-longos-1280",
+   "h1": 227,
+   "acao": 129,
+   "linha1": null,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-03-padrao-1280",
+   "h1": 137,
+   "acao": 221,
+   "linha1": 285,
+   "altura": 792,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-confirmar-remover-1280",
+   "h1": 137,
+   "acao": 221,
+   "linha1": 285,
+   "altura": 1054,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-confirmar-remover-2p-1280",
+   "h1": 137,
+   "acao": 221,
+   "linha1": 285,
+   "altura": 1054,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-removendo-1280",
+   "h1": 137,
+   "acao": 221,
+   "linha1": 285,
+   "altura": 1054,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-erro-remover-404-1280",
+   "h1": 137,
+   "acao": 285,
+   "linha1": 349,
+   "altura": 1179,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-erro-remover-5xx-1280",
+   "h1": 137,
+   "acao": 221,
+   "linha1": 285,
+   "altura": 1114,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-confirmar-transferir-1280",
+   "h1": 137,
+   "acao": 221,
+   "linha1": 285,
+   "altura": 1063,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-transferir-marcado-1280",
+   "h1": 137,
+   "acao": 221,
+   "linha1": 285,
+   "altura": 1063,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-transferindo-1280",
+   "h1": 137,
+   "acao": 221,
+   "linha1": 285,
+   "altura": 1063,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-erro-transferir-403-1280",
+   "h1": 137,
+   "acao": 221,
+   "linha1": 285,
+   "altura": 1124,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-erro-transferir-offline-1280",
+   "h1": 137,
+   "acao": 221,
+   "linha1": 285,
+   "altura": 1124,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-sucesso-remover-1280",
+   "h1": 137,
+   "acao": 285,
+   "linha1": 349,
+   "altura": 755,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-vazio-1280",
+   "h1": 137,
+   "acao": 499,
+   "linha1": 221,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-03-mestre-unico-1280",
+   "h1": 137,
+   "acao": 499,
+   "linha1": 221,
+   "altura": 800,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-carregando-1280",
+   "h1": 137,
+   "acao": null,
+   "linha1": 248,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-03-erro-carga-1280",
+   "h1": 137,
+   "acao": 394,
+   "linha1": null,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-03-offline-1280",
+   "h1": 137,
+   "acao": 285,
+   "linha1": 349,
+   "altura": 856,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-erro-429-1280",
+   "h1": 137,
+   "acao": 285,
+   "linha1": 349,
+   "altura": 1188,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-03-longos-1280",
+   "h1": 137,
+   "acao": 221,
+   "linha1": 285,
+   "altura": 811,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-04-padrao-1280",
+   "h1": 113,
+   "acao": 729,
+   "linha1": 196,
+   "altura": 809,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-04-confirmando-1280",
+   "h1": 113,
+   "acao": null,
+   "linha1": 196,
+   "altura": 1015,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-04-saindo-1280",
+   "h1": 113,
+   "acao": null,
+   "linha1": 196,
+   "altura": 911,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-04-erro-409-1280",
+   "h1": 113,
+   "acao": 854,
+   "linha1": 261,
+   "altura": 934,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-04-erro-429-1280",
+   "h1": 113,
+   "acao": 789,
+   "linha1": 196,
+   "altura": 869,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-04-erro-5xx-1280",
+   "h1": 113,
+   "acao": 789,
+   "linha1": 196,
+   "altura": 869,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-04-offline-1280",
+   "h1": 113,
+   "acao": 793,
+   "linha1": 261,
+   "altura": 873,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-04-carregando-1280",
+   "h1": 113,
+   "acao": null,
+   "linha1": 224,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-04-erro-carga-1280",
+   "h1": 113,
+   "acao": 370,
+   "linha1": null,
+   "altura": 720,
+   "cabe": true
+  },
+  {
+   "id": "fr-cm-05-padrao-1280",
+   "h1": 161,
+   "acao": 369,
+   "linha1": null,
+   "altura": 823,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-05-so-aviso-1280",
+   "h1": 161,
+   "acao": 299,
+   "linha1": null,
+   "altura": 753,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-05-perdidos-1-1280",
+   "h1": 161,
+   "acao": 369,
+   "linha1": null,
+   "altura": 823,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-05-voltar-convite-1280",
+   "h1": 161,
+   "acao": 369,
+   "linha1": null,
+   "altura": 902,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-05-credencial-1280",
+   "h1": 161,
+   "acao": 293,
+   "linha1": null,
+   "altura": 747,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-05-offline-1280",
+   "h1": 161,
+   "acao": 295,
+   "linha1": null,
+   "altura": 749,
+   "cabe": false
+  },
+  {
+   "id": "fr-cm-05-erro-429-1280",
+   "h1": 161,
+   "acao": 273,
+   "linha1": null,
+   "altura": 727,
+   "cabe": false
+  }
+ ],
+ "rolagem": [
+  {
+   "id": "fr-cm-01-padrao-360",
+   "altura": 1152,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-01-so-google-360",
+   "altura": 1174,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-01-so-google-sem-360",
+   "altura": 1092,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-01-so-senha-360",
+   "altura": 1152,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-01-sair-fila-360",
+   "altura": 1333,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-01-sucesso-360",
+   "altura": 1239,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-01-carregando-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-01-erro-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-01-offline-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-01-erro-429-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-01-longos-360",
+   "altura": 1349,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-02-padrao-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-02-vazio-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-02-curta-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-02-enviando-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-02-ja-tem-senha-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-02-erro-429-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-02-erro-5xx-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-02-offline-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-02-carregando-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-02-longos-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-03-padrao-360",
+   "altura": 1040,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-confirmar-remover-360",
+   "altura": 1415,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-confirmar-remover-2p-360",
+   "altura": 1392,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-removendo-360",
+   "altura": 1415,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-erro-remover-404-360",
+   "altura": 1585,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-erro-remover-5xx-360",
+   "altura": 1520,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-confirmar-transferir-360",
+   "altura": 1462,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-transferir-marcado-360",
+   "altura": 1462,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-transferindo-360",
+   "altura": 1462,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-erro-transferir-403-360",
+   "altura": 1545,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-erro-transferir-offline-360",
+   "altura": 1545,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-sucesso-remover-360",
+   "altura": 962,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-vazio-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-03-mestre-unico-360",
+   "altura": 891,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-carregando-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-03-erro-carga-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-03-offline-360",
+   "altura": 1150,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-erro-429-360",
+   "altura": 1632,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-03-longos-360",
+   "altura": 1169,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-04-padrao-360",
+   "altura": 933,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-04-confirmando-360",
+   "altura": 1308,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-04-saindo-360",
+   "altura": 1092,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-04-erro-409-360",
+   "altura": 1148,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-04-erro-429-360",
+   "altura": 1016,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-04-erro-5xx-360",
+   "altura": 1016,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-04-offline-360",
+   "altura": 1043,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-04-carregando-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-04-erro-carga-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-05-padrao-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-05-so-aviso-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-05-perdidos-1-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-05-voltar-convite-360",
+   "altura": 879,
+   "quadro": 800,
+   "rola": true
+  },
+  {
+   "id": "fr-cm-05-credencial-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-05-offline-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  },
+  {
+   "id": "fr-cm-05-erro-429-360",
+   "altura": 800,
+   "quadro": 800,
+   "rola": false
+  }
+ ],
+ "foco": {
+  "resumo": "conta.html: ativo=h1 · e-mail=P · inputs=0 (só a busca do navegador? não: 0 na tela) · overflow=0px · [Sair] → role=group «t-conf-sair-tela» foco=«Cancelar» · Esc → grupo some, foco=«Sair» · membros-mestre.html: ativo=h1 linhas=4 overflow=0px · [Remover Marina] → role=group «Remover Marina Costa da mesa?» foco=«Cancelar» · Esc → grupo fecha, foco=«Remover Marina Costa da mesa» · confirmar → linhas=3 status=«Marina Costa foi removido da mesa. O personagem dele fica na mesa.» foco=h1 marina=false · [Transferir mestre p/ Bia] → role=group «Transferir mestre para Bia Nunes?» foco=«Cancelar» checkbox=true label=105px · confirmar → status=«Agora Bia Nunes é o mestre desta mesa. Você passou a jogador.» ações=0 subabas=false seloBia=«Mestre» papelEu=«Jogador» · membros-jogador.html: ativo=h1 botõesLinha=0 subabas=false overflow=0px · [Sair da campanha] → role=group «Sair de «Crônicas do Vale»?» foco=«Cancelar» · Esc → grupo=false foco=«Sair da campanha» · confirmar → status=«Você saiu de «Crônicas do Vale». (Destino: /campanhas)» foco=h1 · conta-definir-senha.html: ativo=h1 overflow=0px altura=800px · vazio → «Digite uma senha.» aria-invalid=true foco=f-nova-senha-tela · curta → «A senha precisa de pelo menos 10 caracteres.» foco=f-nova-senha-tela · enviando → aria-busy=true botão=«Salvando…» · fim → status=«Senha criada. Agora você também entra com e-mail e senha.» foco=h1 formVisivel=false · entrar-sessao.html: ativo=h1 aviso=status «Sua sessão expirou.Entre de novo para continuar.Depois de entrar, você volta par…» alert=0 overflow=0px altura=800px",
+  "ordem": [
+   "ms-btn ms-btn--terciario ms-cab__v",
+   "Ajuda",
+   "ms-subaba",
+   "ms-subaba",
+   "ms-subaba",
+   "ms-btn ms-btn--secundario ms-btn--",
+   "Transferir mestre para Marina Cost",
+   "Remover Marina Costa da mesa",
+   "Transferir mestre para Rui Alves",
+   "Remover Rui Alves da mesa",
+   "Transferir mestre para Bia Nunes",
+   "Remover Bia Nunes da mesa"
+  ],
+  "passos": {
+   "conta": {
+    "c0": {
+     "ativo": "h1",
+     "overflow": 0,
+     "altura": 1148,
+     "emailTag": "P",
+     "inputs": 0,
+     "h1Top": 156
+    },
+    "c1": {
+     "grupo": true,
+     "role": "group",
+     "label": "t-conf-sair-tela",
+     "ativo": "Cancelar"
+    },
+    "c2": {
+     "grupo": false,
+     "ativo": "Sair"
+    }
+   },
+   "mestre": {
+    "m0": {
+     "ativo": "h1",
+     "ordem": [
+      "ms-btn ms-btn--terciario ms-cab__v",
+      "Ajuda",
+      "ms-subaba",
+      "ms-subaba",
+      "ms-subaba",
+      "ms-btn ms-btn--secundario ms-btn--",
+      "Transferir mestre para Marina Cost",
+      "Remover Marina Costa da mesa",
+      "Transferir mestre para Rui Alves",
+      "Remover Rui Alves da mesa",
+      "Transferir mestre para Bia Nunes",
+      "Remover Bia Nunes da mesa"
+     ],
+     "linhas": 4,
+     "overflow": 0
+    },
+    "m1": {
+     "grupo": true,
+     "role": "group",
+     "label": "Remover Marina Costa da mesa?",
+     "ativo": "Cancelar"
+    },
+    "m2": {
+     "grupo": false,
+     "ativo": "Remover Marina Costa da mesa"
+    },
+    "m3": {
+     "linhas": 3,
+     "status": "Marina Costa foi removido da mesa. O personagem dele fica na mesa.",
+     "ativo": "h1",
+     "marina": false
+    },
+    "m4": {
+     "grupo": true,
+     "role": "group",
+     "titulo": "Transferir mestre para Bia Nunes?",
+     "ativo": "Cancelar",
+     "checkbox": true,
+     "alvoLabel": 105
+    },
+    "m5": {
+     "status": "Agora Bia Nunes é o mestre desta mesa. Você passou a jogador.",
+     "acoesRestantes": 0,
+     "subabas": false,
+     "seloBia": "Mestre",
+     "papelEu": "Jogador"
+    }
+   },
+   "jogador": {
+    "j0": {
+     "ativo": "h1",
+     "botoesLinha": 0,
+     "subabas": false,
+     "overflow": 0
+    },
+    "j1": {
+     "grupo": true,
+     "role": "group",
+     "titulo": "Sair de «Crônicas do Vale»?",
+     "ativo": "Cancelar"
+    },
+    "j2": {
+     "grupo": false,
+     "ativo": "Sair da campanha"
+    },
+    "j3": {
+     "status": "Você saiu de «Crônicas do Vale». (Destino: /campanhas)",
+     "ativo": "h1"
+    }
+   },
+   "definir": {
+    "d0": {
+     "ativo": "h1",
+     "overflow": 0,
+     "altura": 800
+    },
+    "d1": {
+     "erro": "Digite uma senha.",
+     "invalido": "true",
+     "ativo": "f-nova-senha-tela"
+    },
+    "d2": {
+     "erro": "A senha precisa de pelo menos 10 caracteres.",
+     "ativo": "f-nova-senha-tela"
+    },
+    "d3": {
+     "busy": "true",
+     "botao": "Salvando…"
+    },
+    "d4": {
+     "status": "Senha criada. Agora você também entra com e-mail e senha.",
+     "ativo": "h1",
+     "formVisivel": false
+    }
+   },
+   "sessao": {
+    "ativo": "h1",
+    "avisoRole": "status",
+    "aviso": "Sua sessão expirou.Entre de novo para continuar.Depois de entrar, você volta para onde estava.Você tinha 2 itens ainda não enviados — eles não foram entregues.",
+    "alerts": 0,
+    "overflow": 0,
+    "altura": 800
+   }
+  }
+ },
+ "og": {
+  "largura": 1200,
+  "altura": 630,
+  "kb": "179,1",
+  "tipo": "RGB (color type 2)",
+  "opacidade": "opaco",
+  "cap": 67,
+  "cap_pq": "16,8",
+  "caixa": "288..912 × 163..467 px (624×304) · dentro dos 90%: sim · dentro do recorte 1:1: sim",
+  "margem": 163,
+  "c_wordmark": "15,75",
+  "c_simbolo": "10,10",
+  "dentro90": true,
+  "dentroCrop": true,
+  "ok": true
+ },
+ "prints": [
+  "cm-01-padrao-360--escuro.png",
+  "cm-01-padrao-360--claro.png",
+  "cm-01-padrao-1280--escuro.png",
+  "cm-01-padrao-1280--claro.png",
+  "cm-01-so-google-360--escuro.png",
+  "cm-01-sair-fila-360--escuro.png",
+  "cm-01-erro-360--escuro.png",
+  "cm-01-offline-360--claro.png",
+  "cm-01-carregando-360--escuro.png",
+  "cm-01-longos-360--escuro.png",
+  "cm-01-sucesso-360--escuro.png",
+  "cm-02-padrao-360--escuro.png",
+  "cm-02-padrao-1280--escuro.png",
+  "cm-02-vazio-360--escuro.png",
+  "cm-02-curta-360--escuro.png",
+  "cm-02-ja-tem-senha-360--escuro.png",
+  "cm-02-enviando-1280--escuro.png",
+  "cm-03-padrao-360--escuro.png",
+  "cm-03-padrao-360--claro.png",
+  "cm-03-padrao-1280--escuro.png",
+  "cm-03-confirmar-remover-360--escuro.png",
+  "cm-03-confirmar-remover-360--claro.png",
+  "cm-03-confirmar-transferir-360--escuro.png",
+  "cm-03-confirmar-transferir-360--claro.png",
+  "cm-03-transferir-marcado-1280--escuro.png",
+  "cm-03-erro-remover-5xx-360--escuro.png",
+  "cm-03-mestre-unico-360--escuro.png",
+  "cm-03-mestre-unico-vazio-360--escuro.png",
+  "cm-03-vazio-360--claro.png",
+  "cm-03-offline-360--escuro.png",
+  "cm-03-carregando-360--escuro.png",
+  "cm-03-sucesso-remover-1280--escuro.png",
+  "cm-03-longos-360--escuro.png",
+  "cm-04-padrao-360--escuro.png",
+  "cm-04-confirmando-360--escuro.png",
+  "cm-04-confirmando-360--claro.png",
+  "cm-04-sair-360--escuro.png",
+  "cm-04-erro-409-360--escuro.png",
+  "cm-04-padrao-1280--claro.png",
+  "cm-05-padrao-360--escuro.png",
+  "cm-05-padrao-360--claro.png",
+  "cm-05-padrao-1280--escuro.png",
+  "cm-05-credencial-360--escuro.png",
+  "cm-05-voltar-convite-360--escuro.png",
+  "cm-05-offline-360--escuro.png",
+  "cm-05-so-aviso-360--claro.png"
+ ]
+}

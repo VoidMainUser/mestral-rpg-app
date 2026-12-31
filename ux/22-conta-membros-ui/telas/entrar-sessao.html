@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar · Mestral</title>
+<link rel="stylesheet" href="../css/conta-membros-ui.css">
+<script>
+/* tema antes do primeiro paint (ADR-0009): ?tema=claro|escuro > localStorage.mestral.tema */
+(function(){try{
+  var q=new URLSearchParams(location.search).get('tema');
+  var t=q||localStorage.getItem('mestral.tema');
+  if(t==='claro') document.documentElement.setAttribute('data-tema','claro');
+  if(q) localStorage.setItem('mestral.tema', t==='claro'?'claro':'escuro');
+}catch(e){}})();
+</script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden">
+<symbol id="i-dado" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></symbol>
+<symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-sol" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
+<symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+<symbol id="i-seta-esquerda" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-circulo" viewBox="0 0 24 24"><path d="M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z"/></symbol>
+<symbol id="i-ajuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 1 1 3.7 2.5c-.7.3-1.1.8-1.1 1.5"/><path d="M12 16.4v.4"/></symbol><symbol id="i-engrenagem" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol><symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.6 7.2l8.4 6 8.4-6"/></symbol><symbol id="i-grupo" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.1a3.2 3.2 0 0 1 0 5.8M17.5 14.4c2 .8 3.5 2.8 3.5 5.6"/></symbol></svg>
+<div class="ms-auth" data-tela="CM-05"><header class="ms-auth-topo"><a class="ms-auth-topo__marca" href="/" aria-label="Mestral — início"><svg class="ms-auth-topo__simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg><span class="ms-auth-topo__nome">Mestral</span></a><button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-auth-topo__tema" aria-label="Tema: claro" data-btn-tema><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-sol"/></svg></button></header><main class="ms-auth__principal"><div class="ms-auth__cartao"><span class="ms-auth__marca"><svg class="ms-auth__marca-simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg><span class="ms-auth__marca-nome">Mestral</span></span><div class="ms-auth__cabeca"><p class="ms-auth__kicker">Mestral · D&amp;D 5e 2024</p><h1 class="ms-auth__titulo" tabindex="-1">Entrar na mesa</h1></div><div class="ms-alerta ms-alerta--info ms-alerta--auth ms-sessao-aviso" role="status"><svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><div class="ms-alerta__corpo"><p class="ms-alerta__titulo">Sua sessão expirou.</p><p class="ms-alerta__texto ms-alerta__texto--unico">Entre de novo para continuar.</p><p class="ms-alerta__texto">Depois de entrar, você volta para onde estava.</p><p class="ms-alerta__texto">Você tinha 2 itens ainda não enviados — eles não foram entregues.</p></div></div><div class="ms-auth__acoes"><button type="button" class="ms-btn-google"><svg class="ms-btn-google__g" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path class="g-vermelho" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path class="g-azul" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path class="g-amarelo" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path class="g-verde" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuar com o Google</button></div><p class="ms-auth-divisor"><span>ou entre com e-mail e senha</span></p><form class="ms-auth__form" novalidate><div class="ms-auth__pilha"><div class="ms-campo"><label class="ms-campo__rotulo" for="f-email-tela">E-mail</label><div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-email-tela" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="next" placeholder="voce@exemplo.com" maxlength="254" value=""></div></div><div class="ms-campo ms-campo-senha"><label class="ms-campo__rotulo" for="f-senha-tela">Senha</label><div class="ms-campo__controle"><input class="ms-campo__entrada" id="f-senha-tela" name="senha" type="password" autocomplete="current-password" enterkeyhint="send"><button type="button" class="ms-campo-senha__alternar" aria-pressed="false" aria-label="Mostrar senha" aria-controls="f-senha-tela">Mostrar</button></div></div></div><button type="submit" class="ms-btn ms-btn--primario ms-btn--48 ms-btn--bloco">Entrar</button><div class="ms-auth__links"><a class="ms-btn-link" href="/esqueci-senha">Esqueci minha senha</a><a class="ms-btn-link" href="/criar-conta">Criar conta</a></div></form></div><p class="ms-auth__rodape"><a class="ms-btn-link ms-btn-link--sm" href="/licenca">Licença e créditos</a></p></main></div>
+<script>
+(function(){
+
+  var b = document.querySelector('[data-btn-tema]');
+  function pintar(){
+    if(!b) return;
+    var claro = document.documentElement.getAttribute('data-tema') === 'claro';
+    b.setAttribute('aria-label', claro ? 'Tema: escuro' : 'Tema: claro');
+    b.innerHTML = '<svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#' + (claro ? 'i-lua' : 'i-sol') + '"/></svg>';
+  }
+  if(b){
+    b.addEventListener('click', function(){
+      var claro = document.documentElement.getAttribute('data-tema') === 'claro';
+      if(claro) document.documentElement.removeAttribute('data-tema'); else document.documentElement.setAttribute('data-tema', 'claro');
+      try{ localStorage.setItem('mestral.tema', claro ? 'escuro' : 'claro'); }catch(e){}
+      pintar();
+    });
+    pintar();
+  }
+  var h1 = document.querySelector('h1');
+  if(h1) h1.focus({preventScroll:true});
+
+  /* [Mostrar]/[Ocultar] (C26) */
+  Array.prototype.forEach.call(document.querySelectorAll('.ms-campo-senha__alternar'), function(btn){
+    btn.addEventListener('click', function(){
+      var inp = document.getElementById(btn.getAttribute('aria-controls'));
+      if(!inp) return;
+      var mostrar = inp.type === 'password';
+      inp.type = mostrar ? 'text' : 'password';
+      btn.textContent = mostrar ? 'Ocultar' : 'Mostrar';
+      btn.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+      btn.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+    });
+  });
+
+})();
+</script>
+</body>
+</html>

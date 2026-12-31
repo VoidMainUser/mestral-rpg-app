@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Membros · Mestral</title>
+<link rel="stylesheet" href="../css/conta-membros-ui.css">
+<script>
+/* tema antes do primeiro paint (ADR-0009): ?tema=claro|escuro > localStorage.mestral.tema */
+(function(){try{
+  var q=new URLSearchParams(location.search).get('tema');
+  var t=q||localStorage.getItem('mestral.tema');
+  if(t==='claro') document.documentElement.setAttribute('data-tema','claro');
+  if(q) localStorage.setItem('mestral.tema', t==='claro'?'claro':'escuro');
+}catch(e){}})();
+</script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden">
+<symbol id="i-dado" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></symbol>
+<symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-sol" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
+<symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+<symbol id="i-seta-esquerda" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-circulo" viewBox="0 0 24 24"><path d="M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z"/></symbol>
+<symbol id="i-ajuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 1 1 3.7 2.5c-.7.3-1.1.8-1.1 1.5"/><path d="M12 16.4v.4"/></symbol><symbol id="i-engrenagem" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol><symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.6 7.2l8.4 6 8.4-6"/></symbol><symbol id="i-grupo" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.1a3.2 3.2 0 0 1 0 5.8M17.5 14.4c2 .8 3.5 2.8 3.5 5.6"/></symbol></svg>
+<div class="ms-campanha" data-tela="CM-04"><header class="ms-cab"><a class="ms-btn ms-btn--terciario ms-cab__voltar" href="/campanhas"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"/></svg>Campanhas</a><div class="ms-cab__titulo"><b>Crônicas do Vale</b><small>Jogador</small></div><button type="button" class="ms-btn ms-btn--icone ms-btn--terciario ms-cab__ajuda" aria-label="Ajuda"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-ajuda"/></svg></button></header><div class="ms-cab__faixa"><p class="ms-cab__secao"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-engrenagem"/></svg>Campanha</p></div><main class="ms-conteudo"><div class="ms-conteudo__col"><div class="ms-pagina__cabeca"><p class="ms-pagina__kicker">Campanha · Membros</p><h1 class="ms-pagina__titulo" tabindex="-1">Membros</h1><p class="ms-pagina__meta">4 membros · 1 mestre · 3 jogadores</p></div><ul class="ms-membros" aria-label="Membros da mesa"><li class="ms-membro" data-membro="leo" data-papel="gm"><div class="ms-membro__topo"><span class="ms-membro__avatar" aria-hidden="true">L</span><div class="ms-membro__quem"><p class="ms-membro__nome">Léo Andrade</p><p class="ms-membro__meta">Mestre · desde 12/12/2026</p></div><span class="ms-selo ms-papel ms-papel--mestre">Mestre</span></div></li><li class="ms-membro" data-membro="marina" data-papel="player"><div class="ms-membro__topo"><span class="ms-membro__avatar" aria-hidden="true">M</span><div class="ms-membro__quem"><p class="ms-membro__nome">Marina Costa (você)</p><p class="ms-membro__meta">Jogador · desde 14/12/2026</p></div></div><p class="ms-membro__personagens">Personagem: Lira</p></li><li class="ms-membro" data-membro="rui" data-papel="player"><div class="ms-membro__topo"><span class="ms-membro__avatar" aria-hidden="true">R</span><div class="ms-membro__quem"><p class="ms-membro__nome">Rui Alves</p><p class="ms-membro__meta">Jogador · desde 15/12/2026</p></div></div></li><li class="ms-membro" data-membro="bia" data-papel="player"><div class="ms-membro__topo"><span class="ms-membro__avatar" aria-hidden="true">B</span><div class="ms-membro__quem"><p class="ms-membro__nome">Bia Nunes</p><p class="ms-membro__meta">Jogador · desde 16/12/2026</p></div></div><p class="ms-membro__personagens">Personagens: Tomo e Yara</p></li></ul><section class="ms-memb-sair" aria-labelledby="t-sair-camp-tela"><h2 class="ms-memb-sair__titulo" id="t-sair-camp-tela">Sair da campanha</h2><p class="ms-memb-sair__texto">Você deixa de ver esta mesa e de receber as mensagens dela. Seu personagem Lira fica na mesa — você não vai poder editá-lo; o mestre continua vendo a ficha e pode apagá-la. As mensagens e rolagens que você já mandou ficam no feed. Se voltar com um convite novo, usando a mesma conta, seus personagens voltam a ser seus.</p><p class="ms-memb-sair__nota">Você continua com a sua conta — isto só sai desta mesa.</p><div class="ms-memb-sair__acoes"><button type="button" class="ms-btn ms-btn--perigo ms-btn--48" data-acao="sair-campanha">Sair da campanha</button></div></section></div></main></div>
+<script>
+(function(){
+
+  var b = document.querySelector('[data-btn-tema]');
+  function pintar(){
+    if(!b) return;
+    var claro = document.documentElement.getAttribute('data-tema') === 'claro';
+    b.setAttribute('aria-label', claro ? 'Tema: escuro' : 'Tema: claro');
+    b.innerHTML = '<svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#' + (claro ? 'i-lua' : 'i-sol') + '"/></svg>';
+  }
+  if(b){
+    b.addEventListener('click', function(){
+      var claro = document.documentElement.getAttribute('data-tema') === 'claro';
+      if(claro) document.documentElement.removeAttribute('data-tema'); else document.documentElement.setAttribute('data-tema', 'claro');
+      try{ localStorage.setItem('mestral.tema', claro ? 'escuro' : 'claro'); }catch(e){}
+      pintar();
+    });
+    pintar();
+  }
+  var h1 = document.querySelector('h1');
+  if(h1) h1.focus({preventScroll:true});
+
+  var bloco = document.querySelector('.ms-memb-sair');
+  var acoes = bloco.querySelector('.ms-memb-sair__acoes');
+  var eu = { nome: 'Marina Costa', personagens: ['Lira'] };
+  var aberto = false;
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function abrir(){
+    var tid = 't-sair-campanha-vivo';
+    acoes.innerHTML = '<div class="ms-memb-conf ms-memb-conf--destrutivo" role="group" aria-labelledby="' + tid + '">' +
+      '<h3 class="ms-memb-conf__titulo" id="' + tid + '">Sair de «Crônicas do Vale»?</h3>' +
+      '<p class="ms-memb-conf__texto">Você perde o acesso agora.</p>' +
+      '<p class="ms-memb-conf__texto">Seu personagem Lira fica na mesa — você não vai poder editá-lo; o mestre continua vendo a ficha e pode apagá-la.</p>' +
+      '<p class="ms-memb-conf__texto">As mensagens e rolagens que você já mandou ficam no feed.</p>' +
+      '<p class="ms-memb-conf__texto">Para voltar, precisa de um convite novo — se voltar com a mesma conta, seus personagens voltam a ser seus.</p>' +
+      '<div class="ms-memb-conf__acoes"><button type="button" class="ms-btn ms-btn--secundario" data-acao="cancelar-sair">Cancelar</button>' +
+      '<button type="button" class="ms-btn ms-btn--destrutivo ms-btn--48" data-acao="confirmar-sair-campanha">Sair da campanha</button></div></div>';
+    acoes.removeAttribute('data-estado');
+    var c = acoes.querySelector('[data-acao="cancelar-sair"]'); if(c) c.focus();
+    aberto = true;
+  }
+  function fechar(){
+    acoes.innerHTML = '<button type="button" class="ms-btn ms-btn--perigo ms-btn--48" data-acao="sair-campanha">Sair da campanha</button>';
+    aberto = false; var t = acoes.querySelector('[data-acao="sair-campanha"]'); if(t) t.focus();
+  }
+  bloco.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    var a = b.getAttribute('data-acao');
+    if(a === 'sair-campanha'){ abrir(); return; }
+    if(a === 'cancelar-sair'){ fechar(); return; }
+    if(a === 'confirmar-sair-campanha'){
+      b.innerHTML = '<span class="ms-memb-conf__busy"><span class="ms-girando" aria-hidden="true"></span>Saindo…</span>';
+      b.classList.add('is-carregando'); b.disabled = true;
+      setTimeout(function(){
+        acoes.innerHTML = '<div class="ms-alerta ms-alerta--sucesso" role="status"><svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>' +
+          '<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">Você saiu de «Crônicas do Vale». (Destino: /campanhas)</p></div></div>';
+        var h = document.querySelector('h1'); if(h) h.focus();
+      }, 650);
+    }
+  });
+  bloco.addEventListener('keydown', function(e){ if(e.key === 'Escape' && aberto){ fechar(); } });
+
+})();
+</script>
+</body>
+</html>

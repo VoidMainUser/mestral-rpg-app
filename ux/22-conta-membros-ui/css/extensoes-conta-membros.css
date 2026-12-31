@@ -1,0 +1,278 @@
+/* =========================================================================
+   22 · Sua conta · Membros · sessão expirada · cartão OG — «Vela e tinta»
+   -------------------------------------------------------------------------
+   Extensões do DS para M2 (UI de M1). Concatenado a:
+     auth-ui.css (C1/C2/C17/C18/C23/C24–C32) + extensoes-ds.css (C33–C41)
+     + extensoes-convite.css (C42–C50: shell da campanha, sub-abas, selo,
+     vazio, esqueleto, C1 perigo/destrutivo).
+   Componentes novos: C59–C65.
+   Zero hex fora dos blocos de token; zero CDN; sem fontes externas.
+   ========================================================================= */
+
+/* =========================================================================
+   TOKEN NOVO (1) — largura da tela «Sua conta» ampliada (CM-01)
+   ========================================================================= */
+:root{
+  --largura-conta-ampla: 980px;   /* CM-01: 2 colunas em >= 900 px; 600 px (--largura-conta-cartao) continua em CM-02/SC-02 */
+}
+
+/* =========================================================================
+   C59 · SEÇÃO «SUA CONTA» — e-mail somente leitura + grade ampliada
+   -------------------------------------------------------------------------
+   Deriva C33 (E2). O e-mail é TEXTO (`<p data-readonly="true">`), nunca
+   <input>; caixa recolhida em --cor-superficie-1 com dado em --fonte-dado.
+   Abaixo de 900 px: coluna única. Em >= 900 px: 2 colunas — col. 1 =
+   identidade + «Seu e-mail»; col. 2 = «Como você entra» + «Senha» + «Sair»;
+   o perigo (C34) continua DEPOIS da grade, no fim do DOM e da leitura.
+   ========================================================================= */
+.ms-conta--ampla .ms-conta__cartao{ max-width: var(--largura-conta-ampla); }
+.ms-conta-grade{ display: flex; flex-direction: column; gap: var(--esp-4); min-width: 0; }
+.ms-conta-grade__col{ display: flex; flex-direction: column; gap: var(--esp-4); min-width: 0; }
+.ms-conta-grade__col > .ms-conta-sec:first-child{ border-top: 0; padding-top: 0; }
+.ms-conta__email{
+  margin: 0;
+  font-family: var(--fonte-dado); font-size: var(--t-lg); line-height: var(--lh-corpo);
+  color: var(--cor-texto); overflow-wrap: anywhere;
+}
+.ms-conta__valor-nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); }
+.ms-conta__email + .ms-conta__valor-nota{ margin-top: calc(var(--esp-2) * -1); }
+.ms-conta-sec .ms-btn{ align-self: flex-start; }
+.ms-conta-sec__acoes{ display: flex; flex-wrap: wrap; gap: var(--esp-3); }
+.ms-conta-sec .ms-nota{ margin: 0; }
+
+/* esqueleto de CM-01/CM-02 (C17 + texto visível em role=status) */
+.ms-conta-esq{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conta-esq__cartao{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-conta-esq__rot{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-conta-esq__linha{ display: flex; align-items: center; gap: var(--esp-3); }
+.ms-conta-esq__bolha{ width: 48px; height: 48px; flex: none; border-radius: 50%; }
+.ms-conta-esq__bloco{ height: var(--alvo-campo); border-radius: var(--raio-md); }
+
+/* =========================================================================
+   C60 · SELO DE PAPEL — «Mestre» (âmbar) e «Jogador» (neutro)
+   -------------------------------------------------------------------------
+   Deriva C13 (.ms-selo). Palavra + cor (nunca só cor). O selo «Mestre» é o
+   único que aparece nas linhas (M1 §3); «Jogador» vive no texto da meta e
+   nesta variante para outros usos.
+   ========================================================================= */
+.ms-papel{ text-transform: none; letter-spacing: 0; }
+.ms-papel--mestre{ background: var(--cor-primaria-suave); border-color: var(--cor-primaria); color: var(--cor-primaria); }
+.ms-papel--jogador{ border-color: var(--cor-linha-forte); color: var(--cor-texto-2); }
+
+/* =========================================================================
+   C61 · LINHA DE MEMBRO — lista da mesa (mestre e jogador)
+   -------------------------------------------------------------------------
+   <ul class="ms-membros" aria-label="Membros da mesa"> e um <li
+   class="ms-membro"> por membro. 360: coluna (topo → meta → personagens →
+   ações). >= 720: nome/meta à esquerda e ações à direita, sem mudar a ordem
+   de leitura. O papel é dito em palavra na meta («Mestre · desde …» /
+   «Jogador · desde …») e o selo «Mestre» reforça (palavra + cor).
+   ========================================================================= */
+.ms-membros{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-membro{
+  display: flex; flex-direction: column; gap: var(--esp-3); min-width: 0;
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-md);
+}
+.ms-membro__topo{ display: flex; align-items: flex-start; gap: var(--esp-3); min-width: 0; }
+.ms-membro__avatar{
+  display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%;
+  background: var(--cor-primaria-suave); border: 1px solid var(--cor-primaria); color: var(--cor-primaria);
+  font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo); line-height: 1;
+}
+.ms-membro__quem{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ms-membro__nome{ margin: 0; font-size: var(--t-md); font-weight: var(--peso-forte); line-height: var(--lh-titulo); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-membro__meta{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-membro__topo > .ms-papel{ flex: none; margin-top: 1px; }
+.ms-membro__personagens{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-membro__acoes{ display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.ms-membro__acoes .ms-btn{ flex: 1 1 auto; padding: 0 var(--esp-3); }
+.ms-membro__nota-sucesso{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto); overflow-wrap: anywhere; }
+
+/* esqueleto (5 linhas) */
+.ms-membros-esq{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-membros-esq__texto{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-membros-esq__lista{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-membro--esq{ gap: var(--esp-2); justify-content: center; min-height: 68px; }
+.ms-membro--esq .ms-esqueleto{ display: block; }
+
+/* =========================================================================
+   C62 · CONFIRMAÇÃO INLINE DE MEMBRO — remover · transferir · sair
+   -------------------------------------------------------------------------
+   Sem modal (E1 ED-26): o grupo `role="group"` + `aria-labelledby` mora
+   DENTRO da linha (remover/transferir) ou do bloco «Sair da campanha» (sair).
+   Ordem do DOM = ordem visual: título (h3) → parágrafos de consequência →
+   checkbox (só transferir) → [Cancelar] (44, foco inicial) → ação (48).
+   Variantes: `--destrutivo` (fundo --cor-erro-fundo) e `--transferir`
+   (fundo --cor-superficie-2, borda tracejada).
+   ========================================================================= */
+.ms-memb-conf{
+  display: flex; flex-direction: column; gap: var(--esp-3); min-width: 0;
+  padding: var(--esp-4); border: 1px dashed var(--cor-linha-forte); border-radius: var(--raio-md);
+  scroll-margin-top: var(--esp-5);
+}
+.ms-memb-conf--destrutivo{ background: var(--cor-erro-fundo); border-color: var(--cor-erro-borda); }
+.ms-memb-conf--transferir{ background: var(--cor-superficie-2); border-color: var(--cor-linha-forte); }
+.ms-memb-conf__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto); overflow-wrap: anywhere;
+}
+.ms-memb-conf__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto); overflow-wrap: anywhere; }
+.ms-memb-conf__texto b{ font-weight: var(--peso-forte); }
+.ms-memb-conf__alerta{ margin: 0; }
+.ms-memb-conf__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-memb-conf__acoes .ms-btn{ width: 100%; }
+.ms-memb-conf__busy{ display: inline-flex; align-items: center; gap: var(--esp-2); }
+.ms-memb-conf__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); overflow-wrap: anywhere; }
+
+/* checkbox com rótulo e ajuda (C3 [DS] — mesma mecânica: input real 1×1,
+   a MARCA é decorativa e o alvo é o <label> inteiro, >= 48 px de altura) */
+.ms-conf-check{
+  display: flex; align-items: flex-start; gap: var(--esp-3); min-height: 52px;
+  padding: var(--esp-3) var(--esp-3);
+  border: 1px solid var(--cor-linha); border-radius: var(--raio-md); background: var(--cor-superficie-1);
+  cursor: pointer; position: relative;
+}
+.ms-conf-check:hover{ background: var(--cor-superficie-2); border-color: var(--cor-linha-forte); }
+.ms-conf-check__entrada{ position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; pointer-events: none; }
+.ms-conf-check__marca{
+  width: 22px; height: 22px; flex: none; margin-top: 1px; display: grid; place-items: center;
+  border: 2px solid var(--cor-borda-campo); border-radius: var(--raio-xs); background: var(--cor-superficie-2);
+}
+.ms-conf-check__entrada:focus-visible + .ms-conf-check__marca{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+.ms-conf-check__entrada:checked + .ms-conf-check__marca{ background: var(--cor-primaria); border-color: var(--cor-primaria); }
+.ms-conf-check__entrada:checked + .ms-conf-check__marca::after{
+  content: ""; width: 10px; height: 5px;
+  border-left: 2.5px solid var(--cor-texto-sobre-primaria); border-bottom: 2.5px solid var(--cor-texto-sobre-primaria);
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+.ms-conf-check__texto{ display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: var(--t-md); line-height: var(--lh-titulo); font-weight: var(--peso-forte); color: var(--cor-texto); }
+.ms-conf-check__texto small{ font-size: var(--t-sm); font-weight: var(--peso-normal); line-height: 1.45; color: var(--cor-texto-2); }
+
+/* =========================================================================
+   C63 · BLOCO «SAIR DA MESA» (mestre) / «SAIR DA CAMPANHA» (jogador)
+   -------------------------------------------------------------------------
+   Depois da lista, nunca antes. Mestre: só texto (com jogadores) ou texto +
+   [Abrir Ajustes] (mestre único). Jogador: texto de consequência + nota fixa
+   «Você continua com a sua conta — isto só sai desta mesa.» + [Sair da
+   campanha] (contorno destrutivo 48, último controle, nunca primário).
+   A confirmação (C62) substitui o botão dentro do bloco.
+   ========================================================================= */
+.ms-memb-sair{
+  display: flex; flex-direction: column; gap: var(--esp-3); min-width: 0;
+  margin-top: var(--esp-2); padding-top: var(--esp-5); border-top: 1px solid var(--cor-linha-forte);
+}
+.ms-memb-sair__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto);
+}
+.ms-memb-sair__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-memb-sair__texto b{ color: var(--cor-texto); font-weight: var(--peso-forte); }
+.ms-memb-sair__nota{ margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); overflow-wrap: anywhere; }
+.ms-memb-sair__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-memb-sair__acoes .ms-btn{ width: 100%; }
+
+/* =========================================================================
+   C64 · AVISO DE SESSÃO EXPIRADA — estado de AV-01 (`/entrar?motivo=sessao`)
+   -------------------------------------------------------------------------
+   Deriva C29 (.ms-alerta--info) + C28. `role="status"` (educado, NÃO recebe
+   foco; o foco inicial continua no h1 «Entrar na mesa»). Título = literal de
+   U1 «Sua sessão expirou.». As linhas de `voltar` e `perdidos` são opcionais.
+   Nunca é `role="alert"`, nunca modal, nunca toast.
+   ========================================================================= */
+.ms-sessao-aviso{ gap: var(--esp-2); }
+.ms-sessao-aviso .ms-alerta__titulo{ font-size: var(--t-lg); line-height: var(--lh-titulo); }
+.ms-sessao-aviso .ms-alerta__texto--unico{ font-size: var(--t-md); }
+.ms-sessao-aviso .ms-alerta__texto + .ms-alerta__texto{ margin-top: 2px; }
+
+/* =========================================================================
+   C65 · CARTÃO DE COMPARTILHAMENTO (OG) 1200×630 — símbolo + «Mestral RPG»
+   -------------------------------------------------------------------------
+   Peça única, tema escuro (não segue o tema do app). Tokens próprios no
+   escopo `.ms-og` (o único bloco de cor do cartão). Margem segura >= 64 px;
+   lockup inteiro (símbolo + wordmark) dentro do recorte 1:1 central
+   (630×630) e dos 90 % centrais; caixa do wordmark >= 60 px no arquivo.
+   Fundo: tinta quente com um halo de vela atrás do símbolo (sem gradiente
+   de marca tecnológica). Moldura fina em --og-linha a 40 px da borda.
+   ========================================================================= */
+.ms-og{
+  --og-fundo: #12100d;
+  --og-halo: #2a2116;
+  --og-linha: #3d362c;
+  --og-tinta: #f3e9d4;
+  --og-primaria: #f0b24a;
+  position: relative; width: 1200px; height: 630px; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  background: var(--og-fundo); color: var(--og-tinta);
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+}
+.ms-og::before{
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 520px 420px at 50% 46%, var(--og-halo) 0%, rgba(18,16,13,0) 70%);
+}
+.ms-og::after{
+  content: ""; position: absolute; inset: 40px; border: 1px solid var(--og-linha); border-radius: 18px;
+  pointer-events: none;
+}
+.ms-og__simbolo{
+  position: relative; width: 186px; height: 186px; flex: none;
+  fill: none; stroke: var(--og-primaria); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 28px rgba(240, 178, 74, .22));
+}
+.ms-og__nome{
+  position: relative; margin: 0; font-size: 96px; line-height: 1; font-weight: 700; letter-spacing: -.002em;
+  color: var(--og-tinta); white-space: nowrap;
+}
+/* prévias no catálogo (300×157 e recorte 1:1 central) */
+.og-mini{ position: relative; overflow: hidden; border: 1px solid var(--cor-linha); border-radius: 8px; background: #12100d; }
+.og-mini > .ms-og{ position: absolute; left: 0; top: 0; transform-origin: top left; }
+.og-mini--pq{ width: 300px; height: 157px; }
+.og-mini--pq > .ms-og{ transform: scale(.25); }
+.og-mini--crop{ width: 315px; height: 315px; }
+.og-mini--crop > .ms-og{ transform: scale(.5); left: -142.5px; top: -157.5px; }
+.og-mini--md{ width: 600px; height: 315px; max-width: 100%; }
+.og-mini--md > .ms-og{ transform: scale(.5); }
+
+/* =========================================================================
+   >= 720 px — container queries sobre .ms-campanha (membros) e .ms-auth (conta)
+   ========================================================================= */
+@container (min-width: 720px){
+  /* membros — linha horizontal */
+  .ms-membro{
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--esp-4); row-gap: var(--esp-2);
+    align-items: center; padding: var(--esp-3) var(--esp-4);
+  }
+  .ms-membro__topo{ grid-column: 1; }
+  .ms-membro__personagens{ grid-column: 1; }
+  .ms-membro__acoes{ grid-column: 2; grid-row: 1 / span 2; align-self: center; flex-wrap: nowrap; }
+  .ms-membro__acoes .ms-btn{ flex: none; }
+  .ms-membro > .ms-memb-conf{ grid-column: 1 / -1; }
+  .ms-membros{ gap: var(--esp-2); }
+  .ms-memb-conf{ padding: var(--esp-4) var(--esp-5); }
+  .ms-memb-conf__acoes{ flex-direction: row; justify-content: flex-start; }
+  .ms-memb-conf__acoes .ms-btn{ width: auto; flex: 0 1 auto; min-width: 160px; }
+  .ms-memb-sair__acoes{ flex-direction: row; }
+  .ms-memb-sair__acoes .ms-btn{ width: auto; flex: 0 1 auto; min-width: 220px; }
+  .ms-membros-cab{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--esp-3); }
+  .ms-membros-cab .ms-btn{ width: auto; }
+
+  /* conta — ritmo da CM-01/CM-02 (E2 já compacta .ms-conta__cartao em 720) */
+  .ms-conta--ampla .ms-conta__cartao{ padding: var(--esp-5) var(--esp-6); }
+  .ms-conta--ampla .ms-auth__titulo{ font-size: var(--t-2xl); }
+  /* CM-01 em 1280: o destrutivo do perigo não domina a linha inteira do cartão */
+  .ms-conta--ampla .ms-perigo .ms-btn--bloco{ width: auto; align-self: flex-start; min-width: 260px; }
+}
+
+/* CM-01 em 2 colunas a partir de 900 px (a grade colapsa em 1 abaixo disso) */
+@container (min-width: 900px){
+  /* CM-01 em 1280×720: densidade — a página inteira mede ~800 px; o bloco de
+     perigo começa na 1ª dobra e o botão destrutivo termina junto à dobra. */
+  .ms-conta--ampla .ms-auth__principal{ padding-top: var(--esp-2); padding-bottom: var(--esp-2); }
+  .ms-conta--ampla .ms-conta__cartao{ padding: var(--esp-4) var(--esp-7) var(--esp-4); gap: var(--esp-3); }
+  .ms-conta--ampla .ms-conta__cabeca .ms-auth__titulo{ font-size: var(--t-3xl); }
+  .ms-conta-grade{ display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); column-gap: var(--esp-7); align-items: start; }
+  .ms-conta-grade__col{ gap: var(--esp-3); }
+  .ms-conta--ampla .ms-conta-sec{ padding-top: var(--esp-4); gap: var(--esp-2); }
+  .ms-conta--ampla .ms-conta-sec__acoes{ margin-top: 2px; }
+  .ms-conta--ampla .ms-perigo{ margin-top: 0; padding-top: var(--esp-4); gap: var(--esp-2); }
+}
