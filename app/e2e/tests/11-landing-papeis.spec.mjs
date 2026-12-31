@@ -92,6 +92,13 @@ test.describe('landing e papéis', () => {
     await gotoRetry(p2, '/', {})
     await dismissSplash(p2)
     await expect(p2).toHaveURL(new RegExp(`/c/${cid}/mesa`), { timeout: 15_000 })
+    // REV11-08 (LA-34): logado com 1 ativa, a marca do topo (to="/") também resolve para a Mesa
+    await gotoRetry(p2, '/campanhas', {})
+    await dismissSplash(p2)
+    await expect(p2.getByRole('heading', { name: 'Minhas campanhas' })).toBeVisible({ timeout: 15_000 })
+    await expect(p2.getByRole('link', { name: 'Mestral — início' })).toHaveAttribute('href', '/')
+    await p2.getByRole('link', { name: 'Mestral — início' }).click()
+    await expect(p2).toHaveURL(new RegExp(`/c/${cid}/mesa`), { timeout: 15_000 })
     await ctx.close()
   })
 

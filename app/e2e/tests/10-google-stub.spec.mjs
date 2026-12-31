@@ -34,6 +34,60 @@ test.describe('google (GIS stub)', () => {
     await expect(page).toHaveURL(/\/entrar/)
   })
 
+  test('cancelar o prompt do Google mostra o literal google_cancelado e destrava o botão', async ({ page }) => {
+    const STUB_CANCEL = `
+      window.__gis = { init: null, prompted: 0 };
+      window.google = { accounts: { id: {
+        initialize: function (cfg) { window.__gis.init = cfg; },
+        prompt: function (cb) { window.__gis.prompted++; if (cb) cb({ moment: { type: 'cancel' } }); }
+      } } };
+    `
+    await page.route('https://accounts.google.com/gsi/client', (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: STUB_CANCEL }))
+    await page.route('**/config.json', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ googleClientId: 'e2e-gis-client.apps.googleusercontent.com' }) }))
+    await gotoRetry(page, '/entrar', {})
+    await dismissSplash(page)
+    const botao = page.getByRole('button', { name: /Continuar com o Google/ })
+    await expect(botao).toBeEnabled()
+    await botao.click()
+    await expect(page.getByText('Você cancelou o acesso pelo Google. Tente de novo ou entre com e-mail e senha.')).toBeVisible({ timeout: 15_000 })
+    // não fica ocupado: o botão volta a «Continuar com o Google» e habilitado
+    await expect(page.getByRole('button', { name: /Continuar com o Google/ })).toBeEnabled()
+    await expect(page.getByRole('button', { name: /Continuar com o Google/ })).toHaveText(/Continuar com o Google/)
+  })
+
+  test('conta só-Google → /conta → Definir senha → salvar → aviso em /conta', async ({ page }) => {
+    await stubGis(page)
+    await page.route('**/api/auth/google', (route) => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ user: { id: 'u-so-google', email: 'so-google@e2e.local', name: 'Só Google', hasPassword: false, hasGoogle: true }, created: false, linked: false }),
+    }))
+    await page.route('**/api/campaigns', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ campaigns: [] }) }))
+    await page.route('**/api/auth/set-password', (route) => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ user: { id: 'u-so-google', email: 'so-google@e2e.local', name: 'Só Google', hasPassword: true, hasGoogle: true } }),
+    }))
+    await gotoRetry(page, '/entrar', {})
+    await dismissSplash(page)
+    await page.getByRole('button', { name: /Continuar com o Google/ }).click()
+    await expect.poll(async () => page.evaluate(() => !!(window.__gis && window.__gis.init))).toBe(true)
+    await page.evaluate(() => window.__gis.init.callback({ credential: 'z'.repeat(120) }))
+    await expect(page.getByRole('heading', { name: 'Minhas campanhas' })).toBeVisible({ timeout: 15_000 })
+    // navegação SPA para /conta (a sessão só-Google vive no contexto; sem reload)
+    await page.evaluate(() => { window.history.pushState(null, '', '/conta'); window.dispatchEvent(new CustomEvent('mestral:navegar')) })
+    await expect(page.getByRole('heading', { name: 'Sua conta', level: 1 })).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByText('Você entra com o Google.')).toBeVisible()
+    await expect(page.getByText('Sua conta entra pelo Google e ainda não tem senha.', { exact: false })).toBeVisible()
+    await page.getByRole('link', { name: 'Definir senha' }).click()
+    await expect(page.getByRole('heading', { name: 'Definir senha', level: 1 })).toBeVisible({ timeout: 15_000 })
+    await page.getByLabel('Nova senha').fill('frase-google-e2e-123')
+    await page.getByRole('button', { name: 'Salvar senha' }).click()
+    await expect(page).toHaveURL(/\/conta$/, { timeout: 15_000 })
+    await expect(page.getByText('Senha criada. Agora você também entra com e-mail e senha.')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByText('Você entra com e-mail e senha e com o Google.')).toBeVisible()
+  })
+
   test('credencial aceita cria a sessão e leva para Minhas campanhas', async ({ page }) => {
     await stubGis(page)
     await page.route('**/api/auth/google', (route) => route.fulfill({

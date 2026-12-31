@@ -91,10 +91,25 @@ test.describe('auth v2 — cadastro, confirmação e recuperação', () => {
     await page.getByLabel('Senha', { exact: true }).fill('senha-nova-e2e-456')
     await page.getByRole('button', { name: /^Entrar$/ }).click()
     await expect(page.getByRole('heading', { name: 'Minhas campanhas' })).toBeVisible({ timeout: 15_000 })
+    // U7-A1: reabrir o mesmo link já usado (neste aparelho) mostra «não vale mais» sem formulário
+    await gotoRetry(page, '/conta', {})
+    await dismissSplash(page)
+    await page.getByRole('button', { name: /^Sair$/ }).click()
+    await expect(page).toHaveURL(/\/entrar\?motivo=saiu/, { timeout: 15_000 })
+    await gotoRetry(page, mail.path, {})
+    await dismissSplash(page)
+    await expect(page.getByRole('heading', { name: 'Este link não vale mais' })).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByLabel('Nova senha')).toHaveCount(0)
     await ctx.close()
   })
 
   test('token inválido/expirado: redefinir e confirmar mostram a tela de link inválido', async ({ page }) => {
+    // U7-A1: token de formato inválido nem mostra o formulário
+    await gotoRetry(page, '/redefinir-senha?token=lixo123', {})
+    await dismissSplash(page)
+    await expect(page.getByRole('heading', { name: 'Este link não vale mais' })).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByLabel('Nova senha')).toHaveCount(0)
+
     await gotoRetry(page, '/redefinir-senha?token=' + 'a'.repeat(43), {})
     await dismissSplash(page)
     await expect(page.getByRole('heading', { name: 'Redefinir senha' })).toBeVisible({ timeout: 15_000 })
