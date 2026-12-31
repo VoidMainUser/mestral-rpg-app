@@ -30,7 +30,7 @@ MEDICOES = HERE / "prints" / "medicoes.json"
 # ---------------------------------------------------------------- copy (H1 03, literal)
 KICKER = "D&amp;D 5e 2024 · SRD 5.2.1"
 H1 = "Mestral RPG"
-FRASE = ("A mesa do seu grupo de D&amp;D 5e 2024, ao&nbsp;vivo no celular: chat e rolagem "
+FRASE = ("A mesa do seu grupo de D&amp;D 5e 2024, no&nbsp;celular: chat e rolagem "
          "em tempo&nbsp;real, fichas que se calculam sozinhas.")
 CONVITE = "Recebeu um convite? Abra o link que chegou no&nbsp;seu&nbsp;e-mail."
 CREDITO = ("Mestral RPG · D&amp;D 5e 2024 (SRD 5.2.1, CC BY 4.0). "
@@ -45,15 +45,16 @@ SLOP = (
     "<b>Auto-auditoria (10 tells de IA) — 0/10 disparados na versão final.</b> "
     "1 gradiente tech: não (tinta chapada; o âmbar é só a cor de ação) · 2 hue tech padrão: não (âmbar de chama do DS) · "
     "3 grade de três cartões iguais: não (4 blocos em lista editorial numerada, com filete) · 4 filete-accent em cartões: "
-    "não como decoração — o <code>border-left 3px</code> aparece só dentro da arte ilustrativa da Mesa e é o <b>literal do DS "
-    "(C9/C11, cor por participante)</b> · 5 blur sem elevação: não (elevação = <code>--sombra-1/2</code>) · 6 stat-monumento: "
-    "não (1.326 fica dentro da frase) · 7 ícone-topper em cada título: não (números mono 01–04) · 8 pilha centralizada: não "
-    "(herói à esquerda; só o <b>boot</b> é centrado — é o splash do C23, não o herói) · 9 tipo default: não (serifa de livro + "
-    "sans do sistema, do DS) · 10 superfície errada: não (<b>Decide/Learn</b>, a única onde o herói é correto). "
-    "<b>Correções que saíram da inspeção dos prints:</b> ícone do dado antes de «Rafa» herdava fill preto (faltava "
-    "<code>stroke: currentColor</code>) → visível; prancha de 232 → 200 → <b>184 px</b> para não competir com o h1/CTA; "
-    "frase com <code>max-width 60ch</code> em ≥ 720 (2 linhas) e <code>&nbsp;</code> em «ao vivo», «tempo real», «de novo», "
-    "«no seu e-mail», «Não afiliado»; crédito em 1 linha em ≥ 720 (<code>max-width: none</code>)."
+    "não (nenhum <code>border-left</code> decorativo na tela; a arte ilustrativa saiu — REV4-03) · 5 blur sem elevação: não "
+    "(elevação = <code>--sombra-1/2</code>) · 6 stat-monumento: não (1.326 fica dentro da frase) · 7 ícone-topper em cada "
+    "título: não (números mono 01–04) · 8 pilha centralizada: não (herói à esquerda; só o <b>boot LN-02</b> é centrado — "
+    "e ele <b>não</b> é o splash C23, ver <code>04-telas</code> §1.1) · 9 tipo default: não (serifa de livro + sans do "
+    "sistema, do DS) · 10 superfície errada: não (<b>Decide/Learn</b>, a única onde o herói é correto). "
+    "<b>Correções que saíram da inspeção dos prints:</b> ícone das faixas herdava fill preto (faltava "
+    "<code>stroke: currentColor</code>) → visível; prancha de 232 → 200 → 184 → <b>148 px</b> (REV4-06) e o símbolo "
+    "de 40 px voltou a acompanhar o <code>h1</code> também em ≥ 720; frase com <code>max-width 60ch</code> em ≥ 720 "
+    "(2 linhas) e <code>&nbsp;</code> em «no celular», «tempo real», «de novo», «no seu e-mail», «Não afiliado»; crédito "
+    "em 1 linha em ≥ 720 (<code>max-width: none</code>)."
 )
 
 BLOCOS = [
@@ -62,10 +63,10 @@ BLOCOS = [
      "os dados e o total — na hora, e fica registrado no feed."),
     ("Ficha que faz as contas",
      "Fichas de D&amp;D 5e 2024: CA, PV, iniciativa e perícias saem calculados. Comece por "
-     "um modelo de personagem e role a perícia direto da ficha."),
+     "um modelo de personagem e role a perícia em 1 toque direto da ficha."),
     ("Regra à mão e NPCs da mesa",
      "Magias, monstros, itens mágicos, equipamentos, classes e mais: 1.326 registros do SRD "
-     "5.2.1 no catálogo. NPCs da mesa com o que o mestre publicou — e as notas privadas só dele."),
+     "5.2.1 no catálogo. NPCs da mesa com o que o mestre publicou; as notas dele ficam só com ele."),
     ("Sem sinal, a mesa continua",
      "Instale na tela inicial. O que já carregou continua legível sem conexão; mensagens e "
      "rolagens esperam o sinal e sobem quando a internet voltar."),
@@ -147,58 +148,9 @@ def hero_html(p, foco=False):
         f'<p class="ms-land-convite">{CONVITE}</p>'
         '</div>'
         '<div class="ms-land-hero__prancha" aria-hidden="true">'
-        + svg_use("ms-land-prancha__simbolo", "i-dado", ' width="184" height="184"')
+        + svg_use("ms-land-prancha__simbolo", "i-dado", ' width="148" height="148"')
         + '</div>'
         '</section>'
-    )
-
-
-def prova_html(p):
-    mesa = (
-        '<div class="ms-land-prova__art">'
-        '<p class="ms-land-prova__rot">Exemplo ilustrativo · mesa</p>'
-        '<div class="ms-feed">'
-        '<div class="ms-evento ms-evento--p2">'
-        '<div class="ms-evento__cabecalho"><b class="ms-evento__autor">Léo</b>'
-        '<span class="ms-evento__hora">20:41</span></div>'
-        '<p class="ms-evento__corpo">vou abrir a porta devagar</p></div>'
-        '<div class="ms-evento ms-evento--rolagem ms-evento--p6">'
-        '<div class="ms-evento__cabecalho">'
-        +    svg_use("ms-icone ms-land-prova__icone", "i-dado")
-        + '<b class="ms-evento__autor">Rafa</b><span class="ms-evento__hora">20:42</span></div>'
-        '<div class="ms-rolagem__equacao"><span class="ms-rolagem__expr">1d20+5</span>'
-        '<span class="ms-rolagem__sinal">→</span><span class="ms-rolagem__dado">14</span>'
-        '<span class="ms-rolagem__sinal">+ 5 =</span><b class="ms-rolagem__total">19</b></div>'
-        '<div class="ms-rolagem__veredito"><span class="ms-selo ms-selo--atencao">Passou · CD 15</span>'
-        '<span class="ms-rolagem__detalhe">Total 19 vs CD 15</span></div></div>'
-        '</div></div>'
-    )
-    ficha = (
-        '<div class="ms-land-prova__art">'
-        '<p class="ms-land-prova__rot">Exemplo ilustrativo · ficha</p>'
-        '<div class="ms-land-ficha">'
-        '<p class="ms-land-ficha__quem">Lira <span>Guerreira 1 · Humana · Soldado</span></p>'
-        '<dl class="ms-land-ficha__dados">'
-        '<div class="ms-land-ficha__dado"><dt>PV</dt><dd>9/12</dd></div>'
-        '<div class="ms-land-ficha__dado"><dt>CA</dt><dd>16</dd></div>'
-        '<div class="ms-land-ficha__dado"><dt>Iniciativa</dt><dd>+2</dd></div>'
-        '<div class="ms-land-ficha__dado"><dt>Perc. passiva</dt><dd>11</dd></div>'
-        '</dl>'
-        '<ul class="ms-land-ficha__pericias">'
-        '<li><span>Atletismo <em>(FOR)</em></span><b>+5</b></li>'
-        '<li><span>Percepção <em>(SAB)</em></span><b>+1</b></li>'
-        '</ul>'
-        '</div></div>'
-    )
-    return (
-        f'<section class="ms-land-secao ms-land-prova" aria-labelledby="{p}h-prova">'
-        f'<h2 class="ms-land-secao__titulo" id="{p}h-prova">A mesa por dentro</h2>'
-        '<div class="ms-land-prova__grade">'
-        '<figure class="ms-land-prova__quadro">' + mesa +
-        '<figcaption class="ms-land-prova__legenda">Mesa: chat e rolagem ao vivo.</figcaption></figure>'
-        '<figure class="ms-land-prova__quadro">' + ficha +
-        '<figcaption class="ms-land-prova__legenda">Ficha: CA, PV e perícias calculados.</figcaption></figure>'
-        '</div></section>'
     )
 
 
@@ -263,7 +215,7 @@ def landing_body(variant="padrao", tema="escuro", p=""):
         + faixa
         + f'<main class="ms-land__principal" id="{p}conteudo" tabindex="-1">'
         + '<div class="ms-land-conteudo">'
-        + hero_html(p, foco) + prova_html(p) + blocos_html(p) + fecho_html(p)
+        + hero_html(p, foco) + blocos_html(p) + fecho_html(p)
         + '</div></main>'
         + rodape_html()
     )
@@ -356,7 +308,7 @@ def standalone(variant, fname, titulo, desc, canonical=None):
         page = boot_html("")
     else:
         page = f'<div class="ms-land">{body}</div>'
-    head_meta = ""
+    head_meta = '<meta name="theme-color" content="#12100d">'
     if canonical:
         head_meta = (
             f'<meta name="description" content="{html.escape(desc, quote=True)}">\n'
@@ -383,8 +335,12 @@ def standalone(variant, fname, titulo, desc, canonical=None):
 (function(){{try{{
   var q=new URLSearchParams(location.search).get('tema');
   var t=q||localStorage.getItem('mestral.tema');
-  if(t==='claro') document.documentElement.setAttribute('data-tema','claro');
-  if(q) localStorage.setItem('mestral.tema', t==='claro'?'claro':'escuro');
+  var claro = t==='claro';
+  if(claro) document.documentElement.setAttribute('data-tema','claro');
+  /* LA-16: theme-color troca JUNTO com data-tema, antes do paint (#12100d escuro / #ece3d0 claro) */
+  var m=document.querySelector('meta[name="theme-color"]');
+  if(m) m.setAttribute('content', claro ? '#ece3d0' : '#12100d');
+  if(q) localStorage.setItem('mestral.tema', claro?'claro':'escuro');
 }}catch(e){{}}}})();
 </script>
 </head>
@@ -404,6 +360,8 @@ def standalone(variant, fname, titulo, desc, canonical=None):
   btn.addEventListener('click', function(){{
     var t = claro() ? 'escuro' : 'claro';
     document.documentElement.setAttribute('data-tema', t);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if(m) m.setAttribute('content', t==='claro' ? '#ece3d0' : '#12100d');
     try{{ localStorage.setItem('mestral.tema', t); }}catch(e){{}}
     rot();
   }});
@@ -638,16 +596,16 @@ def build_catalogo(m):
 
     telas_html = []
     meta_tela = {
-        "LN-01": ("Landing `/` — deslogado (herói, prova, blocos, fecho, rodapé)", "/", "hero + prova + 4 blocos + fecho + rodapé",
-                  "Criar conta (48, primário)", "6 seções"),
+        "LN-01": ("Landing `/` — deslogado (herói, 4 blocos, fecho, rodapé)", "/", "hero + 4 blocos + fecho + rodapé — <b>sem</b> a seção de prova (LA-10: sem captura real não existe)",
+                  "Criar conta (48, primário)", "hero + 2 seções + rodapé"),
         "LN-02": ("Landing `/` — boot: a sessão está sendo checada", "/", "só o lockup + status; landing e formulário ainda não",
                   "— (espera)", "1 estado"),
         "LN-03": ("Landing `/` — offline (faixa sob o cabeçalho)", "/", "landing inteira + faixa de conexão (role=status)",
-                  "Criar conta (48, primário)", "6 seções + faixa"),
+                  "Criar conta (48, primário)", "hero + 2 seções + rodapé + faixa"),
         "LN-04": ("Landing `/` — erro de boot (5xx/sem rede)", "/", "landing inteira + faixa + [Tentar de novo] (role=status)",
-                  "Criar conta (48, primário)", "6 seções + faixa"),
+                  "Criar conta (48, primário)", "hero + 2 seções + rodapé + faixa"),
         "LN-05": ("Landing `/` — foco visível em [Criar conta]", "/", "anel 2 px --cor-foco, offset 2 (quadro forçado com .is-foco)",
-                  "Criar conta (48, primário)", "6 seções"),
+                  "Criar conta (48, primário)", "hero + 2 seções + rodapé"),
     }
     for cod, (nome, rota, o_que, acao, est) in meta_tela.items():
         qs = [q for q in q_dobra if q["cod"] == cod]
@@ -667,21 +625,21 @@ def build_catalogo(m):
 <section class="cat-secao" id="direcao"><h2>1 · Direção <small>a superfície e as decisões visuais — antes do token</small></h2>
 <p class="cat-p"><b>Superfície: Decide/Learn</b> (a única das sete em que o herói é a composição certa). A página tem
 que responder em ~5 s: <i>«é uma mesa de D&amp;D 5e 2024 ao vivo, no celular — e posso criar conta ou entrar»</i>
-(H1 <code>04</code> §1). Por isso: <b>uma ideia por seção</b> (hero → prova → 4 blocos → fecho), <b>um</b> h1,
+(H1 <code>04</code> §1). Por isso: <b>uma ideia por seção</b> (hero → 4 blocos → fecho), <b>um</b> h1,
 <b>dois</b> destinos, e o resto é ritmo vertical e hierarquia de tipo. A marca vem de «Vela e tinta»: tinta quente
 escura por padrão, âmbar de chama como <b>única</b> cor de ação, serifa de livro nos títulos, sans do sistema em
 UI, mono nos dados.</p>
 <div class="cat-tab-rol"><table class="cat-tab"><caption>Decisões visuais desta camada (LD-01…LD-10) — o que o H1 deixou em aberto p/ o H2</caption>
 <thead><tr><th>#</th><th>Decisão</th><th>Regra que sai daqui</th></tr></thead><tbody>
-<tr><td class="num">LD-01</td><td><b>Prova ilustrativa (não captura)</b></td><td class="mut">O card pede «prova visual (mocks ilustrativos — pode reusar arte do DS/splash)». O H1 (<code>08</code> §1) diz: sem captura real → entregar <b>sem</b> a seção «A mesa por dentro». <b>Entrega dupla:</b> a seção existe com 2 artes de <b>exemplo</b> (C9/C11 do DS + a ficha F1 do <code>ux/06</code>, Lira) e cada arte traz o rótulo mono <b>«Exemplo ilustrativo»</b> — nunca fingem ser captura. H3/U5 troca por captura real ou remove (LA-10).</td></tr>
-<tr><td class="num">LD-02</td><td><b>1280: hero em 2 colunas</b></td><td class="mut">Coluna esquerda = kicker + h1 + 1 frase + CTAs + linha do convite; coluna direita = <b>prancha</b> (o <code>#i-dado</code> em 184 px, decorativo). A prova fica na seção seguinte e <b>cabe na dobra de 720</b> (medido em §5). CTA primário sempre acima da dobra.</td></tr>
-<tr><td class="num">LD-03</td><td><b>Dois símbolos no máximo</b></td><td class="mut">Cabeçalho (24 px) + hero (40 px no 360; a prancha de 184 px no ≥ 720 — o símbolo pequeno do hero some). Nada de símbolo novo: o mesmo <code>#i-dado</code> (ux/12).</td></tr>
+<tr><td class="num">LD-01</td><td><b>Prova: só com captura real (LA-10 P0)</b></td><td class="mut">O card H2 pedia «prova visual (mocks ilustrativos)», mas LA-10 e o H1 <code>08</code> §1 são binários: sem captura real → <b>zero</b> <code>&lt;figure&gt;/&lt;img&gt;</code>, nenhum placeholder e o <code>h2</code> «A mesa por dentro» <b>não existe</b>. A FIX4 removeu a seção ilustrativa (REV4-03). <b>H3/U5: não copiar arte ilustrativa como prova</b>; quando houver captura real (Mesa e Ficha, 360×800) a seção volta com <code>&lt;figure&gt;&lt;img width height alt loading="lazy"&gt;&lt;figcaption&gt;</code> e as legendas do H1 <code>03</code> §1.2 — aí sim com <code>og:image</code>.</td></tr>
+<tr><td class="num">LD-02</td><td><b>1280: hero em 2 colunas</b></td><td class="mut">Coluna esquerda = kicker + <b>símbolo 40 + h1</b> + 1 frase + CTAs + linha do convite; coluna direita = <b>prancha</b> (o <code>#i-dado</code> em <b>148 px</b>, decorativo, <code>--cor-superficie-1</code>, filete, <code>--sombra-2</code>) — placa de marca, não prova. CTA primário sempre acima da dobra (medido em §5).</td></tr>
+<tr><td class="num">LD-03</td><td><b>Um só símbolo: <code>#i-dado</code></b></td><td class="mut">Cabeçalho 24 px + herói <b>40 px ao lado do <code>h1</code> nos dois viewports</b> (REV4-06: em ≥ 720 o 40 não some mais) + a prancha decorativa (148 px) em ≥ 720. Nada de símbolo novo: o mesmo <code>#i-dado</code> (ux/12).</td></tr>
 <tr><td class="num">LD-04</td><td><b>Breakpoint 720 px por <code>@container</code></b></td><td class="mut">Container query em <code>.ms-land</code> (<code>container-type: inline-size</code>) = largura da <b>tela</b>, não da janela: o mesmo DOM renderiza 360 e 1280 nos quadros do catálogo. <code>@media</code> só nas amostras standalone (que são a própria tela).</td></tr>
 <tr><td class="num">LD-05</td><td><b>Blocos sem ícone-topper</b></td><td class="mut">4 blocos numerados em mono (01–04, <code>aria-hidden</code>) com filete no topo, título serif e texto literal do H1 <code>03</code> §1.3. Em ≥ 720 vira grade 2×2 com respiro de 48 px; em 360 é uma lista empilhada. Sem 4 cartões iguais.</td></tr>
 <tr><td class="num">LD-06</td><td><b>Fecho = banda, não cartão repetido</b></td><td class="mut">«Comece a sua mesa» é uma banda de <code>--cor-superficie-1</code> com a <b>mesma</b> dupla de CTAs do hero (Criar conta primário, Entrar secundário) — em ≥ 720, título à esquerda e botões à direita.</td></tr>
 <tr><td class="num">LD-07</td><td><b>Faixa de estado é <code>role="status"</code></b></td><td class="mut">Offline (tom info) e erro de boot (tom erro + [Tentar de novo]) ficam sob o cabeçalho, full-bleed. H1 §4: erro de boot é <b>status</b>, não <code>alert</code> — o boot é que falhou, não a pessoa.</td></tr>
 <tr><td class="num">LD-08</td><td><b>Sem autofocus; foco inicial = body</b></td><td class="mut">O h1 tem <code>tabindex="-1"</code> só para foco programático. Nenhum campo na landing, então não há teclado forçado; ordem de Tab = H1 <code>04</code> §3.1.</td></tr>
-<tr><td class="num">LD-09</td><td><b>Movimento: uma entrada só</b></td><td class="mut">Hero (e prancha) sobem 8 px com fade em <code>--dur-lenta</code> (280 ms) uma única vez; boot reusa o fade do C23. <code>prefers-reduced-motion: reduce</code> desliga tudo (medido em §5). Nada de loop, paralaxe ou dado 3D.</td></tr>
+<tr><td class="num">LD-09</td><td><b>Movimento: uma entrada só</b></td><td class="mut">Hero (e prancha) sobem 8 px com fade em <code>--dur-lenta</code> (280 ms) uma única vez; boot usa <code>ms-land-boot-marca</code> (o LN-02 <b>não</b> é o splash C23 — ver <code>04-telas</code> §1.1). <code>prefers-reduced-motion: reduce</code> desliga tudo (medido em §5). Nada de loop, paralaxe ou dado 3D.</td></tr>
 <tr><td class="num">LD-10</td><td><b>Rodapé: âmbar sublinhado + crédito em texto-2</b></td><td class="mut">3 links legais (≥ 44) em <code>--cor-primaria</code> <b>com</b> sublinhado permanente (não só cor); crédito em <code>--cor-texto-2</code> (H1 §6 diz que <code>texto-3</code> sobre S1 é o par mais apertado — não usado aqui).</td></tr>
 </tbody></table></div>
 <div class="cat-tab-rol"><table class="cat-tab"><caption>O que a direção recusa (evitar por princípio)</caption>
@@ -703,11 +661,9 @@ UI, mono nos dados.</p>
 <div class="cat-tab-rol"><table class="cat-tab"><caption>Reuso obrigatório (H1 08 §1) — mesmas classes, mesmos tokens</caption>
 <thead><tr><th>Componente do DS</th><th>Classe</th><th>Onde na landing</th></tr></thead><tbody>
 <tr><td>C1 Botão — primário, secundário, 48, ícone-terciário</td><td><code>.ms-btn</code> · <code>--primario</code> · <code>--secundario</code> · <code>--48</code> · <code>--icone</code> · <code>--terciario</code></td><td class="mut">[Criar conta] e [Entrar] (hero e fecho), [Tentar de novo] (faixa), botão de tema (44×44)</td></tr>
-<tr><td>C9 Feed — mensagem</td><td><code>.ms-feed</code> · <code>.ms-evento</code> · <code>--p2</code> · <code>__cabecalho/__autor/__hora/__corpo</code></td><td class="mut">arte ilustrativa «Mesa» (Léo · 20:41)</td></tr>
-<tr><td>C11 Feed — rolagem</td><td><code>.ms-evento--rolagem</code> · <code>--p6</code> · <code>.ms-rolagem__equacao/expr/dado/sinal/total/veredito/detalhe</code></td><td class="mut">arte ilustrativa «Mesa» (Rafa · <code>1d20+5 → 14 + 5 = 19</code>)</td></tr>
-<tr><td>C13 Selo</td><td><code>.ms-selo</code> · <code>--atencao</code> · <code>--info</code></td><td class="mut">veredito «Passou · CD 15» (arte ilustrativa)</td></tr>
-<tr><td>C23 Marca + splash</td><td><code>.ms-marca</code> · <code>__simbolo</code> · <code>__nome</code> · <code>#i-dado</code></td><td class="mut">boot LN-02 («Abrindo o Mestral…»); o <code>#i-dado</code> é o símbolo do topo e do hero</td></tr>
+<tr><td>C23 Marca + splash</td><td><code>.ms-marca</code> · <code>__simbolo</code> · <code>__nome</code> · <code>#i-dado</code></td><td class="mut">o <code>#i-dado</code> é o símbolo do topo, do hero e da prancha; o boot LN-02 reusa o lockup <code>.ms-marca</code>, mas <b>não</b> é o splash C23 (ver <code>04-telas</code> §1.1)</td></tr>
 </tbody></table></div>
+<p class="cat-p"><b>C9/C11/C13 (feed/rolagem/selo) não entram:</b> eram usados só na arte ilustrativa da prova, removida por LA-10 (REV4-03). Nada de <code>.ms-feed</code>/<code>.ms-evento</code>/<code>.ms-selo</code> no pacote.</p>
 """
     comps = [
         ("C51", "TELA, CABEÇALHO E COLUNA", ".ms-land · .ms-land-pular · .ms-land-topo · .ms-land-topo__marca/__simbolo/__nome/__tema · .ms-land__principal · .ms-land-conteudo",
@@ -716,13 +672,9 @@ UI, mono nos dados.</p>
          topo_html("escuro").replace("#{p}", "#c51-") + '</div>'),
         ("C52", "HERO — símbolo + wordmark, 1 frase, CTAs, linha do convite",
          ".ms-land-hero__texto · .ms-land-kicker · .ms-land-hero__marca/__simbolo/__titulo/__frase/__acoes · .ms-land-convite · .ms-land-hero__prancha · .ms-land-prancha__simbolo",
-         "Em 360: coluna, símbolo 40 px ao lado do <code>h1</code>, CTAs empilhados (48 de altura, primário acima); em ≥ 720: 2 colunas, <code>h1</code> 56 px, frase em 20 px, CTAs em linha (min-width 172) e a <b>prancha</b> à direita (símbolo 184 px em <code>--cor-superficie-1</code>). A frase é <b>uma só</b> (literal do H1 <code>03</code>).",
+         "Em 360: coluna, símbolo 40 px ao lado do <code>h1</code>, CTAs empilhados (48 de altura, primário acima); em ≥ 720: 2 colunas, <code>h1</code> 56 px <b>com o símbolo 40 ao lado</b>, frase em 20 px, CTAs em linha (min-width 172) e a <b>prancha</b> à direita (símbolo 148 px em <code>--cor-superficie-1</code>). A frase é <b>uma só</b> (literal do H1 <code>03</code>).",
          stage_land(hero_html("c52-"), "escuro", 360, "hero · 360 · escuro") +
          stage_land(hero_html("c52c-"), "claro", 360, "hero · 360 · claro")),
-        ("C53", "PROVA ILUSTRATIVA — «A mesa por dentro» (2 figuras de exemplo)",
-         ".ms-land-secao · .ms-land-secao__titulo · .ms-land-prova__grade/__quadro/__art/__rot/__legenda · .ms-land-ficha*",
-         "Duas figuras lado a lado (≥ 720) ou empilhadas (360): <b>Mesa</b> (C9+C11+C13, valores do DS: Léo 20:41 · Rafa <code>1d20+5 → 14 + 5 = 19</code> · «Passou · CD 15») e <b>Ficha</b> (valores da F1 do <code>ux/06</code>: Lira, Guerreira 1 — PV 9/12, CA 16, Iniciativa +2, Perc. passiva 11, Atletismo +5, Percepção +1). Cada arte traz <b>«Exemplo ilustrativo»</b> em mono — nunca se passa por captura (LD-01).",
-         stage_land(prova_html("c53-"), "escuro", 360, "prova · 360 · escuro (≥ 720: 2 colunas)")),
         ("C54", "BLOCOS DE VALOR — «O que tem na mesa»",
          ".ms-land-blocs__grade · .ms-land-bloco · .ms-land-bloco__num/__titulo/__texto",
          "4 blocos com filete no topo, número mono 01–04 (<code>aria-hidden</code>), <code>h3</code> serif 20 px e texto do H1. Em 360 empilhado; em ≥ 720 grade 2×2 com 48 px de respiro entre colunas. Sem ícone-topper.",
@@ -755,16 +707,16 @@ UI, mono nos dados.</p>
             f'<p>{desc}</p><div class="cat-palco">{stage}</div>'
             f'<details class="cat-detalhes"><summary>Anatomia e consumo — {cod}</summary><div class="cat-dl">'
             f'<dt>Classes</dt><dd><code>{cls}</code></dd>'
-            f'<dt>Tokens</dt><dd>só os do DS + os 9 novos de §3 — nenhum hex solto</dd>'
+            f'<dt>Tokens</dt><dd>só os do DS + os 8 novos de §3 — nenhum hex solto</dd>'
             f'<dt>Foco</dt><dd><code>:focus-visible</code> global (anel 2 px <code>--cor-foco</code>, offset 2); h1 com <code>tabindex="-1"</code> não mostra anel</dd>'
             f'</div></details></div>')
 
-    componentes = ('<section class="cat-secao" id="componentes"><h2>2 · Componentes <small>reuso (5) + 8 novos (C51–C58) — palco em 360 (o 1280 está nos quadros)</small></h2>'
+    componentes = ('<section class="cat-secao" id="componentes"><h2>2 · Componentes <small>reuso (2: C1, C23) + 7 novos (C51–C58; C53 reservado à prova com captura) — palco em 360 (o 1280 está nos quadros)</small></h2>'
                    + reuso + "".join(comp_html) + '</section>')
 
     # ---------------- §3 tokens
     tokens = """
-<section class="cat-secao" id="tokens"><h2>3 · Tokens novos <small>9 medidas (px) — nenhuma cor nova</small></h2>
+<section class="cat-secao" id="tokens"><h2>3 · Tokens novos <small>8 medidas (px) — nenhuma cor nova</small></h2>
 <p class="cat-p">Só medidas da landing: coluna, escala do <code>h1</code>, símbolo do hero/prancha, alturas mínimas.
 <b>Zero hex/oklch novo</b>: as cores saem dos 110 tokens do DS; no claro, os <b>mesmos</b> nomes são sobrescritos pelo
 bloco do auth-ui.css — nenhum token novo tem sobrescrita.</p>
@@ -773,16 +725,15 @@ bloco do auth-ui.css — nenhum token novo tem sobrescrita.</p>
 <tr><td><code>--largura-landing</code></td><td class="num">1120px</td><td class="mut">coluna <code>.ms-land-conteudo</code> (≥ 720)</td></tr>
 <tr><td><code>--land-hero-titulo-sm</code></td><td class="num">34px</td><td class="mut">h1 do hero em 360 (= <code>--t-3xl</code>)</td></tr>
 <tr><td><code>--land-hero-titulo-lg</code></td><td class="num">56px</td><td class="mut">h1 do hero em ≥ 720 (display do hero; o DS para em 34)</td></tr>
-<tr><td><code>--land-hero-frase-sm</code></td><td class="num">16px</td><td class="mut">a 1 frase em 360 (3 linhas limpas com os <code>&amp;nbsp;</code> de «ao vivo»/«tempo real»)</td></tr>
+<tr><td><code>--land-hero-frase-sm</code></td><td class="num">16px</td><td class="mut">a 1 frase em 360 (3 linhas limpas com os <code>&amp;nbsp;</code> de «no celular»/«tempo real»)</td></tr>
 <tr><td><code>--land-hero-frase-lg</code></td><td class="num">20px</td><td class="mut">a 1 frase em ≥ 720 (= <code>--t-xl</code>) — 2 linhas</td></tr>
-<tr><td><code>--land-simbolo-hero-sm</code></td><td class="num">40px</td><td class="mut">símbolo ao lado do h1 (360)</td></tr>
-<tr><td><code>--land-simbolo-prancha</code></td><td class="num">184px</td><td class="mut">símbolo da prancha (coluna direita ≥ 720)</td></tr>
-<tr><td><code>--land-prancha-min</code></td><td class="num">216px</td><td class="mut">altura mínima da prancha (184 + 2×16 de respiro)</td></tr>
-<tr><td><code>--land-prova-alt</code></td><td class="num">212px</td><td class="mut">altura mínima das 2 artes ilustrativas (alinha as duas figuras)</td></tr>
+<tr><td><code>--land-simbolo-hero-sm</code></td><td class="num">40px</td><td class="mut">símbolo ao lado do h1 (360 <b>e</b> ≥ 720 — REV4-06)</td></tr>
+<tr><td><code>--land-simbolo-prancha</code></td><td class="num">148px</td><td class="mut">símbolo da prancha (coluna direita ≥ 720; 184 → 148 na FIX4)</td></tr>
+<tr><td><code>--land-prancha-min</code></td><td class="num">180px</td><td class="mut">altura mínima da prancha (148 + 2×16 de respiro)</td></tr>
 </tbody></table></div>
 <p class="cat-p"><b>Fonte única:</b> <code>css/landing-ui.css</code> = <code>ux/14-auth-ui/css/auth-ui.css</code>
-(110 tokens + C1/C2/C17/C18/C23/C24–C32, literal) + <code>css/extensoes-landing.css</code> (estes 9 tokens +
-C9/C11/C13 copiados do DS + C51–C58). O E3 copia o arquivo inteiro; nada é recalculado.</p>
+(110 tokens + C1/C2/C17/C18/C23/C24–C32, literal) + <code>css/extensoes-landing.css</code> (estes 8 tokens +
+C51–C58, sem C53). O E3 copia o arquivo inteiro; nada é recalculado.</p>
 </section>"""
 
     # ---------------- §4 telas
@@ -807,19 +758,19 @@ Os quadros <b>dobra</b> cortam em 800/720 — o que rola está na «página inte
 <tr><td>Faixa</td><td><code>.ms-land-faixa</code>, <code>--erro</code>, <code>__icone/__texto/__acao</code></td><td><code>role="status"</code> (os dois)</td><td class="mut">offline: ícone <code>#i-info</code>; erro: <code>#i-alerta</code> + <code>[Tentar de novo]</code> 48</td></tr>
 <tr><td>Hero</td><td><code>.ms-land-hero__texto</code>, <code>.ms-land-kicker</code>, <code>.ms-land-hero__marca/__simbolo/__titulo/__frase/__acoes</code>, <code>.ms-land-convite</code>, <code>.ms-land-hero__prancha</code>, <code>.ms-land-prancha__simbolo</code></td><td><code>h1 tabindex="-1"</code> · símbolo <code>aria-hidden</code> · prancha <code>aria-hidden</code></td><td class="mut">CTAs: <code>a.ms-btn.ms-btn--primario.ms-btn--48</code> → <code>/criar-conta</code> e <code>a.ms-btn.ms-btn--secundario.ms-btn--48</code> → <code>/entrar</code></td></tr>
 <tr><td>Seções</td><td><code>.ms-land-secao</code>, <code>__titulo</code></td><td><code>&lt;section aria-labelledby="h-…"&gt;</code></td><td class="mut">h2 por seção; h3 nos 4 blocos</td></tr>
-<tr><td>Prova</td><td><code>.ms-land-prova__grade/__quadro/__art/__rot/__legenda</code>, <code>.ms-land-ficha*</code></td><td><code>&lt;figure&gt; + &lt;figcaption&gt;</code></td><td class="mut">H3/U5: captura real → <code>&lt;img width height alt loading="lazy"&gt;</code> + legendas do H1 <code>03</code> §1.2; senão remove a seção</td></tr>
+<tr><td>Prova</td><td><b>não existe</b> (C53 reservado)</td><td>—</td><td class="mut"><b>Não copiar arte ilustrativa.</b> Sem captura real a seção «A mesa por dentro» não existe (LA-10); com captura (Mesa e Ficha 360×800): <code>&lt;figure&gt;&lt;img width height alt loading="lazy"&gt;&lt;figcaption&gt;</code> + legendas do H1 <code>03</code> §1.2, e só então <code>og:image</code></td></tr>
 <tr><td>Blocos</td><td><code>.ms-land-blocs__grade</code>, <code>.ms-land-bloco</code>, <code>__num/__titulo/__texto</code></td><td><code>__num aria-hidden</code></td><td class="mut">texto literal do H1 <code>03</code> §1.3</td></tr>
 <tr><td>Fecho</td><td><code>.ms-land-fecho</code>, <code>__titulo</code>, <code>__acoes</code></td><td>—</td><td class="mut">mesma dupla de CTAs (48/48)</td></tr>
 <tr><td>Rodapé</td><td><code>.ms-land-rodape</code>, <code>__linha</code>, <code>__links</code>, <code>__credito</code></td><td><code>&lt;nav aria-label="Legal"&gt;</code></td><td class="mut">3 links ≥ 44; crédito literal do H1</td></tr>
-<tr><td>Boot</td><td><code>.ms-land-boot</code>, <code>__status</code> + <code>.ms-marca</code></td><td><code>aria-busy="true"</code> · <code>&lt;p role="status"&gt;</code></td><td class="mut">sem botão/campo; não é a landing</td></tr>
+<tr><td>Boot</td><td><code>.ms-land-boot</code>, <code>__status</code> + <code>.ms-marca</code></td><td><code>aria-busy="true"</code> · <code>&lt;p role="status"&gt;</code></td><td class="mut">sem botão/campo; não é a landing; <b>não é o splash C23</b> (o splash é irmão do app, sai antes do <code>h1</code>, fora do MED-BOOT — <code>04-telas</code> §1.1)</td></tr>
 </tbody></table></div>
 <div class="cat-tab-rol"><table class="cat-tab"><caption>Roteiro U6 (Playwright) — o que estas telas pedem</caption>
 <thead><tr><th>Spec</th><th>Critério</th><th>Como provar</th></tr></thead><tbody>
-<tr><td><code>landing.spec</code></td><td class="mut">LA-01/02/03 · LA-07/08</td><td class="mut">sem sessão: h1 «Mestral RPG», 2 CTAs com hrefs, topo de [Criar conta] &lt; 400 no 360, tudo acima da dobra; ordem de Tab de §5</td></tr>
+<tr><td><code>landing.spec</code></td><td class="mut">LA-01/02/03 · LA-07/08</td><td class="mut">sem sessão: h1 «Mestral RPG», 2 CTAs com hrefs, topo de [Criar conta] &lt; 400 no 360 (&lt; 520 com faixa: offline 308, erro 364), tudo acima da dobra; ordem de Tab de §5</td></tr>
 <tr><td><code>landing.spec</code></td><td class="mut">LA-12 (sem flash) · LA-13 (offline) · LA-14 (500 no <code>/me</code>)</td><td class="mut">boot → LN-02 (sem hero antes); offline → faixa info; 5xx → faixa erro + [Tentar de novo] refaz o boot</td></tr>
-<tr><td><code>landing.spec</code></td><td class="mut">LA-16 tema</td><td class="mut">?tema=claro aplica antes do paint; contraste AA nos 2 (números em §5)</td></tr>
-<tr><td><code>landing.spec</code></td><td class="mut">LA-05 / LD-01 (prova)</td><td class="mut">sem captura real: seção ausente (ou «Exemplo ilustrativo» rotulado); com captura: <code>img</code> + <code>alt</code> escrito e legendas do H1</td></tr>
-<tr><td><code>landing.spec</code></td><td class="mut">LA-10 (prova) · LA-40 regressão</td><td class="mut">refs de <code>/licenca</code>, <code>/privacidade</code>, <code>/termos</code> resolvem; nada de <code>web/</code></td></tr>
+<tr><td><code>landing.spec</code></td><td class="mut">LA-16 tema</td><td class="mut">?tema=claro aplica <code>data-tema</code> <b>e</b> <code>meta[name=theme-color]</code> (#12100d ⇄ #ece3d0) antes do paint, e o botão de tema troca os dois; contraste AA nos 2 (números em §5)</td></tr>
+<tr><td><code>landing.spec</code></td><td class="mut">LA-05 / LA-10 (prova)</td><td class="mut">sem captura real: <b>0</b> <code>figure</code>/<code>img</code> e nenhum <code>h2</code> «A mesa por dentro»; com captura: <code>img</code> + <code>alt</code> escrito e legendas do H1</td></tr>
+<tr><td><code>landing.spec</code></td><td class="mut">LA-37..40 regressão · links legais</td><td class="mut">refs de <code>/licenca</code>, <code>/privacidade</code>, <code>/termos</code> resolvem; nada de <code>web/</code></td></tr>
 </tbody></table></div>
 <div class="cat-tab-rol"><table class="cat-tab"><caption>Comandos (reprodutível)</caption>
 <thead><tr><th>Passo</th><th>Comando</th></tr></thead><tbody>
@@ -846,12 +797,13 @@ alterar <code>ux/04…08</code>, copy nova (a copy é o H1 <code>03</code>), cap
 <div class="cat-wrap">
 <header class="cat-topo">
   <p class="cat-kicker">H2 · UI da landing `/` · catálogo</p>
-  <h1>Landing `/` sobre «Vela e tinta» — herói, prova ilustrativa, 4 blocos, CTAs e rodapé</h1>
+  <h1>Landing `/` sobre «Vela e tinta» — herói, 4 blocos, CTAs e rodapé</h1>
   <p class="cat-lead"><b>Superfície: Decide/Learn.</b> Um único DOM nos dois viewports: <b>360×800</b> primeiro
   (coluna: lockup ◈ Mestral RPG → 1 frase → [Criar conta] + [Entrar]) e <b>1280×720</b> depois (2 colunas: texto+CTAs
-  à esquerda, a prancha da marca à direita; a prova cabe na dobra). <b>Escuro</b> é o padrão; o <b>claro</b> é a
-  sobrescrita dos mesmos tokens. Consome o DS «Vela e tinta» (C1, C9, C11, C13, C23) e o Auth v2 — <b>9 tokens
-  novos</b> (medidas) e <b>8 componentes novos (C51–C58)</b>.</p>
+  à esquerda com o símbolo 40 ao lado do h1, a prancha da marca à direita). <b>Escuro</b> é o padrão; o <b>claro</b> é a
+  sobrescrita dos mesmos tokens. Consome o DS «Vela e tinta» (C1, C23) e o Auth v2 — <b>8 tokens
+  novos</b> (medidas) e <b>7 componentes novos (C51–C58; C53 reservado)</b>. Sem captura real não há seção de prova
+  (LA-10, REV4-03).</p>
   <p class="cat-base">Data: 2026-12-30 · 5 códigos (LN-01…LN-05) · 24 quadros 1:1 (dobra + página inteira, 2 viewports ×
   2 temas) · 4 amostras standalone · base: <code>ux\\19-landing</code> (H1), <code>ux\\14-auth-ui</code> (U2),
   <code>ux\\05-design-system</code> (C1–C23) e <code>ux\\12-splashscreen</code>.</p>
@@ -886,7 +838,7 @@ def build_css():
         "   Gerado por 03-dossiers/gerar_catalogo.py:\n"
         "     [1] ux/14-auth-ui/css/auth-ui.css  (110 tokens + C1/C2/C17/C18/C23/C24–C32)\n"
         "     [2] ux/20-landing-ui/css/extensoes-landing.css\n"
-        "         (9 tokens novos + C9/C11/C13 do DS + C51–C58)\n"
+        "         (8 tokens novos + C51–C58; C53 reservado à prova com captura real)\n"
         "   Consumido por index.html (catálogo) e telas/*.html (amostras standalone).\n"
         "   Zero hex fora dos blocos de token; zero CDN; sem fontes externas.\n"
         "   ========================================================================= */\n\n"

@@ -164,20 +164,20 @@
   ]
  },
  "alvos": {
-  "total": 368,
+  "total": 184,
   "menor_lado": 44,
   "cta_altura_min": 48,
   "abaixo_44": 0,
   "acoes_abaixo_48": 0
  },
  "quadros_escuro": {
-  "quadros": 24,
-  "nos_texto": 1240,
-  "min_texto": "6,02:1",
-  "min_texto_onde": "ms-evento__hora — «20:41»",
+  "quadros": 12,
+  "nos_texto": 290,
+  "min_texto": "9,6:1",
+  "min_texto_onde": "ms-land-hero__frase — «A mesa do seu grupo de D&D 5e 2024, no celul»",
   "falhas_texto": 0,
   "falhas_texto_det": [],
-  "controles": 184,
+  "controles": 92,
   "min_alvo": 44,
   "min_alvo_onde": "a.ms-land-topo__marca «Mestral» 98×44",
   "falhas_alvo": 0,
@@ -187,18 +187,18 @@
   "cta48_min": 48,
   "overflow": 0,
   "overflow_det": [],
-  "status": 12,
+  "status": 6,
   "alert": 0,
-  "busy": 4
+  "busy": 2
  },
  "quadros_claro": {
-  "quadros": 24,
-  "nos_texto": 1240,
+  "quadros": 12,
+  "nos_texto": 290,
   "min_texto": "5,11:1",
   "min_texto_onde": "ms-land-kicker — «D&D 5e 2024 · SRD 5.2.1»",
   "falhas_texto": 0,
   "falhas_texto_det": [],
-  "controles": 184,
+  "controles": 92,
   "min_alvo": 44,
   "min_alvo_onde": "a.ms-land-topo__marca «Mestral» 98×44",
   "falhas_alvo": 0,
@@ -208,9 +208,9 @@
   "cta48_min": 48,
   "overflow": 0,
   "overflow_det": [],
-  "status": 12,
+  "status": 6,
   "alert": 0,
-  "busy": 4
+  "busy": 2
  },
  "dobra": [
   {
@@ -221,18 +221,7 @@
    "h1": 108,
    "cta1": 244,
    "cta2": 304,
-   "altura": 2395,
-   "overflow": 0
-  },
-  {
-   "id": "fr-ln-01-padrao-360-claro",
-   "vp": "360",
-   "estado": "padrao",
-   "tema": "escuro",
-   "h1": 108,
-   "cta1": 244,
-   "cta2": 304,
-   "altura": 2395,
+   "altura": 1661,
    "overflow": 0
   },
   {
@@ -243,33 +232,11 @@
    "h1": 102,
    "cta1": 245,
    "cta2": 245,
-   "altura": 1388,
-   "overflow": 0
-  },
-  {
-   "id": "fr-ln-01-padrao-1280-claro",
-   "vp": "1280",
-   "estado": "padrao",
-   "tema": "escuro",
-   "h1": 102,
-   "cta1": 245,
-   "cta2": 245,
-   "altura": 1388,
+   "altura": 1058,
    "overflow": 0
   },
   {
    "id": "fr-ln-02-boot-360-escuro",
-   "vp": "360",
-   "estado": "boot",
-   "tema": "escuro",
-   "h1": null,
-   "cta1": null,
-   "cta2": null,
-   "altura": 800,
-   "overflow": 0
-  },
-  {
-   "id": "fr-ln-02-boot-360-claro",
    "vp": "360",
    "estado": "boot",
    "tema": "escuro",
@@ -291,17 +258,6 @@
    "overflow": 0
   },
   {
-   "id": "fr-ln-02-boot-1280-claro",
-   "vp": "1280",
-   "estado": "boot",
-   "tema": "escuro",
-   "h1": null,
-   "cta1": null,
-   "cta2": null,
-   "altura": 720,
-   "overflow": 0
-  },
-  {
    "id": "fr-ln-03-offline-360-escuro",
    "vp": "360",
    "estado": "offline",
@@ -309,18 +265,7 @@
    "h1": 172,
    "cta1": 308,
    "cta2": 368,
-   "altura": 2459,
-   "overflow": 0
-  },
-  {
-   "id": "fr-ln-03-offline-360-claro",
-   "vp": "360",
-   "estado": "offline",
-   "tema": "escuro",
-   "h1": 172,
-   "cta1": 308,
-   "cta2": 368,
-   "altura": 2459,
+   "altura": 1725,
    "overflow": 0
   },
   {
@@ -331,18 +276,7 @@
    "h1": 149,
    "cta1": 292,
    "cta2": 292,
-   "altura": 1435,
-   "overflow": 0
-  },
-  {
-   "id": "fr-ln-03-offline-1280-claro",
-   "vp": "1280",
-   "estado": "offline",
-   "tema": "escuro",
-   "h1": 149,
-   "cta1": 292,
-   "cta2": 292,
-   "altura": 1435,
+   "altura": 1105,
    "overflow": 0
   },
   {
@@ -353,18 +287,7 @@
    "h1": 228,
    "cta1": 364,
    "cta2": 424,
-   "altura": 2515,
-   "overflow": 0
-  },
-  {
-   "id": "fr-ln-04-erro-360-claro",
-   "vp": "360",
-   "estado": "erro",
-   "tema": "escuro",
-   "h1": 228,
-   "cta1": 364,
-   "cta2": 424,
-   "altura": 2515,
+   "altura": 1781,
    "overflow": 0
   },
   {
@@ -375,18 +298,7 @@
    "h1": 175,
    "cta1": 318,
    "cta2": 318,
-   "altura": 1461,
-   "overflow": 0
-  },
-  {
-   "id": "fr-ln-04-erro-1280-claro",
-   "vp": "1280",
-   "estado": "erro",
-   "tema": "escuro",
-   "h1": 175,
-   "cta1": 318,
-   "cta2": 318,
-   "altura": 1461,
+   "altura": 1131,
    "overflow": 0
   },
   {
@@ -397,18 +309,7 @@
    "h1": 108,
    "cta1": 244,
    "cta2": 304,
-   "altura": 2395,
-   "overflow": 0
-  },
-  {
-   "id": "fr-ln-05-foco-360-claro",
-   "vp": "360",
-   "estado": "foco",
-   "tema": "escuro",
-   "h1": 108,
-   "cta1": 244,
-   "cta2": 304,
-   "altura": 2395,
+   "altura": 1661,
    "overflow": 0
   },
   {
@@ -419,29 +320,7 @@
    "h1": 102,
    "cta1": 245,
    "cta2": 245,
-   "altura": 1388,
-   "overflow": 0
-  },
-  {
-   "id": "fr-ln-05-foco-1280-claro",
-   "vp": "1280",
-   "estado": "foco",
-   "tema": "escuro",
-   "h1": 102,
-   "cta1": 245,
-   "cta2": 245,
-   "altura": 1388,
-   "overflow": 0
-  },
-  {
-   "id": "fr-ln-01-padrao-360-escuro",
-   "vp": "360",
-   "estado": "padrao",
-   "tema": "claro",
-   "h1": 108,
-   "cta1": 244,
-   "cta2": 304,
-   "altura": 2395,
+   "altura": 1058,
    "overflow": 0
   },
   {
@@ -452,18 +331,7 @@
    "h1": 108,
    "cta1": 244,
    "cta2": 304,
-   "altura": 2395,
-   "overflow": 0
-  },
-  {
-   "id": "fr-ln-01-padrao-1280-escuro",
-   "vp": "1280",
-   "estado": "padrao",
-   "tema": "claro",
-   "h1": 102,
-   "cta1": 245,
-   "cta2": 245,
-   "altura": 1388,
+   "altura": 1661,
    "overflow": 0
   },
   {
@@ -474,18 +342,7 @@
    "h1": 102,
    "cta1": 245,
    "cta2": 245,
-   "altura": 1388,
-   "overflow": 0
-  },
-  {
-   "id": "fr-ln-02-boot-360-escuro",
-   "vp": "360",
-   "estado": "boot",
-   "tema": "claro",
-   "h1": null,
-   "cta1": null,
-   "cta2": null,
-   "altura": 800,
+   "altura": 1058,
    "overflow": 0
   },
   {
@@ -500,17 +357,6 @@
    "overflow": 0
   },
   {
-   "id": "fr-ln-02-boot-1280-escuro",
-   "vp": "1280",
-   "estado": "boot",
-   "tema": "claro",
-   "h1": null,
-   "cta1": null,
-   "cta2": null,
-   "altura": 720,
-   "overflow": 0
-  },
-  {
    "id": "fr-ln-02-boot-1280-claro",
    "vp": "1280",
    "estado": "boot",
@@ -522,17 +368,6 @@
    "overflow": 0
   },
   {
-   "id": "fr-ln-03-offline-360-escuro",
-   "vp": "360",
-   "estado": "offline",
-   "tema": "claro",
-   "h1": 172,
-   "cta1": 308,
-   "cta2": 368,
-   "altura": 2459,
-   "overflow": 0
-  },
-  {
    "id": "fr-ln-03-offline-360-claro",
    "vp": "360",
    "estado": "offline",
@@ -540,18 +375,7 @@
    "h1": 172,
    "cta1": 308,
    "cta2": 368,
-   "altura": 2459,
-   "overflow": 0
-  },
-  {
-   "id": "fr-ln-03-offline-1280-escuro",
-   "vp": "1280",
-   "estado": "offline",
-   "tema": "claro",
-   "h1": 149,
-   "cta1": 292,
-   "cta2": 292,
-   "altura": 1435,
+   "altura": 1725,
    "overflow": 0
   },
   {
@@ -562,18 +386,7 @@
    "h1": 149,
    "cta1": 292,
    "cta2": 292,
-   "altura": 1435,
-   "overflow": 0
-  },
-  {
-   "id": "fr-ln-04-erro-360-escuro",
-   "vp": "360",
-   "estado": "erro",
-   "tema": "claro",
-   "h1": 228,
-   "cta1": 364,
-   "cta2": 424,
-   "altura": 2515,
+   "altura": 1105,
    "overflow": 0
   },
   {
@@ -584,18 +397,7 @@
    "h1": 228,
    "cta1": 364,
    "cta2": 424,
-   "altura": 2515,
-   "overflow": 0
-  },
-  {
-   "id": "fr-ln-04-erro-1280-escuro",
-   "vp": "1280",
-   "estado": "erro",
-   "tema": "claro",
-   "h1": 175,
-   "cta1": 318,
-   "cta2": 318,
-   "altura": 1461,
+   "altura": 1781,
    "overflow": 0
   },
   {
@@ -606,18 +408,7 @@
    "h1": 175,
    "cta1": 318,
    "cta2": 318,
-   "altura": 1461,
-   "overflow": 0
-  },
-  {
-   "id": "fr-ln-05-foco-360-escuro",
-   "vp": "360",
-   "estado": "foco",
-   "tema": "claro",
-   "h1": 108,
-   "cta1": 244,
-   "cta2": 304,
-   "altura": 2395,
+   "altura": 1131,
    "overflow": 0
   },
   {
@@ -628,18 +419,7 @@
    "h1": 108,
    "cta1": 244,
    "cta2": 304,
-   "altura": 2395,
-   "overflow": 0
-  },
-  {
-   "id": "fr-ln-05-foco-1280-escuro",
-   "vp": "1280",
-   "estado": "foco",
-   "tema": "claro",
-   "h1": 102,
-   "cta1": 245,
-   "cta2": 245,
-   "altura": 1388,
+   "altura": 1661,
    "overflow": 0
   },
   {
@@ -650,7 +430,7 @@
    "h1": 102,
    "cta1": 245,
    "cta2": 245,
-   "altura": 1388,
+   "altura": 1058,
    "overflow": 0
   }
  ],
@@ -660,13 +440,26 @@
    "cta1": 244,
    "cta2": 304,
    "hero_fim": 427,
-   "prova_topo": 427,
-   "prova_fim": 1161,
-   "fecho_topo": 2011,
-   "altura": 2395,
+   "blocos_topo": 427,
+   "blocos_h2": 451,
+   "fecho_topo": 1277,
+   "altura": 1661,
    "overflow": 0,
    "titulo": "Mestral RPG — sua mesa de D&D 5e 2024 ao vivo",
    "canonical": "https://mestral-rpg.com.br/",
+   "theme_color": "#12100d",
+   "data_tema": "escuro",
+   "simbolo_hero": {
+    "w": 40,
+    "h": 40,
+    "visivel": true
+   },
+   "prancha": {
+    "w": 0,
+    "h": 0,
+    "visivel": false
+   },
+   "figuras": 0,
    "vp": "360"
   },
   "1280": {
@@ -674,19 +467,46 @@
    "cta1": 245,
    "cta2": 245,
    "hero_fim": 341,
-   "prova_topo": 341,
-   "prova_fim": 682,
-   "fecho_topo": 1141,
-   "altura": 1388,
+   "blocos_topo": 341,
+   "blocos_h2": 381,
+   "fecho_topo": 812,
+   "altura": 1058,
    "overflow": 0,
    "titulo": "Mestral RPG — sua mesa de D&D 5e 2024 ao vivo",
    "canonical": "https://mestral-rpg.com.br/",
+   "theme_color": "#12100d",
+   "data_tema": "escuro",
+   "simbolo_hero": {
+    "w": 40,
+    "h": 40,
+    "visivel": true
+   },
+   "prancha": {
+    "w": 240,
+    "h": 182,
+    "visivel": true
+   },
+   "figuras": 0,
    "vp": "1280"
   }
  },
+ "com_faixa": {
+  "offline": {
+   "h1": 172,
+   "cta1": 308,
+   "cta2": 368,
+   "faixa": 64
+  },
+  "erro": {
+   "h1": 228,
+   "cta1": 364,
+   "cta2": 424,
+   "faixa": 120
+  }
+ },
  "pagina_altura": {
-  "360": 2395,
-  "1280": 1388
+  "360": 1661,
+  "1280": 1058
  },
  "foco": {
   "ordem": [
@@ -721,11 +541,17 @@
   "tema": {
    "antes": {
     "html": "escuro",
-    "label": "Mudar para o tema claro"
+    "label": "Mudar para o tema claro",
+    "theme_color": "#12100d"
    },
    "depois": {
     "html": "claro",
-    "label": "Mudar para o tema escuro"
+    "label": "Mudar para o tema escuro",
+    "theme_color": "#ece3d0"
+   },
+   "claro_query": {
+    "html": "claro",
+    "theme_color": "#ece3d0"
    }
   },
   "pular": {
@@ -742,102 +568,47 @@
     "h1": 108,
     "cta1": 244,
     "cta2": 304,
-    "altura": 2395,
+    "altura": 1661,
     "overflow": 0,
-    "textos": 61,
+    "textos": 28,
     "controles": 9,
-    "min_texto": 6.02
-   },
-   {
-    "id": "fr-ln-01-pagina-360-claro",
-    "h1": 108,
-    "cta1": 244,
-    "cta2": 304,
-    "altura": 2395,
-    "overflow": 0,
-    "textos": 61,
-    "controles": 9,
-    "min_texto": 6.02
+    "min_texto": 9.6
    },
    {
     "id": "fr-ln-01-pagina-1280-escuro",
     "h1": 102,
     "cta1": 245,
     "cta2": 245,
-    "altura": 1388,
+    "altura": 1058,
     "overflow": 0,
-    "textos": 61,
+    "textos": 28,
     "controles": 9,
-    "min_texto": 6.02
-   },
-   {
-    "id": "fr-ln-01-pagina-1280-claro",
-    "h1": 102,
-    "cta1": 245,
-    "cta2": 245,
-    "altura": 1388,
-    "overflow": 0,
-    "textos": 61,
-    "controles": 9,
-    "min_texto": 6.02
+    "min_texto": 9.6
    },
    {
     "id": "fr-ln-01-padrao-360-escuro",
     "h1": 108,
     "cta1": 244,
     "cta2": 304,
-    "altura": 2395,
+    "altura": 1661,
     "overflow": 0,
-    "textos": 61,
+    "textos": 28,
     "controles": 9,
-    "min_texto": 6.02
-   },
-   {
-    "id": "fr-ln-01-padrao-360-claro",
-    "h1": 108,
-    "cta1": 244,
-    "cta2": 304,
-    "altura": 2395,
-    "overflow": 0,
-    "textos": 61,
-    "controles": 9,
-    "min_texto": 6.02
+    "min_texto": 9.6
    },
    {
     "id": "fr-ln-01-padrao-1280-escuro",
     "h1": 102,
     "cta1": 245,
     "cta2": 245,
-    "altura": 1388,
+    "altura": 1058,
     "overflow": 0,
-    "textos": 61,
+    "textos": 28,
     "controles": 9,
-    "min_texto": 6.02
-   },
-   {
-    "id": "fr-ln-01-padrao-1280-claro",
-    "h1": 102,
-    "cta1": 245,
-    "cta2": 245,
-    "altura": 1388,
-    "overflow": 0,
-    "textos": 61,
-    "controles": 9,
-    "min_texto": 6.02
-   },
-   {
-    "id": "fr-ln-02-boot-360-escuro",
-    "h1": null,
-    "cta1": null,
-    "cta2": null,
-    "altura": 800,
-    "overflow": 0,
-    "textos": 2,
-    "controles": 0,
     "min_texto": 9.6
    },
    {
-    "id": "fr-ln-02-boot-360-claro",
+    "id": "fr-ln-02-boot-360-escuro",
     "h1": null,
     "cta1": null,
     "cta2": null,
@@ -859,180 +630,81 @@
     "min_texto": 9.6
    },
    {
-    "id": "fr-ln-02-boot-1280-claro",
-    "h1": null,
-    "cta1": null,
-    "cta2": null,
-    "altura": 720,
-    "overflow": 0,
-    "textos": 2,
-    "controles": 0,
-    "min_texto": 9.6
-   },
-   {
     "id": "fr-ln-03-offline-360-escuro",
     "h1": 172,
     "cta1": 308,
     "cta2": 368,
-    "altura": 2459,
+    "altura": 1725,
     "overflow": 0,
-    "textos": 62,
+    "textos": 29,
     "controles": 9,
-    "min_texto": 6.02
-   },
-   {
-    "id": "fr-ln-03-offline-360-claro",
-    "h1": 172,
-    "cta1": 308,
-    "cta2": 368,
-    "altura": 2459,
-    "overflow": 0,
-    "textos": 62,
-    "controles": 9,
-    "min_texto": 6.02
+    "min_texto": 9.6
    },
    {
     "id": "fr-ln-03-offline-1280-escuro",
     "h1": 149,
     "cta1": 292,
     "cta2": 292,
-    "altura": 1435,
+    "altura": 1105,
     "overflow": 0,
-    "textos": 62,
+    "textos": 29,
     "controles": 9,
-    "min_texto": 6.02
-   },
-   {
-    "id": "fr-ln-03-offline-1280-claro",
-    "h1": 149,
-    "cta1": 292,
-    "cta2": 292,
-    "altura": 1435,
-    "overflow": 0,
-    "textos": 62,
-    "controles": 9,
-    "min_texto": 6.02
+    "min_texto": 9.6
    },
    {
     "id": "fr-ln-04-erro-360-escuro",
     "h1": 228,
     "cta1": 364,
     "cta2": 424,
-    "altura": 2515,
+    "altura": 1781,
     "overflow": 0,
-    "textos": 63,
+    "textos": 30,
     "controles": 10,
-    "min_texto": 6.02
-   },
-   {
-    "id": "fr-ln-04-erro-360-claro",
-    "h1": 228,
-    "cta1": 364,
-    "cta2": 424,
-    "altura": 2515,
-    "overflow": 0,
-    "textos": 63,
-    "controles": 10,
-    "min_texto": 6.02
+    "min_texto": 9.6
    },
    {
     "id": "fr-ln-04-erro-1280-escuro",
     "h1": 175,
     "cta1": 318,
     "cta2": 318,
-    "altura": 1461,
+    "altura": 1131,
     "overflow": 0,
-    "textos": 63,
+    "textos": 30,
     "controles": 10,
-    "min_texto": 6.02
-   },
-   {
-    "id": "fr-ln-04-erro-1280-claro",
-    "h1": 175,
-    "cta1": 318,
-    "cta2": 318,
-    "altura": 1461,
-    "overflow": 0,
-    "textos": 63,
-    "controles": 10,
-    "min_texto": 6.02
+    "min_texto": 9.6
    },
    {
     "id": "fr-ln-05-foco-360-escuro",
     "h1": 108,
     "cta1": 244,
     "cta2": 304,
-    "altura": 2395,
+    "altura": 1661,
     "overflow": 0,
-    "textos": 61,
+    "textos": 28,
     "controles": 9,
-    "min_texto": 6.02
-   },
-   {
-    "id": "fr-ln-05-foco-360-claro",
-    "h1": 108,
-    "cta1": 244,
-    "cta2": 304,
-    "altura": 2395,
-    "overflow": 0,
-    "textos": 61,
-    "controles": 9,
-    "min_texto": 6.02
+    "min_texto": 9.6
    },
    {
     "id": "fr-ln-05-foco-1280-escuro",
     "h1": 102,
     "cta1": 245,
     "cta2": 245,
-    "altura": 1388,
+    "altura": 1058,
     "overflow": 0,
-    "textos": 61,
+    "textos": 28,
     "controles": 9,
-    "min_texto": 6.02
-   },
-   {
-    "id": "fr-ln-05-foco-1280-claro",
-    "h1": 102,
-    "cta1": 245,
-    "cta2": 245,
-    "altura": 1388,
-    "overflow": 0,
-    "textos": 61,
-    "controles": 9,
-    "min_texto": 6.02
+    "min_texto": 9.6
    }
   ],
   "claro": [
    {
-    "id": "fr-ln-01-pagina-360-escuro",
-    "h1": 108,
-    "cta1": 244,
-    "cta2": 304,
-    "altura": 2395,
-    "overflow": 0,
-    "textos": 61,
-    "controles": 9,
-    "min_texto": 5.11
-   },
-   {
     "id": "fr-ln-01-pagina-360-claro",
     "h1": 108,
     "cta1": 244,
     "cta2": 304,
-    "altura": 2395,
+    "altura": 1661,
     "overflow": 0,
-    "textos": 61,
-    "controles": 9,
-    "min_texto": 5.11
-   },
-   {
-    "id": "fr-ln-01-pagina-1280-escuro",
-    "h1": 102,
-    "cta1": 245,
-    "cta2": 245,
-    "altura": 1388,
-    "overflow": 0,
-    "textos": 61,
+    "textos": 28,
     "controles": 9,
     "min_texto": 5.11
    },
@@ -1041,20 +713,9 @@
     "h1": 102,
     "cta1": 245,
     "cta2": 245,
-    "altura": 1388,
+    "altura": 1058,
     "overflow": 0,
-    "textos": 61,
-    "controles": 9,
-    "min_texto": 5.11
-   },
-   {
-    "id": "fr-ln-01-padrao-360-escuro",
-    "h1": 108,
-    "cta1": 244,
-    "cta2": 304,
-    "altura": 2395,
-    "overflow": 0,
-    "textos": 61,
+    "textos": 28,
     "controles": 9,
     "min_texto": 5.11
    },
@@ -1063,20 +724,9 @@
     "h1": 108,
     "cta1": 244,
     "cta2": 304,
-    "altura": 2395,
+    "altura": 1661,
     "overflow": 0,
-    "textos": 61,
-    "controles": 9,
-    "min_texto": 5.11
-   },
-   {
-    "id": "fr-ln-01-padrao-1280-escuro",
-    "h1": 102,
-    "cta1": 245,
-    "cta2": 245,
-    "altura": 1388,
-    "overflow": 0,
-    "textos": 61,
+    "textos": 28,
     "controles": 9,
     "min_texto": 5.11
    },
@@ -1085,22 +735,11 @@
     "h1": 102,
     "cta1": 245,
     "cta2": 245,
-    "altura": 1388,
+    "altura": 1058,
     "overflow": 0,
-    "textos": 61,
+    "textos": 28,
     "controles": 9,
     "min_texto": 5.11
-   },
-   {
-    "id": "fr-ln-02-boot-360-escuro",
-    "h1": null,
-    "cta1": null,
-    "cta2": null,
-    "altura": 800,
-    "overflow": 0,
-    "textos": 2,
-    "controles": 0,
-    "min_texto": 8.34
    },
    {
     "id": "fr-ln-02-boot-360-claro",
@@ -1108,17 +747,6 @@
     "cta1": null,
     "cta2": null,
     "altura": 800,
-    "overflow": 0,
-    "textos": 2,
-    "controles": 0,
-    "min_texto": 8.34
-   },
-   {
-    "id": "fr-ln-02-boot-1280-escuro",
-    "h1": null,
-    "cta1": null,
-    "cta2": null,
-    "altura": 720,
     "overflow": 0,
     "textos": 2,
     "controles": 0,
@@ -1136,35 +764,13 @@
     "min_texto": 8.34
    },
    {
-    "id": "fr-ln-03-offline-360-escuro",
-    "h1": 172,
-    "cta1": 308,
-    "cta2": 368,
-    "altura": 2459,
-    "overflow": 0,
-    "textos": 62,
-    "controles": 9,
-    "min_texto": 5.11
-   },
-   {
     "id": "fr-ln-03-offline-360-claro",
     "h1": 172,
     "cta1": 308,
     "cta2": 368,
-    "altura": 2459,
+    "altura": 1725,
     "overflow": 0,
-    "textos": 62,
-    "controles": 9,
-    "min_texto": 5.11
-   },
-   {
-    "id": "fr-ln-03-offline-1280-escuro",
-    "h1": 149,
-    "cta1": 292,
-    "cta2": 292,
-    "altura": 1435,
-    "overflow": 0,
-    "textos": 62,
+    "textos": 29,
     "controles": 9,
     "min_texto": 5.11
    },
@@ -1173,21 +779,10 @@
     "h1": 149,
     "cta1": 292,
     "cta2": 292,
-    "altura": 1435,
+    "altura": 1105,
     "overflow": 0,
-    "textos": 62,
+    "textos": 29,
     "controles": 9,
-    "min_texto": 5.11
-   },
-   {
-    "id": "fr-ln-04-erro-360-escuro",
-    "h1": 228,
-    "cta1": 364,
-    "cta2": 424,
-    "altura": 2515,
-    "overflow": 0,
-    "textos": 63,
-    "controles": 10,
     "min_texto": 5.11
    },
    {
@@ -1195,20 +790,9 @@
     "h1": 228,
     "cta1": 364,
     "cta2": 424,
-    "altura": 2515,
+    "altura": 1781,
     "overflow": 0,
-    "textos": 63,
-    "controles": 10,
-    "min_texto": 5.11
-   },
-   {
-    "id": "fr-ln-04-erro-1280-escuro",
-    "h1": 175,
-    "cta1": 318,
-    "cta2": 318,
-    "altura": 1461,
-    "overflow": 0,
-    "textos": 63,
+    "textos": 30,
     "controles": 10,
     "min_texto": 5.11
    },
@@ -1217,21 +801,10 @@
     "h1": 175,
     "cta1": 318,
     "cta2": 318,
-    "altura": 1461,
+    "altura": 1131,
     "overflow": 0,
-    "textos": 63,
+    "textos": 30,
     "controles": 10,
-    "min_texto": 5.11
-   },
-   {
-    "id": "fr-ln-05-foco-360-escuro",
-    "h1": 108,
-    "cta1": 244,
-    "cta2": 304,
-    "altura": 2395,
-    "overflow": 0,
-    "textos": 61,
-    "controles": 9,
     "min_texto": 5.11
    },
    {
@@ -1239,20 +812,9 @@
     "h1": 108,
     "cta1": 244,
     "cta2": 304,
-    "altura": 2395,
+    "altura": 1661,
     "overflow": 0,
-    "textos": 61,
-    "controles": 9,
-    "min_texto": 5.11
-   },
-   {
-    "id": "fr-ln-05-foco-1280-escuro",
-    "h1": 102,
-    "cta1": 245,
-    "cta2": 245,
-    "altura": 1388,
-    "overflow": 0,
-    "textos": 61,
+    "textos": 28,
     "controles": 9,
     "min_texto": 5.11
    },
@@ -1261,9 +823,9 @@
     "h1": 102,
     "cta1": 245,
     "cta2": 245,
-    "altura": 1388,
+    "altura": 1058,
     "overflow": 0,
-    "textos": 61,
+    "textos": 28,
     "controles": 9,
     "min_texto": 5.11
    }

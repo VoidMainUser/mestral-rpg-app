@@ -4,15 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Abrindo o Mestral… · Mestral RPG</title>
-
+<meta name="theme-color" content="#12100d">
 <link rel="stylesheet" href="../css/landing-ui.css">
 <script>
 /* tema antes do primeiro paint (ADR-0009): ?tema=claro|escuro > localStorage.mestral.tema */
 (function(){try{
   var q=new URLSearchParams(location.search).get('tema');
   var t=q||localStorage.getItem('mestral.tema');
-  if(t==='claro') document.documentElement.setAttribute('data-tema','claro');
-  if(q) localStorage.setItem('mestral.tema', t==='claro'?'claro':'escuro');
+  var claro = t==='claro';
+  if(claro) document.documentElement.setAttribute('data-tema','claro');
+  /* LA-16: theme-color troca JUNTO com data-tema, antes do paint (#12100d escuro / #ece3d0 claro) */
+  var m=document.querySelector('meta[name="theme-color"]');
+  if(m) m.setAttribute('content', claro ? '#ece3d0' : '#12100d');
+  if(q) localStorage.setItem('mestral.tema', claro?'claro':'escuro');
 }catch(e){}})();
 </script>
 </head>
@@ -32,6 +36,8 @@
   btn.addEventListener('click', function(){
     var t = claro() ? 'escuro' : 'claro';
     document.documentElement.setAttribute('data-tema', t);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if(m) m.setAttribute('content', t==='claro' ? '#ece3d0' : '#12100d');
     try{ localStorage.setItem('mestral.tema', t); }catch(e){}
     rot();
   });

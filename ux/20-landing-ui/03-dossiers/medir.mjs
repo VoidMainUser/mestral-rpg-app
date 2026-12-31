@@ -55,11 +55,15 @@ const MEDIR_QUADRO = (fr) => {
     }
     return parse(getComputedStyle(document.body).backgroundColor);
   };
+  const raiz = tela.querySelector('.ms-land, .ms-land-boot');
   const res = { textos: [], controles: [], overflow: tela.scrollWidth - tela.clientWidth,
                 status: tela.querySelectorAll('[role="status"]').length,
                 alert: tela.querySelectorAll('[role="alert"]').length,
                 busy: tela.querySelectorAll('[aria-busy="true"]').length,
-                h1: null, cta1: null, cta2: null, altura: tela.scrollHeight };
+                /* altura do CONTEÚDO (não o scrollHeight da moldura): no quadro «página inteira» a
+                   moldura carrega a altura embutida do JSON anterior e mascararia o valor real */
+                h1: null, cta1: null, cta2: null,
+                altura: raiz ? Math.round(raiz.getBoundingClientRect().height) : tela.scrollHeight };
 
   const topo = (el) => Math.round(el.getBoundingClientRect().top - tela.getBoundingClientRect().top + tela.scrollTop);
   const h1 = tela.querySelector('h1');
@@ -179,22 +183,25 @@ for (const tema of ['escuro', 'claro']) {
 }
 await page.evaluate(() => document.documentElement.removeAttribute('data-tema'));
 
-/* 2 · varredura dos 24 quadros nos 2 temas */
+/* 2 · varredura dos 24 quadros — cada quadro no PRÓPRIO tema (REV4-07):
+   o id termina em -escuro/-claro e o `.fr` já nasce com data-tema; nada de
+   sobrescrever o tema de todos (era isso que jogava `…-claro` dentro de
+   `por_quadro.escuro`). Dedup por id+tema e conferência id×tema. */
 const ids = await page.$$eval('.fr', (els) => els.map((e) => ({
-  id: e.id, tela: e.dataset.tela, estado: e.dataset.estado, vp: e.dataset.vp,
+  id: e.id, tela: e.dataset.tela, estado: e.dataset.estado, vp: e.dataset.vp, tema: e.dataset.tema,
 })));
 const porTema = { escuro: [], claro: [] };
-for (const tema of ['escuro', 'claro']) {
-  await page.evaluate((t) => {
-    document.querySelectorAll('.fr .ms-land, .fr .ms-land-boot').forEach((e) => e.setAttribute('data-tema', t));
-    document.querySelectorAll('.fr').forEach((e) => e.setAttribute('data-tema', t));
-  }, tema);
-  await page.waitForTimeout(80);
-  for (const el of await page.$$('.fr')) {
-    const id = await el.getAttribute('id');
-    const r = await el.evaluate(MEDIR_QUADRO);
-    if (r) porTema[tema].push({ id, ...r });
-  }
+const vistos = new Set();
+for (const el of await page.$$('.fr')) {
+  const id = await el.getAttribute('id');
+  const tema = (await el.getAttribute('data-tema')) || 'escuro';
+  if (!porTema[tema]) continue;
+  const chave = `${id}|${tema}`;
+  if (vistos.has(chave)) continue;
+  vistos.add(chave);
+  if (!id.endsWith(`-${tema}`)) console.log(`AVISO: quadro ${id} com data-tema=${tema} (sufixo diverge)`);
+  const r = await el.evaluate(MEDIR_QUADRO);
+  if (r) porTema[tema].push({ id, tema, ...r });
 }
 
 const resumo = (lista) => {
@@ -230,12 +237,15 @@ const resumo = (lista) => {
 };
 const temaOut = { escuro: resumo(porTema.escuro), claro: resumo(porTema.claro) };
 
-/* dobra: só os quadros de dobra (LN-01..05, 800/720), ambos os temas */
+/* dobra: só os quadros de dobra (LN-01..05, 800/720), cada um no seu tema (20 linhas, 1 por id) */
 const dobra = [];
+const dobraVistas = new Set();
 for (const tema of ['escuro', 'claro']) {
   for (const f of porTema[tema]) {
     const q = ids.find((x) => x.id === f.id);
     if (!q || q.estado === 'pagina') continue;
+    if (dobraVistas.has(f.id)) continue;
+    dobraVistas.add(f.id);
     dobra.push({ id: f.id, vp: q.vp, estado: q.estado, tema, h1: f.h1, cta1: f.cta1, cta2: f.cta2, altura: f.altura, overflow: f.overflow });
   }
 }
@@ -252,20 +262,29 @@ for (const [vp, w, h] of [['360', 360, 800], ['1280', 1280, 720]]) {
     const topo = (el) => Math.round(el.getBoundingClientRect().top + window.scrollY);
     const h1 = q('.ms-land-hero__titulo');
     const cta = Array.from(document.querySelectorAll('.ms-land-hero__acoes .ms-btn'));
-    const prova = q('.ms-land-prova');
-    const fig = Array.from(document.querySelectorAll('.ms-land-prova__quadro figcaption'));
+    const blocs = q('.ms-land-blocs');
+    const blocsH2 = q('.ms-land-blocs .ms-land-secao__titulo');
     const fecho = q('.ms-land-fecho');
     const root = q('.ms-land');
+    const sim = q('.ms-land-hero__simbolo');
+    const simR = sim ? sim.getBoundingClientRect() : null;
+    const prancha = q('.ms-land-hero__prancha');
+    const prR = prancha ? prancha.getBoundingClientRect() : null;
     return {
       h1: topo(h1), cta1: topo(cta[0]), cta2: topo(cta[1]),
       hero_fim: Math.round(q('.ms-land-hero').getBoundingClientRect().bottom + window.scrollY),
-      prova_topo: prova ? topo(prova) : null,
-      prova_fim: fig.length ? Math.round(fig[fig.length - 1].getBoundingClientRect().bottom + window.scrollY) : null,
+      blocos_topo: blocs ? topo(blocs) : null,
+      blocos_h2: blocsH2 ? topo(blocsH2) : null,
       fecho_topo: topo(fecho),
       altura: Math.round(root.getBoundingClientRect().height),
       overflow: document.documentElement.scrollWidth - window.innerWidth,
       titulo: document.title,
       canonical: (q('link[rel="canonical"]') || {}).href || null,
+      theme_color: (q('meta[name="theme-color"]') || {}).content || null,
+      data_tema: document.documentElement.getAttribute('data-tema'),
+      simbolo_hero: simR ? { w: Math.round(simR.width), h: Math.round(simR.height), visivel: simR.width > 0 && simR.height > 0 } : null,
+      prancha: prR ? { w: Math.round(prR.width), h: Math.round(prR.height), visivel: prR.width > 0 } : null,
+      figuras: document.querySelectorAll('.ms-land figure, .ms-land img').length,
     };
   });
   m.vp = vp;
@@ -314,14 +333,39 @@ await fp.emulateMedia({ reducedMotion: 'no-preference' });
 const temaAntes = await fp.evaluate(() => ({
   html: document.documentElement.getAttribute('data-tema'),
   label: document.querySelector('.ms-land-topo__tema').getAttribute('aria-label'),
+  theme_color: (document.querySelector('meta[name="theme-color"]') || {}).content || null,
 }));
 await fp.click('.ms-land-topo__tema');
 await fp.waitForTimeout(120);
 const temaDepois = await fp.evaluate(() => ({
   html: document.documentElement.getAttribute('data-tema'),
   label: document.querySelector('.ms-land-topo__tema').getAttribute('aria-label'),
+  theme_color: (document.querySelector('meta[name="theme-color"]') || {}).content || null,
 }));
 await fp.close();
+/* REV4-04: ?tema=claro aplica data-tema E theme-color #ece3d0 antes do paint */
+const tcp = await browser.newPage({ viewport: { width: 360, height: 800 } });
+await tcp.goto(pathToFileURL(path.join(RAIZ, 'telas', 'landing.html')).href + '?tema=claro', { waitUntil: 'load' });
+await tcp.waitForTimeout(150);
+const temaClaroQuery = await tcp.evaluate(() => ({
+  html: document.documentElement.getAttribute('data-tema'),
+  theme_color: (document.querySelector('meta[name="theme-color"]') || {}).content || null,
+}));
+await tcp.close();
+/* REV4-09: com faixa (360) — topo de [Criar conta] nas amostras offline/erro (teto LA-02 com faixa: < 520) */
+const comFaixa = {};
+for (const [nome, arq] of [['offline', 'landing-offline.html'], ['erro', 'landing-erro.html']]) {
+  const pf = await browser.newPage({ viewport: { width: 360, height: 800 } });
+  await pf.goto(pathToFileURL(path.join(RAIZ, 'telas', arq)).href, { waitUntil: 'load' });
+  await pf.waitForTimeout(200);
+  comFaixa[nome] = await pf.evaluate(() => {
+    const topo = (el) => Math.round(el.getBoundingClientRect().top + window.scrollY);
+    const cta = Array.from(document.querySelectorAll('.ms-land-hero__acoes .ms-btn'));
+    const h1 = document.querySelector('.ms-land-hero__titulo');
+    return { h1: topo(h1), cta1: topo(cta[0]), cta2: topo(cta[1]), faixa: Math.round(document.querySelector('.ms-land-faixa').getBoundingClientRect().height) };
+  });
+  await pf.close();
+}
 const foco = {
   ordem: passos.slice(0, rotulos.length).map((x) => x.txt),
   tabulaveis: rotulos,
@@ -330,7 +374,7 @@ const foco = {
   ativo_inicial: ativoInicial,
   rm_animation: rm,
   rm_ok: rm === 'none' ? 'sem animação' : 'com animação',
-  tema: { antes: temaAntes, depois: temaDepois },
+  tema: { antes: temaAntes, depois: temaDepois, claro_query: temaClaroQuery },
   pular,
 };
 
@@ -399,6 +443,7 @@ const out = {
   quadros_escuro: temaOut.escuro, quadros_claro: temaOut.claro,
   dobra,
   standalone: stand,
+  com_faixa: comFaixa,
   pagina_altura: alturasPagina,
   foco,
   por_quadro: Object.fromEntries(Object.entries(porTema).map(([t, l]) => [t, l.map((f) => ({
@@ -430,9 +475,11 @@ for (const d of dobra.filter((x) => x.tema === 'escuro')) {
   console.log(`  dobra ${d.id}: h1 ${d.h1} · cta1 ${d.cta1} · cta2 ${d.cta2} · altura ${d.altura} · overflow ${d.overflow}`);
 }
 console.log('standalone', JSON.stringify(stand));
+console.log('com faixa (360):', JSON.stringify(comFaixa));
 console.log('pagina_altura', JSON.stringify(alturasPagina));
 console.log('foco ordem:', foco.ordem.join(' → '));
 console.log('ativo inicial:', foco.ativo_inicial, '| armadilha:', foco.armadilha, '| reduced-motion:', foco.rm_ok,
   '| tema:', JSON.stringify(foco.tema), '| pular:', JSON.stringify(foco.pular));
+console.log('ok: por_tema', 'escuro', porTema.escuro.length, 'claro', porTema.claro.length, '| dobra', dobra.length);
 
 await browser.close();
