@@ -1,0 +1,1272 @@
+{
+ "data": "2026-12-30",
+ "quadros": 24,
+ "contraste": {
+  "texto_min_escuro": "7,33",
+  "texto_min_claro": "5,11",
+  "ui_min_escuro": "4,13",
+  "ui_min_claro": "4,38",
+  "onde": {
+   "texto_escuro": "Texto sobre primária / primária pressionada — 7,33:1",
+   "ui_escuro": "Borda do secundário / erro-fundo ([Tentar de novo]) — 4,13:1",
+   "texto_claro": "Primária — kicker, rodapé / fundo — 5,11:1",
+   "ui_claro": "Borda do secundário / fundo — 4,38:1"
+  },
+  "falhas": 0,
+  "tabela": [
+   {
+    "par": "Texto principal / fundo",
+    "tipo": "texto",
+    "escuro": "15,63",
+    "claro": "13,78",
+    "ok": true
+   },
+   {
+    "par": "Texto 2 — frase, legenda, crédito / fundo",
+    "tipo": "texto",
+    "escuro": "9,6",
+    "claro": "8,34",
+    "ok": true
+   },
+   {
+    "par": "Texto 2 — arte, legenda, rótulo / superfície 1",
+    "tipo": "texto",
+    "escuro": "8,85",
+    "claro": "9,77",
+    "ok": true
+   },
+   {
+    "par": "Texto 2 — rótulo da ficha / superfície 2",
+    "tipo": "texto",
+    "escuro": "7,99",
+    "claro": "10,37",
+    "ok": true
+   },
+   {
+    "par": "Texto / superfície 1 (arte, fecho)",
+    "tipo": "texto",
+    "escuro": "14,41",
+    "claro": "16,15",
+    "ok": true
+   },
+   {
+    "par": "Texto / superfície 2 (valor da ficha)",
+    "tipo": "texto",
+    "escuro": "13,01",
+    "claro": "17,14",
+    "ok": true
+   },
+   {
+    "par": "Primária — kicker, rodapé / fundo",
+    "tipo": "texto",
+    "escuro": "10,1",
+    "claro": "5,11",
+    "ok": true
+   },
+   {
+    "par": "Primária — perícia +5 / superfície 1",
+    "tipo": "texto",
+    "escuro": "9,32",
+    "claro": "5,99",
+    "ok": true
+   },
+   {
+    "par": "Primária hover — link do rodapé :hover / superfície 1",
+    "tipo": "texto",
+    "escuro": "10,88",
+    "claro": "7,75",
+    "ok": true
+   },
+   {
+    "par": "Texto sobre primária / primária (CTA primário)",
+    "tipo": "texto",
+    "escuro": "9,72",
+    "claro": "6,41",
+    "ok": true
+   },
+   {
+    "par": "Texto sobre primária / primária hover",
+    "tipo": "texto",
+    "escuro": "11,36",
+    "claro": "8,29",
+    "ok": true
+   },
+   {
+    "par": "Texto sobre primária / primária pressionada",
+    "tipo": "texto",
+    "escuro": "7,33",
+    "claro": "10,57",
+    "ok": true
+   },
+   {
+    "par": "Texto / info-fundo (faixa offline)",
+    "tipo": "texto",
+    "escuro": "13,31",
+    "claro": "14,91",
+    "ok": true
+   },
+   {
+    "par": "Info / info-fundo (ícone da faixa)",
+    "tipo": "UI",
+    "escuro": "10,21",
+    "claro": "6,25",
+    "ok": true
+   },
+   {
+    "par": "Texto / erro-fundo (faixa de erro)",
+    "tipo": "texto",
+    "escuro": "14,03",
+    "claro": "14,45",
+    "ok": true
+   },
+   {
+    "par": "Erro / erro-fundo (ícone da faixa)",
+    "tipo": "UI",
+    "escuro": "8,45",
+    "claro": "6,22",
+    "ok": true
+   },
+   {
+    "par": "Borda do secundário / fundo",
+    "tipo": "UI",
+    "escuro": "4,6",
+    "claro": "4,38",
+    "ok": true
+   },
+   {
+    "par": "Borda do secundário / superfície 1 (fecho)",
+    "tipo": "UI",
+    "escuro": "4,24",
+    "claro": "5,13",
+    "ok": true
+   },
+   {
+    "par": "Borda do secundário / erro-fundo ([Tentar de novo])",
+    "tipo": "UI",
+    "escuro": "4,13",
+    "claro": "4,59",
+    "ok": true
+   },
+   {
+    "par": "Anel de foco / fundo",
+    "tipo": "UI",
+    "escuro": "11,99",
+    "claro": "5,22",
+    "ok": true
+   },
+   {
+    "par": "Anel de foco / superfície 1",
+    "tipo": "UI",
+    "escuro": "11,05",
+    "claro": "6,12",
+    "ok": true
+   }
+  ]
+ },
+ "alvos": {
+  "total": 368,
+  "menor_lado": 44,
+  "cta_altura_min": 48,
+  "abaixo_44": 0,
+  "acoes_abaixo_48": 0
+ },
+ "quadros_escuro": {
+  "quadros": 24,
+  "nos_texto": 1240,
+  "min_texto": "6,02:1",
+  "min_texto_onde": "ms-evento__hora — «20:41»",
+  "falhas_texto": 0,
+  "falhas_texto_det": [],
+  "controles": 184,
+  "min_alvo": 44,
+  "min_alvo_onde": "a.ms-land-topo__marca «Mestral» 98×44",
+  "falhas_alvo": 0,
+  "falhas_alvo_det": [],
+  "falhas_48": 0,
+  "falhas_48_det": [],
+  "cta48_min": 48,
+  "overflow": 0,
+  "overflow_det": [],
+  "status": 12,
+  "alert": 0,
+  "busy": 4
+ },
+ "quadros_claro": {
+  "quadros": 24,
+  "nos_texto": 1240,
+  "min_texto": "5,11:1",
+  "min_texto_onde": "ms-land-kicker — «D&D 5e 2024 · SRD 5.2.1»",
+  "falhas_texto": 0,
+  "falhas_texto_det": [],
+  "controles": 184,
+  "min_alvo": 44,
+  "min_alvo_onde": "a.ms-land-topo__marca «Mestral» 98×44",
+  "falhas_alvo": 0,
+  "falhas_alvo_det": [],
+  "falhas_48": 0,
+  "falhas_48_det": [],
+  "cta48_min": 48,
+  "overflow": 0,
+  "overflow_det": [],
+  "status": 12,
+  "alert": 0,
+  "busy": 4
+ },
+ "dobra": [
+  {
+   "id": "fr-ln-01-padrao-360-escuro",
+   "vp": "360",
+   "estado": "padrao",
+   "tema": "escuro",
+   "h1": 108,
+   "cta1": 244,
+   "cta2": 304,
+   "altura": 2395,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-01-padrao-360-claro",
+   "vp": "360",
+   "estado": "padrao",
+   "tema": "escuro",
+   "h1": 108,
+   "cta1": 244,
+   "cta2": 304,
+   "altura": 2395,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-01-padrao-1280-escuro",
+   "vp": "1280",
+   "estado": "padrao",
+   "tema": "escuro",
+   "h1": 102,
+   "cta1": 245,
+   "cta2": 245,
+   "altura": 1388,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-01-padrao-1280-claro",
+   "vp": "1280",
+   "estado": "padrao",
+   "tema": "escuro",
+   "h1": 102,
+   "cta1": 245,
+   "cta2": 245,
+   "altura": 1388,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-02-boot-360-escuro",
+   "vp": "360",
+   "estado": "boot",
+   "tema": "escuro",
+   "h1": null,
+   "cta1": null,
+   "cta2": null,
+   "altura": 800,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-02-boot-360-claro",
+   "vp": "360",
+   "estado": "boot",
+   "tema": "escuro",
+   "h1": null,
+   "cta1": null,
+   "cta2": null,
+   "altura": 800,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-02-boot-1280-escuro",
+   "vp": "1280",
+   "estado": "boot",
+   "tema": "escuro",
+   "h1": null,
+   "cta1": null,
+   "cta2": null,
+   "altura": 720,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-02-boot-1280-claro",
+   "vp": "1280",
+   "estado": "boot",
+   "tema": "escuro",
+   "h1": null,
+   "cta1": null,
+   "cta2": null,
+   "altura": 720,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-03-offline-360-escuro",
+   "vp": "360",
+   "estado": "offline",
+   "tema": "escuro",
+   "h1": 172,
+   "cta1": 308,
+   "cta2": 368,
+   "altura": 2459,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-03-offline-360-claro",
+   "vp": "360",
+   "estado": "offline",
+   "tema": "escuro",
+   "h1": 172,
+   "cta1": 308,
+   "cta2": 368,
+   "altura": 2459,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-03-offline-1280-escuro",
+   "vp": "1280",
+   "estado": "offline",
+   "tema": "escuro",
+   "h1": 149,
+   "cta1": 292,
+   "cta2": 292,
+   "altura": 1435,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-03-offline-1280-claro",
+   "vp": "1280",
+   "estado": "offline",
+   "tema": "escuro",
+   "h1": 149,
+   "cta1": 292,
+   "cta2": 292,
+   "altura": 1435,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-04-erro-360-escuro",
+   "vp": "360",
+   "estado": "erro",
+   "tema": "escuro",
+   "h1": 228,
+   "cta1": 364,
+   "cta2": 424,
+   "altura": 2515,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-04-erro-360-claro",
+   "vp": "360",
+   "estado": "erro",
+   "tema": "escuro",
+   "h1": 228,
+   "cta1": 364,
+   "cta2": 424,
+   "altura": 2515,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-04-erro-1280-escuro",
+   "vp": "1280",
+   "estado": "erro",
+   "tema": "escuro",
+   "h1": 175,
+   "cta1": 318,
+   "cta2": 318,
+   "altura": 1461,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-04-erro-1280-claro",
+   "vp": "1280",
+   "estado": "erro",
+   "tema": "escuro",
+   "h1": 175,
+   "cta1": 318,
+   "cta2": 318,
+   "altura": 1461,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-05-foco-360-escuro",
+   "vp": "360",
+   "estado": "foco",
+   "tema": "escuro",
+   "h1": 108,
+   "cta1": 244,
+   "cta2": 304,
+   "altura": 2395,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-05-foco-360-claro",
+   "vp": "360",
+   "estado": "foco",
+   "tema": "escuro",
+   "h1": 108,
+   "cta1": 244,
+   "cta2": 304,
+   "altura": 2395,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-05-foco-1280-escuro",
+   "vp": "1280",
+   "estado": "foco",
+   "tema": "escuro",
+   "h1": 102,
+   "cta1": 245,
+   "cta2": 245,
+   "altura": 1388,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-05-foco-1280-claro",
+   "vp": "1280",
+   "estado": "foco",
+   "tema": "escuro",
+   "h1": 102,
+   "cta1": 245,
+   "cta2": 245,
+   "altura": 1388,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-01-padrao-360-escuro",
+   "vp": "360",
+   "estado": "padrao",
+   "tema": "claro",
+   "h1": 108,
+   "cta1": 244,
+   "cta2": 304,
+   "altura": 2395,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-01-padrao-360-claro",
+   "vp": "360",
+   "estado": "padrao",
+   "tema": "claro",
+   "h1": 108,
+   "cta1": 244,
+   "cta2": 304,
+   "altura": 2395,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-01-padrao-1280-escuro",
+   "vp": "1280",
+   "estado": "padrao",
+   "tema": "claro",
+   "h1": 102,
+   "cta1": 245,
+   "cta2": 245,
+   "altura": 1388,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-01-padrao-1280-claro",
+   "vp": "1280",
+   "estado": "padrao",
+   "tema": "claro",
+   "h1": 102,
+   "cta1": 245,
+   "cta2": 245,
+   "altura": 1388,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-02-boot-360-escuro",
+   "vp": "360",
+   "estado": "boot",
+   "tema": "claro",
+   "h1": null,
+   "cta1": null,
+   "cta2": null,
+   "altura": 800,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-02-boot-360-claro",
+   "vp": "360",
+   "estado": "boot",
+   "tema": "claro",
+   "h1": null,
+   "cta1": null,
+   "cta2": null,
+   "altura": 800,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-02-boot-1280-escuro",
+   "vp": "1280",
+   "estado": "boot",
+   "tema": "claro",
+   "h1": null,
+   "cta1": null,
+   "cta2": null,
+   "altura": 720,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-02-boot-1280-claro",
+   "vp": "1280",
+   "estado": "boot",
+   "tema": "claro",
+   "h1": null,
+   "cta1": null,
+   "cta2": null,
+   "altura": 720,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-03-offline-360-escuro",
+   "vp": "360",
+   "estado": "offline",
+   "tema": "claro",
+   "h1": 172,
+   "cta1": 308,
+   "cta2": 368,
+   "altura": 2459,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-03-offline-360-claro",
+   "vp": "360",
+   "estado": "offline",
+   "tema": "claro",
+   "h1": 172,
+   "cta1": 308,
+   "cta2": 368,
+   "altura": 2459,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-03-offline-1280-escuro",
+   "vp": "1280",
+   "estado": "offline",
+   "tema": "claro",
+   "h1": 149,
+   "cta1": 292,
+   "cta2": 292,
+   "altura": 1435,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-03-offline-1280-claro",
+   "vp": "1280",
+   "estado": "offline",
+   "tema": "claro",
+   "h1": 149,
+   "cta1": 292,
+   "cta2": 292,
+   "altura": 1435,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-04-erro-360-escuro",
+   "vp": "360",
+   "estado": "erro",
+   "tema": "claro",
+   "h1": 228,
+   "cta1": 364,
+   "cta2": 424,
+   "altura": 2515,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-04-erro-360-claro",
+   "vp": "360",
+   "estado": "erro",
+   "tema": "claro",
+   "h1": 228,
+   "cta1": 364,
+   "cta2": 424,
+   "altura": 2515,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-04-erro-1280-escuro",
+   "vp": "1280",
+   "estado": "erro",
+   "tema": "claro",
+   "h1": 175,
+   "cta1": 318,
+   "cta2": 318,
+   "altura": 1461,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-04-erro-1280-claro",
+   "vp": "1280",
+   "estado": "erro",
+   "tema": "claro",
+   "h1": 175,
+   "cta1": 318,
+   "cta2": 318,
+   "altura": 1461,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-05-foco-360-escuro",
+   "vp": "360",
+   "estado": "foco",
+   "tema": "claro",
+   "h1": 108,
+   "cta1": 244,
+   "cta2": 304,
+   "altura": 2395,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-05-foco-360-claro",
+   "vp": "360",
+   "estado": "foco",
+   "tema": "claro",
+   "h1": 108,
+   "cta1": 244,
+   "cta2": 304,
+   "altura": 2395,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-05-foco-1280-escuro",
+   "vp": "1280",
+   "estado": "foco",
+   "tema": "claro",
+   "h1": 102,
+   "cta1": 245,
+   "cta2": 245,
+   "altura": 1388,
+   "overflow": 0
+  },
+  {
+   "id": "fr-ln-05-foco-1280-claro",
+   "vp": "1280",
+   "estado": "foco",
+   "tema": "claro",
+   "h1": 102,
+   "cta1": 245,
+   "cta2": 245,
+   "altura": 1388,
+   "overflow": 0
+  }
+ ],
+ "standalone": {
+  "360": {
+   "h1": 108,
+   "cta1": 244,
+   "cta2": 304,
+   "hero_fim": 427,
+   "prova_topo": 427,
+   "prova_fim": 1161,
+   "fecho_topo": 2011,
+   "altura": 2395,
+   "overflow": 0,
+   "titulo": "Mestral RPG — sua mesa de D&D 5e 2024 ao vivo",
+   "canonical": "https://mestral-rpg.com.br/",
+   "vp": "360"
+  },
+  "1280": {
+   "h1": 102,
+   "cta1": 245,
+   "cta2": 245,
+   "hero_fim": 341,
+   "prova_topo": 341,
+   "prova_fim": 682,
+   "fecho_topo": 1141,
+   "altura": 1388,
+   "overflow": 0,
+   "titulo": "Mestral RPG — sua mesa de D&D 5e 2024 ao vivo",
+   "canonical": "https://mestral-rpg.com.br/",
+   "vp": "1280"
+  }
+ },
+ "pagina_altura": {
+  "360": 2395,
+  "1280": 1388
+ },
+ "foco": {
+  "ordem": [
+   "Pular para o conteúdo",
+   "Mestral — início",
+   "Mudar para o tema claro",
+   "Criar conta",
+   "Entrar",
+   "Criar conta",
+   "Entrar",
+   "Licença e créditos",
+   "Privacidade",
+   "Termos"
+  ],
+  "tabulaveis": [
+   "Pular para o conteúdo",
+   "Mestral — início",
+   "Mudar para o tema claro",
+   "Criar conta",
+   "Entrar",
+   "Criar conta",
+   "Entrar",
+   "Licença e créditos",
+   "Privacidade",
+   "Termos"
+  ],
+  "tab_passos": 12,
+  "armadilha": 0,
+  "ativo_inicial": "BODY",
+  "rm_animation": "none",
+  "rm_ok": "sem animação",
+  "tema": {
+   "antes": {
+    "html": "escuro",
+    "label": "Mudar para o tema claro"
+   },
+   "depois": {
+    "html": "claro",
+    "label": "Mudar para o tema escuro"
+   }
+  },
+  "pular": {
+   "focado": true,
+   "left": 0,
+   "top": 0,
+   "h": 47
+  }
+ },
+ "por_quadro": {
+  "escuro": [
+   {
+    "id": "fr-ln-01-pagina-360-escuro",
+    "h1": 108,
+    "cta1": 244,
+    "cta2": 304,
+    "altura": 2395,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-01-pagina-360-claro",
+    "h1": 108,
+    "cta1": 244,
+    "cta2": 304,
+    "altura": 2395,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-01-pagina-1280-escuro",
+    "h1": 102,
+    "cta1": 245,
+    "cta2": 245,
+    "altura": 1388,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-01-pagina-1280-claro",
+    "h1": 102,
+    "cta1": 245,
+    "cta2": 245,
+    "altura": 1388,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-01-padrao-360-escuro",
+    "h1": 108,
+    "cta1": 244,
+    "cta2": 304,
+    "altura": 2395,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-01-padrao-360-claro",
+    "h1": 108,
+    "cta1": 244,
+    "cta2": 304,
+    "altura": 2395,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-01-padrao-1280-escuro",
+    "h1": 102,
+    "cta1": 245,
+    "cta2": 245,
+    "altura": 1388,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-01-padrao-1280-claro",
+    "h1": 102,
+    "cta1": 245,
+    "cta2": 245,
+    "altura": 1388,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-02-boot-360-escuro",
+    "h1": null,
+    "cta1": null,
+    "cta2": null,
+    "altura": 800,
+    "overflow": 0,
+    "textos": 2,
+    "controles": 0,
+    "min_texto": 9.6
+   },
+   {
+    "id": "fr-ln-02-boot-360-claro",
+    "h1": null,
+    "cta1": null,
+    "cta2": null,
+    "altura": 800,
+    "overflow": 0,
+    "textos": 2,
+    "controles": 0,
+    "min_texto": 9.6
+   },
+   {
+    "id": "fr-ln-02-boot-1280-escuro",
+    "h1": null,
+    "cta1": null,
+    "cta2": null,
+    "altura": 720,
+    "overflow": 0,
+    "textos": 2,
+    "controles": 0,
+    "min_texto": 9.6
+   },
+   {
+    "id": "fr-ln-02-boot-1280-claro",
+    "h1": null,
+    "cta1": null,
+    "cta2": null,
+    "altura": 720,
+    "overflow": 0,
+    "textos": 2,
+    "controles": 0,
+    "min_texto": 9.6
+   },
+   {
+    "id": "fr-ln-03-offline-360-escuro",
+    "h1": 172,
+    "cta1": 308,
+    "cta2": 368,
+    "altura": 2459,
+    "overflow": 0,
+    "textos": 62,
+    "controles": 9,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-03-offline-360-claro",
+    "h1": 172,
+    "cta1": 308,
+    "cta2": 368,
+    "altura": 2459,
+    "overflow": 0,
+    "textos": 62,
+    "controles": 9,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-03-offline-1280-escuro",
+    "h1": 149,
+    "cta1": 292,
+    "cta2": 292,
+    "altura": 1435,
+    "overflow": 0,
+    "textos": 62,
+    "controles": 9,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-03-offline-1280-claro",
+    "h1": 149,
+    "cta1": 292,
+    "cta2": 292,
+    "altura": 1435,
+    "overflow": 0,
+    "textos": 62,
+    "controles": 9,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-04-erro-360-escuro",
+    "h1": 228,
+    "cta1": 364,
+    "cta2": 424,
+    "altura": 2515,
+    "overflow": 0,
+    "textos": 63,
+    "controles": 10,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-04-erro-360-claro",
+    "h1": 228,
+    "cta1": 364,
+    "cta2": 424,
+    "altura": 2515,
+    "overflow": 0,
+    "textos": 63,
+    "controles": 10,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-04-erro-1280-escuro",
+    "h1": 175,
+    "cta1": 318,
+    "cta2": 318,
+    "altura": 1461,
+    "overflow": 0,
+    "textos": 63,
+    "controles": 10,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-04-erro-1280-claro",
+    "h1": 175,
+    "cta1": 318,
+    "cta2": 318,
+    "altura": 1461,
+    "overflow": 0,
+    "textos": 63,
+    "controles": 10,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-05-foco-360-escuro",
+    "h1": 108,
+    "cta1": 244,
+    "cta2": 304,
+    "altura": 2395,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-05-foco-360-claro",
+    "h1": 108,
+    "cta1": 244,
+    "cta2": 304,
+    "altura": 2395,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-05-foco-1280-escuro",
+    "h1": 102,
+    "cta1": 245,
+    "cta2": 245,
+    "altura": 1388,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 6.02
+   },
+   {
+    "id": "fr-ln-05-foco-1280-claro",
+    "h1": 102,
+    "cta1": 245,
+    "cta2": 245,
+    "altura": 1388,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 6.02
+   }
+  ],
+  "claro": [
+   {
+    "id": "fr-ln-01-pagina-360-escuro",
+    "h1": 108,
+    "cta1": 244,
+    "cta2": 304,
+    "altura": 2395,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-01-pagina-360-claro",
+    "h1": 108,
+    "cta1": 244,
+    "cta2": 304,
+    "altura": 2395,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-01-pagina-1280-escuro",
+    "h1": 102,
+    "cta1": 245,
+    "cta2": 245,
+    "altura": 1388,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-01-pagina-1280-claro",
+    "h1": 102,
+    "cta1": 245,
+    "cta2": 245,
+    "altura": 1388,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-01-padrao-360-escuro",
+    "h1": 108,
+    "cta1": 244,
+    "cta2": 304,
+    "altura": 2395,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-01-padrao-360-claro",
+    "h1": 108,
+    "cta1": 244,
+    "cta2": 304,
+    "altura": 2395,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-01-padrao-1280-escuro",
+    "h1": 102,
+    "cta1": 245,
+    "cta2": 245,
+    "altura": 1388,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-01-padrao-1280-claro",
+    "h1": 102,
+    "cta1": 245,
+    "cta2": 245,
+    "altura": 1388,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-02-boot-360-escuro",
+    "h1": null,
+    "cta1": null,
+    "cta2": null,
+    "altura": 800,
+    "overflow": 0,
+    "textos": 2,
+    "controles": 0,
+    "min_texto": 8.34
+   },
+   {
+    "id": "fr-ln-02-boot-360-claro",
+    "h1": null,
+    "cta1": null,
+    "cta2": null,
+    "altura": 800,
+    "overflow": 0,
+    "textos": 2,
+    "controles": 0,
+    "min_texto": 8.34
+   },
+   {
+    "id": "fr-ln-02-boot-1280-escuro",
+    "h1": null,
+    "cta1": null,
+    "cta2": null,
+    "altura": 720,
+    "overflow": 0,
+    "textos": 2,
+    "controles": 0,
+    "min_texto": 8.34
+   },
+   {
+    "id": "fr-ln-02-boot-1280-claro",
+    "h1": null,
+    "cta1": null,
+    "cta2": null,
+    "altura": 720,
+    "overflow": 0,
+    "textos": 2,
+    "controles": 0,
+    "min_texto": 8.34
+   },
+   {
+    "id": "fr-ln-03-offline-360-escuro",
+    "h1": 172,
+    "cta1": 308,
+    "cta2": 368,
+    "altura": 2459,
+    "overflow": 0,
+    "textos": 62,
+    "controles": 9,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-03-offline-360-claro",
+    "h1": 172,
+    "cta1": 308,
+    "cta2": 368,
+    "altura": 2459,
+    "overflow": 0,
+    "textos": 62,
+    "controles": 9,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-03-offline-1280-escuro",
+    "h1": 149,
+    "cta1": 292,
+    "cta2": 292,
+    "altura": 1435,
+    "overflow": 0,
+    "textos": 62,
+    "controles": 9,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-03-offline-1280-claro",
+    "h1": 149,
+    "cta1": 292,
+    "cta2": 292,
+    "altura": 1435,
+    "overflow": 0,
+    "textos": 62,
+    "controles": 9,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-04-erro-360-escuro",
+    "h1": 228,
+    "cta1": 364,
+    "cta2": 424,
+    "altura": 2515,
+    "overflow": 0,
+    "textos": 63,
+    "controles": 10,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-04-erro-360-claro",
+    "h1": 228,
+    "cta1": 364,
+    "cta2": 424,
+    "altura": 2515,
+    "overflow": 0,
+    "textos": 63,
+    "controles": 10,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-04-erro-1280-escuro",
+    "h1": 175,
+    "cta1": 318,
+    "cta2": 318,
+    "altura": 1461,
+    "overflow": 0,
+    "textos": 63,
+    "controles": 10,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-04-erro-1280-claro",
+    "h1": 175,
+    "cta1": 318,
+    "cta2": 318,
+    "altura": 1461,
+    "overflow": 0,
+    "textos": 63,
+    "controles": 10,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-05-foco-360-escuro",
+    "h1": 108,
+    "cta1": 244,
+    "cta2": 304,
+    "altura": 2395,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-05-foco-360-claro",
+    "h1": 108,
+    "cta1": 244,
+    "cta2": 304,
+    "altura": 2395,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-05-foco-1280-escuro",
+    "h1": 102,
+    "cta1": 245,
+    "cta2": 245,
+    "altura": 1388,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 5.11
+   },
+   {
+    "id": "fr-ln-05-foco-1280-claro",
+    "h1": 102,
+    "cta1": 245,
+    "cta2": 245,
+    "altura": 1388,
+    "overflow": 0,
+    "textos": 61,
+    "controles": 9,
+    "min_texto": 5.11
+   }
+  ]
+ }
+}

@@ -1,0 +1,961 @@
+/* =========================================================================
+   20 · Landing `/` — «Vela e tinta» — FONTE ÚNICA de CSS deste pacote
+   -------------------------------------------------------------------------
+   Gerado por 03-dossiers/gerar_catalogo.py:
+     [1] ux/14-auth-ui/css/auth-ui.css  (110 tokens + C1/C2/C17/C18/C23/C24–C32)
+     [2] ux/20-landing-ui/css/extensoes-landing.css
+         (9 tokens novos + C9/C11/C13 do DS + C51–C58)
+   Consumido por index.html (catálogo) e telas/*.html (amostras standalone).
+   Zero hex fora dos blocos de token; zero CDN; sem fontes externas.
+   ========================================================================= */
+
+/* =========================================================================
+   14 · Auth UI — «Vela e tinta» (login v2: Google, criar conta, recuperação)
+   -------------------------------------------------------------------------
+   Fonte única de CSS deste pacote. Consumido por:
+     · index.html          (catálogo: componentes + telas 1:1)
+     · telas/*.html        (amostras standalone, ?tema=claro)
+   Regras herdadas de ux/05-design-system (ADR-0006 / ADR-0009):
+     · escuro = :root (padrão); claro = sobrescrita dos MESMOS nomes de token
+       em html[data-tema="claro"] (aqui também em [data-tema="claro"], para o
+       alternador por quadro do catálogo). Nenhum componente é duplicado.
+     · zero hex fora dos blocos de token; zero CDN / fonte externa / imagem
+       remota; ícones = sprite SVG inline (auth-ui-sprite.svg, <use>).
+     · alvo mínimo 44×44; ação 48; foco 2 px com offset 2, nunca removido.
+   Blocos copiados literalmente do DS (C1, C2, C17, C18, C23) estão marcados
+   com «[DS]». Componentes novos do login v2: C24…C32 (marcados «[NOVO]»).
+   ========================================================================= */
+
+/* =========================================================================
+   TOKENS — escuro (padrão)  [DS :root, 100 tokens]
+   ========================================================================= */
+:root{
+  /* ---------- COR · superfícies ---------- */
+  --cor-fundo: #12100d;
+  --cor-superficie-1: #1c1915;
+  --cor-superficie-2: #26221c;
+  --cor-superficie-3: #332d24;
+  --cor-superficie-selecionada: #3a2f1c;
+  --cor-linha: #3d362c;
+  --cor-linha-forte: #7d6f58;
+  --cor-borda-campo: #8a7b62;
+
+  /* ---------- COR · texto ---------- */
+  --cor-texto: #f2e8d5;
+  --cor-texto-2: #c4b79e;
+  --cor-texto-3: #a3967e;
+  --cor-texto-desabilitado: #8b806d;
+  --cor-texto-sobre-primaria: #1b1405;
+  --cor-texto-sobre-destrutivo: #ffffff;
+
+  /* ---------- COR · ação e marca ---------- */
+  --cor-primaria: #f0b24a;
+  --cor-primaria-hover: #f7c468;
+  --cor-primaria-pressionada: #d29a3a;
+  --cor-primaria-suave: #3a2f1c;
+  --cor-destrutivo: #b23a31;
+  --cor-destrutivo-hover: #c1483f;
+  --cor-destrutivo-pressionado: #97302a;
+  --cor-destrutivo-borda: #e8847a;
+  --cor-foco: #9bd4ff;
+
+  /* ---------- COR · semântica ---------- */
+  --cor-sucesso: #85d6a3;
+  --cor-sucesso-fundo: #16281f;
+  --cor-sucesso-borda: #3f7d5e;
+  --cor-aviso: #f4c66a;
+  --cor-aviso-fundo: #2b2415;
+  --cor-aviso-borda: #8a6f33;
+  --cor-erro: #ff9c90;
+  --cor-erro-fundo: #2c1614;
+  --cor-erro-borda: #b04a41;
+  --cor-info: #9bd4ff;
+  --cor-info-fundo: #14222e;
+  --cor-info-borda: #3d6e8f;
+
+  /* ---------- COR · participantes ---------- */
+  --cor-participante-1: #ffb86b;
+  --cor-participante-2: #a5d68a;
+  --cor-participante-3: #82c9f0;
+  --cor-participante-4: #d9a3ec;
+  --cor-participante-5: #ecd27f;
+  --cor-participante-6: #ff9e9e;
+
+  /* ---------- TIPOGRAFIA ---------- */
+  --fonte-titulo: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+  --fonte-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-dado: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", "Courier New", monospace;
+  --t-xs: 12px;
+  --t-sm: 13px;
+  --t-md: 15px;
+  --t-lg: 17px;
+  --t-xl: 20px;
+  --t-2xl: 26px;
+  --t-3xl: 34px;
+  --t-num: 30px;
+  --lh-apertada: 1.2;
+  --lh-titulo: 1.3;
+  --lh-corpo: 1.5;
+  --lh-leitura: 1.65;
+  --peso-normal: 400;
+  --peso-medio: 500;
+  --peso-forte: 600;
+  --peso-maximo: 700;
+  --esp-letra-kicker: 0.08em;
+
+  /* ---------- ESPAÇAMENTO (base 4) ---------- */
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-5: 20px;
+  --esp-6: 24px;
+  --esp-7: 32px;
+  --esp-8: 40px;
+  --esp-9: 48px;
+  --esp-10: 64px;
+
+  /* ---------- RAIO ---------- */
+  --raio-xs: 4px;
+  --raio-sm: 6px;
+  --raio-md: 10px;
+  --raio-lg: 14px;
+  --raio-pilula: 999px;
+
+  /* ---------- SOMBRA / ELEVAÇÃO ---------- */
+  --sombra-1: 0 1px 2px rgba(0,0,0,.45);
+  --sombra-2: 0 6px 16px rgba(0,0,0,.5);
+  --sombra-3: 0 16px 40px rgba(0,0,0,.6);
+
+  /* ---------- MOVIMENTO ---------- */
+  --dur-rapida: 120ms;
+  --dur-media: 180ms;
+  --dur-lenta: 280ms;
+  --ease-saida: cubic-bezier(.2,.7,.3,1);
+  --ease-entrada: cubic-bezier(.4,0,1,1);
+  --ease-padrao: cubic-bezier(.4,0,.2,1);
+
+  /* ---------- MEDIDAS FIXAS ---------- */
+  --alvo-min: 44px;
+  --alvo-campo: 48px;
+  --altura-cabecalho: 56px;
+  --altura-aba-celular: 56px;
+  --altura-aba-desktop: 48px;
+  --largura-coluna: 880px;
+  --largura-dialogo: 520px;
+  --splash-simbolo: 96px;
+  --splash-duracao: 1000ms;
+
+  /* ---------- CAMADAS ---------- */
+  --z-banner: 10;
+  --z-compositor: 20;
+  --z-dock: 30;
+  --z-dialogo: 50;
+  --z-toast: 60;
+  --z-splash: 70;
+
+  /* =====================================================================
+     TOKENS NOVOS DO AUTH (U2) — só o que faltava. 10 no escuro, 5 no claro.
+     ===================================================================== */
+
+  /* C24 · cartão de auth — medida (U1: coluna de ~400–440 px) */
+  --largura-auth-cartao: 440px;
+
+  /* C25 · botão «Continuar com o Google» — superfície de MARCA do Google
+     (diretrizes Google Identity: variante «outlined», tema escuro:
+     fundo #131314, borda #8E918F, texto #E3E3E3). NÃO é a cor de ação
+     do produto (âmbar); é a superfície fixada pela marca do provedor. */
+  --cor-google-fundo: #131314;
+  --cor-google-fundo-hover: #1f1f20;
+  --cor-google-fundo-press: #2a2a2b;
+  --cor-google-borda: #8e918f;
+  --cor-google-texto: #e3e3e3;
+
+  /* C25 · símbolo G — 4 cores oficiais do logotipo Google (não mudam
+     com o tema; logotipo é isento de AA — WCAG 1.4.3) */
+  --cor-google-azul: #4285f4;
+  --cor-google-verde: #34a853;
+  --cor-google-amarelo: #fbbc05;
+  --cor-google-vermelho: #ea4335;
+}
+
+/* =========================================================================
+   TEMA CLARO — sobrescrita dos MESMOS tokens  [DS 44 tokens + 6 novos]
+   ========================================================================= */
+html[data-tema="claro"], [data-tema="claro"]{
+  /* superfícies — papel quente */
+  --cor-fundo: #ece3d0;
+  --cor-superficie-1: #faf5e9;
+  --cor-superficie-2: #fffcf4;
+  --cor-superficie-3: #e4d9c1;
+  --cor-superficie-selecionada: #f7e7c2;
+  --cor-linha: #d6c9ae;
+  --cor-linha-forte: #8a7a5f;
+  --cor-borda-campo: #75664c;
+
+  /* texto */
+  --cor-texto: #1f180e;
+  --cor-texto-2: #473d2e;
+  --cor-texto-3: #615642;
+  --cor-texto-desabilitado: #958974;
+  --cor-texto-sobre-primaria: #fffdf7;
+  --cor-texto-sobre-destrutivo: #ffffff;
+
+  /* ação */
+  --cor-primaria: #82540a;
+  --cor-primaria-hover: #6c4505;
+  --cor-primaria-pressionada: #573703;
+  --cor-primaria-suave: #f7e7c2;
+  --cor-destrutivo: #b23a31;
+  --cor-destrutivo-hover: #c1483f;
+  --cor-destrutivo-pressionado: #97302a;
+  --cor-destrutivo-borda: #b23a31;
+  --cor-foco: #1f5f99;
+
+  /* semântica */
+  --cor-sucesso: #1e6b3f;
+  --cor-sucesso-fundo: #e3f2e7;
+  --cor-sucesso-borda: #3f8a5e;
+  --cor-aviso: #7a5200;
+  --cor-aviso-fundo: #fbf0d2;
+  --cor-aviso-borda: #a8791f;
+  --cor-erro: #9b2c22;
+  --cor-erro-fundo: #fbe4e0;
+  --cor-erro-borda: #b85248;
+  --cor-info: #1b5a86;
+  --cor-info-fundo: #e2eef8;
+  --cor-info-borda: #3f7fa8;
+
+  /* participantes */
+  --cor-participante-1: #8a4a00;
+  --cor-participante-2: #3c6b1f;
+  --cor-participante-3: #155f86;
+  --cor-participante-4: #6f3d85;
+  --cor-participante-5: #6b5400;
+  --cor-participante-6: #99403f;
+
+  /* sombras */
+  --sombra-1: 0 1px 2px rgba(60,45,20,.16);
+  --sombra-2: 0 6px 16px rgba(60,45,20,.20);
+  --sombra-3: 0 16px 40px rgba(60,45,20,.24);
+
+  /* C25 · Google — variante clara da diretriz (fundo #FFFFFF, borda
+     #747775, texto #1F1E1E). O G mantém as 4 cores oficiais. */
+  --cor-google-fundo: #ffffff;
+  --cor-google-fundo-hover: #f8f9fa;
+  --cor-google-fundo-press: #eef0f1;
+  --cor-google-borda: #747775;
+  --cor-google-texto: #1f1e1e;
+}
+html[data-tema="claro"]{ color-scheme: light; }
+[data-tema="claro"]{ color-scheme: light; }
+
+/* =========================================================================
+   BASE
+   ========================================================================= */
+*, *::before, *::after{ box-sizing: border-box; }
+html{ color-scheme: dark; -webkit-text-size-adjust: 100%; }
+body{
+  margin: 0; background: var(--cor-fundo); color: var(--cor-texto);
+  font-family: var(--fonte-ui); font-size: var(--t-md); line-height: var(--lh-corpo);
+  -webkit-font-smoothing: antialiased;
+}
+img, svg{ max-width: 100%; }
+:focus-visible{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+::selection{ background: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); }
+.ms-sr{ position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ms-icone{ fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* =========================================================================
+   C1 · BOTÃO  [DS]
+   ========================================================================= */
+.ms-btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-2);
+  min-height: var(--alvo-min); padding: 0 var(--esp-4); margin: 0;
+  border: 1px solid transparent; border-radius: var(--raio-md);
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-forte); line-height: 1.1;
+  letter-spacing: .01em; text-align: center; text-decoration: none; white-space: nowrap;
+  cursor: pointer; user-select: none; vertical-align: middle;
+  transition: background-color var(--dur-rapida) var(--ease-padrao), border-color var(--dur-rapida) var(--ease-padrao),
+              color var(--dur-rapida) var(--ease-padrao), transform var(--dur-rapida) var(--ease-saida),
+              box-shadow var(--dur-rapida) var(--ease-padrao);
+}
+.ms-btn svg{ width: 20px; height: 20px; flex: none; }
+.ms-btn--primario{ background: var(--cor-primaria); border-color: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); box-shadow: var(--sombra-1); }
+.ms-btn--primario:hover:not(:disabled):not([aria-disabled="true"]), .ms-btn--primario.is-hover{ background: var(--cor-primaria-hover); border-color: var(--cor-primaria-hover); }
+.ms-btn--primario:active:not(:disabled):not([aria-disabled="true"]), .ms-btn--primario.is-pressionado{ background: var(--cor-primaria-pressionada); border-color: var(--cor-primaria-pressionada); box-shadow: none; transform: translateY(1px); }
+.ms-btn--secundario{ background: transparent; border-color: var(--cor-borda-campo); color: var(--cor-texto); }
+.ms-btn--secundario:hover:not(:disabled):not([aria-disabled="true"]), .ms-btn--secundario.is-hover{ background: var(--cor-superficie-2); border-color: var(--cor-texto-2); }
+.ms-btn--secundario:active:not(:disabled):not([aria-disabled="true"]), .ms-btn--secundario.is-pressionado{ background: var(--cor-superficie-3); border-color: var(--cor-texto-2); transform: translateY(1px); }
+.ms-btn--terciario{ background: transparent; border-color: transparent; color: var(--cor-texto-2); padding: 0 var(--esp-2); text-decoration: underline; text-underline-offset: 3px; font-weight: var(--peso-medio); }
+.ms-btn--terciario:hover:not(:disabled), .ms-btn--terciario.is-hover{ color: var(--cor-texto); background: var(--cor-superficie-1); }
+.ms-btn--terciario:active:not(:disabled), .ms-btn--terciario.is-pressionado{ background: var(--cor-superficie-2); color: var(--cor-texto); }
+.ms-btn:disabled, .ms-btn[aria-disabled="true"], .ms-btn.is-desabilitado{
+  background: var(--cor-superficie-2) !important; border: 1px dashed var(--cor-linha-forte) !important;
+  color: var(--cor-texto-desabilitado) !important; box-shadow: none !important; cursor: not-allowed; transform: none !important;
+}
+.ms-btn--48{ min-height: 48px; padding: 0 var(--esp-5); }
+.ms-btn--icone{ width: var(--alvo-min); min-width: var(--alvo-min); padding: 0; }
+.ms-btn--bloco{ display: flex; width: 100%; }
+.ms-btn.is-carregando{ cursor: progress; }
+.ms-btn.is-carregando:hover{ background: var(--cor-primaria); border-color: var(--cor-primaria); }
+.ms-girando{
+  display: inline-block; width: 16px; height: 16px; flex: none; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent; animation: ms-girar 800ms linear infinite;
+}
+@keyframes ms-girar{ to{ transform: rotate(360deg); } }
+
+/* =========================================================================
+   C2 · CAMPO DE TEXTO  [DS]
+   ========================================================================= */
+.ms-campo{ display: flex; flex-direction: column; gap: 4px; }
+.ms-campo__rotulo{ font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-texto-2); }
+.ms-campo__controle{ position: relative; display: flex; align-items: center; }
+.ms-campo__entrada{
+  display: block; width: 100%; min-height: var(--alvo-campo); padding: 11px var(--esp-3); margin: 0;
+  background: var(--cor-superficie-2); color: var(--cor-texto);
+  border: 1px solid var(--cor-borda-campo); border-radius: var(--raio-md);
+  font-family: var(--fonte-ui); font-size: 16px; line-height: 1.4;
+  transition: border-color var(--dur-rapida) var(--ease-padrao), background-color var(--dur-rapida) var(--ease-padrao);
+  -webkit-appearance: none; appearance: none;
+}
+.ms-campo__entrada::placeholder{ color: var(--cor-texto-3); opacity: 1; }
+.ms-campo__entrada:hover:not(:disabled):not(.is-desabilitado){ background: var(--cor-superficie-3); }
+.ms-campo__entrada:focus-visible, .ms-campo__entrada.is-foco{
+  outline: 2px solid var(--cor-foco); outline-offset: 2px; border-color: var(--cor-foco); background: var(--cor-superficie-2);
+}
+.ms-campo__entrada:disabled, .ms-campo__entrada.is-desabilitado{
+  background: var(--cor-fundo); border-style: dashed; border-color: var(--cor-linha-forte); color: var(--cor-texto-desabilitado); cursor: not-allowed;
+}
+.ms-campo--erro .ms-campo__entrada{ border-color: var(--cor-erro); box-shadow: inset 0 0 0 1px var(--cor-erro); background: var(--cor-superficie-2); }
+.ms-campo__dica{ font-size: var(--t-sm); color: var(--cor-texto-3); }
+.ms-campo__erro{ display: flex; align-items: flex-start; gap: 6px; font-size: var(--t-sm); font-weight: var(--peso-medio); color: var(--cor-erro); }
+.ms-campo__erro svg{ width: 16px; height: 16px; flex: none; margin-top: 2px; }
+
+/* =========================================================================
+   C17 · ESQUELETO / CARREGANDO  [DS]
+   ========================================================================= */
+.ms-esqueleto{
+  display: block; height: 14px; border-radius: var(--raio-xs); background: var(--cor-superficie-3);
+  animation: ms-pulsar 1400ms var(--ease-padrao) infinite;
+}
+.ms-esqueleto--titulo{ height: 18px; width: 42%; }
+.ms-esqueleto--texto{ width: 92%; }
+.ms-esqueleto--texto-2{ width: 76%; }
+.ms-esqueleto--curto{ width: 38%; }
+.ms-esqueleto--campo{ height: var(--alvo-campo); border-radius: var(--raio-md); width: 100%; }
+.ms-esqueleto--botao{ height: 48px; border-radius: var(--raio-md); width: 100%; }
+@keyframes ms-pulsar{ 0%, 100%{ opacity: 1; } 50%{ opacity: .5; } }
+
+/* =========================================================================
+   C18 · ALERTA (inline) — [DS] + contrato de auth (C28 erro / C29 status)
+   ========================================================================= */
+.ms-alerta{
+  display: flex; align-items: flex-start; gap: var(--esp-3); padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--cor-erro-borda); border-left: 4px solid var(--cor-erro); border-radius: var(--raio-md);
+  background: var(--cor-erro-fundo); color: var(--cor-texto); font-size: var(--t-md); line-height: var(--lh-corpo);
+}
+.ms-alerta__icone{ width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--cor-erro); }
+.ms-alerta__corpo{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ms-alerta__titulo{ margin: 0; font-weight: var(--peso-forte); color: var(--cor-erro); overflow-wrap: anywhere; }
+.ms-alerta__texto{ margin: 0; color: var(--cor-texto); font-size: var(--t-sm); line-height: var(--lh-corpo); overflow-wrap: anywhere; }
+.ms-alerta__acao{ display: flex; flex-wrap: wrap; gap: var(--esp-2); margin-top: 4px; }
+.ms-alerta--aviso{ border-color: var(--cor-aviso-borda); border-left-color: var(--cor-aviso); background: var(--cor-aviso-fundo); }
+.ms-alerta--aviso .ms-alerta__icone, .ms-alerta--aviso .ms-alerta__titulo{ color: var(--cor-aviso); }
+.ms-alerta--sucesso{ border-color: var(--cor-sucesso-borda); border-left-color: var(--cor-sucesso); background: var(--cor-sucesso-fundo); }
+.ms-alerta--sucesso .ms-alerta__icone, .ms-alerta--sucesso .ms-alerta__titulo{ color: var(--cor-sucesso); }
+.ms-alerta--info{ border-color: var(--cor-info-borda); border-left-color: var(--cor-info); background: var(--cor-info-fundo); }
+.ms-alerta--info .ms-alerta__icone, .ms-alerta--info .ms-alerta__titulo{ color: var(--cor-info); }
+
+/* =========================================================================
+   C23 · MARCA «Vela e tinta» + SPLASH  [DS]
+   ========================================================================= */
+.ms-marca{ display: inline-flex; align-items: center; gap: var(--esp-3); color: var(--cor-texto); }
+.ms-marca__simbolo{
+  width: var(--splash-simbolo); height: var(--splash-simbolo); flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-marca__nome{
+  font-family: var(--fonte-titulo); font-size: var(--t-3xl); line-height: 1; font-weight: var(--peso-maximo);
+  letter-spacing: -.01em; color: var(--cor-texto); white-space: nowrap;
+}
+.ms-splash{
+  position: fixed; inset: 0; z-index: var(--z-splash);
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(var(--esp-6) + env(safe-area-inset-top, 0px)) var(--esp-5) calc(var(--esp-6) + env(safe-area-inset-bottom, 0px));
+  background: var(--cor-fundo); color: var(--cor-texto);
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.ms-splash[hidden]{ display: none; }
+.ms-splash .ms-marca{ animation: ms-splash-marca var(--dur-lenta) var(--ease-saida) both; }
+.ms-splash.is-saindo{ animation: ms-splash-saida var(--dur-media) var(--ease-entrada) both; }
+@keyframes ms-splash-marca{ from{ opacity: 0; transform: scale(.96); } to{ opacity: 1; transform: scale(1); } }
+@keyframes ms-splash-saida{ from{ opacity: 1; } to{ opacity: 0; } }
+
+/* =========================================================================
+   C24 · TELA + CARTÃO DE AUTH  [NOVO]
+   -------------------------------------------------------------------------
+   Um só DOM nos dois viewports (U1 §2): no 360 a tela é plana sobre
+   --cor-fundo (a marca vive no cabeçalho, 56 px); em >= 720 px a marca
+   desce para o topo do cartão (centrado, --largura-auth-cartao 440 px)
+   e o cabeçalho guarda só o controle de tema. A marca nunca aparece 2×.
+   ========================================================================= */
+.ms-auth{ display: flex; flex-direction: column; min-height: 100dvh; background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size; }
+
+.ms-auth-topo{
+  display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3);
+  min-height: var(--altura-cabecalho); padding: 0 var(--esp-4);
+  background: var(--cor-fundo); border-bottom: 1px solid var(--cor-linha);
+}
+.ms-auth-topo__marca{ display: inline-flex; align-items: center; gap: var(--esp-2); min-height: var(--alvo-min); color: var(--cor-texto); text-decoration: none; }
+.ms-auth-topo__simbolo{
+  width: 24px; height: 24px; flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-auth-topo__nome{ font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo); line-height: 1; letter-spacing: -.01em; }
+.ms-auth-topo__tema{ margin-left: auto; color: var(--cor-texto-2); }
+.ms-auth-topo__tema:hover{ color: var(--cor-texto); background: var(--cor-superficie-1); }
+
+.ms-auth__principal{ flex: 1 1 auto; width: 100%; padding: var(--esp-4) var(--esp-4) var(--esp-4); }
+.ms-auth__cartao{ width: 100%; max-width: var(--largura-auth-cartao); margin: 0 auto; display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__marca{ display: none; align-items: center; gap: var(--esp-2); align-self: flex-start; margin-bottom: var(--esp-1); } /* só em >= 720 px */
+.ms-auth__marca-simbolo{
+  width: 32px; height: 32px; flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-auth__marca-nome{
+  font-family: var(--fonte-titulo); font-size: var(--t-xl); font-weight: var(--peso-maximo); line-height: 1;
+  letter-spacing: -.01em; color: var(--cor-texto);
+}
+.ms-auth__req{ display: flex; flex-direction: column; gap: 2px; }
+.ms-auth__rodape{ margin: var(--esp-3) auto 0; width: 100%; max-width: var(--largura-auth-cartao); text-align: center; }
+
+/* peças de texto do cartão */
+.ms-auth__kicker{
+  margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte);
+  letter-spacing: var(--esp-letra-kicker); text-transform: uppercase; color: var(--cor-primaria);
+}
+.ms-auth__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); letter-spacing: -.01em; color: var(--cor-texto); text-wrap: balance;
+  outline: none;                                       /* h1 recebe foco programático (tabindex=-1), não é controle */
+}
+.ms-auth__titulo:focus-visible{ outline: none; }
+.ms-auth__apoio{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-auth__apoio b{ color: var(--cor-texto); font-weight: var(--peso-forte); overflow-wrap: anywhere; }
+.ms-auth__cabeca{ display: flex; flex-direction: column; gap: 6px; }
+
+/* formulário */
+.ms-auth__form{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__pilha{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-auth__links{ display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.ms-auth__links--linha{ flex-direction: row; flex-wrap: wrap; gap: 0 var(--esp-4); }
+.ms-auth__linha{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--esp-2); }
+.ms-auth__linha > span{ font-size: var(--t-sm); color: var(--cor-texto-2); }
+
+/* >= 720 px: em container query sobre a própria tela (.ms-auth) — o quadro do
+   catálogo (360/1280) tem largura própria, então a moldura responde à largura da
+   TELA, não à da janela. Em página standalone o container é a viewport. */
+@container (min-width: 720px){
+  .ms-auth-topo__marca{ display: none; }
+  .ms-auth__principal{ padding: var(--esp-4) var(--esp-5) var(--esp-3); display: flex; flex-direction: column; align-items: center; }
+  .ms-auth__cartao{
+    background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg);
+    box-shadow: var(--sombra-2); padding: var(--esp-5); gap: var(--esp-3);
+  }
+  .ms-auth__marca{ display: inline-flex; }
+  .ms-auth__titulo{ font-size: var(--t-3xl); line-height: 1.15; }
+  .ms-auth__rodape{ margin-top: var(--esp-2); }
+  .ms-auth__links{ flex-direction: row; flex-wrap: wrap; gap: 0 var(--esp-4); }
+  .ms-auth__req{ flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 var(--esp-2); }
+  .ms-req-senha__nota{ padding-left: 0; }
+}
+
+/* =========================================================================
+   C25 · BOTÃO «CONTINUAR COM O GOOGLE»  [NOVO]
+   -------------------------------------------------------------------------
+   Diretrizes Google Identity (botão «outlined»): fundo/borda/texto fixados
+   pela marca nos dois temas (tokens --cor-google-*); G em 4 cores oficiais
+   (sprite #i-google, inline — zero requisição externa); raio 4 px
+   (--raio-xs) como no asset oficial; altura 48 (alvo do DS; a diretriz
+   exige ≥ 40); rótulo único «Continuar com o Google» (U1 §0).
+   ========================================================================= */
+.ms-btn-google{
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-3);
+  width: 100%; min-height: var(--alvo-campo); padding: 0 var(--esp-4); margin: 0;
+  background: var(--cor-google-fundo); border: 1px solid var(--cor-google-borda);
+  border-radius: var(--raio-xs); color: var(--cor-google-texto);
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-medio); line-height: 1.1;
+  letter-spacing: .01em; text-align: center; text-decoration: none; white-space: nowrap;
+  cursor: pointer; user-select: none;
+  transition: background-color var(--dur-rapida) var(--ease-padrao), border-color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-btn-google__g{ width: 20px; height: 20px; flex: none; }
+.ms-btn-google__g .g-azul{ fill: var(--cor-google-azul); }
+.ms-btn-google__g .g-verde{ fill: var(--cor-google-verde); }
+.ms-btn-google__g .g-amarelo{ fill: var(--cor-google-amarelo); }
+.ms-btn-google__g .g-vermelho{ fill: var(--cor-google-vermelho); }
+.ms-btn-google:hover:not(:disabled):not([aria-disabled="true"]){ background: var(--cor-google-fundo-hover); }
+.ms-btn-google:active:not(:disabled):not([aria-disabled="true"]){ background: var(--cor-google-fundo-press); transform: translateY(1px); }
+.ms-btn-google:disabled, .ms-btn-google[aria-disabled="true"]{
+  background: var(--cor-superficie-2); border: 1px dashed var(--cor-linha-forte);
+  color: var(--cor-texto-desabilitado); cursor: not-allowed; transform: none;
+}
+.ms-btn-google:disabled .ms-btn-google__g, .ms-btn-google[aria-disabled="true"] .ms-btn-google__g{ opacity: .45; }
+
+/* =========================================================================
+   C26 · CAMPO DE SENHA COM MOSTRAR/OCULTAR  [NOVO — deriva C2]
+   -------------------------------------------------------------------------
+   O botão é TEXTO («Mostrar» / «Ocultar», 13 px/600, --cor-texto-2) com
+   alvo 44×44 dentro do campo; aria-label «Mostrar senha»/«Ocultar senha»
+   + aria-pressed; type="button" (nunca submete).
+   ========================================================================= */
+.ms-campo-senha .ms-campo__entrada{ padding-right: 84px; }
+.ms-campo-senha__alternar{
+  position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: var(--alvo-min); min-height: var(--alvo-min); padding: 0 var(--esp-2); margin: 0;
+  border: 0; border-radius: var(--raio-sm); background: transparent; color: var(--cor-texto-2);
+  font-family: var(--fonte-ui); font-size: var(--t-sm); font-weight: var(--peso-forte); line-height: 1;
+  white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-rapida) var(--ease-padrao), color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-campo-senha__alternar:hover{ background: var(--cor-superficie-3); color: var(--cor-texto); }
+.ms-campo-senha__alternar[aria-pressed="true"]{ color: var(--cor-primaria); }
+.ms-campo-senha__alternar:disabled{ color: var(--cor-texto-desabilitado); cursor: not-allowed; }
+
+/* =========================================================================
+   C27 · LISTA DE REQUISITOS DE SENHA  [NOVO]
+   -------------------------------------------------------------------------
+   U1 §5 / AX-22: UMA regra (10 caracteres; sem símbolo/número/maiúscula;
+   sem medidor de força). O componente reproduz a frase do U1 em 2 partes:
+   item de requisito + nota «Pode ser uma frase.». Estado: círculo vazio →
+   ✓ (forma muda, não só a cor).
+   ========================================================================= */
+.ms-req-senha{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ms-req-senha__item{ display: flex; align-items: flex-start; gap: var(--esp-2); font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2); }
+.ms-req-senha__icone{ width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--cor-texto-3); }
+.ms-req-senha__item.is-ok{ color: var(--cor-texto); }
+.ms-req-senha__item.is-ok .ms-req-senha__icone{ color: var(--cor-sucesso); }
+.ms-req-senha__nota{ margin: 0; padding-left: 24px; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-3); }
+
+/* =========================================================================
+   C28 · ALERTA INLINE DE ERRO  [NOVO — contrato sobre o C18]
+   -------------------------------------------------------------------------
+   role="alert" (1 por erro de ação), tabindex="-1" → recebe foco depois do
+   erro (AX-04); título em 1 linha + texto com o que fazer + ação opcional
+   (.ms-alerta__acao). Variantes: --aviso (conta não ativada), --info.
+   ========================================================================= */
+.ms-alerta--auth{ gap: var(--esp-3); }
+.ms-alerta--auth .ms-alerta__titulo{ font-size: var(--t-md); line-height: var(--lh-titulo); }
+.ms-alerta__texto--unico{ font-size: var(--t-md); }
+.ms-alerta--auth .ms-alerta__acao{ margin-top: var(--esp-2); }
+.ms-alerta--auth .ms-alerta__acao .ms-btn{ min-height: var(--alvo-min); }
+
+/* =========================================================================
+   C29 · BANNER DE STATUS (motivo / sucesso / aviso / cooldown)  [NOVO]
+   -------------------------------------------------------------------------
+   role="status" (aria-live="polite") — nunca recebe foco; a mensagem de
+   motivo fica logo abaixo do h1 (U1 §1). Variante compacta (.ms-alerta--compacto)
+   para o «Link enviado de novo…» e o cooldown.
+   ========================================================================= */
+.ms-alerta--status{ border-left-width: 4px; }
+.ms-alerta--compacto{ padding: var(--esp-2) var(--esp-3); gap: var(--esp-2); }
+.ms-alerta--compacto .ms-alerta__icone{ width: 18px; height: 18px; }
+.ms-alerta--compacto .ms-alerta__texto{ font-size: var(--t-sm); }
+
+/* =========================================================================
+   C30 · BOTÃO-LINK  [NOVO — deriva C1 terciário]
+   -------------------------------------------------------------------------
+   Link de texto com alvo ≥ 44 (padding vertical, não só a linha do texto),
+   sublinhado sempre (não só no hover), cor de ação âmbar (10,10:1 / 5,11:1
+   no fundo; 9,32:1 / 5,99:1 no cartão — pares do DS). Serve para
+   «Esqueci minha senha», «Criar conta», «Voltar a entrar», «Trocar e-mail»…
+   ========================================================================= */
+.ms-btn-link{
+  display: inline-flex; align-items: center; min-height: var(--alvo-min); padding: 0 var(--esp-1); margin: 0;
+  border: 0; border-radius: var(--raio-xs); background: transparent; color: var(--cor-primaria);
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-medio); line-height: 1.3;
+  text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+  cursor: pointer;
+  transition: color var(--dur-rapida) var(--ease-padrao), background-color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-btn-link:hover{ color: var(--cor-primaria-hover); }
+.ms-btn-link:active{ color: var(--cor-primaria-pressionada); }
+.ms-btn-link--forte{ font-weight: var(--peso-forte); }
+.ms-btn-link--sm{ font-size: var(--t-sm); }
+.ms-btn-link--desabilitado, .ms-btn-link:disabled{ color: var(--cor-texto-desabilitado); cursor: not-allowed; text-decoration: none; }
+
+/* =========================================================================
+   C31 · ESTADO «ENVIANDO»  [NOVO — contrato sobre C1 + C17]
+   -------------------------------------------------------------------------
+   Regra do DS: botão = .is-carregando + aria-busy="true" + disabled, com
+   .ms-girando (aria-hidden) + texto de progresso («Entrando…»); o rótulo
+   de repouso não some do DOM — vai para .ms-sr (nome acessível estável).
+   Campos e o botão Google ficam disabled enquanto o envio corre (1 envio).
+   ========================================================================= */
+.ms-auth__enviando{ display: inline-flex; align-items: center; gap: var(--esp-2); }
+.ms-auth__enviando .ms-sr{ position: static !important; width: auto; height: auto; margin: 0; clip: auto; overflow: visible; }
+
+/* esqueleto do cartão (carregando inicial: status/me) */
+.ms-auth__esqueleto{ display: flex; flex-direction: column; gap: var(--esp-3); }
+
+/* =========================================================================
+   C32 · DIVISOR «ou»  [NOVO]
+   -------------------------------------------------------------------------
+   «ou entre com e-mail e senha» (AV-01) / «ou» (AV-02, AV-09): texto
+   centrado entre duas linhas de --cor-linha; o texto NÃO é aria-hidden
+   (é copy visível); as linhas são ::before/::after (decorativas).
+   ========================================================================= */
+.ms-auth-divisor{
+  display: flex; align-items: center; gap: var(--esp-3); margin: 0;
+  font-size: var(--t-sm); line-height: 1.4; color: var(--cor-texto-3); text-align: center;
+}
+.ms-auth-divisor::before, .ms-auth-divisor::after{ content: ""; flex: 1 1 0; height: 1px; background: var(--cor-linha); }
+.ms-auth-divisor span{ flex: 0 1 auto; min-width: 0; }
+
+/* =========================================================================
+   C33 · SPLASH → AUTH (nota de sequência; desenho no C23 [DS])
+   ========================================================================= */
+.ms-auth__splash-nota{ margin: 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+
+/* =========================================================================
+   MOVIMENTO — prefers-reduced-motion  [DS]
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+  .ms-girando{ animation: none; border-right-color: currentColor; opacity: .8; }
+  .ms-esqueleto{ animation: none; }
+}
+
+
+/* =========================================================================
+   20 · Landing `/` — extensões do DS «Vela e tinta» (C51…C58)
+   -------------------------------------------------------------------------
+   Este bloco é concatenado ao ux/14-auth-ui/css/auth-ui.css no build
+   (03-dossiers/gerar_catalogo.py) e vira css/landing-ui.css:
+     base  = 110 tokens + C1/C2/C17/C18/C23/C24–C32 (auth-ui.css, literal)
+     aqui  = 9 tokens novos (medidas da landing)
+             + blocos do DS que o auth não trazia: C9 mensagem, C11 rolagem,
+               C13 selo (a arte da prova ilustrativa; [DS, copiado])
+             + os componentes da landing (C51…C58)
+   Regras: zero hex fora dos blocos de token; zero CDN / fonte externa;
+   alvo ≥ 44 (CTA ≥ 48); foco 2 px com offset 2, nunca removido; claro =
+   sobrescrita dos MESMOS tokens em [data-tema="claro"] (nada duplicado);
+   UM DOM nos dois viewports (container query em .ms-land = largura da TELA,
+   não da janela — no catálogo o quadro 360/1280 tem largura própria).
+   ========================================================================= */
+
+/* =========================================================================
+   TOKENS NOVOS (9) — medidas da landing (só px; nenhuma cor nova)
+   ========================================================================= */
+:root{
+  --largura-landing: 1120px;       /* coluna de leitura da landing em ≥ 720 px */
+  --land-hero-titulo-sm: 34px;     /* h1 «Mestral RPG» em 360 */
+  --land-hero-titulo-lg: 56px;     /* h1 em ≥ 720 px (o display do hero) */
+  --land-hero-frase-sm: 16px;      /* a 1 frase em 360 (3 linhas limpas; 17px dava 4) */
+  --land-hero-frase-lg: 20px;      /* a 1 frase em ≥ 720 px (= --t-xl) */
+  --land-simbolo-hero-sm: 40px;    /* símbolo ao lado do h1 em 360 */
+  --land-simbolo-prancha: 184px;   /* símbolo da prancha (coluna direita ≥ 720) */
+  --land-prancha-min: 216px;       /* altura mínima da prancha em ≥ 720 px (184 + 2×16) */
+  --land-prova-alt: 212px;         /* altura mínima das artes ilustrativas */
+}
+
+/* =========================================================================
+   C9 · FEED — MENSAGEM  ·  C11 · FEED — ROLAGEM  [DS, copiado]
+   Só o subconjunto que a arte ilustrativa da prova usa (mensagem de
+   participante, rolagem com selo de veredito). [DS :639-685]
+   ========================================================================= */
+.ms-feed{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-evento{
+  --cor-participante: var(--cor-linha-forte);
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-left: 3px solid var(--cor-participante);
+  border-radius: var(--raio-md); padding: var(--esp-3) var(--esp-4); box-shadow: var(--sombra-1);
+  color: var(--cor-texto); font-size: var(--t-md); line-height: var(--lh-corpo);
+}
+.ms-evento--p1{ --cor-participante: var(--cor-participante-1); }
+.ms-evento--p2{ --cor-participante: var(--cor-participante-2); }
+.ms-evento--p3{ --cor-participante: var(--cor-participante-3); }
+.ms-evento--p4{ --cor-participante: var(--cor-participante-4); }
+.ms-evento--p5{ --cor-participante: var(--cor-participante-5); }
+.ms-evento--p6{ --cor-participante: var(--cor-participante-6); }
+.ms-evento__cabecalho{ display: flex; align-items: center; flex-wrap: wrap; gap: var(--esp-2); margin-bottom: 4px; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-evento__autor{ font-size: var(--t-md); font-weight: var(--peso-forte); color: var(--cor-participante); }
+.ms-evento__hora{ font-family: var(--fonte-dado); font-size: 12px; color: var(--cor-texto-3); }
+.ms-evento__corpo{ margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ms-evento__nota{ margin: var(--esp-1) 0 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+
+/* Rolagem */
+.ms-evento--rolagem{ border-left-color: var(--cor-participante); }
+.ms-rolagem__equacao{
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 2px 0 6px;
+  font-family: var(--fonte-dado); font-size: var(--t-lg); line-height: 1.4;
+}
+.ms-rolagem__expr{ color: var(--cor-texto-2); }
+.ms-rolagem__dado{ color: var(--cor-texto); }
+.ms-rolagem__sinal{ color: var(--cor-texto-3); }
+.ms-rolagem__total{ font-size: var(--t-num); font-weight: var(--peso-maximo); color: var(--cor-texto); line-height: 1; }
+.ms-rolagem__veredito{ display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2); }
+.ms-rolagem__detalhe{ font-size: var(--t-sm); color: var(--cor-texto-2); }
+
+/* =========================================================================
+   C13 · SELO / BADGE  [DS, copiado — só as variantes que a landing usa]
+   ========================================================================= */
+.ms-selo{
+  display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 8px;
+  border-radius: var(--raio-pilula); border: 1px solid var(--cor-linha-forte); background: transparent;
+  font-family: var(--fonte-ui); font-size: var(--t-xs); font-weight: var(--peso-forte); line-height: 1.1;
+  letter-spacing: .02em; white-space: nowrap; color: var(--cor-texto-2);
+}
+.ms-selo--atencao{ background: var(--cor-primaria); border-color: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); }
+.ms-selo--info{ background: var(--cor-info-fundo); border-color: var(--cor-info-borda); color: var(--cor-info); }
+
+/* =========================================================================
+   C51 · TELA, CABEÇALHO E COLUNA DA LANDING — .ms-land
+   O contêiner é a TELA (container-type: inline-size): no catálogo o quadro
+   tem largura 360/1280; no standalone, a viewport.
+   ========================================================================= */
+.ms-land{
+  position: relative; display: flex; flex-direction: column; min-height: 100dvh;
+  background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size;
+}
+.ms-land-pular{
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--cor-primaria); color: var(--cor-texto-sobre-primaria);
+  padding: 12px 16px; font-weight: var(--peso-forte); text-decoration: none; border-radius: 0 0 var(--raio-md) 0;
+}
+.ms-land-pular:focus{ left: 0; }
+
+.ms-land-topo{
+  flex: none; display: flex; align-items: center; gap: var(--esp-3);
+  min-height: var(--altura-cabecalho); padding: 0 var(--esp-4);
+  background: var(--cor-fundo); border-bottom: 1px solid var(--cor-linha);
+}
+.ms-land-topo__marca{
+  display: inline-flex; align-items: center; gap: var(--esp-2); min-height: var(--alvo-min);
+  color: var(--cor-texto); text-decoration: none; border-radius: var(--raio-sm);
+}
+.ms-land-topo__simbolo{
+  width: 24px; height: 24px; flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-land-topo__nome{ font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo); line-height: 1; letter-spacing: -.01em; }
+.ms-land-topo__tema{ margin-left: auto; color: var(--cor-texto-2); }
+.ms-land-topo__tema:hover{ color: var(--cor-texto); }
+
+.ms-land__principal{ flex: 1 1 auto; }
+.ms-land__principal:focus{ outline: none; }        /* alvo do skip-link (tabindex="-1"): não é controle */
+.ms-land-conteudo{ width: 100%; max-width: var(--largura-landing); margin: 0 auto; padding: 0 var(--esp-4); }
+
+/* =========================================================================
+   C57 · FAIXA DE ESTADO (offline / erro de boot) — sob o cabeçalho
+   role="status" nos dois (H1 §4: erro de boot não é action alert: é o
+   próprio boot que falhou, com [Tentar de novo]).
+   ========================================================================= */
+.ms-land-faixa{
+  flex: none; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--esp-2) var(--esp-3);
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--cor-info-fundo); border-bottom: 1px solid var(--cor-info-borda); color: var(--cor-texto);
+}
+.ms-land-faixa__icone{ width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--cor-info); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ms-land-faixa__texto{
+  flex: 1 1 180px; min-width: 0; margin: 0;
+  font-size: var(--t-sm); line-height: var(--lh-corpo); overflow-wrap: anywhere; text-wrap: pretty;
+}
+.ms-land-faixa__acao{ flex: none; }
+.ms-land-faixa--erro{ background: var(--cor-erro-fundo); border-bottom-color: var(--cor-erro-borda); }
+.ms-land-faixa--erro .ms-land-faixa__icone{ color: var(--cor-erro); }
+
+/* =========================================================================
+   C52 · HERO — símbolo + wordmark, 1 frase, CTAs e linha do convite
+   Em 360: coluna, CTAs empilhados (48 de altura cada, o primário acima).
+   Em ≥ 720: 2 colunas — texto+CTAs à esquerda, a prancha (símbolo em
+   escala, decorativo) à direita. Sem efeito: o símbolo é o #i-dado.
+   ========================================================================= */
+.ms-land-hero{ padding: var(--esp-5) 0 var(--esp-6); display: flex; flex-direction: column; gap: var(--esp-4); }
+.ms-land-hero__texto{ display: flex; flex-direction: column; align-items: flex-start; gap: var(--esp-3); min-width: 0; }
+.ms-land-kicker{
+  margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte);
+  letter-spacing: var(--esp-letra-kicker); color: var(--cor-primaria);
+}
+.ms-land-hero__marca{ display: flex; align-items: center; gap: var(--esp-3); min-width: 0; animation: ms-land-subir var(--dur-lenta) var(--ease-saida) both; }
+.ms-land-hero__simbolo{
+  width: var(--land-simbolo-hero-sm); height: var(--land-simbolo-hero-sm); flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-land-hero__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--land-hero-titulo-sm); line-height: 1.05;
+  font-weight: var(--peso-maximo); letter-spacing: -.015em; color: var(--cor-texto); text-wrap: balance;
+  outline: none;                                        /* h1 tabindex="-1": foco programático, não é controle */
+}
+.ms-land-hero__titulo:focus-visible{ outline: none; }
+.ms-land-hero__frase{
+  margin: 0; max-width: 40ch; font-size: var(--land-hero-frase-sm); line-height: 1.55;
+  color: var(--cor-texto-2); text-wrap: pretty; overflow-wrap: anywhere;
+}
+.ms-land-hero__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); width: 100%; }
+.ms-land-hero__acoes .ms-btn{ width: 100%; }
+.ms-land-convite{ margin: 0; max-width: 42ch; font-size: var(--t-sm); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-land-hero__prancha{ display: none; }
+
+@keyframes ms-land-subir{ from{ opacity: 0; transform: translateY(8px); } to{ opacity: 1; transform: none; } }
+
+/* =========================================================================
+   C53 · SEÇÕES E PROVA ILUSTRATIVA — «A mesa por dentro»
+   As duas artes são EXEMPLO ILUSTRATIVO (arte do DS: C9/C11 + a ficha F1
+   do ux/06-mockups, valores Lira). Nunca se apresentam como captura real:
+   trazem o rótulo «Exemplo ilustrativo». H3/U5 troca por captura real (LD-01).
+   ========================================================================= */
+.ms-land-secao{ padding: var(--esp-6) 0 0; }
+.ms-land-secao__titulo{
+  margin: 0 0 var(--esp-4); font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto); text-wrap: balance;
+}
+.ms-land-prova__grade{ display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-5); }
+.ms-land-prova__quadro{ margin: 0; display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0; }
+.ms-land-prova__art{
+  display: flex; flex-direction: column; gap: var(--esp-3); min-height: var(--land-prova-alt);
+  padding: var(--esp-3); background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg);
+}
+.ms-land-prova__art .ms-evento{ box-shadow: none; }
+.ms-land-prova__rot{
+  margin: 0; font-family: var(--fonte-dado); font-size: 11px; font-weight: var(--peso-forte);
+  letter-spacing: .06em; text-transform: uppercase; color: var(--cor-texto-2);
+}
+.ms-land-prova__legenda{ font-size: var(--t-sm); line-height: var(--lh-corpo); color: var(--cor-texto-2); }
+.ms-land-prova__icone{ width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ficha ilustrativa — derivados da F1 (Lira, Guerreira 1): PV 9/12 · CA 16 ·
+   Iniciativa +2 · Perc. passiva 11 · Atletismo +5 · Percepção +1 */
+.ms-land-ficha{ display: flex; flex-direction: column; gap: var(--esp-3); min-width: 0; }
+.ms-land-ficha__quem{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-xl); font-weight: var(--peso-maximo); line-height: 1.2; color: var(--cor-texto); }
+.ms-land-ficha__quem span{ display: block; margin-top: 2px; font-family: var(--fonte-ui); font-size: var(--t-sm); font-weight: var(--peso-normal); color: var(--cor-texto-2); }
+.ms-land-ficha__dados{ margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-2); }
+.ms-land-ficha__dado{
+  display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  padding: var(--esp-2) var(--esp-3); background: var(--cor-superficie-2); border: 1px solid var(--cor-linha); border-radius: var(--raio-md);
+}
+.ms-land-ficha__dado dt{ margin: 0; font-size: 11px; font-weight: var(--peso-forte); letter-spacing: .06em; text-transform: uppercase; color: var(--cor-texto-2); }
+.ms-land-ficha__dado dd{ margin: 0; font-family: var(--fonte-dado); font-size: var(--t-2xl); font-weight: var(--peso-maximo); line-height: 1.1; color: var(--cor-texto); font-variant-numeric: tabular-nums; }
+.ms-land-ficha__pericias{ margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.ms-land-ficha__pericias li{ display: flex; align-items: baseline; justify-content: space-between; gap: var(--esp-2); padding: 6px 0; border-top: 1px solid var(--cor-linha); font-size: var(--t-sm); color: var(--cor-texto); }
+.ms-land-ficha__pericias li em{ font-style: normal; font-family: var(--fonte-dado); font-size: 11px; color: var(--cor-texto-2); }
+.ms-land-ficha__pericias li b{ font-family: var(--fonte-dado); font-size: var(--t-md); font-weight: var(--peso-maximo); color: var(--cor-primaria); }
+
+/* =========================================================================
+   C54 · BLOCOS DE VALOR — «O que tem na mesa»
+   4 blocos numerados (mono 01–04) com filete no topo — sem ícone-topper,
+   sem cartão igual para todos. Em ≥ 720: grade 2×2.
+   ========================================================================= */
+.ms-land-blocs__grade{ display: grid; grid-template-columns: minmax(0, 1fr); }
+.ms-land-bloco{ padding: var(--esp-5) 0; border-top: 1px solid var(--cor-linha); min-width: 0; }
+.ms-land-bloco__num{ margin: 0 0 var(--esp-1); font-family: var(--fonte-dado); font-size: var(--t-xs); font-weight: var(--peso-forte); letter-spacing: .06em; color: var(--cor-primaria); }
+.ms-land-bloco__titulo{ margin: 0 0 var(--esp-1); font-family: var(--fonte-titulo); font-size: var(--t-xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-land-bloco__texto{ margin: 0; max-width: 52ch; font-size: var(--t-md); line-height: 1.55; color: var(--cor-texto-2); overflow-wrap: anywhere; text-wrap: pretty; }
+
+/* =========================================================================
+   C55 · FECHO — «Comece a sua mesa» (banda de superfície 1 + 2 CTAs)
+   ========================================================================= */
+.ms-land-fecho{
+  margin: var(--esp-7) 0 0; padding: var(--esp-6) var(--esp-4);
+  display: flex; flex-direction: column; gap: var(--esp-4);
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg);
+}
+.ms-land-fecho__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-land-fecho__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-land-fecho__acoes .ms-btn{ width: 100%; }
+
+/* =========================================================================
+   C56 · RODAPÉ — links legais (≥ 44) + linha de crédito
+   ========================================================================= */
+.ms-land-rodape{ flex: none; margin-top: var(--esp-7); border-top: 1px solid var(--cor-linha); padding: var(--esp-3) 0 var(--esp-8); }
+.ms-land-rodape__linha{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-land-rodape__links{ margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--esp-1); }
+.ms-land-rodape__links a{
+  display: inline-flex; align-items: center; min-height: var(--alvo-min); padding: 0 var(--esp-2); border-radius: var(--raio-sm);
+  font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-primaria);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.ms-land-rodape__links li:first-child a{ padding-left: 0; }
+.ms-land-rodape__links a:hover{ color: var(--cor-primaria-hover); background: var(--cor-superficie-1); }
+.ms-land-rodape__credito{ margin: 0; max-width: 68ch; font-size: var(--t-sm); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; text-wrap: pretty; }
+
+/* =========================================================================
+   C58 · BOOT — «Abrindo o Mestral…» (estado de carregando sessão)
+   Reusa o C23 (.ms-marca: símbolo #i-dado + «Mestral»); só o texto de
+   status e a animação. Sem botão, sem campo, sem armadilha de foco.
+   ========================================================================= */
+.ms-land-boot{
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--esp-5);
+  min-height: 100dvh; padding: var(--esp-8) var(--esp-4);
+  background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size;
+}
+.ms-land-boot .ms-marca{ animation: ms-land-boot-marca var(--dur-lenta) var(--ease-saida) both; }
+.ms-land-boot__status{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); text-align: center; }
+@keyframes ms-land-boot-marca{ from{ opacity: 0; transform: scale(.97); } to{ opacity: 1; transform: scale(1); } }
+
+/* =========================================================================
+   ESTADO DE FOCO VISÍVEL (para quadro de teste; em uso real :focus-visible)
+   ========================================================================= */
+.ms-land .is-foco{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+
+/* =========================================================================
+   >= 720 px (container query: largura da TELA) — 2 colunas no hero, 2×2 na
+   prova e nos blocos, fecho em linha, bandas com respiro de 24 px.
+   ========================================================================= */
+@container (min-width: 720px){
+  .ms-land-topo{ padding: 0 var(--esp-6); }
+  .ms-land-conteudo{ padding: 0 var(--esp-6); }
+  .ms-land-faixa{ padding: var(--esp-3) var(--esp-6); }
+  .ms-land-faixa__texto{ flex: 1 1 0; }
+
+  .ms-land-hero{
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: var(--esp-9); align-items: center; padding: var(--esp-4) 0 var(--esp-4);
+  }
+  .ms-land-hero__simbolo{ display: none; }            /* em ≥ 720 o símbolo é a prancha (em escala) */
+  .ms-land-hero__titulo{ font-size: var(--land-hero-titulo-lg); line-height: 1.02; }
+  .ms-land-hero__frase{ font-size: var(--land-hero-frase-lg); max-width: 60ch; }
+  .ms-land-convite{ max-width: 60ch; }
+  .ms-land-hero__acoes{ flex-direction: row; flex-wrap: wrap; width: auto; }
+  .ms-land-hero__acoes .ms-btn{ width: auto; min-width: 172px; padding: 0 var(--esp-5); }
+  .ms-land-hero__prancha{
+    display: flex; align-items: center; justify-content: center;
+    min-height: var(--land-prancha-min); padding: var(--esp-4);
+    background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg); box-shadow: var(--sombra-2);
+    animation: ms-land-subir var(--dur-lenta) var(--ease-saida) 60ms both;
+  }
+  .ms-land-prancha__simbolo{
+    width: var(--land-simbolo-prancha); height: var(--land-simbolo-prancha); flex: none; color: var(--cor-primaria);
+    fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .ms-land-secao{ padding-top: var(--esp-3); }
+  .ms-land-secao__titulo{ margin-bottom: var(--esp-3); }
+  .ms-land-prova__grade{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-6); }
+  .ms-land-ficha__dados{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .ms-land-blocs{ padding-top: var(--esp-8); }   /* em 1280 o h2 «O que tem na mesa» começa abaixo da dobra de 720 (medido: 722) */
+  .ms-land-blocs__grade{ grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--esp-9); }
+  .ms-land-bloco{ padding: var(--esp-6) 0; }
+
+  .ms-land-fecho{ flex-direction: row; align-items: center; justify-content: space-between; gap: var(--esp-6); padding: var(--esp-5) var(--esp-6); }
+  .ms-land-fecho__titulo{ font-size: var(--t-3xl); }
+  .ms-land-fecho__acoes{ flex-direction: row; gap: var(--esp-3); flex: none; }
+  .ms-land-fecho__acoes .ms-btn{ width: auto; min-width: 172px; }
+
+  .ms-land-rodape__links{ column-gap: var(--esp-2); }
+  .ms-land-rodape__credito{ max-width: none; }
+}
+
+/* =========================================================================
+   MOVIMENTO — prefers-reduced-motion (o bloco global do auth-ui.css já
+   zera durações; aqui a entrada do hero/prancha/boot sai inteira)
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce){
+  .ms-land-hero__marca, .ms-land-hero__prancha, .ms-land-boot .ms-marca{ animation: none; }
+}

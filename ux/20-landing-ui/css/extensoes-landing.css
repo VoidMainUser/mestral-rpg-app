@@ -1,0 +1,326 @@
+/* =========================================================================
+   20 · Landing `/` — extensões do DS «Vela e tinta» (C51…C58)
+   -------------------------------------------------------------------------
+   Este bloco é concatenado ao ux/14-auth-ui/css/auth-ui.css no build
+   (03-dossiers/gerar_catalogo.py) e vira css/landing-ui.css:
+     base  = 110 tokens + C1/C2/C17/C18/C23/C24–C32 (auth-ui.css, literal)
+     aqui  = 9 tokens novos (medidas da landing)
+             + blocos do DS que o auth não trazia: C9 mensagem, C11 rolagem,
+               C13 selo (a arte da prova ilustrativa; [DS, copiado])
+             + os componentes da landing (C51…C58)
+   Regras: zero hex fora dos blocos de token; zero CDN / fonte externa;
+   alvo ≥ 44 (CTA ≥ 48); foco 2 px com offset 2, nunca removido; claro =
+   sobrescrita dos MESMOS tokens em [data-tema="claro"] (nada duplicado);
+   UM DOM nos dois viewports (container query em .ms-land = largura da TELA,
+   não da janela — no catálogo o quadro 360/1280 tem largura própria).
+   ========================================================================= */
+
+/* =========================================================================
+   TOKENS NOVOS (9) — medidas da landing (só px; nenhuma cor nova)
+   ========================================================================= */
+:root{
+  --largura-landing: 1120px;       /* coluna de leitura da landing em ≥ 720 px */
+  --land-hero-titulo-sm: 34px;     /* h1 «Mestral RPG» em 360 */
+  --land-hero-titulo-lg: 56px;     /* h1 em ≥ 720 px (o display do hero) */
+  --land-hero-frase-sm: 16px;      /* a 1 frase em 360 (3 linhas limpas; 17px dava 4) */
+  --land-hero-frase-lg: 20px;      /* a 1 frase em ≥ 720 px (= --t-xl) */
+  --land-simbolo-hero-sm: 40px;    /* símbolo ao lado do h1 em 360 */
+  --land-simbolo-prancha: 184px;   /* símbolo da prancha (coluna direita ≥ 720) */
+  --land-prancha-min: 216px;       /* altura mínima da prancha em ≥ 720 px (184 + 2×16) */
+  --land-prova-alt: 212px;         /* altura mínima das artes ilustrativas */
+}
+
+/* =========================================================================
+   C9 · FEED — MENSAGEM  ·  C11 · FEED — ROLAGEM  [DS, copiado]
+   Só o subconjunto que a arte ilustrativa da prova usa (mensagem de
+   participante, rolagem com selo de veredito). [DS :639-685]
+   ========================================================================= */
+.ms-feed{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-evento{
+  --cor-participante: var(--cor-linha-forte);
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-left: 3px solid var(--cor-participante);
+  border-radius: var(--raio-md); padding: var(--esp-3) var(--esp-4); box-shadow: var(--sombra-1);
+  color: var(--cor-texto); font-size: var(--t-md); line-height: var(--lh-corpo);
+}
+.ms-evento--p1{ --cor-participante: var(--cor-participante-1); }
+.ms-evento--p2{ --cor-participante: var(--cor-participante-2); }
+.ms-evento--p3{ --cor-participante: var(--cor-participante-3); }
+.ms-evento--p4{ --cor-participante: var(--cor-participante-4); }
+.ms-evento--p5{ --cor-participante: var(--cor-participante-5); }
+.ms-evento--p6{ --cor-participante: var(--cor-participante-6); }
+.ms-evento__cabecalho{ display: flex; align-items: center; flex-wrap: wrap; gap: var(--esp-2); margin-bottom: 4px; font-size: var(--t-sm); color: var(--cor-texto-2); }
+.ms-evento__autor{ font-size: var(--t-md); font-weight: var(--peso-forte); color: var(--cor-participante); }
+.ms-evento__hora{ font-family: var(--fonte-dado); font-size: 12px; color: var(--cor-texto-3); }
+.ms-evento__corpo{ margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ms-evento__nota{ margin: var(--esp-1) 0 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
+
+/* Rolagem */
+.ms-evento--rolagem{ border-left-color: var(--cor-participante); }
+.ms-rolagem__equacao{
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 2px 0 6px;
+  font-family: var(--fonte-dado); font-size: var(--t-lg); line-height: 1.4;
+}
+.ms-rolagem__expr{ color: var(--cor-texto-2); }
+.ms-rolagem__dado{ color: var(--cor-texto); }
+.ms-rolagem__sinal{ color: var(--cor-texto-3); }
+.ms-rolagem__total{ font-size: var(--t-num); font-weight: var(--peso-maximo); color: var(--cor-texto); line-height: 1; }
+.ms-rolagem__veredito{ display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2); }
+.ms-rolagem__detalhe{ font-size: var(--t-sm); color: var(--cor-texto-2); }
+
+/* =========================================================================
+   C13 · SELO / BADGE  [DS, copiado — só as variantes que a landing usa]
+   ========================================================================= */
+.ms-selo{
+  display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 8px;
+  border-radius: var(--raio-pilula); border: 1px solid var(--cor-linha-forte); background: transparent;
+  font-family: var(--fonte-ui); font-size: var(--t-xs); font-weight: var(--peso-forte); line-height: 1.1;
+  letter-spacing: .02em; white-space: nowrap; color: var(--cor-texto-2);
+}
+.ms-selo--atencao{ background: var(--cor-primaria); border-color: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); }
+.ms-selo--info{ background: var(--cor-info-fundo); border-color: var(--cor-info-borda); color: var(--cor-info); }
+
+/* =========================================================================
+   C51 · TELA, CABEÇALHO E COLUNA DA LANDING — .ms-land
+   O contêiner é a TELA (container-type: inline-size): no catálogo o quadro
+   tem largura 360/1280; no standalone, a viewport.
+   ========================================================================= */
+.ms-land{
+  position: relative; display: flex; flex-direction: column; min-height: 100dvh;
+  background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size;
+}
+.ms-land-pular{
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--cor-primaria); color: var(--cor-texto-sobre-primaria);
+  padding: 12px 16px; font-weight: var(--peso-forte); text-decoration: none; border-radius: 0 0 var(--raio-md) 0;
+}
+.ms-land-pular:focus{ left: 0; }
+
+.ms-land-topo{
+  flex: none; display: flex; align-items: center; gap: var(--esp-3);
+  min-height: var(--altura-cabecalho); padding: 0 var(--esp-4);
+  background: var(--cor-fundo); border-bottom: 1px solid var(--cor-linha);
+}
+.ms-land-topo__marca{
+  display: inline-flex; align-items: center; gap: var(--esp-2); min-height: var(--alvo-min);
+  color: var(--cor-texto); text-decoration: none; border-radius: var(--raio-sm);
+}
+.ms-land-topo__simbolo{
+  width: 24px; height: 24px; flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-land-topo__nome{ font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo); line-height: 1; letter-spacing: -.01em; }
+.ms-land-topo__tema{ margin-left: auto; color: var(--cor-texto-2); }
+.ms-land-topo__tema:hover{ color: var(--cor-texto); }
+
+.ms-land__principal{ flex: 1 1 auto; }
+.ms-land__principal:focus{ outline: none; }        /* alvo do skip-link (tabindex="-1"): não é controle */
+.ms-land-conteudo{ width: 100%; max-width: var(--largura-landing); margin: 0 auto; padding: 0 var(--esp-4); }
+
+/* =========================================================================
+   C57 · FAIXA DE ESTADO (offline / erro de boot) — sob o cabeçalho
+   role="status" nos dois (H1 §4: erro de boot não é action alert: é o
+   próprio boot que falhou, com [Tentar de novo]).
+   ========================================================================= */
+.ms-land-faixa{
+  flex: none; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--esp-2) var(--esp-3);
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--cor-info-fundo); border-bottom: 1px solid var(--cor-info-borda); color: var(--cor-texto);
+}
+.ms-land-faixa__icone{ width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--cor-info); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ms-land-faixa__texto{
+  flex: 1 1 180px; min-width: 0; margin: 0;
+  font-size: var(--t-sm); line-height: var(--lh-corpo); overflow-wrap: anywhere; text-wrap: pretty;
+}
+.ms-land-faixa__acao{ flex: none; }
+.ms-land-faixa--erro{ background: var(--cor-erro-fundo); border-bottom-color: var(--cor-erro-borda); }
+.ms-land-faixa--erro .ms-land-faixa__icone{ color: var(--cor-erro); }
+
+/* =========================================================================
+   C52 · HERO — símbolo + wordmark, 1 frase, CTAs e linha do convite
+   Em 360: coluna, CTAs empilhados (48 de altura cada, o primário acima).
+   Em ≥ 720: 2 colunas — texto+CTAs à esquerda, a prancha (símbolo em
+   escala, decorativo) à direita. Sem efeito: o símbolo é o #i-dado.
+   ========================================================================= */
+.ms-land-hero{ padding: var(--esp-5) 0 var(--esp-6); display: flex; flex-direction: column; gap: var(--esp-4); }
+.ms-land-hero__texto{ display: flex; flex-direction: column; align-items: flex-start; gap: var(--esp-3); min-width: 0; }
+.ms-land-kicker{
+  margin: 0; font-size: var(--t-xs); font-weight: var(--peso-forte);
+  letter-spacing: var(--esp-letra-kicker); color: var(--cor-primaria);
+}
+.ms-land-hero__marca{ display: flex; align-items: center; gap: var(--esp-3); min-width: 0; animation: ms-land-subir var(--dur-lenta) var(--ease-saida) both; }
+.ms-land-hero__simbolo{
+  width: var(--land-simbolo-hero-sm); height: var(--land-simbolo-hero-sm); flex: none; color: var(--cor-primaria);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.ms-land-hero__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--land-hero-titulo-sm); line-height: 1.05;
+  font-weight: var(--peso-maximo); letter-spacing: -.015em; color: var(--cor-texto); text-wrap: balance;
+  outline: none;                                        /* h1 tabindex="-1": foco programático, não é controle */
+}
+.ms-land-hero__titulo:focus-visible{ outline: none; }
+.ms-land-hero__frase{
+  margin: 0; max-width: 40ch; font-size: var(--land-hero-frase-sm); line-height: 1.55;
+  color: var(--cor-texto-2); text-wrap: pretty; overflow-wrap: anywhere;
+}
+.ms-land-hero__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); width: 100%; }
+.ms-land-hero__acoes .ms-btn{ width: 100%; }
+.ms-land-convite{ margin: 0; max-width: 42ch; font-size: var(--t-sm); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.ms-land-hero__prancha{ display: none; }
+
+@keyframes ms-land-subir{ from{ opacity: 0; transform: translateY(8px); } to{ opacity: 1; transform: none; } }
+
+/* =========================================================================
+   C53 · SEÇÕES E PROVA ILUSTRATIVA — «A mesa por dentro»
+   As duas artes são EXEMPLO ILUSTRATIVO (arte do DS: C9/C11 + a ficha F1
+   do ux/06-mockups, valores Lira). Nunca se apresentam como captura real:
+   trazem o rótulo «Exemplo ilustrativo». H3/U5 troca por captura real (LD-01).
+   ========================================================================= */
+.ms-land-secao{ padding: var(--esp-6) 0 0; }
+.ms-land-secao__titulo{
+  margin: 0 0 var(--esp-4); font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: var(--lh-titulo);
+  font-weight: var(--peso-maximo); color: var(--cor-texto); text-wrap: balance;
+}
+.ms-land-prova__grade{ display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-5); }
+.ms-land-prova__quadro{ margin: 0; display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0; }
+.ms-land-prova__art{
+  display: flex; flex-direction: column; gap: var(--esp-3); min-height: var(--land-prova-alt);
+  padding: var(--esp-3); background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg);
+}
+.ms-land-prova__art .ms-evento{ box-shadow: none; }
+.ms-land-prova__rot{
+  margin: 0; font-family: var(--fonte-dado); font-size: 11px; font-weight: var(--peso-forte);
+  letter-spacing: .06em; text-transform: uppercase; color: var(--cor-texto-2);
+}
+.ms-land-prova__legenda{ font-size: var(--t-sm); line-height: var(--lh-corpo); color: var(--cor-texto-2); }
+.ms-land-prova__icone{ width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ficha ilustrativa — derivados da F1 (Lira, Guerreira 1): PV 9/12 · CA 16 ·
+   Iniciativa +2 · Perc. passiva 11 · Atletismo +5 · Percepção +1 */
+.ms-land-ficha{ display: flex; flex-direction: column; gap: var(--esp-3); min-width: 0; }
+.ms-land-ficha__quem{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-xl); font-weight: var(--peso-maximo); line-height: 1.2; color: var(--cor-texto); }
+.ms-land-ficha__quem span{ display: block; margin-top: 2px; font-family: var(--fonte-ui); font-size: var(--t-sm); font-weight: var(--peso-normal); color: var(--cor-texto-2); }
+.ms-land-ficha__dados{ margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-2); }
+.ms-land-ficha__dado{
+  display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  padding: var(--esp-2) var(--esp-3); background: var(--cor-superficie-2); border: 1px solid var(--cor-linha); border-radius: var(--raio-md);
+}
+.ms-land-ficha__dado dt{ margin: 0; font-size: 11px; font-weight: var(--peso-forte); letter-spacing: .06em; text-transform: uppercase; color: var(--cor-texto-2); }
+.ms-land-ficha__dado dd{ margin: 0; font-family: var(--fonte-dado); font-size: var(--t-2xl); font-weight: var(--peso-maximo); line-height: 1.1; color: var(--cor-texto); font-variant-numeric: tabular-nums; }
+.ms-land-ficha__pericias{ margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.ms-land-ficha__pericias li{ display: flex; align-items: baseline; justify-content: space-between; gap: var(--esp-2); padding: 6px 0; border-top: 1px solid var(--cor-linha); font-size: var(--t-sm); color: var(--cor-texto); }
+.ms-land-ficha__pericias li em{ font-style: normal; font-family: var(--fonte-dado); font-size: 11px; color: var(--cor-texto-2); }
+.ms-land-ficha__pericias li b{ font-family: var(--fonte-dado); font-size: var(--t-md); font-weight: var(--peso-maximo); color: var(--cor-primaria); }
+
+/* =========================================================================
+   C54 · BLOCOS DE VALOR — «O que tem na mesa»
+   4 blocos numerados (mono 01–04) com filete no topo — sem ícone-topper,
+   sem cartão igual para todos. Em ≥ 720: grade 2×2.
+   ========================================================================= */
+.ms-land-blocs__grade{ display: grid; grid-template-columns: minmax(0, 1fr); }
+.ms-land-bloco{ padding: var(--esp-5) 0; border-top: 1px solid var(--cor-linha); min-width: 0; }
+.ms-land-bloco__num{ margin: 0 0 var(--esp-1); font-family: var(--fonte-dado); font-size: var(--t-xs); font-weight: var(--peso-forte); letter-spacing: .06em; color: var(--cor-primaria); }
+.ms-land-bloco__titulo{ margin: 0 0 var(--esp-1); font-family: var(--fonte-titulo); font-size: var(--t-xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-land-bloco__texto{ margin: 0; max-width: 52ch; font-size: var(--t-md); line-height: 1.55; color: var(--cor-texto-2); overflow-wrap: anywhere; text-wrap: pretty; }
+
+/* =========================================================================
+   C55 · FECHO — «Comece a sua mesa» (banda de superfície 1 + 2 CTAs)
+   ========================================================================= */
+.ms-land-fecho{
+  margin: var(--esp-7) 0 0; padding: var(--esp-6) var(--esp-4);
+  display: flex; flex-direction: column; gap: var(--esp-4);
+  background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg);
+}
+.ms-land-fecho__titulo{ margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-2xl); line-height: var(--lh-titulo); font-weight: var(--peso-maximo); color: var(--cor-texto); }
+.ms-land-fecho__acoes{ display: flex; flex-direction: column; gap: var(--esp-3); }
+.ms-land-fecho__acoes .ms-btn{ width: 100%; }
+
+/* =========================================================================
+   C56 · RODAPÉ — links legais (≥ 44) + linha de crédito
+   ========================================================================= */
+.ms-land-rodape{ flex: none; margin-top: var(--esp-7); border-top: 1px solid var(--cor-linha); padding: var(--esp-3) 0 var(--esp-8); }
+.ms-land-rodape__linha{ display: flex; flex-direction: column; gap: var(--esp-2); }
+.ms-land-rodape__links{ margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--esp-1); }
+.ms-land-rodape__links a{
+  display: inline-flex; align-items: center; min-height: var(--alvo-min); padding: 0 var(--esp-2); border-radius: var(--raio-sm);
+  font-size: var(--t-sm); font-weight: var(--peso-forte); color: var(--cor-primaria);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.ms-land-rodape__links li:first-child a{ padding-left: 0; }
+.ms-land-rodape__links a:hover{ color: var(--cor-primaria-hover); background: var(--cor-superficie-1); }
+.ms-land-rodape__credito{ margin: 0; max-width: 68ch; font-size: var(--t-sm); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; text-wrap: pretty; }
+
+/* =========================================================================
+   C58 · BOOT — «Abrindo o Mestral…» (estado de carregando sessão)
+   Reusa o C23 (.ms-marca: símbolo #i-dado + «Mestral»); só o texto de
+   status e a animação. Sem botão, sem campo, sem armadilha de foco.
+   ========================================================================= */
+.ms-land-boot{
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--esp-5);
+  min-height: 100dvh; padding: var(--esp-8) var(--esp-4);
+  background: var(--cor-fundo); color: var(--cor-texto); container-type: inline-size;
+}
+.ms-land-boot .ms-marca{ animation: ms-land-boot-marca var(--dur-lenta) var(--ease-saida) both; }
+.ms-land-boot__status{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); text-align: center; }
+@keyframes ms-land-boot-marca{ from{ opacity: 0; transform: scale(.97); } to{ opacity: 1; transform: scale(1); } }
+
+/* =========================================================================
+   ESTADO DE FOCO VISÍVEL (para quadro de teste; em uso real :focus-visible)
+   ========================================================================= */
+.ms-land .is-foco{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+
+/* =========================================================================
+   >= 720 px (container query: largura da TELA) — 2 colunas no hero, 2×2 na
+   prova e nos blocos, fecho em linha, bandas com respiro de 24 px.
+   ========================================================================= */
+@container (min-width: 720px){
+  .ms-land-topo{ padding: 0 var(--esp-6); }
+  .ms-land-conteudo{ padding: 0 var(--esp-6); }
+  .ms-land-faixa{ padding: var(--esp-3) var(--esp-6); }
+  .ms-land-faixa__texto{ flex: 1 1 0; }
+
+  .ms-land-hero{
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: var(--esp-9); align-items: center; padding: var(--esp-4) 0 var(--esp-4);
+  }
+  .ms-land-hero__simbolo{ display: none; }            /* em ≥ 720 o símbolo é a prancha (em escala) */
+  .ms-land-hero__titulo{ font-size: var(--land-hero-titulo-lg); line-height: 1.02; }
+  .ms-land-hero__frase{ font-size: var(--land-hero-frase-lg); max-width: 60ch; }
+  .ms-land-convite{ max-width: 60ch; }
+  .ms-land-hero__acoes{ flex-direction: row; flex-wrap: wrap; width: auto; }
+  .ms-land-hero__acoes .ms-btn{ width: auto; min-width: 172px; padding: 0 var(--esp-5); }
+  .ms-land-hero__prancha{
+    display: flex; align-items: center; justify-content: center;
+    min-height: var(--land-prancha-min); padding: var(--esp-4);
+    background: var(--cor-superficie-1); border: 1px solid var(--cor-linha); border-radius: var(--raio-lg); box-shadow: var(--sombra-2);
+    animation: ms-land-subir var(--dur-lenta) var(--ease-saida) 60ms both;
+  }
+  .ms-land-prancha__simbolo{
+    width: var(--land-simbolo-prancha); height: var(--land-simbolo-prancha); flex: none; color: var(--cor-primaria);
+    fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .ms-land-secao{ padding-top: var(--esp-3); }
+  .ms-land-secao__titulo{ margin-bottom: var(--esp-3); }
+  .ms-land-prova__grade{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-6); }
+  .ms-land-ficha__dados{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .ms-land-blocs{ padding-top: var(--esp-8); }   /* em 1280 o h2 «O que tem na mesa» começa abaixo da dobra de 720 (medido: 722) */
+  .ms-land-blocs__grade{ grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--esp-9); }
+  .ms-land-bloco{ padding: var(--esp-6) 0; }
+
+  .ms-land-fecho{ flex-direction: row; align-items: center; justify-content: space-between; gap: var(--esp-6); padding: var(--esp-5) var(--esp-6); }
+  .ms-land-fecho__titulo{ font-size: var(--t-3xl); }
+  .ms-land-fecho__acoes{ flex-direction: row; gap: var(--esp-3); flex: none; }
+  .ms-land-fecho__acoes .ms-btn{ width: auto; min-width: 172px; }
+
+  .ms-land-rodape__links{ column-gap: var(--esp-2); }
+  .ms-land-rodape__credito{ max-width: none; }
+}
+
+/* =========================================================================
+   MOVIMENTO — prefers-reduced-motion (o bloco global do auth-ui.css já
+   zera durações; aqui a entrada do hero/prancha/boot sai inteira)
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce){
+  .ms-land-hero__marca, .ms-land-hero__prancha, .ms-land-boot .ms-marca{ animation: none; }
+}

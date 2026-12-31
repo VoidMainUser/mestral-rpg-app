@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abrindo o Mestral… · Mestral RPG</title>
+
+<link rel="stylesheet" href="../css/landing-ui.css">
+<script>
+/* tema antes do primeiro paint (ADR-0009): ?tema=claro|escuro > localStorage.mestral.tema */
+(function(){try{
+  var q=new URLSearchParams(location.search).get('tema');
+  var t=q||localStorage.getItem('mestral.tema');
+  if(t==='claro') document.documentElement.setAttribute('data-tema','claro');
+  if(q) localStorage.setItem('mestral.tema', t==='claro'?'claro':'escuro');
+}catch(e){}})();
+</script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden"><symbol id="i-dado" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></symbol><symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 11v6M12 7.5v.5"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-sol" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol><symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol></svg>
+<div class="ms-land-boot" aria-busy="true"><span class="ms-marca" aria-hidden="true"><svg class="ms-marca__simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg><span class="ms-marca__nome">Mestral</span></span><p class="ms-land-boot__status" role="status">Abrindo o Mestral…</p></div>
+<script>
+(function(){
+  var btn = document.querySelector('.ms-land-topo__tema');
+  if(!btn) return;
+  function claro(){ return document.documentElement.getAttribute('data-tema') === 'claro'; }
+  function rot(){
+    btn.setAttribute('aria-label', claro() ? 'Mudar para o tema escuro' : 'Mudar para o tema claro');
+    btn.querySelector('use').setAttribute('href', claro() ? '#i-lua' : '#i-sol');
+  }
+  rot();
+  btn.addEventListener('click', function(){
+    var t = claro() ? 'escuro' : 'claro';
+    document.documentElement.setAttribute('data-tema', t);
+    try{ localStorage.setItem('mestral.tema', t); }catch(e){}
+    rot();
+  });
+})();
+</script>
+</body>
+</html>
