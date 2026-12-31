@@ -1102,11 +1102,12 @@ function ann(s) {
   const beh = '<div class="ann-box"><h4>Comportamento</h4><ul>' + s.beh.map((x) => '<li>' + x + '</li>').join('') + '</ul></div>';
   const sec = s.second ? '<div class="ann-box"><h4>Segundo nível · fora desta tela</h4><p>' + s.second + '</p></div>' : '';
   const marks = s.marks ? '<div class="ann-box"><h4>Marcadores no desenho</h4><ul>' + s.marks.map((m) => '<li><span class="pin">' + m[0] + '</span> ' + m[1] + '</li>').join('') + '</ul></div>' : '';
+  const stItem = (i) => (s.st && s.st[i]) ? s.st[i] : '—';
   const states = '<div class="ann-box ann-states"><h4>Os quatro estados</h4><div class="st-grid">' +
-    '<div class="st"><b>Vazio</b><p>' + s.st[0] + '</p></div>' +
-    '<div class="st"><b>Carregando</b><p>' + s.st[1] + '</p></div>' +
-    '<div class="st"><b>Erro</b><p>' + s.st[2] + '</p></div>' +
-    '<div class="st"><b>Offline</b><p>' + s.st[3] + '</p></div>' +
+    '<div class="st"><b>Vazio</b><p>' + stItem(0) + '</p></div>' +
+    '<div class="st"><b>Carregando</b><p>' + stItem(1) + '</p></div>' +
+    '<div class="st"><b>Erro</b><p>' + stItem(2) + '</p></div>' +
+    '<div class="st"><b>Offline</b><p>' + stItem(3) + '</p></div>' +
     '</div></div>';
   const mob = '<div class="ann-box"><h4>360×800 · alvos · acessibilidade</h4><ul>' + s.mob.map((x) => '<li>' + x + '</li>').join('') + '</ul></div>';
   const next = (s.next && s.next.length) ? '<div class="ann-box"><h4>Próximas telas</h4><p class="nx">' + s.next.map((n) => '<a href="#' + n[0] + '">' + n[1] + '</a>').join('') + '</p></div>' : '';
@@ -2057,7 +2058,10 @@ S({
   ],
   second: 'O aviso completo e a confirmação continuam em E21 (/conta/excluir); o pós-exclusão é E24 (/conta/excluida). Os estados de /conta estão em E20.',
   st: [
-    'Vazio, carregando, erro e offline de /conta: em E20 (estados) e CM-01.'
+    'Vazio: /conta sempre tem a conta de quem entrou — sem estado vazio próprio; o cartão canônico está em CM-01.',
+    'Carregando: esqueleto do cartão + aria-busy + «Carregando sua conta…» — em CM-01E.',
+    'Erro de carga: bloco role=alert + [Tentar de novo] — em CM-01E.',
+    'Offline: aviso de conexão + [Tentar de novo], sem o bloco de perigo — em CM-01E.'
   ],
   mob: [A.alvoSemAbas, A.foco, 'Ver CM-01 (coluna única em 360; perigo por último).'],
   next: [['cm01', 'CM-01 · Sua conta'], ['e20', 'E20 · Sua conta — estados'], ['e21', 'E21 · Excluir minha conta'], ['e14', 'E14 · Minhas campanhas (delta [Sua conta])']]
@@ -2083,7 +2087,10 @@ S({
   ],
   second: 'O cartão normal é CM-01 (/conta) e a criação de senha é CM-02 (/conta/definir-senha); a confirmação e seus estados são E21/E22; o pós-exclusão é E24.',
   st: [
-    'Vazio, carregando, erro e offline: em CM-01E (o desenho canônico).'
+    'Vazio: /conta não tem vazio próprio (cartão de quem entrou) — ver CM-01.',
+    'Carregando: esqueleto do cartão + aria-busy + «Carregando sua conta…» — em CM-01E.',
+    'Erro de carga: bloco role=alert + [Tentar de novo] — em CM-01E.',
+    'Offline: aviso de conexão + [Tentar de novo], sem o bloco de perigo — em CM-01E.'
   ],
   mob: [A.alvoSemAbas, A.campo, A.foco, 'Ver CM-01E (blocos de alerta na largura do cartão; [Tentar de novo] 48).'],
   next: [['cm01e', 'CM-01E · Sua conta — estados'], ['cm01', 'CM-01 · Sua conta'], ['e21', 'E21 · Excluir minha conta']]

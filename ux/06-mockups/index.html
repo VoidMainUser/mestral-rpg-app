@@ -5077,9 +5077,26 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   /* =====================================================================
      RENDER — índice, telas, quadros
      ===================================================================== */
+  /* REV9-02: os dois quadros da mesma tela são irmãos no DOM; cada quadro recebe
+     ids próprios (prefixo q-<tela>-<vp>-) e as referências internas (for=,
+     aria-labelledby/describedby/controls/details, href="#…") são reescritas só
+     quando apontam para um id do próprio quadro. Os símbolos globais (#i-dado…)
+     ficam intocados porque vivem fora do quadro. */
+  function scopeIds(html, prefix){
+    var ids = {};
+    html.replace(/\sid="([^"]+)"/g, function(_, id){ ids[id] = true; return _; });
+    function pref(id){ return ids[id] ? prefix + id : id; }
+    return html
+      .replace(/\sid="([^"]+)"/g, function(_, id){ return ' id="' + prefix + id + '"'; })
+      .replace(/\sfor="([^"]+)"/g, function(_, id){ return ' for="' + pref(id) + '"'; })
+      .replace(/\saria-(labelledby|describedby|controls|details)="([^"]+)"/g, function(_, a, v){
+        return ' aria-' + a + '="' + v.split(/\s+/).map(pref).join(' ') + '"';
+      })
+      .replace(/\shref="#([^"]+)"/g, function(_, id){ return ' href="#' + pref(id) + '"'; });
+  }
   function quadroHTML(s, vp){
     var tema = s.tema;
-    var corpo = appFrame(s, vp, s.body(vp));
+    var corpo = scopeIds(appFrame(s, vp, s.body(vp)), 'q-' + s.id + '-' + vp + '-');
     var rot = vp === '360' ? '360×800 · celular' : '1280×720 · desktop';
     var label = 'Mockup ' + s.n + ' — ' + s.nome + ' — ' + rot + ', tema ' + tema;
     return '<div class="mk-quadro" data-vp="' + vp + '" id="q-' + s.id + '-' + vp + '">' +

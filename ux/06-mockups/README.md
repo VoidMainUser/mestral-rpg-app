@@ -25,6 +25,7 @@ Ou abra `index.html` direto no navegador (`file:///…/ux/06-mockups/index.html`
 - **Tema do quadro**: cada quadro tem um alternador **Escuro | Claro** que troca só a paleta *daquele* quadro (`data-tema` + `aria-pressed`), para revisar qualquer tela nos dois temas. Não persiste.
 - Em janela menor que 1280 px, o **quadro desktop rola dentro do próprio contêiner** (`.mk-palco`); a página nunca rola de lado.
 - Os quadros estão nas cores do tema por `getComputedStyle`; todo o app é estático (os controles do app são `<span>` estilizados nas telas do shell e campos/botões reais nas telas de auth/convite/conta/membros, como nos pacotes U2/U3/G2/M2 — sem parada falsa de Tab).
+- **Ids por quadro (`REV9-02`)**: cada quadro é autossuficiente no DOM — os ids do conteúdo recebem o prefixo `q-<tela>-<vp>-` (ex.: `q-av07-360-av07-nova`) e as referências internas (`for=`, `aria-labelledby`/`describedby`/`controls`/`details`, `href="#…"`) apontam para o id prefixado do próprio quadro; símbolos globais (`#i-dado`…) ficam globais. Assim não há id repetido entre os dois viewports nem entre o tema escuro/claro; testes podem usar `getElementById`/`label[for]` dentro do quadro sem cair no irmão.
 
 ## Temas
 

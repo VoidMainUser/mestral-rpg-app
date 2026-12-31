@@ -319,6 +319,17 @@ def standalone(variant, fname, titulo, desc, canonical=None):
             f'<meta property="og:title" content="{html.escape(titulo, quote=True)}">\n'
             f'<meta property="og:description" content="{html.escape(desc, quote=True)}">\n'
             f'<meta property="og:url" content="{canonical}">\n'
+            '<meta property="og:image" content="https://mestral-rpg.com.br/og/mestral-rpg-1200x630.png">\n'
+            '<meta property="og:image:secure_url" content="https://mestral-rpg.com.br/og/mestral-rpg-1200x630.png">\n'
+            '<meta property="og:image:type" content="image/png">\n'
+            '<meta property="og:image:width" content="1200">\n'
+            '<meta property="og:image:height" content="630">\n'
+            '<meta property="og:image:alt" content="Símbolo do dado do Mestral e o nome Mestral RPG">\n'
+            '<meta name="twitter:card" content="summary_large_image">\n'
+            f'<meta name="twitter:title" content="{html.escape(titulo, quote=True)}">\n'
+            f'<meta name="twitter:description" content="{html.escape(desc, quote=True)}">\n'
+            '<meta name="twitter:image" content="https://mestral-rpg.com.br/og/mestral-rpg-1200x630.png">\n'
+            '<meta name="twitter:image:alt" content="Símbolo do dado do Mestral e o nome Mestral RPG">\n'
             '<meta name="theme-color" content="#12100d">\n'
             '<meta name="robots" content="index,follow">'
         )
@@ -631,7 +642,7 @@ escura por padrão, âmbar de chama como <b>única</b> cor de ação, serifa de 
 UI, mono nos dados.</p>
 <div class="cat-tab-rol"><table class="cat-tab"><caption>Decisões visuais desta camada (LD-01…LD-10) — o que o H1 deixou em aberto p/ o H2</caption>
 <thead><tr><th>#</th><th>Decisão</th><th>Regra que sai daqui</th></tr></thead><tbody>
-<tr><td class="num">LD-01</td><td><b>Prova: só com captura real (LA-10 P0)</b></td><td class="mut">O card H2 pedia «prova visual (mocks ilustrativos)», mas LA-10 e o H1 <code>08</code> §1 são binários: sem captura real → <b>zero</b> <code>&lt;figure&gt;/&lt;img&gt;</code>, nenhum placeholder e o <code>h2</code> «A mesa por dentro» <b>não existe</b>. A FIX4 removeu a seção ilustrativa (REV4-03). <b>H3/U5: não copiar arte ilustrativa como prova</b>; quando houver captura real (Mesa e Ficha, 360×800) a seção volta com <code>&lt;figure&gt;&lt;img width height alt loading="lazy"&gt;&lt;figcaption&gt;</code> e as legendas do H1 <code>03</code> §1.2 — aí sim com <code>og:image</code>.</td></tr>
+<tr><td class="num">LD-01</td><td><b>Prova: só com captura real (LA-10 P0)</b></td><td class="mut">O card H2 pedia «prova visual (mocks ilustrativos)», mas LA-10 e o H1 <code>08</code> §1 são binários: sem captura real → <b>zero</b> <code>&lt;figure&gt;/&lt;img&gt;</code>, nenhum placeholder e o <code>h2</code> «A mesa por dentro» <b>não existe</b>. A FIX4 removeu a seção ilustrativa (REV4-03). <b>H3/U5: não copiar arte ilustrativa como prova</b>; quando houver captura real (Mesa e Ficha, 360×800) a seção volta com <code>&lt;figure&gt;&lt;img width height alt loading="lazy"&gt;&lt;figcaption&gt;</code> e as legendas do H1 <code>03</code> §1.2. O <code>og:image</code> = cartão de marca 1200×630 no <code>&lt;head&gt;</code> (M3/AC-301), independente da captura; a prova no corpo continua proibida sem captura real (LA-10).</td></tr>
 <tr><td class="num">LD-02</td><td><b>1280: hero em 2 colunas</b></td><td class="mut">Coluna esquerda = kicker + <b>símbolo 40 + h1</b> + 1 frase + CTAs + linha do convite; coluna direita = <b>prancha</b> (o <code>#i-dado</code> em <b>148 px</b>, decorativo, <code>--cor-superficie-1</code>, filete, <code>--sombra-2</code>) — placa de marca, não prova. CTA primário sempre acima da dobra (medido em §5).</td></tr>
 <tr><td class="num">LD-03</td><td><b>Um só símbolo: <code>#i-dado</code></b></td><td class="mut">Cabeçalho 24 px + herói <b>40 px ao lado do <code>h1</code> nos dois viewports</b> (REV4-06: em ≥ 720 o 40 não some mais) + a prancha decorativa (148 px) em ≥ 720. Nada de símbolo novo: o mesmo <code>#i-dado</code> (ux/12).</td></tr>
 <tr><td class="num">LD-04</td><td><b>Breakpoint 720 px por <code>@container</code></b></td><td class="mut">Container query em <code>.ms-land</code> (<code>container-type: inline-size</code>) = largura da <b>tela</b>, não da janela: o mesmo DOM renderiza 360 e 1280 nos quadros do catálogo. <code>@media</code> só nas amostras standalone (que são a própria tela).</td></tr>
@@ -758,7 +769,7 @@ Os quadros <b>dobra</b> cortam em 800/720 — o que rola está na «página inte
 <tr><td>Faixa</td><td><code>.ms-land-faixa</code>, <code>--erro</code>, <code>__icone/__texto/__acao</code></td><td><code>role="status"</code> (os dois)</td><td class="mut">offline: ícone <code>#i-info</code>; erro: <code>#i-alerta</code> + <code>[Tentar de novo]</code> 48</td></tr>
 <tr><td>Hero</td><td><code>.ms-land-hero__texto</code>, <code>.ms-land-kicker</code>, <code>.ms-land-hero__marca/__simbolo/__titulo/__frase/__acoes</code>, <code>.ms-land-convite</code>, <code>.ms-land-hero__prancha</code>, <code>.ms-land-prancha__simbolo</code></td><td><code>h1 tabindex="-1"</code> · símbolo <code>aria-hidden</code> · prancha <code>aria-hidden</code></td><td class="mut">CTAs: <code>a.ms-btn.ms-btn--primario.ms-btn--48</code> → <code>/criar-conta</code> e <code>a.ms-btn.ms-btn--secundario.ms-btn--48</code> → <code>/entrar</code></td></tr>
 <tr><td>Seções</td><td><code>.ms-land-secao</code>, <code>__titulo</code></td><td><code>&lt;section aria-labelledby="h-…"&gt;</code></td><td class="mut">h2 por seção; h3 nos 4 blocos</td></tr>
-<tr><td>Prova</td><td><b>não existe</b> (C53 reservado)</td><td>—</td><td class="mut"><b>Não copiar arte ilustrativa.</b> Sem captura real a seção «A mesa por dentro» não existe (LA-10); com captura (Mesa e Ficha 360×800): <code>&lt;figure&gt;&lt;img width height alt loading="lazy"&gt;&lt;figcaption&gt;</code> + legendas do H1 <code>03</code> §1.2, e só então <code>og:image</code></td></tr>
+<tr><td>Prova</td><td><b>não existe</b> (C53 reservado)</td><td>—</td><td class="mut"><b>Não copiar arte ilustrativa.</b> Sem captura real a seção «A mesa por dentro» não existe (LA-10); com captura (Mesa e Ficha 360×800): <code>&lt;figure&gt;&lt;img width height alt loading="lazy"&gt;&lt;figcaption&gt;</code> + legendas do H1 <code>03</code> §1.2, e <code>og:image</code> = cartão de marca 1200×630 no <code>&lt;head&gt;</code> (M3/AC-301), independente da captura; a prova no corpo continua proibida sem captura real (LA-10)</td></tr>
 <tr><td>Blocos</td><td><code>.ms-land-blocs__grade</code>, <code>.ms-land-bloco</code>, <code>__num/__titulo/__texto</code></td><td><code>__num aria-hidden</code></td><td class="mut">texto literal do H1 <code>03</code> §1.3</td></tr>
 <tr><td>Fecho</td><td><code>.ms-land-fecho</code>, <code>__titulo</code>, <code>__acoes</code></td><td>—</td><td class="mut">mesma dupla de CTAs (48/48)</td></tr>
 <tr><td>Rodapé</td><td><code>.ms-land-rodape</code>, <code>__linha</code>, <code>__links</code>, <code>__credito</code></td><td><code>&lt;nav aria-label="Legal"&gt;</code></td><td class="mut">3 links ≥ 44; crédito literal do H1</td></tr>
@@ -778,7 +789,9 @@ Os quadros <b>dobra</b> cortam em 800/720 — o que rola está na «página inte
 <tr><td>Medir (Playwright/Chromium)</td><td><code>node ux/20-landing-ui/03-dossiers/medir.mjs</code></td></tr>
 <tr><td>Abrir o catálogo</td><td><code>python3 -m http.server 8120 --directory ux/20-landing-ui</code> → <code>http://localhost:8120/</code></td></tr>
 <tr><td>Amostra 1:1 (tema claro)</td><td><code>telas/landing.html?tema=claro</code> (idem <code>landing-boot</code>, <code>landing-offline</code>, <code>landing-erro</code>)</td></tr>
+<tr><td>Cartão OG de marca (M3 · 1200×630) — só no <code>&lt;head&gt;</code></td><td><code>og/mestral-rpg-1200x630.png</code> (cópia do M2 <code>ux/22-conta-membros-ui/og/</code>) + as 12 tags <code>og:image*</code>/<code>twitter:*</code> em <code>telas/landing.html</code>; <code>og:image=https://mestral-rpg.com.br/og/mestral-rpg-1200x630.png</code>; LA-10 intacto (0 <code>figure</code>/<code>img</code> no corpo); critérios AC-301…AC-305 (MC-49…MC-53)</td></tr>
 </tbody></table></div>
+<p class="cat-p"><b>Meta/OG (M3, 2026-12-30):</b> o <code>&lt;head&gt;</code> de <code>telas/landing.html</code> ganhou <code>og:image</code> = <b>cartão de marca 1200×630</b> (<code>https://mestral-rpg.com.br/og/mestral-rpg-1200x630.png</code>, cópia em <code>og/</code>), <code>og:image:secure_url/type/width/height/alt</code> e <code>twitter:card=summary_large_image</code> + <code>twitter:title/description/image/image:alt</code>; <b>LA-08 emendada</b> (antes «só com captura real»), <b>LA-10 intacto</b> (o cartão nunca vira <code>&lt;img&gt;</code>/<code>&lt;figure&gt;</code> no corpo); critérios <b>AC-220 emendado</b> e <b>AC-301…AC-305</b> em <code>ux/08</code>.</p>
 <p class="cat-p"><b>Fora do H2:</b> implementar no app (<code>router.js</code>, <code>App.jsx</code>, <code>Publicas.jsx</code>),
 alterar <code>ux/04…08</code>, copy nova (a copy é o H1 <code>03</code>), capturar telas do app (H3/U5), textos legais.</p>
 </section>"""
