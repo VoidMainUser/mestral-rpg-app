@@ -97,3 +97,9 @@ Scripts de medição ficaram no scratch do agente (fora do repositório): Playwr
 
 - **Não verificado:** leitor de tela real (NVDA/VoiceOver/TalkBack), árvore de acessibilidade CDP, Safari/iOS (`safe-area`, `visualViewport`), Firefox (`@container`, `color-mix()`), zoom 200% e alto contraste do Windows; `prefers-reduced-motion` na landing do protótipo (a regra CSS está copiada; medido no H2/DS); LCP/CLS reais; teste de ~5 s com pessoas (LA-09); redirects HTTP do SPA (o protótipo usa hash); entregabilidade de e-mail; capturas reais Mesa/Ficha (LA-10 → seção ausente por design).
 - **O que fica para U5/U6:** implementar `router.js`/`App.jsx`/`Publicas.jsx`/`Shells.jsx`/`AuthContext.jsx` conforme H1 §5 (`checarAcesso` com `{id, role, status}`, regra das ativas, marca → `/`, projeto sem `PrimeiroAcesso`), `/campanhas` vazia L-02/L-03/L-04, `/setup`/`/primeiro-acesso` como redirect, `theme-color` antes do paint no claro, e os e2e dos 40 AC (P-74/P-75). Os artefatos e o protótipo já refletem esse contrato.
+
+## 7 · Publicação (GitHub Pages)
+
+- **Push:** `origin/main = 8b1e584` (fast-forward, `1b2e0d0..8b1e584`).
+- **URLs verificadas (HTTP 200):** `https://voidmainuser.github.io/mestral-rpg-app/` · `/ux/04-wireframes/` · `/ux/05-design-system/` · `/ux/06-mockups/` · `/ux/07-prototipo/`.
+- **Conteúdo novo conferido no Pages após o rebuild:** `LN-07` em `/ux/04-wireframes/` (12 ocorrências), `tokens-landing` em `/ux/05-design-system/`, `LN-08` em `/ux/06-mockups/` (5), `function viewLanding` em `/ux/07-prototipo/`.
