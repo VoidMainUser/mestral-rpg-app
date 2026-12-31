@@ -1,0 +1,76 @@
+/* =====================================================================
+   IB2 · Barra de topo — ícones, botões de topo e «< Mesa»
+   Delta sobre «Vela e tinta» (ds.css + app.css + auth.css).
+   Componentes novos: C66 (botão de topo), C67 (barra da campanha com 3 botões),
+   C68 (jogo de ícones), C69 («< Mesa» = reuso de .voltar-link), C70 (tema no
+   shell público/conta). Ver 02-analysis\01-icones-catalogo.md e 02-botao-e-barra-topo.md.
+   ===================================================================== */
+
+:root{
+  --icone-topo: 24px;            /* glifo dentro do alvo de 44 px (C66) */
+  --esp-topo: 8px;               /* respiro entre os botões de topo (C67) */
+  --faixa-subabas-visivel: 45px; /* altura visível da faixa sticky das sub-abas — MEDIDA em 360 e 1280 (REV16-03) */
+}
+
+/* =====================================================================
+   C66 · BOTÃO DE TOPO SÓ-ÍCONE — tema · Ajuda · ⚙  (44×44, raio 10)
+   Derivado de C1 (botão) com área garantida de 44 e glifo de 24.
+   ===================================================================== */
+.ms-topo-btn{
+  position: relative; display: inline-grid; place-items: center; flex: none;
+  width: var(--alvo-min); height: var(--alvo-min); margin: 0; padding: 0;
+  border: 1px solid transparent; border-radius: var(--raio-md);
+  background: transparent; color: var(--cor-texto-2);
+  font: inherit; cursor: pointer; text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-rapida) var(--ease-padrao),
+              border-color var(--dur-rapida) var(--ease-padrao),
+              color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-topo-btn svg{ display: block; flex: none; width: var(--icone-topo); height: var(--icone-topo); }
+.ms-topo-btn:hover{ background: var(--cor-superficie-2); border-color: var(--cor-linha-forte); color: var(--cor-texto); }
+.ms-topo-btn:active{ background: var(--cor-superficie-3); border-color: var(--cor-texto-2); color: var(--cor-texto); }
+.ms-topo-btn:focus-visible{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+/* Destino atual (aria-current="page"): fundo + borda + barra inferior = forma, não só cor (AC-021) */
+.ms-topo-btn[aria-current="page"]{
+  background: var(--cor-primaria-suave); border-color: var(--cor-primaria); color: var(--cor-primaria);
+}
+.ms-topo-btn[aria-current="page"]::after{
+  content: ""; position: absolute; left: 50%; bottom: 4px; width: 16px; height: 3px;
+  border-radius: 2px; background: currentColor; transform: translateX(-50%);
+}
+.ms-topo-btn[aria-current="page"]:hover{
+  background: var(--cor-primaria-suave); border-color: var(--cor-primaria-hover); color: var(--cor-primaria-hover);
+}
+@media (prefers-reduced-motion: reduce){ .ms-topo-btn{ transition: none; } }
+
+/* =====================================================================
+   C67 · BARRA DE TOPO DA CAMPANHA — até 3 botões: tema → Ajuda → ⚙
+   O agrupamento .app-cab__acoes garante o respiro de 8 px entre alvos;
+   o título continua truncando com «…» (app.css:56-58) e nunca espreme os 44.
+   ===================================================================== */
+.app-cab{ gap: 6px; }
+.app-cab__acoes{ display: flex; flex: none; align-items: center; gap: var(--esp-topo); }
+.app-cab__voltar:hover{ background: var(--cor-superficie-2); color: var(--cor-texto); }
+.app-cab__voltar:focus-visible{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+@media (min-width: 768px){ .app-cab{ gap: 10px; } }
+
+/* =====================================================================
+   C69 · «< Mesa» — reusa .voltar-link (app.css:157) sem mudar o desenho:
+   44 de altura, seta 18 + texto 13/500 sublinhado, foco global de 2 px.
+   A classe só fixa o alinhamento como primeiro item do conteúdo.
+   ===================================================================== */
+.voltar-mesa{ flex: none; align-self: flex-start; }
+.voltar-mesa + .app-subabas{ margin-top: 0; }
+/* Foco sob a faixa sticky das sub-abas (REV16-03 / TO-18): h1 e kicker recebem
+   scroll-margin-top = faixa visível (45 px medida em 360 e 1280) + 8 px de respiro
+   (anel 2 px + offset 2 px + folga). Resultado: 53 px. */
+.app-corpo h1[tabindex="-1"], .app-corpo .ap-kicker, .app-corpo .cab-tela{
+  scroll-margin-top: calc(var(--faixa-subabas-visivel) + var(--esp-2));
+}
+
+/* =====================================================================
+   C70 · BARRA DE TOPO PÚBLICA E DE CONTA — mesmo botão de tema do shell
+   ===================================================================== */
+.pub-cab .pub-tema, .ms-auth-topo .pub-tema{ margin-left: 0; }
+.ms-auth-topo .pub-tema{ margin-left: auto; }
