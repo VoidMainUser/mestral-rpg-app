@@ -65,9 +65,26 @@
 
 ---
 
+## 3.1 · Auth v2 — o que entrou depois (card U4, 30/12/2026)
+
+| Item | Decisão | Efeito na Fase B |
+|---|---|---|
+| Google Sign-In | **Incluído** (ADR-0016, GIS por ID token; sem Firebase/`client_secret`) | `POST /api/auth/google` + `gsi.js` (lazy) + CSP com 3 exceções |
+| Cadastro aberto + ativação por e-mail | **Incluído** (ADR-0018) | `register`/`register/resend`/`verify-email`; `users.email_verified_at`; `403 email_not_verified` |
+| Recuperação de senha por e-mail | **Incluído** (ADR-0017, Resend) | `forgot-password`/`reset-password`; `auth_tokens`; revoga todas as sessões |
+| Excluir a própria conta | **Incluído** (ADR-0019) | `GET /api/auth/account/impact`, `POST /api/auth/account/delete`; FKs de anonimização (014) |
+| Convite por e-mail | **Incluído** (ADR-0020) | `POST …/invites` reformado (`{email,note?,expiresInDays?}`, sem token), `…/resend`, lista com status, prévia estendida |
+| Landing `/` + papéis por campanha | **Incluído** (ADR-0021) | conta sem papel global; `/setup` e `/primeiro-acesso` redirecionam; `/api/auth/setup` deprecada |
+| Minha conta / Membros / sessão expirada | **Incluído** (ADR-0022) | `/auth/me` com provedores; `set-password`; `transfer-gm`; `memberships/me`; `/entrar?motivo=sessao&voltar=…&perdidos=N`; OG/meta |
+| Domínio canônico nos links/e-mails | **Registrado** (ADR-0023) | links de e-mail e `canonical` em `https://mestral-rpg.com.br` |
+
+> Deltas de nomenclatura/critério (o que substitui o desenho do U1/G1/M1) em `app\docs\fase-b\auth-v2\contrato-auth.md` §8. A linha «e-mail/SMTP» da §4 abaixo (fora de escopo na abertura) está **superada** pelo auth v2 — o e-mail transacional (Resend) passou a integrar a Fase B (ADR-0017). «Sair da campanha pelo jogador» (§3, adiado) entra pelo ADR-0022 (`DELETE /api/campaigns/:id/memberships/me`).
+
+---
+
 ## 4 · Fora de escopo (não implementar na Fase B — ADR-0005 + §4 do relatório Gate 0)
 
-Mapa tático/tabuleiro · áudio/voz/vídeo · dado 3D · push notifications · e-mail/SMTP · multissistema (só D&D 5e 2024 / SRD 5.2.1) · compartilhar ficha por link · impressão/PDF da ficha · upload além do retrato · «última linha usada» fixa no topo · lembretes/testes automáticos de condição · V/D automático por condição (só pista textual) · `mode` explícito de V/D · veredito por CA no servidor · acervo homebrew/marketplace · tradução do SRD. **Lista de «Propostas futuras» da raiz:** `README.md` do destino (seção criada neste card).
+Mapa tático/tabuleiro · áudio/voz/vídeo · dado 3D · push notifications · ~~e-mail/SMTP~~ (superado: ADR-0017 — e-mail transacional entrou no auth v2) · multissistema (só D&D 5e 2024 / SRD 5.2.1) · compartilhar ficha por link · impressão/PDF da ficha · upload além do retrato · «última linha usada» fixa no topo · lembretes/testes automáticos de condição · V/D automático por condição (só pista textual) · `mode` explícito de V/D · veredito por CA no servidor · acervo homebrew/marketplace · tradução do SRD. **Lista de «Propostas futuras» da raiz:** `README.md` do destino (seção criada neste card).
 
 ---
 

@@ -34,7 +34,7 @@ flyctl releases -a mestral-rpg                     # novo release no topo, statu
 flyctl logs -a mestral-rpg                         # sem startup_failed/fatal
 ```
 
-- **Primeiro boot com banco novo:** as migrações `001`–`013` rodam no boot (`app/server/src/db.js:18-58`, aplicada em `openDb` `:60-71`); banco recém-criado em `/data/fase-b/mestral.db` nasce limpo e `/data/mestral.db` (antigo) fica intacto (`app/fly.toml:11-15`). **Rollback de versão NÃO reverte migrações já aplicadas** — voltar código sem conferir o schema pode quebrar; ver §3.
+- **Primeiro boot com banco novo:** as migrações `001`–`014` rodam no boot (`app/server/src/db.js:18-58`, aplicada em `openDb` `:60-71`); banco recém-criado em `/data/fase-b/mestral.db` nasce limpo e `/data/mestral.db` (antigo) fica intacto (`app/fly.toml:11-15`). A **014** é do auth v2 (card U4): `users` (`password_hash` nullable, `email_verified_at`), `user_identities`, `auth_tokens`, FKs de exclusão de conta em `events`/`rolls`/`messages`/`notes`/`campaign_sessions`/`combat_sessions` e convite por e-mail em `invites` — SQL em `app/docs/fase-b/auth-v2/modelo-auth.md` §3. **Rollback de versão NÃO reverte migrações já aplicadas** — voltar código sem conferir o schema pode quebrar; ver §3.
 
 ### 2.2 Pelo workflow (preparado e DESLIGADO)
 
@@ -54,7 +54,7 @@ flyctl deploy --image <imagem-do-release-anterior> -a mestral-rpg
 É o procedimento já documentado em `.github/workflows/deploy.yml:27` e em `app/docs/fase-b/deploy-fly.md:28`, `:145`. Limites (importante):
 
 - Rollback **não** reverte dados, config nem secrets (`app/docs/fase-b/deploy-fly.md:28`).
-- Se o release ruim aplicou migração nova (001–013), a imagem anterior sobe contra o schema novo: confira `/api/health` (`schemaVersion`) e os logs antes de declarar encerrado; se divergir, restaure o banco de um backup (§5) **antes** de insistir no rollback de código.
+- Se o release ruim aplicou migração nova (001–014), a imagem anterior sobe contra o schema novo: confira `/api/health` (`schemaVersion`) e os logs antes de declarar encerrado; se divergir, restaure o banco de um backup (§5) **antes** de insistir no rollback de código.
 - Depois do rollback, `flyctl releases` deve mostrar o novo deploy no topo; anote no histórico do incidente (§9).
 
 ## 4. Dados: volume, SQLite WAL e caminhos
@@ -124,6 +124,12 @@ Estado ao vivo em 30/12/2026: `flyctl secrets list -a mestral-rpg` **vazio** (ne
 |---|---|---|---|
 | `FLY_API_TOKEN` | GitHub Actions secret (não é Fly secret) |acorda/baixa backup e deploy pelo `deploy.yml` | **ausente** no repo em 30/12/2026 (`docs/operacao/ci.md:105-110`) |
 | `LITESTREAM_BUCKET`, `LITESTREAM_ENDPOINT`, `LITESTREAM_REGION`, `LITESTREAM_ACCESS_KEY_ID`, `LITESTREAM_SECRET_ACCESS_KEY` | Fly secrets (`flyctl secrets set NOME=… -a mestral-rpg`) | destino S3/R2 do Litestream (§5.4) | não configurados; só necessários se ligar o Litestream (`app/litestream.yml:6-11`) |
+| `GOOGLE_CLIENT_ID` | `[env]` do `app/fly.toml` (**não é segredo**) | `aud` do ID token do Google (auth v2, ADR-0016) | a definir na implementação (U5): `971150384877-2gpum1mlom3od9tbui7shmehr3dav8r0.apps.googleusercontent.com` (criado pelo dono em 30/12/2026) |
+| `RESEND_API_KEY` | **Fly secret** (`flyctl secrets set RESEND_API_KEY=… -a mestral-rpg`) | envio de e-mail (verificação, redefinição, convite, exclusão — ADR-0017) | **pendente do dono** (criar no Resend e gravar como secret); ausente ⇒ rotas de envio `503 mail_unavailable` |
+| `MAIL_FROM` | `[env]` do `app/fly.toml` | remetente dos e-mails | a definir: `Mestral RPG <nao-responda@mestral-rpg.com.br>` |
+| `MAIL_LINK_BASE` | `[env]` (opcional) | base dos links de e-mail | padrão = `CANONICAL_ORIGIN` (`https://mestral-rpg.com.br`) |
+
+> **Ordem de implantação do auth v2 (DL-02, `app/docs/fase-b/auth-v2/arquitetura-auth.md` §8):** publicar `GOOGLE_CLIENT_ID`/`MAIL_FROM` no `[env]` e `RESEND_API_KEY` nos secrets **antes** de subir a imagem com a 014; testar cadastro/convite reais; só então o cliente aposenta o setup. Guardar os registros DNS de e-mail no registro.br conforme `docs/operacao/dominio.md` §7.
 
 ```bash
 flyctl secrets list -a mestral-rpg          # SÓ nomes/digests — nunca imprima valor
@@ -164,10 +170,14 @@ Comandos conferidos no `--help` do flyctl v0.5.38 (`scale show/count/vm`, `machi
 4. **Dados:** antes de qualquer troca, `npm run backup` (§5.1) e baixe o `.db.gz` (§5.2). Nunca copie o `.db` vivo sem `VACUUM INTO`/parada.
 5. **Segredos:** só nomes via `flyctl secrets list` (§6); valor vazado = rotacionar com `flyctl secrets set` e registrar o nome.
 6. **WS mudo:** cliente reconecta e refaz `subscribe` + replay por `after` (contrato em `docs/api/referencia.md` §WS); no servidor, veja `wsClients` no health e `ws_connection_rejected` nos logs (4401 sessão, 4403 origin, 4408 teto de sockets).
-7. **Encerre registrando:** release afetada (`flyctl releases`), causa (código/dados/config), ação tomada e o que conferir depois (health + logs limpos por alguns minutos).
+7. **E-mail não chega (auth v2):** `flyctl secrets list -a mestral-rpg` mostra `RESEND_API_KEY`? (ausente ⇒ `503 mail_unavailable` nas rotas de envio, `providers.email=false` em `/api/auth/status`). `flyctl logs` procura `mail.failed`/`mail.provider_missing` (nunca contém o destinatário). DNS: `nslookup -type=txt <nome>.mestral-rpg.com.br 8.8.8.8` para SPF/DKIM e `_dmarc` (valores conforme `docs/operacao/dominio.md` §7). Para convite: a lista de convites mostra `emailSentLast=false` (o GM usa «Reenviar»).
+8. **Google indisponível (`503 google_unavailable`):** conferir `GOOGLE_CLIENT_ID` no `[env]` e `flyctl logs` por `auth.google`/`google_unavailable` (JWKS `www.googleapis.com/oauth2/v3/certs` fora do ar/timeout). O login por e-mail e senha não depende do Google — avisar os usuários e aguardar; o JWKS é recapado automaticamente.
+9. **Encerre registrando:** release afetada (`flyctl releases`), causa (código/dados/config), ação tomada e o que conferir depois (health + logs limpos por alguns minutos).
 
 ## SOURCES (navegação)
 
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\arquitetura-auth.md` → auth v2 (env/secrets, Google, Resend, checklist do dono).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\contrato-auth.md` → rotas do auth v2 e código de erro que aparece nos logs.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\fly.toml` → app/região/env/volume/healthcheck/VM.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\Dockerfile` → estágios, entrypoint gosu, `CMD start-runtime`, healthcheck Docker.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\scripts\start-runtime.mjs` · `backup.mjs` · `restore.mjs` → processo, backup VACUUM+retenção, restore validado.

@@ -1,7 +1,7 @@
 # Contrato de API — Fase B (Mestral RPG)
 
 - **Card:** B1 · **Data:** 2026-12-29 · **Base:** `arquitetura.md` + `modelo-dados.md` + protótipo aprovado (`ux\07-prototipo`, 36 rotas + 404) + inventário verificado (`ux\00`).
-- **Contagem:** **75 rotas HTTP** = **69 herdadas** do original (reuso; `server\src\routes\*.route.js` — 17 arquivos; o reset delegado de 2 rotas foi substituído por 1 troca autenticada na correção BF/S-01, §2.17) + **6 novas** da Fase B (§3). Mais **1 endpoint WS** (`/ws`, frames inalterados; 1 novo **tipo de evento** `death_save`).
+- **Contagem:** **75 rotas HTTP** na abertura + `+1` (ADR-0012, `/join` → 76) + **`+12`** do **auth v2 (card U4, §10)** = **88 rotas HTTP** hoje em contrato (1 asset estático novo `/og/mestral-rpg-1200x630.png`); **auth v2 detalhado em `auth-v2\contrato-auth.md`** (fonte normativa das rotas de auth/convite/membros/landing). Mais **1 endpoint WS** (`/ws`, frames inalterados; 1 novo **tipo de evento** `death_save`).
 - **Convenção de evidência:** `arquivo:linha` = relativo a `C:\Users\jonna\Documents\mestral-rpg-app\` (original, somente leitura; `[V]` = lido). `[D]` = decisão desta arquitetura. `ux\…` = pacote Fase A (destino).
 - **Sem campo `mode` de vantagem/desvantagem** (ADR-0014): V/D viajam na expressão (`2d20kh1`/`2d20kl1`). **Tema claro não vai ao servidor** (ADR-0009): é do dispositivo.
 - **Status de cada rota herdada:** `reuso` (idêntica) ou `estendida` (mesma rota, resposta/validação ampliada de forma compatível).
@@ -33,7 +33,9 @@
 
 Legenda da coluna **Muda?**: `reuso` = contrato idêntico; `estendida` = mudança aditiva documentada em §4.
 
-### 2.1 Acesso (5) — `server\src\routes\auth.route.js`
+### 2.1 Acesso (5) — `server\src\routes\auth.route.js` · **reformada pelo auth v2 (U4, §10)**
+
+> **Nota do card U4 (30/12/2026):** esta tabela descreve o estado da abertura da Fase B. O **auth v2** (`auth-v2\contrato-auth.md`) ajusta/amplia: `GET /api/auth/status` ganha `providers`; `POST /api/auth/setup` fica **deprecado**; `POST /api/auth/login` ganha `403 email_not_verified`; `GET /api/auth/me` ganha `hasPassword`/`hasGoogle`; `POST /api/auth/change-password` ganha `409 password_not_set`; e entram 9 rotas novas de auth/conta (`/register`, `/register/resend`, `/verify-email`, `/forgot-password`, `/reset-password`, `/google`, `/set-password`, `/account/impact`, `/account/delete` — ver §10 e `contrato-auth.md` §3).
 
 | Método | Caminho | Auth | Pedido (Zod) | Resposta | Erros | Origem | Muda? |
 |---|---|---|---|---|---|---|---|
@@ -505,8 +507,37 @@ Derivada dos sockets vivos (zero persistência); múltiplos sockets do mesmo usu
 
 ---
 
+## 10 · Auth v2 (card U4, 30/12/2026) — resumo e ponte
+
+> **Fonte normativa:** `app\docs\fase-b\auth-v2\contrato-auth.md` (payloads, respostas, erros, rate limits, `voltar`/`perdidos`, deltas de nomenclatura). Aqui só o mapa do que muda neste contrato e o índice de ADRs.
+
+**Rotas novas (+12) e ajustadas (11) — ver `contrato-auth.md` §2–§3:**
+
+| Grupo | Novas | Ajustadas |
+|---|---|---|
+| Auth | `POST /api/auth/register`, `POST /api/auth/register/resend`, `POST /api/auth/verify-email`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `POST /api/auth/google`, `POST /api/auth/set-password`, `GET /api/auth/account/impact`, `POST /api/auth/account/delete` | `GET /api/auth/status` (`+providers`), `POST /api/auth/setup` (deprecada), `POST /api/auth/login` (`403 email_not_verified`), `GET /api/auth/me` (`+hasPassword, hasGoogle`), `POST /api/auth/change-password` (`409 password_not_set`) |
+| Convites | `POST /api/campaigns/:id/invites/:inviteId/resend` | `POST …/invites` (corpo `{email, note?, expiresInDays?}`; **sem `token`**; `201/200`; `409 invite_limit`; `503 mail_unavailable`), `GET …/invites` (`status` derivado, `email`, `note`, `acceptedByName`, `resendAvailableAt`, `emailSentLast`), `DELETE …/invites/:inviteId` (`409 invite_not_pending` em aceito), `GET /api/invites/:token` (`inviterName`, `emailMasked`, `+ sessionEmailMatches/alreadyMember/campaignId` com sessão) |
+| Membros | `POST /api/campaigns/:id/transfer-gm`, `DELETE /api/campaigns/:id/memberships/me` | `GET /api/campaigns` — contrato de projeção `{id, role, status}` no cliente (API inalterada) |
+
+**Estáticos/meta:** `<head>` de `index.html` com `title/description/canonical` (`https://mestral-rpg.com.br/`) e OG/Twitter; asset `app\web\public\og\mestral-rpg-1200x630.png` servido em `/og/…` (público). `theme-color` alternado antes do paint (`#12100d`/`#ece3d0`). **Landing `/`** é roteamento do SPA — `/api` inalterado; `/setup` e `/primeiro-acesso` redirecionam (`/criar-conta` se 0 contas; senão `/entrar`).
+
+**Novos códigos de erro (§6 ampliado — catálogo completo em `contrato-auth.md` §5):** `401 email_mismatch`, `401 google_token_invalid`, `403 email_not_verified`, `403 google_email_unverified`, `409 password_set`, `409 password_not_set`, `409 gm_must_transfer`, `409 invite_not_pending`, `409 invite_limit`, `409 transfer_required` / `409 transfer_invalid` / `409 membership_changed`, `410 link_invalid`, `503 google_unavailable`, `503 mail_unavailable`.
+
+**CSRF/CSP (§7):** o hook global de `Origin` cobre as novas escritas; a CSP ganha **só** as exceções do GIS (`script-src 'self' https://accounts.google.com/gsi/client`, `frame-src https://accounts.google.com/gsi/`, `connect-src … https://accounts.google.com/gsi/`).
+
+**Migração:** `014-auth-v2.sql` (`auth-v2\modelo-auth.md` §3) — `users` reconstruída (`password_hash` nullable, `email_verified_at`), tabelas `user_identities` e `auth_tokens`, `events`/`rolls`/`messages`/`notes`/`campaign_sessions`/`combat_sessions`/`invites` reconstruídas (FKs para a exclusão de conta + colunas do convite por e-mail).
+
+**ADRs deste bloco:** ADR-0016 (Google GIS), ADR-0017 (Resend + token), ADR-0018 (cadastro/ativação/vínculo), ADR-0019 (exclusão de conta), ADR-0020 (convite por e-mail), ADR-0021 (papéis por campanha e landing), ADR-0022 (conta, membros, sessão expirada), ADR-0023 (domínio canônico e links).
+
+**Documentos do bloco:** `auth-v2\arquitetura-auth.md` (C4, segurança, env/secrets, checklist do dono), `auth-v2\contrato-auth.md` (contrato), `auth-v2\modelo-auth.md` (schema 014).
+
+---
+
 ## SOURCES (navegação)
 
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\contrato-auth.md` — contrato normativo do auth v2 (27 entradas, erros, rate limits, deltas).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\arquitetura-auth.md` — C4, GIS, Resend, segurança, checklist do dono/secrets.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\modelo-auth.md` — tabelas e SQL da migração 014.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\arquitetura.md` — visão, containers, sessão/CSRF, limites, PWA, build.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\modelo-dados.md` — schema, migração 013, índices.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\plano-implementacao.md` — quem implementa cada parte, ordem e critérios de pronto.

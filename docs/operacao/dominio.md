@@ -125,7 +125,38 @@ Notas: o TTL 3600 do registro.br fez o `8.8.8.8`/`1.1.1.1` divergirem por alguns
 - **Rollback do código do redirect:** remover `CANONICAL_ORIGIN` do `[env]` (ou reverter `app/server/src/app.js`, `config.js`, `test/dominio.test.js`) — sem impacto em dados/volume.
 - **Novo domínio futuro:** basta `flyctl certs add <fqdn> -a mestral-rpg`, adicionar DNS e, se quiser, apontar `CANONICAL_ORIGIN`; a validação de origem já aceita qualquer host servido pelo app.
 
+## 7 · Auth v2 — e-mail transacional (Resend) e Google no domínio canônico (card U4)
+
+> **Status:** especificação (`app/docs/fase-b/auth-v2/arquitetura-auth.md` §8). Os registros abaixo **ainda não foram cadastrados no registro.br** (pendência do dono). A zona já tem os 5 registros do D1 (§2) — e-mail/Google **não conflitam** com eles (nomes distintos).
+
+**Valores fixados pelo auth v2 (ADR-0016/0023):**
+
+| Item | Valor |
+|---|---|
+| Domínio canônico dos links de e-mail | `https://mestral-rpg.com.br` (`/confirmar-email`, `/redefinir-senha`, `/convite/<token>`, `/entrar`, `/criar-conta`, `/privacidade`) |
+| Remetente | `Mestral RPG <nao-responda@mestral-rpg.com.br>` (`MAIL_FROM`, `[env]`; sem `Reply-To`) |
+| `GOOGLE_CLIENT_ID` (público, `[env]`) | `971150384877-2gpum1mlom3od9tbui7shmehr3dav8r0.apps.googleusercontent.com` |
+| Origens JS autorizadas no Google Cloud | `https://mestral-rpg.com.br`, `https://www.mestral-rpg.com.br`, `https://mestral-rpg.fly.dev`, `http://localhost:5173` (sem `redirect_uri` — fluxo GIS) |
+| `RESEND_API_KEY` | **secret** (`flyctl secrets set`, permissão de envio restrita ao domínio) |
+
+**Registros DNS a digitar no registro.br (ZONA DNS → avançado), com os valores que o painel do Resend mostrar** (não inventar valores; os nomes abaixo são os que o Resend usa para domínio próprio):
+
+| TIPO | NOME (relativo a `mestral-rpg.com.br`) | DADOS | Para quê |
+|---|---|---|---|
+| `MX` | `send` (ou o subdomínio que o Resend indicar) | `feedback-smtp.<região>.amazonses.com` (prioridade 10) | devoluções/bounces do domínio de envio |
+| `TXT` | `send` (mesmo nome do MX) | `v=spf1 include:amazonses.com ~all` (valor literal do painel) | **SPF** do domínio de envio |
+| `TXT` | `resend._domainkey` | `p=<chave pública DKIM do painel>` | **DKIM** (assinatura dos e-mails) |
+| `TXT` | `_dmarc` | `v=DMARC1; p=none; rua=mailto:<caixa do dono>` | **DMARC** (começar em `p=none`, observar relatórios; endurecer depois) |
+
+- **Não** crie `MX`/`TXT` na raiz `@` por conta própria — só se o painel do Resend pedir explicitamente (o remetente é `nao-responda@mestral-rpg.com.br`, e o padrão Resend usa o subdomínio `send`).
+- **Não** mexa nos 5 registros do D1 (`A`/`AAAA` apex, `CNAME www`, `_acme-challenge*`).
+- **Verificação:** painel do Resend → domínio `Verified`; `nslookup -type=txt send.mestral-rpg.com.br 8.8.8.8`, `nslookup -type=txt resend._domainkey.mestral-rpg.com.br 8.8.8.8`, `nslookup -type=txt _dmarc.mestral-rpg.com.br 8.8.8.8`; depois, um cadastro/convite real de teste (`app/docs/fase-b/auth-v2/arquitetura-auth.md` §8.2).
+- **Google Cloud Console:** o app precisa estar **publicado (Production)** e o `client_secret` exposto no chat **rotacionado/removido** (o fluxo GIS não o usa) — checklist §8.1 da `arquitetura-auth.md`.
+- **Canal de contato oficial** (DE-05): ainda pendente do dono; o e-mail de exclusão e o §7 da Política citam a Política de Privacidade até existir endereço.
+
 SOURCES
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\arquitetura-auth.md` — auth v2: Google GIS, Resend, env/secrets e checklist do dono (§8).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0016-google-sign-in-gis.md` · `ADR-0017-recuperacao-senha-email-resend.md` · `ADR-0023-dominio-canonico-e-links.md` — decisões de Google, e-mail e domínio canônico.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-fase-b\dominio-verificacao.md` — verificação do card V (propagação DNS, certs `Issued`, HTTPS apex/www/.fly.dev, saídas reais)
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-fase-b\dominio-dns.md` — registro da execução do card D1 (comandos e saídas reais de IPs, certs, deploy v7, testes)
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\docs\operacao\runbook.md` — operação geral do app no Fly

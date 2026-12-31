@@ -203,6 +203,7 @@ Decisões de frontend (registradas em ADR-0010):
 - **Reuso integral das migrações 001–012** (schema de 18 tabelas + `schema_migrations`; detalhe em `modelo-dados.md`):
   001 `users/sessions/campaigns/memberships/invites/characters/uploads/events/rolls/messages` · 002 `characters.sheet_json` · 003 `statblocks/statblock_shares/campaign_sessions/notes` + `events` types `note`,`session` · 004 `combat_sessions/combatants` + type `combat` · 005 type `whisper` + visibility `whisper` · 006 type `handout` · 007 `combatants.character_id` · 008 `combat_conditions` · 009 type `hp` · 010 `request_id` + índices únicos parciais · 011 `events.recipient_user_id`, `events.request_id` + índices de sussurro/mensagem · 012 `password_resets`.
 - **Nova: `013-death-save-events.sql`** — reconstrói `events` (padrão da 009/011) incluindo `death_save` no `CHECK(type)`, preservando ids/`sqlite_sequence`/`recipient_user_id`/`request_id`; cria índices únicos parciais de idempotência para `death_save` e `hp` (detalhe e SQL em `modelo-dados.md` §4). **Sem outra mudança de schema**: contadores de morte vivem em `characters.sheet_json.hp.deathSaves` (já zoning-validado — `sheet-schema.js:132-146`), e `deathState` é derivado (`sheet-calc-combat.js:102-106`).
+- **Nova (card U4): `014-auth-v2.sql`** — auth v2: `users` reconstruída (`password_hash` nullable, `email_verified_at`), `user_identities` (Google), `auth_tokens` (reset 30 min / verify 24 h, só hash), `events`/`rolls`/`messages`/`notes`/`campaign_sessions`/`combat_sessions` reconstruídas (FKs de anonimização/exclusão de conta) e `invites` reconstruída (+`email`, `note`, `last_sent_at`, `resend_available_at`, `last_email_status`, índice único parcial de pendente por e-mail). SQL canônico em `auth-v2\modelo-auth.md` §3.
 - **WAL + `busy_timeout 5000`** (`db.js:18-58`); uma única conexão escrevendo (better-sqlite3 síncrono), transações `IMMEDIATE` para escritas concorrentes (idempotência e combate/morte).
 - **Fonte única do histórico:** `events` (mensagens/sussurros/rolagens/hp/morte vivem no `payload_json`; `messages` é legado sem escritor — `events.route.js:89-93`). `rolls` guarda `result_json` e aponta `event_id` (usado também pelo teste de morte para auditoria do d20).
 - **Convenção de tempo:** ISO-8601 UTC em TEXT (`new Date().toISOString()`); datas de sessão `YYYY-MM-DD` (calendário, sem fuso).
@@ -225,6 +226,7 @@ Decisões de frontend (registradas em ADR-0010):
 | Rate limit de login | 5 tentativas/min por `ip:email` → `429` + `Retry-After` | `auth.route.js:38`, `:60-65` |
 | **Segredos** | Nenhum no repositório: `LITESTREAM_*` (S3/R2) e o segredo do workflow de backup (`FLY_API_TOKEN`) ficam em `fly secrets set` / GitHub Secrets. `litestream.yml` só contém `${VAR}` (`litestream.yml:1-14`). O app **não** usa segredo de assinatura: sessão é token opaco opaco em banco, não JWT. | `README.md:55-60`, `:142`; `litestream.yml` |
 | Roles | `gm`/`player` fixos por campanha; `requireGm` nas mutações de GM; dono ou GM para ficha/personagem/retrato; NPC exige papel `gm` em alguma campanha | `access.js:27-73`; `statblocks.js:45-50` |
+| **Auth v2 (card U4, ADR-0016…0023)** | Google **GIS** (ID token validado por JWKS no servidor; `POST /api/auth/google`; sem Firebase e sem `client_secret`); cadastro aberto com ativação por e-mail, recuperação e convite por **Resend** (`auth_tokens`, só hash; `202` uniforme; `410 link_invalid`); `GET /api/auth/me` com `hasPassword`/`hasGoogle`; `set-password` (conta só-Google); excluir a própria conta (`/account/impact`, `/account/delete`, transação única, anonimização); `transfer-gm` e `memberships/me`; papéis **por campanha** (conta sem `role`), landing `/` pública e `/setup` aposentado; sessão expirada → `/entrar?motivo=sessao&voltar=…&perdidos=N`; CSP ganha as 3 exceções do GIS. Detalhe: **`auth-v2\arquitetura-auth.md`** e **`auth-v2\contrato-auth.md`**; schema: **`auth-v2\modelo-auth.md`** (migração 014). | `[D]` ADR-0016…0023 |
 
 ---
 
@@ -326,7 +328,7 @@ Decisões de frontend (registradas em ADR-0010):
 | Handout `gm_only` | vazamento de texto se errar | `excerpt:''` no servidor para não-GM (`handout.js:12-43`), teste de audiência dedicado |
 | Upload em disco + backup | retrato fora do `.db` | `uploads.tar.gz` no backup externo; restauração documentada; retrato órfão removido no DELETE do personagem/persona |
 | Dados do original no mesmo volume | colisão de schema | `DB_PATH` em subpasta nova (`/data/fase-b/…`) — não destruir `/data/mestral.db` (deploy-fly §5) |
-| Sem e-mail | recuperação depende do GM on-line | Fluxo de código do GM (já existia), UX explícita |
+| Sem e-mail (~~abertura da Fase B~~) | recuperação dependia do GM on-line | **Resolvido pelo auth v2 (card U4):** Resend + domínio verificado (ADR-0017), cadastro/recuperação/convite por e-mail; enquanto `RESEND_API_KEY`/`MAIL_FROM` não estiverem configurados, as rotas de envio respondem `503 mail_unavailable` e o `POST /api/auth/setup` segue como bootstrap interno (deprecado; ADR-0021 §5) |
 
 ---
 
@@ -341,6 +343,14 @@ Decisões de frontend (registradas em ADR-0010):
 | **ADR-0013** | Testes de morte na Fase B: estado por combatente (DTO), rotas `death-save`/`death-state`/`hp`/`skip-turn`, evento `death_save`, migração 013 | §3.2, §6, `modelo-dados.md` |
 | **ADR-0014** | V/D via expressão (`2d20kh1`/`2d20kl1`), sem campo `mode` | §4.7, `contrato-api.md` §3.4 |
 | **ADR-0015** | Deploy GitHub/Fly: mesmo nome `mestral-rpg`, repo `VoidMainUser/mestral-rpg-app` recriado vazio e push da `main` | §10, `deploy-fly.md` |
+| **ADR-0016** | Google Sign-In via **GIS** (ID token no servidor), sem Firebase e sem `client_secret` | §7, `auth-v2\arquitetura-auth.md` §2–§3, `contrato-auth.md` §3.13 |
+| **ADR-0017** | Recuperação de senha por e-mail via **Resend** + token de uso único (hash no banco) | §7, `auth-v2\modelo-auth.md` §2.3, `contrato-auth.md` §3.11–§3.12 |
+| **ADR-0018** | Cadastro aberto com ativação por e-mail, senha 10–200 e vínculo automático Google | §7, `auth-v2\contrato-auth.md` §3.3/§3.8–§3.10 |
+| **ADR-0019** | Exclusão da própria conta: imediata, confirmação forte, anonimização e transferência de GM | §6 (014), `auth-v2\modelo-auth.md` §4 |
+| **ADR-0020** | Convite por e-mail (nominal, sem copiar link, 7 dias, reenvio com cooldown e rotação de token) | §6 (014), `contrato-auth.md` §3.16–§3.22 |
+| **ADR-0021** | Papéis por campanha, landing pública em `/` e setup aposentado como porta de entrada | §7, `contrato-auth.md` §3.1/§3.2, §3.26 |
+| **ADR-0022** | Conta e membros: `/auth/me` com provedores, `set-password`, `transfer-gm`, `memberships/me`, sessão expirada/`voltar` | §7, `contrato-auth.md` §3.5/§3.7/§3.23–§3.24/§4 |
+| **ADR-0023** | Domínio canônico `mestral-rpg.com.br` como origem dos links, e-mails e do `client_id` Google | §7, `docs\operacao\dominio.md` §7 |
 
 ---
 
@@ -385,6 +395,9 @@ npm run catalog:build  # (opcional, com rede) regenera snapshot SRD no commit fi
 
 ## SOURCES (navegação)
 
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\arquitetura-auth.md` — **auth v2 (card U4)**: C4, Google GIS, Resend, segurança, env/secrets, checklist do dono.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\contrato-auth.md` — contrato do auth v2 (27 entradas, erros, rate limits, 401/`voltar`).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\modelo-auth.md` — schema/migração **014**. 
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\contrato-api.md` — 75 rotas HTTP (pós-BF), payloads Zod, erros, WS, audiências, rotas novas.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\modelo-dados.md` — tabelas/colunas herdadas + migração 013, índices, integridade.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\plano-implementacao.md` — frentes B2–B6/BF/BG/BFly, ordem, critérios de pronto, mapa 36 rotas → serviço.

@@ -256,6 +256,8 @@ Notas de implementação:
 - [ ] Aplicar do zero (001→013) e aplicar sobre um banco já migrado até 012 com eventos antigos: `events.id` preservados, `sqlite_sequence` igual ao máximo histórico, `recipient_user_id`/`request_id` preservados, `foreign_key_check` vazio.
 - [ ] `PRAGMA integrity_check` = `ok`; `schema_migrations` registra 013.
 
+> **Nota do card U4 (auth v2, 30/12/2026):** a **migração 014** (`014-auth-v2.sql`) é definida em **`auth-v2\modelo-auth.md` §3** — não neste doc. Ela reconstrói `users` (`password_hash` nullable, `email_verified_at`), cria `user_identities` e `auth_tokens`, reconstrói `events`/`rolls`/`messages`/`notes`/`campaign_sessions`/`combat_sessions` (FKs da exclusão de conta) e `invites` (convite por e-mail). `password_resets` (012) continua legada. Este documento descreve o estado **até a 013**; o estado após a 014 está em `auth-v2\modelo-auth.md` §2 e §5.
+
 ---
 
 ## SOURCES (navegação)

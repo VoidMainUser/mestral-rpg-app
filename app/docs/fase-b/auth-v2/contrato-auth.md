@@ -1,0 +1,449 @@
+# Contrato de API — Auth v2 (Mestral RPG, Fase B)
+
+- **Card:** U4 (`t_5a1f0760`) · **Data:** 2026-12-30 · **Status:** especificação (nada implementado).
+- **Base:** `contrato-api.md` (76 rotas HTTP antes deste card), `modelo-auth.md` (migração **014**), `arquitetura-auth.md` (C4, Google GIS, Resend, segurança), ADRs **0016–0023**; UX `ux\13` (auth), `ux\15` (exclusão), `ux\17` (convite por e-mail), `ux\19` (landing/papéis), `ux\21` (conta/membros), `ux\08` AC-107…AC-310.
+- **Escopo:** **27 entradas** neste contrato — **12 rotas novas** (`+12` sobre as 76 → **88 rotas HTTP**; WS inalterado), **1 asset estático novo** (`/og/mestral-rpg-1200x630.png`), **11 rotas ajustadas** e **3 herdadas intactas**. Nenhuma rota é removida (a única mudança destrutiva é o `POST /api/auth/setup`, **deprecado**, e o `POST …/invites` reformado).
+- **Convenção:** `[V]` = conferido no código atual (`app\server\src\…`); `[D]` = decisão desta spec; `[O]` = decisão do dono. `arquivo:linha` relativo a `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\`.
+
+---
+
+## 1 · Convenções gerais (delta sobre `contrato-api.md` §1)
+
+| Item | Contrato | Nota |
+|---|---|---|
+| Base | mesma origem do app, prefixo `/api`; sem CORS; `Origin` divergente em escrita → `403 forbidden`; em `NODE_ENV=production`, `Origin` ausente → `403 forbidden` | inalterado (`app.js:125-139`, `:218-222`) |
+| Formato | JSON UTF-8; validação **Zod 4 `strictObject`** (chave extra → `400 invalid_input`) | inalterado |
+| Sessão | cookie `mestral_sid` (HttpOnly, SameSite=Lax, Secure em prod, `Path=/`, Max-Age = 30 d); sem sessão → `401 { error: 'unauthorized' }` | inalterado (ADR-0011) |
+| `user` DTO | `{ id, email, name, hasPassword, hasGoogle }` — `hasPassword` = existe hash; `hasGoogle` = identidade Google vinculada; **nunca** `role`, **nunca** `password_hash`/`email_verified_at` | **estendido** (ADR-0018/0022); `[V]` hoje `{id,email,name}` (`auth.js:126`) |
+| Papéis | `gm` \| `player` **por campanha** (`memberships`); conta **sem** papel global | ADR-0021 |
+| E-mail | normalizado `String(email).trim().toLowerCase()` em toda escrita e comparação; único (`idx_users_email COLLATE NOCASE`) | `[V]` `auth.js:26,76` |
+| Senha | **10–200** caracteres, **sem** exigência de símbolo/número/maiúscula; Argon2id; login aceita 1–200 | `[V]` `passwords.js:5-13`; ADR-0018 |
+| Tokens de e-mail | `randomBytes(32).toString('base64url')` (43 chars); banco guarda **só** `sha256` hex; uso único; TTL reset **30 min**, verificação **24 h**, convite **7 dias** (padrão; 1–7) | ADR-0017/0020; `auth_tokens` (014) |
+| Links absolutos | sempre `https://mestral-rpg.com.br/…` (base = `CANONICAL_ORIGIN`, override `MAIL_LINK_BASE`, dev `http://localhost:3000`) | ADR-0023 |
+| Resposta uniforme | `register`, `register/resend`, `forgot-password` **sempre** `202 { status: 'link_sent' }`, exista ou não a conta; nenhum campo de existência | §3.10–§3.13 |
+| Datas | ISO-8601 UTC (`toISOString()`); e-mails exibem data em `America/Sao_Paulo` | inalterado |
+| Erros | `{ error: '<snake_case>', message? }`; catálogo em §7; `429` sempre com `Retry-After` (segundos) | inalterado |
+| Limite de corpo | 16 KiB padrão (`config.js:5`); `413 payload_too_large` | inalterado |
+| Cache | `/api/*` → `no-store`; `GET /api/auth/account/impact` e `GET …/invites` nunca cacheados em disco | `[V]` `app.js:93-105` |
+| Idempotência | `requestId` (`[A-Za-z0-9._-]{1,64}`) nas criações que já o suportam; nos convites retry devolve **sem** reenviar e-mail | §3.17 |
+| Logs (auditoria) | linhas estruturadas com `event` (`auth.login`, `auth.login_failed`, `auth.register`, `auth.verify_email`, `auth.forgot`, `auth.reset`, `auth.google`, `auth.set_password`, `auth.change_password`, `auth.account_delete`, `invite.sent`, `mail.sent|failed|stub|provider_missing`), `outcome`, `user_id` (nulo se sem conta), `template`, `request_id` — **nunca** e-mail, nome, senha, token, link ou corpo | ADR-0017 §9; `logger.js:59-66` |
+
+### 1.1 Rate limits (delta)
+
+| Rota | Limite | Resposta |
+|---|---|---|
+| Todas as escritas públicas de auth (`login`, `register`, `register/resend`, `forgot-password`, `verify-email`, `reset-password`, `google`) | **30/min por IP** (bucket próprio de auth, em memória, `fixedWindow`) + o teto global do `onRequest` (600/min por IP) | `429 too_many_requests` + `Retry-After` |
+| `POST /api/auth/login` | **5/min por `ip:email`** (existente, `auth.route.js:38,60-65`) | `429` |
+| `POST /api/auth/register` | **10/min por IP**; **cooldown 60 s por e-mail** | `429` |
+| `POST /api/auth/register/resend` | **3/min por IP**; **cooldown 60 s por e-mail** | `429` |
+| `POST /api/auth/forgot-password` | **10/min por IP**; **cooldown 60 s por e-mail** | `429` |
+| `POST /api/auth/verify-email` / `reset-password` | **10/min por IP** cada | `429` |
+| `POST /api/auth/google` | **20/min por IP** | `429` |
+| `POST /api/auth/set-password` | família **sensível** (120/min por usuário, `write-limit.js`) + `Origin` | `429` |
+| `POST /api/auth/change-password` | família sensível (existente) | `429` |
+| `GET /api/auth/account/impact` | 60/min por usuário (leitura autenticada) | `429` |
+| `POST /api/auth/account/delete` | **5/min por usuário** (bucket próprio) + sensível | `429` |
+| `POST /api/campaigns/:cid/invites`, `POST …/invites/:id/resend` | família sensível (120/min por usuário) + **cooldown 60 s por convite** no reenvio | `429` |
+| `POST …/transfer-gm`, `DELETE …/memberships/me` | família de escrita padrão (300/min por usuário) | `429` |
+
+> Limites por e-mail guardam **apenas** um hash curto do e-mail em memória (ou a própria chave normalizada em processo único) — nunca em log. Instância única (1 Machine, SQLite no volume): bucket em memória morre no restart (aceito; teto por IP cobre a rajada).
+
+### 1.2 Rate limit × cooldown de e-mail
+
+O cooldown de 60 s por e-mail é **estado de negócio** (não é só rate limit em memória): para `invites` está persistido em `invites.resend_available_at` e sobrevive a F5/restart; para `register`/`forgot` é **derivado de `auth_tokens.created_at`** (último token emitido para o usuário/e-mail nos últimos 60 s → `429` com `Retry-After` = restante). Assim o cooldown não depende do processo.
+
+---
+
+## 2 · Visão dos endpoints
+
+### 2.1 Autenticação e conta (16)
+
+| # | Método | Caminho | Auth | Situação |
+|---|---|---|---|---|
+| A1 | GET | `/api/auth/status` | pública | **ajustada** — `+ providers` |
+| A2 | POST | `/api/auth/setup` | pública + Origin | **deprecada** (mantida como bootstrap interno; ADR-0021 §5) |
+| A3 | POST | `/api/auth/login` | pública + Origin | **ajustada** — `403 email_not_verified` |
+| A4 | POST | `/api/auth/logout` | pública | herdada (inalterada) |
+| A5 | GET | `/api/auth/me` | auth | **ajustada** — `+ hasPassword, hasGoogle` |
+| A6 | POST | `/api/auth/change-password` | auth + Origin | **ajustada** — `409 password_not_set` |
+| A7 | POST | `/api/auth/set-password` | auth + Origin | **NOVA** (DM-03) |
+| A8 | POST | `/api/auth/register` | pública + Origin | **NOVA** |
+| A9 | POST | `/api/auth/register/resend` | pública + Origin | **NOVA** |
+| A10 | POST | `/api/auth/verify-email` | pública + Origin | **NOVA** |
+| A11 | POST | `/api/auth/forgot-password` | pública + Origin | **NOVA** |
+| A12 | POST | `/api/auth/reset-password` | pública + Origin | **NOVA** |
+| A13 | POST | `/api/auth/google` | pública + Origin | **NOVA** |
+| A14 | GET | `/api/auth/account/impact` | auth | **NOVA** |
+| A15 | POST | `/api/auth/account/delete` | auth + Origin | **NOVA** |
+| A16 | GET | `/og/mestral-rpg-1200x630.png` | pública | estático (novo asset; §6) |
+
+### 2.2 Convites (7)
+
+| # | Método | Caminho | Auth | Situação |
+|---|---|---|---|---|
+| C1 | POST | `/api/campaigns/:campaignId/invites` | GM | **reformada** — `{email, note?, expiresInDays?}`, **sem token** |
+| C2 | GET | `/api/campaigns/:campaignId/invites` | GM | **estendida** — status derivado, `email`, `note`, reenvio |
+| C3 | POST | `/api/campaigns/:campaignId/invites/:inviteId/resend` | GM | **NOVA** |
+| C4 | DELETE | `/api/campaigns/:campaignId/invites/:inviteId` | GM | **ajustada** — `409 invite_not_pending` em aceito |
+| C5 | GET | `/api/invites/:token` | pública | **estendida** — `inviterName`, `emailMasked`, `+ sessão` |
+| C6 | POST | `/api/invites/:token/accept` | pública + Origin | herdada (**semântica**: conta nasce verificada) |
+| C7 | POST | `/api/invites/:token/join` | auth + Origin | herdada (ADR-0012, inalterada) |
+
+### 2.3 Campanhas e membros (3 + projeção)
+
+| # | Método | Caminho | Auth | Situação |
+|---|---|---|---|---|
+| M0 | GET | `/api/campaigns` | auth | herdada — **contrato de projeção** `{id, role, status}` (§3.24) |
+| M1 | POST | `/api/campaigns/:campaignId/transfer-gm` | GM + Origin | **NOVA** |
+| M2 | DELETE | `/api/campaigns/:campaignId/memberships/me` | membro + Origin | **NOVA** |
+| M3 | DELETE | `/api/campaigns/:campaignId/members/:userId` | GM + Origin | herdada (inalterada; `400` self, personagens ficam) |
+
+**Contagem:** 12 rotas novas (A7–A15 = 9, C3 = 1, M1–M2 = 2) + 1 asset estático (A16); **11 ajustadas** (A1, A2, A3, A5, A6, C1, C2, C4, C5, C6 e M0-projeção); **3 herdadas intactas** (A4, C7, M3). **Total: 27 entradas** (16 + 7 + 4).
+
+---
+
+## 3 · Contrato detalhado
+
+### 3.1 `GET /api/auth/status` (ajustada)
+
+- **Auth:** pública. Resposta `200`:
+  ```json
+  { "setupRequired": false, "providers": { "google": true, "email": true } }
+  ```
+- `setupRequired = (COUNT(*) FROM users) == 0` (igual a hoje, `auth.route.js:40-43`).
+- `providers.google = GOOGLE_CLIENT_ID` configurado (ADR-0016 §6).
+- `providers.email =` provedor de e-mail pronto: `RESEND_API_KEY` **e** `MAIL_FROM` presentes, **ou** `NODE_ENV !== 'production'` com `MAIL_FROM` (stub — ADR-0017 §2).
+- **Semântica de `setupRequired`:** só alimenta o redirect de `/setup`/`/primeiro-acesso` no SPA (ADR-0021 §4–5); **não** gateia `/entrar`, `/criar-conta*`, `/esqueci-senha*`, `/redefinir-senha`, `/confirmar-email`, `/`. O cliente usa `providers` para esconder/desabilitar «Continuar com o Google» e os fluxos de e-mail quando `false` (estado honesto: botão desabilitado com razão, ou ausente — decisão de UI).
+
+### 3.2 `POST /api/auth/setup` (deprecada)
+
+- **Mantida como está** (`auth.route.js:45-54`: 0 usuários, transação `IMMEDIATE`, `201 { user }` + cookie, `409 setup_closed`) — **o cliente não chama mais** (LA-32/AC-244/AC-245). O usuário criado nasce **verificado** (`email_verified_at = criado_em`) e `user` passa ao DTO estendido (`hasPassword:true, hasGoogle:false`).
+- **Retirada futura:** após o provedor de e-mail estar no ar (checklist do dono), vira `410 setup_retired` (ou rota removida) num card posterior — não neste.
+- Continua exigindo `Origin` e o bucket por IP de auth.
+
+### 3.3 `POST /api/auth/login` (ajustada)
+
+- **Pedido:** `z.strictObject({ email: z.email(), password: z.string().min(1).max(200) })` (inalterado).
+- **Fluxo:** e-mail normalizado; busca `users` por `email COLLATE NOCASE` (`auth.js:75-87`).
+  - conta inexistente → hash dummy + `401 invalid_credentials`;
+  - conta existe, `password_hash IS NULL` (só-Google) → hash dummy + `401 invalid_credentials` (não revela);
+  - senha não confere → `401 invalid_credentials`;
+  - senha confere e `email_verified_at IS NULL` → **`403 { error: 'email_not_verified' }`** (só depois da senha conferir — não é oráculo de existência);
+  - senha confere e verificada → `200 { user }` + cookie (novo `createSession`, TTL 30 d).
+- **Erros:** `400 invalid_input`, `401 invalid_credentials`, `403 forbidden` (Origin), `403 email_not_verified`, `429`.
+- **Auditoria:** `auth.login` `outcome: ok|invalid|unverified`.
+
+### 3.4 `POST /api/auth/logout` (inalterada)
+
+- `204` idempotente; revoga a sessão do cookie e limpa o cookie (`auth.route.js:73-78`). Cliente só limpa cache/fila após `204` (ADR-0022 §6).
+
+### 3.5 `GET /api/auth/me` (ajustada)
+
+- **Auth:** `requireAuth`. Resposta `200`:
+  ```json
+  { "user": { "id": "…", "email": "ana@exemplo.com", "name": "Ana", "hasPassword": true, "hasGoogle": false } }
+  ```
+- `hasPassword = password_hash IS NOT NULL`; `hasGoogle = EXISTS(SELECT 1 FROM user_identities WHERE user_id = ? AND provider='google')`.
+- **Sem `role`** (ADR-0021 §1). `401 unauthorized` sem sessão.
+
+### 3.6 `POST /api/auth/change-password` (ajustada)
+
+- **Inalterada** (`password-change.route.js`; `auth.js:133-159`): `z.strictObject({ currentPassword: 1–200, newPassword: 10–200 })`; `200 { user }` + cookie novo; revoga **todas** as sessões antigas.
+- **Novo:** se a conta é só-Google (`password_hash IS NULL`) → **`409 { error: 'password_not_set' }`** (use `set-password` ou «Esqueci minha senha»); `401 invalid_credentials` continua para senha atual errada quando a conta tem senha.
+
+### 3.7 `POST /api/auth/set-password` (**nova**, DM-03)
+
+- **Auth:** `requireAuth` + `Origin`; família sensível (120/min por usuário).
+- **Pedido:** `z.strictObject({ newPassword: z.string().min(10).max(200) })` — **sem** `currentPassword`.
+- **Regra:** só quando `hasPassword=false` → senão **`409 { error: 'password_set' }`**. Grava `password_hash` (Argon2id), revoga **todas** as sessões do usuário e abre sessão nova no cookie (renova a atual).
+- **Resposta `200`:** `{ "user": { "id","email","name","hasPassword": true,"hasGoogle": … } }` + `Set-Cookie mestral_sid`.
+- **Erros:** `400 invalid_input`, `401 unauthorized`, `403 forbidden`, `409 password_set`, `429`.
+- **Condicional (DM-03):** se o dono recusar, a rota **não** é implementada e `/conta/definir-senha` não é registrada (AC-261).
+
+### 3.8 `POST /api/auth/register` (**nova**)
+
+- **Auth:** pública + `Origin`; bucket por IP (10/min) + cooldown 60 s por e-mail.
+- **Pedido:** `z.strictObject({ name: z.string().trim().min(2).max(80), email: z.email(), password: z.string().min(10).max(200) })`.
+- **Provedor de e-mail desligado:** `503 { error: 'mail_unavailable' }`, **sem** criar usuário/token.
+- **Regras (transação `IMMEDIATE`):** e-mail normalizado.
+  1. **sem conta** → cria usuário pendente (`email_verified_at = NULL`, `password_hash` Argon2id, `name`) + token `email_verify` (24 h; revoga tokens `email_verify` anteriores) → envia `verify_email` (assunto «Confirme seu e-mail no Mestral»; link `https://mestral-rpg.com.br/confirmar-email?token=…`);
+  2. **conta pendente** → descarta `name`/`password` recebidos, revoga token anterior, cria novo `email_verify` e reenvia `verify_email`;
+  3. **conta verificada** → **não** altera nada; envia `existing_account` (assunto «Você já tem conta no Mestral»; sem token; link `https://mestral-rpg.com.br/entrar`).
+- **Resposta (sempre):** `202 { "status": "link_sent" }` — **sem** cookie, **sem** `user`, **sem** distinguir caso. O envio é agendado fora do caminho da resposta (`setImmediate`); falha do provedor não muda a resposta (log `mail.failed`).
+- **Erros:** `400 invalid_input` (Zod/invalid_input; e-mail malformado), `403 forbidden` (Origin), `429 too_many_requests` (cooldown/IP), `503 mail_unavailable`.
+- **Auditoria:** `auth.register` (outcome `created_pending|resent_pending|existing`) — sem e-mail.
+
+### 3.9 `POST /api/auth/register/resend` (**nova**)
+
+- **Auth:** pública + `Origin`; 3/min por IP + cooldown 60 s por e-mail.
+- **Pedido:** `z.strictObject({ email: z.email() })`.
+- **Regras:** mesmas de §3.8 (pontos 1–3) para o e-mail dado; provedor desligado → `503 mail_unavailable`.
+- **Resposta:** **sempre** `202 { "status": "link_sent" }`. **Erros:** `400`, `403`, `429`, `503`.
+
+### 3.10 `POST /api/auth/verify-email` (**nova**)
+
+- **Auth:** pública + `Origin`; 10/min por IP.
+- **Pedido:** `z.strictObject({ token: z.string().min(20).max(200) })`.
+- **Regras:** busca `auth_tokens` por `token_hash = sha256(token)` com `purpose='email_verify'`, `used_at IS NULL`, `revoked_at IS NULL`, `expires_at > agora` → senão **`410 { error: 'link_invalid' }`** (uniforme para inválido/expirado/usado). Em transação `IMMEDIATE`: `used_at = agora`; `UPDATE users SET email_verified_at = COALESCE(email_verified_at, agora)`; revoga os demais tokens `email_verify`/`password_reset` abertos do usuário; cria sessão (`createSession`) → `Set-Cookie`.
+- **Resposta `200`:** `{ "user": { id, email, name, hasPassword, hasGoogle } }`.
+- **Erros:** `400 invalid_input`, `403 forbidden`, `410 link_invalid`, `429`.
+- **Nota:** o SPA `/confirmar-email?token=…` chama esta rota com `POST` (o token não vai em URL de API; o GET do SPA só carrega a tela). `voltar` (se veio de convite) é aplicado no cliente (ADR-0022 §6).
+
+### 3.11 `POST /api/auth/forgot-password` (**nova**)
+
+- **Auth:** pública + `Origin`; 10/min por IP + cooldown 60 s por e-mail.
+- **Pedido:** `z.strictObject({ email: z.email() })`.
+- **Provedor desligado:** `503 mail_unavailable` (sem criar token).
+- **Regras:** e-mail normalizado.
+  - conta **verificada** (com ou sem senha — cobre a conta só-Google que quer criar a primeira senha) → revoga tokens `password_reset` abertos do usuário, cria novo (30 min) → envia `password_reset` (assunto «Crie uma nova senha no Mestral»; link `https://mestral-rpg.com.br/redefinir-senha?token=…`);
+  - conta **pendente** → cria `email_verify` (24 h) e envia `verify_email`;
+  - **sem conta / conta excluída** → nada é enviado (mesmo trabalho computacional: hash dummy).
+- **Resposta (sempre):** `202 { "status": "link_sent" }`; envio agendado fora da resposta.
+- **Erros:** `400`, `403`, `429`, `503 mail_unavailable`.
+- **Auditoria:** `auth.forgot` (outcome `sent|noop`).
+
+### 3.12 `POST /api/auth/reset-password` (**nova**)
+
+- **Auth:** pública + `Origin`; 10/min por IP.
+- **Pedido:** `z.strictObject({ token: z.string().min(20).max(200), newPassword: z.string().min(10).max(200) })`.
+- **Regras (transação `IMMEDIATE`):** token `purpose='password_reset'` aberto e dentro da validade → senão **`410 link_invalid`**. Marca `used_at`; revoga os demais tokens abertos do usuário; grava `password_hash`; **revoga TODAS as sessões** do usuário (`sessions.revoked_at`).
+- **Resposta `200`:** `{ "status": "password_changed" }` — **sem cookie** (não faz login automático; a UI volta a `/entrar?motivo=senha`).
+- **Erros:** `400 invalid_input`, `403 forbidden`, `410 link_invalid`, `429`.
+- **Efeito colateral:** WS de todas as sessões fecham **4401** no próximo `publish`; requisições seguintes `401` → `/entrar?motivo=sessao`.
+
+### 3.13 `POST /api/auth/google` (**nova**, ADR-0016)
+
+- **Auth:** pública + `Origin`; 20/min por IP. `GOOGLE_CLIENT_ID` ausente → `503 google_unavailable`.
+- **Pedido:** `z.strictObject({ credential: z.string().min(100).max(8192) })` — JWT (ID token) emitido pelo GIS (`response.credential`).
+- **Validação do token** (detalhe em `arquitetura-auth.md` §3): header `alg === 'RS256'` (qualquer outro → `401`); `kid` no JWKS `https://www.googleapis.com/oauth2/v3/certs` em cache; assinatura válida; `iss` ∈ {`https://accounts.google.com`, `accounts.google.com`}; `aud === GOOGLE_CLIENT_ID` (e `azp`, se houver, igual); `exp` > agora; `iat` ≤ agora + 5 min; `sub` e `email` não vazios. Qualquer falha → **`401 { error: 'google_token_invalid' }`**. JWKS indisponível → **`503 { error: 'google_unavailable' }`** (fail-closed).
+- `email_verified !== true` → **`403 { error: 'google_email_unverified' }`** (não cria, não vincula).
+- **Mapeamento (transação `IMMEDIATE`):**
+  1. `user_identities(provider='google', provider_sub=sub)` → conta existente (ganha sessão); se `email_verified_at` nulo → preenche (ativada pelo Google);
+  2. senão, usuário com `email` normalizado igual → **vincula** (insere identidade; **senha antiga continua valendo**; conta pendente é ativada);
+  3. senão → **cria** `users` (`password_hash = NULL`, `email_verified_at = agora`, `name` do token — `trim`, 2–80 — ou parte antes do `@`) + identidade.
+- **Resposta `200`:** `{ "user": { id, email, name, hasPassword, hasGoogle }, "created": bool, "linked": bool }` + `Set-Cookie mestral_sid` (sessão nova).
+- **Erros:** `400 invalid_input`, `403 forbidden` (Origin), `401 google_token_invalid`, `403 google_email_unverified`, `429`, `503 google_unavailable`.
+- **NÃO existem** (delta ADR-0016): `GET /api/auth/google/start`, `GET /api/auth/google/callback`, `state`, PKCE, `redirect_uri`.
+
+### 3.14 `GET /api/auth/account/impact` (**nova**, ADR-0019)
+
+- **Auth:** `requireAuth`; 60/min por usuário; `Cache-Control: no-store` (contém nome/e-mail).
+- **Resposta `200`:**
+  ```json
+  {
+    "user": { "name": "Ana", "email": "ana@exemplo.com", "hasPassword": true, "hasGoogle": false },
+    "onlyUser": false,
+    "memberships": [
+      {
+        "campaignId": "…", "name": "Mesa daquela terça", "role": "gm",
+        "status": "active",
+        "memberCount": 3,
+        "willDeleteCampaign": false,
+        "transferCandidates": [ { "id": "…", "name": "Bruno" }, { "id": "…", "name": "Carla" } ],
+        "myCharacters": [ { "id": "…", "name": "Lira" } ]
+      },
+      {
+        "campaignId": "…", "name": "Mesa do sábado", "role": "player",
+        "status": "archived", "memberCount": 4, "willDeleteCampaign": false,
+        "transferCandidates": [], "myCharacters": [ { "id": "…", "name": "Dain" } ]
+      }
+    ]
+  }
+  ```
+- Regras: `onlyUser = (COUNT(*) FROM users) == 1`; ordenação por `joined_at`; `willDeleteCampaign = role==='gm' && memberCount === 1`; `transferCandidates` = demais membros da mesa **`player`** (`{id,name}`, nunca o próprio, nunca e-mail, nunca papel); `myCharacters` = personagens de `owner_user_id` na campanha; `status` = status da campanha (selo «Arquivada» no aviso — DM-07). **Nunca** expor e-mail de terceiros.
+- **Erros:** `401 unauthorized`, `429`.
+
+### 3.15 `POST /api/auth/account/delete` (**nova**, ADR-0019)
+
+- **Auth:** `requireAuth` + `Origin`; **5/min por usuário** + família sensível.
+- **Pedido:** `z.strictObject({ confirm: z.literal('EXCLUIR'), password: z.string().min(1).max(200).optional(), email: z.email().optional(), transfers: z.record(z.uuid(), z.uuid()).optional() })` (`transfers` limitado a 50 chaves).
+- **Validação de credencial (fora da transação; Argon2id):**
+  - `hasPassword=true` → `password` obrigatória; ausente ou errada → **`401 invalid_credentials`** (o `confirm` errado é `400 invalid_input`);
+  - `hasPassword=false` → `email` obrigatório; comparado `trim().toLowerCase()` com o e-mail da conta → diferente/ausente → **`401 email_mismatch`**; **sem** ida ao Google.
+- **Regras (transação `IMMEDIATE`):**
+  1. relê memberships e contagens; toda mesa `gm` com `memberCount > 1` exige entrada em `transfers` → senão **`409 transfer_required`**; cada alvo precisa ser `player` daquela mesa → senão **`409 transfer_invalid`**; se o conjunto mudou em relação ao que o `transfers` cobre (ex.: mesa `gm` única ganhou membro) → **`409 membership_changed`**;
+  2. mesas `gm` com `memberCount > 1`: alvo → `gm`; apaga a membership do chamador; a mesa **fica** (autoria anonimizada pelas FKs `SET NULL` da 014);
+  3. mesas `gm` com `memberCount = 1`: coleta `uploads.storage_path` da campanha e apaga a campanha (cascata de `DELETE /campaigns`);
+  4. mesas em que é `player`: apaga `events` com `actor_user_id = usuário`; apaga `rolls` dele; em **todas** as campanhas apaga sussurros (`visibility='whisper'`) com `actor_user_id` **ou** `recipient_user_id` = usuário;
+  5. coleta `storage_path` dos uploads do usuário e apaga o usuário: `DELETE FROM users WHERE id = ?` → cascatas (`sessions`, `memberships`, `characters` [+`uploads` linhas], `uploads` criados, `statblocks`, `statblock_shares`, `invites` criados, `auth_tokens`, `user_identities`) e `SET NULL` (`events.actor_user_id`, `events.recipient_user_id`, `rolls.user_id`, `invites.used_by`, `notes.created_by`, `campaign_sessions.created_by`, `combat_sessions.created_by`) — **só funciona com a migração 014**;
+  6. commit.
+- **Depois do commit:** apaga os arquivos de retrato coletados; envia `account_deleted` (assunto «Sua conta no Mestral foi excluída»; sem token; links `/criar-conta` e `/privacidade`) — best-effort, `emailSent` = true/false.
+- **Resposta `200`:** `{ "deletedAt": "…", "emailSent": true }` + `Set-Cookie: mestral_sid=; Max-Age=0` (limpa o cookie).
+- **Erros:** `400 invalid_input`, `401 unauthorized`, `401 invalid_credentials`, `401 email_mismatch`, `403 forbidden`, `409 transfer_required`, `409 transfer_invalid`, `409 membership_changed`, `429`, `500` (**nada** apagado em falha: transação única).
+- **Reexclusão:** não há idempotência — com o cookie antigo toda rota autenticada responde `401`; login com o mesmo e-mail → `401 invalid_credentials` genérico.
+- **`onlyUser`:** após o commit em que era a única conta, `GET /api/auth/status` → `setupRequired: true`.
+
+### 3.16 `POST /api/campaigns/:campaignId/invites` (**reformada**, ADR-0020)
+
+- **Auth:** `requireAuth` + `requireGm` (não-membro/inexistente → `404 campaign_not_found`); `Origin`; família sensível.
+- **Pedido:** `z.strictObject({ email: z.email(), note: z.string().trim().max(40).optional(), expiresInDays: z.number().int().min(1).max(7).optional(), requestId: requestIdSchema.optional() })` — `expiresInHours` **deixa de existir** (era 1–168; `invites.route.js:17-21`).
+- **Provedor de e-mail desligado:** `503 mail_unavailable` **sem** criar convite.
+- **Regras (transação `IMMEDIATE`):**
+  - e-mail normalizado; `expiresAt = agora + (expiresInDays ?? 7) × 24 h`;
+  - `requestId` já usado pelo mesmo GM na campanha → `200` com o convite existente e `emailSent:false` (não reenvia);
+  - existe convite **pendente** para o mesmo (campanha, e-mail) → **`200`** `{ invite, duplicate: true }` (sem e-mail novo; chamar `resend` se quiser reenviar);
+  - existe convite **expirado** (não revogado, não usado) para o mesmo e-mail → marca `revoked_at = agora` e cria o novo (libera o índice único parcial);
+  - pendentes ≥ **50** na campanha → **`409 invite_limit`**;
+  - gera token (32 B base64url), grava `token_hash = sha256(token)`, `email`, `note`, `last_sent_at = agora`, `resend_available_at = agora + 60 s`, `last_email_status = 'sent'|'failed'`; envia `invite` (assunto `{Mestre} convidou você para a mesa «{mesa}»`, fallback «Você foi convidado para a mesa «{mesa}»»; link `https://mestral-rpg.com.br/convite/<token>`; texto/HTML de `ux\17\02\03` §5/IV-E1).
+- **Resposta `201`:** `{ "invite": { "id","email","note","role":"player","status":"pending","expiresAt","createdAt","lastSentAt","resendAvailableAt","emailSent":true,"emailSentAt" }, "duplicate": false }` — **sem `token`**.
+- **Erros:** `400 invalid_input`, `403 forbidden`, `404 campaign_not_found`, `409 invite_limit`, `429`, `503 mail_unavailable`.
+
+### 3.17 `GET /api/campaigns/:campaignId/invites` (**estendida**)
+
+- **Auth:** `requireAuth` + `requireGm`. **Resposta `200`:**
+  ```json
+  { "invites": [ {
+      "id": "…", "email": "jogador@exemplo.com", "note": "Bruno", "role": "player",
+      "status": "pending",            // pending | accepted | revoked | expired | legacy_link_only
+      "expiresAt": "…", "createdAt": "…", "lastSentAt": "…", "resendAvailableAt": "…",
+      "emailSentLast": true,          // last_email_status==='sent' | false | null
+      "acceptedAt": null, "acceptedByName": null, "legacyLinkOnly": false
+  } ] }
+  ```
+- `status` **derivado**: `used_at != null` → `accepted`; `revoked_at != null` → `revoked`; `expires_at <= agora` → `expired`; `email IS NULL` → `legacy_link_only`; senão `pending`. `acceptedAt = used_at`; `acceptedByName = users.name` de `used_by` (ou `null`); ordem `created_at DESC`. **Erros:** `403`, `404` (não é GM).
+
+### 3.18 `POST /api/campaigns/:campaignId/invites/:inviteId/resend` (**nova**)
+
+- **Auth:** `requireAuth` + `requireGm`; `Origin`; família sensível; `503 mail_unavailable` se provedor desligado (sem tocar no convite).
+- **Pedido:** sem corpo (ou `{}`); `x-request-id` ignorado.
+- **Regras:** convite da mesa → senão `404 not_found`; precisa estar `pending` → senão **`409 invite_not_pending`**; `resend_available_at > agora` → **`429`** + `Retry-After` (segundos restantes); **rotaciona o token** (novo `token_hash`; o link anterior passa a `404 invite_invalid`), **não** muda `expires_at`; `last_sent_at = agora`, `resend_available_at = agora + 60 s`, `last_email_status`; envia `invite` (mesmo assunto/texto).
+- **Resposta `200`:** `{ "invite": { …DTO de §3.17… }, "emailSent": true, "resendAvailableAt": "…" }`.
+- **Delta registrado:** AC-190 («mesmo link») fica superado — o reenvio emite link novo (ADR-0020 §5).
+
+### 3.19 `DELETE /api/campaigns/:campaignId/invites/:inviteId` (**ajustada**)
+
+- **Auth:** GM. `404 not_found` se não é da mesa; convite **aceito** → **`409 invite_not_pending`**; pendente/expirado/revogado → marca `revoked_at` (se nulo) e `204` (idempotente).
+
+### 3.20 `GET /api/invites/:token` (**estendida**)
+
+- **Auth:** pública; sem cache (`no-store`).
+- **Resposta `200`:** `{ "campaignName", "role": "player", "expiresAt", "inviterName": "Ana"|null, "emailMasked": "b•••@exemplo.com"|null, "legacyLinkOnly": bool }` e, **se houver cookie de sessão válido**, também `{ "sessionEmailMatches": bool|null, "alreadyMember": bool, "campaignId": string|null }` (`sessionEmailMatches` compara e-mail da sessão com `invites.email` normalizado; `null` em convite legado; `alreadyMember`/`campaignId` só quando a sessão é membro da campanha). Sem sessão os três campos vêm `null` (mesmo formato).
+- `emailMasked`: 1º caractere do local + `•••` + `@` + domínio. `inviterName = users.name` de `created_by` (ou `null` se a conta foi excluída).
+- **Erros:** `404 invite_invalid` (único para inválido/revogado/expirado/usado — DI-04).
+
+### 3.21 `POST /api/invites/:token/accept` (herdada; semântica)
+
+- **Inalterada** (`invites.route.js:147-197`): `z.strictObject({ email, name 2–80, password 10–200 })`; `201 { user, campaignId }` + cookie; `409 email_taken`; `404 invite_invalid`; `400`.
+- **Semântica nova:** o usuário criado nasce **verificado** (`email_verified_at = agora`, ADR-0018 §6) e o DTO `user` é o estendido. O `409 email_taken` mantém o texto novo do U1 («Seu convite continua valendo…»).
+
+### 3.22 `POST /api/invites/:token/join` (herdada; ADR-0012)
+
+- Inalterada: `200 { campaignId, campaignName, role, alreadyMember }`; `401 unauthorized`; `404 invite_invalid`; `403` Origin. Não emite cookie. Não trava no e-mail (DI-03).
+
+### 3.23 `POST /api/campaigns/:campaignId/transfer-gm` (**nova**, ADR-0022)
+
+- **Auth:** `requireAuth` + `requireGm` + `Origin`; escrita padrão (300/min por usuário).
+- **Pedido:** `z.strictObject({ toUserId: z.uuid(), leave: z.boolean().optional() })`.
+- **Regras (transação `IMMEDIATE`):** campanha inexistente/não-GM → `404 campaign_not_found`; alvo não é membership `player` da campanha → **`404 not_found`**; alvo → `gm`; chamador → `player` (ou membership apagada se `leave:true`); **nunca 0 `gm`**; sem evento no feed; `campaigns.updated_at` inalterado.
+- **Resposta `200`:** `{ "campaign": {id,name,system,status,createdAt,updatedAt}, "members": [{userId,name,role,joinedAt}], "left": bool }`.
+- **Erros:** `400 invalid_input`, `401`, `403 forbidden`, `404 campaign_not_found`, `404 not_found`, `429`. Retry após sucesso: `403` (ou `404 campaign_not_found` com `leave:true`).
+
+### 3.24 `DELETE /api/campaigns/:campaignId/memberships/me` (**nova**, ADR-0022)
+
+- **Auth:** `requireAuth` + `requireMember` + `Origin`; escrita padrão.
+- **Sem corpo.** `role='gm'` → **`409 { error: 'gm_must_transfer' }`**; não-membro → `404 campaign_not_found`; apaga **só** a própria membership → `204`; sem evento; personagens/fichas/mensagens/rolagens **ficam** (DM-06(a)).
+- **Erros:** `401`, `403`, `404 campaign_not_found`, `409 gm_must_transfer`, `429`.
+
+### 3.25 `DELETE /api/campaigns/:campaignId/members/:userId` (herdada)
+
+- Inalterada (`campaigns.route.js:206-224`): GM; `400 invalid_input` se `userId === request.user.id`; `404 not_found`; `204`; personagens ficam.
+
+### 3.26 `GET /api/campaigns` — contrato de projeção (M0)
+
+- **Inalterada** (`campaigns.route.js:82-102`): `{ campaigns: [{ id, name, system, status, role, createdAt }] }`.
+- **Regra do cliente (ADR-0021 §2):** `checarAcesso` recebe `campanhas: [{ id, role, status }]` (`App.jsx:136` passa a projetar `status`; `router.js:83-84` atualiza o contrato); «ativa» = `status !== 'archived'`; exatamente 1 ativa → `/c/<idDaAtiva>/mesa`; 0 ou ≥ 2 → `/campanhas`.
+
+---
+
+## 4 · Sessão expirada, `voltar` e `perdidos` (cliente/contrato)
+
+1. **Gatilhos:** `401 unauthorized` em qualquer `/api/*` com `!noAuthRedirect` e WS **4401**. **Não** disparam: rede/offline, `5xx`, `403`, `404`, `429`, `401 invalid_credentials`.
+2. **`AuthContext.on401`:** sem toast; conta a fila (`contarFila`) **antes** de `limparLocal(uid)`; `replaceState('/entrar?motivo=sessao&voltar=' + encodeURIComponent(pathname + search) + (perdidos ? '&perdidos=' + N : ''))`; `user = null`, `campanhas = []`; ignora se `user` já é `null` ou se a rota já é `/entrar`.
+3. **`voltar` seguro (regra única):** caminho interno iniciando em `/`, ≤ **512** chars, sem `//`, sem esquema, **não** `/api/*`, **não** `/entrar`, `/criar-conta*`, `/esqueci-senha*`, `/redefinir-senha`, `/confirmar-email`, `/conta/excluida`, `/setup`, `/primeiro-acesso`, e não `/`; inválido → `/campanhas`. Aplicada no `/entrar` (senha e Google), após `verify-email` e após login (o `voltar` fica até o login). **Não há `state` de servidor** (ADR-0016) — a regra vive num módulo único do cliente.
+4. **`perdidos`:** inteiro 1–99; textos: N=1 «Você tinha 1 item ainda não enviado — ele não foi entregue.»; N≥2 «Você tinha {N} itens ainda não enviados — eles não foram entregues.». `motivo`/`perdidos` saem da URL por `replaceState` após o anúncio; F5 não repete.
+5. **Boot:** `/api/auth/me` com `noAuthRedirect`: `401` = sem sessão (em `/` → landing; em rota autenticada → `/entrar?voltar=…` **sem** `motivo`).
+6. **Ações:** handler que recebe `401` de sessão **não** renderiza alerta próprio.
+7. **`/join`** não usa `noAuthRedirect` (401 ali é sessão expirada normal do evento global).
+8. **`/api/*`** continua `401 { "error": "unauthorized" }` em JSON (nada de redirect HTTP).
+9. **Logout:** `POST /api/auth/logout` → só depois do `204` o cliente limpa sessão/cache/fila (em rede/`5xx`/`429`: nada muda, alerta + [Tentar de novo]).
+
+---
+
+## 5 · Erros — catálogo (delta sobre `contrato-api.md` §6)
+
+| HTTP | `error` | Quando | Ação do cliente |
+|---|---|---|---|
+| 401 | `email_mismatch` | `POST /api/auth/account/delete` (conta só-Google) com e-mail diferente | erro inline no campo «E-mail da conta» |
+| 401 | `google_token_invalid` | ID token com assinatura/`aud`/`iss`/`exp`/`alg` inválido | `?erro=google_falhou` (alerta) + formulário |
+| 403 | `email_not_verified` | `login` com senha correta em conta pendente de ativação | aviso + [Reenviar link de ativação] (`register/resend`) |
+| 403 | `google_email_unverified` | conta Google sem `email_verified=true` | «Sua conta do Google não tem e-mail verificado…» + formulário |
+| 409 | `password_set` | `POST /api/auth/set-password` em conta que já tem senha | /conta mostra [Trocar senha] |
+| 409 | `password_not_set` | `POST /api/auth/change-password` em conta só-Google | /trocar-senha mostra o estado só-Google |
+| 409 | `gm_must_transfer` | `DELETE …/memberships/me` sendo `gm` | bloco «Só é possível sair transferindo o papel de mestre» |
+| 409 | `invite_not_pending` | `resend`/`DELETE` de convite que não está pendente | recarregar a lista de convites |
+| 409 | `invite_limit` | 50 convites pendentes na campanha | «Esta mesa já tem convites pendentes demais…» |
+| 409 | `transfer_required` / `transfer_invalid` / `membership_changed` | `account/delete`: falta escolha de novo mestre / alvo inválido / mesa mudou desde o impacto | [Conferir de novo] (recarrega o impacto) |
+| 410 | `link_invalid` | `verify-email`/`reset-password`: token inválido, expirado ou usado | tela «Este link não vale mais» + [Pedir novo link] |
+| 503 | `google_unavailable` | `GOOGLE_CLIENT_ID` ausente, JWKS fora do ar/timeout | «O acesso pelo Google está indisponível agora…» + formulário |
+| 503 | `mail_unavailable` | provedor de e-mail desligado (`RESEND_API_KEY`/`MAIL_FROM` ausentes e sem stub) | «Não consigo enviar e-mail agora. Tente mais tarde.» |
+
+Os códigos herdados (`invalid_input`, `unauthorized`, `invalid_credentials`, `forbidden`, `campaign_not_found`, `not_found`, `invite_invalid`, `email_taken`, `setup_closed`, `too_many_requests`, `payload_too_large`, `internal_error`, `catalog_unavailable`) continuam como em `contrato-api.md` §6.
+
+---
+
+## 6 · Meta/OG e estático (ADR-0021 §7)
+
+- `app\web\index.html` (estático) ganha `title`, `description`, `canonical` (`https://mestral-rpg.com.br/`), `og:title/description/url/image/type`, `twitter:card=summary_large_image` — literais de `ux\21\02\03` §8 (= H1 `03` §1.1); **nunca** `.fly.dev`.
+- Asset novo `app\web\public\og\mestral-rpg-1200x630.png` servido em `/og/mestral-rpg-1200x630.png` (público, sem cookie; `@fastify/static`, `no-cache` pela política atual de não-hashados — `app.js:93-105`).
+- `theme-color`: `#12100d` (escuro) ↔ `#ece3d0` (claro) trocado antes do paint pelo `tema.js` (LA-16). `robots: index,follow` na raiz (sinal).
+- Sem API para meta/OG; `/api/*` não muda.
+
+---
+
+## 7 · Matriz de autorização (delta)
+
+| Grupo | Pública | auth (qualquer) | membro | GM da campanha |
+|---|---|---|---|---|
+| `/api/auth/status`, `/login`, `/logout`, `/register*`, `/verify-email`, `/forgot-password`, `/reset-password`, `/google` | ✔ | | | |
+| `/api/invites/:token` (GET prévia) | ✔ | (bônus com sessão válida) | | |
+| `/api/invites/:token/accept` | ✔ (Origin) | | | |
+| `/api/invites/:token/join` | | ✔ (Origin) | | |
+| `/api/auth/me`, `/change-password`, `/set-password`, `/account/impact`, `/account/delete`, `/campaigns` (POST/GET) | | ✔ | | |
+| `DELETE /api/campaigns/:id/memberships/me` | | | ✔ (só `player`; `gm` → 409) | |
+| `GET /api/campaigns/:id` (inclui membros), demais leituras de mesa | | | ✔ | |
+| `POST /api/campaigns/:id/invites`, `GET …/invites`, `POST …/resend`, `DELETE …/invites/:id`, `POST …/transfer-gm`, `DELETE …/members/:userId` | | | | ✔ |
+| `/og/mestral-rpg-1200x630.png` | ✔ (estático) | | | |
+
+---
+
+## 8 · Deltas de nomenclatura e de critério (registro para U5/U6)
+
+| Ponto | UX (U1/G1/M1/H1) | Contrato adotado (U4) | Motivo |
+|---|---|---|---|
+| Cadastro | `POST /api/auth/signup` | **`POST /api/auth/register`** | nome do card; `signup` é o mesmo endpoint |
+| Reenvio de cadastro | `POST /api/auth/signup/resend` | **`POST /api/auth/register/resend`** | idem |
+| Sair da campanha | `POST /api/campaigns/:id/leave` | **`DELETE /api/campaigns/:id/memberships/me`** | delta do M1 (MC-33/38/45) |
+| Google | `GET /api/auth/google/start` + `/callback` (redirect+PKCE) | **`POST /api/auth/google`** (ID token GIS) | decisão do dono (ADR-0016); AC-122/AC-123 superados; `voltar` no cliente |
+| `voltar` no login Google | «callback do servidor sanitiza o `state`» (MC-57) | **cliente** sanitiza (regra única §4) | não há callback de servidor no GIS |
+| Reenvio de convite | «reexpede o mesmo link» (AC-190) | **rotaciona o token** (link novo; `expiresAt` igual) | banco só tem o hash do token |
+| Validade do convite | `expiresInHours` 1–168 (72 h) | **`expiresInDays` 1–7 (padrão 7)** | DI-02 |
+| Resposta do convite | `token` em claro uma vez | **sem `token`**; `emailSent`/`status` | DI-01 |
+| `setupRequired`/`/setup` | `setupRequired=true` → `/primeiro-acesso` (AV-08) | `/setup`/`/primeiro-acesso` **redirecionam**; `/api/auth/setup` deprecada | ADR-0021; AC-242…AC-244 substituem AC-139 |
+| `register` para e-mail existente | «o link serve para entrar e criar nova senha» (AV-03) | e-mail `existing_account` **sem token** (link para `/entrar`) | ADR-0018 §1 (register nunca emite token de reset) |
+| `GET /api/auth/me` | `{ user: { id, email, name } }` | `{ user: { id, email, name, hasPassword, hasGoogle } }` (sem `role`) | ADR-0022 §1 |
+| `set-password` | proposta condicional (DM-03) | **adotada** (condicional à confirmação do dono) | ADR-0022 §2 |
+
+> **Para U5:** `app\server\test\` — ajustar `auth-security.test.js` (DTO `user`, `403 email_not_verified`), `migrations.test.js` (contagem 13 → **14**), `contrato-rotas.test.js` (rotas novas/alteradas), `routes-coverage.test.js`; `app\web\src\api.js` (`noAuthRedirect`), `AuthContext.jsx`, `router.js`, `App.jsx`, `Shells.jsx`, `Publicas.jsx`, `Ajuda.jsx`, `Campanha.jsx`, `screens\Conta.jsx`, `screens\DefinirSenha.jsx`, `Legais.jsx` (já atualizado no E3 — conferir), `index.html`.
+> **Para U6:** `register`/`forgot` (resposta uniforme + outbox stub), `verify-email`, `reset-password` (revoga sessões), `google` (JWKS stub), `account/impact`+`delete` (4 cenários), `invites` (uniforme/duplicado/reenvio/cooldown/rotação/legado), `transfer-gm`, `memberships/me`, `sessao-expirada` (401/4401/`voltar` malicioso), `og`, `landing`/`papeis`/`setup-aposentado` (AC-213…AC-252), `conta`/`definir-senha`/`membros` (AC-253…AC-310), `convite-email` (AC-179…AC-212), exclusão (AC-143…AC-178).
+
+---
+
+## SOURCES (navegação)
+
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\arquitetura-auth.md` — C4, GIS, Resend, segurança, env/secrets, checklist do dono.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\modelo-auth.md` — tabelas, migração 014 (SQL), matriz de exclusão, integridade.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0016-google-sign-in-gis.md` … `ADR-0023-dominio-canonico-e-links.md` — contexto/alternativas de cada decisão.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\contrato-api.md` — contrato base (76 rotas, §6 erros, §7 CSRF/CSP).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\13-auth-ux` · `ux\15-auth-account-delete` · `ux\17-invite-email` · `ux\19-landing` · `ux\21-conta-membros` — fluxos, copy e critérios que este contrato atende.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\08-criterios-aceite.md` — AC-107…AC-310 (base dos testes de U5/U6).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\docs\operacao\dominio.md` — domínio canônico, DNS, e-mail (Resend).
