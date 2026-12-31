@@ -76,6 +76,18 @@ Superfície pública OK na época: validação de setup PT-BR sem overflow nos 2
 - Nenhum script temporário remanescente: busca por `*.py/*.js/*.sh/*tmp*` em `evidencia/beta/` vazia; scratch do perfil esvaziado na consolidação (`j4-player-creds.json` removido; demais temporários das jornadas já removidos por cada jornada). Sessões de navegador descartáveis.
 - Escrita só em `evidencia/beta/`; nenhum código de produto alterado; prints conferidos (todos os citados existem).
 
+## Reteste pós-correções (Q4 · 2026-12-31 · release v12 / auth v2)
+
+Reteste de usuário real em produção (`mestral-rpg.fly.dev`; `mestral-rpg.com.br` é o mesmo app — login autenticado na origem do cofre, ver `BETA-RT-01`): campanha `BETA-RT reteste pos-correcoes`, ficha Kael-RT, temas escuro/claro, 1280×720 e 360×800 (CDP), offline por CDP. Relatório completo: [reteste.md](reteste.md) (prints em [reteste/](reteste/)).
+
+| Classe | Corrigidos | FALHA | NV |
+|---|---|---|---|
+| Bloqueador | **4/4** | 0 | 0 |
+| Atrito | **10/13** | 0 (+2 novos) | 2 (J2-03 sem reprodução, J5-03 ambiente) |
+| Polimento | 4/7 confirmados | 0 | 3 justificados/sem reprodução |
+
+Achados novos: **BETA-RT-01** (cofre não preenche no domínio canônico — fricção de teste) · **BETA-RT-02** (reimportar o mesmo export reexportado duplica em vez de dedupar). Não verificáveis (caixa real/Google real/exclusão real/4408 em prod): 6 itens detalhados no relatório. Histórico acima preservado.
+
 SOURCES
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\beta\relatorio-beta.md -> tabela consolidada, verificações positivas, limitações agregadas, veredito
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\beta\jornadas\j1-setup-convite-ficha.md -> J1: login/campanha/convite/visitante/ficha/edit-persistência
