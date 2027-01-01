@@ -97,7 +97,10 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 44 execuções (22 spec × 2 projetos) + build do web + install do Chromium:
+    # dois runs seguidos bateram no teto de 30 min (`cancelled` sem log de
+    # falha — o timeout do job aparece como cancelado). 45 min dá folga.
+    timeout-minutes: 45
     env:
       # playwright.config.mjs liga trace (retain-on-failure) e screenshot
       # (only-on-failure) só com E2E_ARTIFACTS definido; o reporter HTML já
