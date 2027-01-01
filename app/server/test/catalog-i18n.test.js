@@ -116,8 +116,8 @@ const SAMPLE_OVERLAY = overlayDocument({
   },
 })
 
-describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 183 magias nv 0–3 + 52 registros da fase 1b + 182 de equipamento da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c traduzidos)', () => {
-  it('overlay real valida, tem 773 entradas (15 condições + 183 magias nv 0–3 + 52 da fase 1b + 182 equipamentos da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c) e o snapshot segue intocado (hash 20cab21f…)', () => {
+describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 339 magias (183 nv 0–3 da fase 2 + 156 nv 4–9 da fase 6) + 52 registros da fase 1b + 182 de equipamento da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c traduzidos)', () => {
+  it('overlay real valida, tem 929 entradas (15 condições + 339 magias — 183 nv 0–3 + 156 nv 4–9 — + 52 da fase 1b + 182 equipamentos da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c) e o snapshot segue intocado (hash 20cab21f…)', () => {
     clearCatalogCache()
     expect(SNAPSHOT_SHA256.startsWith('20cab21f')).toBe(true)
     const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'))
@@ -129,12 +129,13 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 1
     const overlayJson = JSON.parse(overlayBytes.toString('utf8'))
     const REAL_ENTRY_IDS = Object.keys(overlayJson.entries)
     const REAL_ENTRIES = REAL_ENTRY_IDS.length
-    expect(REAL_ENTRIES).toBe(773)
+    expect(REAL_ENTRIES).toBe(929)
     // fases entregues: 15 condições (PT-3) + 183 magias nv 0–3 (PT-5) + 52 da fase 1b (PT-7: 18 perícias,
     // 8 maestrias de arma, 17 talentos, 9 espécies) + 182 de equipamento da fase 3 (PT-9) + 251 monstros
-    // CR ≤ 5 da fase 4 (PT-11) + 90 monstros CR > 5 da fase 5c (PT-13) = 341 monstros; nada além disso.
+    // CR ≤ 5 da fase 4 (PT-11) + 90 monstros CR > 5 da fase 5c (PT-13) = 341 monstros + 156 magias nv 4–9
+    // da fase 6 (PT-15) = 339 magias (categoria `spells` 339/339); nada além disso.
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('conditions/'))).toHaveLength(15)
-    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('spells/'))).toHaveLength(183)
+    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('spells/'))).toHaveLength(339)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('skills/'))).toHaveLength(18)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('weapon-masteries/'))).toHaveLength(8)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('feats/'))).toHaveLength(17)
@@ -215,10 +216,22 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 1
     expect(fireball.description).toBe(rawRecord('spells', 'fireball').description)
     expect(fireball.level).toBe(rawRecord('spells', 'fireball').level)
     expect(fireball.school.index).toBe(rawRecord('spells', 'fireball').school.index)
-    // Magia fora da fase 2 (nv 4–9) continua «só EN»: sem bloco i18n.
+    // PT-15 (fase 6): magias nv 4–9 agora têm `i18n` (categoria `spells` 339/339).
+    // `spells/geas` é auto-homônimo/nome emprestado: fica sem `nomePt`, mas com `descricaoPt`.
     const wish = getCatalogEntry('spells', 'wish')
     expect(wish.name).toBe('Wish')
-    expect(Object.hasOwn(wish, 'i18n')).toBe(false)
+    expect(wish.i18n).toMatchObject({ locale: 'pt-BR', nomePt: 'Desejo' })
+    expect(typeof wish.i18n.descricaoPt).toBe('string')
+    expect(wish.description).toBe(rawRecord('spells', 'wish').description)
+    // nv 4 com `higher_level` separado (formato da fase 2: `campos.higher_level`).
+    const banishment = getCatalogEntry('spells', 'banishment')
+    expect(banishment.i18n).toMatchObject({ locale: 'pt-BR', nomePt: 'Banimento' })
+    expect(typeof banishment.i18n.campos.higher_level).toBe('string')
+    expect(banishment.higher_level).toBe(rawRecord('spells', 'banishment').higher_level)
+    const geas = getCatalogEntry('spells', 'geas')
+    expect(geas.name).toBe('Geas')
+    expect(geas.i18n).toMatchObject({ locale: 'pt-BR' })
+    expect(Object.hasOwn(geas.i18n, 'nomePt')).toBe(false)
     const prone = getCatalogEntry('conditions', 'prone')
     expect(prone.name).toBe('Prone')
     expect(prone.i18n).toMatchObject({ locale: 'pt-BR', nomePt: 'Caído' })
@@ -271,7 +284,10 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 1
     // com equipment/shield via alias escudo→shield e ganhavam pelo TYPE_ORDER.
     const escudo = searchCatalog({ q: 'escudo', limit: 10 })
     expect(escudo.results[0]).toMatchObject({ type: 'equipment', index: 'shield', name: 'Shield', nomePt: 'Escudo' })
-    expect(escudo.results[1]).toMatchObject({ type: 'spells', index: 'shield-of-faith', nomePt: 'Escudo da Fé' })
+    // PT-15 (fase 6): `spells/fire-shield` («Escudo de Fogo», nv 4) passa a disputar o termo e entra em 2º;
+    // `spells/shield-of-faith` («Escudo da Fé») desce para 3º.
+    expect(escudo.results[1]).toMatchObject({ type: 'spells', index: 'fire-shield', nomePt: 'Escudo de Fogo' })
+    expect(escudo.results[2]).toMatchObject({ type: 'spells', index: 'shield-of-faith', nomePt: 'Escudo da Fé' })
     const names = escudo.results.map((item) => `${item.type}/${item.index}`)
     expect(names).toContain('spells/shield')
     expect(names).toContain('magic-items/shield')
@@ -310,12 +326,18 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 1
   it('REV31-01 — regressões: «bola de fogo» (alias), «fogo» (alias atrás de nome PT) e busca EN intactas', () => {
     clearCatalogCache()
     const bola = searchCatalog({ q: 'bola de fogo', limit: 5 })
-    expect(bola.results[0]).toMatchObject({ type: 'spells', index: 'fireball', name: 'Fireball' })
+    // PT-15 (fase 6): `spells/delayed-blast-fireball` («Bola de Fogo com Atraso») tem o termo no `nomePt` e
+    // passa a 1º; `spells/fireball` (nome canônico EN, sem `nomePt`) segue achável pelo alias pt-BR, em 2º.
+    expect(bola.results[0]).toMatchObject({ type: 'spells', index: 'delayed-blast-fireball', nomePt: 'Bola de Fogo com Atraso' })
+    expect(bola.results[1]).toMatchObject({ type: 'spells', index: 'fireball', name: 'Fireball' })
     // Sem nome PT na disputa, o alias mantém a força antiga (fire-shield/fire-storm/flame-strike no topo).
     const fogo = searchCatalog({ q: 'fogo', limit: 12 }).results.map((item) => `${item.type}/${item.index}`)
     expect(fogo[0]).toBe('spells/faerie-fire')
     expect(fogo).toContain('spells/fire-shield')
     expect(fogo).toContain('spells/fire-storm')
+    // PT-15 (fase 6): os nomes PT novos com «fogo» entram no top-12 (Parede de Fogo, Bola de Fogo com Atraso).
+    expect(fogo).toContain('spells/wall-of-fire')
+    expect(fogo).toContain('spells/delayed-blast-fireball')
     // Busca EN: nome EN direto continua vencendo o nome PT e o alias (mesma ordem do PT-9).
     const shield = searchCatalog({ q: 'shield', limit: 5 }).results.map((item) => `${item.type}/${item.index}`)
     expect(shield.slice(0, 3)).toEqual(['spells/shield', 'magic-items/shield', 'equipment/shield'])

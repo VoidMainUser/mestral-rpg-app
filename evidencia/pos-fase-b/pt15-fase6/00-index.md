@@ -1,0 +1,9 @@
+# PT-15 · Fase 6 (magias nv 4–9) — índice da pirâmide
+
+- **Escopo:** tradução PT-BR (overlay) das **156** magias de nível 4–9 de `spells` (339 no total; 183 de nv 0–3 já vinham da fase 2) — **fase 5** da proposta (`app\docs\fase-b\traducao-srd\proposta.md:59`), **recorte 5b** autorizado em `proposta.md:64` («Fase 5 pode ser quebrada em 5a `magic-items`, 5b `spells` nv 4–9, 5c `monsters` CR > 5, 5d classes/subclasses/espécies/traços»): **156/156** com `descricaoPt` + **44** com `campos.higher_level` (**200 campos** de prosa) e **153 `nomePt`** (3 sem nome PT: `geas`, `clone`, `tsunami`). Fecha `spells` **339/339**.
+- **Repo / base:** `C:\Users\jonna\Documents\mestral-rpg-ui-driven` · snapshot `app\server\catalog\srd-5.2.1.json` sha256 `20cab21f…` (intocado) · overlay sha256 `c949f6a5a6c3…` (668.164 B, 5.614 linhas, blob LF) (**929 entradas** = 15 condições + 339 magias + 52 da fase 1b + 182 equipamentos + 341 monstros).
+- **Leitor:** revisor (card de revisão independente da fase 6) e dono do projeto.
+- **Evidência completa (espelho):** `evidencia\pos-fase-b\pt15-fase6.md`.
+- **Camadas:** [resumo](01-summary/resumo-docs.md) · [mapa doc↔código](02-analysis/mapa-codigo-doc.md) · dossiês: [156 ids](03-dossiers/ids-fase6.md) · [validação](03-dossiers/validacao.md) · [amostras e anomalias](03-dossiers/amostras-e-anomalias.md).
+- **Validação:** `catalog-ptbr.mjs --check` 929/929 ok · `i18n-lint.mjs` 929/929 ok · `npm test` 35 arquivos / 323/323 (após atualizar 2 expectativas de ranking de busca). Commit local, sem push.
+- **Pendências:** fase 5 restante só EN — 5a `magic-items` 277 · 5d classes/subclasses/subspecies/backgrounds/traits 120 = **397 registros** (= 1.326 − 929); os textos de monstros das fases 4/5c ainda citam magias nv 4+ em EN (divergência cross-fase registrada, fora do DESTINO); docs de estado (`README.md:3`, `:261`, `proposta.md:3`) ainda com contagens antigas (drift registrado).
