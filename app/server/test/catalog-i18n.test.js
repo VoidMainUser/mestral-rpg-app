@@ -116,8 +116,8 @@ const SAMPLE_OVERLAY = overlayDocument({
   },
 })
 
-describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 339 magias (183 nv 0–3 da fase 2 + 156 nv 4–9 da fase 6) + 52 registros da fase 1b + 182 de equipamento da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c traduzidos)', () => {
-  it('overlay real valida, tem 929 entradas (15 condições + 339 magias — 183 nv 0–3 + 156 nv 4–9 — + 52 da fase 1b + 182 equipamentos da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c) e o snapshot segue intocado (hash 20cab21f…)', () => {
+describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 339 magias (183 nv 0–3 da fase 2 + 156 nv 4–9 da fase 6) + 52 registros da fase 1b + 182 de equipamento da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c + 123 itens mágicos do recorte A–L da fase 7 traduzidos)', () => {
+  it('overlay real valida, tem 1052 entradas (15 condições + 339 magias — 183 nv 0–3 + 156 nv 4–9 — + 52 da fase 1b + 182 equipamentos da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c + 123 itens mágicos da fase 7) e o snapshot segue intocado (hash 20cab21f…)', () => {
     clearCatalogCache()
     expect(SNAPSHOT_SHA256.startsWith('20cab21f')).toBe(true)
     const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'))
@@ -129,11 +129,12 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
     const overlayJson = JSON.parse(overlayBytes.toString('utf8'))
     const REAL_ENTRY_IDS = Object.keys(overlayJson.entries)
     const REAL_ENTRIES = REAL_ENTRY_IDS.length
-    expect(REAL_ENTRIES).toBe(929)
+    expect(REAL_ENTRIES).toBe(1052)
     // fases entregues: 15 condições (PT-3) + 183 magias nv 0–3 (PT-5) + 52 da fase 1b (PT-7: 18 perícias,
     // 8 maestrias de arma, 17 talentos, 9 espécies) + 182 de equipamento da fase 3 (PT-9) + 251 monstros
     // CR ≤ 5 da fase 4 (PT-11) + 90 monstros CR > 5 da fase 5c (PT-13) = 341 monstros + 156 magias nv 4–9
-    // da fase 6 (PT-15) = 339 magias (categoria `spells` 339/339); nada além disso.
+    // da fase 6 (PT-15) = 339 magias (categoria `spells` 339/339) + 123 itens mágicos do recorte A–L da
+    // fase 7 (PT-17, 5a-1: `magic-items` A–L + horn-of-valhalla-1 = 122 + 1); nada além disso.
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('conditions/'))).toHaveLength(15)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('spells/'))).toHaveLength(339)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('skills/'))).toHaveLength(18)
@@ -141,6 +142,7 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('feats/'))).toHaveLength(17)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('species/'))).toHaveLength(9)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('equipment/'))).toHaveLength(182)
+    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('magic-items/'))).toHaveLength(123)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('monsters/'))).toHaveLength(341)
     expect(
       REAL_ENTRY_IDS.every((id) =>
@@ -152,6 +154,7 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
           'feats/',
           'species/',
           'equipment/',
+          'magic-items/',
           'monsters/',
         ].some((prefix) => id.startsWith(prefix)),
       ),
@@ -263,10 +266,23 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
     const tarrasque = getCatalogEntry('monsters', 'tarrasque')
     expect(tarrasque.name).toBe('Tarrasque')
     expect(Object.hasOwn(tarrasque.i18n, 'nomePt')).toBe(false)
-    // Categoria fora das fases entregues (magic-items) continua «só EN»: sem bloco i18n.
+    // PT-17 (fase 7): recorte A–L de `magic-items` agora tem texto PT-BR (`descricaoPt` = `desc` do
+    // snapshot unido por "\n"); `magic-items/armor` ganha `nomePt` «Armadura» e a prosa EN segue intacta.
     const magicArmor = getCatalogEntry('magic-items', 'armor')
     expect(magicArmor.name).toBe('Armor')
-    expect(Object.hasOwn(magicArmor, 'i18n')).toBe(false)
+    expect(magicArmor.i18n).toMatchObject({ locale: 'pt-BR', nomePt: 'Armadura' })
+    expect(typeof magicArmor.i18n.descricaoPt).toBe('string')
+    expect(magicArmor.desc).toEqual(rawRecord('magic-items', 'armor').desc)
+    // `Bag of Holding` é nome canônico EN: fica SEM `nomePt` (o nome segue EN no texto também).
+    const bagOfHolding = getCatalogEntry('magic-items', 'bag-of-holding')
+    expect(bagOfHolding.name).toBe('Bag of Holding')
+    expect(bagOfHolding.i18n).toMatchObject({ locale: 'pt-BR' })
+    expect(Object.hasOwn(bagOfHolding.i18n, 'nomePt')).toBe(false)
+    expect(bagOfHolding.i18n.descricaoPt).toContain('Bag of Holding')
+    // Fora do recorte (M–Z) `magic-items` continua «só EN»: sem bloco i18n.
+    const vorpalSword = getCatalogEntry('magic-items', 'vorpal-sword')
+    expect(vorpalSword.name).toBe('Vorpal Sword')
+    expect(Object.hasOwn(vorpalSword, 'i18n')).toBe(false)
 
     const byName = searchCatalog({ q: 'fireball', type: 'spells', limit: 5 })
     expect(byName.results[0]).toMatchObject({ index: 'fireball', name: 'Fireball', nomePt: null })
@@ -304,28 +320,36 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
     expect(onlyEquipment.results[0]).toMatchObject({ type: 'equipment', index: 'shield', nomePt: 'Escudo' })
   })
 
-  it('REV31-01 — «armadura» abre com as armaduras (nenhuma armadura do overlay fica atrás de armor/+1/+2/+3)', () => {
+  it('REV31-01 — «armadura» abre com as armaduras (PT-17/fase 7: as armaduras mágicas do recorte A–L agora têm nomePt PT e entram no topo)', () => {
     clearCatalogCache()
-    // Antes: magic-items/armor, armor-1..3 e armor-of-* (alias armadura→armor, score 3/4) ocupavam
-    // as 8 primeiras posições e as armaduras de equipment só apareciam a partir do 9º.
-    // PT-11 (fase 4): monsters/animated-armor («Armadura animada») entra em 8º — o nome tem «armadura»,
-    // e half-plate-armor («Meia armadura») passa a 9º; magic-items/armor e os armor-1..3 seguem fora do topo.
+    // Antes (fases 1–6): magic-items/armor, armor-1..3 e armor-of-* (alias armadura→armor, score 3/4)
+    // ocupavam as 8 primeiras posições e as armaduras de equipment só apareciam a partir do 9º, porque
+    // `magic-items` estava «só EN». PT-11 (fase 4): monsters/animated-armor entrava em 8º. PT-15 (fase 6):
+    // preparou o terreno com `magic-items` ainda sem i18n.
+    // PT-17 (fase 7, recorte A–L): `magic-items/armor` («Armadura»), `armor-1..3` («Armadura +1/+2/+3») e
+    // `armor-of-*` agora são registros TRADUZIDOS — abrem por nome PT exato/prefixo, como qualquer outro
+    // item de nome PT; `equipment/hide-armor` («Armadura de peles») passa a 13º.
     const armadura = searchCatalog({ q: 'armadura', limit: 20 })
-    const top8 = armadura.results.slice(0, 8).map((item) => `${item.type}/${item.index}`)
-    expect(top8).toEqual([
+    const top12 = armadura.results.slice(0, 12).map((item) => `${item.type}/${item.index}`)
+    expect(top12).toEqual([
+      'magic-items/armor',
       'spells/mage-armor',
-      'equipment/hide-armor',
-      'equipment/leather-armor',
-      'equipment/padded-armor',
-      'equipment/plate-armor',
-      'equipment/splint-armor',
-      'equipment/studded-leather-armor',
-      'monsters/animated-armor',
+      'magic-items/adamantine-armor',
+      'magic-items/armor-1',
+      'magic-items/armor-2',
+      'magic-items/armor-3',
+      'magic-items/armor-of-invulnerability',
+      'magic-items/armor-of-resistance',
+      'magic-items/armor-of-vulnerability',
+      'magic-items/demon-armor',
+      'magic-items/dwarven-plate',
+      'magic-items/glamoured-studded-leather',
     ])
-    expect(armadura.results.slice(0, 8).every((item) => /armadura/i.test(item.nomePt ?? ''))).toBe(true)
-    expect(`${armadura.results[8].type}/${armadura.results[8].index}`).toBe('equipment/half-plate-armor')
-    const magicArmor = armadura.results.findIndex((item) => item.type === 'magic-items' && item.index === 'armor')
-    expect(magicArmor).toBeGreaterThanOrEqual(top8.length)
+    expect(armadura.results.slice(0, 12).every((item) => /armadura/i.test(item.nomePt ?? ''))).toBe(true)
+    expect(`${armadura.results[12].type}/${armadura.results[12].index}`).toBe('equipment/hide-armor')
+    // O item que antes caía atrás por ser «só EN» agora abre com o nome PT exato.
+    expect(armadura.results[0]).toMatchObject({ type: 'magic-items', index: 'armor', nomePt: 'Armadura' })
+    expect(armadura.results[3]).toMatchObject({ type: 'magic-items', index: 'armor-1', nomePt: 'Armadura +1' })
   })
 
   it('REV31-01 — regressões: «bola de fogo» (alias), «fogo» (alias atrás de nome PT) e busca EN intactas', () => {
