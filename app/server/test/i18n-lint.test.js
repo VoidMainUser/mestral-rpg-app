@@ -59,10 +59,10 @@ function codes(result) {
 }
 
 describe('FIX-PT-A — lint de invariantes (proposta §6.3)', () => {
-  it('passa nas 15 condições reais (checked=15, 0 violações, snapshot intacto)', () => {
+  it('passa nas 198 entradas reais (15 condições + 183 magias nv 0–3; checked=198, 0 violações, snapshot intacto)', () => {
     const result = lintCatalogDir({ catalogDir: REAL_CATALOG_DIR })
     expect(result.absent).toBe(false)
-    expect(result.checked).toBe(15)
+    expect(result.checked).toBe(198)
     expect(result.violations).toEqual([])
     expect(result.ok).toBe(true)
     expect(result.snapshotSha256).toBe(SNAPSHOT_SHA256)
@@ -188,7 +188,7 @@ describe('FIX-PT-A — lint de invariantes (proposta §6.3)', () => {
   it('CLI: exit 0 no catálogo real e exit 1 num overlay sintético com número alterado', () => {
     const ok = spawnSync(process.execPath, [SCRIPT_PATH], { encoding: 'utf8' })
     expect(ok.status).toBe(0)
-    expect(ok.stdout).toContain('invariantes ok: 15/15')
+    expect(ok.stdout).toContain('invariantes ok: 198/198')
 
     const dir = mkdtempSync(join(tmpdir(), 'mestral-lint-'))
     fixtures.push(dir)

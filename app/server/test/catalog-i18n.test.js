@@ -116,8 +116,8 @@ const SAMPLE_OVERLAY = overlayDocument({
   },
 })
 
-describe('PT-1 — dados reais do repositório (overlay real: 15 condições traduzidas)', () => {
-  it('overlay real valida, tem 15 entradas e o snapshot segue intocado (hash 20cab21f…)', () => {
+describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 183 magias nv 0–3 traduzidas)', () => {
+  it('overlay real valida, tem 198 entradas (15 condições + 183 magias nv 0–3) e o snapshot segue intocado (hash 20cab21f…)', () => {
     clearCatalogCache()
     expect(SNAPSHOT_SHA256.startsWith('20cab21f')).toBe(true)
     const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'))
@@ -127,8 +127,13 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições tra
     const overlayFile = join(PT_DIR, 'catalog.pt-BR.json')
     const overlayBytes = readFileSync(overlayFile)
     const overlayJson = JSON.parse(overlayBytes.toString('utf8'))
-    const REAL_ENTRIES = Object.keys(overlayJson.entries).length
-    expect(REAL_ENTRIES).toBe(15)
+    const REAL_ENTRY_IDS = Object.keys(overlayJson.entries)
+    const REAL_ENTRIES = REAL_ENTRY_IDS.length
+    expect(REAL_ENTRIES).toBe(198)
+    // fases entregues: 15 condições (PT-3) + 183 magias nv 0–3 (PT-5); nada além disso.
+    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('conditions/'))).toHaveLength(15)
+    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('spells/'))).toHaveLength(183)
+    expect(REAL_ENTRY_IDS.every((id) => id.startsWith('conditions/') || id.startsWith('spells/'))).toBe(true)
 
     const loaded = loadCatalog({ catalogDir: REAL_CATALOG_DIR })
     expect(loaded.overlay.status).toBe('loaded')
@@ -180,8 +185,19 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições tra
     clearCatalogCache()
     const fireball = getCatalogEntry('spells', 'fireball')
     expect(fireball.name).toBe('Fireball')
-    expect(Object.hasOwn(fireball, 'i18n')).toBe(false)
+    // PT-5 (fase 2): fireball tem texto PT-BR no bloco aditivo `i18n`, sem nomePt (nome canônico EN);
+    // o registro EN do snapshot e a mecânica seguem exatamente iguais.
+    expect(fireball.i18n).toMatchObject({ locale: 'pt-BR' })
+    expect(fireball.i18n).not.toHaveProperty('nomePt')
+    expect(typeof fireball.i18n.descricaoPt).toBe('string')
+    expect(typeof fireball.i18n.campos.higher_level).toBe('string')
     expect(fireball.description).toBe(rawRecord('spells', 'fireball').description)
+    expect(fireball.level).toBe(rawRecord('spells', 'fireball').level)
+    expect(fireball.school.index).toBe(rawRecord('spells', 'fireball').school.index)
+    // Magia fora da fase 2 (nv 4–9) continua «só EN»: sem bloco i18n.
+    const wish = getCatalogEntry('spells', 'wish')
+    expect(wish.name).toBe('Wish')
+    expect(Object.hasOwn(wish, 'i18n')).toBe(false)
     const prone = getCatalogEntry('conditions', 'prone')
     expect(prone.name).toBe('Prone')
     expect(prone.i18n).toMatchObject({ locale: 'pt-BR', nomePt: 'Caído' })

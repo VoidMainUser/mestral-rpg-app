@@ -10,35 +10,323 @@
     "numeros": "Dados e números idênticos ao EN (2d6, 1d8 + 2, 8d6, DC 15 → «CD 15»). Distâncias em pés sem conversão (30 feet → «30 pés»).",
     "fonteDaTraducao": "Traduzir sempre do inglês do SRD 5.2.1. Proibido copiar a tradução oficial da Wizards/D&D Beyond ou traduções de terceiros.",
     "textoDoUsuario": "Nenhum texto do usuário (fichas, NPCs, notas) é tocado.",
-    "consistencia": "Os termos em PT já usados na ficha e nas regras (server/src/rulesets/dnd5e-2024/srd.js — 15 condições, CA/PV/Iniciativa/CD) são a referência: o glossário parte deles, não inventa sinônimos. Decisão nova = entrada nova aqui, no mesmo commit. Em 31/12/2026 (FIX-PT-A) os resumos do ruleset foram alinhados ao glossário («salvaguardas» → «teste de resistência», sem exceções) e a condição `exhaustion` passou a usar «Exausto» no catálogo, igual à ficha (srd.js:53) e à busca; «exaustão» permanece como substantivo dos níveis de exaustão."
+    "consistencia": "Os termos em PT já usados na ficha e nas regras (server/src/rulesets/dnd5e-2024/srd.js — 15 condições, CA/PV/Iniciativa/CD) são a referência: o glossário parte deles, não inventa sinônimos. Decisão nova = entrada nova aqui, no mesmo commit. Em 31/12/2026 (FIX-PT-A) os resumos do ruleset foram alinhados ao glossário («salvaguardas» → «teste de resistência», sem exceções) e a condição `exhaustion` passou a usar «Exausto» no catálogo, igual à ficha (srd.js:53) e à busca; «exaustão» permanece como substantivo dos níveis de exaustão.",
+    "fase2": "Fase 2 (magias nv 0–3, 183 registros): decisões de termo aplicadas — nomes de magias fora da lista canônica recebem nomePt (ex.: Acid Arrow → «Flecha Ácida»); as 5 magias da lista canônica (Fireball, Cure Wounds, Shield, Magic Missile, Fire Bolt) ficam sem nomePt; referências a magias já traduzidas usam o nome PT («Detectar Magia», «Rajada de Vento», «Tranca Arcana»…) e magias fora da fase 2 ficam em EN (Hallow, Raise Dead, Polymorph)."
   },
   "termos": [
-    { "en": "saving throw", "pt": "teste de resistência", "ocorrenciasSnapshot": 910 },
-    { "en": "advantage", "pt": "vantagem", "ocorrenciasSnapshot": 260 },
-    { "en": "disadvantage", "pt": "desvantagem", "ocorrenciasSnapshot": 91 },
-    { "en": "spell slot", "pt": "espaço de magia", "ocorrenciasSnapshot": 186 },
-    { "en": "armor class", "pt": "Classe de Armadura (CA)", "abreviacao": "CA", "ocorrenciasSnapshot": 30 },
-    { "en": "difficulty class", "pt": "Classe de Dificuldade (CD)", "abreviacao": "CD", "ocorrenciasSnapshot": 509, "nota": "no snapshot a sigla DC aparece 509×; Difficulty Class 0× — no texto PT, «DC 15» vira «CD 15»" },
-    { "en": "hit points", "pt": "pontos de vida (PV)", "abreviacao": "PV", "ocorrenciasSnapshot": 283 },
-    { "en": "proficiency", "pt": "proficiência", "ocorrenciasSnapshot": 1095 },
-    { "en": "proficiency bonus", "pt": "bônus de proficiência", "ocorrenciasSnapshot": 34 },
-    { "en": "action", "pt": "ação", "ocorrenciasSnapshot": 2378 },
-    { "en": "bonus action", "pt": "ação bônus", "ocorrenciasSnapshot": 129 },
-    { "en": "reaction", "pt": "reação", "ocorrenciasSnapshot": 51 },
-    { "en": "cantrip", "pt": "truque", "ocorrenciasSnapshot": 96 },
-    { "en": "condition", "pt": "condição", "ocorrenciasSnapshot": 1272 },
-    { "en": "exhaustion", "pt": "exausto", "ocorrenciasSnapshot": 67, "nota": "Nome da condição = «Exausto» no catálogo e na ficha (srd.js:53); «exaustão» fica como substantivo dos níveis de exaustão e alias de busca (catalog-aliases.js)." },
-    { "en": "condition immunity", "pt": "imunidade a condição", "ocorrenciasSnapshot": null },
-    { "en": "ability score (Strength, Dexterity, …)", "pt": "valor de atributo (Força, Destreza, …)", "ocorrenciasSnapshot": null },
-    { "en": "skill (Stealth, Perception, …)", "pt": "perícia (Furtividade, Percepção, …)", "ocorrenciasSnapshot": null },
-    { "en": "school of magic (Evocation, …)", "pt": "escola de magia (Evocação, …)", "ocorrenciasSnapshot": null },
-    { "en": "damage type (slashing/piercing/bludgeoning/…)", "pt": "tipo de dano (cortante/perfurante/contundente/…)", "ocorrenciasSnapshot": null },
-    { "en": "attunement", "pt": "sintonia", "ocorrenciasSnapshot": null },
-    { "en": "ritual", "pt": "ritual", "ocorrenciasSnapshot": null },
-    { "en": "concentration", "pt": "concentração", "ocorrenciasSnapshot": null },
-    { "en": "creature type (aberration, beast, fiend, …)", "pt": "tipo de criatura (aberração, fera, corruptor, …)", "ocorrenciasSnapshot": null }
+    {
+      "en": "saving throw",
+      "pt": "teste de resistência",
+      "ocorrenciasSnapshot": 910
+    },
+    {
+      "en": "advantage",
+      "pt": "vantagem",
+      "ocorrenciasSnapshot": 260
+    },
+    {
+      "en": "disadvantage",
+      "pt": "desvantagem",
+      "ocorrenciasSnapshot": 91
+    },
+    {
+      "en": "spell slot",
+      "pt": "espaço de magia",
+      "ocorrenciasSnapshot": 186
+    },
+    {
+      "en": "armor class",
+      "pt": "Classe de Armadura (CA)",
+      "abreviacao": "CA",
+      "ocorrenciasSnapshot": 30
+    },
+    {
+      "en": "difficulty class",
+      "pt": "Classe de Dificuldade (CD)",
+      "abreviacao": "CD",
+      "ocorrenciasSnapshot": 509,
+      "nota": "no snapshot a sigla DC aparece 509×; Difficulty Class 0× — no texto PT, «DC 15» vira «CD 15»"
+    },
+    {
+      "en": "hit points",
+      "pt": "pontos de vida (PV)",
+      "abreviacao": "PV",
+      "ocorrenciasSnapshot": 283
+    },
+    {
+      "en": "proficiency",
+      "pt": "proficiência",
+      "ocorrenciasSnapshot": 1095
+    },
+    {
+      "en": "proficiency bonus",
+      "pt": "bônus de proficiência",
+      "ocorrenciasSnapshot": 34
+    },
+    {
+      "en": "action",
+      "pt": "ação",
+      "ocorrenciasSnapshot": 2378
+    },
+    {
+      "en": "bonus action",
+      "pt": "ação bônus",
+      "ocorrenciasSnapshot": 129
+    },
+    {
+      "en": "reaction",
+      "pt": "reação",
+      "ocorrenciasSnapshot": 51
+    },
+    {
+      "en": "cantrip",
+      "pt": "truque",
+      "ocorrenciasSnapshot": 96
+    },
+    {
+      "en": "condition",
+      "pt": "condição",
+      "ocorrenciasSnapshot": 1272
+    },
+    {
+      "en": "exhaustion",
+      "pt": "exausto",
+      "ocorrenciasSnapshot": 67,
+      "nota": "Nome da condição = «Exausto» no catálogo e na ficha (srd.js:53); «exaustão» fica como substantivo dos níveis de exaustão e alias de busca (catalog-aliases.js)."
+    },
+    {
+      "en": "condition immunity",
+      "pt": "imunidade a condição",
+      "ocorrenciasSnapshot": null
+    },
+    {
+      "en": "ability score (Strength, Dexterity, …)",
+      "pt": "valor de atributo (Força, Destreza, …)",
+      "ocorrenciasSnapshot": null
+    },
+    {
+      "en": "skill (Stealth, Perception, …)",
+      "pt": "perícia (Furtividade, Percepção, …)",
+      "ocorrenciasSnapshot": null
+    },
+    {
+      "en": "school of magic (Evocation, …)",
+      "pt": "escola de magia (Evocação, …)",
+      "ocorrenciasSnapshot": null
+    },
+    {
+      "en": "damage type (slashing/piercing/bludgeoning/…)",
+      "pt": "tipo de dano (cortante/perfurante/contundente/…)",
+      "ocorrenciasSnapshot": null
+    },
+    {
+      "en": "attunement",
+      "pt": "sintonia",
+      "ocorrenciasSnapshot": null
+    },
+    {
+      "en": "ritual",
+      "pt": "ritual",
+      "ocorrenciasSnapshot": null
+    },
+    {
+      "en": "concentration",
+      "pt": "concentração",
+      "ocorrenciasSnapshot": null
+    },
+    {
+      "en": "creature type (aberration, beast, fiend, …)",
+      "pt": "tipo de criatura (aberração, fera, corruptor, …)",
+      "ocorrenciasSnapshot": null
+    },
+    {
+      "en": "spell save DC",
+      "pt": "CD de resistência de magia",
+      "ocorrenciasSnapshot": 106
+    },
+    {
+      "en": "Cantrip Upgrade",
+      "pt": "Aprimoramento de truque",
+      "ocorrenciasSnapshot": 15
+    },
+    {
+      "en": "attack roll",
+      "pt": "jogada de ataque",
+      "ocorrenciasSnapshot": 562
+    },
+    {
+      "en": "damage roll",
+      "pt": "jogada de dano",
+      "ocorrenciasSnapshot": 4
+    },
+    {
+      "en": "ability check",
+      "pt": "teste de habilidade",
+      "ocorrenciasSnapshot": 37
+    },
+    {
+      "en": "Magic action",
+      "pt": "ação de Magia",
+      "ocorrenciasSnapshot": 165,
+      "nota": "tipo de ação (2024): Attack, Dash, Disengage, Dodge, Help, Hide, Influence, Magic, Ready, Search, Study, Utilize"
+    },
+    {
+      "en": "Study action",
+      "pt": "ação de Estudo",
+      "ocorrenciasSnapshot": 11
+    },
+    {
+      "en": "Search action",
+      "pt": "ação de Busca",
+      "ocorrenciasSnapshot": 1
+    },
+    {
+      "en": "Dash action",
+      "pt": "ação de Disparada",
+      "ocorrenciasSnapshot": 6
+    },
+    {
+      "en": "Dodge action",
+      "pt": "ação de Esquivar",
+      "ocorrenciasSnapshot": 7
+    },
+    {
+      "en": "Difficult Terrain",
+      "pt": "Terreno Difícil",
+      "ocorrenciasSnapshot": 33
+    },
+    {
+      "en": "Temporary Hit Points",
+      "pt": "pontos de vida temporários",
+      "ocorrenciasSnapshot": 51
+    },
+    {
+      "en": "Bright Light",
+      "pt": "luz plena",
+      "ocorrenciasSnapshot": 47
+    },
+    {
+      "en": "Dim Light",
+      "pt": "luz penumbra",
+      "ocorrenciasSnapshot": 53
+    },
+    {
+      "en": "Heavily Obscured",
+      "pt": "Fortemente Obscurecido",
+      "ocorrenciasSnapshot": 11
+    },
+    {
+      "en": "Lightly Obscured",
+      "pt": "Levemente Obscurecido",
+      "ocorrenciasSnapshot": 4
+    },
+    {
+      "en": "Emanation",
+      "pt": "Emanação",
+      "ocorrenciasSnapshot": 94
+    },
+    {
+      "en": "Blindsight",
+      "pt": "Percepção às Cegas",
+      "ocorrenciasSnapshot": 85
+    },
+    {
+      "en": "Truesight",
+      "pt": "Visão Verdadeira",
+      "ocorrenciasSnapshot": 32
+    },
+    {
+      "en": "Darkvision",
+      "pt": "Visão no Escuro",
+      "ocorrenciasSnapshot": 257
+    },
+    {
+      "en": "Unarmed Strike",
+      "pt": "Ataque Desarmado",
+      "ocorrenciasSnapshot": 9
+    },
+    {
+      "en": "Opportunity Attack",
+      "pt": "Ataque de Oportunidade",
+      "ocorrenciasSnapshot": 10
+    },
+    {
+      "en": "Short Rest",
+      "pt": "Descanso Curto",
+      "ocorrenciasSnapshot": 2
+    },
+    {
+      "en": "Long Rest",
+      "pt": "Descanso Longo",
+      "ocorrenciasSnapshot": 81
+    },
+    {
+      "en": "Half Cover",
+      "pt": "Cobertura Média",
+      "ocorrenciasSnapshot": 9
+    },
+    {
+      "en": "Three-Quarters Cover",
+      "pt": "Cobertura de Três Quartos",
+      "ocorrenciasSnapshot": 4
+    },
+    {
+      "en": "Fly Speed",
+      "pt": "Deslocamento de Voo",
+      "ocorrenciasSnapshot": 25
+    },
+    {
+      "en": "Swim Speed",
+      "pt": "Deslocamento de Natação",
+      "ocorrenciasSnapshot": 12
+    },
+    {
+      "en": "Climb Speed",
+      "pt": "Deslocamento de Escalada",
+      "ocorrenciasSnapshot": 7
+    },
+    {
+      "en": "Challenge Rating",
+      "pt": "Nível de Desafio",
+      "ocorrenciasSnapshot": 11
+    },
+    {
+      "en": "D20 Test",
+      "pt": "Teste de d20",
+      "ocorrenciasSnapshot": 6
+    },
+    {
+      "en": "spellcasting ability",
+      "pt": "atributo de conjuração",
+      "ocorrenciasSnapshot": 137
+    },
+    {
+      "en": "ranged spell attack",
+      "pt": "ataque de magia à distância",
+      "ocorrenciasSnapshot": 14
+    },
+    {
+      "en": "melee spell attack",
+      "pt": "ataque de magia corpo a corpo",
+      "ocorrenciasSnapshot": 9
+    },
+    {
+      "en": "Using a Higher-Level Spell Slot",
+      "pt": "Usando um Espaço de Magia de Nível Superior",
+      "ocorrenciasSnapshot": 6
+    },
+    {
+      "en": "Death Saving Throw",
+      "pt": "Teste de Resistência contra Morte",
+      "ocorrenciasSnapshot": 2
+    }
   ],
-  "termosProibidosNoPt": ["saving throw", "spell slot", "advantage", "disadvantage"],
+  "termosProibidosNoPt": [
+    "saving throw",
+    "spell slot",
+    "advantage",
+    "disadvantage"
+  ],
   "naoTraduzir": {
     "arquivo": "nomes-canonicos-EN.json",
     "regra": "Nome presente lá aparece em EN no texto PT-BR (ex.: «Você conjura Fireball…»). `nomePt` só pode existir se estiver na lista com `nomePtAprovado`, ou se o nome não constar da lista."
