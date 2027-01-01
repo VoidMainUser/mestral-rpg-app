@@ -2159,7 +2159,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
      C85  .ses-confirmar ............ confirmação inline SS-02 (sobre .ms-confirmar, sem destrutivo)
      C86  .ses-esqueleto ............ estado A · carregando (esqueleto de 2 linhas)
      C87  .ses-erro ................. estado D · erro de carga (sobre AlertaAuth/.ms-alerta)
-     C88  .ses-espera ............... estado F · 429 «Aguarde N s» (role="status") + .ses-vivo (região viva)
+     C88  .ses-espera ............... estado F · 429 «Aguarde N s» (não-live; a região viva é a .ms-sr do bloco)
    Só amostra: .ses-demo (faixa tracejada que mostra, no print, o texto da região viva).
 
    Copy: ux\28-sessions\02-analysis\03-copy-pt-br.md (literal; não reescrever).
@@ -2204,7 +2204,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
    C81 · LINHA DE SESSÃO — rótulo + metadados (+ nota, se atual) + ação (se outro)
    360: empilhada, botão de largura total. ≥768: 2 colunas (info · botão à direita,
    alinhado ao topo, min-height 56). Estado da linha: atual (selo, sem botão) ·
-   outro (botão) · saindo (botão disabled + aria-busy). Nunca hover-only.
+   outro (botão) · saindo (botão `aria-disabled="true"` + aria-busy, nunca disabled). Nunca hover-only.
    ===================================================================== */
 .ses-linha{
   display: flex; flex-direction: column; gap: var(--esp-3);
@@ -5534,7 +5534,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     id: 'ss01a', n: 'SS-01A', g: 'Sessões · aparelhos · estados', nome: "Sessões / aparelhos — estado A (carregando): esqueleto de 2 linhas + «Carregando onde você está conectado…»",
     role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
     cinco: ["Sua conta · recorte do bloco de sessões", "esqueleto de 2 linhas (role=status, aria-busy, aria-label) + texto visível; sem botão", "região viva presente e vazia · altura ≈ B com 1 outro (salto 1 px)"],
-    why: "Recorte do bloco «Onde você está conectado» dentro de CM-01 (o resto da página de /conta é o desenho de <a href=\"#t-cm01\">CM-01</a> — não há segundo corpo de /conta). Estado <b>A</b> (C86): <code>role=\"status\"</code> + <code>aria-busy=\"true\"</code> + <code>aria-label=\"Carregando onde você está conectado\"</code>, texto visível «Carregando onde você está conectado…», esqueleto de 2 linhas com altura <code>--ses-esqueleto-linha</code> (157 / 122 px) — <b>sem spinner</b>, sem botão e sem nada focável; a região viva já existe e está vazia.",
+    why: "Recorte do bloco «Onde você está conectado» dentro de CM-01 (o resto da página de /conta é o desenho de <a href=\"#t-cm01\">CM-01</a> — não há segundo corpo de /conta). Estado <b>A</b> (C86): <code>role=\"status\"</code> + <code>aria-busy=\"true\"</code> + <code>aria-label=\"Carregando onde você está conectado\"</code>, texto visível «Carregando onde você está conectado…», esqueleto de 2 linhas com altura <code>--ses-esqueleto-linha</code> (134 / 107 px) — <b>sem spinner</b>, sem botão e sem nada focável; a região viva já existe e está vazia.",
     body: function(){ return sesRecorte('ss01a', 'a', "Recorte do bloco «Onde você está conectado» dentro de CM-01 (o resto da página de /conta é o desenho de <a href=\"#t-cm01\">CM-01</a> — não há segundo corpo de /conta). "); }
   });
 

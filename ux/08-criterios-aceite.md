@@ -26,7 +26,7 @@ tela/aba — inclui §2.1.4 Landing `/`, papéis por campanha e onboarding, AC-2
 
 **Proveniência (IB3, 31/12/2026):** o **IB1** (`ux\24-barra-topo-icones`, corrigido em `24d785d` / R14b `9305ae8`) acrescenta **TO-01…TO-33 = AC-311…AC-343** (§2.1.6: barra de topo, ícones, tema global, «< Mesa» e rolagem) e **emenda AC-013/AC-016/AC-017/AC-024** (foco do topo + «< Mesa»; foco sob sub-abas sticky; botão de tema sem `aria-pressed` × segmented com `aria-pressed`; tema em Ajuda **e** em todos os cabeçalhos — a cláusula «nenhum botão de tema no cabeçalho» está superada pela decisão do dono de 31/12/2026, ADR-0009 §5); AC-043/AC-281 anotados (`aria-label="Configurações da campanha"` no ⚙). **Total: 343 ACs** (310 anteriores + 33); roteiro **P-78…P-81**. Artefatos: `ux\04…07`, DS `C66–C70`, IA `ux\03`.
 
-**Proveniência (SES3, 2027-01-01):** o **SES1** (`ux\28-sessions`, `c7b4c21`; ajustes do R-SES1 `6db960c`) e o **SES2** (`ux\29-sessions-ui`, `79fd17a`) acrescentam **SES-01…SES-48 = AC-344…AC-391** (§2.1.7: o bloco «Onde você está conectado» em `/conta`, a confirmação inline SS-02 e o fluxo da sessão revogada) — **40 P0 · 8 P1** — e **emendam MC-56** (sai «não existe gerenciar sessões/aparelhos, sair de todos os aparelhos»). **Total: 391 ACs** (343 anteriores + 48); roteiro **P-82**. Artefatos: `ux\04…07` (SS-01·SS-02 + 14 telas de mockup + `#/conta` do protótipo), DS `C79–C88` + 8 tokens `--ses-*` (§2.20), IA `ux\03` §3.7/§3.8/§8.1/§8.7/§10.1/§11/§12.
+**Proveniência (SES3, 2027-01-01):** o **SES1** (`ux\28-sessions`, `c7b4c21`; ajustes do R-SES1 `6db960c` → FIX-SES1 `56870ed`) e o **SES2** (`ux\29-sessions-ui`, `79fd17a`) acrescentam **SES-01…SES-48 = AC-344…AC-391** (§2.1.7: o bloco «Onde você está conectado» em `/conta`, a confirmação inline SS-02 e o fluxo da sessão revogada) — **40 P0 · 8 P1** — e **emendam MC-56** (sai «não existe gerenciar sessões/aparelhos, sair de todos os aparelhos»). **Total: 452 ACs** (343 anteriores + 48 sessões + 61 do §2.1.8 push); roteiro **P-82**. Artefatos: `ux\04…07` (SS-01·SS-02 + 14 telas de mockup + `#/conta` do protótipo), DS `C79–C88` + 8 tokens `--ses-*` (§2.20), IA `ux\03` §3.7/§3.8/§8.1/§8.7/§10.1/§11/§12.
 
 **IDs e prioridades.** Cada critério tem um ID sequencial único (`AC-001`…). Prioridade:
 
@@ -631,7 +631,7 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 
 ## 2.1.7 Sessões ativas em «Sua conta» (aparelhos conectados) — AC-344…AC-391
 
-> **Origem e semântica.** Derivados um-a-um dos **SES-01…SES-48** de `ux\28-sessions\02-analysis\06-criterios-aceite-ses.md` (SES1, `c7b4c21`; ajustes do R-SES1 em `6db960c`), com a **forma** de `ux\29-sessions-ui\` (SES2: **C79–C88** — bloco, lista, linha de sessão, selo «Este aparelho», botão por linha, ação em massa + vazio C + nota, confirmação inline SS-02, esqueleto, erro de carga e 429 + região viva; **8 tokens** `--ses-*` sem hex novo), os artefatos `ux\04…07` (wireframes **SS-01/SS-02**, mockups **14 telas SS-01\*/SS-02\*** = 28 quadros, protótipo `#/conta` com o fluxo real) e a IA `ux\03`. **AC-344 = SES-01** … **AC-391 = SES-48** (um por SES, na ordem). **Total: 48 critérios — 40 P0 e 8 P1** (P1 = AC-349 SES-06 · AC-364 SES-21 · AC-373 SES-30 · AC-375 SES-32 · AC-381 SES-38 · AC-385 SES-42 · AC-390 SES-47 · AC-391 SES-48).
+> **Origem e semântica.** Derivados um-a-um dos **SES-01…SES-48** de `ux\28-sessions\02-analysis\06-criterios-aceite-ses.md` (SES1, `c7b4c21`; ajustes do R-SES1 em `6db960c` → FIX-SES1 `56870ed`), com a **forma** de `ux\29-sessions-ui\` (SES2: **C79–C88** — bloco, lista, linha de sessão, selo «Este aparelho», botão por linha, ação em massa + vazio C + nota, confirmação inline SS-02, esqueleto, erro de carga e 429 + região viva; **8 tokens** `--ses-*` sem hex novo), os artefatos `ux\04…07` (wireframes **SS-01/SS-02**, mockups **14 telas SS-01\*/SS-02\*** = 28 quadros, protótipo `#/conta` com o fluxo real) e a IA `ux\03`. **AC-344 = SES-01** … **AC-391 = SES-48** (um por SES, na ordem). **Total: 48 critérios — 40 P0 e 8 P1** (P1 = AC-349 SES-06 · AC-364 SES-21 · AC-373 SES-30 · AC-375 SES-32 · AC-381 SES-38 · AC-385 SES-42 · AC-390 SES-47 · AC-391 SES-48).
 
 > **Telas (SS) de `ux\28`/`ux\29`:** SS-01 A carregando · B lista · C só este aparelho · D erro de carga (offline · 5xx) · E saindo/removida · F 429 · G/401 (fluxo global) · H já não estava · I borda (6 aparelhos) · SS-02 A 1 outro · B 2+ · C ocupando · D erro com o grupo aberto · **SS-03 = reuso de CM-05** (`/entrar?motivo=sessao&voltar=%2Fconta`), sem peça nova. **Onde vive:** um bloco `<section>` em `/conta` **entre «Notificações» (PU1) e «Sair»** — ou entre «Senha» e «Sair» enquanto o PU1 não estiver no código — **sem rota, aba ou modal novos**. Amostras 1:1 e 82 prints em `ux\29-sessions-ui\telas\` e `…\03-dossiers\prints\`; telas dos artefatos: `ux\04-wireframes\index.html#ss01/#ss02`, `ux\06-mockups\index.html#t-ss01…/#t-ss02c`, protótipo `ux\07-prototipo\index.html#/conta` (+ Demo → «Sessões / aparelhos» e Roteiro, parada 21).
 
@@ -707,7 +707,7 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 - **AC-390 — Zoom 200% com 5+ sessões: sem sobreposição e sem scroll interno.** *Tel.:* SS-01 (`SES-47`). Método: visual. Esperado: Zoom de texto a 200% e 5+ sessões: linhas e botões quebram sem sobreposição; a lista cresce com a página (sem `max-height`/scroll interno); botão em massa e `TX-03` continuam depois de todas as linhas. **P1** (SES-47)
 - **AC-391 — Política de Privacidade ganha o parágrafo do UA da sessão; Ajuda → Conta não muda.** *Tel.:* Legais/`/conta` (`SES-48`). Método: dev. Esperado: Política de Privacidade (`/privacidade`) ganha o parágrafo de `08-privacidade-lgpd…` §5 (navegador/modelo aproximado da sessão, finalidade de segurança, retenção pela validade da sessão, sem IP) e a tela não promete nada além disso; «Ajuda → Conta» não muda. **P1** (SES-48)
 
-**Total de Sessões ativas em «Sua conta»: 48 critérios — 40 P0 e 8 P1** (AC-344…AC-391 = SES-01…SES-48). *Amarração:* P0 = AC-343, 344, 345, 346, 347, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 364, 365, 366, 367, 368, 369, 370, 371, 373, 375, 376, 377, 378, 379, 381, 382, 383, 385, 386, 387, 388; P1 = AC-348, 363, 372, 374, 380, 384, 389, 390. **Substituição declarada:** o **MC-56** de `ux\21\02-analysis\06-criterios-aceite-mc.md` perde a menção «não existe gerenciar sessões/aparelhos, sair de todos os aparelhos» — o bloco passa a existir; o resto de MC-56 continua e nenhum MC-01…MC-55/57/58 é reaberto. **P1 com `[NV]`:** AC-373 (WS 4401 real), AC-375 (logout real), AC-390 (zoom 200%), AC-391 (Política publicada) — declarar `[NV]` no relatório enquanto não houver app/backend/deploy. Rastreio: `ux\28-sessions\02-analysis\06-criterios-aceite-ses.md` → `ux\29-sessions-ui\02-analysis\03-telas-e-estados.md` / `06-handoff-ses3-ses5.md` → `ux\08` (§2.1.7).
+**Total de Sessões ativas em «Sua conta»: 48 critérios — 40 P0 e 8 P1** (AC-344…AC-391 = SES-01…SES-48). *Amarração (derivada do corpo):* P0 = AC-344, 345, 346, 347, 348, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 365, 366, 367, 368, 369, 370, 371, 372, 374, 376, 377, 378, 379, 380, 382, 383, 384, 386, 387, 388, 389; P1 = AC-349, 364, 373, 375, 381, 385, 390, 391. **Substituição declarada:** o **MC-56** de `ux\21\02-analysis\06-criterios-aceite-mc.md` perde a menção «não existe gerenciar sessões/aparelhos, sair de todos os aparelhos» — o bloco passa a existir; o resto de MC-56 continua e nenhum MC-01…MC-55/57/58 é reaberto. **P1 com `[NV]`:** AC-373 (WS 4401 real), AC-375 (logout real), AC-390 (zoom 200%), AC-391 (Política publicada) — declarar `[NV]` no relatório enquanto não houver app/backend/deploy. Rastreio: `ux\28-sessions\02-analysis\06-criterios-aceite-ses.md` → `ux\29-sessions-ui\02-analysis\03-telas-e-estados.md` / `06-handoff-ses3-ses5.md` → `ux\08` (§2.1.7).
 
 ## 2.1.8 Notificações push (Web Push) — AC-392…AC-452
 
@@ -1066,7 +1066,7 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 
 ## 3.15 Matriz AC ↔ tela (wireframe · mockup · rota do protótipo)
 
-> **Consolidação do passe X (2026-12-30) + IB3 (2026-12-31).** O `*Tel.:*` de cada critério é a fonte; esta tabela concentra, por bloco, **onde a tela está desenhada** nos três artefatos (ids do `ux\04`/`ux\06` e hash do `ux\07`), para o U5/U6 achar o desenho e o critério do mesmo assunto sem varrer 391 linhas. Contagens: **391 ACs** (`AC-001`…`AC-105` originais + `AC-106` splash + `AC-107`…`AC-142` Auth v2 + `AC-143`…`AC-178` exclusão + `AC-179`…`AC-212` convite por e-mail + `AC-213`…`AC-252` landing e papéis + `AC-253`…`AC-310` Sua conta, Membros, sessão e OG + `AC-311`…`AC-343` barra de topo, tema global e «< Mesa» + `AC-344`…`AC-391` sessões ativas em «Sua conta»). Rotas do protótipo: **49 rotas + 404** (ver `ux\07-prototipo\README.md` §Índice de telas e rotas).
+> **Consolidação do passe X (2026-12-30) + IB3 (2026-12-31).** O `*Tel.:*` de cada critério é a fonte; esta tabela concentra, por bloco, **onde a tela está desenhada** nos três artefatos (ids do `ux\04`/`ux\06` e hash do `ux\07`), para o U5/U6 achar o desenho e o critério do mesmo assunto sem varrer 452 linhas. Contagens: **452 ACs** (`AC-001`…`AC-105` originais + `AC-106` splash + `AC-107`…`AC-142` Auth v2 + `AC-143`…`AC-178` exclusão + `AC-179`…`AC-212` convite por e-mail + `AC-213`…`AC-252` landing e papéis + `AC-253`…`AC-310` Sua conta, Membros, sessão e OG + `AC-311`…`AC-343` barra de topo, tema global e «< Mesa» + `AC-344`…`AC-391` sessões ativas em «Sua conta» + `AC-392`…`AC-452` notificações push (§2.1.8, 61)). Rotas do protótipo: **49 rotas + 404** (ver `ux\07-prototipo\README.md` §Índice de telas e rotas).
 
 | Bloco | ACs | n | Telas (wireframe · mockup) | Protótipo (`#/…`) |
 |---|---|---|---|---|
@@ -1158,7 +1158,7 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 |---|---|---|---|---|---|---|
 | AC-001 | 360 sem overflow horizontal | P-04 | OK\|FALHA\|NÃO VERIFICÁVEL | scrollWidth=… innerWidth=… (rotas reprovadas: …) | evidencia\screenshots\360x800\AC-001-lista-rotas.png | |
 | AC-002 | Overlays em 360 | P-04, P-56 | … | … | … | |
-| … (AC-003 … AC-391, todos) … | | | | | | |
+| … (AC-003 … AC-452, todos) … | | | | | | |
 | AC-024…034 (tema) | … | P-58–P-62 | … | MED-TEMA: localStorage.mestral.tema=…; data-tema=…; flash: <sim/não>; contraste mín escuro=… claro=… | AC-029-tema-claro-mesa.png (+ ficha, combate) | |
 
 ## Falhas (detalhe reproduzível)
@@ -1186,8 +1186,8 @@ que os critérios abaixo nasçam realistas e para o A9 não redescobrir o mapa:
 
 | Viewport | OK | FALHA | NÃO VERIFICÁVEL | Total ACs |
 |---|---|---|---|---|
-| 1280×720 | … | … | … | 391 |
-| 360×800  | … | … | … | 391 |
+| 1280×720 | … | … | … | 452 |
+| 360×800  | … | … | … | 452 |
 
 ## Falhas consolidadas (AC · tela · esperado → obtido · print)
 …(lista; repetir o path do screenshot de cada falha)

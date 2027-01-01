@@ -3409,8 +3409,8 @@ var UI = {          // estado efêmero da interface (não persiste)
   /* sessões / aparelhos em Sua conta (SES2/SES3) — estado efêmero */
   sesCarga: 'ok',          // ok | carregando | offline | 5xx (estado da lista, GET /api/auth/sessions)
   sesErroAcao: '',         // '' | 429 | 5xx | 409 — erro simulado da PRÓXIMA revogação
-  sesSaindoId: '',         // id da linha com «Saindo…» (aria-disabled + aria-busy)
-  sesRevogandoOutros: false,
+  sesSaindoId: '',         // id da linha com «Saindo…» (aria-disabled + aria-busy) durante a chamada simulada
+  sesRevogandoOutros: false, // true entre «Saindo…» e o fim da chamada em massa simulada
   sesConfirmar: false,     // SS-02 aberto (substitui o botão em massa)
   sesAlerta: null,         // { tipo, titulo, texto, retry } — erro inline do bloco
   sesEspera: 0,            // segundos restantes do 429 (contagem NÃO-live)
@@ -3418,6 +3418,7 @@ var UI = {          // estado efêmero da interface (não persiste)
 };
 
 var SES_TIMER = null;
+var SES_SAIR_TIMER = null;
 function agoraISO() { return new Date().toISOString(); }
 function agoraMaisHoras(h) { return new Date(Date.now() + h * 3600 * 1000).toISOString(); }
 function agoraMenosHoras(h) { return new Date(Date.now() - h * 3600 * 1000).toISOString(); }
@@ -3580,6 +3581,7 @@ function reiniciarDemo() {
   UI.demoEstado = 'normal'; UI.feedMostrar = 12; UI.novaVersao = false; UI.tema = S.db.tema;
   UI.sesCarga = 'ok'; UI.sesErroAcao = ''; UI.sesSaindoId = ''; UI.sesRevogandoOutros = false; UI.sesConfirmar = false; UI.sesAlerta = null; UI.sesEspera = 0; UI.sesAnuncio = '';
   if (SES_TIMER) { clearInterval(SES_TIMER); SES_TIMER = null; }
+  if (SES_SAIR_TIMER) { clearTimeout(SES_SAIR_TIMER); SES_SAIR_TIMER = null; }
   aplicarTema();
 }
 function reiniciarPrimeiroUso() {
@@ -4534,7 +4536,7 @@ var ROTEIRO = [
   { n: 20, t: 'Sessão expirada: aviso em /entrar?motivo=sessao (CM-05)', d: 'O aviso único «Sua sessão expirou.» (role=status) abaixo do h1, com linhas de voltar e de 2 itens perdidos; o motivo some da URL depois de anunciar (F5 não repete) e o login volta para a rota de origem. Offline, 5xx, 403, 404, 429 e senha errada não disparam o aviso.', acao: 'rot-sessao' },
   { n: 21, t: 'Sessões ativas em Sua conta: sair deste aparelho e dos outros (SES2/SES3)', d: 'Em #/conta, bloco «Onde você está conectado» entre «Senha» e «Sair»: a linha atual tem «Este aparelho» e a nota «Para sair aqui, use Sair logo abaixo.»; cada outro aparelho tem [Sair deste aparelho] (secundário 48). Toque em um: a linha some, a região viva (role=status) anuncia «Você saiu de …» e o foco vai ao próximo botão (ou ao h2). [Sair dos outros aparelhos (2)] abre a confirmação inline SS-02 ([Cancelar] focado, Esc devolve o foco); confirmar deixa «Você só está conectado neste aparelho.» + anúncio. Em «Demo → Sessões / aparelhos»: carregando (A), erro de carga offline/5xx (D), 6 aparelhos (I) e erro simulado da revogação (429 com contagem não-live, 5xx, 409).', acao: 'rot-sessoes' }
 ,
-  { n: 21, t: 'Notificações push: negar → estado e caminho; ativar → preferências; alternar toggles', d: 'Em Sua conta → Notificações (ou no Demo → Notificações push): com «prompt: negar», toque em [Ativar avisos] no banner de Combate (PM-2) → o banner vira o estado bloqueado inline (role=alert) com [Como desbloquear] e [Entendi]; «Já desbloqueei, verificar» relê a permissão. Com «prompt: permitir», ativar leva o bloco a B e grava só o tipo do momento. Em B, alterne os 3 tipos (feedback ««É sua vez» ligado.») e use [Desativar nos outros aparelhos]. O bloco vive entre «Senha» e «Sair», sem becos: todos os controles têm ação.', acao: 'rot-push' },
+  { n: 22, t: 'Notificações push: negar → estado e caminho; ativar → preferências; alternar toggles', d: 'Em Sua conta → Notificações (ou no Demo → Notificações push): com «prompt: negar», toque em [Ativar avisos] no banner de Combate (PM-2) → o banner vira o estado bloqueado inline (role=alert) com [Como desbloquear] e [Entendi]; «Já desbloqueei, verificar» relê a permissão. Com «prompt: permitir», ativar leva o bloco a B e grava só o tipo do momento. Em B, alterne os 3 tipos (feedback ««É sua vez» ligado.») e use [Desativar nos outros aparelhos]. O bloco vive entre «Senha» e «Sair», sem becos: todos os controles têm ação.', acao: 'rot-push' },
 ];
 
 function abrirDemoDialog() {
@@ -8077,10 +8079,11 @@ function sesListaHTML() {
   }
   outros.forEach(function (x) {
     var saindo = UI.sesSaindoId === x.id;
+    var bloqLinha = saindo || UI.sesEspera > 0;
     li += '<li class="ses-linha' + (saindo ? ' ses-linha--saindo' : '') + '"><div class="ses-linha__info"><div class="ses-linha__topo"><span class="ses-linha__rotulo">' + esc(x.rotulo) + '</span></div>' +
       '<p class="ses-linha__meta">Último uso ' + sesTimeHTML(x.ultimoUsoEm, sesRotuloUso(x.ultimoUsoEm)) + ' · Entrou em ' + sesTimeHTML(x.entrouEm, sesRotuloEntrou(x.entrouEm)) + '</p></div>' +
       '<div class="ses-linha__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-acao" data-act="ses-sair" data-id="' + esc(x.id) + '" aria-label="Sair deste aparelho — ' + esc(x.rotulo) + '"' +
-      (saindo ? ' aria-disabled="true" aria-busy="true"' : '') + '>' + (saindo ? 'Saindo…' : 'Sair deste aparelho') + '</button></div></li>';
+      (bloqLinha ? ' aria-disabled="true" aria-busy="true"' : '') + '>' + (saindo ? 'Saindo…' : 'Sair deste aparelho') + '</button></div></li>';
   });
   var html = '<ul class="ses-lista" aria-label="Aparelhos conectados">' + li + '</ul>';
   var nota = '<div class="ses-notas"><p class="ap-note ses-em-massa__nota">O aparelho onde você está agora só sai pelo botão <b>Sair</b>, logo abaixo.</p>' +
@@ -10111,14 +10114,14 @@ H['ses-confirmar'] = function () {
   render();
 };
 H['ses-cancelar'] = function () {
-  if (UI.sesRevogandoOutros) return;
+  if (sesOcupado()) return;
   UI.sesConfirmar = false; UI.sesAlerta = null;
   UI.focoAposRender = '[data-act="ses-confirmar"]';
   render();
 };
 H['ses-sair'] = function (el) {
   var id = el && el.dataset ? el.dataset.id : '';
-  if (sesOcupado()) return;
+  if (sesOcupado() || UI.sesEspera > 0) return;
   var s = sessoesDe().filter(function (x) { return x.id === id; })[0];
   if (!s || s.atual) return;
   UI.sesAnuncio = ''; UI.sesAlerta = null;
@@ -10130,19 +10133,28 @@ H['ses-sair'] = function (el) {
   if (erro === '409') { UI.sesErroAcao = ''; UI.sesAlerta = { titulo: 'Esse é o aparelho onde você está', texto: 'Para sair aqui, use Sair.' }; UI.focoAposRender = '#conta-sessoes .ms-alerta'; render(); return; }
   if (erro === '5xx') { UI.sesErroAcao = ''; UI.sesAlerta = { titulo: 'Não consegui desconectar o aparelho', texto: 'Nada mudou. Tente de novo.', retry: { tipo: 'linha', id: id } }; UI.focoAposRender = '#conta-sessoes .ms-alerta'; render(); return; }
   if (erro === '429') { UI.sesErroAcao = ''; sesIniciarEspera(27, { tipo: 'linha', id: id }); return; }
-  /* 204 (ou 404 = já não estava): a linha some, a região viva anuncia e o foco vai ao próximo botão (ou ao h2) */
-  var restantes = sessoesDe().filter(function (x) { return x.id !== id; });
-  S.db.sessoes = restantes; salvar();
-  var texto = s.rotulo ? ('Você saiu de ' + s.rotulo + '. Esse aparelho vai precisar entrar de novo.')
-    : 'Você saiu do aparelho que não sabemos qual. Ele vai precisar entrar de novo.';
-  var prox = restantes.filter(function (x) { return !x.atual; })[0];
-  UI.focoAposRender = prox ? '[data-act="ses-sair"][data-id="' + prox.id + '"]' : '#conta-sessoes-t';
-  UI.sesAnuncio = '';
+  /* 204 (ou 404 = já não estava) em 2 tempos: a linha vira «Saindo…» (aria-disabled + aria-busy)
+     durante a chamada simulada e, ao concluir, some; a região viva anuncia e o foco vai ao
+     próximo botão (ou ao h2). Guarda: sesOcupado() e UI.sesEspera > 0 (429). */
+  UI.sesSaindoId = id;
+  UI.focoAposRender = '[data-act="ses-sair"][data-id="' + id + '"]';
   render();
-  sesPublicarAnuncio(texto);
+  SES_SAIR_TIMER = setTimeout(function () {
+    SES_SAIR_TIMER = null;
+    UI.sesSaindoId = '';
+    var restantes = sessoesDe().filter(function (x) { return x.id !== id; });
+    S.db.sessoes = restantes; salvar();
+    var texto = s.rotulo ? ('Você saiu de ' + s.rotulo + '. Esse aparelho vai precisar entrar de novo.')
+      : 'Você saiu do aparelho que não sabemos qual. Ele vai precisar entrar de novo.';
+    var prox = restantes.filter(function (x) { return !x.atual; })[0];
+    UI.focoAposRender = prox ? '[data-act="ses-sair"][data-id="' + prox.id + '"]' : '#conta-sessoes-t';
+    UI.sesAnuncio = '';
+    render();
+    sesPublicarAnuncio(texto);
+  }, 700);
 };
 H['ses-sair-outros'] = function () {
-  if (UI.sesRevogandoOutros || UI.sesEspera > 0) return;
+  if (sesOcupado() || UI.sesEspera > 0) return;
   if (!online()) {
     UI.sesAlerta = { tipo: 'aviso', titulo: 'Sem conexão', texto: 'Nada mudou — os aparelhos continuam conectados.', retry: { tipo: 'outros' } };
     UI.focoAposRender = '#conta-sessoes .ms-alerta'; render(); return;
@@ -10150,16 +10162,26 @@ H['ses-sair-outros'] = function () {
   var erro = UI.sesErroAcao || '';
   if (erro === '5xx') { UI.sesErroAcao = ''; UI.sesAlerta = { titulo: 'Não consegui desconectar os aparelhos', texto: 'Nada mudou — eles continuam conectados. Tente de novo.', retry: { tipo: 'outros' } }; UI.focoAposRender = '#conta-sessoes .ms-alerta'; render(); return; }
   if (erro === '429') { UI.sesErroAcao = ''; sesIniciarEspera(27, { tipo: 'outros' }); return; }
-  var antes = sesOutros().length;
-  S.db.sessoes = sessoesDe().filter(function (x) { return x.atual; }); salvar();
-  UI.sesConfirmar = false; UI.sesAlerta = null;
-  var texto = antes === 0 ? 'Não havia outros aparelhos conectados.'
-    : (antes === 1 ? 'Você saiu do outro aparelho. Esse aparelho vai precisar entrar de novo.'
-      : 'Você saiu dos ' + antes + ' outros aparelhos. Eles vão precisar entrar de novo.');
-  UI.focoAposRender = '#conta-sessoes-t';
-  UI.sesAnuncio = '';
+  /* 200 em 2 tempos: os dois botões vão a «Saindo…» (aria-disabled + aria-busy) e, ao concluir,
+     a lista vira C + anúncio na região viva + foco no h2. */
+  UI.sesAlerta = null;
+  UI.sesRevogandoOutros = true;
+  UI.focoAposRender = '[data-act="ses-sair-outros"]';
   render();
-  sesPublicarAnuncio(texto);
+  SES_SAIR_TIMER = setTimeout(function () {
+    SES_SAIR_TIMER = null;
+    UI.sesRevogandoOutros = false;
+    var antes = sesOutros().length;
+    S.db.sessoes = sessoesDe().filter(function (x) { return x.atual; }); salvar();
+    UI.sesConfirmar = false; UI.sesAlerta = null;
+    var texto = antes === 0 ? 'Não havia outros aparelhos conectados.'
+      : (antes === 1 ? 'Você saiu do outro aparelho. Esse aparelho vai precisar entrar de novo.'
+        : 'Você saiu dos ' + antes + ' outros aparelhos. Eles vão precisar entrar de novo.');
+    UI.focoAposRender = '#conta-sessoes-t';
+    UI.sesAnuncio = '';
+    render();
+    sesPublicarAnuncio(texto);
+  }, 700);
 };
 H['ses-retentar'] = function () {
   var r = UI.sesAlerta && UI.sesAlerta.retry;

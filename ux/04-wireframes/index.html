@@ -5635,7 +5635,6 @@ S({
     '<div class="card card--wash" style="border-color:#1b1b1b;gap:6px"><div class="t11 mut2 b7">A · 1 OUTRO APARELHO — «SAIR DO APARELHO»</div>' +
       '<div class="note" role="group" aria-label="Confirmar saída dos outros aparelhos" style="border-style:solid;border-color:#1b1b1b"><b class="t15">Sair dos outros aparelhos?</b>' +
       '<p class="t14" style="margin:2px 0">Você continua conectado neste aparelho. O outro aparelho (Chrome · Windows) vai precisar entrar de novo.</p>' +
-      '<p class="t12 mut">Se algum deles tiver coisa ainda não enviada na mesa, isso se perde.</p>' +
       '<div class="r" style="gap:8px;flex-wrap:wrap;margin-top:4px"><span class="b b--s b--48">Cancelar</span><span class="b b--s b--48">Sair do aparelho</span></div></div>' +
       '<div class="t12 mut2">role=group «Confirmar saída dos outros aparelhos» (aria-describedby no corpo) · foco inicial em [Cancelar] (autofocus) · confirmar NÃO é destrutivo · Esc fecha e devolve o foco ao gatilho</div></div>' +
     '<div class="card card--wash" style="border-color:#1b1b1b;gap:6px"><div class="t11 mut2 b7">B · 2+ OUTROS — «SAIR DOS OUTROS APARELHOS (2)»</div>' +
@@ -5646,6 +5645,8 @@ S({
       '<div class="t12 mut2">1 outro usa o singular «O outro aparelho (…)» e «Sair do aparelho»; 2+ usa «Os N outros aparelhos» e «Sair dos outros aparelhos (N)» · 360 empilha os 2 botões (302×48) · 1280 lado a lado (262×48)</div></div>' +
     '<div class="card card--wash" style="border-color:#1b1b1b;gap:6px"><div class="t11 mut2 b7">C · CONFIRMANDO — «SAINDO…»</div>' +
       '<div class="note" role="group" aria-label="Confirmar saída dos outros aparelhos" style="border-style:solid;border-color:#1b1b1b"><b class="t15">Sair dos outros aparelhos?</b>' +
+      '<p class="t14" style="margin:2px 0">Você continua conectado neste aparelho. Os 2 outros aparelhos vão precisar entrar de novo.</p>' +
+      '<p class="t12 mut">Se algum deles tiver coisa ainda não enviada na mesa, isso se perde.</p>' +
       '<div class="r" style="gap:8px;flex-wrap:wrap;margin-top:4px"><span class="b b--s b--48" aria-disabled="true" aria-busy="true">Cancelar</span><span class="b b--s b--48" aria-disabled="true" aria-busy="true">Saindo…</span></div></div>' +
       '<div class="t12 mut2">os dois botões com aria-disabled + aria-busy (nunca disabled) · guarda no clique · a região viva anuncia ao terminar</div></div>' +
     wfAlerta('Não consegui desconectar os aparelhos', 'Nada mudou — eles continuam conectados. Tente de novo.', '<div class="t12 mut2" style="margin-top:4px">D · 5xx · o alerta fica ACIMA do grupo e o grupo continua aberto para retentar · [Cancelar] segue disponível</div>') +
