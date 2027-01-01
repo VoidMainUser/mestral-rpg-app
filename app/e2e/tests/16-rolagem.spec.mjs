@@ -21,7 +21,8 @@
 // AJ-2 · OCLUSÃO (complemento do IB5): depois de rolar até o fim, cada controle
 // que está inteiramente dentro da área visível do scroller precisa ser o
 // elemento no seu centro (`elementFromPoint` = ele ou descendente) — nada de
-// fixo/sticky/overlay por cima; e o último focável do DOM precisa estar visível.
+// fixo/sticky/overlay por cima; e o último focável do scroller que rolou (o mais
+// ao pé do DOM, sem o filtro da área) precisa caber na área visível (FIX-AJ2/REV27-03).
 // O resultado vai em `oclusao: { verificados, falhas[], ultimoFocavel }` de cada
 // linha do jsonl. Há também um teste com o teclado virtual emulado pela
 // `visualViewport` (AC-010/TO-30): `--vvh` (`app.css:15`) tem de seguir a área
@@ -187,7 +188,13 @@ function medirNoNavegador() {
         })
       }
     }
-    const ult = doFim[0]
+    /* FIX-AJ2/REV27-03: `ultimoFocavel` não pode sair de `doFim` — `doFim` já
+       foi filtrado por `dentro`, então a checagem de `dentro` seria sempre true
+       (ramo inalcançável). Pega o controle mais ao pé do DOM **dentro do
+       scroller que rolou** (sem o filtro `dentro`) e exige que ele caiba na área
+       visível depois de rolar até o fim: scroller que para antes do fim reprova. */
+    const doScroller = focaveis.filter((el) => scEl.contains(el))
+    const ult = doScroller.slice().sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0]
     if (ult) {
       const r = ult.getBoundingClientRect()
       oclusao.ultimoFocavel = {
@@ -640,14 +647,25 @@ test.describe('IB5 · rolagem das telas (48 padrões renderizáveis + 2 redirect
     ]
     const medir = (limite) => {
       const main = document.querySelector('main#conteudo') || document.querySelector('main')
-      const s = [...document.querySelectorAll('*')].find((el) => {
+      /* FIX-AJ2/REV27-04: mesmo critério do sweep (`medirNoNavegador`): o
+         scroller é o de MAIOR intervalo de rolagem (antes: o 1º do DOM, `.find`)
+         e o «último controle» é o MAIS AO PÉ por `bottom` (antes:
+         `foco[foco.length - 1]`, o último do DOM — na Mesa podia ser um
+         controle acima do feed). Na Mesa o mais ao pé é o do compositor, que é
+         o que o polegar alcança depois de rolar o feed até o fim. */
+      const s = [...document.querySelectorAll('*')].filter((el) => {
         const st = getComputedStyle(el)
         return /(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 1 && el.clientHeight > 80
-      })
+      }).sort((a, b) => (b.scrollHeight - b.clientHeight) - (a.scrollHeight - a.clientHeight))[0] || null
       if (s) s.scrollTop = s.scrollHeight
-      const visivel = (el) => { const r = el.getBoundingClientRect(); const st = getComputedStyle(el); return r.width > 1 && r.height > 1 && st.visibility !== 'hidden' && st.display !== 'none' }
+      const visivel = (el) => {
+        if (el.closest('.ms-sr, .sr, .ms-sprite, [hidden]')) return false
+        if (typeof el.checkVisibility === 'function' && !el.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true })) return false
+        const r = el.getBoundingClientRect(); const st = getComputedStyle(el)
+        return r.width > 1 && r.height > 1 && st.visibility !== 'hidden' && st.display !== 'none'
+      }
       const foco = [...(main || document).querySelectorAll('a[href],button,input,select,textarea,summary')].filter((el) => visivel(el) && !el.disabled && el.getAttribute('tabindex') !== '-1')
-      const ult = foco[foco.length - 1]
+      const ult = foco.slice().sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0] || null
       let ultimo = null
       if (ult) {
         const r = ult.getBoundingClientRect()
@@ -656,7 +674,7 @@ test.describe('IB5 · rolagem das telas (48 padrões renderizáveis + 2 redirect
         const hit = cy >= 0 && cy < innerHeight ? document.elementFromPoint(cx, cy) : null
         ultimo = { txt: (ult.getAttribute('aria-label') || ult.textContent || ult.name || ult.tagName).trim().slice(0, 36), top: Math.round(r.top), bottom: Math.round(r.bottom), acima: r.top >= 0 && r.bottom <= Math.min(innerHeight, limite), hitOk: !!(hit && (hit === ult || ult.contains(hit) || hit.contains(ult))) }
       }
-      return { vvh: document.documentElement.style.getPropertyValue('--vvh').trim(), bodyH: Math.round(document.body.getBoundingClientRect().height), ultimo, scroller: s ? (s.className || s.tagName).toString().slice(0, 30) : null }
+      return { vvh: document.documentElement.style.getPropertyValue('--vvh').trim(), bodyH: Math.round(document.body.getBoundingClientRect().height), ultimo, scroller: s ? (s.id || s.className || s.tagName).toString().slice(0, 30) : null }
     }
     for (const tema of ['escuro', 'claro']) {
       for (const [rota, cookie] of rotas) {
@@ -686,6 +704,100 @@ test.describe('IB5 · rolagem das telas (48 padrões renderizáveis + 2 redirect
         console.log('AJ2TECLADO ' + JSON.stringify({ p: testInfo.project.name, tema, rota, base, com, fechou }))
         await ctx.close()
       }
+    }
+  })
+
+  /* FIX-AJ2/REV27-01 · DIÁLOGO EM FOLHA + TECLADO — o `<dialog>` modal é
+     `position:fixed` na TOP LAYER e o UA o posiciona contra a viewport de
+     LAYOUT (`100dvh`), que não encolhe com o teclado virtual: `--vvh` limitava
+     a altura mas não subia a caixa. Medido antes do fix (360×800, folha «Dado»
+     da Mesa, teclado 496): diálogo 364–800, campo 466–514 e [Cancelar]/[Usar]
+     735–783 — atrás do teclado. Com `bottom: calc(100dvh - var(--vvh))` +
+     `max-height`/`88dvh→var(--vvh)` (app.css) o diálogo segue a área visível. */
+  test('FIX-AJ2 · diálogo em folha (Mesa «Dado») respeita --vvh: campo e ações acima do teclado', async ({ browser, state }, testInfo) => {
+    test.setTimeout(180_000)
+    const vp = testInfo.project.use.viewport
+    const mobile = testInfo.project.name.startsWith('mobile')
+    const limite = alturaComTeclado(vp.height)
+    const medir = (lim) => {
+      const dlg = document.querySelector('dialog.ms-dialogo[open]')
+      if (!dlg) return { erro: 'diálogo não está aberto' }
+      const retangulo = (el) => {
+        const r = el.getBoundingClientRect()
+        const cx = Math.round(r.left + r.width / 2)
+        const cy = Math.round(r.top + r.height / 2)
+        const alvo = cx >= 0 && cx < innerWidth && cy >= 0 && cy < innerHeight ? document.elementFromPoint(cx, cy) : null
+        return {
+          txt: (el.getAttribute('aria-label') || el.textContent || el.name || el.tagName).trim().slice(0, 30),
+          top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height),
+          acima: r.top >= -1 && r.bottom <= lim,
+          hitOk: !!(alvo && (alvo === el || el.contains(alvo) || alvo.contains(el))),
+          coberto: alvo ? (alvo.tagName.toLowerCase() + '.' + String(alvo.className || '').split(' ')[0]) : null,
+        }
+      }
+      const campo = dlg.querySelector('input[name="expr"]')
+      const acoes = [...dlg.querySelectorAll('.ms-dialogo__acoes .ms-btn')]
+      const cs = getComputedStyle(dlg)
+      return {
+        vvh: document.documentElement.style.getPropertyValue('--vvh').trim(),
+        bodyH: Math.round(document.body.getBoundingClientRect().height),
+        innerH: innerHeight,
+        folha: dlg.classList.contains('ms-dialogo--folha'),
+        pos: cs.position, bottomCss: cs.bottom,
+        dialogo: retangulo(dlg),
+        campo: campo ? retangulo(campo) : null,
+        acoes: acoes.map(retangulo),
+      }
+    }
+
+    for (const tema of ['escuro', 'claro']) {
+      const ctx = await browser.newContext({ baseURL: state.baseURL, serviceWorkers: 'block', viewport: vp, isMobile: mobile, hasTouch: mobile })
+      await ctx.addCookies([{ name: 'mestral_sid', value: state.gm.cookie.split('=')[1], url: state.baseURL }])
+      await ctx.addInitScript((t) => { try { localStorage.setItem('mestral.tema', t) } catch { /* ignora */ } }, tema)
+      await ctx.addInitScript(initVisualViewportFalso)
+      const page = await ctx.newPage()
+      await gotoRetry(page, `/c/${state.campaignId}/mesa`, {})
+      await dismissSplash(page)
+      await expect(page.getByRole('log', { name: /Feed da mesa/ })).toBeVisible({ timeout: 20_000 })
+      await page.locator('button[aria-label^="Expressão"]').first().click()
+      await expect(page.locator('dialog.ms-dialogo[open]')).toBeVisible({ timeout: 10_000 })
+      await page.waitForTimeout(120)
+
+      // 1) sem teclado: o diálogo (folha) está dentro da tela e campo/ações são clicáveis
+      const a = await page.evaluate(medir, vp.height)
+      expect(a.folha, `${tema}: a Mesa deve abrir «Dado» como folha`).toBe(true)
+      expect(a.vvh, `${tema}: --vvh no load`).toBe(vp.height + 'px')
+      expect(a.dialogo.acima, `${tema}: diálogo fora da tela ${JSON.stringify(a.dialogo)}`).toBe(true)
+      expect(a.campo.acima, `${tema}: campo fora da tela ${JSON.stringify(a.campo)}`).toBe(true)
+      expect(a.acoes.length, `${tema}: [Cancelar]/[Usar]`).toBe(2)
+      for (const ac of a.acoes) {
+        expect(ac.acima, `${tema}: ação fora da tela ${JSON.stringify(ac)}`).toBe(true)
+        expect(ac.hitOk, `${tema}: ação coberta por ${ac.coberto} ${JSON.stringify(ac)}`).toBe(true)
+      }
+
+      // 2) teclado virtual aberto (layout continua 800/720): o diálogo sobe para a área visível
+      await page.evaluate((h) => window.__vvFake.definir(h), limite)
+      await page.waitForTimeout(120)
+      const b = await page.evaluate(medir, limite)
+      expect(b.vvh, `${tema}: --vvh com teclado`).toBe(limite + 'px')
+      expect(b.bodyH, `${tema}: body com teclado`).toBe(limite)
+      expect(b.dialogo.acima, `${tema}: diálogo atrás do teclado (área visível ${limite}) ${JSON.stringify(b.dialogo)} bottom=${b.bottomCss}`).toBe(true)
+      expect(b.campo.acima, `${tema}: campo atrás do teclado (área visível ${limite}) ${JSON.stringify(b.campo)}`).toBe(true)
+      expect(b.acoes.length, `${tema}: [Cancelar]/[Usar]`).toBe(2)
+      for (const ac of b.acoes) {
+        expect(ac.acima, `${tema}: ação atrás do teclado (área visível ${limite}) ${JSON.stringify(ac)}`).toBe(true)
+        expect(ac.hitOk, `${tema}: ação coberta por ${ac.coberto} ${JSON.stringify(ac)}`).toBe(true)
+      }
+
+      // 3) teclado fecha: o diálogo continua visível e clicável
+      await page.evaluate(() => window.__vvFake.fechar())
+      await page.waitForTimeout(80)
+      const c = await page.evaluate(medir, vp.height)
+      expect(c.vvh, `${tema}: --vvh ao fechar o teclado`).toBe(vp.height + 'px')
+      expect(c.dialogo.acima, `${tema}: diálogo fora da tela após fechar o teclado ${JSON.stringify(c.dialogo)}`).toBe(true)
+      expect(c.acoes.every((x) => x.hitOk), `${tema}: ações após fechar o teclado ${JSON.stringify(c.acoes)}`).toBe(true)
+      console.log('AJ2DIALOGO ' + JSON.stringify({ p: testInfo.project.name, tema, base: a, teclado: b, fechou: c }))
+      await ctx.close()
     }
   })
 })

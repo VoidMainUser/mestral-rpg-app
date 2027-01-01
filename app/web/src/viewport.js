@@ -25,9 +25,20 @@ export function aplicarAlturaVisivel() {
   if (!raiz) return 0
   const vv = window.visualViewport
   /* zoom por pinça (scale > 1) encolhe a viewport visual, mas não é «tela
-     menor»: manter a última altura com scale 1 evita o app encolher ao dar
-     zoom no texto. */
-  if (vv && typeof vv.scale === 'number' && vv.scale > 1.01 && ultimaAltura) return ultimaAltura
+     menor»: manter a altura com scale 1 evita o app encolher ao dar zoom no
+     texto. FIX-AJ2/REV27-05: a PRIMEIRA chamada pode já chegar com zoom
+     (página recarregada com zoom, rotação durante a pinça) — sem `ultimaAltura`
+     a altura não zoomada é a viewport de LAYOUT (`window.innerHeight`), que o
+     zoom de pinça não altera (antes a guarda não atuava e `--vvh` recebia a
+     altura zoomada, ex.: 400 em vez de 800). */
+  if (vv && typeof vv.scale === 'number' && vv.scale > 1.01) {
+    const base = ultimaAltura || Math.floor(window.innerHeight || 0)
+    if (base > 0) {
+      if (base !== ultimaAltura) raiz.style.setProperty('--vvh', base + 'px')
+      ultimaAltura = base
+      return base
+    }
+  }
   const bruta = vv && vv.height > 0 ? vv.height : window.innerHeight
   const h = Math.floor(bruta || 0)
   if (!(h > 0)) return ultimaAltura

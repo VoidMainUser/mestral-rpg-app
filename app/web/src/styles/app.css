@@ -120,13 +120,22 @@ code, kbd{ font-family: var(--fonte-dado); font-size: .92em; background: var(--c
 }
 
 /* ---------------------------------------------------------------- cartões e listas específicas */
+/* FIX-AJ2/REV27-01: o `<dialog>` modal é `position:fixed` na TOP LAYER e o UA
+   o posiciona contra a viewport de LAYOUT (`100dvh`), que não encolhe com o
+   teclado virtual — `--vvh` só limitava a altura e não subia a caixa (campo e
+   ações ficavam atrás do teclado). `bottom: calc(100dvh - var(--vvh))` desloca
+   a caixa para dentro da área visível: com o `top:0` do UA, `margin-block:auto`
+   centra em 0…`--vvh` (desktop igual a hoje: `--vvh` == `100dvh` → `bottom:0`)
+   e a folha (`margin: auto 0 0`, ≤600px) encosta no fundo da área visível. Sem
+   JS/`--vvh` o fallback `100dvh` zera o deslocamento. */
+dialog.ms-dialogo{ bottom: calc(100dvh - var(--vvh, 100dvh)); margin-block: auto; }
 .ms-dialogo{ max-height: calc(var(--vvh, 100dvh) - 16px); }
 .ms-dialogo__caixa{ max-height: calc(var(--vvh, 100dvh) - 16px); overflow: hidden; }
 .ms-dialogo__corpo{ display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; padding-right: 2px; }
 .ms-dialogo--largo{ max-width: min(780px, calc(100vw - 24px)); }
 @media (max-width: 600px){
-  dialog.ms-dialogo.ms-dialogo--folha{ margin: auto 0 0; max-width: 100%; width: 100%; }
-  dialog.ms-dialogo.ms-dialogo--folha .ms-dialogo__caixa{ border-radius: 18px 18px 0 0; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 88dvh; }
+  dialog.ms-dialogo.ms-dialogo--folha{ margin: auto 0 0; max-width: 100%; width: 100%; bottom: calc(100dvh - var(--vvh, 100dvh)); }
+  dialog.ms-dialogo.ms-dialogo--folha .ms-dialogo__caixa{ border-radius: 18px 18px 0 0; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); max-height: calc(var(--vvh, 100dvh) - 16px); }
   dialog.ms-dialogo--folha .ms-dialogo__corpo{ padding-right: 0; }
 }
 .ms-dialogo__caixa > .ms-dialogo__corpo > .ms-dialogo__acoes .ms-btn{ flex: 1 1 auto; }

@@ -30,6 +30,9 @@ function fakeVV(altura, escala = 1) {
   return {
     vv,
     definir(h, s = 1) { vv.height = h; vv.scale = s; alvos.dispatchEvent(new Event('resize')) },
+    /* FIX-AJ2/REV27-05: só o `scroll` da visualViewport (iOS desloca a área
+       visível sem disparar `resize`) — o ouvinte existia sem teste. */
+    rolar(h, s = 1) { vv.height = h; vv.scale = s; alvos.dispatchEvent(new Event('scroll')) },
   }
 }
 
@@ -76,6 +79,23 @@ describe('AJ-2 — `--vvh` segue a área visível (visualViewport)', () => {
     expect(vvh()).toBe('800px')
   })
 
+  it('zoom por pinça já na 1ª chamada (página aberta com zoom): usa a viewport de layout, não a altura zoomada', () => {
+    // FIX-AJ2/REV27-05: sem `ultimaAltura` a guarda não atuava e `--vvh` recebia
+    // a altura zoomada (400 em vez de 800) — o app encolhia ao abrir.
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(800)
+    const f = fakeVV(400, 2)
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: f.vv })
+    expect(aplicarAlturaVisivel()).toBe(800)
+    expect(vvh()).toBe('800px')
+    // mantém 800 enquanto o zoom durar; ao voltar a scale 1 segue a visualViewport
+    f.definir(360, 2.5)
+    expect(aplicarAlturaVisivel()).toBe(800)
+    expect(vvh()).toBe('800px')
+    f.definir(800, 1)
+    expect(aplicarAlturaVisivel()).toBe(800)
+    expect(vvh()).toBe('800px')
+  })
+
   it('sincronizarAlturaVisivel: aplica no início, reage a resize do visualViewport e desliga', () => {
     const f = fakeVV(800)
     Object.defineProperty(window, 'visualViewport', { configurable: true, value: f.vv })
@@ -87,6 +107,24 @@ describe('AJ-2 — `--vvh` segue a área visível (visualViewport)', () => {
     expect(vvh()).toBe('800px')
     desligar()
     f.definir(480)
+    expect(vvh()).toBe('800px')
+  })
+
+  it('sincronizarAlturaVisivel: o ouvinte `visualViewport.scroll` também aplica --vvh (iOS desloca sem resize) e desliga junto', () => {
+    // FIX-AJ2/REV27-05: o par resize/scroll é registrado em sincronizarAlturaVisivel;
+    // aqui o `scroll` é o ÚNICO evento disparado (sem `resize` nem `window.resize`).
+    const f = fakeVV(800)
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: f.vv })
+    const espiar = vi.spyOn(f.vv, 'addEventListener')
+    const desligar = sincronizarAlturaVisivel()
+    expect(vvh()).toBe('800px')
+    expect(espiar.mock.calls.map((c) => c[0])).toEqual(expect.arrayContaining(['resize', 'scroll']))
+    f.rolar(480) // só `scroll` da visualViewport
+    expect(vvh()).toBe('480px')
+    f.rolar(800)
+    expect(vvh()).toBe('800px')
+    desligar()
+    f.rolar(480)
     expect(vvh()).toBe('800px')
   })
 
@@ -114,5 +152,22 @@ describe('AJ-2 — contrato de CSS que o fix usa (não há «barra fixa» para e
     expect(principal[1]).toMatch(/overflow-y:\s*auto/)
     expect(principal[1]).toMatch(/env\(safe-area-inset-bottom/)
     expect(principal[1]).not.toMatch(/padding-bottom:\s*0/)
+  })
+
+  it('diálogo modal (top layer) segue a área visível: `bottom` por `--vvh` + `margin-block:auto`, e a folha não usa 88dvh', () => {
+    // FIX-AJ2/REV27-01: o `<dialog>` modal é `position:fixed` na top layer e o UA
+    // o posiciona contra a viewport de LAYOUT (`100dvh`) — `--vvh` só limitava a
+    // altura e não subia a caixa (campo e ações ficavam atrás do teclado).
+    const base = appCss.match(/dialog\.ms-dialogo\s*\{([^}]*)\}/)
+    expect(base, 'regra `dialog.ms-dialogo{…}` em app.css').not.toBeNull()
+    expect(base[1]).toMatch(/bottom:\s*calc\(100dvh\s*-\s*var\(--vvh,\s*100dvh\)\)/)
+    expect(base[1]).toMatch(/margin-block:\s*auto/)
+    expect(appCss, '88dvh (ignora --vvh) não pode voltar').not.toMatch(/88dvh/)
+    const folha = appCss.match(/dialog\.ms-dialogo\.ms-dialogo--folha \.ms-dialogo__caixa\s*\{([^}]*)\}/)
+    expect(folha, 'regra da caixa da folha').not.toBeNull()
+    expect(folha[1]).toMatch(/max-height:\s*calc\(var\(--vvh,\s*100dvh\)\s*-\s*16px\)/)
+    const folhaDlg = appCss.match(/dialog\.ms-dialogo\.ms-dialogo--folha\s*\{([^}]*)\}/)
+    expect(folhaDlg[1]).toMatch(/margin:\s*auto 0 0/)
+    expect(folhaDlg[1]).toMatch(/bottom:\s*calc\(100dvh\s*-\s*var\(--vvh,\s*100dvh\)\)/)
   })
 })
