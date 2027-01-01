@@ -73,5 +73,5 @@
 /* =====================================================================
    C70 · BARRA DE TOPO PÚBLICA E DE CONTA — mesmo botão de tema do shell
    ===================================================================== */
-.pub-cab .pub-tema, .ms-auth-topo .pub-tema{ margin-left: 0; }
+.pub-cab .pub-tema{ margin-left: 0; }
 .ms-auth-topo .pub-tema{ margin-left: auto; }

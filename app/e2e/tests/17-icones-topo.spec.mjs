@@ -143,6 +143,96 @@ test.describe('IB4 · barra de topo, tema global e «< Mesa»', () => {
     await expect(gmPage.getByRole('heading', { name: 'Membros', level: 1 })).toBeVisible({ timeout: 20_000 })
     await gmPage.locator('main#conteudo .app-col > a.voltar-mesa').click()
     await expect(gmPage).toHaveURL(new RegExp(`/c/${C(state)}/mesa`), { timeout: 20_000 })
+
+    // REV20-01 (opcional): ⚙ segue atual nas duas sub-abas de configurações (antes só na unidade)
+    await gotoRetry(gmPage, `/c/${C(state)}/campanha/convites`, {})
+    await expect(gmPage.getByRole('heading', { name: 'Convites', level: 1 })).toBeVisible({ timeout: 20_000 })
+    const infoConvites = await headerInfo(gmPage)
+    expect(infoConvites.controles[2].current).toBe('page')
+    expect(infoConvites.controles[2].label).toBe('Configurações da campanha')
+    await gotoRetry(gmPage, `/c/${C(state)}/campanha/ajustes`, {})
+    await expect(gmPage.getByRole('heading', { name: 'Ajustes', level: 1 })).toBeVisible({ timeout: 20_000 })
+    const infoAjustes = await headerInfo(gmPage)
+    expect(infoAjustes.controles[2].current).toBe('page')
+    expect(infoAjustes.controles[2].label).toBe('Configurações da campanha')
+    expect(infoAjustes.controles[1].current).toBeNull() // ? não é atual nas configurações
+  })
+
+  // REV20-01: tema no shell de conta (/conta) e no shell público (/campanhas) — gm, 2 projetos
+  test('tema fora da campanha: /conta e /campanhas — 1 botão 44×44, sem ?/⚙, alterna, grava e volta', async ({ gmPage }, testInfo) => {
+    const telas = [
+      { path: '/conta', cab: 'header.ms-auth-topo', h1: 'Sua conta' },
+      { path: '/campanhas', cab: 'header.pub-cab', h1: 'Minhas campanhas' },
+    ]
+    const sonda = (sel) => {
+      const cab = document.querySelector(sel)
+      const botoes = cab ? [...cab.querySelectorAll('button[data-btn-tema]')] : []
+      const b = botoes[0]
+      const r = b ? b.getBoundingClientRect() : null
+      return {
+        cabExiste: !!cab,
+        botoesTema: botoes.length,
+        rect: r ? { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) } : null,
+        aria: b ? b.getAttribute('aria-label') : null,
+        title: b ? b.getAttribute('title') : null,
+        pressed: b ? b.getAttribute('aria-pressed') : null,
+        icon: b ? b.querySelector('use')?.getAttribute('href') : null,
+        ajuda: document.querySelectorAll('[aria-label="Ajuda"]').length,
+        config: document.querySelectorAll('[aria-label="Configurações da campanha"]').length,
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+        tema: document.documentElement.getAttribute('data-tema'),
+        salvo: localStorage.getItem('mestral.tema'),
+        path: location.pathname,
+      }
+    }
+    for (const tela of telas) {
+      await gotoRetry(gmPage, tela.path, {})
+      await dismissSplash(gmPage)
+      await expect(gmPage.getByRole('heading', { name: tela.h1, level: 1 })).toBeVisible({ timeout: 20_000 })
+      const btnTema = gmPage.locator(`${tela.cab} button[data-btn-tema]`)
+
+      // estado escuro (padrão): 1 botão 44×44, ícone lua, rótulo/título de ação, 0 Ajuda, 0 ⚙
+      const escuro = await gmPage.evaluate(sonda, tela.cab)
+      console.log('IB4TEMA ' + JSON.stringify({ p: testInfo.project.name, tela: tela.path, escuro: { rect: escuro.rect, icon: escuro.icon, aria: escuro.aria, title: escuro.title, overflow: escuro.overflow, ajuda: escuro.ajuda, config: escuro.config } }))
+      expect(escuro.cabExiste).toBe(true)
+      expect(escuro.botoesTema).toBe(1)
+      await expect(btnTema).toHaveCount(1)
+      expect(escuro.rect.w).toBe(44)
+      expect(escuro.rect.h).toBe(44)
+      expect(escuro.aria).toBe('Mudar para o tema claro')
+      expect(escuro.title).toBe('Tema escuro — toque para claro')
+      expect(escuro.pressed).toBeNull()
+      expect(escuro.icon).toBe('#i-lua')
+      expect(escuro.ajuda).toBe(0)
+      expect(escuro.config).toBe(0)
+      expect(escuro.overflow).toBeLessThanOrEqual(1)
+      expect(escuro.tema).toBeNull()
+
+      // 1º toque → claro: data-tema, localStorage, ícone sol, rótulo/título de ação, sem navegar
+      await btnTema.click()
+      await expect(gmPage.locator('html')).toHaveAttribute('data-tema', 'claro')
+      const claro = await gmPage.evaluate(sonda, tela.cab)
+      expect(claro.salvo).toBe('claro')
+      expect(claro.aria).toBe('Mudar para o tema escuro')
+      expect(claro.title).toBe('Tema claro — toque para escuro')
+      expect(claro.icon).toBe('#i-sol')
+      expect(claro.pressed).toBeNull()
+      expect(claro.path).toBe(tela.path)
+      expect(claro.overflow).toBeLessThanOrEqual(1)
+      expect(claro.botoesTema).toBe(1)
+      expect(claro.ajuda).toBe(0)
+      expect(claro.config).toBe(0)
+
+      // 2º toque → escuro de volta
+      await btnTema.click()
+      await expect(gmPage.locator('html')).not.toHaveAttribute('data-tema', 'claro')
+      const deVolta = await gmPage.evaluate(sonda, tela.cab)
+      expect(deVolta.salvo).toBe('escuro')
+      expect(deVolta.aria).toBe('Mudar para o tema claro')
+      expect(deVolta.title).toBe('Tema escuro — toque para claro')
+      expect(deVolta.icon).toBe('#i-lua')
+      expect(deVolta.overflow).toBeLessThanOrEqual(1)
+    }
   })
 
   test('jogador: ⚙ abre Membros sem sub-abas, «< Mesa» volta, tema alterna e a barra é idêntica (TO-08)', async ({ browser, request, state }, testInfo) => {
