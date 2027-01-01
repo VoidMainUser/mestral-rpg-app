@@ -116,8 +116,8 @@ const SAMPLE_OVERLAY = overlayDocument({
   },
 })
 
-describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 183 magias nv 0–3 + 52 registros da fase 1b + 182 de equipamento da fase 3 traduzidos)', () => {
-  it('overlay real valida, tem 432 entradas (15 condições + 183 magias nv 0–3 + 52 da fase 1b + 182 equipamentos da fase 3) e o snapshot segue intocado (hash 20cab21f…)', () => {
+describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 183 magias nv 0–3 + 52 registros da fase 1b + 182 de equipamento da fase 3 + 251 monstros CR ≤ 5 da fase 4 traduzidos)', () => {
+  it('overlay real valida, tem 683 entradas (15 condições + 183 magias nv 0–3 + 52 da fase 1b + 182 equipamentos da fase 3 + 251 monstros CR ≤ 5 da fase 4) e o snapshot segue intocado (hash 20cab21f…)', () => {
     clearCatalogCache()
     expect(SNAPSHOT_SHA256.startsWith('20cab21f')).toBe(true)
     const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'))
@@ -129,9 +129,10 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 1
     const overlayJson = JSON.parse(overlayBytes.toString('utf8'))
     const REAL_ENTRY_IDS = Object.keys(overlayJson.entries)
     const REAL_ENTRIES = REAL_ENTRY_IDS.length
-    expect(REAL_ENTRIES).toBe(432)
+    expect(REAL_ENTRIES).toBe(683)
     // fases entregues: 15 condições (PT-3) + 183 magias nv 0–3 (PT-5) + 52 da fase 1b (PT-7: 18 perícias,
-    // 8 maestrias de arma, 17 talentos, 9 espécies) + 182 de equipamento da fase 3 (PT-9); nada além disso.
+    // 8 maestrias de arma, 17 talentos, 9 espécies) + 182 de equipamento da fase 3 (PT-9) + 251 monstros
+    // CR ≤ 5 da fase 4 (PT-11); nada além disso.
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('conditions/'))).toHaveLength(15)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('spells/'))).toHaveLength(183)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('skills/'))).toHaveLength(18)
@@ -139,11 +140,19 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 1
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('feats/'))).toHaveLength(17)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('species/'))).toHaveLength(9)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('equipment/'))).toHaveLength(182)
+    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('monsters/'))).toHaveLength(251)
     expect(
       REAL_ENTRY_IDS.every((id) =>
-        ['conditions/', 'spells/', 'skills/', 'weapon-masteries/', 'feats/', 'species/', 'equipment/'].some((prefix) =>
-          id.startsWith(prefix),
-        ),
+        [
+          'conditions/',
+          'spells/',
+          'skills/',
+          'weapon-masteries/',
+          'feats/',
+          'species/',
+          'equipment/',
+          'monsters/',
+        ].some((prefix) => id.startsWith(prefix)),
       ),
     ).toBe(true)
 
@@ -214,6 +223,19 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 1
     expect(prone.name).toBe('Prone')
     expect(prone.i18n).toMatchObject({ locale: 'pt-BR', nomePt: 'Caído' })
     expect(prone.description).toBe(rawRecord('conditions', 'prone').description)
+    // PT-11 (fase 4): monstro CR ≤ 5 tem texto PT-BR nos campos `campos`; a mecânica e a prosa EN do
+    // snapshot seguem exatamente iguais. Monstro fora do recorte (CR 10) continua «só EN».
+    const goblinWarrior = getCatalogEntry('monsters', 'goblin-warrior')
+    expect(goblinWarrior.name).toBe('Goblin Warrior')
+    expect(goblinWarrior.i18n).toMatchObject({ locale: 'pt-BR', nomePt: 'Goblin guerreiro' })
+    expect(typeof goblinWarrior.i18n.campos['actions[0].desc']).toBe('string')
+    expect(goblinWarrior.actions[0].desc).toBe(rawRecord('monsters', 'goblin-warrior').actions[0].desc)
+    expect(goblinWarrior.challenge_rating).toBe(rawRecord('monsters', 'goblin-warrior').challenge_rating)
+    const owlbear = getCatalogEntry('monsters', 'owlbear')
+    expect(Object.hasOwn(owlbear.i18n, 'nomePt')).toBe(false)
+    const aboleth = getCatalogEntry('monsters', 'aboleth')
+    expect(aboleth.name).toBe('Aboleth')
+    expect(Object.hasOwn(aboleth, 'i18n')).toBe(false)
 
     const byName = searchCatalog({ q: 'fireball', type: 'spells', limit: 5 })
     expect(byName.results[0]).toMatchObject({ index: 'fireball', name: 'Fireball', nomePt: null })
@@ -247,6 +269,8 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 1
     clearCatalogCache()
     // Antes: magic-items/armor, armor-1..3 e armor-of-* (alias armadura→armor, score 3/4) ocupavam
     // as 8 primeiras posições e as armaduras de equipment só apareciam a partir do 9º.
+    // PT-11 (fase 4): monsters/animated-armor («Armadura animada») entra em 8º — o nome tem «armadura»,
+    // e half-plate-armor («Meia armadura») passa a 9º; magic-items/armor e os armor-1..3 seguem fora do topo.
     const armadura = searchCatalog({ q: 'armadura', limit: 20 })
     const top8 = armadura.results.slice(0, 8).map((item) => `${item.type}/${item.index}`)
     expect(top8).toEqual([
@@ -257,9 +281,10 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 1
       'equipment/plate-armor',
       'equipment/splint-armor',
       'equipment/studded-leather-armor',
-      'equipment/half-plate-armor',
+      'monsters/animated-armor',
     ])
     expect(armadura.results.slice(0, 8).every((item) => /armadura/i.test(item.nomePt ?? ''))).toBe(true)
+    expect(`${armadura.results[8].type}/${armadura.results[8].index}`).toBe('equipment/half-plate-armor')
     const magicArmor = armadura.results.findIndex((item) => item.type === 'magic-items' && item.index === 'armor')
     expect(magicArmor).toBeGreaterThanOrEqual(top8.length)
   })

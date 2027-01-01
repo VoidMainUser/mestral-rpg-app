@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "locale": "pt-BR",
   "file": "catalog.pt-BR.json",
-  "sha256": "c34fb01140d0e6e4258e32bbc6dfd420f297b4e57e49676acaef5e9570f0ae29",
-  "bytes": 185726,
-  "entries": 432,
+  "sha256": "77335d4ec33a9c6dc2682bc9820003b6e5a17c8aa38dd941c3994d5059c796ff",
+  "bytes": 363761,
+  "entries": 683,
   "sourceSnapshot": "srd-5.2.1.json",
   "sourceSnapshotSha256": "20cab21f9836c747896e312800d794a3cc5c8ac38ec1fb0c1ae72acebbf3af5b"
 }
