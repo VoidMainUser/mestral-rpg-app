@@ -223,22 +223,22 @@
     {
       "en": "Emanation",
       "pt": "Emanação",
-      "ocorrenciasSnapshot": 94
+      "ocorrenciasSnapshot": 83
     },
     {
       "en": "Blindsight",
       "pt": "Percepção às Cegas",
-      "ocorrenciasSnapshot": 85
+      "ocorrenciasSnapshot": 5
     },
     {
       "en": "Truesight",
       "pt": "Visão Verdadeira",
-      "ocorrenciasSnapshot": 32
+      "ocorrenciasSnapshot": 13
     },
     {
       "en": "Darkvision",
       "pt": "Visão no Escuro",
-      "ocorrenciasSnapshot": 257
+      "ocorrenciasSnapshot": 17
     },
     {
       "en": "Unarmed Strike",
@@ -298,7 +298,7 @@
     {
       "en": "spellcasting ability",
       "pt": "atributo de conjuração",
-      "ocorrenciasSnapshot": 137
+      "ocorrenciasSnapshot": 129
     },
     {
       "en": "ranged spell attack",
@@ -330,5 +330,73 @@
   "naoTraduzir": {
     "arquivo": "nomes-canonicos-EN.json",
     "regra": "Nome presente lá aparece em EN no texto PT-BR (ex.: «Você conjura Fireball…»). `nomePt` só pode existir se estiver na lista com `nomePtAprovado`, ou se o nome não constar da lista."
+  },
+  "ocorrencias": {
+    "metodo": "prosa",
+    "regra": "ocorrenciasSnapshot = número de ocorrências do termo EN no texto do snapshot srd-5.2.1.json, contando apenas valores string (chaves de objeto não contam), em todos os campos exceto os identificadores mecânicos `index`, `url`, `name` e `type`; busca sem diferenciar maiúsculas/minúsculas e com limite de palavra. Reproduzível por script (evidência em evidencia/pos-fase-b/fixpt-d.md).",
+    "camposExcluidos": [
+      "index",
+      "url",
+      "name",
+      "type"
+    ],
+    "caixa": "insensível",
+    "limiteDePalavra": true,
+    "aplicaSe": "36 termos da fase 2 (recontados no FIX-PT-D, REV21-02); os 24 termos da fase 1 mantêm os números da proposta §5.1 (contagem bruta de então)",
+    "recontadoEm": "2026-12-31",
+    "card": "FIX-PT-D (REV21-02)"
+  },
+  "siglas": {
+    "nota": "Siglas e abreviações usadas no texto PT-BR do overlay. CA, CD e PV vêm da ficha e das regras (regras.consistencia) e já aparecem em termos[].abreviacao; MOD, RES, XP, ND e BP foram registradas no FIX-PT-D (REV21-03) a partir do bloco de estatísticas de spells/find-steed (campos.higher_level). `MOD` coincide com o cabeçalho EN (MOD = modificador); `RES` substitui `SAVE`, `BP` substitui `PB` (Proficiency Bonus), `ND` substitui `CR` e `XP` é a mesma sigla nos dois idiomas.",
+    "itens": [
+      {
+        "sigla": "CA",
+        "en": "AC",
+        "pt": "Classe de Armadura",
+        "onde": "texto em geral (ficha e regras)"
+      },
+      {
+        "sigla": "CD",
+        "en": "DC",
+        "pt": "Classe de Dificuldade",
+        "onde": "texto em geral (ficha e regras)"
+      },
+      {
+        "sigla": "PV",
+        "en": "HP",
+        "pt": "pontos de vida",
+        "onde": "texto em geral (ficha e regras)"
+      },
+      {
+        "sigla": "MOD",
+        "en": "MOD",
+        "pt": "modificador",
+        "onde": "cabeçalho da tabela de atributos do bloco de estatísticas (spells/find-steed)"
+      },
+      {
+        "sigla": "RES",
+        "en": "SAVE",
+        "pt": "bônus de teste de resistência",
+        "onde": "cabeçalho da tabela de atributos do bloco de estatísticas (spells/find-steed)"
+      },
+      {
+        "sigla": "XP",
+        "en": "XP",
+        "pt": "pontos de experiência",
+        "onde": "linha do Nível de Desafio (spells/find-steed)"
+      },
+      {
+        "sigla": "ND",
+        "en": "CR",
+        "pt": "Nível de Desafio",
+        "onde": "linha do Nível de Desafio (spells/find-steed); também no termo Challenge Rating → Nível de Desafio e na UI (Biblioteca.jsx:408)"
+      },
+      {
+        "sigla": "BP",
+        "en": "PB",
+        "pt": "Bônus de Proficiência",
+        "onde": "linha do Nível de Desafio (spells/find-steed): «BP igual ao seu Bônus de Proficiência»"
+      }
+    ]
   }
 }

@@ -66,7 +66,7 @@ Medidos no snapshot (ocorrência no texto EN inteiro): `spell save DC` 106 → �
 
 ## 7 · Revisão editorial própria
 
-Passada sentença a sentença nos 183 textos (PT-BR idiomático de mesa) + varredura automatizada: 0 palavra inglesa remanescente no corpo PT (fora de nomes de magia em EN e abreviações CA/CD); concordância corrigida (`shillelagh`: «Uma Clava ou um Bordão»); padronização de «alvo/criatura», «espaço de magia de nível X», «teste de resistência de X», «CD de resistência de magia», «teste de resistência» para o `save` avulso. Ver 3 amostras EN → PT e as dúvidas de tradução em `03-dossiers\amostras-e-anomalias.md` e no comentário do card.
+Passada sentença a sentença nos 183 textos (PT-BR idiomático de mesa) + varredura automatizada: 0 palavra inglesa remanescente no corpo PT (fora de nomes de magia em EN e das siglas registradas em `glossario.json` → `siglas`: CA, CD e PV no texto geral e MOD, RES, XP, ND e BP no bloco de estatísticas de `spells/find-steed` — recorte corrigido no FIX-PT-D, que registrou as siglas e recontou os `ocorrenciasSnapshot` da fase 2); concordância corrigida (`shillelagh`: «Uma Clava ou um Bordão»); padronização de «alvo/criatura», «espaço de magia de nível X», «teste de resistência de X», «CD de resistência de magia», «teste de resistência» para o `save` avulso. Ver 3 amostras EN → PT e as dúvidas de tradução em `03-dossiers\amostras-e-anomalias.md` e no comentário do card.
 
 ## 8 · Dúvidas de tradução registradas (para o dono decidir, sem retrabalho no mecanismo)
 
