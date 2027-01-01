@@ -324,6 +324,18 @@ textarea.ms-area--alta{ min-height: 190px; line-height: var(--lh-leitura); }
 .cat-res-cab .ms-btn{ text-decoration: underline; }
 .cat-tipo-rot{ font-size: var(--t-xs); color: var(--cor-texto-3); white-space: nowrap; }
 .sr-text{ font-size: var(--t-sm); line-height: 1.65; color: var(--cor-texto-2); }
+
+/* PT-2 — overlay pt-BR: nome canônico EN sempre visível, PT-BR como apoio.
+   Só tokens (2 temas); o original EN fica num <details> com alvo de 44 px. */
+.cat-nome-pt{ color: var(--cor-texto-2); font-weight: var(--peso-normal); }
+.cat-nome-pt-linha{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; color: var(--cor-texto-2); font-size: var(--t-md); }
+.cat-selo-pt{ display: inline-block; padding: 2px 8px; border: 1px solid var(--cor-linha-forte); border-radius: 999px; font-family: var(--fonte-dado); font-size: var(--t-xs); letter-spacing: .04em; color: var(--cor-primaria); vertical-align: middle; }
+.cat-pt__bloco{ margin-top: 12px; }
+.cat-pt__rotulo{ margin: 0 0 4px; font-family: var(--fonte-dado); font-size: var(--t-sm); font-weight: var(--peso-medio); color: var(--cor-texto-2); }
+.cat-origem{ margin-top: 12px; border-top: 1px solid var(--cor-linha); padding-top: 4px; }
+.cat-origem > summary{ display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--cor-primaria); font-weight: var(--peso-medio); }
+.cat-origem > summary:focus-visible{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+.cat-realce{ background: var(--cor-primaria-suave); color: var(--cor-texto); border-radius: 3px; padding: 0 1px; }
 .npc-dl{ margin: 0; display: grid; gap: 6px; }
 .npc-dl > div{ display: flex; gap: 10px; font-size: var(--t-sm); line-height: 1.45; }
 .npc-dl dt{ flex: none; width: 120px; color: var(--cor-texto-3); font-weight: var(--peso-forte); }

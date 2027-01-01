@@ -147,7 +147,7 @@ export function Termos() {
 
       <section className="ms-cartao">
         <h2 className="ms-cartao__titulo">4. SRD 5.2.1 e marcas</h2>
-        <p className="ap-p">O catálogo usa o <b>System Reference Document 5.2.1</b>, © Wizards of the Coast LLC, licenciado sob <b>Creative Commons Attribution 4.0 International (CC BY 4.0)</b>. O Mestral <b>não é afiliado, patrocinado nem endossado pela Wizards of the Coast</b>. «Dungeons &amp; Dragons» e «D&amp;D» são marcas registradas da Wizards of the Coast LLC. Detalhes em <Link to="/licenca">Licença e créditos</Link>.</p>
+        <p className="ap-p">O catálogo usa o <b>System Reference Document 5.2.1</b>, © Wizards of the Coast LLC, licenciado sob <b>Creative Commons Attribution 4.0 International (CC BY 4.0)</b>. O Mestral <b>não é afiliado, patrocinado nem endossado pela Wizards of the Coast</b>. «Dungeons &amp; Dragons» e «D&amp;D» são marcas registradas da Wizards of the Coast LLC. Parte das descrições do SRD pode aparecer traduzida para PT-BR como apoio de leitura — os nomes canônicos e os campos mecânicos permanecem em inglês, e a indicação dessa alteração está em <Link to="/licenca">Licença e créditos</Link>.</p>
       </section>
 
       <section className="ms-cartao">

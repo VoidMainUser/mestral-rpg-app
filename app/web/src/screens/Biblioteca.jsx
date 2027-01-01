@@ -111,10 +111,90 @@ function textoSrd(record) {
       if (v.desc) push(v.desc)
     }
   }
+  push(record.description)
   push(record.desc)
   push(record.entries)
   if (!partes.length) return JSON.stringify(record, null, 2)
   return partes.join('\n')
+}
+
+/* PT-2 — overlay pt-BR (proposta `app/docs/fase-b/traducao-srd/proposta.md`, §4/§5):
+   o nome canônico em inglês e o texto do SRD ficam SEMPRE visíveis; o PT-BR
+   entra como apoio de leitura (subtítulo, bloco marcado «PT-BR»), nunca no
+   lugar do inglês. Ids, slugs e campos mecânicos continuam em EN. */
+
+function normalizaTermo(texto) {
+  return String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+}
+
+/* Realça no texto ORIGINAL as ocorrências do termo digitado (ignora caixa e
+   acento, sem alterar o texto exibido). Devolve string quando não há acerto. */
+function realcar(texto, termo) {
+  const t = String(texto ?? '')
+  const alvo = normalizaTermo(termo)
+  if (!t || alvo.length < 2) return t
+  const letras = []
+  const origem = []
+  for (let i = 0; i < t.length; i += 1) {
+    const base = t[i].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    for (const c of base) { letras.push(c); origem.push(i) }
+  }
+  const norm = letras.join('')
+  const trechos = []
+  let pos = 0
+  while (pos <= norm.length - alvo.length) {
+    const achou = norm.indexOf(alvo, pos)
+    if (achou === -1) break
+    trechos.push([origem[achou], origem[achou + alvo.length - 1] + 1])
+    pos = achou + alvo.length
+  }
+  if (!trechos.length) return t
+  const nos = []
+  let cursor = 0
+  trechos.forEach(([ini, fim], i) => {
+    if (ini > cursor) nos.push(t.slice(cursor, ini))
+    nos.push(<mark key={i} className="cat-realce">{t.slice(ini, fim)}</mark>)
+    cursor = fim
+  })
+  if (cursor < t.length) nos.push(t.slice(cursor))
+  return nos
+}
+
+const ROTULO_CAMPO_PT = {
+  higher_level: 'Nível superior (higher_level)',
+  summary: 'Resumo (summary)',
+  description: 'Descrição (description)',
+  notes: 'Notas (notes)',
+}
+const ROTULO_BLOCO_PT = {
+  special_abilities: 'Ações especiais',
+  actions: 'Ações',
+  reactions: 'Reações',
+  bonus_actions: 'Ações bônus',
+  legendary_actions: 'Ações lendárias',
+  features: 'Características',
+}
+
+/* Monta os blocos de leitura em PT a partir de `entry.i18n` (null/ausente →
+   nenhum bloco: a tela segue só em EN). Rótulo dos blocos estruturados usa o
+   nome do bloco em EN + o nome do item (ex.: «Ações · Tentacle»), nunca troca
+   o caminho mecânico nem o conteúdo original. */
+function blocosPt(entry) {
+  const i18n = entry?.i18n
+  if (!i18n) return []
+  const blocos = []
+  if (i18n.descricaoPt) blocos.push({ chave: 'descricaoPt', rotulo: 'Descrição (PT-BR)', texto: i18n.descricaoPt })
+  for (const [caminho, texto] of Object.entries(i18n.campos || {})) {
+    let rotulo = ROTULO_CAMPO_PT[caminho] || caminho
+    const m = /^([a-z_]+)\[(\d+)\]\.(?:desc|description)$/.exec(caminho)
+    if (m) {
+      const [, bloco, indice] = m
+      const item = entry?.record?.[bloco]?.[Number(indice)]
+      rotulo = (ROTULO_BLOCO_PT[bloco] || bloco) + (item?.name ? ' · ' + item.name : ' · #' + (Number(indice) + 1))
+    }
+    blocos.push({ chave: caminho, rotulo, texto })
+  }
+  return blocos
 }
 
 /* ------------------------------------------------------------------ Catálogo */
@@ -144,7 +224,7 @@ export function Catalogo() {
         <div>
           <p className="ap-kicker">Biblioteca</p>
           <h1 className="ap-h1" tabIndex={-1}>Catálogo</h1>
-          <p className="ap-meta">Regras do SRD 5.2.1 em inglês · <b>{tipos.length || 14} tipos · {totalRegistros || 1326} registros</b> no total.</p>
+          <p className="ap-meta">Regras do SRD 5.2.1 em inglês, com tradução de apoio em PT-BR quando disponível · <b>{tipos.length || 14} tipos · {totalRegistros || 1326} registros</b> no total.</p>
         </div>
       </div>
       <form className="cat-busca" role="search" onSubmit={buscar} noValidate>
@@ -152,7 +232,7 @@ export function Catalogo() {
           <span className="ms-campo__rotulo">Buscar no catálogo</span>
           <span className="ms-campo__controle">
             <Icon n="lupa" s={20} />
-            <input className="ms-campo__entrada" type="search" name="q" maxLength={100} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nome em inglês (ex.: goblin, fire bolt, shield)" enterKeyHint="search" />
+            <input className="ms-campo__entrada" type="search" name="q" maxLength={100} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nome em inglês (ex.: goblin, fireball) ou termo em português (ex.: bola de fogo, caído)" enterKeyHint="search" />
           </span>
         </label>
         <label className="ms-campo">
@@ -173,7 +253,7 @@ export function Catalogo() {
         <BlocoErro titulo="Catálogo indisponível agora." texto={busca.erro?.code === 'catalog_unavailable' ? 'Não consegui carregar o catálogo agora.' : 'Não consegui falar com o catálogo. Tente de novo em instantes.'} onTentar={() => { tiposRes.recarregar(); if (temFiltro) busca.recarregar() }} />
       ) : !temFiltro ? (
         <>
-          <p className="ap-nota">Sem busca: escolha um <b>tipo</b> para ver os registros, ou digite um nome (o SRD é em inglês — “lobo” pode não achar “Wolf”).</p>
+          <p className="ap-nota">Sem busca: escolha um <b>tipo</b> para ver os registros, ou digite um nome em <b>inglês ou em português</b> (a busca aceita os dois; onde ainda não há tradução, só o inglês responde).</p>
           <ul className="cat-tipos">
             {tipos.map((t) => (
               <li key={t.type}>
@@ -183,7 +263,7 @@ export function Catalogo() {
               </li>
             ))}
           </ul>
-          <p className="ap-nota">Contagens do catálogo real ({totalRegistros || 1326} registros). A busca é por nome e resumo, em inglês (SRD).</p>
+          <p className="ap-nota">Contagens do catálogo real ({totalRegistros || 1326} registros). A busca é por nome e resumo, em inglês e em português (quando há tradução de apoio). O nome canônico em inglês aparece sempre.</p>
         </>
       ) : (
         <>
@@ -193,7 +273,7 @@ export function Catalogo() {
           </div>
           {!(busca.dados?.results || []).length ? (
             <div className="ms-cartao">
-              <Vazio icone="lupa" titulo={'Nada encontrado' + (consulta.q ? ' para “' + consulta.q + '”' : '')} texto="Tente o nome em inglês ou limpe o filtro. A busca é por nome (sem busca em texto).">
+              <Vazio icone="lupa" titulo={'Nada encontrado' + (consulta.q ? ' para “' + consulta.q + '”' : '')} texto="Tente o nome em inglês ou o termo em português (ex.: caído, bola de fogo) ou limpe o filtro.">
                 <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={limpar}>Limpar filtro</button>
               </Vazio>
             </div>
@@ -204,7 +284,10 @@ export function Catalogo() {
                   <li key={reg.type + ':' + reg.index}>
                     <Link className="ms-lista__linha" to={'/c/' + camp.cid + '/biblioteca/catalogo/' + reg.type + '/' + encodeURIComponent(reg.index)}>
                       <span className="ms-lista__principal">
-                        <span className="ms-lista__titulo">{reg.name}</span>
+                        <span className="ms-lista__titulo">
+                          <span lang="en">{realcar(reg.name, consulta.q)}</span>
+                          {reg.nomePt ? <span className="cat-nome-pt">{' ('}{realcar(reg.nomePt, consulta.q)}{')'}</span> : null}
+                        </span>
                         <span className="ms-lista__meta">{reg.summary}</span>
                       </span>
                       <span className="ms-lista__fim">
@@ -233,6 +316,9 @@ export function RegistroCatalogo({ tipo, slug }) {
   const [salvo, setSalvo] = useState(null)
   const [ocupado, setOcupado] = useState(false)
   const entry = dados?.entry
+  const i18n = entry?.i18n || null
+  const blocos = useMemo(() => blocosPt(entry), [entry])
+  const textoEn = useMemo(() => (entry ? textoSrd(entry.record) : ''), [entry])
   const jaCopiado = useMemo(() => {
     if (salvo) return salvo
     if (!entry) return null
@@ -264,7 +350,10 @@ export function RegistroCatalogo({ tipo, slug }) {
       ) : (
         <>
           <p className="ap-kicker">{entry.typeLabel || entry.type} · SRD 5.2.1</p>
-          <h1 className="ap-h1" tabIndex={-1}>{entry.name}</h1>
+          <h1 className="ap-h1" tabIndex={-1} lang="en">{entry.name}</h1>
+          {i18n?.nomePt ? (
+            <p className="cat-nome-pt-linha"><span className="cat-selo-pt">PT-BR</span> Nome em português: <b>{i18n.nomePt}</b></p>
+          ) : null}
           <div className="ms-cartao">
             <p className="ap-p">{entry.summary}</p>
             {tipo === 'monsters' && entry.record ? (
@@ -276,11 +365,29 @@ export function RegistroCatalogo({ tipo, slug }) {
               </dl>
             ) : null}
           </div>
-          <section className="ms-cartao">
-            <h2 className="ms-cartao__titulo">Texto do SRD (inglês)</h2>
-            <p className="ap-p sr-text nota-pre">{textoSrd(entry.record)}</p>
-            <p className="ap-nota">SRD 5.2.1 © Wizards of the Coast LLC · CC BY 4.0. <Link to="/licenca">Licença e créditos</Link>.</p>
-          </section>
+          {i18n && blocos.length ? (
+            <section className="ms-cartao cat-pt">
+              <h2 className="ms-cartao__titulo"><span className="cat-selo-pt">PT-BR</span> Tradução de apoio</h2>
+              <p className="ap-nota">Tradução de apoio para leitura, feita a partir do inglês do SRD 5.2.1. O nome canônico em inglês e os campos mecânicos continuam em inglês — o texto original do SRD está sempre disponível abaixo.</p>
+              {blocos.map((b) => (
+                <div key={b.chave} className="cat-pt__bloco">
+                  <h3 className="cat-pt__rotulo">{b.rotulo}</h3>
+                  <p className="ap-p sr-text nota-pre">{b.texto}</p>
+                </div>
+              ))}
+              <details className="cat-origem">
+                <summary>Ver original em inglês</summary>
+                <p className="ap-p sr-text nota-pre" lang="en">{textoEn}</p>
+              </details>
+              <p className="ap-nota">SRD 5.2.1 © Wizards of the Coast LLC · CC BY 4.0 · tradução/adaptação para PT-BR indicada na <Link to="/licenca">Licença e créditos</Link>.</p>
+            </section>
+          ) : (
+            <section className="ms-cartao">
+              <h2 className="ms-cartao__titulo">Texto do SRD (inglês)</h2>
+              <p className="ap-p sr-text nota-pre" lang="en">{textoEn}</p>
+              <p className="ap-nota">SRD 5.2.1 © Wizards of the Coast LLC · CC BY 4.0. <Link to="/licenca">Licença e créditos</Link>.</p>
+            </section>
+          )}
           {tipo === 'monsters' && camp.gm ? (
             jaCopiado ? (
               <div className="ms-cartao">

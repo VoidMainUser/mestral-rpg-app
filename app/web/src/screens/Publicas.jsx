@@ -354,12 +354,18 @@ export function Licenca() {
                 <h2 className="ms-cartao__titulo">System Reference Document 5.2.1</h2>
                 <p className="ap-p">O catálogo de regras do Mestral usa o <b>System Reference Document 5.2.1</b> (SRD 5.2.1), © Wizards of the Coast LLC, disponibilizado sob a licença <b>Creative Commons Attribution 4.0 International (CC BY 4.0)</b>.</p>
                 <p className="ap-p">{dados?.attribution || 'This work includes material from the System Reference Document 5.2 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD is licensed under the Creative Commons Attribution 4.0 International License.'}</p>
-                {dados?.licenseUrl ? <p className="ap-nota">Licença: {dados.license} · {dados.licenseUrl}</p> : null}
+                <p className="ap-nota">Licença: <b>{dados?.license || 'CC BY 4.0'}</b> · <a href={dados?.licenseUrl || 'https://creativecommons.org/licenses/by/4.0/'} target="_blank" rel="noopener noreferrer">{dados?.licenseUrl || 'https://creativecommons.org/licenses/by/4.0/'}</a> · <a href={dados?.licenseLegalUrl || 'https://creativecommons.org/licenses/by/4.0/legalcode'} target="_blank" rel="noopener noreferrer">{dados?.licenseLegalUrl || 'https://creativecommons.org/licenses/by/4.0/legalcode'}</a></p>
+              </section>
+              <section className="ms-cartao">
+                <h2 className="ms-cartao__titulo">Alterações ao SRD (CC BY 4.0)</h2>
+                <p className="ap-p">A licença CC BY 4.0 exige indicar se o material foi alterado. <b>As descrições e os resumos do catálogo podem aparecer traduzidos e adaptados para português do Brasil (PT-BR) como apoio de leitura</b>, feitos a partir do inglês do SRD 5.2.1.</p>
+                <p className="ap-p">Os nomes canônicos e todos os campos mecânicos (dados, CD/CA, alcances, propriedades) permanecem em inglês, e o arquivo original do SRD é mantido intacto ao lado do arquivo de tradução. Onde ainda não há tradução, o texto aparece só em inglês.</p>
+                <p className="ap-nota">Texto da licença: <a href={dados?.licenseUrl || 'https://creativecommons.org/licenses/by/4.0/'} target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · <a href={dados?.licenseLegalUrl || 'https://creativecommons.org/licenses/by/4.0/legalcode'} target="_blank" rel="noopener noreferrer">texto integral (legalcode)</a>.</p>
               </section>
               <section className="ms-cartao">
                 <h2 className="ms-cartao__titulo">Marcas e afiliação</h2>
                 <p className="ap-p">Mestral não é afiliado, patrocinado nem endossado pela Wizards of the Coast. «Dungeons &amp; Dragons» e «D&amp;D» são marcas registradas da Wizards of the Coast LLC.</p>
-                <p className="ap-p">O texto do SRD aparece no catálogo no idioma original (inglês); rótulos de interface, perícias e condições foram traduzidos para português do Brasil.</p>
+                <p className="ap-p">O texto original do SRD aparece em inglês; partes das descrições podem aparecer traduzidas para português do Brasil como apoio de leitura, com a indicação de alteração acima. Rótulos de interface, perícias e condições do app estão em PT-BR.</p>
               </section>
               <section className="ms-cartao">
                 <h2 className="ms-cartao__titulo">O que é do Mestral</h2>
