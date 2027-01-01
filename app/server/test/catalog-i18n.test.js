@@ -116,8 +116,8 @@ const SAMPLE_OVERLAY = overlayDocument({
   },
 })
 
-describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 183 magias nv 0–3 traduzidas)', () => {
-  it('overlay real valida, tem 198 entradas (15 condições + 183 magias nv 0–3) e o snapshot segue intocado (hash 20cab21f…)', () => {
+describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 183 magias nv 0–3 + 52 registros da fase 1b traduzidos)', () => {
+  it('overlay real valida, tem 250 entradas (15 condições + 183 magias nv 0–3 + 52 da fase 1b) e o snapshot segue intocado (hash 20cab21f…)', () => {
     clearCatalogCache()
     expect(SNAPSHOT_SHA256.startsWith('20cab21f')).toBe(true)
     const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'))
@@ -129,11 +129,22 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 1
     const overlayJson = JSON.parse(overlayBytes.toString('utf8'))
     const REAL_ENTRY_IDS = Object.keys(overlayJson.entries)
     const REAL_ENTRIES = REAL_ENTRY_IDS.length
-    expect(REAL_ENTRIES).toBe(198)
-    // fases entregues: 15 condições (PT-3) + 183 magias nv 0–3 (PT-5); nada além disso.
+    expect(REAL_ENTRIES).toBe(250)
+    // fases entregues: 15 condições (PT-3) + 183 magias nv 0–3 (PT-5) + 52 da fase 1b (PT-7: 18 perícias,
+    // 8 maestrias de arma, 17 talentos, 9 espécies); nada além disso.
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('conditions/'))).toHaveLength(15)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('spells/'))).toHaveLength(183)
-    expect(REAL_ENTRY_IDS.every((id) => id.startsWith('conditions/') || id.startsWith('spells/'))).toBe(true)
+    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('skills/'))).toHaveLength(18)
+    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('weapon-masteries/'))).toHaveLength(8)
+    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('feats/'))).toHaveLength(17)
+    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('species/'))).toHaveLength(9)
+    expect(
+      REAL_ENTRY_IDS.every((id) =>
+        ['conditions/', 'spells/', 'skills/', 'weapon-masteries/', 'feats/', 'species/'].some((prefix) =>
+          id.startsWith(prefix),
+        ),
+      ),
+    ).toBe(true)
 
     const loaded = loadCatalog({ catalogDir: REAL_CATALOG_DIR })
     expect(loaded.overlay.status).toBe('loaded')

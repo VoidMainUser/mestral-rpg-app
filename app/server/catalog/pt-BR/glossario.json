@@ -11,7 +11,8 @@
     "fonteDaTraducao": "Traduzir sempre do inglês do SRD 5.2.1. Proibido copiar a tradução oficial da Wizards/D&D Beyond ou traduções de terceiros.",
     "textoDoUsuario": "Nenhum texto do usuário (fichas, NPCs, notas) é tocado.",
     "consistencia": "Os termos em PT já usados na ficha e nas regras (server/src/rulesets/dnd5e-2024/srd.js — 15 condições, CA/PV/Iniciativa/CD) são a referência: o glossário parte deles, não inventa sinônimos. Decisão nova = entrada nova aqui, no mesmo commit. Em 31/12/2026 (FIX-PT-A) os resumos do ruleset foram alinhados ao glossário («salvaguardas» → «teste de resistência», sem exceções) e a condição `exhaustion` passou a usar «Exausto» no catálogo, igual à ficha (srd.js:53) e à busca; «exaustão» permanece como substantivo dos níveis de exaustão.",
-    "fase2": "Fase 2 (magias nv 0–3, 183 registros): decisões de termo aplicadas — nomes de magias fora da lista canônica recebem nomePt (ex.: Acid Arrow → «Flecha Ácida»); as 5 magias da lista canônica (Fireball, Cure Wounds, Shield, Magic Missile, Fire Bolt) ficam sem nomePt; referências a magias já traduzidas usam o nome PT («Detectar Magia», «Rajada de Vento», «Tranca Arcana»…) e magias fora da fase 2 ficam em EN (Hallow, Raise Dead, Polymorph)."
+    "fase2": "Fase 2 (magias nv 0–3, 183 registros): decisões de termo aplicadas — nomes de magias fora da lista canônica recebem nomePt (ex.: Acid Arrow → «Flecha Ácida»); as 5 magias da lista canônica (Fireball, Cure Wounds, Shield, Magic Missile, Fire Bolt) ficam sem nomePt; referências a magias já traduzidas usam o nome PT («Detectar Magia», «Rajada de Vento», «Tranca Arcana»…) e magias fora da fase 2 ficam em EN (Hallow, Raise Dead, Polymorph).",
+    "fase1b": "Fase 1b (PT-7; restante da fase 1 da proposta — 18 perícias, 8 maestrias de arma, 17 talentos, 9 espécies): (1) perícias: `nomePt` idêntico aos rótulos de `SKILLS` em `server/src/rulesets/dnd5e-2024/srd.js:12-31` (Acrobacia, Adestrar Animais, Arcanismo, Atletismo, Enganação, História, Intuição, Intimidação, Investigação, Medicina, Natureza, Percepção, Atuação, Persuasão, Religião, Prestidigitação, Furtividade, Sobrevivência); (2) espécies: o registro de `species` não tem `description` no snapshot (os traços são referências a `traits`, categoria fora desta fase) → só `nomePt`, com os nomes PT da ficha (`app/web/src/ficha/dados.js:109-117`, `:255-256`: Draconato, Anão, Elfo, Gnomo, Golias, Pequenino, Humano, Orc, Tiefling); (3) maestrias de arma: `nomePt` novo (Fender, Raspar, Corte Rápido, Empurrar, Debilitar, Desacelerar, Derrubar, Atormentar) — os rótulos de `MASTERIES` em `srd.js:117-158` seguem em EN; o texto PT usa pés («5 pés», «10 pés») e não a conversão em metros dos resumos do ruleset; (4) talentos: `Boon of …` → «Dádiva de …», `Ability Score Increase` → «Aumento de Valor de Atributo», `Attack Advantage` → «Vantagem de Ataque»; propriedades de arma Light/Two-Handed/Versatile → Leve/Duas Mãos/Versátil; armaduras Leve/Média/Pesada; tipos de dano Bludgeoning/Piercing/Slashing/Psychic/Radiant → contundente/perfurante/cortante/psíquico/radiante (maiúsculos quando substantivo, como na fase 2); opções do Ataque Desarmado Dano/Agarrar; classes Clérigo/Druida/Mago."
   },
   "termos": [
     {
@@ -319,6 +320,112 @@
       "en": "Death Saving Throw",
       "pt": "Teste de Resistência contra Morte",
       "ocorrenciasSnapshot": 2
+    },
+    {
+      "en": "Initiative",
+      "pt": "Iniciativa",
+      "ocorrenciasSnapshot": 36
+    },
+    {
+      "en": "feat",
+      "pt": "talento",
+      "ocorrenciasSnapshot": 14
+    },
+    {
+      "en": "weapon mastery",
+      "pt": "maestria de arma",
+      "ocorrenciasSnapshot": null,
+      "nota": "Termo de interface (catalog-data.js:86 «Maestrias de arma»); no snapshot a força aparece como campo mecânico `mastery` (index), fora da prosa."
+    },
+    {
+      "en": "spell list",
+      "pt": "lista de magias",
+      "ocorrenciasSnapshot": 27
+    },
+    {
+      "en": "Speed",
+      "pt": "Deslocamento",
+      "ocorrenciasSnapshot": 185
+    },
+    {
+      "en": "Resistance",
+      "pt": "resistência",
+      "ocorrenciasSnapshot": 82,
+      "nota": "Resistência a dano (substantivo); o teste de resistência continua sendo `saving throw` → «teste de resistência»."
+    },
+    {
+      "en": "Darkness",
+      "pt": "Escuridão",
+      "ocorrenciasSnapshot": 28,
+      "nota": "Área de escuridão mágica/natural (substantivo, maiúsculo como no EN); «luz penumbra» cobre Dim Light."
+    },
+    {
+      "en": "Light, Medium, or Heavy armor",
+      "pt": "armadura Leve, Média ou Pesada",
+      "ocorrenciasSnapshot": 1
+    },
+    {
+      "en": "Light property",
+      "pt": "propriedade Leve",
+      "ocorrenciasSnapshot": 2
+    },
+    {
+      "en": "Two-Handed or Versatile property",
+      "pt": "propriedade Duas Mãos ou Versátil",
+      "ocorrenciasSnapshot": 1
+    },
+    {
+      "en": "Ability Score Increase",
+      "pt": "Aumento de Valor de Atributo",
+      "ocorrenciasSnapshot": 8,
+      "nota": "Título de benefício dos talentos; «valor de atributo» segue o glossário (ability score)."
+    },
+    {
+      "en": "Boon of …",
+      "pt": "Dádiva de …",
+      "ocorrenciasSnapshot": null,
+      "nota": "Nomes de talentos de Dádiva Épica (`type: epic-boon`, ex.: Boon of Fate → «Dádiva do Destino»); os nomes ficam no campo `name` (excluído da contagem de prosa)."
+    },
+    {
+      "en": "Grapple option",
+      "pt": "opção Agarrar",
+      "ocorrenciasSnapshot": 1,
+      "nota": "Opção do Ataque Desarmado; a condição `grappled` continua sendo «Agarrado»."
+    },
+    {
+      "en": "melee attack roll",
+      "pt": "jogada de ataque corpo a corpo",
+      "ocorrenciasSnapshot": 385
+    },
+    {
+      "en": "Attack action",
+      "pt": "ação de Ataque",
+      "ocorrenciasSnapshot": 20
+    },
+    {
+      "en": "Bludgeoning",
+      "pt": "contundente",
+      "ocorrenciasSnapshot": 157
+    },
+    {
+      "en": "Piercing",
+      "pt": "perfurante",
+      "ocorrenciasSnapshot": 259
+    },
+    {
+      "en": "Slashing",
+      "pt": "cortante",
+      "ocorrenciasSnapshot": 186
+    },
+    {
+      "en": "Psychic",
+      "pt": "psíquico",
+      "ocorrenciasSnapshot": 69
+    },
+    {
+      "en": "Radiant",
+      "pt": "radiante",
+      "ocorrenciasSnapshot": 79
     }
   ],
   "termosProibidosNoPt": [
@@ -342,7 +449,7 @@
     ],
     "caixa": "insensível",
     "limiteDePalavra": true,
-    "aplicaSe": "36 termos da fase 2 (recontados no FIX-PT-D, REV21-02); os 24 termos da fase 1 mantêm os números da proposta §5.1 (contagem bruta de então)",
+    "aplicaSe": "36 termos da fase 2 (recontados no FIX-PT-D, REV21-02) + 20 termos da fase 1b (PT-7), todos pelo método `prosa`; os 24 termos da fase 1 mantêm os números da proposta §5.1 (contagem bruta de então)",
     "recontadoEm": "2026-12-31",
     "card": "FIX-PT-D (REV21-02)"
   },

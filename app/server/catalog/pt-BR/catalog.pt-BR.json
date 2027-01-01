@@ -965,6 +965,205 @@
     "spells/wind-wall": {
       "nomePt": "Parede de Vento",
       "descricaoPt": "Uma parede de vento forte se ergue do chão em um ponto à sua escolha dentro do alcance. Você pode fazer a parede com até 50 pés de comprimento, 15 pés de altura e 1 pé de espessura. Você pode moldar a parede da forma que quiser, desde que forme um caminho contínuo ao longo do chão. A parede dura pela duração.\n  Quando a parede aparece, cada criatura na área dela faz um teste de resistência de Força, sofrendo 4d8 de dano contundente em uma falha ou metade desse dano em um sucesso.\n  O vento forte mantém névoa, fumaça e outros gases afastados. Criaturas ou objetos voadores de tamanho Pequeno ou menor não podem atravessar a parede. Materiais soltos e leves trazidos para dentro da parede voam para cima. Flechas, virotes e outros projéteis comuns disparados contra alvos atrás da parede são desviados para cima e erram automaticamente. Rochas arremessadas por Gigantes ou máquinas de cerco, e projéteis semelhantes, não são afetadas. Criaturas em forma gasosa não podem atravessá-la."
+    },
+    "skills/acrobatics": {
+      "nomePt": "Acrobacia",
+      "descricaoPt": "Mantenha-se de pé em uma situação complicada ou faça uma acrobacia."
+    },
+    "skills/animal-handling": {
+      "nomePt": "Adestrar Animais",
+      "descricaoPt": "Acalme ou treine um animal, ou faça um animal se comportar de determinada maneira."
+    },
+    "skills/arcana": {
+      "nomePt": "Arcanismo",
+      "descricaoPt": "Recorde conhecimentos sobre magias, itens mágicos e os planos de existência."
+    },
+    "skills/athletics": {
+      "nomePt": "Atletismo",
+      "descricaoPt": "Salte mais longe que o normal, mantenha-se à tona em águas agitadas ou quebre algo."
+    },
+    "skills/deception": {
+      "nomePt": "Enganação",
+      "descricaoPt": "Conte uma mentira convincente ou use um disfarce de forma convincente."
+    },
+    "skills/history": {
+      "nomePt": "História",
+      "descricaoPt": "Recorde conhecimentos sobre eventos históricos, pessoas, nações e culturas."
+    },
+    "skills/insight": {
+      "nomePt": "Intuição",
+      "descricaoPt": "Perceba o humor e as intenções de uma pessoa."
+    },
+    "skills/intimidation": {
+      "nomePt": "Intimidação",
+      "descricaoPt": "Assuste ou ameace alguém para que faça o que você quer."
+    },
+    "skills/investigation": {
+      "nomePt": "Investigação",
+      "descricaoPt": "Encontre informações obscuras em livros ou deduza como algo funciona."
+    },
+    "skills/medicine": {
+      "nomePt": "Medicina",
+      "descricaoPt": "Diagnostique uma doença ou determine o que matou alguém recentemente abatido."
+    },
+    "skills/nature": {
+      "nomePt": "Natureza",
+      "descricaoPt": "Recorde conhecimentos sobre terreno, plantas, animais e clima."
+    },
+    "skills/perception": {
+      "nomePt": "Percepção",
+      "descricaoPt": "Usando uma combinação de sentidos, note algo que é fácil de passar despercebido."
+    },
+    "skills/performance": {
+      "nomePt": "Atuação",
+      "descricaoPt": "Atue, conte uma história, toque música ou dance."
+    },
+    "skills/persuasion": {
+      "nomePt": "Persuasão",
+      "descricaoPt": "Convença alguém de algo com honestidade e gentileza."
+    },
+    "skills/religion": {
+      "nomePt": "Religião",
+      "descricaoPt": "Recorde conhecimentos sobre deuses, rituais religiosos e símbolos sagrados."
+    },
+    "skills/sleight-of-hand": {
+      "nomePt": "Prestidigitação",
+      "descricaoPt": "Pegue algo de um bolso, esconda um objeto de mão ou faça truques de prestidigitação."
+    },
+    "skills/stealth": {
+      "nomePt": "Furtividade",
+      "descricaoPt": "Passe despercebido movendo-se em silêncio e escondendo-se atrás de coisas."
+    },
+    "skills/survival": {
+      "nomePt": "Sobrevivência",
+      "descricaoPt": "Siga rastros, procure alimentos, encontre uma trilha ou evite perigos naturais."
+    },
+    "weapon-masteries/cleave": {
+      "nomePt": "Fender",
+      "descricaoPt": "Se você acertar uma criatura com uma jogada de ataque corpo a corpo usando esta arma, você pode fazer uma jogada de ataque corpo a corpo com a arma contra uma segunda criatura a até 5 pés da primeira que também esteja ao seu alcance. Em um acerto, a segunda criatura sofre o dano da arma, mas não some seu modificador de atributo a esse dano, a menos que esse modificador seja negativo. Você pode fazer esse ataque extra apenas uma vez por turno."
+    },
+    "weapon-masteries/graze": {
+      "nomePt": "Raspar",
+      "descricaoPt": "Se sua jogada de ataque com esta arma errar uma criatura, você pode causar a essa criatura dano igual ao modificador de atributo que você usou para fazer a jogada de ataque. Esse dano é do mesmo tipo causado pela arma, e o dano só pode ser aumentado aumentando o modificador de atributo."
+    },
+    "weapon-masteries/nick": {
+      "nomePt": "Corte Rápido",
+      "descricaoPt": "Quando você faz o ataque extra da propriedade Leve, você pode fazê-lo como parte da ação de Ataque em vez de como uma ação bônus. Você pode fazer esse ataque extra apenas uma vez por turno."
+    },
+    "weapon-masteries/push": {
+      "nomePt": "Empurrar",
+      "descricaoPt": "Se você acertar uma criatura com esta arma, você pode empurrar a criatura até 10 pés em linha reta para longe de você, se ela for Grande ou menor."
+    },
+    "weapon-masteries/sap": {
+      "nomePt": "Debilitar",
+      "descricaoPt": "Se você acertar uma criatura com esta arma, essa criatura tem desvantagem na próxima jogada de ataque dela antes do início do seu próximo turno."
+    },
+    "weapon-masteries/slow": {
+      "nomePt": "Desacelerar",
+      "descricaoPt": "Se você acertar uma criatura com esta arma e causar dano a ela, você pode reduzir o Deslocamento dela em 10 pés até o início do seu próximo turno. Se a criatura for atingida mais de uma vez por armas que têm esta propriedade, a redução de Deslocamento não excede 10 pés."
+    },
+    "weapon-masteries/topple": {
+      "nomePt": "Derrubar",
+      "descricaoPt": "Se você acertar uma criatura com esta arma, você pode forçar a criatura a fazer um teste de resistência de Constituição (CD 8 mais o modificador de atributo usado para fazer a jogada de ataque e seu Bônus de Proficiência). Em uma falha, a criatura fica com a condição Caído."
+    },
+    "weapon-masteries/vex": {
+      "nomePt": "Atormentar",
+      "descricaoPt": "Se você acertar uma criatura com esta arma e causar dano a ela, você tem vantagem na sua próxima jogada de ataque contra essa criatura antes do fim do seu próximo turno."
+    },
+    "feats/alert": {
+      "nomePt": "Alerta",
+      "descricaoPt": "Você recebe os seguintes benefícios.\n**Proficiência em Iniciativa.** Quando você rola Iniciativa, você pode somar seu Bônus de Proficiência à rolagem.\n**Troca de Iniciativa.** Imediatamente depois de rolar Iniciativa, você pode trocar sua Iniciativa com a Iniciativa de um aliado disposto no mesmo combate. Você não pode fazer essa troca se você ou o aliado estiver com a condição Incapacitado."
+    },
+    "feats/magic-initiate": {
+      "nomePt": "Iniciado em Magia",
+      "descricaoPt": "Você recebe os seguintes benefícios.\n**Dois truques.** Você aprende dois truques de sua escolha da lista de magias de Clérigo, Druida ou Mago. Inteligência, Sabedoria ou Carisma é seu atributo de conjuração para as magias deste talento (escolha ao selecionar este talento).\n**Magia de nível 1.** Escolha uma magia de nível 1 da mesma lista que você escolheu para os truques deste talento. Você sempre tem essa magia preparada. Você pode conjurá-la uma vez sem um espaço de magia, e recupera a capacidade de conjurá-la dessa forma quando termina um Descanso Longo. Você também pode conjurar a magia usando quaisquer espaços de magia que tiver.\n**Troca de Magia.** Sempre que você ganha um novo nível, você pode substituir uma das magias que escolheu para este talento por uma magia diferente de mesmo nível da lista de magias escolhida."
+    },
+    "feats/savage-attacker": {
+      "nomePt": "Atacante Selvagem",
+      "descricaoPt": "Você foi treinado para desferir golpes especialmente danosos. Uma vez por turno, quando você acerta um alvo com uma arma, você pode rolar os dados de dano da arma duas vezes e usar qualquer uma das rolagens contra o alvo."
+    },
+    "feats/skilled": {
+      "nomePt": "Habilidoso",
+      "descricaoPt": "Você ganha proficiência em qualquer combinação de três perícias ou ferramentas de sua escolha."
+    },
+    "feats/ability-score-improvement": {
+      "nomePt": "Aprimoramento de Valor de Atributo",
+      "descricaoPt": "Aumente em 2 um valor de atributo de sua escolha, ou aumente em 1 dois valores de atributo de sua escolha. Este talento não pode aumentar um valor de atributo acima de 20."
+    },
+    "feats/grappler": {
+      "nomePt": "Agarrador",
+      "descricaoPt": "Você recebe os seguintes benefícios.\n**Aumento de Valor de Atributo.** Aumente seu valor de Força ou Destreza em 1, até o máximo de 20.\n**Soco e Agarrão.** Quando você acertar uma criatura com um Ataque Desarmado como parte da ação de Ataque no seu turno, você pode usar tanto a opção Dano quanto a opção Agarrar. Você pode usar este benefício apenas uma vez por turno.\n**Vantagem de Ataque.** Você tem vantagem nas jogadas de ataque contra uma criatura com a condição Agarrado imposta por você.\n**Lutador Ágil.** Você não precisa gastar movimento extra para mover uma criatura com a condição Agarrado imposta por você se a criatura for do seu tamanho ou menor."
+    },
+    "feats/archery": {
+      "nomePt": "Arquearia",
+      "descricaoPt": "Você ganha um bônus de +2 em jogadas de ataque que faz com armas à distância."
+    },
+    "feats/defense": {
+      "nomePt": "Defesa",
+      "descricaoPt": "Enquanto você estiver vestindo uma armadura Leve, Média ou Pesada, você ganha um bônus de +1 na Classe de Armadura."
+    },
+    "feats/great-weapon-fighting": {
+      "nomePt": "Combate com Arma Grande",
+      "descricaoPt": "Quando você rola dano por um ataque que faz com uma arma corpo a corpo que está segurando com as duas mãos, você pode tratar qualquer 1 ou 2 em um dado de dano como 3. A arma precisa ter a propriedade Duas Mãos ou Versátil para receber este benefício."
+    },
+    "feats/two-weapon-fighting": {
+      "nomePt": "Combate com Duas Armas",
+      "descricaoPt": "Quando você faz um ataque extra como resultado de usar uma arma que tem a propriedade Leve, você pode somar seu modificador de atributo ao dano desse ataque, se já não estiver somando-o ao dano."
+    },
+    "feats/boon-of-combat-prowess": {
+      "nomePt": "Dádiva de Proeza em Combate",
+      "descricaoPt": "Você recebe os seguintes benefícios.\n**Aumento de Valor de Atributo.** Aumente em 1 um valor de atributo de sua escolha, até o máximo de 30.\n**Mira Imparável.** Quando você erra uma jogada de ataque, você pode acertar em vez disso. Depois de usar este benefício, você não pode usá-lo novamente até o início do seu próximo turno."
+    },
+    "feats/boon-of-dimensional-travel": {
+      "nomePt": "Dádiva de Viagem Dimensional",
+      "descricaoPt": "Você recebe os seguintes benefícios.\n**Aumento de Valor de Atributo.** Aumente em 1 um valor de atributo de sua escolha, até o máximo de 30.\n**Passos Cintilantes.** Imediatamente depois de realizar a ação de Ataque ou a ação de Magia, você pode se teletransportar até 30 pés para um espaço desocupado que você possa ver."
+    },
+    "feats/boon-of-fate": {
+      "nomePt": "Dádiva do Destino",
+      "descricaoPt": "Você recebe os seguintes benefícios.\n**Aumento de Valor de Atributo.** Aumente em 1 um valor de atributo de sua escolha, até o máximo de 30.\n**Melhorar o Destino.** Quando você ou outra criatura a até 60 pés de você vence ou falha em um Teste de d20, você pode rolar 2d4 e aplicar o total rolado como bônus ou penalidade na rolagem de d20. Depois de usar este benefício, você não pode usá-lo novamente até rolar Iniciativa ou terminar um Descanso Curto ou Longo."
+    },
+    "feats/boon-of-irresistible-offense": {
+      "nomePt": "Dádiva de Ofensiva Irresistível",
+      "descricaoPt": "Você recebe os seguintes benefícios.\n**Aumento de Valor de Atributo.** Aumente em 1 seu valor de Força ou Destreza, até o máximo de 30.\n**Superar Defesas.** O dano Contundente, Perfurante e Cortante que você causa sempre ignora Resistência.\n**Golpe Esmagador.** Quando você rola um 20 no d20 para uma jogada de ataque, você pode causar dano extra ao alvo igual ao valor de atributo aumentado por este talento. O tipo do dano extra é o mesmo do tipo do ataque."
+    },
+    "feats/boon-of-spell-recall": {
+      "nomePt": "Dádiva de Recordação de Magias",
+      "descricaoPt": "Você recebe os seguintes benefícios.\n**Aumento de Valor de Atributo.** Aumente em 1 seu valor de Inteligência, Sabedoria ou Carisma, até o máximo de 30.\n**Conjuração Gratuita.** Sempre que você conjurar uma magia com um espaço de magia de nível 1–4, role 1d4. Se o número rolado for igual ao nível do espaço, o espaço não é gasto."
+    },
+    "feats/boon-of-the-night-spirit": {
+      "nomePt": "Dádiva do Espírito da Noite",
+      "descricaoPt": "Você recebe os seguintes benefícios.\n**Aumento de Valor de Atributo.** Aumente em 1 um valor de atributo de sua escolha, até o máximo de 30.\n**Fundir-se às Sombras.** Enquanto você estiver em luz penumbra ou Escuridão, você pode conceder a si mesmo a condição Invisível como uma ação bônus. A condição termina em você imediatamente depois de você realizar uma ação, uma ação bônus ou uma reação.\n**Forma Sombria.** Enquanto você estiver em luz penumbra ou Escuridão, você tem resistência a todo o dano, exceto Psíquico e Radiante."
+    },
+    "feats/boon-of-truesight": {
+      "nomePt": "Dádiva da Visão Verdadeira",
+      "descricaoPt": "Você recebe os seguintes benefícios.\n**Aumento de Valor de Atributo.** Aumente em 1 um valor de atributo de sua escolha, até o máximo de 30.\n**Visão Verdadeira.** Você tem Visão Verdadeira com alcance de 60 pés."
+    },
+    "species/dragonborn": {
+      "nomePt": "Draconato"
+    },
+    "species/dwarf": {
+      "nomePt": "Anão"
+    },
+    "species/elf": {
+      "nomePt": "Elfo"
+    },
+    "species/gnome": {
+      "nomePt": "Gnomo"
+    },
+    "species/goliath": {
+      "nomePt": "Golias"
+    },
+    "species/halfling": {
+      "nomePt": "Pequenino"
+    },
+    "species/human": {
+      "nomePt": "Humano"
+    },
+    "species/orc": {
+      "nomePt": "Orc"
+    },
+    "species/tiefling": {
+      "nomePt": "Tiefling"
     }
   }
 }
