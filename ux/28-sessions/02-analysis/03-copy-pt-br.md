@@ -59,7 +59,7 @@ Ordem na linha (visual de cima para baixo em 360; em 1280 rótulo + metadados à
 | **E · revogando (linha)** | botão da linha: «Saindo…» (`aria-busy="true"`, `aria-disabled="true"` + guarda no clique — **não** `disabled` nativo, para o foco permanecer no botão); demais ações do bloco **ficam habilitadas** — durante a chamada, só o botão daquela linha fica ocupado; o botão em massa segue habilitado (ações independentes) |
 | **E · revogando (em massa)** | botão do grupo SS-02: «Saindo…» (`aria-disabled="true"` + guarda no clique, `aria-busy="true"`); [Cancelar] também com `aria-disabled="true"` + guarda no clique (os dois seguem focáveis; o foco permanece no botão acionado) |
 | **F · 429** | «Muitas tentativas. Aguarde {N} s e tente de novo.» (N = `Retry-After`; singular: «Aguarde 1 s») — anunciado **uma vez** na região viva com o N inicial; a contagem visível desce 1×/s num elemento **não-live** (`aria-hidden="true"` no número que muda; ver §6) |
-| **H · já não estava** | «Esse aparelho já não estava conectado. A lista foi atualizada.» |
+| **H · já não estava** | «Esse aparelho já não estava conectado. A lista foi atualizada.» — **só no `404`** (REV36-04); o `204` idempotente de SES-39 usa o anúncio normal de saída (variante E: «Você saiu de {rotulo}. Esse aparelho vai precisar entrar de novo.») |
 
 ## 5 · Confirmação inline SS-02 — «Sair dos outros aparelhos»
 
@@ -99,7 +99,7 @@ Ordem na linha (visual de cima para baixo em 360; em 1280 rótulo + metadados à
 | Situação | Texto |
 |---|---|
 | Saiu de um | «Você saiu de {rotulo}. Esse aparelho vai precisar entrar de novo.» (rótulo desconhecido → «Você saiu do aparelho que não sabemos qual. Ele vai precisar entrar de novo.») |
-| Já não estava | «Esse aparelho já não estava conectado. A lista foi atualizada.» |
+| Já não estava | «Esse aparelho já não estava conectado. A lista foi atualizada.» — exclusivo do **`404`** (estado H); `204` (novo ou idempotente, SES-39) → «Saiu de um» (REV36-04) |
 | Saiu dos outros, N = 1 | «Você saiu do outro aparelho. Esse aparelho vai precisar entrar de novo.» |
 | Saiu dos outros, N ≥ 2 | «Você saiu dos {N} outros aparelhos. Eles vão precisar entrar de novo.» |
 | N = 0 | «Não havia outros aparelhos conectados.» |

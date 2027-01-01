@@ -114,6 +114,8 @@
 
 ## 4 · Teclado e foco
 
+> **Texto canônico do foco (REV36-02 / FIX-SES2):** esta §4 é a fonte única para o comportamento de foco — `ux\29\06` §2.3 e `ux\28\09` §5.3 remetem para cá. Em erro de carga D e em erro de revogação com retry, o foco vai **programaticamente** para [Tentar de novo] (o usuário **não** precisa tabular); o `AlertaAuth` segue `foco={false}` (`03` §8).
+
 | Momento | Foco vai para | Regra |
 |---|---|---|
 | Abrir `/conta` | `h1` «Sua conta» (`tabIndex=-1`) | inalterado (MC-06) |

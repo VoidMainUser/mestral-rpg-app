@@ -28,7 +28,7 @@
 
 | ID | Onde | O que é | Estados/variantes |
 |---|---|---|---|
-| **SS-01** | `/conta` — bloco «Onde você está conectado» | Lista de sessões + ações | **A** carregando (esqueleto) · **B** lista com ≥1 outro aparelho · **C** só este aparelho (vazio) · **D** erro de carga (500/offline) · **E** revogação em andamento/resultado (linha «saindo…», linha removida, anúncio `aria-live`) · **F** 429 (aguarde N s, botão desabilitado) · **G** sessão expirada (401 → `/entrar?motivo=sessao`, SS-03) · **H** lista desatualizada (a linha escolhida já não existe → 204/404 tratados como sucesso; lista recarrega) |
+| **SS-01** | `/conta` — bloco «Onde você está conectado» | Lista de sessões + ações | **A** carregando (esqueleto) · **B** lista com ≥1 outro aparelho · **C** só este aparelho (vazio) · **D** erro de carga (500/offline) · **E** revogação em andamento/resultado (linha «saindo…», linha removida, anúncio `aria-live`) · **F** 429 (aguarde N s, botão desabilitado) · **G** sessão expirada (401 → `/entrar?motivo=sessao`, SS-03) · **H** lista desatualizada (a linha escolhida já não existe: **`404`** → estado H; **`204` idempotente** de SES-39 é sucesso normal de F-03 — REV36-04; lista recarrega) |
 | **SS-02** | `/conta` — confirmação inline | Grupo `.ms-confirmar` de «Sair dos outros aparelhos» | **A** com 1 outro aparelho · **B** com 2+ (contagem) · **C** ocupado («Saindo…») · **D** erro inline (rede/5xx/429) |
 | **SS-03** | `/entrar?motivo=sessao&voltar=…&perdidos=N` | **Reuso de CM-05/CM-06 (M1)** — a pessoa chega aqui quando outro aparelho a derrubou | Sem desenho novo: só confirmar que `voltar=%2Fconta` volta para `/conta` e a fila local do aparelho derrubado informa `perdidos=N` |
 
@@ -63,7 +63,7 @@ O servidor deriva o rótulo do `user-agent` da sessão **uma vez** (no momento d
 - `id` é o `sessions.id` (uuid) — opaco; **nunca** `token_hash`.
 - `409 current_session`: `DELETE` do id marcado `atual` é recusado pelo servidor (o cliente não oferece a ação; é defesa contra aba velha).
 - `POST /api/auth/sessions/revoke-others` revoga **todas** as demais do usuário e **preserva** a atual.
-- `retry-after` (header) em `429`; `204` em `DELETE` mesmo se já revogada (evita erro em dupla aba).
+- `retry-after` (header) em `429`; `204` em `DELETE` mesmo se já revogada/expirada (idempotente, SES-39 — evita erro em dupla aba). O cliente trata todo `204` como sucesso normal (F-03) e reserva o estado H para o `404` (REV36-04; `02` §1/§3).
 
 ## 5 · Cortes declarados (fora deste SES1)
 

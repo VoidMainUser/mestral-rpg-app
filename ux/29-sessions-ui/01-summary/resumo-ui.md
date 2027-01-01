@@ -48,6 +48,7 @@
 - **REV26-01 / REV26-10:** datas no regime único de SES1 pós-FIX (D-SES2-11; DIV-01); rótulos de aparelho no formato final (DIV-03).
 - **Numeração C79–C88:** mantida (confirmada pelo orchestrator).
 - **Ajustes do R-SES2 (`FIX-SES2`, 2027-01-01):** `REV28-01…13` aplicados — **TX-03c** nas 16 amostras e no `EXIGE` do `medir.mjs` (com re-calibragem do esqueleto: salto 1 px), 3 tokens do `index.html` §5 alinhados ao delta, «disabled» residual trocado por `aria-disabled="true"` nos textos/comentários, `ss-02-a` com as notas, AC-343/AC-344, D-SES2-01…15, respiro 28 px e selo 105×24, contagem de `-rodape`, 1 região de anúncio (A tem 2 `role=status` por desenho), comentários do CSS/`medir.mjs`, «destrutivo» + Onde do C84, datas/DIV-01 e o FIX-SES1 descrito no passado. Ver `evidencia\pos-fase-b\fixses2-r22.md`.
+- **Ajustes do R-SES5b (`FIX-SES2`, 2027-01-01 — REV36-04):** `05` DIV-07, `06` §2.2/§2.3/§2.5 e `03` §1–§3: `DELETE` `204` (novo ou idempotente, SES-39) = sucesso normal; só `404` = estado H; foco em [Tentar de novo] é programático (canônico `ux\28\04` §4). Nenhuma amostra/print/CSS mudou. Ver `evidencia\pos-fase-b\fixux-ses.md`.
 
 ## 5 · O que NÃO foi verificado (`[NV]`)
 

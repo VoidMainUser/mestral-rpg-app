@@ -17,7 +17,7 @@
 | `ss-01-e-linha-saindo.html` | SS-01 E | revogando 1 linha | botão da linha = «Saindo…» `aria-disabled="true" aria-busy="true"`; em massa continua habilitado | 4 |
 | `ss-01-e-linha-removida.html` | SS-01 E | resultado | linha de «Chrome · Windows» removida (1 outro restante) + anúncio na região viva | 4 |
 | `ss-01-f-429.html` | SS-01 F | 429 | botão em massa `aria-disabled` («Sair dos outros aparelhos», sem contagem) + C88 «Muitas tentativas. Aguarde 27 s e tente de novo.» | 4 |
-| `ss-01-h-ja-nao-estava.html` | SS-01 H | lista desatualizada | linha removida + anúncio «Esse aparelho já não estava conectado. A lista foi atualizada.» | 4 |
+| `ss-01-h-ja-nao-estava.html` | SS-01 H | lista desatualizada (`404`) | linha removida + anúncio «Esse aparelho já não estava conectado. A lista foi atualizada.» — **estado H só no `404`** (REV36-04); o `204` idempotente de SES-39 usa o anúncio normal de saída (`ss-01-e-linha-removida.html`) | 4 |
 | `ss-01-i-longos.html` | SS-01 I | borda | 6 aparelhos (5 outros): atual = «Samsung Internet · Android» + selo; «Aparelho desconhecido»; rótulo repetido «Chrome · Android»; botão «(5)» | 4 + 4 `-rodape` |
 | `ss-02-a-1-outro.html` | SS-02 A | confirmação (1 outro) | grupo C85 com TX-12a, [Cancelar] `autofocus`, [Sair do aparelho] + notas TX-03 e TX-03c abaixo do grupo | 4 |
 | `ss-02-b-2-outros.html` | SS-02 B | confirmação (2+) | TX-12b + TX-13; [Cancelar] · [Sair dos outros aparelhos (2)] + notas TX-03 e TX-03c | 4 + 2 `-rodape` (360) |
@@ -40,7 +40,7 @@
 | E (saindo) | ✓ | ✓ | outros + 1 `--saindo` | ✓ + massa habilitada | — | — | — | vazia (limpada ao iniciar) |
 | E (resultado) | ✓ | ✓ | atual + restantes | ✓ + massa (N−1) | — | — | — | **texto 03 §7** |
 | F 429 | ✓ | ✓ | atual + outros | massa `aria-disabled` (sem contagem) | — | — | — | ✓ (C88) |
-| H | ✓ | ✓ | atual + restantes | ✓ + massa | — | — | — | **texto 03 §7** |
+| H | ✓ | ✓ | atual + restantes | ✓ + massa | — | — | — | **texto 03 §7** (só `404`; `204` idempotente = E/resultado — REV36-04) |
 | SS-02 A–D | ✓ | ✓ | atual + outros | — (gatilho some) | ✓ | — | D: ✓ | vazia |
 | G/401 | (fluxo global de M1 → SS-03) | | | | | | | |
 
@@ -66,7 +66,7 @@
 | F 429 | «Muitas tentativas. Aguarde 27 s e tente de novo.» (N = 27 no exemplo) |
 | SS-02 | «Sair dos outros aparelhos?» · «Você continua conectado neste aparelho. O outro aparelho (Chrome · Windows) vai precisar entrar de novo.» · «Você continua conectado neste aparelho. Os 2 outros aparelhos vão precisar entrar de novo.» · «Se algum deles tiver coisa ainda não enviada na mesa, isso se perde.» · «Cancelar» · «Sair do aparelho» · «Sair dos outros aparelhos (2)» · «Saindo…» |
 | SS-02 D | TX-16 «Não consegui desconectar os aparelhos» / «Nada mudou — eles continuam conectados. Tente de novo.» · TX-17 «Sem conexão» / «Nada mudou — os aparelhos continuam conectados.» |
-| Região viva | «Você saiu de Chrome · Windows. Esse aparelho vai precisar entrar de novo.» · «Esse aparelho já não estava conectado. A lista foi atualizada.» · «Muitas tentativas. Aguarde 27 s e tente de novo.» |
+| Região viva | «Você saiu de Chrome · Windows. Esse aparelho vai precisar entrar de novo.» · «Esse aparelho já não estava conectado. A lista foi atualizada.» · «Muitas tentativas. Aguarde 27 s e tente de novo.» — **gatilho (REV36-04):** «já não estava» só no `404`; `204` (novo **ou idempotente**, SES-39) → «Você saiu de {rotulo}…» |
 
 - Todos os literais acima são verificados por substring pelo `medir.mjs` (`EXIGE[slug]`, inclui **TX-03c** nas 16 amostras) e **passam** `[V]`. A lista de termos proibidos (`mozilla`, `IP`, `localiza`, `expira`, `user agent`, `token`, `sessão`, `todos os … aparelhos`) também passa `[V]`.
 - **Datas (regime único, SES-46):** «agora mesmo» (< 60 s) → «há N min» (< 60 min) → «há 1 h» / «há {N} h» (< 24 h) → «ontem, HH:MM» → «dd/mm/aaaa, HH:MM»; `criadaEm` = «hoje»/«ontem»/«dd/mm/aaaa»; relógio adiantado → «agora mesmo». As 16 amostras usam só formas desse regime («agora mesmo», «há 12 min», «ontem, 21:04», «{dd/mm/aaaa}, {HH:MM}», «hoje», «{dd/mm/aaaa}»); o bucket **«há 4 h»** tem caso na folha de estados (`telas\_estados.html`, célula «C81 · outro · último uso «há 4 h» (bucket 1–24 h)»). O `<time datetime>` recebe o ISO e o rótulo pronto do cliente — o desenho da linha não muda.

@@ -1,7 +1,8 @@
-# 05 · Decisões de forma (D-SES2-01…15), divergências (DIV-01…06) e riscos
+# 05 · Decisões de forma (D-SES2-01…15), divergências (DIV-01…07) e riscos
 
 - **Card:** SES2 · **Data:** 2026-01-01 · **Base:** `ux\28-sessions\` (SES1, `56870ed` = **FIX-SES1**, pós-R21b APROVADO 13/13 — copy com `TX-03c`, regime único de datas e `aria-disabled`).
 - **Ajustes do R-SES2 (`FIX-SES2`, 2027-01-01):** `REV28-01…13` aplicados em `ux\29-sessions-ui\` (ver `evidencia\pos-fase-b\fixses2-r22.md`): TX-03c nas 16 amostras; tokens do catálogo; textos `aria-disabled`; re-calibragem do esqueleto; datas, contagens e comentários.
+- **Ajustes do R-SES5b (`FIX-SES2`, 2027-01-01 — REV36-04):** **DIV-07** registrada abaixo (pendência de spec da revisão `98bda83`): `DELETE` `204` (novo ou idempotente — SES-39) = sucesso normal; só `404` = estado H; `06` §2.3 alinhado ao canônico `ux\28\04` §4 (foco em [Tentar de novo] é programático). Registrado em `05` DIV-07, `06` §2.2/§2.3/§2.5, `03` §1–§3. Nenhuma amostra/HTML/print/CSS mudou; `medir.mjs` reexecutado (0 falhas). Ver `evidencia\pos-fase-b\fixux-ses.md`.
 - **Convenção:** `[D]` decisão desta camada (SES2); `[V]` medido neste pacote; `[NV]` não verificado.
 
 ## 1 · Decisões de forma
@@ -34,6 +35,7 @@
 | **DIV-04** | `ux\28\04` §4 × **REV26-02** | `04` §2/§4 dizia que o botão fica `disabled` «e o foco permanece no botão» — em Chromium não permanece. | Aplicado **aria-disabled + aria-busy + guarda** (D-SES2-06), conforme REV26-02. O **FIX-SES1 (`56870ed`) já alinhou** `04` §4 e `02` §1 E; DIV fechada. |
 | **DIV-05** | `ux\28\04` §4 × **REV26-11** | `04`/`03` §6 previam o 429 em `role="status"` com contagem 1×/s. | Aplicado: contagem em elemento **não-live**; anúncio único pela região viva (D-SES2-07). O **FIX-SES1 (`56870ed`) já registrou** em `03` §6/§7; DIV fechada. |
 | **DIV-06** | `ux\28\03` §1 (`TX-03` / `TX-03c`) | TX-03 está tabelada como nota do rodapé do bloco e aparece também no wireframe como nota sob «Sair»; TX-03c é a nota irmã. Aqui as duas ficam **só** no bloco de sessões (não se mexe em «Sair»). | «Sair» segue inalterado (SES1 `03` §10). |
+| **DIV-07** | (a) `ux\28\02` F-04/§1 H (e `ux\29\06` §2.2) × SES-39; (b) `ux\29\06` §2.3 (erro C87) × `ux\28\04` §4 | (a) `DELETE /api/auth/sessions/:id` de sessão do próprio usuário já revogada/expirada responde **`204` idempotente** (SES-39; `sessions-auth.route.js:61-63`, `auth.js:232-244`) — o cliente **não** distingue «revogou agora» de «já estava revogada»; F-04/H ainda diziam `204/404`. (b) `ux\29\06` §2.3 dizia que o foco vai a [Tentar de novo] «quando o usuário tabula», contra `ux\28\04` §4 (foco **programático** em [Tentar de novo] no erro de carga D e no erro de revogação com retry). | **FECHADA no FIX-SES2 (REV36-04, 2027-01-01):** (a) vale **`204` = sucesso normal** (F-03: linha some, anúncio «Você saiu de {rotulo}. Esse aparelho vai precisar entrar de novo.», refaz `GET`) e **só `404` = estado H** (anúncio «Esse aparelho já não estava conectado. A lista foi atualizada.») — registrado em `ux\28\02` §1/F-04/F-12/§4, `ux\28\06` SES-14/16/39, `ux\29\06` §2.2/§2.5; o código já segue isso (`sessoes.jsx:270-273`). (b) **canônico é `ux\28\04` §4** (apoiado por `ux\28\03` §8 e `ux\28\09` §5.3): foco programático em [Tentar de novo], sem depender de Tab; `ux\29\06` §2.3 alinhado ao canônico. O código segue o canônico (`sessoes.jsx:163-165, 286-287, 336-337`). |
 
 ## 3 · Riscos e limites
 
