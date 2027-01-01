@@ -1,6 +1,7 @@
 # Modelo de dados — Fase B (Mestral RPG)
 
 - **Card:** B1 · **Data:** 2026-12-29 · **Base:** migrações `001…012` do original (`server\migrations\`, lidas — `[V]`) + **1 migração nova** (`013-death-save-events.sql`, ADR-0013).
+- **Atualização (31/12/2026):** o auth v2 acrescentou a migração **`014-auth-v2.sql`** (2 tabelas novas `user_identities` e `auth_tokens`, 8 tabelas reconstruídas; schema em produção `014-auth-v2.sql`; 20 tabelas + `schema_migrations`). O schema atual está em **`auth-v2\modelo-auth.md`** §2–§3; este documento permanece como o modelo 001–013 da Fase B.
 - **Banco:** SQLite (arquivo `DATA_DIR/mestral.db`), WAL, `busy_timeout 5000`, `foreign_keys=ON`, runner próprio (`db.js:18-58`). **18 tabelas + `schema_migrations`.**
 - **Convenção:** `arquivo:linha` = original `C:\Users\jonna\Documents\mestral-rpg-app\`; `[V]` = lido diretamente no SQL; `[D]` = decisão/novo desta Fase B.
 

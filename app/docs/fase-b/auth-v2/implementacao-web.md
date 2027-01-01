@@ -1,6 +1,6 @@
 # Implementação — Frontend do Auth v2 (Mestral RPG, Fase B)
 
-- **Card:** U6 (`t_b6b9f989`) + acréscimos do orchestrator (exclusão da conta, convite por e-mail, landing/papéis, Minha conta/Membros/sessão expirada/OG) · **Data:** 2026-12-31 · **Status:** implementado e testado localmente (sem push).
+- **Card:** U6 (`t_b6b9f989`) + acréscimos do orchestrator (exclusão da conta, convite por e-mail, landing/papéis, Minha conta/Membros/sessão expirada/OG) · **Data:** 2026-12-31 · **Status:** implementado e testado; **em produção desde o U9** (release v12 em 31/12/2026 — `evidencia\pos-fase-b\deploy-auth.md`) e com a rodada IB/PT depois (release v14).
 - **Base de leitura:** `ux\13-auth-ux`, `ux\14-auth-ui`, `ux\15-auth-account-delete`, `ux\16-auth-account-delete-ui`, `ux\17-invite-email`, `ux\18-invite-email-ui`, `ux\19-landing`, `ux\20-landing-ui`, `ux\21-conta-membros`, `ux\22-conta-membros-ui`, `app\docs\fase-b\auth-v2\contrato-auth.md` (U4), `implementacao-backend.md` (U5) e `app\server\src` (contrato real).
 - **Alcance:** `app\web` (telas, roteador, contextos, componentes, CSS, meta/OG, assets), `app\e2e` (harness + specs), esta doc e `evidencia\pos-fase-b\auth-web.md`. **`app\server` não foi alterado** (nenhuma rota/CSP/env nova necessária; ver §4).
 - **Convenção:** caminhos relativos a `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\`.

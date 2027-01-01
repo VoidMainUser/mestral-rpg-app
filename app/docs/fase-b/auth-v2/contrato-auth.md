@@ -1,6 +1,6 @@
 # Contrato de API — Auth v2 (Mestral RPG, Fase B)
 
-- **Card:** U4 (`t_5a1f0760`) · **Data:** 2026-12-30 · **Status:** especificação (nada implementado).
+- **Card:** U4 (`t_5a1f0760`) · **Data:** 2026-12-30 · **Status:** especificação de origem (U4) — **implementada e no ar** (U5/U6/U7 + FIX; deploy U9 em 31/12/2026), conferida contra `app\server\src\routes\` em `docs\api\referencia.md` §10 (88 rotas HTTP).
 - **Base:** `contrato-api.md` (76 rotas HTTP antes deste card), `modelo-auth.md` (migração **014**), `arquitetura-auth.md` (C4, Google GIS, Resend, segurança), ADRs **0016–0023**; UX `ux\13` (auth), `ux\15` (exclusão), `ux\17` (convite por e-mail), `ux\19` (landing/papéis), `ux\21` (conta/membros), `ux\08` AC-107…AC-310.
 - **Escopo:** **27 entradas** neste contrato (emenda FIX-W1/U7-A1: +1, §3.12.1) — **12 rotas novas** (`+12` sobre as 76 → **88 rotas HTTP**; WS inalterado), **1 asset estático novo** (`/og/mestral-rpg-1200x630.png`), **11 rotas ajustadas** e **3 herdadas intactas**. Nenhuma rota é removida (a única mudança destrutiva é o `POST /api/auth/setup`, **deprecado**, e o `POST …/invites` reformado).
 - **Convenção:** `[V]` = conferido no código atual (`app\server\src\…`); `[D]` = decisão desta spec; `[O]` = decisão do dono. `arquivo:linha` relativo a `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\`.

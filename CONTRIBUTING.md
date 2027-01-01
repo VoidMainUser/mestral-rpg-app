@@ -5,9 +5,9 @@ referência **somente leitura** — nunca rode `git` (nem `git -C`) dentro dele.
 
 ## Branch e remoto
 
-- Trabalhamos na branch **`main`**, local.
-- **Sem `remote`, sem `push`, sem `tag`** sem autorização explícita do dono.
-- Repositório puramente local: o histórico serve para consulta e rollback.
+- Trabalhamos na branch **`main`** (o remoto `origin` é `https://github.com/VoidMainUser/mestral-rpg-app` — ADR-0015).
+- **Sem `push`, sem `tag`, sem force-push** sem autorização explícita do dono; os cards fecham com **commit local**.
+- O histórico serve para consulta e rollback; o push é decisão do dono/orchestrator (o CI roda a cada push na `main` — `docs/operacao/ci.md`).
 
 ## Commits (Conventional Commits, pt-BR)
 

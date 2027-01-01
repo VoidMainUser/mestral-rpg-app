@@ -1,6 +1,7 @@
 # Deploy Fly + GitHub — fatos lidos do original (para o card de deploy)
 
 - **Card:** B1 · **Data:** 2026-12-29 · **Uso:** insumo para **BG** (GitHub), **BFly** (Fly.io) e **BFin** (relatório final).
+- **Atualização (31/12/2026):** o app publicado é o deste repo (`app\`), release **v14**, schema `014-auth-v2.sql`; domínio canônico `https://mestral-rpg.com.br` (apex; `www`→301; `.fly.dev` é alias — ADR-0023, `docs/operacao/dominio.md`). **Não portados para este repo** (drift D3/D4 em `docs/auditoria-drift.md`): `.github/workflows/backup.yml`/`scripts/backup-externo.mjs` (backup externo diário) e `ops/prometheus-alerts.yml` (alerta `MestralOOM`); a operação real está em `docs/operacao/runbook.md` e `docs/operacao/ci.md`. A seção §2/§4 descreve o **original** (`mestral-rpg-app`, lido só para insumo).
 - **Fonte:** `C:\Users\jonna\Documents\mestral-rpg-app` (somente leitura): `fly.toml`, `Dockerfile`, `.dockerignore`, `litestream.yml`, `package.json`, `README.md`, `.github\workflows\ci.yml`, `.github\workflows\backup.yml`, `scripts\start-runtime.mjs`, `scripts\backup-externo.mjs` (listado), `ops\prometheus-alerts.yml` (listado). **Nada de `web\`, `docs\plano`, `docs\investigacao`, `.hermes`, `melhorias`, `artifacts` foi lido.**
 - **Segredos:** **nenhum valor** neste documento — só **nomes** de variáveis/segredos (§6). Nunca imprime valor de segredo em comentário/log.
 

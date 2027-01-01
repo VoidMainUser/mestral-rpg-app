@@ -5,14 +5,14 @@
 ## 1. O que é o sistema e onde roda
 
 - **App:** uma única Machine no Fly app `mestral-rpg`, região primária `iad`, URL pública `https://mestral-rpg.com.br` (`app/fly.toml:1-2`; hostname live confirmado por `flyctl status` em 30/12/2026).
-- **Domínio próprio (D1):** canônico `https://mestral-rpg.com.br` (apex), `www.mestral-rpg.com.br` → 301 apex (GET/HEAD; `/api` e `/ws` não redirecionam; `CANONICAL_ORIGIN` em `app/fly.toml`), `https://mestral-rpg.fly.dev` segue como alias. Registros DNS do registro.br, certificados no Fly e como verificar: **`docs/operacao/dominio.md`**. Em 30/12/2026 os certificados existem no Fly mas estão `Not verified` até o dono cadastrar os 5 registros no registro.br.
+- **Domínio próprio (D1):** canônico `https://mestral-rpg.com.br` (apex), `www.mestral-rpg.com.br` → 301 apex (GET/HEAD; `/api` e `/ws` não redirecionam; `CANONICAL_ORIGIN` em `app/fly.toml`), `https://mestral-rpg.fly.dev` segue como alias. Registros DNS do registro.br, certificados no Fly e como verificar: **`docs/operacao/dominio.md`**. Os certificados `mestral-rpg.com.br` e `www.mestral-rpg.com.br` foram emitidos em 30/12/2026 (`Issued`, Let's Encrypt) e o HTTP foi verificado no card V (`dominio.md` §5.1).
 - **Processo:** `node scripts/start-runtime.mjs` (`app/Dockerfile:62`) → por padrão `node server/src/server.js`; com `LITESTREAM_ENABLED=true` → `litestream replicate -config litestream.yml -exec "node server/src/server.js"` (`app/scripts/start-runtime.mjs:12-21`). O entrypoint ajusta o dono de `/data` e desce para o usuário `node` via `gosu` (`app/Dockerfile:43-47`, `:61`).
 - **Imagem:** multi-stage `node:22-bookworm-slim` (build Vite+PWA → runtime enxuto); contexto de build = pasta `app/` (`app/fly.toml:4-5`; `app/Dockerfile:1-18`, `:32-55`). Testes/docs ficam fora da imagem (`app/Dockerfile:48-55`).
 - **Recursos:** `shared-cpu-1x`, 512 MB (`app/fly.toml:40-42`); porta interna 3000, HTTPS forçado (`app/fly.toml:26-28`).
 - **Auto-stop/start:** `auto_stop_machines = "stop"`, `auto_start_machines = true`, `min_machines_running = 0` (`app/fly.toml:29-31`) — a Machine parada acorda sob demanda; sockets WS caem e o cliente reconecta (ver §7).
 - **Healthcheck do Fly:** `GET /api/health` a cada 30 s, timeout 5 s, grace 10 s (`app/fly.toml:33-38`); o Docker tem `HEALTHCHECK` equivalente (`app/Dockerfile:59-60`).
 
-Estado ao vivo (30/12/2026, `flyctl`): releases `v1`–`v5` completas; volume `mestral_data` 1 GB em `iad`, criptografado, anexado à Machine `8745346b67d008` (parada por auto-stop, checks 1 total / 1 warning — o warning é esperado com a Machine parada).
+Estado ao vivo (31/12/2026, `flyctl`): release **`v14` complete** (imagem `deployment-01MB7EG48Y2WN3MMTDTNWBDS20`, schema `014-auth-v2.sql`); releases `v1`–`v14` completas; volume `mestral_data` 1 GB em `iad`, criptografado, anexado à Machine `8745346b67d008` (parada por auto-stop, checks 1 total / 1 warning — o warning é esperado com a Machine parada).
 
 ## 2. Deploy
 
@@ -84,7 +84,7 @@ npm run backup        # app/package.json:20 -> app/scripts/backup.mjs
 
 - O que faz: `VACUUM INTO` (cópia consistente mesmo com WAL ativo) + `PRAGMA integrity_check` + gzip em `BACKUPS_DIR/mestral-AAAAMMDDHHMMSS.db.gz` (`app/scripts/backup.mjs:1-4`, `:67-130`). Retenção automática por união: **7 diários + 4 semanais (ISO UTC) + 12 mensais** (`backup.mjs:2-3`, `:61-64`).
 - O `/api/health` mostra o `lastBackupAt` mais recente (`health.route.js:83-99`, `:153`) — confira antes/depois de um backup manual.
-- **Limite honesto:** backup local mora **no mesmo volume** que o banco. Protege contra corrupção/erro de escrita, não contra perda do volume/app. Backup externo (workflow diário baixando do Fly) **não existe neste repo** — está em `docs/operacao/ci.md:127-129` como pendência do dono (ver §6, drift D7/D8 em `docs/auditoria-drift.md`).
+- **Limite honesto:** backup local mora **no mesmo volume** que o banco. Protege contra corrupção/erro de escrita, não contra perda do volume/app. Backup externo (workflow diário baixando do Fly) **não existe neste repo** — está em `docs/operacao/ci.md` §4 como pendência do dono (ver §6; drift D3/D4 em `docs/auditoria-drift.md`).
 
 ### 5.2 Copiar um arquivo do volume com segurança
 
@@ -201,9 +201,9 @@ Comandos conferidos no `--help` do flyctl v0.5.38 (`scale show/count/vm`, `machi
 8. **Google indisponível (`503 google_unavailable`):** conferir `GOOGLE_CLIENT_ID` no `[env]` e `flyctl logs` por `auth.google`/`google_unavailable` (JWKS `www.googleapis.com/oauth2/v3/certs` fora do ar/timeout). O login por e-mail e senha não depende do Google — avisar os usuários e aguardar; o JWKS é recapado automaticamente.
 9. **Encerre registrando:** release afetada (`flyctl releases`), causa (código/dados/config), ação tomada e o que conferir depois (health + logs limpos por alguns minutos).
 
-## 10. Catálogo SRD e tradução PT-BR (fase 1 — condições)
+## 10. Catálogo SRD e tradução PT-BR (fases 1 e 2 — condições e magias nv 0–3)
 
-- **Onde vive:** o snapshot EN canônico é `app/server/catalog/srd-5.2.1.json` (intocado); a tradução é um **overlay separado** em `app/server/catalog/pt-BR/catalog.pt-BR.json` (fase 1: 15 condições; manifesto com sha256 em `manifest.pt-BR.json`). O contrato está em `app/docs/fase-b/traducao-srd/proposta.md`.
+- **Onde vive:** o snapshot EN canônico é `app/server/catalog/srd-5.2.1.json` (intocado); a tradução é um **overlay separado** em `app/server/catalog/pt-BR/catalog.pt-BR.json` (**198 entradas**: fase 1 = 15 condições; fase 2 = 183 magias nv 0–3, 176 com `nomePt` + 183 `descricaoPt` + 59 `campos.higher_level`; manifesto com sha256 em `manifest.pt-BR.json`, `entries: 198`). Ainda só EN: 52 registros restantes da fase 1 (skills 18, weapon-masteries 8, feats 17, species 9) e as fases 3–5. O contrato está em `app/docs/fase-b/traducao-srd/proposta.md`.
 - **API (aditiva):** buscas e fichas ganham `nomePt` (em `results[]`) e `entry.i18n` (`locale`, `nomePt`, `descricaoPt`, `campos`); `entry.name` e `entry.record` seguem em EN. `GET /api/catalog/license` (público) traz em `modifications` a indicação de tradução parcial (exigência CC BY 4.0) — a página `/licenca` exibe o mesmo texto.
 - **Gate:** `npm run lint:i18n -w server` (dentro do job `test-server` do CI) valida o overlay (números EN ⊆ PT, nomes canônicos EN preservados, sem placeholder). Ver `docs/operacao/ci.md` §1.1.
 - **Conferir em produção (só leitura):** `curl -s https://mestral-rpg.com.br/api/catalog/license` (público) e, autenticado, `GET /api/catalog/search?q=caido` → 1º resultado `Prone`/`nomePt: "Caído"`; `GET /api/catalog/entries/conditions/prone` → `i18n.locale = "pt-BR"` com `name`/`record` em EN. As rotas de catálogo exigem sessão (sem cookie → `401`).
@@ -222,4 +222,4 @@ Comandos conferidos no `--help` do flyctl v0.5.38 (`scale show/count/vm`, `machi
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\deploy-fly.md` → fatos herdados do app Fly original e rollback por imagem.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\docs\api\referencia.md` → contrato HTTP/WS consumido pelos clientes (retomada WS).
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\traducao-srd\proposta.md` → proposta do overlay `pt-BR` (formato, regra de não-traduzir, CC BY 4.0, gate `lint:i18n`).
-- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server\catalog\pt-BR\catalog.pt-BR.json` · `manifest.pt-BR.json` · `nomes-canonicos-EN.json` → overlay da fase 1 e manifesto.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server\catalog\pt-BR\catalog.pt-BR.json` · `manifest.pt-BR.json` · `nomes-canonicos-EN.json` · `glossario.json` → overlay das fases 1–2, manifesto e glossário fixo.

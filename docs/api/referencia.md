@@ -1,6 +1,6 @@
 # Referência de API — Mestral RPG (gerada do código real)
 
-> Fonte da verdade: `app/server/src/routes/*.route.js` (18 arquivos, 75 rotas HTTP) + `app/server/src/ws.js`. Confrontada com `app/docs/fase-b/contrato-api.md` (518 linhas, B1 de 29/12/2026): onde divergem, **esta referência segue o código** e a divergência está marcada com `⚠` e detalhada em §9. Data da conferência: 30/12/2026. Destinatário: quem consome/mantém a API.
+> Fonte da verdade: `app/server/src/routes/*.route.js` (**20 arquivos, 88 rotas HTTP** — 75 do núcleo + 13 do auth v2, ver §10) + `app/server/src/ws.js`. Confrontada com `app/docs/fase-b/contrato-api.md` (518 linhas, B1 de 29/12/2026; abertura atualizada para 88 rotas): onde divergem, **esta referência segue o código** e a divergência está marcada com `⚠` e detalhada em §9. Data da conferência: 30/12/2026; §10 acrescentada em 31/12/2026 (auth v2). Destinatário: quem consome/mantém a API.
 
 ## Convenções gerais (todas as rotas `/api`)
 
@@ -25,14 +25,14 @@ Legenda de auth: **pública** = sem sessão · **auth** = sessão válida (`requ
 
 | Método | Caminho | Auth | Payload / resposta | Erros | Código |
 |---|---|---|---|---|---|
-| GET | `/api/auth/status` | pública | — → `{ setupRequired: boolean }` | — | `auth.route.js:40-43` |
+| GET | `/api/auth/status` | pública | — → `{ setupRequired: boolean, providers: {google, email} }` (auth v2 — §10) | — | `auth.route.js:306-315` |
 | POST | `/api/auth/setup` | pública + Origin | `{email, name 2–80, password 10–200}` → `201 {user}` + cookie | `400 invalid_input`, `403 forbidden`, `409 setup_closed` | `auth.route.js:16-20`, `:45-54` |
 | POST | `/api/auth/login` | pública + Origin, 5/min `ip:email` | `{email, password}` → `200 {user}` + cookie | `400`, `401 invalid_credentials`, `403`, `429` | `auth.route.js:22-25`, `:56-71` |
 | POST | `/api/auth/logout` | pública (idempotente) | — → `204`, revoga a sessão do cookie se houver | — | `auth.route.js:73-78` |
-| GET | `/api/auth/me` | auth | — → `{user:{id,email,name}}` | `401` | `auth.route.js:80-82` |
+| GET | `/api/auth/me` | auth | — → `{user:{id,email,name,hasPassword,hasGoogle}}` (auth v2 — §10) | `401` | `auth.route.js:379`; `auth.js:119-141` |
 | POST | `/api/auth/change-password` (64 KiB) | auth + Origin, família sensível 120/min | `{currentPassword, newPassword 10–200}` → `200 {user}` + cookie novo; revoga **todas** as sessões antigas | `400`, `401 invalid_credentials`, `403`, `429` | `password-change.route.js:11-14`, `:24-41`; `auth.js:133-159` |
 
-`user` = `{id, email, name}` (`auth.route.js:32-34`). Não existe rota de reset de senha (delegado ou pública) — removida no BF/S-01; ver §9/D3.
+`user` = `{id, email, name}` na abertura desta referência; no auth v2 o DTO público é `{id, email, name, hasPassword, hasGoogle}` (`app/server/src/auth.js:119-141`) e as rotas de cadastro, verificação, recuperação de senha por e-mail, Google e conta estão em **§10**. O reset **delegado ao GM** foi removido no BF/S-01; não existe mais rota de reset por código do mestre (ver §9/D3). A rota `POST /api/auth/change-password` (`password-change.route.js`) segue sendo a troca autenticada.
 
 ## 2. Campanhas (6)
 
@@ -211,11 +211,37 @@ Conferência linha a linha das seções 1–5 do contrato contra o código atual
 | K4 | `contrato-api.md:299` nota/teste de idempotência do `skip-turn` como “solução da Fase B” hipotética | Implementado: prefixo `skip-` validado (`combat.route.js:98-105`) + índice único parcial (`013-…sql:52-53`) | Código; contrato pode virar afirmação (sem “?”) |
 | K5 | `contrato-api.md:214` “tabela `password_resets` permanece só como histórico da migração 012” | Verdade no código: sem `password-reset*.js` em `app/server/src/`; só a migração 012 | Código; contrato ok — registrado porque `seguranca.md`/`arquitetura.md` ainda citam o fluxo como vivo (drift D2/D3) |
 
-Fora essas, payloads, erros, audiência e frames do contrato batem com o código nas 75 rotas + WS conferidos (incl. estrito Zod, `issues` só em `PUT /sheet` — `sheets.route.js:72-80` — e limites `bodyLimit` por rota).
+Fora essas, payloads, erros, audiência e frames do contrato batem com o código nas 75 rotas do núcleo + WS conferidos (incl. estrito Zod, `issues` só em `PUT /sheet` — `sheets.route.js:72-80` — e limites `bodyLimit` por rota). As **13 rotas do auth v2** foram acrescentadas em **§10** (conferência de 31/12/2026 contra `app/server/src/routes/` e `app/server/test/contrato-rotas.test.js`).
+
+## 10. Auth v2 e conta (13 rotas novas — atualização 31/12/2026)
+
+> O núcleo acima foi gerado em 30/12/2026 (75 rotas). O **auth v2** (U4/U5/FIX-W1, ADR-0016…0023, migração `014-auth-v2.sql`) acrescentou **13 rotas** = **88 rotas HTTP** registradas (`app/server/test/contrato-rotas.test.js:12-105`; 20 arquivos `.route.js`). Fora da contagem ficam 2 rotas de teste do mailer stub (`GET`/`DELETE /api/test/mail-outbox`, `test-support.route.js:15-37`) registradas só em `NODE_ENV=test/e2e`. Detalhe normativo: `app/docs/fase-b/auth-v2/contrato-auth.md` §3.
+
+Legenda de auth como no topo; **pública** = sem sessão + `Origin` nas escritas.
+
+| Método | Caminho | Auth | Payload / resposta | Erros | Código |
+|---|---|---|---|---|---|
+| POST | `/api/auth/set-password` | auth + Origin + reautenticação (`credential` Google fresco ou `token` de e-mail) | `{newPassword 10–200, credential? 100–8192, token? 20–200}` → `200 {user}` + cookie novo; só quando `hasPassword=false` | `400`, `401 reauth_required`/`google_token_invalid`, `403`, `409 password_set`, `429`, `503 google_unavailable` | `auth.route.js:729` |
+| POST | `/api/auth/register` | pública + Origin | `{name 2–80, email, password 10–200}` → sempre `202 {status:'link_sent'}` (sem cookie; envia `verify_email` 24 h ou `existing_account`) | `400`, `403`, `429`, `503 mail_unavailable` | `auth.route.js:384` |
+| POST | `/api/auth/register/resend` | pública + Origin | `{email}` → sempre `202 {status:'link_sent'}` | `400`, `403`, `429`, `503 mail_unavailable` | `auth.route.js:395` |
+| POST | `/api/auth/verify-email` | pública + Origin | `{token 20–200}` → `200 {user}` + cookie; ativa a conta e zera `password_hash` se pendente | `400`, `403`, `410 link_invalid`, `429` | `auth.route.js:406` |
+| POST | `/api/auth/forgot-password` | pública + Origin | `{email}` → sempre `202 {status:'link_sent'}` (token `password_reset` 30 min se conta verificada) | `400`, `403`, `429`, `503 mail_unavailable` | `auth.route.js:454` |
+| POST | `/api/auth/reset-password` | pública + Origin | `{token 20–200, newPassword 10–200}` → `200 {status:'password_changed'}` sem cookie; revoga **todas** as sessões | `400`, `403`, `410 link_invalid`, `429` | `auth.route.js:524` |
+| GET | `/api/auth/reset-password/:token/verify` | pública (leitura, sem Origin) | — → **sempre `200`** `{valido:true}` ou `{valido:false, motivo:'invalido'\|'expirado'\|'usado'}`; não consome o token | `429` (20/min IP + 20/min token) | `auth.route.js:562`; `auth-tokens.js` |
+| POST | `/api/auth/google` | pública + Origin | `{credential 100–8192, nonce? 16–256}` (ID token GIS) → `200 {user, created, linked}` + cookie; anti-replay | `400`, `401 google_token_invalid`, `403 google_email_unverified`, `403 forbidden`, `429`, `503 google_unavailable` | `auth.route.js:586`; `google-auth.js` |
+| GET | `/api/auth/account/impact` | auth | — → `{user, onlyUser, memberships:[{campaignId,name,role,status,memberCount,willDeleteCampaign,transferCandidates,myCharacters}]}` | `401`, `429` | `account.route.js:68` |
+| POST | `/api/auth/account/delete` | auth + Origin + senha ou reautenticação | `{confirm:'EXCLUIR', password?/email?/credential?/token?, transfers? ≤50}` → `200 {deletedAt, emailSent}` + limpa cookie; transação única | `400`, `401 invalid_credentials`/`email_mismatch`/`reauth_required`/`google_token_invalid`, `403`, `409 transfer_required`/`transfer_invalid`/`membership_changed`, `429`, `503` | `account.route.js:76`; `account-delete.js` |
+| POST | `/api/campaigns/:campaignId/invites/:inviteId/resend` | GM | sem corpo → `200 {invite, emailSent, resendAvailableAt}`; rotaciona o token (link anterior → `404 invite_invalid`) | `403`, `404 not_found`, `409 invite_not_pending`, `429`, `503 mail_unavailable` | `invites.route.js:346` |
+| POST | `/api/campaigns/:campaignId/transfer-gm` | GM | `{toUserId uuid, leave?}` → `200 {campaign, members, left}`; alvo vira `gm`, chamador vira `player` (ou sai se `leave`) | `400`, `403`, `404 campaign_not_found`/`not_found`, `429` | `campaigns.route.js:269` |
+| DELETE | `/api/campaigns/:campaignId/memberships/me` | membro | — → `204`; GM precisa transferir antes; personagens/fichas ficam | `403`, `404 campaign_not_found`, `409 gm_must_transfer`, `429` | `campaigns.route.js:333` |
+
+Rotas existentes que mudaram de contrato no auth v2 (detalhe em `contrato-auth.md` §3.1–§3.6 e §3.16–§3.22): `GET /api/auth/status` passa a expor `{setupRequired, providers:{google,email}}` (`auth.route.js:306-315`); `POST /api/auth/setup` fica **deprecado** (ainda existe para 0 usuários, `:317`); `POST /api/auth/login` ganha `403 email_not_verified` (`:330`); `GET /api/auth/me` devolve `{id,email,name,hasPassword,hasGoogle}` (`auth.js:119-141`); `POST /api/auth/change-password` ganha `409 password_not_set`; convite cria com `email`/`note`/`expiresInDays` e sem `token` na resposta (`invites.route.js`), `GET /api/invites/:token` ganha `inviterName`/`emailMasked`/`legacyLinkOnly` e `POST /api/invites/:token/accept|join` devolvem `403 invite_email_mismatch` quando o e-mail diverge.
 
 ## SOURCES (navegação)
 
-- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server\src\routes\` → as 75 rotas (18 arquivos; linha de cada rota na tabela).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server\src\routes\` → as **88 rotas** (20 arquivos; linha de cada rota na tabela; §10 = auth v2).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\contrato-auth.md` → contrato normativo do auth v2 (§3.1–§3.26), conferido rota a rota em §10.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server\test\contrato-rotas.test.js` → lista das 88 rotas registradas no Fastify.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server\src\ws.js` · `events.js` · `access.js` · `auth.js` · `concurrency.js` · `request-id.js` · `write-limit.js` → WS, audiência, authz, sessão, conflito, idempotência, rate limit.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\contrato-api.md` → contrato B1 confrontado (§9).
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server\src\config.js` · `passwords.js` · `catalog-license.js` · `rulesets\dnd5e-2024\srd.js` → limites, senha, licença, condições.

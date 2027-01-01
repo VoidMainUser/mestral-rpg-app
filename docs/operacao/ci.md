@@ -16,9 +16,9 @@ Gatilhos: `push` na `main` e `pull_request` com alvo `main`. Permissões
 
 | Job | Runner / timeout | Passos | Evidência nos arquivos |
 |---|---|---|---|
-| `test-server` | ubuntu-latest · 15 min | `npm ci` em `app/` → `npm test -w server` → `npm run lint:i18n -w server` | `app/server/package.json:13` = `vitest run`; 18 arquivos / 105 testes (rodado local em 30/12/2026, 3,4 s); `package.json:15` = `node scripts/i18n-lint.mjs` (gate do overlay `pt-BR`, ver §1.1) |
-| `test-web` | ubuntu-latest · 15 min | `npm ci` em `app/` → `npm test -w web` → `npm run build` | `app/web/package.json:13` = `vitest run` (12 arquivos / 118 testes, 3,2 s local); `app/package.json:16` → `app/scripts/build.mjs` → `npm run build -w web` (`app/web/package.json:11`: ícones + `vite build` + `pwa-build`) |
-| `e2e` | ubuntu-latest · 30 min | `npm ci` em `app/` e em `app/e2e` → `npx playwright install --with-deps chromium` → `npm run e2e` | `app/e2e/package.json:10` = `playwright test`; 35 testes × 2 projetos = 70 execuções (`app/e2e/README.md`), ~3,3 min local |
+| `test-server` | ubuntu-latest · 15 min | `npm ci` em `app/` → `npm test -w server` → `npm run lint:i18n -w server` | `app/server/package.json:13` = `vitest run`; **32 arquivos / 229 testes** (medido local em 31/12/2026); `package.json:15` = `node scripts/i18n-lint.mjs` (gate do overlay `pt-BR`, ver §1.1) |
+| `test-web` | ubuntu-latest · 15 min | `npm ci` em `app/` → `npm test -w web` → `npm run build` | `app/web/package.json:13` = `vitest run` (**22 arquivos / 223 testes**, medido local em 31/12/2026); `app/package.json:16` → `app/scripts/build.mjs` → `npm run build -w web` (`app/web/package.json:11`: ícones + `vite build` + `pwa-build`) |
+| `e2e` | ubuntu-latest · 30 min | `npm ci` em `app/` e em `app/e2e` → `npx playwright install --with-deps chromium` → `npm run e2e` | `app/e2e/package.json:10` = `playwright test`; **18 specs versionados** (`01`–`18`, 84 `test()` no código) × 2 projetos (`app/e2e/README.md`); no último run do CI, 10,6 min |
 
 Detalhes que importam:
 
@@ -47,7 +47,7 @@ Detalhes que importam:
 
 ### 1.1 Gate de i18n (`lint:i18n`, job `test-server`)
 
-- `app/server/scripts/i18n-lint.mjs` (FIX-PT-A) valida o overlay `pt-BR` do catálogo (`app/server/catalog/pt-BR/`): dados/números do EN ⊆ PT, nomes canônicos EN preservados (`nomes-canonicos-EN.json`), termos proibidos ausentes, sem placeholder. É o portão das fases 2–5 da tradução (`app/docs/fase-b/traducao-srd/proposta.md` §6.3).
+- `app/server/scripts/i18n-lint.mjs` (FIX-PT-A) valida o overlay `pt-BR` do catálogo (`app/server/catalog/pt-BR/`): dados/números do EN ⊆ PT, nomes canônicos EN preservados (`nomes-canonicos-EN.json`), termos proibidos ausentes, sem placeholder. É o portão das fases 2–5 da tradução (`app/docs/fase-b/traducao-srd/proposta.md` §6.3); em 31/12/2026 passa com **198/198** entradas (15 condições da fase 1 + 183 magias nv 0–3 da fase 2) e o comando `catalog-ptbr.mjs --check` confere o manifesto do overlay.
 - Roda no job `test-server` como passo separado (`npm run lint:i18n -w server`), depois de `npm test -w server`; falha derruba o job.
 
 ## 2. Reproduzir local (o mesmo que os jobs fazem)
@@ -110,7 +110,7 @@ deploy/backup). Nada para o `ci.yml` — ele não usa segredo algum.
 - **Validação local feita antes do primeiro push:** parse dos dois YAML
   (`yaml.safe_load`), checagem de que todo `run:` usado corresponde a script
   real dos `package.json`, e execução dos mesmos comandos no Windows
-  (server 105/105, web 118/118, build ok). O primeiro run no GitHub aconteceu
+  (valores da época: server 105/105, web 118/118, build ok). O primeiro run no GitHub aconteceu
   no card R (ver §5): `test-server` e `test-web` passaram; o `e2e` instalou
   tudo e rodou 70 execuções (69 passaram), com **1 teste do app** falhando no
   projeto desktop — não foi problema de workflow.

@@ -1,6 +1,7 @@
 # Arquitetura da Fase B — Mestral RPG (app reconstruído)
 
 - **Card:** B1 · **Data:** 2026-12-29 · **Estado:** arquitetura fechada para a Fase B (Gate 0 aprovado pelo dono)
+- **Atualizações pós-B1 (31/12/2026, conferidas no código):** a SPA tem **50 rotas + 404** (`app/web/src/router.js`; eram 36), com auth v2 e landing; o servidor tem **88 rotas HTTP** em **20 arquivos** `.route.js` (eram 75/18) e migrações **001–014**; o tema claro é **global no topo** (continua do dispositivo, ADR-0009) e o auth v2 (Google GIS + Resend, ADRs 0016–0023) adiciona `google-auth.js`, `mailer.js`, `mail-templates.js`, `auth-tokens.js`, `account-delete.js`, `reauth.js` e `catalog-i18n.js` — ver `auth-v2\arquitetura-auth.md`. **Correções factuais desta rodada:** `scripts/catalog-build.mjs`, `backup-externo.mjs` e `e2e-smoke.mjs` (§5) **não existem** em `app/scripts/` (drift D2); a regra `MestralOOM`/`ops/prometheus-alerts.yml` (§11) **não está versionada** (D3); não há `backup.yml` (D4); o reset de senha pós-auth v2 tem fluxo público por e-mail (`/api/auth/forgot-password` + `/api/auth/reset-password`, ADR-0017) além da troca autenticada.
 - **Escopo:** código de produção em `app\` (servidor `app\server`, interface `app\web`), na mesma `main`, a partir do protótipo aprovado (`ux\07-prototipo`: 36 rotas + 404) e do escopo herdado (`ux\00`, `ux\03`, `ux\08`, `ux\10`, `ux\11`, `ux\12`, ADRs `decisoes\ADR-0001..0009`).
 - **Regra da reconstrução:** a **interface não se redesenha** (é a de `ux\07` + DS `ux\05`); o original `C:\Users\jonna\Documents\mestral-rpg-app` foi lido **somente** em `server\src`, `server\migrations`, `server\catalog`, `docs\` permitidos, `README.md` e arquivos de deploy/build — **nunca** `web\` nem os caminhos proibidos.
 - **Convenção de evidência:** `arquivo:linha` é relativo à raiz do original (`C:\Users\jonna\Documents\mestral-rpg-app\`), a menos que o caminho comece por `ux\`, `decisoes\` ou `app\` (destino). `[V]` = verificado no código do original (lido nesta fase); `[D]` = decisão desta arquitetura; `[NV]` = não verificado.
@@ -382,7 +383,7 @@ npm run catalog:build  # (opcional, com rede) regenera snapshot SRD no commit fi
 
 ## 16 · Menu de verificação desta arquitetura (para B2/B3/B4/B5/B6)
 
-- [ ] `app/server` contém as 75 rotas do `contrato-api.md` (pós-BF) e `/ws`; 0 rota sem `requireAuth`/`requireGm` onde o contrato manda.
+- [ ] `app/server` contém as **88 rotas** (75 do núcleo + 13 do auth v2 — `docs/api/referencia.md` §10) e `/ws`; 0 rota sem `requireAuth`/`requireGm` onde o contrato manda.
 - [ ] Migrações 001–012 aplicam do zero e a 013 aplica sobre um banco já migrado (com eventos antigos), preservando ids/`sqlite_sequence`.
 - [ ] Nenhum documento proibido (`web\` do original etc.) citado como fonte em `app\` (`grep`).
 - [ ] Catálogo com 14 tipos · 1.326 registros (contadores do `/api/catalog/types`).
@@ -398,7 +399,7 @@ npm run catalog:build  # (opcional, com rede) regenera snapshot SRD no commit fi
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\arquitetura-auth.md` — **auth v2 (card U4)**: C4, Google GIS, Resend, segurança, env/secrets, checklist do dono.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\contrato-auth.md` — contrato do auth v2 (27 entradas, erros, rate limits, 401/`voltar`).
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\modelo-auth.md` — schema/migração **014**. 
-- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\contrato-api.md` — 75 rotas HTTP (pós-BF), payloads Zod, erros, WS, audiências, rotas novas.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\contrato-api.md` — 88 rotas HTTP (75 do núcleo + 13 do auth v2), payloads Zod, erros, WS, audiências, rotas novas.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\modelo-dados.md` — tabelas/colunas herdadas + migração 013, índices, integridade.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\plano-implementacao.md` — frentes B2–B6/BF/BG/BFly, ordem, critérios de pronto, mapa 36 rotas → serviço.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\deploy-fly.md` — fatos de deploy lidos do original (sem segredos).

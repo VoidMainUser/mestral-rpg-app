@@ -1,6 +1,6 @@
 # Arquitetura do Auth v2 — Mestral RPG (Fase B)
 
-- **Card:** U4 (`t_5a1f0760`) · **Data:** 2026-12-30 · **Status:** especificação (nada implementado; U5/U6 implementam).
+- **Card:** U4 (`t_5a1f0760`) · **Data:** 2026-12-30 · **Status:** especificação de origem (U4) — **implementada e no ar**: backend U5, web U6/U7, correções FIX-S/FIX-W/FIX-SUI, deploy U9 (release v12, 31/12/2026; `/api/auth/status` → `providers:{google:true,email:true}`, schema `014-auth-v2.sql`; evidência `evidencia\pos-fase-b\deploy-auth.md`). Checklist §8: o que foi concluído está em `docs\operacao\runbook.md` §6/§6.1 e `docs\operacao\dominio.md` §7.
 - **Base:** `arquitetura.md` (C4/containers/§7 sessão), `seguranca.md` + `seguranca-pos-correcao.md`, `contrato-api.md` (76 rotas), `modelo-dados.md` (001–013), `docs\operacao\dominio.md` (domínio), ADRs 0011–0015 + **0016–0023**; UX `ux\13`, `ux\15`, `ux\17`, `ux\19`, `ux\21`, `ux\08` (AC-107…AC-310).
 - **Escopo:** autenticação v2 — Google (GIS ID token), cadastro aberto com ativação, recuperação de senha e verificação por e-mail (Resend), conta («Sua conta», definir/trocar senha, excluir a conta), convite por e-mail, membros/transferência de GM, landing `/` e papéis por campanha, sessão expirada/`voltar`, meta/OG, migração **014**.
 - **Convenção:** `[V]` = conferido no código atual; `[D]` = decisão desta spec; `[O]` = decisão do dono. `arquivo:linha` relativo a `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\`.

@@ -1,6 +1,6 @@
 # Modelo de dados — Auth v2 (Mestral RPG, Fase B)
 
-- **Card:** U4 (`t_5a1f0760`) · **Data:** 2026-12-30 · **Status:** especificação (nada implementado).
+- **Card:** U4 (`t_5a1f0760`) · **Data:** 2026-12-30 · **Status:** especificação de origem (U4) — **migração `014-auth-v2.sql` implementada e aplicada em produção** (schema `014-auth-v2.sql`, U9 em 31/12/2026; `app\server\migrations\014-auth-v2.sql`).
 - **Base:** `modelo-dados.md` (tabelas 001–013; 18 tabelas + `schema_migrations`), `contrato-auth.md`, `arquitetura-auth.md`, ADRs 0016–0023.
 - **Banco:** SQLite (arquivo `DATA_DIR/mestral.db`, WAL, `foreign_keys=ON`, runner `db.js:18-58` que **desliga FK durante a migração** e roda `foreign_key_check` no fim).
 - **Convenção:** `[V]` = lido no SQL atual (`app\server\migrations\`); `[D]` = decisão desta spec. `arquivo:linha` relativo a `app\`.

@@ -1,6 +1,6 @@
 # Proposta — Tradução PT-BR do catálogo SRD 5.2.1 (overlay i18n + glossário)
 
-**Status:** proposta para aprovação do dono — **nada implementado** (`card PT`, escopo: item 1 do README + este documento).
+**Status (31/12/2026):** **aprovada pelo dono em 31/12/2026 e em execução/entregue em parte** — infra (fase 0) + **fase 1 = condições 15/15** (PT-3, commit `37dc6a0`) e **fase 2 = magias nv 0–3 183/183** (PT-5, commit `6bdf020`; revisão independente no card PT-6) = **198 entradas** no overlay `app/server/catalog/pt-BR/catalog.pt-BR.json` (`manifest.pt-BR.json` `entries:198`, sha256 `fac5ae12…`). **Ainda só EN:** 52 registros restantes da fase 1 (skills 18, weapon-masteries 8, feats 17, species 9) e as fases 3–5. Evidências: `evidencia/pos-fase-b/pt3-condicoes.md`, `pt5-fase2.md`.
 **Data:** 31/12/2026 · **Base medida:** `app\server\catalog\srd-5.2.1.json` (sha256 `20cab21f…`, 14 categorias, 1.326 registros, 1.966.533 bytes) e `manifest.json`.
 
 ---
@@ -166,7 +166,7 @@ Os termos em PT já usados na ficha e nas regras (`server/src/rulesets/dnd5e-202
    - **Campos mecânicos:** nenhum id desconhecido; nenhuma chave mecânica no overlay; `getCatalogEntry` devolve campos mecânicos **deep-equal** ao snapshot (teste de igualdade).
    - **Invariantes de texto:** multiconjunto de expressões de dado (`\d+d\d+(kh|kl)?\d*`) e de números do EN ⊆ PT; nomes canônicos EN presentes no PT; termos do glossário proibidos em EN (`saving throw`, `spell slot`, `advantage`/`disadvantage` fora de nome canônico) ausentes do PT.
    - **Paridade PT:** todo id do overlay existe no snapshot; `nomePt`/`descricaoPt` não vazios nem com placeholders; `sha256` do snapshot inalterado (`20cab21f…`).
-4. **Testes de runtime (Vitest, ao lado da suíte 105/105):** overlay presente → merge e busca PT funcionam; **overlay ausente/corrompido → catálogo sobe em EN, sem 503**; snapshot com hash errado continua a falhar (comportamento atual preservado); `/api/catalog` mantém os contratos.
+4. **Testes de runtime (Vitest, ao lado da suíte do servidor — 32 arquivos · 229 testes em 31/12/2026; eram 105/105 na data da proposta):** overlay presente → merge e busca PT funcionam; **overlay ausente/corrompido → catálogo sobe em EN, sem 503**; snapshot com hash errado continua a falhar (comportamento atual preservado); `/api/catalog` mantém os contratos.
 5. **Amostra revisada pelo dono** ao fim de cada fase (5–10 registros representativos: 1 condição, 1 magia, 1 arma, 1 monstro) antes de seguir para a próxima.
 
 ---
@@ -204,7 +204,7 @@ Os termos em PT já usados na ficha e nas regras (`server/src/rulesets/dnd5e-202
 | Glossário deriva entre fases | `glossario.json` único, versionado, usado pelo prompt e pelo lint; decisão nova = PR no glossário |
 | Nome traduzido cria confusão na mesa | Lista canônica EN + `nomePt` sempre como apoio + título EN fixo |
 | Overlay quebra o boot do catálogo | Arquivo separado, hash próprio, falha → só EN; teste explícito de overlay ausente/corrompido |
-| Busca PT degrada a busca EN | Pontuação: acerto direto de nome EN vence; teste de regressão da suíte atual (105/105) |
+| Busca PT degrada a busca EN | Pontuação: acerto direto de nome EN vence; teste de regressão da suíte atual (32 arquivos · 229 testes em 31/12/2026) |
 | CC BY 4.0: falta da indicação de alteração | Item de aceite do card: `SRD_MODIFICATIONS` + página `/licenca` atualizados, crédito preservado |
 | Esforço subestimado nas categorias grandes | Fase 5 quebrada em 5a–5d; fases 2 e 4 medidas a partir das contagens reais do snapshot |
 | Tradução oficial da Wizards usada como atalho | Regra de processo: traduzir do EN do SRD; proibido copiar tradução oficial |
@@ -223,7 +223,7 @@ Os termos em PT já usados na ficha e nas regras (`server/src/rulesets/dnd5e-202
 5. **67 registros traduzidos e revisados:** 15 condições, 18 perícias, 8 weapon masteries, 17 feats, 9 species (≈2,9 mil palavras · 2–4 h).
 6. Lint + testes (Vitest) no CI; amostra de 5–10 registros para o dono aprovar antes da fase 2.
 
-**Decisão pedida ao dono:**
+**Decisão pedida ao dono (histórico — aprovada em 31/12/2026; fases 1 e 2 já entregues):**
 - [ ] Aprovar o princípio (overlay separado, EN canônico sempre visível, mecânica em EN)?
 - [ ] Aprovar a ordem das fases e liberar a **Fase 1**?
 - [ ] Confirmar o glossário e a lista canônica EN (pode crescer depois, sem retrabalho)?

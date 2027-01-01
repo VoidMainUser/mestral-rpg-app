@@ -29,7 +29,7 @@
 
 ---
 
-## 2 · Rotas herdadas (70) — reuso do original
+## 2 · Rotas herdadas (69 herdadas + 1 `change-password` da Fase B = 70; §2.17 e §10 atualizam) — reuso do original
 
 Legenda da coluna **Muda?**: `reuso` = contrato idêntico; `estendida` = mudança aditiva documentada em §4.
 
@@ -46,7 +46,9 @@ Legenda da coluna **Muda?**: `reuso` = contrato idêntico; `estendida` = mudanç
 | GET | `/api/auth/me` | auth | — | `{ user: { id, email, name } }` | `401` | `auth.route.js:80-82` | reuso |
 | POST | `/api/auth/change-password` | auth + Origin; 120/min (família sensível) | `z.strictObject({ currentPassword: 1–200, newPassword: 10–200 })` | `200 { user }` + cookie novo (revoga TODAS as sessões antigas do usuário) | `400 invalid_input`, `401 invalid_credentials` (senha atual errada), `403 forbidden`, `429` | `password-change.route.js`; `auth.js:changePassword` | **BF/S-01** (substitui o reset delegado) |
 
-`user` = `{ id, email, name }` (`auth.js:107-127`).
+`user` = `{ id, email, name }` (`auth.js:107-127`; no auth v2 = `{id,email,name,hasPassword,hasGoogle}` — `auth.js:119-141`).
+
+> **Nota (31/12/2026):** `POST /api/auth/change-password` está listada aqui (§2.1, por histórico) **e** em §2.17, onde está o contrato vigente — é **uma única rota** (`password-change.route.js`). O auth v2 detalhado está em `auth-v2\contrato-auth.md` e na referência de código `docs\api\referencia.md` §10 (88 rotas).
 
 ### 2.2 Campanhas (6) — `campaigns.route.js`
 

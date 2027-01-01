@@ -46,7 +46,7 @@ Notas:
 - **Não** crie `CNAME` no apex (`@`): o registro.br não permite CNAME na raiz e o apex usa `A` + `AAAA`.
 - **Opcional:** `TXT _fly-ownership` → `app-gndlrlk`. O próprio Fly diz que só é necessário sem IPv6 ou atrás de CDN/proxy; como o `AAAA` será cadastrado, **não é necessário** aqui.
 - **TTL:** o padrão do registro.br é 3600 s (1 h). O Fly recomenda TTL baixo na migração, mas não é obrigatório; mudanças podem levar de **minutos a algumas horas** para propagar (cache dos resolvedores). Só depois disso o `flyctl certs check` tende a passar.
-- **E-mail (MX/SPF/DKIM/DMARC) NÃO entra aqui.** Serão definidos nos cards de e-mail (Resend: resgate de senha etc.) e convivem com os registros acima — nada desta tabela conflita com MX/TXT em `@`, `send`, `_dmarc` etc.
+- **E-mail (MX/SPF/DKIM/DMARC) NÃO entra aqui.** Foi cadastrado depois, no card de e-mail/Resend (§7) — os nomes não conflitam com os registros acima.
 - Não há registro `CAA` por enquanto; se um dia for adicionado, precisa liberar a emissão Let's Encrypt que o Fly usa.
 
 ## 3 · O que já está configurado no Fly
@@ -64,7 +64,7 @@ O `flyctl certs show` de ambos retorna `Status = Not verified` com o aviso padr�
 ## 4 · Como o app aceita o domínio novo (e o canônico)
 
 - **Validação de origem (CSRF):** o app não usa allowlist fixa — compara o **host** do header `Origin` com o header `Host` (`app/server/src/auth.js:11` `isOriginAllowed`, `app/server/src/app.js:125` `checkMutationOrigin`, handshake WS em `app/server/src/ws.js:418-432`). Como o Fly preserva `Host`, `https://mestral-rpg.com.br` e `https://www.mestral-rpg.com.br` já são aceitos para escrita `/api/*` sem remover `https://mestral-rpg.fly.dev` (host-equality é mais estrita que allowlist: qualquer domínio servido pelo app passa a funcionar automaticamente).
-- **Sem links absolutos:** não há `PUBLIC_URL`/`BASE_URL` nem URL absoluta embutida no servidor/web; convite/links são relativos e `manifest`/`start_url` do PWA são relativos. Nada a migrar.
+- **Links (estado pós-auth v2):** os links de **e-mail** usam a base fixa `CANONICAL_ORIGIN` (`https://mestral-rpg.com.br`, override `MAIL_LINK_BASE`; ADR-0023) — `/confirmar-email`, `/redefinir-senha`, `/convite/<token>`, `/entrar`, `/criar-conta`, `/privacidade`; os destinos pós-ação no cliente e o `manifest`/`start_url` do PWA seguem caminhos relativos.
 - **Canônico e redirect:** `CANONICAL_ORIGIN` (`app/fly.toml` `[env]`) liga o redirect `www → apex`:
   - `GET`/`HEAD` em `www.mestral-rpg.com.br` (fora de `/api` e `/ws`) → **301** `Location: https://mestral-rpg.com.br<mesmo caminho e query>` (`app/server/src/app.js:199-218`).
   - `/api/*` e `/ws` **nunca** redirecionam (um 301 em POST quebraria a checagem `Origin` vs `Host`; o WS segue no host que o usuário abriu).
@@ -121,13 +121,13 @@ Notas: o TTL 3600 do registro.br fez o `8.8.8.8`/`1.1.1.1` divergirem por alguns
 
 ## 6 · Observações operacionais
 
-- **E-mail** (Resend: MX/SPF/DKIM/DMARC) virá em cards próprios; nada nesta tabela o bloqueia.
+- **E-mail** (Resend: MX/SPF/DKIM/DMARC) foi cadastrado depois — ver §7; nada nesta tabela o bloqueou.
 - **Rollback do código do redirect:** remover `CANONICAL_ORIGIN` do `[env]` (ou reverter `app/server/src/app.js`, `config.js`, `test/dominio.test.js`) — sem impacto em dados/volume.
 - **Novo domínio futuro:** basta `flyctl certs add <fqdn> -a mestral-rpg`, adicionar DNS e, se quiser, apontar `CANONICAL_ORIGIN`; a validação de origem já aceita qualquer host servido pelo app.
 
 ## 7 · Auth v2 — e-mail transacional (Resend) e Google no domínio canônico (card U4)
 
-> **Status:** especificação (`app/docs/fase-b/auth-v2/arquitetura-auth.md` §8). Os registros abaixo **ainda não foram cadastrados no registro.br** (pendência do dono). A zona já tem os 5 registros do D1 (§2) — e-mail/Google **não conflitam** com eles (nomes distintos).
+> **Status em 31/12/2026:** **os registros de e-mail já existem no registro.br** (conferido com `nslookup` contra 8.8.8.8: `_dmarc.mestral-rpg.com.br` → `v=DMARC1; p=none;`; `resend._domainkey.mestral-rpg.com.br` → `p=MIGfMA0…` chave pública DKIM; `send.mestral-rpg.com.br` → CNAME `send.forge.rmta.net` com `v=spf1 include:_spf.forge.rmta.net ~all`). `RESEND_API_KEY` e `MAIL_FROM` estão como Fly secrets `Deployed` e `/api/auth/status` responde `providers:"email":true`. **Falta**: confirmar o domínio como `Verified` no painel do Resend e fazer um envio real — entregabilidade ainda `[NV]`. A zona mantém os 5 registros do D1 (§2) sem conflito.
 
 **Valores fixados pelo auth v2 (ADR-0016/0023):**
 
@@ -151,7 +151,7 @@ Notas: o TTL 3600 do registro.br fez o `8.8.8.8`/`1.1.1.1` divergirem por alguns
 - **Não** crie `MX`/`TXT` na raiz `@` por conta própria — só se o painel do Resend pedir explicitamente (o remetente é `nao-responda@mestral-rpg.com.br`, e o padrão Resend usa o subdomínio `send`).
 - **Não** mexa nos 5 registros do D1 (`A`/`AAAA` apex, `CNAME www`, `_acme-challenge*`).
 - **Verificação:** painel do Resend → domínio `Verified`; `nslookup -type=txt send.mestral-rpg.com.br 8.8.8.8`, `nslookup -type=txt resend._domainkey.mestral-rpg.com.br 8.8.8.8`, `nslookup -type=txt _dmarc.mestral-rpg.com.br 8.8.8.8`; depois, um cadastro/convite real de teste (`app/docs/fase-b/auth-v2/arquitetura-auth.md` §8.2).
-- **Google Cloud Console:** o app precisa estar **publicado (Production)** e o `client_secret` exposto no chat **rotacionado/removido** (o fluxo GIS não o usa) — checklist §8.1 da `arquitetura-auth.md`.
+- **Google Cloud Console:** o app precisa estar **publicado (Production)** e o `client_secret` exposto no chat **rotacionado/removido** (o fluxo GIS não o usa) — checklist §8.1 da `arquitetura-auth.md`. (`GOOGLE_CLIENT_ID` está no `[env]` de `app/fly.toml` e `providers.google=true` em produção.)
 - **Canal de contato oficial** (DE-05): ainda pendente do dono; o e-mail de exclusão e o §7 da Política citam a Política de Privacidade até existir endereço.
 
 ## 8 · Varredura do domínio canônico e GitHub Pages (card DV · 31/12/2026)

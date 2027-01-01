@@ -1,6 +1,6 @@
 # Implementação — Backend do Auth v2 (Mestral RPG, Fase B)
 
-- **Card:** U5 (`t_cfcb9319`) · **Data:** 2026-12-30 · **Status:** implementado e testado localmente (sem deploy/push).
+- **Card:** U5 (`t_cfcb9319`) · **Data:** 2026-12-30 · **Status:** implementado e testado; **em produção desde o U9** (release v12 em 31/12/2026, schema `014-auth-v2.sql` — `evidencia\pos-fase-b\deploy-auth.md`).
 - **Base:** `contrato-auth.md` (U4), `modelo-auth.md` §3 (SQL canônico da 014), `arquitetura-auth.md` §3–§5, ADRs 0016–0023, `ux\13` / `ux\15` / `ux\17` / `ux\21` (copy/erros/estados).
 - **Alcance desta entrega:** as **12 rotas novas** do contrato, as **11 ajustadas** e as **3 intactas** continuam como estavam; migração **014**; camada `mailer` testável; verificação Google por JWKS; testes Vitest novos e atualização dos herdados.
 - **Convenção:** caminhos relativos a `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\`.

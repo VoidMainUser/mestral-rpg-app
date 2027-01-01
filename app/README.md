@@ -36,7 +36,7 @@ npm run dev:web   # Vite na :5173 (app/web/package.json:10) com proxy /api e /ws
 
 O proxy de dev está em `app/web/vite.config.js:6-12` (`/api` → `http://localhost:3000`, `/ws` → `ws://localhost:3000` com `ws:true`; porta 5173). O servidor (`server/src/server.js`) sobe na porta `PORT` (padrão 3000) e serve `app/web/dist` quando existe (`STATIC_DIR`, `server/src/config.js:36`).
 
-Base descartável: aponte `DATA_DIR` para um diretório temporário — o banco nasce em `<DATA_DIR>/mestral.db`, migrações 001–013 aplicadas no boot (`server/src/db.js:18-71`).
+Base descartável: aponte `DATA_DIR` para um diretório temporário — o banco nasce em `<DATA_DIR>/mestral.db`, migrações 001–014 aplicadas no boot (`server/src/db.js:18-71`).
 
 ## Variáveis de ambiente (servidor)
 
@@ -56,6 +56,14 @@ Lidas em `app/server/src/config.js:28-99` (`loadConfig`). Só as de dia a dia; o
 | `LOG_LEVEL` | `info` | `debug\|info\|warn\|error\|silent` (`config.js:68`; `logger.js:1-7`) |
 | `CATALOG_DIR` | `app/server/catalog` | Override do snapshot SRD (`catalog.js:52`) |
 | `LITESTREAM_ENABLED` / `LITESTREAM_CONFIG` | `false` / `app/litestream.yml` | Replica o DB via Litestream (`scripts/start-runtime.mjs:12-13`) — ver runbook §5.4 |
+| `CANONICAL_ORIGIN` | vazio (desligado) | Origem canônica do domínio próprio (`https://mestral-rpg.com.br`): `www` → 301 apex; `/api` e `/ws` nunca redirecionam (`config.js:74-89`; `app.js:233-246`) |
+| `GOOGLE_CLIENT_ID` | vazio (Google desligado) | Client ID público do Google GIS (auth v2, ADR-0016); sem ele `providers.google=false` e `POST /api/auth/google` → `503 google_unavailable` (`config.js:94-100`) |
+| `GOOGLE_JWKS_URL` | `https://www.googleapis.com/oauth2/v3/certs` | JWKS do Google para validar o ID token (`config.js:95-97`) |
+| `RESEND_API_KEY` | vazio (e-mail desligado em produção) | Chave do Resend — **Fly secret** em produção (`config.js:98`) |
+| `MAIL_FROM` | vazio (e-mail desligado) | Remetente `Mestral RPG <nao-responda@mestral-rpg.com.br>` — **Fly secret** em produção (`config.js:103`) |
+| `MAIL_LINK_BASE` | `CANONICAL_ORIGIN` (ou `http://localhost:3000`) | Base dos links dos e-mails (`config.js:118-133`); sem `CANONICAL_ORIGIN` em produção o provedor desliga com `config_warning` |
+| `MAIL_TRANSPORT` / `MAIL_STUB_FILE` | `memory` em dev (ignorado em produção = `resend`) | Stub de e-mail só fora de produção para testes/e2e (`config.js:108-117`) |
+| `AUTH_RATE_LIMIT_PER_IP` / `AUTH_LOGIN_RATE_LIMIT_PER_KEY` | `30`/min · `5`/min | Rate limit das rotas públicas de auth e do login por `ip:email` (`config.js:145-155`; override de login só no harness e2e) |
 
 No Windows (bash/git-bash), exporte com `export VAR=valor` antes do `npm start`.
 
@@ -69,7 +77,7 @@ npm test -w web           # Vitest + jsdom, app/web/test (app/web/package.json:1
 npm run smoke             # health+setup+campanha+WS+rolagem reais (app/scripts/smoke.mjs)
 ```
 
-Contagem ao vivo em 30/12/2026: **server 18 arquivos · 105/105** e **web 12 arquivos · 118/118** (rodado neste card). Modo watch: `test:watch` em `app/server/package.json:14` / `app/web/package.json:14` (ou `npx vitest <arquivo>`).
+Contagem ao vivo em 31/12/2026: **server 32 arquivos · 229/229** e **web 22 arquivos · 223/223** (`npm test -w server` / `npm test -w web`). Modo watch: `test:watch` em `app/server/package.json:14` / `app/web/package.json:14` (ou `npx vitest <arquivo>`). Tradução do catálogo: `node server/scripts/catalog-ptbr.mjs --check` e `npm run lint:i18n -w server` (gate do overlay — `app/server/package.json`).
 
 ### E2E (Playwright, `app/e2e/`)
 
@@ -82,7 +90,7 @@ E2E_SKIP_BUILD=1 npm run e2e                  # reusa app/web/dist existente
 E2E_ARTIFACTS=1 CI=true npm run e2e           # traces/screenshots em falha + reporter HTML (como no CI)
 ```
 
-Detalhes da suíte (servidor efêmero em porta aleatória, `DATA_DIR` temporário, seed determinístico, 2 projetos desktop 1280×720 / mobile 360×800, 7 specs × 35 testes): `app/e2e/README.md` e `app/e2e/playwright.config.mjs`. No CI é o job `e2e` de `.github/workflows/ci.yml` — reprodução local em `docs/operacao/ci.md:64-73`.
+Detalhes da suíte (servidor efêmero em porta aleatória, `DATA_DIR` temporário, seed determinístico, 2 projetos desktop 1280×720 / mobile 360×800, **18 specs versionados** `01`–`18` — 84 `test()` no código; `19-ajuda-layout.spec.mjs` é de outro card em andamento): `app/e2e/README.md` e `app/e2e/playwright.config.mjs`. No CI é o job `e2e` de `.github/workflows/ci.yml` — reprodução local em `docs/operacao/ci.md:64-73`.
 
 ## Build
 
@@ -97,17 +105,17 @@ O build do web (`app/web/package.json:11`) é `make-icons` + `vite build` + `pwa
 
 | Caminho | O quê |
 |---|---|
-| `app/server/src/` | Fastify 5 + `routes/*.route.js` (18 arquivos, 75 rotas), `ws.js`, domínio (`db.js`, `auth.js`, `access.js`, `events.js`, `combat.js`, `sheets.js`…) |
-| `app/server/migrations/` | 001–013 (SQL aplicado no boot, `db.js:31-46`) |
-| `app/server/catalog/` | Snapshot SRD 5.2.1 versionado (manifest + `srd-5.2.1.json`) |
-| `app/server/test/` | Vitest do servidor (18 arquivos) |
+| `app/server/src/` | Fastify 5 + `routes/*.route.js` (20 arquivos, **88 rotas** registradas; +2 de teste do mailer só em `NODE_ENV=test/e2e`), `ws.js`, domínio (`db.js`, `auth.js`, `access.js`, `events.js`, `combat.js`, `sheets.js`, `google-auth.js`, `mailer.js`, `catalog-i18n.js`…) |
+| `app/server/migrations/` | 001–014 (SQL aplicado no boot, `db.js:31-46`; 014 = auth v2) |
+| `app/server/catalog/` | Snapshot SRD 5.2.1 versionado (manifest + `srd-5.2.1.json`) + overlay `pt-BR/` (`catalog.pt-BR.json`, `manifest.pt-BR.json`, `glossario.json`, `nomes-canonicos-EN.json`) |
+| `app/server/test/` | Vitest do servidor (32 arquivos, 229 testes) |
 | `app/web/src/` | React 19 + Vite 8 (telas, contexto, `api.js`, `ws.js`, `outbox.js`, `pwa.js`) |
 | `app/web/sw/` + `scripts/` | Service worker (template + build PWA) e ícones |
-| `app/web/test/` | Vitest + jsdom do web (12 arquivos) |
-| `app/e2e/` | Playwright versionado (helpers + 7 specs) |
-| `app/scripts/` | `build`, `smoke`, `backup`, `restore`, `start-runtime` |
+| `app/web/test/` | Vitest + jsdom do web (22 arquivos, 223 testes) |
+| `app/e2e/` | Playwright versionado (helpers + 18 specs `01`–`18`) |
+| `app/scripts/` | `build`, `smoke`, `backup`, `restore`, `start-runtime`; server: `catalog-ptbr.mjs`, `i18n-lint.mjs` |
 | `app/Dockerfile` · `fly.toml` · `litestream.yml` | Deploy Fly (ver `docs/operacao/runbook.md`) |
-| `app/docs/fase-b/` | Arquitetura, contrato, modelo de dados, segurança, deploy (B1) |
+| `app/docs/fase-b/` | Arquitetura, contrato, modelo de dados, segurança, deploy (B1) + `auth-v2/` + `traducao-srd/` |
 
 ## Convenções
 
