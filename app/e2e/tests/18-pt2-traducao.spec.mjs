@@ -90,31 +90,40 @@ test.describe('PT-2 · tradução de apoio PT-BR no catálogo e na Licença', ()
   // O item sem nenhuma entrada no overlay pt-BR (929 entradas, HEAD) passa a ser
   // um item mágico: `magic-items/defender` (os 277 itens mágicos não têm
   // `nomePt`/`descricaoPt`/`i18n` — conferido no overlay do HEAD).
-  test('item sem tradução (Defender, item mágico sem entrada no overlay) mostra só o EN na lista e na ficha, sem bloco PT', async ({ gmPage, state }) => {
+  // FIX-E2E18: o PT-17 (`2c8a70d`, fase 7 — magic-items A–L) deu
+  // `nomePt: "Defensora"` + `descricaoPt` a `magic-items/defender` (a lista
+  // passou a mostrar «Defender (Defensora)» e a ficha ganhou `section.cat-pt`).
+  // O exemplo passa a ser um item mágico FORA do recorte A–L, de M–Z:
+  // `magic-items/vorpal-sword` — conferido no overlay do HEAD (1.052 entradas;
+  // 154 de 277 itens mágicos ainda sem `nomePt`/`descricaoPt`/`i18n`, e
+  // `vorpal-sword` não tem chave no overlay). O contrato do servidor fixa o
+  // mesmo id como «só EN»: `app/server/test/catalog-i18n.test.js`
+  // (`getCatalogEntry('magic-items', 'vorpal-sword')` sem `i18n`).
+  test('item sem tradução (Vorpal Sword, item mágico M–Z sem entrada no overlay) mostra só o EN na lista e na ficha, sem bloco PT', async ({ gmPage, state }) => {
     await gotoRetry(gmPage, `/c/${C(state)}/biblioteca`, {})
     await dismissSplash(gmPage)
     await expect(gmPage.getByRole('heading', { name: 'Catálogo' })).toBeVisible({ timeout: 20_000 })
 
-    await buscar(gmPage, 'defender')
-    // o 1º resultado é o nome exato do item mágico
-    const linha = gmPage.locator('a.ms-lista__linha').filter({ has: gmPage.locator('.ms-lista__titulo', { hasText: /^Defender$/ }) }).first()
+    await buscar(gmPage, 'vorpal')
+    // o 1º resultado é o nome exato do item mágico (busca «vorpal» → 1 resultado)
+    const linha = gmPage.locator('a.ms-lista__linha').filter({ has: gmPage.locator('.ms-lista__titulo', { hasText: /^Vorpal Sword$/ }) }).first()
     await expect(linha).toBeVisible({ timeout: 20_000 })
     const titulo = linha.locator('.ms-lista__titulo')
-    await expect(titulo).toHaveText('Defender')
-    await expect(titulo.locator('[lang="en"]')).toHaveText('Defender')
+    await expect(titulo).toHaveText('Vorpal Sword')
+    await expect(titulo.locator('[lang="en"]')).toHaveText('Vorpal Sword')
     await expect(titulo.locator('.cat-nome-pt')).toHaveCount(0)
-    await expect(titulo.locator('mark.cat-realce')).toHaveText('Defender')
-    await expect(linha).toHaveAttribute('href', `/c/${C(state)}/biblioteca/catalogo/magic-items/defender`)
+    await expect(titulo.locator('mark.cat-realce')).toHaveText('Vorpal')
+    await expect(linha).toHaveAttribute('href', `/c/${C(state)}/biblioteca/catalogo/magic-items/vorpal-sword`)
 
     await linha.click()
-    await expect(gmPage.getByRole('heading', { level: 1, name: 'Defender' })).toBeVisible({ timeout: 20_000 })
+    await expect(gmPage.getByRole('heading', { level: 1, name: 'Vorpal Sword' })).toBeVisible({ timeout: 20_000 })
     await expect(gmPage.getByRole('heading', { name: 'Texto do SRD (inglês)' })).toBeVisible()
     await expect(gmPage.locator('section.cat-pt')).toHaveCount(0)
     await expect(gmPage.locator('.cat-nome-pt-linha')).toHaveCount(0)
     await expect(gmPage.getByText('Ver original em inglês')).toHaveCount(0)
     // o EN do SRD segue no cartão (texto legível, não JSON cru)
     const textoEn = gmPage.locator('main section.ms-cartao p.sr-text[lang="en"]').first()
-    await expect(textoEn).toContainText('You gain a +3 bonus to attack rolls and damage rolls made with this magic weapon.')
+    await expect(textoEn).toContainText('You gain a +3 bonus to attack rolls and damage rolls made with this magic weapon. In addition, the weapon ignores Resistance to Slashing damage.')
     expect(await textoEn.textContent()).not.toMatch(/^\s*\{/)
     await expectNoHorizontalOverflow(gmPage)
   })
