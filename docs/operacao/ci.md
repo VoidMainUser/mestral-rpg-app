@@ -16,7 +16,7 @@ Gatilhos: `push` na `main` e `pull_request` com alvo `main`. Permissões
 
 | Job | Runner / timeout | Passos | Evidência nos arquivos |
 |---|---|---|---|
-| `test-server` | ubuntu-latest · 15 min | `npm ci` em `app/` → `npm test -w server` | `app/server/package.json:13` = `vitest run`; 18 arquivos / 105 testes (rodado local em 30/12/2026, 3,4 s) |
+| `test-server` | ubuntu-latest · 15 min | `npm ci` em `app/` → `npm test -w server` → `npm run lint:i18n -w server` | `app/server/package.json:13` = `vitest run`; 18 arquivos / 105 testes (rodado local em 30/12/2026, 3,4 s); `package.json:15` = `node scripts/i18n-lint.mjs` (gate do overlay `pt-BR`, ver §1.1) |
 | `test-web` | ubuntu-latest · 15 min | `npm ci` em `app/` → `npm test -w web` → `npm run build` | `app/web/package.json:13` = `vitest run` (12 arquivos / 118 testes, 3,2 s local); `app/package.json:16` → `app/scripts/build.mjs` → `npm run build -w web` (`app/web/package.json:11`: ícones + `vite build` + `pwa-build`) |
 | `e2e` | ubuntu-latest · 30 min | `npm ci` em `app/` e em `app/e2e` → `npx playwright install --with-deps chromium` → `npm run e2e` | `app/e2e/package.json:10` = `playwright test`; 35 testes × 2 projetos = 70 execuções (`app/e2e/README.md`), ~3,3 min local |
 
@@ -45,6 +45,11 @@ Detalhes que importam:
   `app/server` órfão em porta efêmera com `DATA_DIR` temporário e semeia via
   API — nada disso muda no CI.
 
+### 1.1 Gate de i18n (`lint:i18n`, job `test-server`)
+
+- `app/server/scripts/i18n-lint.mjs` (FIX-PT-A) valida o overlay `pt-BR` do catálogo (`app/server/catalog/pt-BR/`): dados/números do EN ⊆ PT, nomes canônicos EN preservados (`nomes-canonicos-EN.json`), termos proibidos ausentes, sem placeholder. É o portão das fases 2–5 da tradução (`app/docs/fase-b/traducao-srd/proposta.md` §6.3).
+- Roda no job `test-server` como passo separado (`npm run lint:i18n -w server`), depois de `npm test -w server`; falha derruba o job.
+
 ## 2. Reproduzir local (o mesmo que os jobs fazem)
 
 Do diretório `app/` (bash; Node ≥ 22):
@@ -55,6 +60,7 @@ npm ci --no-audit --no-fund --ignore-scripts
 
 # job test-server
 npm test -w server
+npm run lint:i18n -w server
 
 # job test-web
 npm test -w web
@@ -148,6 +154,7 @@ deploy/backup). Nada para o `ci.yml` — ele não usa segredo algum.
 - **Segunda run (verde):** [`52706022389`](https://github.com/VoidMainUser/mestral-rpg-app/actions/runs/52706022389), sha `75d065d` (`docs(ci): primeira execucao do CI`), 30/12/2026 07:48→07:52 UTC — `test-server`, `test-web` e `e2e` **success**; o `05-combate.spec.mjs:8` (desktop) passou, confirmando flakiness na 1ª run. Mesmo `ci.yml`.
 - **Terceira run (failure):** [`52706641750`](https://github.com/VoidMainUser/mestral-rpg-app/actions/runs/52706641750), sha `9cc9a58` (inclui `9db5a79` de outro card), 30/12/2026 07:52→07:59 UTC — `test-server`/`test-web` **success**, `e2e` **failure** (68 passed, 2 failed): o mesmo `05-combate.spec.mjs:8` agora nos dois projetos. Confirma flakiness do teste; workflow ok.
 - **Evidência detalhada:** `evidencia\pos-fase-b\ci-primeira-execucao.md`.
+- **Execução da rodada IB + tradução PT-BR (fase 1):** run [`53068445508`](https://github.com/VoidMainUser/mestral-rpg-app/actions/runs/53068445508), sha `37defc1`, `push` na `main` — `test-server` (inclui o passo `Lint de invariantes i18n (EN×PT)`), `test-web` e `e2e` **success**; registro em `evidencia\pos-fase-b\deploy-ib-pt.md`.
 
 ## Fontes (navegação)
 

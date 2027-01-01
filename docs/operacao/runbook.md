@@ -201,6 +201,14 @@ Comandos conferidos no `--help` do flyctl v0.5.38 (`scale show/count/vm`, `machi
 8. **Google indisponível (`503 google_unavailable`):** conferir `GOOGLE_CLIENT_ID` no `[env]` e `flyctl logs` por `auth.google`/`google_unavailable` (JWKS `www.googleapis.com/oauth2/v3/certs` fora do ar/timeout). O login por e-mail e senha não depende do Google — avisar os usuários e aguardar; o JWKS é recapado automaticamente.
 9. **Encerre registrando:** release afetada (`flyctl releases`), causa (código/dados/config), ação tomada e o que conferir depois (health + logs limpos por alguns minutos).
 
+## 10. Catálogo SRD e tradução PT-BR (fase 1 — condições)
+
+- **Onde vive:** o snapshot EN canônico é `app/server/catalog/srd-5.2.1.json` (intocado); a tradução é um **overlay separado** em `app/server/catalog/pt-BR/catalog.pt-BR.json` (fase 1: 15 condições; manifesto com sha256 em `manifest.pt-BR.json`). O contrato está em `app/docs/fase-b/traducao-srd/proposta.md`.
+- **API (aditiva):** buscas e fichas ganham `nomePt` (em `results[]`) e `entry.i18n` (`locale`, `nomePt`, `descricaoPt`, `campos`); `entry.name` e `entry.record` seguem em EN. `GET /api/catalog/license` (público) traz em `modifications` a indicação de tradução parcial (exigência CC BY 4.0) — a página `/licenca` exibe o mesmo texto.
+- **Gate:** `npm run lint:i18n -w server` (dentro do job `test-server` do CI) valida o overlay (números EN ⊆ PT, nomes canônicos EN preservados, sem placeholder). Ver `docs/operacao/ci.md` §1.1.
+- **Conferir em produção (só leitura):** `curl -s https://mestral-rpg.com.br/api/catalog/license` (público) e, autenticado, `GET /api/catalog/search?q=caido` → 1º resultado `Prone`/`nomePt: "Caído"`; `GET /api/catalog/entries/conditions/prone` → `i18n.locale = "pt-BR"` com `name`/`record` em EN. As rotas de catálogo exigem sessão (sem cookie → `401`).
+- **Não fazer:** editar o snapshot EN ou os campos mecânicos do overlay para "consertar" tradução — o gate e os testes de invariantes apontam o erro; corrigir o overlay (`catalog.pt-BR.json` + `manifest.pt-BR.json` sha256) e rodar `lint:i18n` + testes.
+
 ## SOURCES (navegação)
 
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\arquitetura-auth.md` → auth v2 (env/secrets, Google, Resend, checklist do dono).
@@ -213,3 +221,5 @@ Comandos conferidos no `--help` do flyctl v0.5.38 (`scale show/count/vm`, `machi
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\.github\workflows\deploy.yml` · `docs\operacao\ci.md` → deploy desligado, `FLY_API_TOKEN`, health pós-deploy.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\deploy-fly.md` → fatos herdados do app Fly original e rollback por imagem.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\docs\api\referencia.md` → contrato HTTP/WS consumido pelos clientes (retomada WS).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\traducao-srd\proposta.md` → proposta do overlay `pt-BR` (formato, regra de não-traduzir, CC BY 4.0, gate `lint:i18n`).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server\catalog\pt-BR\catalog.pt-BR.json` · `manifest.pt-BR.json` · `nomes-canonicos-EN.json` → overlay da fase 1 e manifesto.
