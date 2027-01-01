@@ -24,7 +24,7 @@ function findValidInvite(db, token, nowIso) {
   const row = db
     .prepare(
       `SELECT i.id, i.campaign_id AS campaignId, i.role, i.email, i.expires_at AS expiresAt,
-              c.name AS campaignName
+              i.created_by AS createdBy, c.name AS campaignName
        FROM invites i
        JOIN campaigns c ON c.id = i.campaign_id
        WHERE i.token_hash = ?
@@ -60,6 +60,7 @@ export default async function joinRoutes(app, { ctx }) {
         return reply.code(403).send({ error: 'invite_email_mismatch' })
       }
 
+      let pushInfo = null
       const run = db.transaction(() => {
         const fresh = findValidInvite(db, request.params.token, now)
         if (!fresh) throw Object.assign(new Error('invite_invalid'), { code: 'INVITE_INVALID' })
@@ -92,6 +93,7 @@ export default async function joinRoutes(app, { ctx }) {
         db.prepare(
           "INSERT INTO memberships (campaign_id, user_id, role, joined_at) VALUES (?, ?, 'player', ?)",
         ).run(fresh.campaignId, request.user.id, now)
+        pushInfo = { inviterUserId: fresh.createdBy ?? null, inviteId: fresh.id }
         return {
           campaignId: fresh.campaignId,
           campaignName: fresh.campaignName,
@@ -110,6 +112,17 @@ export default async function joinRoutes(app, { ctx }) {
           return reply.code(403).send({ error: 'invite_email_mismatch' })
         }
         throw error
+      }
+      // PU4 (Web Push): aviso "convite aceito" ao criador do convite — so
+      // quando o convite foi de fato consumido (alreadyMember nao notifica).
+      if (!result.alreadyMember && pushInfo) {
+        app.pushNotifier?.notifyInviteAccepted({
+          campaignId: result.campaignId,
+          actorUserId: request.user.id,
+          inviterUserId: pushInfo.inviterUserId,
+          inviteId: pushInfo.inviteId,
+          acceptedByName: request.user.name,
+        })
       }
       return reply.code(200).send(result)
     },

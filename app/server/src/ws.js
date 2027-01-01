@@ -656,5 +656,7 @@ export function createHub({ db, config = {}, wsOptions = {}, logger = null } = {
     }
   }
 
-  return { attach, publish, close, clientCount, stats }
+  // PU4: o despachante de Web Push consulta `presenceSnapshot(campaignId)`
+  // para nao notificar quem esta com a mesa aberta (mesma fonte da presenca).
+  return { attach, publish, close, clientCount, stats, presenceSnapshot }
 }

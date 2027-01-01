@@ -16,7 +16,7 @@ describe('auth, sessao, CSRF/Origin e headers de seguranca', () => {
     const body = res.json()
     expect(body.status).toBe('ok')
     expect(body.db).toEqual({ ok: true, readonly: false, writable: true })
-    expect(body.schemaVersion).toBe('015-roll-label.sql')
+    expect(body.schemaVersion).toBe('016-push.sql')
     expect(typeof body.rssMb).toBe('number')
     expect(res.headers['cache-control']).toBe('no-store')
     expect(res.headers['x-content-type-options']).toBe('nosniff')

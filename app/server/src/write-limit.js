@@ -63,6 +63,9 @@ export function sensitiveFamily(pathname) {
   if (/^\/api\/campaigns\/[^/]+\/invites(\/[^/]+\/resend)?$/.test(pathname)) return 'invite'
   // Fase B (contrato-api.md §3.3): teste de morte na familia sensivel (120/min)
   if (/^\/api\/campaigns\/[^/]+\/characters\/[^/]+\/death-save$/.test(pathname)) return 'death_save'
+  // PU4 (Web Push): assinaturas/preferencias na familia sensivel (120/min por
+  // usuario, alem do balde geral de escritas).
+  if (pathname === '/api/push' || pathname.startsWith('/api/push/')) return 'push'
   return null
 }
 

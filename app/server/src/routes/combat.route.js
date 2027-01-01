@@ -160,7 +160,14 @@ function combatErrorReply(reply, error) {
 }
 
 export default async function combatRoutes(app, { ctx }) {
-  const { db, rng } = ctx
+  const { db, rng, pushNotifier } = ctx
+
+  // PU4 (Web Push): aviso "e sua vez" para o dono do personagem do combatente
+  // atual, depois do commit e best-effort. O despachante decide (combatente
+  // avulso, ator, online, prefs, dedupe por combate/rodada/combatente).
+  function notifyTurn(campaignId, actorUserId, combat) {
+    pushNotifier?.notifyCombatTurn({ campaignId, actorUserId, combat })
+  }
 
   app.get(
     '/api/campaigns/:campaignId/combat',
@@ -244,6 +251,7 @@ export default async function combatRoutes(app, { ctx }) {
         throw error
       }
       app.hub.publish(result.event)
+      notifyTurn(campaignId, request.user.id, result.combat)
       return reply.code(201).send(result)
     },
   )
@@ -360,6 +368,7 @@ export default async function combatRoutes(app, { ctx }) {
         throw error
       }
       for (const event of result.events) app.hub.publish(event)
+      notifyTurn(campaignId, request.user.id, result.combat)
       return reply
         .code(201)
         .send({ combat: result.combat, rolled: result.rolled, event: result.events[0] })
@@ -858,6 +867,7 @@ export default async function combatRoutes(app, { ctx }) {
         throw error
       }
       if (result.event) app.hub.publish(result.event)
+      if (result.event) notifyTurn(campaignId, request.user.id, result.combat)
       return result
     },
   )
@@ -926,6 +936,7 @@ export default async function combatRoutes(app, { ctx }) {
         throw error
       }
       app.hub.publish(result.event)
+      notifyTurn(campaignId, request.user.id, result.combat)
       return result
     },
   )

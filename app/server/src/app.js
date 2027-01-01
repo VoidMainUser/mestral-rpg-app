@@ -11,6 +11,7 @@ import { createWriteLimiter, pathnameOf } from './write-limit.js'
 import { createMailer } from './mailer.js'
 import { createGoogleReplayGuard, createGoogleVerifier } from './google-auth.js'
 import { createAuthRateLimiter } from './auth-rate.js'
+import { createPushNotifier, createWebPushTransport } from './push.js'
 
 const ROUTES_DIR = fileURLToPath(new URL('./routes/', import.meta.url))
 const WS_MODULE_PATH = fileURLToPath(new URL('./ws.js', import.meta.url))
@@ -184,7 +185,16 @@ function etagMatches(header, etag) {
   })
 }
 
-export async function buildApp({ db, config, logger = false, rng, mailer, googleVerifier, clock } = {}) {
+export async function buildApp({
+  db,
+  config,
+  logger = false,
+  rng,
+  mailer,
+  googleVerifier,
+  clock,
+  pushTransport,
+} = {}) {
   if (!db) throw new Error('buildApp requer db')
   if (!config) throw new Error('buildApp requer config')
 
@@ -380,6 +390,31 @@ export async function buildApp({ db, config, logger = false, rng, mailer, google
     await app.hub.close()
   })
 
+  // PU4 · Web Push: transporte real (web-push + VAPID) por padrao; testes
+  // injetam um stub (`pushTransport`) para nada sair de verdade. Sem VAPID o
+  // recurso fica desligado (configured=false) e o boot avisa uma vez.
+  const activePushTransport =
+    pushTransport !== undefined && pushTransport !== null
+      ? pushTransport
+      : createWebPushTransport({ config })
+  const pushNotifier = createPushNotifier({
+    db,
+    config,
+    logger: log,
+    transport: activePushTransport,
+    getOnlineUserIds: (campaignId) => {
+      const online = app.hub?.presenceSnapshot?.(campaignId) ?? []
+      return new Set(online.map((entry) => entry.userId))
+    },
+  })
+  app.decorate('pushNotifier', pushNotifier)
+  if (log && config.pushConfigWarning) {
+    safeLog(log, 'warn', { push: true, issue: config.pushConfigIssue }, 'config_warning')
+  }
+  if (log && !config.pushEnabled && !config.pushConfigWarning) {
+    safeLog(log, 'warn', { push: true, outcome: 'push_disabled' }, 'push.disabled')
+  }
+
   const ctx = {
     db,
     config,
@@ -389,6 +424,7 @@ export async function buildApp({ db, config, logger = false, rng, mailer, google
     mailer: activeMailer,
     googleVerifier: activeGoogleVerifier,
     googleReplayGuard,
+    pushNotifier,
   }
   const routeFiles = readdirSync(ROUTES_DIR)
     .filter((name) => name.endsWith('.route.js'))

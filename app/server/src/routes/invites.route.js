@@ -65,6 +65,7 @@ const INVITE_SELECT = `
          i.last_email_status AS lastEmailStatus,
          i.used_at AS usedAt, i.used_by AS usedBy, i.revoked_at AS revokedAt,
          i.request_id AS requestId,
+         i.created_by AS createdBy,
          c.name AS campaignName,
          u.name AS acceptedByName,
          inv.name AS inviterName
@@ -536,6 +537,16 @@ export default async function inviteRoutes(app, { ctx }) {
     }
     const session = createSession(db, user.id, { ttlDays: config.sessionTtlDays })
     setSessionCookie(reply, config, session.token)
+    // PU4 (Web Push): aviso "convite aceito" para quem criou o convite — depois
+    // do commit, best-effort (o despachante revalida papel/online/prefs e
+    // nunca notifica o proprio ator).
+    app.pushNotifier?.notifyInviteAccepted({
+      campaignId: invite.campaignId,
+      actorUserId: user.id,
+      inviterUserId: invite.createdBy ?? null,
+      inviteId: invite.id,
+      acceptedByName: user.name,
+    })
     return reply.code(201).send({
       user: publicUser(db, user.id),
       campaignId: invite.campaignId,

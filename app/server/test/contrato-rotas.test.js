@@ -1,10 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createTestContext } from './helpers.js'
 
-// 88 rotas HTTP registradas no Fastify (75 pré-auth-v2 + 12 do auth v2, U4
+// 93 rotas HTTP registradas no Fastify (75 pré-auth-v2 + 12 do auth v2, U4
 // contrato-auth.md §2 + 1 do FIX-W1/U7-A1: `GET /api/auth/reset-password/:token/verify`
-// — contrato-auth.md §3.12.1). O asset estático `/og/mestral-rpg-1200x630.png` não é
-// rota do Fastify (servido por @fastify/static a partir do build do web, U6).
+// — contrato-auth.md §3.12.1 + 5 do PU4/Web Push: `/api/push/status`,
+// `/api/push/subscriptions`, `/api/push/subscriptions/:id`,
+// `/api/push/subscriptions/revoke-others`, `/api/push/prefs` — contrato-api.md §11).
+// O asset estático `/og/mestral-rpg-1200x630.png` não é rota do Fastify
+// (servido por @fastify/static a partir do build do web, U6).
 // BF/S-01: as 2 rotas de reset delegado saíram e entrou 1 troca autenticada
 // (`POST /api/auth/change-password`).
 const ROUTES = [
@@ -115,9 +118,15 @@ const ROUTES = [
   ['POST', '/api/campaigns/:campaignId/characters/:characterId/death-state'],
   ['POST', '/api/campaigns/:campaignId/combat/skip-turn'],
   ['DELETE', '/api/campaigns/:campaignId/characters/:characterId/portrait'],
+  // Web Push (PU4) — 5 rotas novas (contrato-api.md §11)
+  ['GET', '/api/push/status'],
+  ['POST', '/api/push/subscriptions'],
+  ['DELETE', '/api/push/subscriptions/:id'],
+  ['POST', '/api/push/subscriptions/revoke-others'],
+  ['PUT', '/api/push/prefs'],
 ]
 
-describe('contrato — 88 rotas HTTP registradas', () => {
+describe('contrato — 93 rotas HTTP registradas', () => {
   let ctx
   beforeAll(async () => {
     ctx = await createTestContext()
@@ -126,13 +135,13 @@ describe('contrato — 88 rotas HTTP registradas', () => {
     await ctx.cleanup()
   })
 
-  it('a lista do contrato tem 88 entradas (75 herdadas + 12 do auth v2 + 1 verify)', () => {
-    expect(ROUTES).toHaveLength(88)
+  it('a lista do contrato tem 93 entradas (75 herdadas + 12 do auth v2 + 1 verify + 5 do PU4)', () => {
+    expect(ROUTES).toHaveLength(93)
     const unique = new Set(ROUTES.map(([method, url]) => `${method} ${url}`))
-    expect(unique.size).toBe(88)
+    expect(unique.size).toBe(93)
   })
 
-  it('todas as 88 rotas existem no Fastify registrado', () => {
+  it('todas as 93 rotas existem no Fastify registrado', () => {
     const missing = ROUTES.filter(([method, url]) => !ctx.app.hasRoute({ method, url }))
     expect(missing).toEqual([])
   })

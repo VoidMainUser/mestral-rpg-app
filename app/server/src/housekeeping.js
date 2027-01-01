@@ -26,6 +26,20 @@ function safeDays(value, fallback) {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback
 }
 
+// PU4 (Web Push) + REV24-04: assinaturas revogadas ficam retidas
+// `retentionDays` (padrão 7) para o cliente distinguir "revogado" de
+// "ausente" em GET /api/push/status; depois disso a linha sai (vira ausente e
+// o aparelho re-sincroniza). Assinatura ativa nunca é tocada. 0 = expurgo
+// imediato.
+export function purgePushSubscriptions(db, { now = new Date(), retentionDays = 7 } = {}) {
+  const days = safeDays(retentionDays, 7)
+  const cutoff = new Date(toMs(now) - days * DAY_MS).toISOString()
+  const result = db
+    .prepare('DELETE FROM push_subscriptions WHERE revoked_at IS NOT NULL AND revoked_at <= ?')
+    .run(cutoff)
+  return result.changes
+}
+
 // Remove sessões revogadas há mais de `retentionDays` e sessões expiradas há
 // mais de `retentionDays`. Sessão ativa e dentro do TTL nunca é tocada.
 export function purgeSessions(db, { now = new Date(), retentionDays = 7 } = {}) {
@@ -150,7 +164,19 @@ export function runHousekeeping(db, config = {}, { now = new Date() } = {}) {
   // Auth v2: tokens de e-mail (verificação/reset) expirados há mais de 7 dias
   // (ou já usados/revogados antigos) são lixo operacional — sem PII.
   const tokensPurged = purgeAuthTokens(db, { now, retentionDays: 7 })
-  return { sessionsPurged, ...pruned, whispersPruned, tokensPurged }
+  // PU4: assinaturas de push revogadas (retidas 7 dias para o cliente ver
+  // `revogado:true` em /api/push/status; depois viram "ausente").
+  const pushSubscriptionsPurged = purgePushSubscriptions(db, {
+    now,
+    retentionDays: config.pushRetentionDays ?? 7,
+  })
+  return {
+    sessionsPurged,
+    ...pruned,
+    whispersPruned,
+    tokensPurged,
+    pushSubscriptionsPurged,
+  }
 }
 
 // Agendador interno: uma passada no boot + timer (unref, não segura o

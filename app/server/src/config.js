@@ -25,6 +25,41 @@ function positiveOr(value, fallback) {
   return parsed >= 1 ? parsed : fallback
 }
 
+// PU4 (Web Push): enderecos de servico de push aceitos por padrao na
+// assinatura (defesa de SSRF: o servidor faz POST para o endpoint guardado).
+// Lista separada por virgula em PUSH_ALLOWED_HOSTS; `*` desliga a restricao.
+const DEFAULT_PUSH_ALLOWED_HOSTS = [
+  'fcm.googleapis.com',
+  'push.apple.com',
+  'push.services.mozilla.com',
+  'notify.windows.com',
+]
+
+function base64UrlBytes(value, expected, prefixByte = null) {
+  if (typeof value !== 'string' || !/^[A-Za-z0-9_-]+$/.test(value)) return false
+  const buffer = Buffer.from(value, 'base64url')
+  if (buffer.length !== expected) return false
+  if (prefixByte !== null && buffer[0] !== prefixByte) return false
+  return true
+}
+
+// VAPID: chave publica = ponto nao comprimido P-256 (65 bytes, 0x04);
+// privada = 32 bytes; subject = mailto: ou https://. Nunca logar os valores.
+function vapidProblem({ publicKey, privateKey, subject }) {
+  if (publicKey === '' || privateKey === '' || subject === '') return 'missing'
+  if (!base64UrlBytes(publicKey, 65, 4)) return 'invalid_public_key'
+  if (!base64UrlBytes(privateKey, 32)) return 'invalid_private_key'
+  if (subject.startsWith('mailto:')) {
+    return subject.slice(7).includes('@') ? null : 'invalid_subject'
+  }
+  try {
+    const url = new URL(subject)
+    return url.protocol === 'https:' ? null : 'invalid_subject'
+  } catch {
+    return 'invalid_subject'
+  }
+}
+
 export function loadConfig(env = process.env) {
   const port = numberOr(env.PORT, 3000)
   const host = env.HOST || '0.0.0.0'
@@ -150,6 +185,38 @@ export function loadConfig(env = process.env) {
   // o harness e2e (faz muito mais logins por minuto que um humano); em
   // produção fica o padrão 5.
   const authLoginRateLimitPerKey = positiveOr(env.AUTH_LOGIN_RATE_LIMIT_PER_KEY, 5)
+
+  // PU4 · Web Push: VAPID por env/secret. Nada derruba o boot — ausente ou
+  // invalido desliga o recurso (pushEnabled=false: /api/push/status diz
+  // configurado:false, o boot loga `config_warning` sem jamais imprimir as
+  // chaves). `pushVezDedupeSeconds` = janela de dedupe do aviso "e sua vez"
+  // por (combate, rodada, combatente).
+  const vapidPublicKey = typeof env.VAPID_PUBLIC_KEY === 'string' ? env.VAPID_PUBLIC_KEY.trim() : ''
+  const vapidPrivateKey = typeof env.VAPID_PRIVATE_KEY === 'string' ? env.VAPID_PRIVATE_KEY.trim() : ''
+  const vapidSubject = typeof env.VAPID_SUBJECT === 'string' ? env.VAPID_SUBJECT.trim() : ''
+  const vapidIssue = vapidProblem({
+    publicKey: vapidPublicKey,
+    privateKey: vapidPrivateKey,
+    subject: vapidSubject,
+  })
+  const pushEnabled = vapidIssue === null
+  // `missing` (nada configurado) e o estado normal de "desligado"; qualquer
+  // outro problema com configuracao presente e avisado no boot.
+  const pushConfigWarning = vapidIssue !== null && vapidIssue !== 'missing'
+  const pushConfigIssue = vapidIssue === null ? null : vapidIssue
+  const pushMaxPerUserPerMinute = positiveOr(env.PUSH_MAX_PER_USER_PER_MINUTE, 20)
+  const pushVezDedupeSeconds = nonNegativeOr(env.PUSH_VEZ_DEDUPE_SECONDS, 30)
+  const pushTtlSeconds = positiveOr(env.PUSH_TTL_SECONDS, 600)
+  // Retencao da assinatura revogada (dias): aparece como `revogado:true` no
+  // status ate ser expurgada (vira "ausente"); 0 = expurgo imediato.
+  const pushRetentionDays = nonNegativeOr(env.PUSH_RETENTION_DAYS, 7)
+  const rawPushAllowedHosts =
+    typeof env.PUSH_ALLOWED_HOSTS === 'string' ? env.PUSH_ALLOWED_HOSTS.trim() : ''
+  const pushAllowedHostSuffixes = (
+    rawPushAllowedHosts === '' ? DEFAULT_PUSH_ALLOWED_HOSTS : rawPushAllowedHosts.split(',')
+  )
+    .map((value) => value.trim().toLowerCase())
+    .filter((value) => value !== '')
   const logLevel = env.LOG_LEVEL || 'info'
 
   return Object.freeze({
@@ -197,6 +264,17 @@ export function loadConfig(env = process.env) {
     authRateLimitPerIp,
     authRateLimitWindowMs,
     authLoginRateLimitPerKey,
+    vapidPublicKey,
+    vapidPrivateKey,
+    vapidSubject,
+    pushEnabled,
+    pushConfigWarning,
+    pushConfigIssue,
+    pushMaxPerUserPerMinute,
+    pushVezDedupeSeconds,
+    pushTtlSeconds,
+    pushRetentionDays,
+    pushAllowedHostSuffixes,
     bodyLimit: BODY_LIMIT,
     maxUploadBytes: MAX_UPLOAD_BYTES,
   })

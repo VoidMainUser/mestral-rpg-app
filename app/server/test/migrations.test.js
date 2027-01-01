@@ -32,13 +32,13 @@ afterEach(() => {
   }
 })
 
-describe('migracoes 001..015', () => {
-  it('aplica todas do zero, registra 015 e passa integrity_check/foreign_key_check', () => {
+describe('migracoes 001..016', () => {
+  it('aplica todas do zero, registra 016 e passa integrity_check/foreign_key_check', () => {
     const db = openDb(tempDbPath())
     try {
       const files = readdirSync(MIGRATIONS_DIR).filter((name) => name.endsWith('.sql')).sort()
-      expect(files.length).toBe(15)
-      expect(files[files.length - 1]).toBe('015-roll-label.sql')
+      expect(files.length).toBe(16)
+      expect(files[files.length - 1]).toBe('016-push.sql')
       const applied = db
         .prepare('SELECT name FROM schema_migrations ORDER BY name')
         .all()
@@ -143,10 +143,10 @@ describe('migracoes 001..015', () => {
       expect(Number(next.lastInsertRowid)).toBe(4)
       expect(db13.pragma('integrity_check', { simple: true })).toBe('ok')
       const applied = db13.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get()
-      expect(applied.n).toBe(15)
+      expect(applied.n).toBe(16)
       // migrate de novo e no-op
       migrate(db13)
-      expect(db13.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(15)
+      expect(db13.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(16)
     } finally {
       db13.close()
     }
@@ -158,7 +158,7 @@ describe('migracoes 001..015', () => {
     a.close()
     const b = openDb(dbPath)
     try {
-      expect(b.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(15)
+      expect(b.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(16)
       expect(b.pragma('journal_mode', { simple: true }).toLowerCase()).toBe('wal')
       expect(b.pragma('busy_timeout', { simple: true })).toBe(5000)
     } finally {
@@ -240,7 +240,7 @@ describe('migracoes 001..015', () => {
 
     const db = openDb(dbPath)
     try {
-      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(15)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(16)
       expect(db.pragma('integrity_check', { simple: true })).toBe('ok')
       expect(db.pragma('foreign_key_check')).toEqual([])
 
@@ -359,7 +359,7 @@ describe('migracoes 001..015', () => {
 
     const db = openDb(dbPath)
     try {
-      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(15)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(16)
       const col = db.prepare("SELECT name, type, \"notnull\" AS nn FROM pragma_table_info('rolls') WHERE name = 'label'").get()
       expect(col).toEqual({ name: 'label', type: 'TEXT', nn: 0 })
       // dado antigo intacto: label NULL, resto igual
@@ -371,9 +371,80 @@ describe('migracoes 001..015', () => {
       expect(db.prepare('SELECT label FROM rolls WHERE id = ?').get('r1').label).toBe('Furtividade')
       // migrate de novo e no-op (nao reaplica o ALTER)
       migrate(db)
-      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(15)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(16)
       expect(db.pragma('integrity_check', { simple: true })).toBe('ok')
       expect(db.pragma('foreign_key_check')).toEqual([])
+    } finally {
+      db.close()
+    }
+  })
+
+  it('016 sobre banco ja migrado ate 015 COM USUARIOS: cria push_subscriptions/notification_prefs, endpoint unico, defaults e cascata', () => {
+    const dbPath = tempDbPath()
+    const db15 = new Database(dbPath)
+    db15.pragma('journal_mode = WAL')
+    db15.pragma('foreign_keys = ON')
+    const files = applyMigrationsUntil(db15, 15)
+    expect(files[files.length - 1]).toBe('015-roll-label.sql')
+    const now = '2026-12-31T12:00:00.000Z'
+    db15
+      .prepare("INSERT INTO users (id, email, name, password_hash, created_at) VALUES ('u1','a@b.c','A','h',?)")
+      .run(now)
+    db15
+      .prepare("INSERT INTO users (id, email, name, password_hash, created_at) VALUES ('u2','b@b.c','B','h',?)")
+      .run(now)
+    // antes da 016 as tabelas nao existem
+    expect(
+      db15.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name='push_subscriptions'").get().n,
+    ).toBe(0)
+    db15.close()
+
+    const db = openDb(dbPath)
+    try {
+      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(16)
+      expect(db.pragma('integrity_check', { simple: true })).toBe('ok')
+      expect(db.pragma('foreign_key_check')).toEqual([])
+      const tables = db
+        .prepare("SELECT name FROM sqlite_master WHERE type='table'")
+        .all()
+        .map((row) => row.name)
+      expect(tables).toEqual(expect.arrayContaining(['push_subscriptions', 'notification_prefs']))
+      const indexes = db
+        .prepare("SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='push_subscriptions'")
+        .all()
+        .map((row) => row.name)
+      expect(indexes).toContain('idx_push_subscriptions_user')
+
+      // endpoint UNICO: segundo insert com o mesmo endpoint falha
+      const insertSub = db.prepare(
+        `INSERT INTO push_subscriptions (id, user_id, endpoint, p256dh, auth, created_at, last_seen_at, revoked_at)
+         VALUES (?, ?, ?, 'p', 'a', ?, NULL, NULL)`,
+      )
+      insertSub.run('s1', 'u1', 'https://fcm.googleapis.com/fcm/send/1', now)
+      expect(() => insertSub.run('s2', 'u2', 'https://fcm.googleapis.com/fcm/send/1', now)).toThrow()
+      insertSub.run('s3', 'u2', 'https://fcm.googleapis.com/fcm/send/3', now)
+
+      // prefs: DEFAULT 0 nos tres tipos (REV24-01: sem linha/valor = nada ligado) e CHECK de 0/1
+      db.prepare('INSERT INTO notification_prefs (user_id, updated_at) VALUES (?, ?)').run('u1', now)
+      const prefs = db
+        .prepare('SELECT convites, vez, sessao FROM notification_prefs WHERE user_id = ?')
+        .get('u1')
+      expect(prefs).toEqual({ convites: 0, vez: 0, sessao: 0 })
+      expect(() =>
+        db.prepare('UPDATE notification_prefs SET vez = 7 WHERE user_id = ?').run('u1'),
+      ).toThrow()
+
+      // FK ON DELETE CASCADE: excluir usuario leva assinaturas e prefs
+      db.prepare('DELETE FROM users WHERE id = ?').run('u2')
+      expect(db.prepare("SELECT COUNT(*) AS n FROM push_subscriptions WHERE user_id = 'u2'").get().n).toBe(0)
+      db.prepare('DELETE FROM users WHERE id = ?').run('u1')
+      expect(db.prepare('SELECT COUNT(*) AS n FROM push_subscriptions').get().n).toBe(0)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM notification_prefs').get().n).toBe(0)
+      expect(db.pragma('foreign_key_check')).toEqual([])
+
+      // migrate de novo e no-op
+      migrate(db)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(16)
     } finally {
       db.close()
     }

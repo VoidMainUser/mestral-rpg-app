@@ -106,6 +106,13 @@ export default async function sessionRoutes(app, { ctx }) {
       })
       const result = create.immediate()
       app.hub.publish(result.event)
+      // PU4 (Web Push): "sessao marcada" para os demais membros (nunca o ator).
+      ctx.pushNotifier?.notifySessionSaved({
+        campaignId,
+        actorUserId: request.user.id,
+        session: result.session,
+        action: 'created',
+      })
       return reply.code(201).send(result)
     },
   )
@@ -141,6 +148,13 @@ export default async function sessionRoutes(app, { ctx }) {
       const result = update.immediate()
       if (!result) return reply.code(404).send({ error: 'not_found' })
       app.hub.publish(result.event)
+      // PU4 (Web Push): "sessao alterada" (mesmo tag do criado -> substitui).
+      ctx.pushNotifier?.notifySessionSaved({
+        campaignId,
+        actorUserId: request.user.id,
+        session: result.session,
+        action: 'updated',
+      })
       return result
     },
   )

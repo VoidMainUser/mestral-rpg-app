@@ -11,6 +11,7 @@ import {
   createFirstUser,
   createSession,
   equalizeAuthTiming,
+  getSessionUser,
   isOriginAllowed,
   normalizeEmail,
   publicUser,
@@ -32,6 +33,7 @@ import {
 import { enforceAuthRate, enforceIpLimit, retryAfterReply } from '../auth-rate.js'
 import { parseBody } from '../validation.js'
 import { consumeReauthToken, verifyReauth } from '../reauth.js'
+import { revokeSubscription } from '../push.js'
 import {
   renderExistingAccount,
   renderPasswordReset,
@@ -130,6 +132,17 @@ function deriveDisplayName(rawName, email) {
 const LOGIN_ACCOUNT_WINDOW_MS = 15 * 60 * 1000
 const LOGIN_ACCOUNT_MAX_FAILURES = 10
 const LOGIN_ACCOUNT_MAX_KEYS = 10000
+
+// PU4/REV24-03: corpo opcional do logout (revoga a assinatura de push do aparelho).
+const logoutSchema = z.strictObject({
+  pushId: z
+    .string()
+    .min(1)
+    .max(64)
+    .regex(/^[A-Za-z0-9._-]+$/)
+    .nullable()
+    .optional(),
+})
 
 export default async function authRoutes(app, { ctx }) {
   const { db, config, logger = null, mailer, googleVerifier } = ctx
@@ -369,9 +382,29 @@ export default async function authRoutes(app, { ctx }) {
     return { user: publicUser(db, result.user.id) }
   })
 
+  // PU4 (Web Push) + REV24-03 (FIX-PU1): o corpo `{ pushId }` e OPCIONAL —
+  // quando vem, a assinatura DESTE aparelho do proprio usuario e revogada na
+  // mesma requisicao do logout (o cliente nao depende de um DELETE separado
+  // depois do 204). Corpo ausente/vazio = 204 exatamente como antes.
+  // `pushId` de outro usuario/inexistente -> ignorado (204, sem oraculo);
+  // corpo invalido -> ignorado e o logout segue normal (204).
   app.post('/api/auth/logout', async (request, reply) => {
     const token = request.cookies?.[SESSION_COOKIE]
+    const rawBody = request.body
+    const hasBody =
+      rawBody !== undefined &&
+      rawBody !== null &&
+      !(typeof rawBody === 'string' && rawBody.trim() === '')
+    // Contrato (UX §4.1): corpo ausente OU invalido = comportamento atual
+    // (204, so a sessao e revogada; nada de 400 no logout).
+    let pushId = null
+    if (hasBody) {
+      const data = parseBody(logoutSchema, rawBody)
+      pushId = data?.pushId ?? null
+    }
+    const user = pushId && token ? getSessionUser(db, token) : null
     if (token) revokeSession(db, token)
+    if (pushId && user) revokeSubscription(db, user.id, pushId, new Date().toISOString())
     clearSessionCookie(reply, config)
     return reply.code(204).send()
   })

@@ -542,25 +542,27 @@ Derivada dos sockets vivos (zero persistência); múltiplos sockets do mesmo usu
 
 ## 11 · Web Push (card PU4, 01/01/2027) — subscriptions, preferências e envio VAPID
 
-> **UX de origem:** `ux\26-push\02-analysis\01-onde-vive-ia-e-mapa-telas.md` §4 e `09-handoff-pu2-pu3-pu4-pu5.md` §3–§4. **Migração:** `016-push.sql`. **Código:** `server\src\push.js`, `server\src\routes\push.route.js`. **Operação (dono):** `docs\operacao\push-vapid.md`.
+> **UX de origem:** `ux\26-push\02-analysis\01-onde-vive-ia-e-mapa-telas.md` §4 e `09-handoff-pu2-pu3-pu4-pu5.md` §3–§4 (revisão **FIX-PU1 / REV24-01, -02 e -04** incorporada — ver §11.5). **Migração:** `016-push.sql`. **Código:** `server\src\push.js`, `server\src\routes\push.route.js`. **Operação (dono):** `docs\operacao\push-vapid.md`.
 
 ### 11.1 Rotas novas (+5) — todas autenticadas (`requireAuth`), escopo do próprio usuário, `Origin` nas escritas
 
 | Método | Caminho | Pedido (Zod, estrito) | Resposta | Erros |
 |---|---|---|---|---|
-| GET | `/api/push/status` | — | `200 { configurado, vapidPublicKey, prefs: { convites, vez, sessao }, aparelhos: { total, itens: [{ id, criadoEm, ultimoUsoEm }] } }` | `401`, `429` |
+| GET | `/api/push/status` | — | `200 { configurado, vapidPublicKey, prefs: { convites, vez, sessao } \| null, aparelhos: { total, itens: [{ id, criadoEm, ultimoUsoEm, revogado }] } }` | `401`, `429` |
 | POST | `/api/push/subscriptions` | `{ endpoint, expirationTime?, keys: { p256dh, auth } }` | `201 { id }` novo · `200 { id }` upsert do mesmo `endpoint` | `400 invalid_input`, `401`, `429` |
 | DELETE | `/api/push/subscriptions/:id` | — | `204` (idempotente, inclusive já revogada) | `404 not_found` (inexistente ou de outro usuário), `401`, `429` |
 | POST | `/api/push/subscriptions/revoke-others` | `{ keep?: string \| null }` | `200 { revogadas }` | `400 invalid_input`, `401`, `429` |
 | PUT | `/api/push/prefs` | `{ convites, vez, sessao }` (3 booleanos obrigatórios) | `200 { prefs }` | `400 invalid_input`, `401`, `429` |
 
 - `configurado` = VAPID completo e válido (`VAPID_PUBLIC_KEY` + `VAPID_PRIVATE_KEY` + `VAPID_SUBJECT`); `vapidPublicKey` é a chave pública (base64url) **só** quando `configurado` (senão `null`). `GET /status` **nunca** devolve `endpoint`, `p256dh` nem `auth`.
-- `prefs` sem linha no banco = `{ convites: true, vez: true, sessao: true }` (defaults; só têm efeito quando há assinatura). "Este aparelho" é resolvido pelo cliente com o `id` devolvido no `POST` (`localStorage`).
+- **`prefs` (REV24-01):** `null` quando o usuário **não tem linha** em `notification_prefs` — o servidor **não** inventa `{true,true,true}`. **Sem linha = nenhum tipo ligado** no envio (default ausente): se o `PUT /prefs` falhar depois de assinar, o usuário fica assinado mas não recebe nada até tentar de novo. A linha de `notification_prefs` nasce **só** no `PUT /api/push/prefs` — o `POST /subscriptions` **não grava prefs** (é `.strict()`: mandar `prefs` no corpo → `400 invalid_input`).
+- **`aparelhos` (REV24-04):** `total` = assinaturas **ativas** (`revoked_at IS NULL`); `itens` lista as ativas **e** as revogadas ainda retidas (`revogado: boolean`; a revogada fica retida 7 dias — `PUSH_RETENTION_DAYS`, expurgada pelo housekeeping — e depois some). `id` fora de `itens` = **ausente** (linha apagada por `404`/`410` do serviço de push ou já expurgada) → o cliente faz re-POST só nesse caso; `revogado:true` = desativada pelo próprio usuário (`DELETE`/`revoke-others`), não reassinar sozinho.
 - **Validação da assinatura:** `endpoint` https ≤ 2048, porta padrão, sem credenciais, host de serviço de push conhecido (`fcm.googleapis.com`, `push.apple.com`, `push.services.mozilla.com`, `notify.windows.com`; override por `PUSH_ALLOWED_HOSTS`, `*` desliga) e nunca IP literal/localhost (defesa de SSRF — o servidor faz POST para o endpoint guardado); `p256dh` base64url de 65 bytes com prefixo `0x04`; `auth` base64url de 16 bytes; `expirationTime` número ou `null` (opcional); chave extra → `400`.
 - **Upsert por `endpoint`** (único): mesmo navegador re-assina → mesmo `id` (atualiza `p256dh`/`auth`/`last_seen_at`, limpa `revoked_at`). Endpoint que estava com outro usuário passa para o usuário logado no navegador (o portador da assinatura) — não existe leitura cruzada.
-- **`DELETE`** marca `revoked_at` (a linha fica; a UI não distingue); `revoke-others` revoga todas as ativas do usuário exceto `keep` (id desta assinatura ou `null`) e devolve a contagem.
+- **`DELETE`** marca `revoked_at` (a linha fica; a UI não distingue); `revoke-others` revoga todas as ativas do usuário exceto `keep` (id desta assinatura ou `null`) e devolve a contagem. Re-POST no mesmo `endpoint` de uma linha revogada devolve o mesmo `id` e volta a ativar.
 - **Rate limit:** escritas `/api/push/*` na família sensível (`write-limit.js` → 120/min por usuário, além do balde geral de 300/min) → `429 too_many_requests` + `Retry-After`.
 - **`403` não existe nestas rotas** (sem `:campaignId`, sem papel de mesa); id alheio → `404`.
+- **Logout com `{ pushId }` (REV24-03):** `POST /api/auth/logout` (rota herdada, §2.1) aceita corpo **opcional** `{ pushId?: string \| null }`: quando vem (e é do usuário da sessão), revoga **essa assinatura** na mesma requisição, antes de revogar a sessão → `204`. **Sempre `204`**: corpo ausente ou inválido = comportamento antigo (só a sessão sai); `pushId` de outro usuário/inexistente é ignorado (sem oráculo).
 - `POST /subscriptions` é aceito mesmo com `configurado:false` (a assinatura é guardada; o envio fica desligado) — o cliente não assina quando `/status` diz indisponível.
 
 ### 11.2 Envio (servidor → push service)
@@ -571,16 +573,16 @@ Derivada dos sockets vivos (zero persistência); múltiplos sockets do mesmo usu
 | `combat` `created` (só quando o 1º combatente já é de personagem de jogador), `turn_advanced`, `turn_retreated`, `turn_skipped` — `from-sheets` incluso | `vez` | dono (`characters.owner_user_id`) do personagem do `currentCombatantId` (≠ ator) | `É sua vez em «{campanha}»` / `{personagem} · rodada {rodada}` | `vez-{campanhaId}` | `/c/{id}/combate` |
 | `session` `created` / `updated` (nunca `deleted`) | `sessao` | membros da campanha (≠ ator) | `Sessão marcada em «{campanha}»` (`updated` → `Sessão alterada em «{campanha}»`) / `{título} · {DD/MM/AAAA}` | `sessao-{campanhaId}-{sessionId}` | `/c/{id}/caderno/sessoes` |
 
-- **Payload enviado (JSON):** `{ title, body, tag, icon: '/icons/icon-192.png', data: { url, tipo, campanhaId } }` — só isso (nunca mensagem/sussurro/nota/ficha/token/e-mail). Limites `title ≤ 60` (nome da campanha truncado com «…» em fronteira de palavra), `body ≤ 120`. Fallbacks: campanha sem nome → «Mestral»; personagem vazio → «Seu personagem»; sessão sem título → «Sessão»; sem data → omite ` · data`.
-- **Regras do destinatário** (no despachante, depois do commit, best-effort): ≠ ator; membro ativo da campanha; **offline** na campanha (`presenceSnapshot(campaignId)` do hub WS); ≥ 1 assinatura ativa; tipo ligado nas prefs; teto de 20/min por usuário (`PUSH_MAX_PER_USER_PER_MINUTE`); 1 push por assinatura por evento; dedupe de `vez` por `(combate, rodada, combatente, usuário)` em 30 s (`PUSH_VEZ_DEDUPE_SECONDS`, `0` desliga).
-- **Falhas:** `404`/`410` (resposta ou erro do `web-push`) → **apaga** a assinatura; `429`/`5xx`/erro de rede → descarta sem retry. Logs (`push.sent|failed|subscription_removed|skipped`) levam no máximo `subscription_id`, `tipo`, `status` — nunca endpoint, `p256dh`, `auth` nem VAPID.
+- **Payload enviado (JSON):** `{ title, body, tag, icon: '/icons/icon-192.png', data: { url, tipo, campanhaId } }` — e, em `convites`, `data.inviteId` (**REV24-02**: a `tag` é `convite-{inviteId}`, então o `inviteId` viaja no payload). Só isso (nunca mensagem/sussurro/nota/ficha/token/e-mail). Limites `title ≤ 60` (nome da campanha truncado com «…» em fronteira de palavra), `body ≤ 120`. Fallbacks: campanha sem nome → «Mestral»; personagem vazio → «Seu personagem»; sessão sem título → «Sessão»; sem data → omite ` · data`.
+- **Regras do destinatário** (no despachante, depois do commit, best-effort): ≠ ator; membro ativo da campanha; **offline** na campanha (`presenceSnapshot(campaignId)` do hub WS); ≥ 1 assinatura ativa; **tipo ligado nas prefs** (sem linha de prefs = nada); teto de 20/min por usuário (`PUSH_MAX_PER_USER_PER_MINUTE`); 1 push por assinatura por evento; dedupe de `vez` por `(combate, rodada, combatente, usuário)` em 30 s (`PUSH_VEZ_DEDUPE_SECONDS`, `0` desliga).
+- **Falhas:** `404`/`410` (resposta ou erro do `web-push`) → **apaga** a assinatura (o id some de `aparelhos.itens` = ausente); `429`/`5xx`/erro de rede → descarta sem retry. Logs (`push.sent|failed|subscription_removed|skipped`) levam no máximo `subscription_id`, `tipo`, `status` — nunca endpoint, `p256dh`, `auth` nem VAPID.
 - **Sem VAPID** → recurso desligado (`configured=false`); o boot loga `push.disabled` (ou `config_warning` se há configuração parcial inválida) e nada quebra.
 - **Ordem:** as chamadas de push ocorrem depois do commit/publicação do evento e não bloqueiam a resposta HTTP.
 
 ### 11.3 Migração `016-push.sql`
 
 - `push_subscriptions (id TEXT PK, user_id → users ON DELETE CASCADE, endpoint TEXT NOT NULL UNIQUE, p256dh, auth, created_at, last_seen_at, revoked_at)` + índice `idx_push_subscriptions_user (user_id)`. Sem `user_agent` (DP-09 da UX).
-- `notification_prefs (user_id TEXT PK → users ON DELETE CASCADE, convites/vez/sessao INTEGER NOT NULL DEFAULT 1 CHECK IN (0,1), updated_at)`.
+- `notification_prefs (user_id TEXT PK → users ON DELETE CASCADE, convites/vez/sessao INTEGER NOT NULL DEFAULT 0 CHECK IN (0,1), updated_at)`. `DEFAULT 0` (REV24-01): linha criada sem as colunas e ausência de linha = nenhum tipo ligado (§11.1).
 - Aditiva: nenhuma tabela herdada é tocada. Excluir a conta leva assinaturas e prefs (cascata).
 
 ### 11.4 Env / segredos
@@ -594,8 +596,18 @@ Derivada dos sockets vivos (zero persistência); múltiplos sockets do mesmo usu
 | `PUSH_VEZ_DEDUPE_SECONDS` | env opcional | janela do dedupe de `vez` (30; `0` desliga) |
 | `PUSH_TTL_SECONDS` | env opcional | TTL da mensagem no serviço de push (600) |
 | `PUSH_ALLOWED_HOSTS` | env opcional | sufixos de host aceitos no `endpoint`, separados por vírgula (`*` desliga) |
+| `PUSH_RETENTION_DAYS` | env opcional | retenção (dias) da assinatura **revogada** antes do expurgo pelo housekeeping (7; `0` = expurgo imediato) |
 
 Checklist do dono (comandos sem valores): `docs\operacao\push-vapid.md`.
+
+### 11.5 Ajustes do R-PU1 / FIX-PU1 (REV24) incorporados neste contrato
+
+| Revisão | Antes (PU4 1ª versão) | Agora |
+|---|---|---|
+| REV24-01 | `GET /status` devolvia `prefs:{convites:true,vez:true,sessao:true}` sem linha; sem linha o envio tratava os 3 como ligados; `notification_prefs` com `DEFAULT 1` | `prefs:null` sem linha; **sem linha = nenhum tipo ligado** no envio; `DEFAULT 0` na migração; o `POST /subscriptions` não grava prefs (a linha nasce no `PUT /prefs`) |
+| REV24-04 | `aparelhos.itens` listava só ativas (revogado e ausente ficavam iguais) | `itens` lista ativas e revogadas com `revogado:boolean`; `total` conta só ativas; revogada retida 7 dias (housekeeping) e depois ausente; id fora da lista = ausente (re-POST só nesse caso) |
+| REV24-02 | `data` do convite sem `inviteId` (a `tag` usava o id) | `data.inviteId` no payload de `convites` |
+| REV24-03 | logout só revogava a sessão; o aparelho dependia de um `DELETE` separado | `POST /api/auth/logout` aceita `{ pushId? }` e revoga essa assinatura do próprio usuário na mesma requisição (sempre `204`; corpo ausente/inválido = comportamento antigo) |
 
 ---
 

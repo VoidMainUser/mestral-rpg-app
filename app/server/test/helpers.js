@@ -8,11 +8,19 @@ import { buildApp } from '../src/app.js'
 import { createSession } from '../src/auth.js'
 import { defaultSheet } from '../src/sheet-schema.js'
 
-export async function createTestContext({ env = {}, rng, googleVerifier, mailer, clock, logger = null } = {}) {
+export async function createTestContext({
+  env = {},
+  rng,
+  googleVerifier,
+  mailer,
+  clock,
+  logger = null,
+  pushTransport,
+} = {}) {
   const dataDir = mkdtempSync(join(tmpdir(), 'mestral-test-'))
   const config = loadConfig({ DATA_DIR: dataDir, NODE_ENV: 'test', ...env })
   const db = openDb(config.dbPath)
-  const app = await buildApp({ db, config, logger, rng, googleVerifier, mailer, clock })
+  const app = await buildApp({ db, config, logger, rng, googleVerifier, mailer, clock, pushTransport })
   await app.ready()
   return {
     dataDir,
