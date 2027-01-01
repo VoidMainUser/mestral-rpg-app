@@ -82,6 +82,18 @@
 
 ## 5 · Publicação (GitHub Pages)
 
-- **Commit:** `docs(ux): ajustes da revisao R20e (PU3 artefatos)` (a série de `ux\03…08` + evidências deste card; **sem** os arquivos de `app\web` do PU5).
-- **Push:** `git push origin main` (ff).
-- **Conferido:** `200` + **sha256 == HEAD** em `/ux/04-wireframes/index.html`, `/ux/05-design-system/README.md` *(ver §5b)*, `/ux/06-mockups/index.html`, `/ux/07-prototipo/index.html`, `/evidencia/pos-fase-b/fixpu3-r20e.md` — resultados na seção abaixo (preenchida após o push).
+- **Commit:** `f4211c7` — `docs(ux): ajustes da revisao R20e (PU3 artefatos)` (10 arquivos, +312/−82: `ux\03`, `ux\04`, `ux\05\README`, `ux\06` + README, `ux\07` + README, `ux\08`, §5 da evidência do PU3 e esta evidência). **Não inclui** os arquivos de `app\web`/`app\e2e` do PU5/SES que estavam no índice compartilhado (commit por pathspec).
+- **Push:** `git push origin main` — `3a13839..f4211c7`, fast-forward, **ahead/behind 0**.
+- **Conferido (sessão nova, `curl`/urllib + sha256 contra `git show HEAD:<path>`):**
+
+| URL | Bytes | sha256 (12) | HTTP | == HEAD |
+|---|---|---|---|---|
+| `/ux/04-wireframes/index.html` | 595 764 | `f238ecfce66a` | 200 | ✓ |
+| `/ux/05-design-system/README.md` | 20 052 | `6e07e474853e` | 200 | ✓ |
+| `/ux/06-mockups/index.html` | 524 600 | `05a5cdf95d25` | 200 | ✓ |
+| `/ux/07-prototipo/index.html` | 820 853 | `861ffc83a653` | 200 | ✓ |
+| `/ux/08-criterios-aceite.md` | 367 752 | `a2c576789368` | 200 | ✓ |
+| `/evidencia/pos-fase-b/fixpu3-r20e.md` | 14 355 | `8110e1a0e336` | 200 | ✓ |
+| `/evidencia/pos-fase-b/pu3-push-artefatos.md` | 10 305 | `36aab0ff40bd` | 200 | ✓ |
+
+- **Hotspot (registrado):** o índice do working tree tinha arquivos de outros cards (`app\web` do PU5, `app\e2e\tests\21-sessoes-conta.spec.mjs`, `evidencia\pos-fase-b\ses5-sessions-web.md`) e o HEAD andou durante o card (`e1a55aa`); o commit foi feito **por pathspec** (só os 10 arquivos deste card).
