@@ -11,13 +11,23 @@ const CampCtx = createContext(null)
 const CHAVE_PROX = (uid, cid) => 'mestral.proximo.v1.' + uid + '.' + cid
 
 /* RL2: rótulo opcional da rolagem (event.payload.label, RL1). Espelha o servidor:
-   remove [\r\n\t\0], trim, vazio → null; corta em 60 para nunca virar 400. */
+   remove [\r\n\t\0], trim, vazio → null; corta em 60 para nunca virar 400.
+   REV22-03 (RL3): o conjunto de invisíveis é o MESMO do servidor (rolls.route.js):
+   controle C0 (\u0000–\u001f), DEL (\u007f), U+0085, separadores U+2028/U+2029,
+   zero-width U+200B–U+200F e controles bidi U+202A–U+202E / U+2066–U+2069 —
+   sem eles U+202E invertia a exibição do rótulo num feed compartilhado (spoofing). */
+export const ROTULO_INVISIVEIS = /[\u0000-\u001f\u007f\u0085\u2028\u2029\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g
 export const ROTULO_MAX = 60
 export function labelRolagem(valor) {
   if (typeof valor !== 'string') return null
-  const limpo = valor.replace(/[\r\n\t\0]/g, '').trim()
+  const limpo = valor.replace(ROTULO_INVISIVEIS, '').trim()
   if (!limpo) return null
-  return limpo.slice(0, ROTULO_MAX).trim()
+  let cortado = limpo.slice(0, ROTULO_MAX)
+  /* REV22-04 (RL3): o corte é em unidades UTF-16 — pode partir um par substituto e
+     deixar um high surrogate solto no fim (vira U+FFFD no SQLite). Descarta o órfão
+     antes do trim; ≤60 comportamento preservado (nunca chega a cortar). */
+  if (/[\uD800-\uDBFF]$/.test(cortado)) cortado = cortado.slice(0, -1)
+  return cortado.trim()
 }
 
 export function lerProximoDispensado(uid, cid) {

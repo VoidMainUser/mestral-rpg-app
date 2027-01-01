@@ -1,5 +1,6 @@
 /* RL2 · rótulo da rolagem (event.payload.label, RL1) — lado do cliente:
-   - labelRolagem espelha a sanitização do servidor ([\\r\\n\\t\\0] fora, trim, vazio → null, corte em 60);
+   - labelRolagem espelha a sanitização do servidor (C0/DEL/U+0085/separadores/zero-width/bidi
+     fora — REV22-03 do RL3; trim; vazio → null; corte em 60 sem high surrogate solto — REV22-04);
    - camp.rolar({ label }) manda `label` no POST …/rolls; sem rótulo o corpo NÃO tem a chave;
    - offline: o rótulo fica no item da fila e sobe no replay (drenar). */
 import { describe, it, expect, vi, afterEach } from 'vitest'
@@ -93,6 +94,48 @@ describe('RL2 · labelRolagem (sanitização no cliente)', () => {
     expect(labelRolagem(longo)).toHaveLength(ROTULO_MAX)
     expect(labelRolagem('a'.repeat(60))).toHaveLength(60)
     expect(labelRolagem('  ' + 'b'.repeat(59) + '  ')).toHaveLength(59)
+  })
+  it('REV22-03 · remove C0, DEL, U+0085, separadores, zero-width e bidi (mesmo conjunto do servidor)', () => {
+    // sonda do RL3: U+2028, U+202E, U+000B, U+007F e U+0085 saem do rótulo
+    expect(labelRolagem('Furti\u2028vidade\u202ebidi\u000bvt\u007fdel\u0085nel')).toBe('Furtividadebidivtdelnel')
+    // todo o conjunto pedido no RL3 — nenhum invisível sobrevive ao labelRolagem
+    const invisiveis = [
+      '\u0000', '\u0001', '\u0009', '\u000b', '\u000c', '\u001f', '\u007f', '\u0085',
+      '\u2028', '\u2029',
+      '\u200b', '\u200c', '\u200d', '\u200e', '\u200f',
+      '\u202a', '\u202b', '\u202c', '\u202d', '\u202e',
+      '\u2066', '\u2067', '\u2068', '\u2069',
+    ]
+    for (const c of invisiveis) {
+      const r = labelRolagem(`Furti${c}vidade`)
+      expect(r).toBe('Furtividade')
+      expect(r).not.toContain(c)
+    }
+    // rótulo só com invisíveis/espaços → ausente (não vira título vazio no feed)
+    expect(labelRolagem('\u202e\u200b\u000b\u2066 \u2029')).toBeNull()
+    // o que não é invisível segue intacto (acentos, pontuação, emoji)
+    expect(labelRolagem('Percepção · 🎲 1d20')).toBe('Percepção · 🎲 1d20')
+  })
+  it('REV22-04 · corte em 60 não parte par substituto (emoji inteiro, sem high surrogate solto)', () => {
+    // 'a' + 31 😀 = 63 unidades UTF-16; o slice(0, 60) cairia no meio do 30º 😀 (U+D83D órfão)
+    const r = labelRolagem('a' + '😀'.repeat(31))
+    expect(r).toBe('a' + '😀'.repeat(29))
+    expect(r).toHaveLength(59) // 1 + 29×2 — o high surrogate solto no fim foi descartado
+    expect(r.codePointAt(r.length - 1)).toBe(0xde00) // último code unit é o low surrogate do 😀
+    expect(/[\uD800-\uDBFF]$/.test(r)).toBe(false) // nada de U+D83D isolado no fim
+    expect(r).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/) // nenhum high surrogate órfão
+    // o valor enviado não vira U+FFFD no SQLite (não há surrogate solto para o driver substituir)
+    expect(r).not.toContain('\uFFFD')
+    // dentro do limite: o mesmo emoji, inteiro, não é tocado
+    expect(labelRolagem('a' + '😀'.repeat(29))).toBe('a' + '😀'.repeat(29))
+  })
+  it('não corta rótulo normal com 60 exatos (segue inteiro, sem descartar o último caractere)', () => {
+    const nome60 = 'Percepção Arcana no Salão do Conselho da Guilda do Porto Sul'
+    expect(nome60).toHaveLength(60)
+    expect(labelRolagem(nome60)).toBe(nome60)
+    expect(labelRolagem('  ' + nome60 + '  ')).toBe(nome60)
+    expect(labelRolagem('a'.repeat(60))).toBe('a'.repeat(60)) // não termina em surrogate → nada é descartado
+    expect(labelRolagem(nome60 + 'X')).toBe(nome60) // 61 → corta no 60º, que não é surrogate
   })
 })
 
