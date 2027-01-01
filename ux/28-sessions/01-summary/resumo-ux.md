@@ -1,0 +1,53 @@
+# Resumo UX — Sessões ativas / aparelhos em «Sua conta»
+
+- **Card:** SES1 · **Data:** 2026-01-01 · **Escopo:** bloco «Onde você está conectado» em `/conta`; estados, copy PT-BR, privacidade, critérios e handoff. **Nada implementado**; `ux\04…08`, `ux\21…27`, `app\`, `decisoes\` intocados.
+- **Cadeia:** SES1 (esta) → SES2 · UI (`ux\29-sessions-ui\`) → SES3 · artefatos + `ux\08` → SES4 · backend → SES5 · web.
+
+**Veredito:** hoje o app tem **toda** a metade de servidor que a tela de sessões exige — cookie opaco de 30 dias com `sessions` em banco (`ADR-0011` §1), revalidação da sessão em **cada** requisição (`auth.js:229-236`), `close(4401)` do WS no próximo publish (`ws.js:562-584`) e o 401 global que leva a `/entrar?motivo=sessao` (M1, `AuthContext.jsx:153-172`) — e **nada** do que a tela precisa de decisão: `sessions` não guarda navegador nem IP (`001-init.sql:10-19`), não há rota para listar/revogar por id, `getSessionUser` não devolve o `sessionId` (`auth.js:167-186`) e `/conta` termina em «Sair» e «Excluir minha conta» sem nenhum bloco de aparelhos (`Conta.jsx:111-141`). Esta pirâmide fecha o desenho com **3 telas/estados (`SS-01`, `SS-02`, `SS-03` — esta é reuso do CM-05)**, **12 fluxos (`F-01…F-12`)**, **48 critérios (`SES-01…SES-48`, 40 P0 · 8 P1)**, copy PT-BR completa e contrato de 3 rotas (`GET /api/auth/sessions`, `DELETE /api/auth/sessions/:id`, `POST /api/auth/sessions/revoke-others`) — **sem rota nova no cliente, sem aba, sem modal, sem guardar IP**.
+
+**As 10 decisões que definem o desenho**
+
+1. **Um bloco em `/conta`, entre «Notificações» e «Sair» — sem rota nova.** Se o PU1 ainda não estiver no código, o bloco entra entre «Senha» e «Sair»: a regra é ficar **sempre imediatamente antes de «Sair»**, porque ler onde estou conectado é pré-requisito para entender «Sair» (que encerra **este** aparelho). Reusa `AuthShell largo`, `.conta-sec` e o `h2` de bloco (M1). Nada de 6ª aba, `/conta/sessoes` nem ícone no topo.
+2. **O bloco chama-se «Onde você está conectado».** «Sessões no aparelho» confunde (parece *uma* sessão do aparelho) e «Sessões ativas» é jargão. Escolhido entre as duas opções do card; o tom é o de «Vela e tinta» e de M1.
+3. **Rótulos:** ação por linha **[Sair deste aparelho]** (`aria-label` com o aparelho); ação em massa **[Sair dos outros aparelhos]** — o card propunha «Sair de todos os outros aparelhos»; «dos outros aparelhos» já é exaustivo em PT-BR e cabe no 360, e o texto **nunca** promete derrubar o atual. Com 2+ outros, o botão mostra a contagem: «Sair dos outros aparelhos (2)». **A linha atual não tem botão** — ganha o selo **«Este aparelho»** e a nota «Para sair aqui, use **Sair** logo abaixo.»
+4. **Confirmação: só na ação em massa — inline, nunca modal.** Revogar **um** aparelho é 1 clique: a pessoa escolheu a linha, a recuperação é entrar de novo, e fricção ali atrapalha justamente a ação de segurança. **Sair dos outros aparelhos** atinge N aparelhos e pode derrubar um aparelho com **fila offline** (o 401 limpa a fila local e conta `perdidos=N`), então abre o grupo `.ms-confirmar` já usado pelo «Sair» com fila: [Cancelar] focado, `Esc` fecha e devolve o foco, texto diz o que continua («Você continua conectado neste aparelho»), o número e, com 2+, «Se algum deles tiver coisa ainda não enviada na mesa, isso se perde.» Botão **não** é `--destrutivo` (não apaga dado).
+5. **SLA «até X» = 1 requisição, sem temporizador.** O servidor já revalida a sessão em todo request → o primeiro request do aparelho revogado recebe `401` e cai no fluxo global (SS-03). WS: `close(4401)` no próximo publish. Como um aparelho parado numa tela não faz request, o **SES5** revalida em `visibilitychange`/foco da janela com `GET /api/auth/me` (`noAuthRedirect`), **no máximo 1× a cada 30 s** — sem `setInterval`, sem polling com a aba oculta, sem roubar foco. **O aparelho atual nunca é afetado** (`revoke-others` exclui a atual; `DELETE` do id atual → `409 current_session`).
+6. **Privacidade: guarda-se o `user_agent` truncado (≤ 256), nunca IP.** O rótulo «Chrome · Android» é derivado no servidor (tabela em `01` §3; fallbacks «Outro»/«Aparelho desconhecido»); a API devolve só campos enumerados — o UA bruto **não sai**, IP **não é coletado nem guardado**, localização e modelo exato **não existem**. Retenção: a linha vive com a sessão (30 dias) e o `housekeeping` já apaga revogadas/expiradas em 7 dias (`housekeeping.js:31-42`); excluir a conta apaga por cascata. A Política ganha 1 parágrafo pronto (`08` §5).
+7. **Sessões antigas e `user_agent` nulo não quebram a tela.** Viram «Aparelho desconhecido» e continuam revogáveis. Dois aparelhos com o mesmo rótulo aparecem os dois, distinguidos por «Último uso»/«Entrou em» e pela ordem — sem «Chrome 2».
+8. **Estados completos e honestos:** carregando (esqueleto `role="status" aria-busy`, sem botões, sem salto > 8 px), só este aparelho (frase «Você só está conectado neste aparelho.», **sem** botão em massa), erro de carga (offline/5xx, inline, «Nada mudou», [Tentar de novo] refaz só o `GET`, o resto de `/conta` segue funcional), revogando («Saindo…», `aria-busy`), resultado (linha some + anúncio `aria-live` exato + foco na próxima linha ou no `h2`), **429** (texto com `Retry-After`, contagem 1×/s, botão `disabled` que reabilita sozinho), **401** (fluxo global de M1 — sem toast, sem alerta só do bloco), **409** (defesa contra aba velha), **lista desatualizada** (`204`/`404` tratados como sucesso). A lista **nunca** vem de cache local.
+9. **Ação em massa fica depois da lista** (no 360, botão de largura total; no 1280, à direita sob as linhas): a pessoa lê os aparelhos antes do atalho que atinge vários. Ordem de Tab = ordem visual (botões das linhas → botão em massa). Ações do bloco são secundárias 48; **não há primária nem destrutiva** ali — «Sair» e «Excluir minha conta» continuam onde estão.
+10. **Contrato mínimo e seguro para o SES4:** `getSessionUser` passa a devolver `sessionId` em `request.user`; migração adiciona só `sessions.user_agent`; `GET` lista ativas do usuário ordenadas por `atual` → `last_seen_at DESC`; `DELETE :id` é `204` idempotente, `404` para id alheio/inexistente (sem revelar), `409 current_session`, `400` para id inválido; `POST revoke-others` com `{}` estrito devolve `{revogadas}` e **não** usa `revokeAllSessions` (que derrubaria a atual). Escritas caem no balde geral de 300/min/usuário (não são família sensível); `GET` é leitura.
+
+**O que NÃO entra (cortes e propostas futuras):** IP/localização aproximada; expiração deslizante; botão de sair na linha atual; notificação por e-mail/push de «novo acesso à conta» (DS-06 — o push do PU1 tem 3 tipos e nenhum é de segurança); painel de administrador/suporte; histórico de sessões encerradas; «Sair de todos, inclusive esta» (já é o «Sair»); limitação da lista (DS-07: só se o SES4 truncar, informar).
+
+**O que muda para os próximos cards**
+- **SES2 · UI Designer (`ux\29-sessions-ui\`):** desenhar `SS-01` (A–H), `SS-02` (A–D), o bloco no mockup de CM-01; componentes novos a partir do próximo `C` livre (conferir `ux\25` C70 e `ux\27` do PU2); reuso obrigatório de `.ms-confirmar`, `AlertaAuth`, `.ms-esqueleto`, `.ms-btn--secundario--48`, `ms-sr`. Sem hex novo, sem modal, sem `--destrutivo`.
+- **SES3 · artefatos + `ux\08`:** incorporar **SES-01…SES-48** (40 P0 · 8 P1) na próxima faixa de AC depois das AC-310; **MC-56** perde a menção «gerenciar sessões/aparelhos, sair de todos os aparelhos»; `ux\03` §8 ganha o bloco; `README` tira a proposta quando o SES5 entrar no deploy (anotar).
+- **SES4 · backend:** 1 coluna (`user_agent`, ≤ 256), 3 rotas, `sessionId` em `request.user`, UA nas 7 origens de `createSession`, rótulo derivado, posse, `409 current_session`, idempotência, rate limit do balde geral, sem logar UA.
+- **SES5 · web:** bloco em `Conta.jsx` (entre Notificações e Sair), copy literal de `03`, região viva única, foco/`Esc`, recarga ao voltar o foco (throttle 30 s) + revalidação de `/me`, sem cache, parágrafo da Política em `Legais.jsx`, `VIGENCIA` no deploy.
+
+**Decisões abertas (7 — `07-decisoes-abertas.md`):** **DS-01** guardar UA truncado (recomendo **sim**; é o que dá rótulo ao aparelho — **bloqueia o SES4** se o dono recusar; a UI cai em «Aparelho desconhecido») · **DS-02** IP (não — decidida) · **DS-03** confirmação só em massa (decidida) · **DS-04** SLA 1 request + `visibilitychange` (decidida) · **DS-05** `409 current_session` (decidida) · **DS-06** aviso de novo acesso (não agora — opcional do dono) · **DS-07** truncar lista em 50 (não no v1 — técnica do SES4).
+
+**Confiança e limites:** análise de código, contrato e ADRs deste repo (evidência `arquivo:linha` em `03-dossiers\01-fontes-lidas.md`). **Não verificado `[NV]`:** UAs reais de navegadores exóticos, truncamento de UA em 256, leitor de tela real (NVDA/VoiceOver/TalkBack), tempo real de `visibilitychange` e de `close(4401)`, revisão jurídica da Política, frequência do ciclo de higiene em produção.
+
+SOURCES (NAVEGAÇÃO — CAMADA 2)
+C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\28-sessions\02-analysis\01-onde-vive-ia-e-mapa-telas.md
+ -> Onde a peça mora, nome do bloco, SS-01…SS-03, derivação de rótulo e contrato esperado
+C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\28-sessions\02-analysis\02-fluxos-e-estados.md
+ -> F-01…F-12, matriz de estados, SLA, foco, datas, anúncios
+C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\28-sessions\02-analysis\03-copy-pt-br.md
+ -> Texto final de tela, linhas, botões, confirmação, erros, aria e anti-copy
+C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\28-sessions\02-analysis\04-hierarquia-acessibilidade-360-1280.md
+ -> Hierarquia, ASCII 360→1280, Tab, foco, aria, alvos ≥48, 2 temas, reduced-motion
+C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\28-sessions\02-analysis\05-heuristicas-e-riscos.md
+ -> 10 heurísticas de Nielsen aplicadas, riscos e o que se evita
+C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\28-sessions\02-analysis\06-criterios-aceite-ses.md
+ -> SES-01…SES-48 (40 P0 · 8 P1) testáveis
+C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\28-sessions\02-analysis\07-decisoes-abertas.md
+ -> DS-01…DS-07, recomendação e dono
+C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\28-sessions\02-analysis\08-privacidade-lgpd-e-nota-adr.md
+ -> Dados, minimização, retenção, texto da Política e nota de ADR
+C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\28-sessions\02-analysis\09-handoff-ses2-ses3-ses4-ses5.md
+ -> Contrato, rotas, payloads e o que cada card consome
+C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\28-sessions\03-dossiers\01-fontes-lidas.md
+ -> Evidência bruta `arquivo:linha` de tudo que foi lido
