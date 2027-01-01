@@ -647,6 +647,8 @@ a.ms-cartao:active, .ms-cartao--clicavel:active, .ms-cartao--clicavel.is-pressio
 .ms-rolagem__total--critico{ color: var(--cor-primaria); }
 .ms-rolagem__veredito{ display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2); }
 .ms-rolagem__detalhe{ font-size: var(--t-sm); color: var(--cor-texto-2); }
+/* RL2: rótulo da rolagem (event.payload.label) — mesmo desenho dos títulos de nota/sessão */
+.ms-evento--rolagem .ms-rolagem__rotulo{ margin: 0 0 2px; font-weight: var(--peso-forte); color: var(--cor-texto); overflow-wrap: anywhere; }
 .ms-evento--privada{ background: var(--cor-superficie-2); border-style: solid; }
 .ms-evento--privada .ms-evento__nota{ margin: var(--esp-1) 0 0; font-size: var(--t-sm); color: var(--cor-texto-2); }
 

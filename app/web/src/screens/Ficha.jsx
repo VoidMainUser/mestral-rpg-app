@@ -188,7 +188,7 @@ export function FichaFolha({ fid }) {
 
   async function rolar(expression, rotulo) {
     try {
-      const r = await camp.rolar({ expression, dc: cd, visibility: 'public' })
+      const r = await camp.rolar({ expression, dc: cd, visibility: 'public', label: rotulo })
       if (r?.queued) toast('Sem conexão: rolagem guardada na fila — o total vem do servidor.', { tipo: 'aviso' })
       else if (r?.event) {
         const total = r.roll?.result?.total

@@ -10,6 +10,16 @@ const CampCtx = createContext(null)
 
 const CHAVE_PROX = (uid, cid) => 'mestral.proximo.v1.' + uid + '.' + cid
 
+/* RL2: rótulo opcional da rolagem (event.payload.label, RL1). Espelha o servidor:
+   remove [\r\n\t\0], trim, vazio → null; corta em 60 para nunca virar 400. */
+export const ROTULO_MAX = 60
+export function labelRolagem(valor) {
+  if (typeof valor !== 'string') return null
+  const limpo = valor.replace(/[\r\n\t\0]/g, '').trim()
+  if (!limpo) return null
+  return limpo.slice(0, ROTULO_MAX).trim()
+}
+
 export function lerProximoDispensado(uid, cid) {
   try { return localStorage.getItem(CHAVE_PROX(uid, cid)) === '1' } catch { return false }
 }
@@ -246,7 +256,8 @@ export function CampaignProvider({ cid, children }) {
           anexarEvento(r.event); return r
         }
         if (item.tipo === 'rolagem') {
-          const r = await post('/api/campaigns/' + cid + '/rolls', { expression: item.payload.expression, dc: item.payload.dc ?? null, visibility: item.payload.visibility || 'public', requestId: item.id })
+          const rotulo = labelRolagem(item.payload.label)
+          const r = await post('/api/campaigns/' + cid + '/rolls', { expression: item.payload.expression, dc: item.payload.dc ?? null, visibility: item.payload.visibility || 'public', requestId: item.id, ...(rotulo ? { label: rotulo } : {}) })
           anexarEvento(r.event); return r
         }
         return null
@@ -321,20 +332,23 @@ export function CampaignProvider({ cid, children }) {
     }
   }, [cid, uid, auth.user, estado.ws, anexarEvento, enfileirarItem])
 
-  const rolar = useCallback(async ({ expression, dc = null, visibility = 'public' }) => {
+  const rolar = useCallback(async ({ expression, dc = null, visibility = 'public', label = null }) => {
     const id = novoRequestId()
     const condition = operacaoRede()
+    const rotulo = labelRolagem(label)
+    /* sem rótulo → corpo idêntico ao de antes (a chave `label` nem existe) */
+    const base = { expression, dc, visibility, ...(rotulo ? { label: rotulo } : {}) }
     if (!condition) {
-      if (enfileirarItem({ id, campaignId: cid, tipo: 'rolagem', payload: { expression, dc, visibility }, autorId: uid, autorNome: auth.user?.name, hora: horaAgora() }).ok) return { queued: true }
+      if (enfileirarItem({ id, campaignId: cid, tipo: 'rolagem', payload: base, autorId: uid, autorNome: auth.user?.name, hora: horaAgora() }).ok) return { queued: true }
       throw new ApiError(0, 'offline', 'fila cheia')
     }
     try {
-      const r = await post('/api/campaigns/' + cid + '/rolls', { expression, dc, visibility, requestId: id })
+      const r = await post('/api/campaigns/' + cid + '/rolls', { ...base, requestId: id })
       anexarEvento(r.event)
       return r
     } catch (err) {
       if (err.offline) {
-        if (enfileirarItem({ id, campaignId: cid, tipo: 'rolagem', payload: { expression, dc, visibility }, autorId: uid, autorNome: auth.user?.name, hora: horaAgora() }).ok) return { queued: true }
+        if (enfileirarItem({ id, campaignId: cid, tipo: 'rolagem', payload: base, autorId: uid, autorNome: auth.user?.name, hora: horaAgora() }).ok) return { queued: true }
       }
       throw err
     }

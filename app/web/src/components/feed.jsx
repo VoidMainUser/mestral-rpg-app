@@ -126,6 +126,9 @@ export function EventoCard({ ev, camp }) {
     const dc = p.dc != null ? p.dc : null
     const passou = dc != null ? r.total >= dc : null
     const pcor = corEvento(ev.actor?.id)
+    /* RL2: rótulo opcional (event.payload.label, RL1) — texto do usuário em pt-BR,
+       exibido como título; ausente → cartão idêntico ao de antes. */
+    const rotulo = typeof p.label === 'string' && p.label.trim() ? p.label : null
     return (
       <article className={'ms-evento ms-evento--p' + pcor + ' ms-evento--rolagem' + (privada ? ' ms-evento--privada' : '')}>
         <div className="ms-evento__cabecalho">
@@ -137,6 +140,7 @@ export function EventoCard({ ev, camp }) {
           {r.critico ? <span className="ms-selo ms-selo--atencao">Crítico</span> : null}
           {r.falhaCritica ? <span className="ms-selo ms-selo--erro">Falha crítica</span> : null}
         </div>
+        {rotulo ? <p className="ms-evento__titulo ms-rolagem__rotulo" lang="pt-BR">{rotulo}</p> : null}
         <EqRolagem r={r} />
         <div className="ms-rolagem__veredito">
           {dc != null
@@ -282,6 +286,7 @@ export function PendenteCard({ item }) {
           <span className="ms-evento__hora">{item.hora || horaAgora()}</span>
         </div>
         <p className="ms-evento__corpo">
+          {item.payload.label ? <><b lang="pt-BR">{item.payload.label}</b> · </> : null}
           Rolagem <b>{item.payload.expression}</b>
           {item.payload.dc != null ? ' · CD ' + item.payload.dc : ''}
           {item.payload.visibility === 'gm' ? ' · Privada' : ''}

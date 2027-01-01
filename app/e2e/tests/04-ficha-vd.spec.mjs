@@ -35,6 +35,9 @@ test.describe('ficha, template e V/D', () => {
     await gotoRetry(playerPage, `/c/${state.campaignId}/mesa`, {})
     await dismissSplash(playerPage)
     await expect(playerPage.getByRole('log', { name: /Feed da mesa/ })).toBeVisible({ timeout: 15_000 })
+    // RL2: o botão da ficha manda o rótulo (nome da perícia/salvaguarda) no POST …/rolls e o feed mostra o rótulo
+    const feed = playerPage.getByRole('log', { name: /Feed da mesa/ })
+    await expect(feed.getByText('Salvaguarda de Força')).toBeVisible({ timeout: 15_000 })
   })
 
   test('Vantagem na Mesa (2d20kh1) mostra o dado descartado', async ({ playerPage, state }) => {
@@ -47,6 +50,11 @@ test.describe('ficha, template e V/D', () => {
     await playerPage.getByRole('button', { name: /^Rolar$/ }).click()
     await expect(playerPage.getByText(/Vantagem/).first()).toBeVisible({ timeout: 15_000 })
     await expect(playerPage.getByText(/descartado/).first()).toBeVisible({ timeout: 15_000 })
+    // RL2: rolagem manual do Compositor (sem origem com contexto) continua SEM rótulo
+    const ultima = playerPage.getByRole('log', { name: /Feed da mesa/ }).locator('article.ms-evento--rolagem').last()
+    await expect(ultima).toBeVisible({ timeout: 15_000 })
+    await expect(ultima.locator('.ms-rolagem__rotulo')).toHaveCount(0)
+    await expect(ultima.getByText(/descartado/)).toBeVisible()
   })
 
   test('cancelar diálogo de expressão não rola nada (V+D = 1d20 fica para o ato)', async ({ playerPage, state }) => {

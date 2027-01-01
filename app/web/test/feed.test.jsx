@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { filtrarFeed, EventoCard } from '../src/components/feed.jsx'
+import { filtrarFeed, EventoCard, PendenteCard } from '../src/components/feed.jsx'
 
 const camp = {
   cid: 'c1', uid: 'u-rafa', gm: false, membros: [{ userId: 'u-rafa', name: 'Rafa', role: 'player' }, { userId: 'u-gm', name: 'Mestre', role: 'gm' }], usuario: { id: 'u-rafa', name: 'Rafa' }, combate: null,
@@ -48,6 +48,45 @@ describe('EventoCard', () => {
     const ev = { ...eventos[1], id: 9, payload: { expression: '1d20', result: { expression: '1d20', total: 4, modifier: 0, groups: [{ count: 1, sides: 20, keep: null, keepCount: null, dice: [{ sides: 20, value: 4, kept: true }] }] } } }
     render(<EventoCard ev={ev} camp={camp} />)
     expect(screen.getByText('Sem CD · Total 4')).toBeInTheDocument()
+  })
+  it('RL2: rolagem com rótulo mostra o rótulo (pt-BR) e mantém o resultado igual', () => {
+    const ev = { ...eventos[1], id: 11, payload: { ...eventos[1].payload, label: 'Furtividade' } }
+    const { container } = render(<EventoCard ev={ev} camp={camp} />)
+    const rot = screen.getByText('Furtividade')
+    expect(rot).toHaveClass('ms-evento__titulo', 'ms-rolagem__rotulo')
+    expect(rot).toHaveAttribute('lang', 'pt-BR')
+    // formato do resultado intacto: descartado, total e veredito com CD
+    expect(screen.getByText('6 (descartado)')).toBeInTheDocument()
+    expect(screen.getByText('Passou · CD 15')).toBeInTheDocument()
+    expect(screen.getByText('17')).toBeInTheDocument()
+    expect(screen.getByText('Vantagem')).toBeInTheDocument()
+    // o rótulo fica antes da equação (título do cartão)
+    const eq = container.querySelector('.ms-rolagem__equacao')
+    expect(rot.compareDocumentPosition(eq) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+  it('RL2: rolagem sem rótulo continua idêntica (nenhum título extra)', () => {
+    const { container } = render(<EventoCard ev={eventos[1]} camp={camp} />)
+    expect(container.querySelector('.ms-rolagem__rotulo')).toBeNull()
+    expect(container.querySelector('.ms-evento__titulo')).toBeNull()
+    expect(screen.queryByText('Furtividade')).toBeNull()
+    expect(screen.getByText('Passou · CD 15')).toBeInTheDocument()
+  })
+  it('RL2: rótulo vazio/só espaços não vira título', () => {
+    const ev = { ...eventos[1], id: 12, payload: { ...eventos[1].payload, label: '   ' } }
+    const { container } = render(<EventoCard ev={ev} camp={camp} />)
+    expect(container.querySelector('.ms-rolagem__rotulo')).toBeNull()
+  })
+  it('RL2: rótulo é texto do usuário — não é traduzido nem interpretado como HTML', () => {
+    const ev = { ...eventos[1], id: 13, payload: { ...eventos[1].payload, label: 'Percepção <b>×</b>' } }
+    const { container } = render(<EventoCard ev={ev} camp={camp} />)
+    expect(screen.getByText('Percepção <b>×</b>')).toBeInTheDocument()
+    expect(container.querySelector('.ms-rolagem__rotulo b')).toBeNull()
+  })
+  it('RL2: cartão pendente (fila offline) mostra o rótulo guardado', () => {
+    const item = { tipo: 'rolagem', hora: '10:00', payload: { expression: '1d20+3', dc: null, visibility: 'public', label: 'Atletismo' } }
+    render(<PendenteCard item={item} />)
+    expect(screen.getByText('Atletismo')).toBeInTheDocument()
+    expect(screen.getByText('1d20+3')).toBeInTheDocument()
   })
   it('sussurro do mestre para o jogador mostra a direção e o aviso de expiração', () => {
     render(<EventoCard ev={eventos[2]} camp={camp} />)
