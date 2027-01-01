@@ -1,5 +1,6 @@
-# Overlay pt-BR do catálogo: o manifesto guarda `bytes` e `sha256` do arquivo
-# lido do disco (`catalog-i18n.js` → validateManifest). Checkout com CRLF
-# (core.autocrlf=true no Windows) muda os bytes e invalida o overlay no CI
-# (Linux, LF). Estes JSON ficam sempre em LF, em qualquer sistema.
+# Catálogo SRD e overlay pt-BR: os manifestos guardam `bytes` e `sha256` do
+# arquivo lido do disco (`catalog-snapshot.js` / `catalog-i18n.js`). Checkout
+# com CRLF (core.autocrlf=true no Windows) muda os bytes e invalida o catálogo
+# no CI (Linux, LF) e na imagem Docker. Estes JSON ficam sempre em LF.
+app/server/catalog/*.json text eol=lf
 app/server/catalog/pt-BR/*.json text eol=lf
