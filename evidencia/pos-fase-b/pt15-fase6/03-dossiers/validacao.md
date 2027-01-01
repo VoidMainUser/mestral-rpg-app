@@ -13,6 +13,8 @@
 | `sha256sum app/server/catalog/pt-BR/*.json` | overlay `c949f6a5a6c323e67860f227b4f98e42d6203b9b9182b923e37fbb17e625b863` (668.164 B) · glossário `4489651f38dd92262a68049c48f35f16e50c5bdb1003104bb2fb9d308eecaa9f` (58.869 B) · manifesto `122bca56851171359cfd148b9f4cada51d998522b3b7998b11ada5aa117d4b15` (327 B) · canônicos `da887e489a7c1de089eb85672aa052a612a6532ca61003ef420436cb5cb97e45` (766 B, inalterado) |
 | `git diff --numstat` | `753 0` overlay · `88 3` glossário · `3 3` manifesto · `31 9` `catalog-i18n.test.js` · `3 3` `i18n-lint.test.js` |
 
+**Pós-FIX-PT-H (revisão PT-16, REV38-02…07; 2027-01-01):** overlay `668.126 B` / sha256 `30c74bddc79e087b30161c90324aa615303509d952c481ef3e3dbee4daa09896` (5.614 linhas, LF; = `manifest.pt-BR.json`) · glossário `60.526 B` / `09e32e0e936370e3cebc3f122c1a4c5bd8b652347d6973d768a7f7ef995c632c` (1.042 linhas; `regras.fase6` ganhou (12)) · manifesto `35ccfaf68cb23f19589a742d3e9c79a9e7a8b7f122e8665b6f6742baad5e2992` (327 B) · snapshot e canônicos intocados. Saídas reais em `evidencia\pos-fase-b\fixpt-h.md` §4.
+
 ## Verificação editorial própria (script, 200/200 campos)
 
 | Critério | Resultado |
@@ -27,7 +29,7 @@
 | HTML / placeholder / `**` / `*` | 0 |
 | apóstrofo curvo `’` no PT | 0 |
 | maior campo PT | `spells/wish` `descricaoPt` 3.748 chars (EN 3.464) |
-| razão PT/EN | média 1,077 · mín. 0,967 (`spells/prismatic-spray`) · máx. 1,227 (`spells/blight`) |
+| razão PT/EN | média 1,077 nos **200 campos** · mín. 0,934 (`spells/arcane-hand` `higher_level`) · máx. 1,342 (`spells/banishment`/`charm-monster`/`freedom-of-movement`/`hold-monster` `higher_level`); nas **156 `descricaoPt`**: mín. 0,967 (`spells/prismatic-spray`) · máx. 1,227 (`spells/blight`) (REV38-05) |
 | grupos de frase-template EN com PT divergente | 20 antes → **0** depois das 34 harmonizações (sobram só diferenças de gênero/pronome) |
 
 ## Probe `catalog.js` (script temporário, apagado depois)

@@ -31,7 +31,7 @@ Checagem: 1=1 no dado (`1`), nenhum número a mais; `saving throw` → «teste d
 > |---|---|---|---|
 > | Str | 17 | +3 | +3 |
 > …
-> ND / CR None (XP 0; PB equals your Proficiency Bonus)
+> CR None (XP 0; PB equals your Proficiency Bonus)
 > Traits
 > Spider Climb. The insect can climb difficult surfaces, including along ceilings, without needing to make an ability check.
 > Actions
@@ -84,9 +84,9 @@ Checagem: 8 linhas com `|` / 8 `|` iguais; todos os números/dados (`12d6`, `25`
 | linha em branco (`\n\n`) antes de tabela | `creation`, `divine-word`, `reincarnate`, `teleport` | 4 = 4 |
 | tabelas em texto | `confusion`, `control-water`, `control-weather`, `creation`, `divine-word`, `prismatic-spray`, `prismatic-wall`, `scrying`, `teleport` + 3 blocos de estatísticas (`giant-insect`, `summon-dragon`, `animate-objects`) | 12 campos · **292 `\|`** = 292 · linhas iguais |
 | bullets `•` | `commune-with-nature`, `greater-restoration`, `guards-and-wards`, `private-sanctum`, `teleport` | 5 campos · **27 `•`** = 27 |
-| travessão `—` | `teleport` (EN 8) → PT 27 (aposto com `—` espaçado, como a fase 2: «uma sequência de sigilos única — uma fileira de runas…») | 8 ≤ 27 |
-| hífen-aposto do EN virou `—` | `teleportation-circle`, `raise-dead`, `astral-projection`, `mind-blank` | convenção da fase 2 |
-| `1/2`, `5+`, `10+` | `giant-insect` (`10+` em `HP 30 + 10 …`? não: `20+`/`10+` do bloco), `blade-barrier` | idênticos |
+| travessão `—` | `teleport` mantém **8 = 8**; o total PT de **27** nos 200 campos = 8 do `teleport` + **19 novos** em 10 campos (aposto com `—` espaçado, como na fase 2: a citação é de `teleportation-circle`, «uma sequência de sigilos única — uma fileira de runas…») | 8 EN ≤ 27 PT |
+| hífen-aposto do EN virou `—` | **10 campos**: `contingency`, `fabricate`, `locate-creature`, `mass-suggestion`, `prismatic-wall`, `resilient-sphere` (0 → 2 cada) + `astral-projection`, `mind-blank`, `raise-dead` (0 → 2) e `teleportation-circle` (0 → 1) | convenção da fase 2 |
+| `1/2`, `10+` | `1/2` **2 = 2** em `forcecage`; `10+` **1 = 1** em `commune-with-nature` (`5+`/`20+` não ocorrem no recorte; `giant-insect` e `blade-barrier` não têm nenhum dos três) | idênticos |
 | milhar `1,000` → `1.000` | `planar-ally`, `wish`, `prismatic-wall` | convenção das fases 2–5 |
 | `GP` → `PO` (moeda) | `planar-ally` (100 PO/min, 1.000 PO/h, 10.000 PO/dia), `simulacrum` (100 PO), `wish` (25.000 PO) | 5 = 5, sigla registrada |
 | apóstrofo curvo `’` | 0 no EN e 0 no PT | 0 = 0 |
@@ -128,10 +128,12 @@ Checagem: 8 linhas com `|` / 8 `|` iguais; todos os números/dados (`12d6`, `25`
 | `Friendly` | «Amistosa» (= `spells/charm-person` da fase 2) | charm-monster |
 | `Exhaustion` (condição) / `level of Exhaustion` | «Exausto» / «1 nível de exaustão» (= `conditions/exhaustion`) | animate-objects, greater-restoration |
 
+**FIX-PT-H (revisão PT-16, REV38-03):** dois grupos de frase EN idêntica com PT divergente que a tabela acima não cobria foram alinhados ao base — trio Dominate (`dominate-beast`/`dominate-person`/`dominate-monster`, 5 frases: vantagem no teste de resistência, comandos citados, «faz o melhor que pode para obedecer», «Se cumprir uma ordem…», reação) e a frase do lago de `hallucinatory-terrain`/`mirage-arcane` (forma de `hallucinatory-terrain`). Depois do FIX-PT-H a comparação por frase (script próprio, 200 campos, sentence split) só acusa o `Multiattack.` de `giant-insect` × `summon-dragon` (EN diferentes) e «ele» × «ela» por antecedente (`harm` × `sunbeam`/`sunburst`) — ver `evidencia\pos-fase-b\fixpt-h.md` §2.2.
+
 ### 4.2 Ajuste no fechamento (amostra 1.2)
 
 `spells/giant-insect` traz `Large Beast, Unaligned` no EN: o bloco foi harmonizado para «Grande Fera, Sem Tendência» (mesma forma de `spells/animate-objects`), enquanto `spells/summon-dragon` (`Large Dragon, Neutral`) fica «Grande Dragão, Neutro» — `Unaligned` ≠ `Neutral`, dois termos distintos. Foi a **34ª harmonização** (no fechamento, depois da 2ª rodada); `--write`, `--check`, `i18n-lint` e `npm test` rodados de novo depois dela.
 
 ### 4.3 Decisões de opção sem tabela fixa (não são harmonizações)
 
-`eyebite` («Adormecido.», «Em Pânico.», «Enojado.») · `imprisonment` («Sepultamento», «Acorrentamento», «Prisão Cercada», «Contenção Mínima») · `teleport` («Incidente», «Área Semelhante», «Fora do Alvo», «No Alvo», «Familiaridade») · `control-water` («Separar Água», «Redirecionar Fluxo», «Enchente», «Redemoinho») · `create-undead` («Carniçal», «Carniçais Abjetos», «Espectros», «Múmias») · `reincarnate` (Draconato, Anão, Gnomo, Golias, Pequenino, Tiefling, Orc).
+`eyebite` («Adormecido.», «Em Pânico.», «Enojado.») · `imprisonment` («Sepultamento», «Acorrentamento», «Prisão Cercada», «Contenção Mínima») · `teleport` («Incidente», «Área Semelhante», «Fora do Alvo», «No Alvo», «Familiaridade») · `control-water` («Separar Água», «Redirecionar Fluxo», «Enchente», «Redemoinho») · `create-undead` («Carniçal», «Ghasts», «Wights», «Múmias» — os nomes EN de `monsters/ghast`/`monsters/wight` desde o FIX-PT-H, REV38-04) · `reincarnate` (Draconato, Anão, Elfo, Gnomo, Golias, Pequenino, Humano, Orc, Tiefling).

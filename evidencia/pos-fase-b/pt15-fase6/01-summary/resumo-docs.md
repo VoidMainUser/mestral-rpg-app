@@ -1,6 +1,6 @@
 # PT-15 · Resumo (1 tela)
 
-**Fase 6 = magias de nível 4–9** (`proposta.md:59` + `:64`, recorte 5b): **156/156** magias do recorte no overlay — **156 `descricaoPt`** + **44 `campos.higher_level`** = **200 campos** de prosa (131.791 + 7.451 = 139.242 chars EN → 148.548 chars PT) e **153 `nomePt`** (3 ficam EN: `geas`, `clone`, `tsunami`). Fecha **`spells` 339/339** (183 nv 0–3 + 156 nv 4–9).
+**Fase 6 = magias de nível 4–9** (`proposta.md:59` + `:64`, recorte 5b): **156/156** magias do recorte no overlay — **156 `descricaoPt`** + **44 `campos.higher_level`** = **200 campos** de prosa (131.791 + 7.451 = 139.242 chars EN → 148.555 chars PT = 140.264 + 8.291; **148.521** depois do FIX-PT-H — REV38-05) e **153 `nomePt`** (3 ficam EN: `geas`, `clone`, `tsunami`). Fecha **`spells` 339/339** (183 nv 0–3 + 156 nv 4–9).
 
 **Por que 5b:** a fase 5 da proposta é «Resto» (643 registros) e `proposta.md:64` deixa quebrá-la em 5a–5d; 5c já saiu no PT-13; 5b é o recorte que o card nomeava como provável, fecha a categoria que a fase 2 começou e tem menos prosa que 5a (`magic-items` ≈189 mil chars EN).
 
