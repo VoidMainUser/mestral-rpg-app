@@ -1899,8 +1899,11 @@ main#conteudo:focus-visible{ outline: 2px solid var(--cor-foco); outline-offset:
 /* =====================================================================
    C71 · INTERRUPTOR (role="switch") — trilho 52×30, polegar 22, alvo 48
    O estado NUNCA depende só de cor: posição do polegar + aria-checked +
-   linha de estado em texto (role="status"). Contraste medido nos 2 temas
-   inclusive no estado desligado (borda 2 px --cor-linha-forte).
+   linha de estado persistente em texto (.push-este, NÃO-live — a única
+   região role="status" do bloco é o feedback transitório #conta-notif-feedback).
+   Contraste medido nos 2 temas inclusive no estado desligado (borda 2 px
+   --cor-linha-forte). Em A/D (tipos disabled) o polegar fica à esquerda
+   (aria-checked="false"): desabilitado = desligado (REV29-01).
    ===================================================================== */
 .ms-switch{
   position: relative; display: inline-block; flex: none;
@@ -1949,8 +1952,9 @@ main#conteudo:focus-visible{ outline: 2px solid var(--cor-foco); outline-offset:
 
 /* =====================================================================
    C77 · BLOCO «NOTIFICAÇÕES» (NP-01) — composição sobre .conta-sec
-   Ordem: título → apoio → interruptor-mestre (A: botão / B–D: linha) →
-   linha de estado → «O que você recebe» (C72 ×3) → outros aparelhos (C78)
+   Ordem: título → apoio → interruptor-mestre (a MESMA linha role="switch" em
+   A–D; disabled só em D) → linha de estado → «O que você recebe» (C72 ×3)
+   → alerta de erro (B com prefs: null, PU-23) → outros aparelhos (C78)
    → nota de privacidade. 1 coluna em 360 e 1280.
    ===================================================================== */
 .push-bloco{ gap: var(--esp-3); }

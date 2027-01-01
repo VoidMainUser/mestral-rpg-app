@@ -7,8 +7,8 @@
 
 | Métrica | Valor |
 |---|---|
-| quadros medidos (tela × viewport × tema) | **86** |
-| prints 1:1 | **92** |
+| quadros medidos (tela × viewport × tema) | **90** |
+| prints 1:1 | **102** |
 | falhas de contraste de texto (AA 4,5:1) | **0** |
 | falhas de contraste de UI (trilho/polegar/foco 3:1) | **0** |
 | alvos < 44 px | **0** |
@@ -71,10 +71,14 @@
 | np-01-b-outros | 360x800 | claro | 5.64 | 5.11 | 6 | 44 | 0 | True |
 | np-01-b-outros | 1280x720 | escuro | 6.02 | 9.32 | 6 | 44 | 0 | True |
 | np-01-b-outros | 1280x720 | claro | 6.61 | 5.99 | 6 | 44 | 0 | True |
-| np-01-c | 360x800 | escuro | 6.53 | 3.88 | 5 | 44 | 0 | True |
-| np-01-c | 360x800 | claro | 5.64 | 3.27 | 5 | 44 | 0 | True |
-| np-01-c | 1280x720 | escuro | 6.02 | 3.57 | 5 | 44 | 0 | True |
-| np-01-c | 1280x720 | claro | 6.61 | 3.84 | 5 | 44 | 0 | True |
+| np-01-b-prefs-null | 360x800 | escuro | 6.53 | 9.72 | 6 | 44 | 0 | True |
+| np-01-b-prefs-null | 360x800 | claro | 5.64 | 5.11 | 6 | 44 | 0 | True |
+| np-01-b-prefs-null | 1280x720 | escuro | 6.02 | 9.32 | 6 | 44 | 0 | True |
+| np-01-b-prefs-null | 1280x720 | claro | 6.61 | 5.99 | 6 | 44 | 0 | True |
+| np-01-c | 360x800 | escuro | 6.53 | 3.88 | 6 | 44 | 0 | True |
+| np-01-c | 360x800 | claro | 5.64 | 3.27 | 6 | 44 | 0 | True |
+| np-01-c | 1280x720 | escuro | 6.02 | 3.57 | 6 | 44 | 0 | True |
+| np-01-c | 1280x720 | claro | 6.61 | 3.84 | 6 | 44 | 0 | True |
 | np-01-d | 360x800 | escuro | 6.53 | 11.99 | 6 | 44 | 0 | True |
 | np-01-d | 360x800 | claro | 5.64 | 5.22 | 6 | 44 | 0 | True |
 | np-01-d | 1280x720 | escuro | 6.02 | 11.05 | 6 | 44 | 0 | True |
@@ -142,6 +146,12 @@
 
 ## Alertas / observações
 
+- NP-01 B (prefs: null) 360 escuro: bloco mais alto que a viewport (808px) → 2º print «-rodape»
+- NP-01 B (prefs: null) 360 claro: bloco mais alto que a viewport (808px) → 2º print «-rodape»
+- NP-01 B (prefs: null) 1280 escuro: bloco mais alto que a viewport (711px) → 2º print «-rodape»
+- NP-01 B (prefs: null) 1280 claro: bloco mais alto que a viewport (711px) → 2º print «-rodape»
+- NP-01 C 360 escuro: bloco mais alto que a viewport (749px) → 2º print «-rodape»
+- NP-01 C 360 claro: bloco mais alto que a viewport (749px) → 2º print «-rodape»
 - NP-01 D 360 escuro: bloco mais alto que a viewport (748px) → 2º print «-rodape»
 - NP-01 D 360 claro: bloco mais alto que a viewport (748px) → 2º print «-rodape»
 - NP-01 D expandido 360 escuro: bloco mais alto que a viewport (916px) → 2º print «-rodape»

@@ -3,11 +3,13 @@
  *
  *   node ux/27-push-ui/03-dossiers/medir.mjs
  *
- * Mede, nas 18 telas (360×800, 1280×720 × escuro/claro) + folha de estados C71/C72:
+ * Mede, nas 22 telas (360×800, 1280×720 × escuro/claro) + folha de estados C71/C72:
  *   · contraste de texto (AA 4,5:1; texto grande 3:1) e de UI (trilho/borda, polegar, anel de foco — 3:1)
  *   · alvos ≥ 44 px e ações primárias ≥ 48 px; trilho 52×30
  *   · overflow horizontal (documento, scroller e blocos .push-*) e vazamento da viewport
  *   · aria/estrutura: role=switch + aria-checked, aria-labelledby/describedby/controls, aria-expanded × hidden, ids únicos
+ *   · estado A/D (prefs: null): 3 tipos com aria-checked="false" + disabled e polegar na metade esquerda
+ *     do trilho; todo switch disabled fora da folha de estados tem aria-checked="false" (REV29-01)
  *   · ordem de foco (Tab) dentro de .push-* e anel de foco real (:focus-visible)
  *   · prefers-reduced-motion (transição do interruptor = none)
  * Saída: 03-dossiers/prints/medicoes.json + PNGs 1:1 (prints/*.png).
@@ -31,6 +33,7 @@ const TELAS = [
   ['NP-01 A + outros', 'np-01-a-outros'],
   ['NP-01 B', 'np-01-b'],
   ['NP-01 B + outros', 'np-01-b-outros'],
+  ['NP-01 B (prefs: null)', 'np-01-b-prefs-null'],
   ['NP-01 C', 'np-01-c'],
   ['NP-01 D', 'np-01-d'],
   ['NP-01 D expandido', 'np-01-d-expandido'],
@@ -158,6 +161,30 @@ const MEDIR = () => {
   }
   for (const sw of document.querySelectorAll('[role="switch"]')) {
     if (!sw.hasAttribute('aria-checked')) out.falhas.push('aria: switch sem aria-checked');
+  }
+  /* REV29-01 — coerência prefs: null × aria-checked × polegar (só nas telas NP-01; a folha _estados
+     desenha o estado "desabilitado · ligado" de propósito) */
+  const bloco = document.querySelector('.push-bloco');
+  if (bloco) {
+    const variante = bloco.getAttribute('data-variante') || '';
+    const tiposBtn = Array.from(bloco.querySelectorAll('.push-tipo__btn'));
+    if (variante === 'A' || variante === 'D' || variante === 'D2') {
+      if (tiposBtn.length !== 3) out.falhas.push('aria: variante ' + variante + ' sem 3 tipos (' + tiposBtn.length + ')');
+      for (const b of tiposBtn) {
+        if (b.getAttribute('aria-checked') !== 'false') out.falhas.push('aria: variante ' + variante + ' tipo com aria-checked != false');
+        if (!b.disabled) out.falhas.push('aria: variante ' + variante + ' tipo habilitado');
+        const tr = b.querySelector('.ms-switch'), th = b.querySelector('.ms-switch__polegar');
+        if (tr && th) {
+          const tb = tr.getBoundingClientRect(), hb = th.getBoundingClientRect();
+          const centro = (hb.left + hb.width / 2) - tb.left;
+          if (!(centro < tb.width / 2)) out.falhas.push('aria: variante ' + variante + ' polegar à direita (ligado) em tipo desligado');
+        }
+      }
+    }
+    for (const s of bloco.querySelectorAll('[role="switch"]:disabled')) {
+      if (s.getAttribute('aria-checked') !== 'false') out.falhas.push('aria: switch disabled com aria-checked="true"');
+    }
+    out.ariaVariante = { variante, tipos: tiposBtn.map((b) => ({ checked: b.getAttribute('aria-checked'), disabled: b.disabled, polegar: (() => { const tr = b.querySelector('.ms-switch'), th = b.querySelector('.ms-switch__polegar'); if (!tr || !th) return null; const tb = tr.getBoundingClientRect(), hb = th.getBoundingClientRect(); return { centro: +(((hb.left + hb.width / 2) - tb.left)).toFixed(1), trilho: Math.round(tb.width), lado: ((hb.left + hb.width / 2) - tb.left) < tb.width / 2 ? 'esq' : 'dir' }; })() })) };
   }
   for (const r of roots) {
     for (const el of r.querySelectorAll('[aria-expanded]')) {

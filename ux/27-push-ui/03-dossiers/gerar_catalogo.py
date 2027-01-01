@@ -5,7 +5,7 @@
 
 - Lê (somente leitura) app/web/src/styles/{ds,app,auth}.css e concatena com css/extensoes-push.css
   → css/push-ui.css (fonte única do pacote: ds + app + auth + delta PU2).
-- Escreve telas/*.html (18 amostras 1:1 standalone, ?tema=claro|escuro) + telas/_estados.html.
+- Escreve telas/*.html (22 amostras 1:1 standalone, ?tema=claro|escuro) + telas/_estados.html.
 - Escreve index.html (catálogo). Se 03-dossiers/prints/medicoes.json existir, embute os números
   e escreve 03-dossiers/medicoes-push-ui.md.
 Reprodutível: rodar 2x (1º gera; medir.mjs mede; 2º embute os números).
@@ -186,8 +186,15 @@ def painel_desbloq(aberto=False, btn_id="push-desbloq-b", painel_id="push-desblo
     )
 
 
-def tipos_group(habilitados=True, checked=(True, True, True), com_nota=True):
-    """habilitados=False → os 3 switches ficam disabled (+ nota de T=0, salvo com_nota=False)."""
+def tipos_group(habilitados=True, checked=None, com_nota=True):
+    """habilitados=False → os 3 switches ficam disabled (+ nota de T=0, salvo com_nota=False).
+
+    REV29-01: sem `checked` explícito o padrão segue `habilitados` — desabilitado = DESLIGADO
+    (`aria-checked="false"`, polegar à esquerda); só interruptor habilitado pode sair ligado
+    por padrão. `prefs: null` = nenhum tipo ligado (REV24-01).
+    """
+    if checked is None:
+        checked = (True, True, True) if habilitados else (False, False, False)
     itens = []
     for (chave, rotulo, desc), on in zip(TIPOS, checked):
         itens.append(
@@ -209,12 +216,14 @@ def tipos_group(habilitados=True, checked=(True, True, True), com_nota=True):
 
 
 def outros(tipo="outros", n=2):
-    """C78 — REV24-07: `outros` = T>1 com id local (mantém este aparelho); `todos` = T>0 sem id local."""
+    """C78 — REV24-07: `outros` = T>1 com id local (mantém este aparelho); `todos` = T>0 sem id local.
+    Singular/plural: «em 1 aparelho» / «em 2 aparelhos»; «em 1 outro aparelho» / «em 2 outros aparelhos»
+    (REV29-02: C = T=1 sem id local → C78 «todos» com n=1)."""
     if tipo == "todos":
-        txt = f"Você recebe avisos em {n} aparelhos."
+        txt = "Você recebe avisos em 1 aparelho." if n == 1 else f"Você recebe avisos em {n} aparelhos."
         rot, aria = "Desativar em todos os aparelhos", "Desativar avisos em todos os aparelhos"
     else:
-        txt = f"Você também recebe avisos em {n} outros aparelhos."
+        txt = "Você também recebe avisos em 1 outro aparelho." if n == 1 else f"Você também recebe avisos em {n} outros aparelhos."
         rot, aria = "Desativar nos outros aparelhos", "Desativar avisos nos outros aparelhos"
     return (
         '<div class="push-outros">'
@@ -237,7 +246,8 @@ def alerta_erro(titulo, texto, botao="Tentar de novo", role="alert"):
 
 
 def bloco_notif(v):
-    """NP-01 — bloco «Notificações» em /conta. v ∈ A, A2, B, B2, C, D, D2, E, E2, F, G, H, I, I2.
+    """NP-01 — bloco «Notificações» em /conta. v ∈ A, A2, B, B2, BN, C, D, D2, E, E2, F, G, H, I, I2.
+    (BN = B com prefs: null — PU-23, REV29-09.)
 
     Estrutura (REV24-08): linha de estado PERSISTENTE (não-live, alvo do aria-describedby)
     + UMA região role="status" para o feedback transitório (vazia em repouso).
@@ -250,7 +260,8 @@ def bloco_notif(v):
     conteudo = ""
 
     if v in ("A", "A2"):
-        tipos = tipos_group(habilitados=False) if v == "A" else tipos_group(checked=(True, True, True))
+        # REV29-01: em A (prefs: null) os 3 tipos saem DESLIGADOS (aria-checked="false") + disabled
+        tipos = tipos_group(habilitados=False, checked=(False, False, False)) if v == "A" else tipos_group(checked=(True, True, True))
         conteudo = (
             apoio +
             '<div class="push-mestre">'
@@ -267,12 +278,26 @@ def bloco_notif(v):
             '</div>' + tipos_group() + feedback + (outros("outros", 2) if v == "B2" else "") + nota
         )
     elif v == "C":
+        # REV29-02: C = T=1 sem id local → C78 «todos» com n=1 (ux\26-push 03:28)
         conteudo = (
             apoio +
             '<div class="push-mestre">'
             + linha_switch(ROTULO_MESTRE, checked=False, cid="conta-notif-mestre", describedby="conta-notif-estado")
             + estado("Os avisos já estão liberados neste navegador. Ligue para voltar a receber.") +
-            '</div>' + tipos_group(checked=(True, False, True)) + feedback + nota
+            '</div>' + tipos_group(checked=(True, False, True)) + feedback + outros("todos", 1) + nota
+        )
+    elif v == "BN":
+        # REV29-09 — B com prefs: null (PU-23/P0: POST ok + PUT /prefs falhou): este aparelho ativo,
+        # 3 tipos DESLIGADOS + disabled, alerta role="alert" + [Tentar de novo] (repete só o PUT).
+        conteudo = (
+            apoio +
+            '<div class="push-mestre">'
+            + linha_switch(ROTULO_MESTRE, checked=True, cid="conta-notif-mestre", describedby="conta-notif-estado")
+            + estado("Avisos ativos neste aparelho.") +
+            '</div>' +
+            alerta_erro("", "Os avisos foram ativados, mas não consegui salvar o que você quer receber. Tente de novo.",
+                        botao="Tentar de novo") +
+            tipos_group(habilitados=False, checked=(False, False, False), com_nota=False) + feedback + nota
         )
     elif v in ("D", "D2"):
         aberto = v == "D2"
@@ -361,9 +386,11 @@ def tela_conta(v):
         '<section class="conta-perigo" aria-labelledby="conta-perigo-t">'
         '<h2 class="conta-perigo__titulo" id="conta-perigo-t">' + ICONE("alerta", 18) + 'Excluir minha conta</h2>'
         '<p class="ap-p">Apaga sua conta, seus personagens e o que você escreveu nas mesas. <b>Não tem volta.</b></p>'
+        '<div class="conta-acoes"><a class="ms-btn ms-btn--destrutivo ms-btn--48" href="/conta/excluir">Excluir minha conta</a></div>'
         '<p class="ap-note">Antes de confirmar, mostramos exatamente o que é apagado e o que fica.</p></section>'
         '<p class="ap-note conta-rodape">Privacidade: <a href="/privacidade">Política de Privacidade</a> · '
         '<a href="/termos">Termos de Serviço</a></p>'
+        '<div class="ms-auth__links"><a class="voltar-link" href="/campanhas">' + ICONE("seta-esquerda", 18) + 'Minhas campanhas</a></div>'
         '</div></main></div>'
     )
     return pagina("Sua conta · Mestral RPG", corpo)
@@ -598,7 +625,8 @@ TELAS = {
     "np-01-a-outros.html": ("NP-01 A + outros", "sem avisos neste aparelho; outros 2 recebem (T>0, id local ausente) → «Desativar em todos os aparelhos»", lambda: tela_conta("A2")),
     "np-01-b.html": ("NP-01 B", "ativo neste aparelho", lambda: tela_conta("B")),
     "np-01-b-outros.html": ("NP-01 B + outros", "ativo + linha «outros aparelhos» (T=3)", lambda: tela_conta("B2")),
-    "np-01-c.html": ("NP-01 C", "permissão dada, sem assinatura (C com T=1)", lambda: tela_conta("C")),
+    "np-01-b-prefs-null.html": ("NP-01 B (prefs: null)", "este aparelho ativo, mas o PUT das preferências falhou (PU-23): tipos desligados + alerta + «Tentar de novo»", lambda: tela_conta("BN")),
+    "np-01-c.html": ("NP-01 C", "permissão dada, sem assinatura (C com T=1, sem id local): C78 «todos»", lambda: tela_conta("C")),
     "np-01-d.html": ("NP-01 D", "bloqueado — recolhido", lambda: tela_conta("D")),
     "np-01-d-expandido.html": ("NP-01 D", "bloqueado — «Como desbloquear» expandido (Chrome/Edge no computador)", lambda: tela_conta("D2")),
     "np-01-e.html": ("NP-01 E", "sem suporte", lambda: tela_conta("E")),
@@ -791,8 +819,8 @@ def bloco_medidas():
 
 def bloco_telas():
     grupos = [
-        ("NP-01 — bloco «Notificações» em Sua conta (12 estados)", [
-            "np-01-a.html", "np-01-a-outros.html", "np-01-b.html", "np-01-b-outros.html", "np-01-c.html", "np-01-d.html", "np-01-d-expandido.html",
+        ("NP-01 — bloco «Notificações» em Sua conta (15 estados)", [
+            "np-01-a.html", "np-01-a-outros.html", "np-01-b.html", "np-01-b-outros.html", "np-01-b-prefs-null.html", "np-01-c.html", "np-01-d.html", "np-01-d-expandido.html",
             "np-01-e.html", "np-01-e-http.html", "np-01-f.html", "np-01-g.html", "np-01-h.html", "np-01-i.html", "np-01-i-erro.html"]),
         ("NP-02 — banner contextual (3 momentos + bloqueado + erro)", [
             "np-02-pm1.html", "np-02-pm2.html", "np-02-pm3.html", "np-02-bloqueado.html", "np-02-erro.html"]),
@@ -856,7 +884,7 @@ def gerar_catalogo():
 
 <section class="cx" id="blocos">
   <h2>§3 · C73 banner · C74 painel de desbloqueio · C75 faixa · C76 info discreto · C77 bloco · C78 outros aparelhos</h2>
-  <p class="cx-p"><b>C77 bloco «Notificações» (NP-01):</b> <code>&lt;section class="conta-sec push-bloco" id="conta-notificacoes" aria-labelledby="conta-notif-t"&gt;</code> entre «Senha» e «Sair», na mesma coluna do AuthShell (600 px); linha de estado persistente <code>id="conta-notif-estado"</code> (não-live) + <code>role="status"</code> de feedback (<code>conta-notif-feedback</code>). <b>C73 banner (NP-02):</b> <code>&lt;section class="push-banner" role="region" aria-labelledby="push-pm-t"&gt;</code> no topo do conteúdo da tela do momento, no fluxo; em 360 os botões empilham, em ≥768 ficam lado a lado à direita. <b>C74:</b> botão <code>[Como desbloquear]</code> com <code>aria-expanded</code> + <code>aria-controls</code>; painel <code>role="region"</code> com <code>hidden</code> quando recolhido; <kbd>Esc</kbd> recolhe e devolve o foco. <b>C75 faixa (NP-05):</b> <code>.app-banner.ms-banner.ms-banner--aviso.push-faixa</code> dentro de <code>.app-banners</code>, <code>role="status"</code>. <b>C76:</b> E/F/G em <code>.push-info</code>. <b>C78:</b> linha «outros aparelhos» só quando T &gt; 1; o botão tem <code>aria-label="Desativar avisos nos outros aparelhos"</code>.</p>
+  <p class="cx-p"><b>C77 bloco «Notificações» (NP-01):</b> <code>&lt;section class="conta-sec push-bloco" id="conta-notificacoes" aria-labelledby="conta-notif-t"&gt;</code> entre «Senha» e «Sair», na mesma coluna do AuthShell (600 px); linha de estado persistente <code>id="conta-notif-estado"</code> (não-live) + <code>role="status"</code> de feedback (<code>conta-notif-feedback</code>). <b>C73 banner (NP-02):</b> <code>&lt;section class="push-banner" role="region" aria-labelledby="push-pm-t"&gt;</code> no topo do conteúdo da tela do momento, no fluxo; em 360 os botões empilham, em ≥768 ficam lado a lado à direita. <b>C74:</b> botão <code>[Como desbloquear]</code> com <code>aria-expanded</code> + <code>aria-controls</code>; painel <code>role="region"</code> com <code>hidden</code> quando recolhido; <kbd>Esc</kbd> recolhe e devolve o foco. <b>C75 faixa (NP-05):</b> <code>.app-banner.ms-banner.ms-banner--aviso.push-faixa</code> dentro de <code>.app-banners</code>, <code>role="status"</code>. <b>C76:</b> E/F/G em <code>.push-info</code>. <b>C78:</b> «outros aparelhos» quando T &gt; 1 com id local e «em todos os aparelhos» quando T &gt; 0 sem id local (inclui C, T=1); o botão tem <code>aria-label="Desativar avisos nos outros aparelhos"</code> ou <code>aria-label="Desativar avisos em todos os aparelhos"</code>.</p>
   <table class="cx-tab">
     <thead><tr><th>Componente</th><th>Classe raiz</th><th>Semântica</th><th>Alvo</th><th>Onde aparece</th></tr></thead>
     <tbody>
@@ -867,7 +895,7 @@ def gerar_catalogo():
       <tr><td>C75 faixa de reativação</td><td><code>.push-faixa</code> (+ <code>--bloqueada</code>)</td><td><code>role="status"</code> · <code>aria-label="Fechar aviso"</code> no ×</td><td>44 · 44×44</td><td>Campanha (Banners): reativar e bloqueada</td></tr>
       <tr><td>C76 estado informativo</td><td><code>.push-info</code></td><td>texto puro (sem ícone de erro)</td><td>—</td><td>NP-01 E/F/G</td></tr>
       <tr><td>C77 bloco «Notificações»</td><td><code>.push-bloco</code></td><td><code>&lt;section aria-labelledby&gt;</code> + 1 <code>role="status"</code></td><td>—</td><td>NP-01 A–I</td></tr>
-      <tr><td>C78 outros aparelhos</td><td><code>.push-outros</code></td><td><code>&lt;p&gt;</code> + botão com <code>aria-label</code></td><td>48</td><td>NP-01 B (T &gt; 1)</td></tr>
+      <tr><td>C78 outros aparelhos</td><td><code>.push-outros</code></td><td><code>&lt;p&gt;</code> + botão com <code>aria-label</code></td><td>48</td><td>NP-01 A+outros, B+outros (T &gt; 1) e C (T = 1 sem id local)</td></tr>
     </tbody>
   </table>
   <p class="cx-nota">Amostras 1:1 de cada um: §4 (iframes) e <code>telas\\*.html</code>. Anatomia/aria completos: <code>02-analysis\\01-componentes-push.md</code>.</p>
@@ -879,8 +907,8 @@ def gerar_catalogo():
 
 <section class="cx" id="handoff">
   <h2>§7 · Handoff curto</h2>
-  <p class="cx-p"><b>PU3 (artefatos + ux\\04…08):</b> copie os 8 componentes de <code>02-analysis\\01-componentes-push.md</code> (C71–C78) e as 18 amostras de <code>telas\\</code>; NP-01 = 12 estados (A–I, D recolhido e expandido, B com outros aparelhos, I offline e erro); NP-02 = PM-1…PM-3 + bloqueado + erro; NP-05 = faixa. Incorpore PU-01…PU-56 sem reescrever a copy de <code>ux\\26-push\\03</code>.</p>
-  <p class="cx-p"><b>PU5 (app\\web):</b> copie <code>css\\extensoes-push.css</code> (11 tokens + C71–C78, sem hex novo) e o markup/aria de <code>02-analysis\\06-handoff-pu3-pu5.md</code>. Deltas: <code>Conta.jsx</code> (bloco entre «Senha» e «Sair»), <code>Campanha.jsx</code>/<code>Combate.jsx</code>/<code>Caderno.jsx</code> (NP-02), <code>Shells.jsx Banners</code> (NP-05), <code>sw-template.js</code> (push/notificationclick), <code>src/push.js</code>. Badge (P1): <code>03-dossiers\\badge-96.svg</code>.</p>
+  <p class="cx-p"><b>PU3 (artefatos + ux\\04…08):</b> copie os 8 componentes de <code>02-analysis\\01-componentes-push.md</code> (C71–C78) e as 22 amostras de <code>telas\\</code>; NP-01 = 15 estados (A–I, D recolhido e expandido, B com outros aparelhos, B com <code>prefs: null</code> — PU-23, C com C78, I offline e erro); NP-02 = PM-1…PM-3 + bloqueado + erro; NP-05 = faixa. Incorpore PU-01…PU-56 sem reescrever a copy de <code>ux\\26-push\\03</code>.</p>
+  <p class="cx-p"><b>PU5 (app\\web):</b> copie <code>css\\extensoes-push.css</code> (10 tokens + C71–C78, sem hex novo) e o markup/aria de <code>02-analysis\\06-handoff-pu3-pu5.md</code>. Deltas: <code>Conta.jsx</code> (bloco entre «Senha» e «Sair»), <code>Campanha.jsx</code>/<code>Combate.jsx</code>/<code>Caderno.jsx</code> (NP-02), <code>Shells.jsx Banners</code> (NP-05), <code>sw-template.js</code> (push/notificationclick), <code>src/push.js</code>. Badge (P1): <code>03-dossiers\\badge-96.svg</code>.</p>
   <p class="cx-p" style="color:var(--cor-texto-3);font-size:12px">Arquivos do pacote: <code>00-index.md</code> · <code>01-summary\\resumo-ui.md</code> · <code>02-analysis\\01…06</code> · <code>03-dossiers\\</code> (geradores, medições, prints, badge) · <code>css\\</code> · <code>telas\\</code>.</p>
 </section>
 </div>

@@ -43,7 +43,7 @@
 
 - Mesmo interruptor do C71; **a descrição NÃO é clicável** (fica fora do botão, ligada por `aria-describedby`).
 - 360: rótulo à esquerda (quebra em até 2 linhas), trilho à direita; em 1280 a linha continua em 1 coluna (cartão de 600 px).
-- `disabled` em A (T=0 / sem prefs) e em D; em B/C habilitado. **Prefs default: desligados** (REV24-01). `aria-checked` = valor salvo do tipo.
+- `disabled` em A (T=0 / `prefs: null`), em **B com `prefs: null`** (PUT falhou — PU-23) e em D; em B (`prefs != null`) e C, habilitado se `T > 0`. **Prefs default: desligados** (REV24-01): `aria-checked` = valor salvo do tipo; sem prefs, `aria-checked="false"` (polegar à esquerda) — **nunca** "ligado" em interruptor desabilitado.
 - Grupo: `<div class="push-tipos" role="group" aria-labelledby="conta-notif-tipos" aria-describedby="conta-notif-legenda">` com `<h3 class="push-tipos__titulo" id="conta-notif-tipos">O que você recebe</h3>` e `<p class="push-tipos__legenda" id="conta-notif-legenda">Vale para todos os aparelhos.</p>`.
 - Nota de T=0 (A): `<p class="push-tipos__nota">Ative as notificações em um aparelho para escolher.</p>` (em D **não** aparece — `com_nota=False`).
 
@@ -161,11 +161,12 @@
 </section>
 ```
 
-- **Ordem no `/conta`:** entre «Senha» e «Sair» (clone do `AuthShell largo`; cartão 600 px em ≥720, direto na página em 360). **[V]** bloco em 360: 328 de largura, 643 px de altura (estado B), 651 px (C), 674 (A), 756 (D), 924 (D expandido); em 1280: 558 de largura, 568 (B), 576 (C), 607 (A), 662 (D), 791 (D expandido) — abaixo da dobra, alcançado por rolagem natural.
-- **A (avisos ainda não pedidos, T=0):** um único controle — a linha `role="switch"` **desligada** (`aria-checked="false"`, 328×48 em 360 · 558×48 em 1280, `aria-describedby="conta-notif-estado"`); o clique/`Space`/`Enter` pede a permissão do navegador (`aria-busy` → B). **Não existe botão «Ativar notificações neste aparelho»** (FIX-PU1/REV24-09). Linha «Avisos desligados neste aparelho.»; tipos **desabilitados e desligados** + nota T=0; nota de privacidade. `D-PU2-01`.
+- **Ordem no `/conta`:** entre «Senha» e «Sair» (clone do `AuthShell largo`; cartão 600 px em ≥720, direto na página em 360). **[V]** bloco em 360: 328 de largura; em 1280: 558 de largura. Altura numa **base única** (`corte.fim − corte.topo` do `medicoes.json`): **360** → A 674 · A+outros 730 · B 643 · B+outros 730 · B com `prefs: null` 808 · C 749 · D 748 · D expandido 916; **1280** → A 599 · A+outros 656 · B 568 · B+outros 656 · B com `prefs: null` 711 · C 656 · D 654 · D expandido 783 — abaixo da dobra, alcançado por rolagem natural. (E/F/G/H/I são curtos: 94–246 px.)
+- **A (avisos ainda não pedidos, T=0):** um único controle — a linha `role="switch"` **desligada** (`aria-checked="false"`, 328×48 em 360 · 558×48 em 1280, `aria-describedby="conta-notif-estado"`); o clique/`Space`/`Enter` pede a permissão do navegador (`aria-busy` → B). **Não existe botão «Ativar notificações neste aparelho»** (FIX-PU1/REV24-09). Linha «Avisos desligados neste aparelho.»; tipos **desabilitados e desligados** (`aria-checked="false"` + polegar à esquerda — `REV29-01`) + nota T=0; nota de privacidade. `D-PU2-01`.
 - **A+outros (T>0 sem id local):** mesma linha desligada + tipos **habilitados** (prefs da conta) + C78 «todos».
 - **B / B+outros:** linha `role="switch"` ligada (`aria-checked="true"`, 48 de alvo, trilho 52×30); linha «Avisos ativos neste aparelho.». **B:** tipos ligados (o cartão salva `{true,true,true}`). **B+outros:** + C78 «outros».
-- **C (avisos liberados no navegador, sem assinatura):** linha desligada (`aria-checked="false"`); texto «Os avisos já estão liberados neste navegador. Ligue para voltar a receber.» (REV24-14); tipos habilitados (exemplo com prefs mistas: vez ligada, sessão desligada, convite ligado).
+- **B com `prefs: null` (`np-01-b-prefs-null.html`, PU-23 / `REV29-09`):** POST da assinatura ok, PUT `/prefs` falhou. Linha `role="switch"` **ligada** + «Avisos ativos neste aparelho.»; logo abaixo (antes de «O que você recebe») `.ms-alerta ms-alerta--auth ms-alerta--status push-alerta` **`role="alert"`** «Os avisos foram ativados, mas não consegui salvar o que você quer receber. Tente de novo.» + `[Tentar de novo]` (48, repete **só** o `PUT`); os 3 tipos saem **desabilitados e desligados** (`aria-checked="false"`, sem nota de T=0); nota de privacidade.
+- **C (avisos liberados no navegador, sem assinatura):** linha desligada (`aria-checked="false"`); texto «Os avisos já estão liberados neste navegador. Ligue para voltar a receber.» (REV24-14); tipos habilitados (exemplo com prefs mistas: vez ligada, sessão desligada, convite ligado); **C78 «todos»** quando `T > 0` sem id local — na amostra T=1: «Você recebe avisos em 1 aparelho.» + `[Desativar em todos os aparelhos]` (`REV29-02`).
 - **D (bloqueado):** linha `disabled` (fora do Tab) com `aria-describedby="conta-notif-estado"` apontando para a linha de bloqueio dentro do `.ms-alerta ms-alerta--aviso ms-alerta--auth` (**sem** `role` no estado estático F-04; `role="alert"` quando vem de negação F-01 3b) + [Como desbloquear] (C74, recolhido; `np-01-d-expandido.html` mostra aberto); tipos desabilitados e desligados; nota de privacidade.
 - **E / F / G:** só C76 (ver acima).
 - **H (carregando):** `<p class="ap-nota push-carregando" role="status" aria-busy="true">Carregando notificações</p>` + 2 linhas de `.ms-esqueleto` (`aria-hidden="true"`), dentro de `.push-mestre`.
@@ -180,9 +181,15 @@
   <button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-outros__btn" aria-label="Desativar avisos nos outros aparelhos">Desativar nos outros aparelhos</button>
 </div>
 
-<!-- T > 0 sem id local (keep:null) -->
+<!-- T > 0 sem id local (keep:null) — vale em A+outros, B+outros e C -->
 <div class="push-outros">
   <p class="ap-p push-outros__texto">Você recebe avisos em 2 aparelhos.</p>
+  <button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-outros__btn" aria-label="Desativar avisos em todos os aparelhos">Desativar em todos os aparelhos</button>
+</div>
+
+<!-- C, T=1 sem id local (REV29-02): singular -->
+<div class="push-outros">
+  <p class="ap-p push-outros__texto">Você recebe avisos em 1 aparelho.</p>
   <button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-outros__btn" aria-label="Desativar avisos em todos os aparelhos">Desativar em todos os aparelhos</button>
 </div>
 ```
@@ -198,11 +205,12 @@
 | C72 tipo | `button.push-tipo__btn[role=switch]` | 328×48 / 558×48 | `aria-checked`, `aria-describedby="conta-notif-{vez|sessao|convite}-d"` |
 | C73 primário | `button.ms-btn--primario.ms-btn--48` | 291×48 (360) / 129×48 (1280) | `aria-label="Ativar avisos neste aparelho"` |
 | C73 secundário | `button.ms-btn--terciario` | 291×44 / 90×44 | `aria-label="Agora, não — não perguntar de novo neste aparelho"` |
-| C74 | `button.ms-btn--secundario--48` / `terciario` | 200×48 · 254×48 · 254×44 (banner) | `aria-expanded`, `aria-controls`; painel `role=region aria-labelledby hidden` |
+| C74 | `button.ms-btn--secundario--48` / `terciario` | `[Como desbloquear]` 200×48 (bloco/faixa) · 291×48 (banner bloqueado 360) · 171×48 (banner 1280); `[Já desbloqueei, verificar]` 209×48 (bloco/banner 1280) · 254×48 (banner 360); `[Entendi]` 254×44 (banner 360) · 71×48 (banner 1280) · 71×44 (faixa) | `aria-expanded`, `aria-controls`; painel `role=region aria-labelledby hidden`; **no banner bloqueado `[Entendi]` fica dentro de `.push-desbloq__acoes`** |
 | C75 | `button.ms-btn--secundario` / `ms-btn--icone` | 90×44 · 44×44 | `role=status` na faixa; `aria-label="Fechar aviso"` no ×; `aria-label="Reativar avisos neste aparelho"` |
 | C77 feedback | `p.push-feedback#conta-notif-feedback` | — | `role=status aria-live=polite aria-atomic=true` (único do bloco; vazio em repouso; esvazia em ~8 s) |
 | C77 linha de estado | `p.push-este#conta-notif-estado` | — | **sem** `role`/`aria-live`; `id="conta-notif-estado"` (alvo do `aria-describedby` do interruptor) |
-| C78 | `button.ms-btn--secundario.ms-btn--48` | 328×48 (360) / 268×48 (1280) | `aria-label` conforme a copy |
+| C77 alerta PU-23 | `div.ms-alerta.push-alerta[role=alert]` | botão `[Tentar de novo]` 146×48 | `role="alert" aria-atomic="true"`; só em B com `prefs: null` |
+| C78 | `button.ms-btn--secundario.ms-btn--48` | 328×48 (360) / 268×48 («todos» em 1280) · 256×48 («outros» em 1280) | `aria-label` conforme a copy («em todos» / «nos outros») |
 | Link Política | `a` dentro de `.ap-note` | 118×44 | `min-height:44` pelo `auth.css` (`alvo-min`) |
 
-**Teclado [V] (ordem medida por Tab em 360, tema escuro):** NP-01 B → `Receber notificações neste aparelho` → `«É sua vez» no combate` → `Sessão marcada pelo mestre` → `Convite aceito` → `Política de Privacidade`. NP-01 A → `Receber notificações neste aparelho` → `Política de Privacidade` (os 3 tipos estão `disabled`). NP-01 D → `Como desbloquear` → `Política de Privacidade`. NP-02 → `Ativar avisos` → `Agora não`. NP-05 bloqueada → `Como desbloquear` → `Fechar aviso` → `Entendi`. Anel real: `outline: solid 2px`, offset 2 px, `:focus-visible = true` em todos os controles do pacote.
+**Teclado [V] (ordem medida por Tab em 360, tema escuro):** NP-01 B → `Receber notificações neste aparelho` → `«É sua vez» no combate` → `Sessão marcada pelo mestre` → `Convite aceito` → `Política de Privacidade`. NP-01 A → `Receber notificações neste aparelho` → `Política de Privacidade` (os 3 tipos estão `disabled`). NP-01 B com `prefs: null` → `Receber notificações neste aparelho` → `Tentar de novo` → `Política de Privacidade` (os 3 tipos estão `disabled`). NP-01 C → `Receber notificações neste aparelho` → 3 tipos → `Desativar avisos em todos os aparelhos` → `Política de Privacidade`. NP-01 D → `Como desbloquear` → `Política de Privacidade`. NP-02 → `Ativar avisos` → `Agora não`. NP-05 bloqueada → `Como desbloquear` → `Fechar aviso` → `Entendi`. Anel real: `outline: solid 2px`, offset 2 px, `:focus-visible = true` em todos os controles do pacote.

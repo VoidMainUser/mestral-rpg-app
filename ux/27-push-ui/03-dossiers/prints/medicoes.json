@@ -183,11 +183,6 @@
               },
               {
                 "tipo": "ui-desab",
-                "onde": "trilho ligado × fundo",
-                "razao": 1.2
-              },
-              {
-                "tipo": "ui-desab",
                 "onde": "trilho (borda) × fundo",
                 "razao": 3.88
               },
@@ -198,11 +193,6 @@
               },
               {
                 "tipo": "ui-desab",
-                "onde": "trilho ligado × fundo",
-                "razao": 1.2
-              },
-              {
-                "tipo": "ui-desab",
                 "onde": "trilho (borda) × fundo",
                 "razao": 3.88
               },
@@ -210,11 +200,6 @@
                 "tipo": "ui-desab",
                 "onde": "polegar × trilho",
                 "razao": 4.07
-              },
-              {
-                "tipo": "ui-desab",
-                "onde": "trilho ligado × fundo",
-                "razao": 1.2
               },
               {
                 "tipo": "foco",
@@ -250,14 +235,44 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "A",
+              "tipos": [
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                }
+              ]
+            },
             "menorTexto": 6.53,
             "menorUI": 3.88,
             "alvoMin": 44,
             "ariaOk": true,
             "foco": {
               "ordem": [
-                "Receber notificações neste aparelho",
-                "Política de Privacidade",
                 "Receber notificações neste aparelho",
                 "Política de Privacidade",
                 "Receber notificações neste aparelho",
@@ -452,11 +467,6 @@
               },
               {
                 "tipo": "ui-desab",
-                "onde": "trilho ligado × fundo",
-                "razao": 1.24
-              },
-              {
-                "tipo": "ui-desab",
                 "onde": "trilho (borda) × fundo",
                 "razao": 3.27
               },
@@ -467,11 +477,6 @@
               },
               {
                 "tipo": "ui-desab",
-                "onde": "trilho ligado × fundo",
-                "razao": 1.24
-              },
-              {
-                "tipo": "ui-desab",
                 "onde": "trilho (borda) × fundo",
                 "razao": 3.27
               },
@@ -479,11 +484,6 @@
                 "tipo": "ui-desab",
                 "onde": "polegar × trilho",
                 "razao": 3.35
-              },
-              {
-                "tipo": "ui-desab",
-                "onde": "trilho ligado × fundo",
-                "razao": 1.24
               },
               {
                 "tipo": "foco",
@@ -518,6 +518,38 @@
               "banner": false,
               "faixa": false,
               "info": false
+            },
+            "ariaVariante": {
+              "variante": "A",
+              "tipos": [
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                }
+              ]
             },
             "menorTexto": 5.64,
             "menorUI": 3.27,
@@ -709,11 +741,6 @@
               },
               {
                 "tipo": "ui-desab",
-                "onde": "trilho ligado × fundo",
-                "razao": 1.11
-              },
-              {
-                "tipo": "ui-desab",
                 "onde": "trilho (borda) × fundo",
                 "razao": 3.57
               },
@@ -724,11 +751,6 @@
               },
               {
                 "tipo": "ui-desab",
-                "onde": "trilho ligado × fundo",
-                "razao": 1.11
-              },
-              {
-                "tipo": "ui-desab",
                 "onde": "trilho (borda) × fundo",
                 "razao": 3.57
               },
@@ -736,11 +758,6 @@
                 "tipo": "ui-desab",
                 "onde": "polegar × trilho",
                 "razao": 4.07
-              },
-              {
-                "tipo": "ui-desab",
-                "onde": "trilho ligado × fundo",
-                "razao": 1.11
               },
               {
                 "tipo": "foco",
@@ -776,6 +793,38 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "A",
+              "tipos": [
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                }
+              ]
+            },
             "menorTexto": 6.02,
             "menorUI": 3.57,
             "alvoMin": 44,
@@ -786,8 +835,7 @@
                 "Política de Privacidade",
                 "Receber notificações neste aparelho",
                 "Política de Privacidade",
-                "Receber notificações neste aparelho",
-                "Política de Privacidade"
+                "Receber notificações neste aparelho"
               ],
               "primeiro": "Receber notificações neste aparelho",
               "outline": "solid 2px",
@@ -978,11 +1026,6 @@
               },
               {
                 "tipo": "ui-desab",
-                "onde": "trilho ligado × fundo",
-                "razao": 1.06
-              },
-              {
-                "tipo": "ui-desab",
                 "onde": "trilho (borda) × fundo",
                 "razao": 3.84
               },
@@ -993,11 +1036,6 @@
               },
               {
                 "tipo": "ui-desab",
-                "onde": "trilho ligado × fundo",
-                "razao": 1.06
-              },
-              {
-                "tipo": "ui-desab",
                 "onde": "trilho (borda) × fundo",
                 "razao": 3.84
               },
@@ -1005,11 +1043,6 @@
                 "tipo": "ui-desab",
                 "onde": "polegar × trilho",
                 "razao": 3.35
-              },
-              {
-                "tipo": "ui-desab",
-                "onde": "trilho ligado × fundo",
-                "razao": 1.06
               },
               {
                 "tipo": "foco",
@@ -1044,6 +1077,38 @@
               "banner": false,
               "faixa": false,
               "info": false
+            },
+            "ariaVariante": {
+              "variante": "A",
+              "tipos": [
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                }
+              ]
             },
             "menorTexto": 6.61,
             "menorUI": 3.84,
@@ -1321,6 +1386,38 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "A2",
+              "tipos": [
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                }
+              ]
+            },
             "menorTexto": 6.53,
             "menorUI": 3.88,
             "alvoMin": 44,
@@ -1610,6 +1707,38 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "A2",
+              "tipos": [
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                }
+              ]
+            },
             "menorTexto": 5.64,
             "menorUI": 3.27,
             "alvoMin": 44,
@@ -1880,6 +2009,38 @@
               "banner": false,
               "faixa": false,
               "info": false
+            },
+            "ariaVariante": {
+              "variante": "A2",
+              "tipos": [
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                }
+              ]
             },
             "menorTexto": 6.02,
             "menorUI": 3.57,
@@ -2170,6 +2331,38 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "A2",
+              "tipos": [
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                }
+              ]
+            },
             "menorTexto": 6.61,
             "menorUI": 3.84,
             "alvoMin": 44,
@@ -2428,6 +2621,38 @@
               "banner": false,
               "faixa": false,
               "info": false
+            },
+            "ariaVariante": {
+              "variante": "B",
+              "tipos": [
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                }
+              ]
             },
             "menorTexto": 6.53,
             "menorUI": 9.72,
@@ -2699,6 +2924,38 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "B",
+              "tipos": [
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                }
+              ]
+            },
             "menorTexto": 5.64,
             "menorUI": 5.11,
             "alvoMin": 44,
@@ -2952,6 +3209,38 @@
               "banner": false,
               "faixa": false,
               "info": false
+            },
+            "ariaVariante": {
+              "variante": "B",
+              "tipos": [
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                }
+              ]
             },
             "menorTexto": 6.02,
             "menorUI": 9.32,
@@ -3222,6 +3511,38 @@
               "banner": false,
               "faixa": false,
               "info": false
+            },
+            "ariaVariante": {
+              "variante": "B",
+              "tipos": [
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                }
+              ]
             },
             "menorTexto": 6.61,
             "menorUI": 5.99,
@@ -3504,6 +3825,38 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "B2",
+              "tipos": [
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                }
+              ]
+            },
             "menorTexto": 6.53,
             "menorUI": 9.72,
             "alvoMin": 44,
@@ -3798,6 +4151,38 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "B2",
+              "tipos": [
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                }
+              ]
+            },
             "menorTexto": 5.64,
             "menorUI": 5.11,
             "alvoMin": 44,
@@ -4073,6 +4458,38 @@
               "banner": false,
               "faixa": false,
               "info": false
+            },
+            "ariaVariante": {
+              "variante": "B2",
+              "tipos": [
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                }
+              ]
             },
             "menorTexto": 6.02,
             "menorUI": 9.32,
@@ -4368,6 +4785,38 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "B2",
+              "tipos": [
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                }
+              ]
+            },
             "menorTexto": 6.61,
             "menorUI": 5.99,
             "alvoMin": 44,
@@ -4377,6 +4826,1207 @@
               "fim": 664,
               "visivel": 664,
               "cortado": false
+            }
+          }
+        }
+      }
+    },
+    "np-01-b-prefs-null": {
+      "id": "NP-01 B (prefs: null)",
+      "views": {
+        "360x800": {
+          "escuro": {
+            "roots": 3,
+            "alvos": [
+              {
+                "alvo": "Receber notificações neste aparelho",
+                "w": 328,
+                "h": 48,
+                "cls": "push-switch"
+              },
+              {
+                "alvo": "Tentar de novo",
+                "w": 146,
+                "h": 48,
+                "cls": "ms-btn ms-btn--secundario ms-btn--48"
+              },
+              {
+                "alvo": "«É sua vez» no combate",
+                "w": 328,
+                "h": 48,
+                "cls": "push-tipo__btn"
+              },
+              {
+                "alvo": "Sessão marcada pelo mestre",
+                "w": 328,
+                "h": 48,
+                "cls": "push-tipo__btn"
+              },
+              {
+                "alvo": "Convite aceito",
+                "w": 328,
+                "h": 48,
+                "cls": "push-tipo__btn"
+              },
+              {
+                "alvo": "Política de Privacidade",
+                "w": 118,
+                "h": 44,
+                "cls": ""
+              }
+            ],
+            "contraste": [
+              {
+                "tipo": "texto",
+                "onde": "h2.conta-sec__titulo",
+                "txt": "Notificações",
+                "razao": 15.63,
+                "px": 17,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-p",
+                "txt": "Avisamos neste aparelho quando for sua vez n",
+                "razao": 9.6,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "span.push-switch__rotulo",
+                "txt": "Receber notificações neste aparelho",
+                "razao": 15.63,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-este",
+                "txt": "Avisos ativos neste aparelho.",
+                "razao": 9.6,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ms-alerta__texto",
+                "txt": "Os avisos foram ativados, mas não consegui s",
+                "razao": 14.03,
+                "px": 15,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "button.ms-btn",
+                "txt": "Tentar de novo",
+                "razao": 14.03,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "h3.push-tipos__titulo",
+                "txt": "O que você recebe",
+                "razao": 15.63,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-tipos__legenda",
+                "txt": "Vale para todos os aparelhos.",
+                "razao": 9.6,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "span.push-tipo__rotulo",
+                "txt": "«É sua vez» no combate",
+                "razao": 15.63,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-tipo__desc",
+                "txt": "Quando o turno chegar ao seu personagem, se ",
+                "razao": 9.6,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "span.push-tipo__rotulo",
+                "txt": "Sessão marcada pelo mestre",
+                "razao": 15.63,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-tipo__desc",
+                "txt": "Quando o mestre marcar ou mudar uma sessão d",
+                "razao": 9.6,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "span.push-tipo__rotulo",
+                "txt": "Convite aceito",
+                "razao": 15.63,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-tipo__desc",
+                "txt": "Quando alguém que você convidou entrar na me",
+                "razao": 9.6,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "Os avisos usam o serviço de notificações do ",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "a.",
+                "txt": "Política de Privacidade",
+                "razao": 7.95,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "ui",
+                "onde": "trilho (borda) × fundo",
+                "razao": 10.1
+              },
+              {
+                "tipo": "ui",
+                "onde": "polegar × trilho",
+                "razao": 9.72
+              },
+              {
+                "tipo": "ui",
+                "onde": "trilho ligado × fundo",
+                "razao": 10.1
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "trilho (borda) × fundo",
+                "razao": 3.88
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "polegar × trilho",
+                "razao": 4.07
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "trilho (borda) × fundo",
+                "razao": 3.88
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "polegar × trilho",
+                "razao": 4.07
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "trilho (borda) × fundo",
+                "razao": 3.88
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "polegar × trilho",
+                "razao": 4.07
+              },
+              {
+                "tipo": "foco",
+                "onde": "anel de foco × fundo",
+                "razao": 11.99
+              },
+              {
+                "tipo": "foco",
+                "onde": "anel de foco × fundo",
+                "razao": 11.99
+              },
+              {
+                "tipo": "foco",
+                "onde": "anel de foco × fundo",
+                "razao": 11.99
+              }
+            ],
+            "falhas": [],
+            "overflowDoc": 0,
+            "scrollers": [
+              {
+                "sel": ".ms-auth__principal",
+                "over": 0
+              }
+            ],
+            "aria": {
+              "switches": 4,
+              "status": 2,
+              "alert": 1,
+              "regions": 0,
+              "bloco": true,
+              "banner": false,
+              "faixa": false,
+              "info": false
+            },
+            "ariaVariante": {
+              "variante": "BN",
+              "tipos": [
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                }
+              ]
+            },
+            "menorTexto": 6.53,
+            "menorUI": 9.72,
+            "alvoMin": 44,
+            "ariaOk": true,
+            "foco": {
+              "ordem": [
+                "Receber notificações neste aparelho",
+                "Tentar de novo",
+                "Política de Privacidade",
+                "Receber notificações neste aparelho",
+                "Tentar de novo",
+                "Política de Privacidade"
+              ],
+              "primeiro": "Receber notificações neste aparelho",
+              "outline": "solid 2px",
+              "offset": "2px",
+              "fv": true
+            },
+            "corte": {
+              "topo": 8,
+              "fim": 816,
+              "visivel": 744,
+              "cortado": true
+            }
+          },
+          "claro": {
+            "roots": 3,
+            "alvos": [
+              {
+                "alvo": "Receber notificações neste aparelho",
+                "w": 328,
+                "h": 48,
+                "cls": "push-switch"
+              },
+              {
+                "alvo": "Tentar de novo",
+                "w": 146,
+                "h": 48,
+                "cls": "ms-btn ms-btn--secundario ms-btn--48"
+              },
+              {
+                "alvo": "«É sua vez» no combate",
+                "w": 328,
+                "h": 48,
+                "cls": "push-tipo__btn"
+              },
+              {
+                "alvo": "Sessão marcada pelo mestre",
+                "w": 328,
+                "h": 48,
+                "cls": "push-tipo__btn"
+              },
+              {
+                "alvo": "Convite aceito",
+                "w": 328,
+                "h": 48,
+                "cls": "push-tipo__btn"
+              },
+              {
+                "alvo": "Política de Privacidade",
+                "w": 118,
+                "h": 44,
+                "cls": ""
+              }
+            ],
+            "contraste": [
+              {
+                "tipo": "texto",
+                "onde": "h2.conta-sec__titulo",
+                "txt": "Notificações",
+                "razao": 13.78,
+                "px": 17,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-p",
+                "txt": "Avisamos neste aparelho quando for sua vez n",
+                "razao": 8.34,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "span.push-switch__rotulo",
+                "txt": "Receber notificações neste aparelho",
+                "razao": 13.78,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-este",
+                "txt": "Avisos ativos neste aparelho.",
+                "razao": 8.34,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ms-alerta__texto",
+                "txt": "Os avisos foram ativados, mas não consegui s",
+                "razao": 14.45,
+                "px": 15,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "button.ms-btn",
+                "txt": "Tentar de novo",
+                "razao": 14.45,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "h3.push-tipos__titulo",
+                "txt": "O que você recebe",
+                "razao": 13.78,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-tipos__legenda",
+                "txt": "Vale para todos os aparelhos.",
+                "razao": 8.34,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "span.push-tipo__rotulo",
+                "txt": "«É sua vez» no combate",
+                "razao": 13.78,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-tipo__desc",
+                "txt": "Quando o turno chegar ao seu personagem, se ",
+                "razao": 8.34,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "span.push-tipo__rotulo",
+                "txt": "Sessão marcada pelo mestre",
+                "razao": 13.78,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-tipo__desc",
+                "txt": "Quando o mestre marcar ou mudar uma sessão d",
+                "razao": 8.34,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "span.push-tipo__rotulo",
+                "txt": "Convite aceito",
+                "razao": 13.78,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-tipo__desc",
+                "txt": "Quando alguém que você convidou entrar na me",
+                "razao": 8.34,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "Os avisos usam o serviço de notificações do ",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "a.",
+                "txt": "Política de Privacidade",
+                "razao": 7.37,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "ui",
+                "onde": "trilho (borda) × fundo",
+                "razao": 5.11
+              },
+              {
+                "tipo": "ui",
+                "onde": "polegar × trilho",
+                "razao": 6.41
+              },
+              {
+                "tipo": "ui",
+                "onde": "trilho ligado × fundo",
+                "razao": 5.11
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "trilho (borda) × fundo",
+                "razao": 3.27
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "polegar × trilho",
+                "razao": 3.35
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "trilho (borda) × fundo",
+                "razao": 3.27
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "polegar × trilho",
+                "razao": 3.35
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "trilho (borda) × fundo",
+                "razao": 3.27
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "polegar × trilho",
+                "razao": 3.35
+              },
+              {
+                "tipo": "foco",
+                "onde": "anel de foco × fundo",
+                "razao": 5.22
+              },
+              {
+                "tipo": "foco",
+                "onde": "anel de foco × fundo",
+                "razao": 5.22
+              },
+              {
+                "tipo": "foco",
+                "onde": "anel de foco × fundo",
+                "razao": 5.22
+              }
+            ],
+            "falhas": [],
+            "overflowDoc": 0,
+            "scrollers": [
+              {
+                "sel": ".ms-auth__principal",
+                "over": 0
+              }
+            ],
+            "aria": {
+              "switches": 4,
+              "status": 2,
+              "alert": 1,
+              "regions": 0,
+              "bloco": true,
+              "banner": false,
+              "faixa": false,
+              "info": false
+            },
+            "ariaVariante": {
+              "variante": "BN",
+              "tipos": [
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                }
+              ]
+            },
+            "menorTexto": 5.64,
+            "menorUI": 5.11,
+            "alvoMin": 44,
+            "ariaOk": true,
+            "corte": {
+              "topo": 8,
+              "fim": 816,
+              "visivel": 744,
+              "cortado": true
+            }
+          }
+        },
+        "1280x720": {
+          "escuro": {
+            "roots": 3,
+            "alvos": [
+              {
+                "alvo": "Receber notificações neste aparelho",
+                "w": 558,
+                "h": 48,
+                "cls": "push-switch"
+              },
+              {
+                "alvo": "Tentar de novo",
+                "w": 146,
+                "h": 48,
+                "cls": "ms-btn ms-btn--secundario ms-btn--48"
+              },
+              {
+                "alvo": "«É sua vez» no combate",
+                "w": 558,
+                "h": 48,
+                "cls": "push-tipo__btn"
+              },
+              {
+                "alvo": "Sessão marcada pelo mestre",
+                "w": 558,
+                "h": 48,
+                "cls": "push-tipo__btn"
+              },
+              {
+                "alvo": "Convite aceito",
+                "w": 558,
+                "h": 48,
+                "cls": "push-tipo__btn"
+              },
+              {
+                "alvo": "Política de Privacidade",
+                "w": 118,
+                "h": 44,
+                "cls": ""
+              }
+            ],
+            "contraste": [
+              {
+                "tipo": "texto",
+                "onde": "h2.conta-sec__titulo",
+                "txt": "Notificações",
+                "razao": 14.41,
+                "px": 17,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-p",
+                "txt": "Avisamos neste aparelho quando for sua vez n",
+                "razao": 8.85,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "span.push-switch__rotulo",
+                "txt": "Receber notificações neste aparelho",
+                "razao": 14.41,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-este",
+                "txt": "Avisos ativos neste aparelho.",
+                "razao": 8.85,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ms-alerta__texto",
+                "txt": "Os avisos foram ativados, mas não consegui s",
+                "razao": 14.03,
+                "px": 15,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "button.ms-btn",
+                "txt": "Tentar de novo",
+                "razao": 14.03,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "h3.push-tipos__titulo",
+                "txt": "O que você recebe",
+                "razao": 14.41,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-tipos__legenda",
+                "txt": "Vale para todos os aparelhos.",
+                "razao": 8.85,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "span.push-tipo__rotulo",
+                "txt": "«É sua vez» no combate",
+                "razao": 14.41,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-tipo__desc",
+                "txt": "Quando o turno chegar ao seu personagem, se ",
+                "razao": 8.85,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "span.push-tipo__rotulo",
+                "txt": "Sessão marcada pelo mestre",
+                "razao": 14.41,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-tipo__desc",
+                "txt": "Quando o mestre marcar ou mudar uma sessão d",
+                "razao": 8.85,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "span.push-tipo__rotulo",
+                "txt": "Convite aceito",
+                "razao": 14.41,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-tipo__desc",
+                "txt": "Quando alguém que você convidou entrar na me",
+                "razao": 8.85,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "Os avisos usam o serviço de notificações do ",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "a.",
+                "txt": "Política de Privacidade",
+                "razao": 7.33,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "ui",
+                "onde": "trilho (borda) × fundo",
+                "razao": 9.32
+              },
+              {
+                "tipo": "ui",
+                "onde": "polegar × trilho",
+                "razao": 9.72
+              },
+              {
+                "tipo": "ui",
+                "onde": "trilho ligado × fundo",
+                "razao": 9.32
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "trilho (borda) × fundo",
+                "razao": 3.57
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "polegar × trilho",
+                "razao": 4.07
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "trilho (borda) × fundo",
+                "razao": 3.57
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "polegar × trilho",
+                "razao": 4.07
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "trilho (borda) × fundo",
+                "razao": 3.57
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "polegar × trilho",
+                "razao": 4.07
+              },
+              {
+                "tipo": "foco",
+                "onde": "anel de foco × fundo",
+                "razao": 11.05
+              },
+              {
+                "tipo": "foco",
+                "onde": "anel de foco × fundo",
+                "razao": 11.05
+              },
+              {
+                "tipo": "foco",
+                "onde": "anel de foco × fundo",
+                "razao": 11.05
+              }
+            ],
+            "falhas": [],
+            "overflowDoc": 0,
+            "scrollers": [
+              {
+                "sel": ".ms-auth__principal",
+                "over": 0
+              }
+            ],
+            "aria": {
+              "switches": 4,
+              "status": 2,
+              "alert": 1,
+              "regions": 0,
+              "bloco": true,
+              "banner": false,
+              "faixa": false,
+              "info": false
+            },
+            "ariaVariante": {
+              "variante": "BN",
+              "tipos": [
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                }
+              ]
+            },
+            "menorTexto": 6.02,
+            "menorUI": 9.32,
+            "alvoMin": 44,
+            "ariaOk": true,
+            "foco": {
+              "ordem": [
+                "Receber notificações neste aparelho",
+                "Tentar de novo",
+                "Política de Privacidade",
+                "Receber notificações neste aparelho",
+                "Tentar de novo",
+                "Política de Privacidade"
+              ],
+              "primeiro": "Receber notificações neste aparelho",
+              "outline": "solid 2px",
+              "offset": "2px",
+              "fv": true
+            },
+            "corte": {
+              "topo": 8,
+              "fim": 719,
+              "visivel": 664,
+              "cortado": true
+            }
+          },
+          "claro": {
+            "roots": 3,
+            "alvos": [
+              {
+                "alvo": "Receber notificações neste aparelho",
+                "w": 558,
+                "h": 48,
+                "cls": "push-switch"
+              },
+              {
+                "alvo": "Tentar de novo",
+                "w": 146,
+                "h": 48,
+                "cls": "ms-btn ms-btn--secundario ms-btn--48"
+              },
+              {
+                "alvo": "«É sua vez» no combate",
+                "w": 558,
+                "h": 48,
+                "cls": "push-tipo__btn"
+              },
+              {
+                "alvo": "Sessão marcada pelo mestre",
+                "w": 558,
+                "h": 48,
+                "cls": "push-tipo__btn"
+              },
+              {
+                "alvo": "Convite aceito",
+                "w": 558,
+                "h": 48,
+                "cls": "push-tipo__btn"
+              },
+              {
+                "alvo": "Política de Privacidade",
+                "w": 118,
+                "h": 44,
+                "cls": ""
+              }
+            ],
+            "contraste": [
+              {
+                "tipo": "texto",
+                "onde": "h2.conta-sec__titulo",
+                "txt": "Notificações",
+                "razao": 16.15,
+                "px": 17,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-p",
+                "txt": "Avisamos neste aparelho quando for sua vez n",
+                "razao": 9.77,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "span.push-switch__rotulo",
+                "txt": "Receber notificações neste aparelho",
+                "razao": 16.15,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-este",
+                "txt": "Avisos ativos neste aparelho.",
+                "razao": 9.77,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ms-alerta__texto",
+                "txt": "Os avisos foram ativados, mas não consegui s",
+                "razao": 14.45,
+                "px": 15,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "button.ms-btn",
+                "txt": "Tentar de novo",
+                "razao": 14.45,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "h3.push-tipos__titulo",
+                "txt": "O que você recebe",
+                "razao": 16.15,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-tipos__legenda",
+                "txt": "Vale para todos os aparelhos.",
+                "razao": 9.77,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "span.push-tipo__rotulo",
+                "txt": "«É sua vez» no combate",
+                "razao": 16.15,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-tipo__desc",
+                "txt": "Quando o turno chegar ao seu personagem, se ",
+                "razao": 9.77,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "span.push-tipo__rotulo",
+                "txt": "Sessão marcada pelo mestre",
+                "razao": 16.15,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-tipo__desc",
+                "txt": "Quando o mestre marcar ou mudar uma sessão d",
+                "razao": 9.77,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "span.push-tipo__rotulo",
+                "txt": "Convite aceito",
+                "razao": 16.15,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.push-tipo__desc",
+                "txt": "Quando alguém que você convidou entrar na me",
+                "razao": 9.77,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "Os avisos usam o serviço de notificações do ",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "a.",
+                "txt": "Política de Privacidade",
+                "razao": 8.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "ui",
+                "onde": "trilho (borda) × fundo",
+                "razao": 5.99
+              },
+              {
+                "tipo": "ui",
+                "onde": "polegar × trilho",
+                "razao": 6.41
+              },
+              {
+                "tipo": "ui",
+                "onde": "trilho ligado × fundo",
+                "razao": 5.99
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "trilho (borda) × fundo",
+                "razao": 3.84
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "polegar × trilho",
+                "razao": 3.35
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "trilho (borda) × fundo",
+                "razao": 3.84
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "polegar × trilho",
+                "razao": 3.35
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "trilho (borda) × fundo",
+                "razao": 3.84
+              },
+              {
+                "tipo": "ui-desab",
+                "onde": "polegar × trilho",
+                "razao": 3.35
+              },
+              {
+                "tipo": "foco",
+                "onde": "anel de foco × fundo",
+                "razao": 6.12
+              },
+              {
+                "tipo": "foco",
+                "onde": "anel de foco × fundo",
+                "razao": 6.12
+              },
+              {
+                "tipo": "foco",
+                "onde": "anel de foco × fundo",
+                "razao": 6.12
+              }
+            ],
+            "falhas": [],
+            "overflowDoc": 0,
+            "scrollers": [
+              {
+                "sel": ".ms-auth__principal",
+                "over": 0
+              }
+            ],
+            "aria": {
+              "switches": 4,
+              "status": 2,
+              "alert": 1,
+              "regions": 0,
+              "bloco": true,
+              "banner": false,
+              "faixa": false,
+              "info": false
+            },
+            "ariaVariante": {
+              "variante": "BN",
+              "tipos": [
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                }
+              ]
+            },
+            "menorTexto": 6.61,
+            "menorUI": 5.99,
+            "alvoMin": 44,
+            "ariaOk": true,
+            "corte": {
+              "topo": 8,
+              "fim": 719,
+              "visivel": 664,
+              "cortado": true
             }
           }
         }
@@ -4412,6 +6062,12 @@
                 "w": 328,
                 "h": 48,
                 "cls": "push-tipo__btn"
+              },
+              {
+                "alvo": "Desativar avisos em todos os aparelhos",
+                "w": 328,
+                "h": 48,
+                "cls": "ms-btn ms-btn--secundario ms-btn--48 push-outros__btn"
               },
               {
                 "alvo": "Política de Privacidade",
@@ -4516,6 +6172,22 @@
                 "razao": 9.6,
                 "px": 13,
                 "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-p",
+                "txt": "Você recebe avisos em 1 aparelho.",
+                "razao": 9.6,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "button.ms-btn",
+                "txt": "Desativar em todos os aparelhos",
+                "razao": 15.63,
+                "px": 15,
+                "peso": 600
               },
               {
                 "tipo": "texto",
@@ -4617,6 +6289,38 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "C",
+              "tipos": [
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                }
+              ]
+            },
             "menorTexto": 6.53,
             "menorUI": 3.88,
             "alvoMin": 44,
@@ -4627,11 +6331,13 @@
                 "«É sua vez» no combate",
                 "Sessão marcada pelo mestre",
                 "Convite aceito",
+                "Desativar avisos em todos os aparelhos",
                 "Política de Privacidade",
                 "Receber notificações neste aparelho",
                 "«É sua vez» no combate",
                 "Sessão marcada pelo mestre",
                 "Convite aceito",
+                "Desativar avisos em todos os aparelhos",
                 "Política de Privacidade"
               ],
               "primeiro": "Receber notificações neste aparelho",
@@ -4641,9 +6347,9 @@
             },
             "corte": {
               "topo": 8,
-              "fim": 670,
+              "fim": 757,
               "visivel": 744,
-              "cortado": false
+              "cortado": true
             }
           },
           "claro": {
@@ -4672,6 +6378,12 @@
                 "w": 328,
                 "h": 48,
                 "cls": "push-tipo__btn"
+              },
+              {
+                "alvo": "Desativar avisos em todos os aparelhos",
+                "w": 328,
+                "h": 48,
+                "cls": "ms-btn ms-btn--secundario ms-btn--48 push-outros__btn"
               },
               {
                 "alvo": "Política de Privacidade",
@@ -4776,6 +6488,22 @@
                 "razao": 8.34,
                 "px": 13,
                 "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-p",
+                "txt": "Você recebe avisos em 1 aparelho.",
+                "razao": 8.34,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "button.ms-btn",
+                "txt": "Desativar em todos os aparelhos",
+                "razao": 13.78,
+                "px": 15,
+                "peso": 600
               },
               {
                 "tipo": "texto",
@@ -4877,15 +6605,47 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "C",
+              "tipos": [
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                }
+              ]
+            },
             "menorTexto": 5.64,
             "menorUI": 3.27,
             "alvoMin": 44,
             "ariaOk": true,
             "corte": {
               "topo": 8,
-              "fim": 670,
+              "fim": 757,
               "visivel": 744,
-              "cortado": false
+              "cortado": true
             }
           }
         },
@@ -4916,6 +6676,12 @@
                 "w": 558,
                 "h": 48,
                 "cls": "push-tipo__btn"
+              },
+              {
+                "alvo": "Desativar avisos em todos os aparelhos",
+                "w": 268,
+                "h": 48,
+                "cls": "ms-btn ms-btn--secundario ms-btn--48 push-outros__btn"
               },
               {
                 "alvo": "Política de Privacidade",
@@ -5020,6 +6786,22 @@
                 "razao": 8.85,
                 "px": 13,
                 "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-p",
+                "txt": "Você recebe avisos em 1 aparelho.",
+                "razao": 8.85,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "button.ms-btn",
+                "txt": "Desativar em todos os aparelhos",
+                "razao": 14.41,
+                "px": 15,
+                "peso": 600
               },
               {
                 "tipo": "texto",
@@ -5121,6 +6903,38 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "C",
+              "tipos": [
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                }
+              ]
+            },
             "menorTexto": 6.02,
             "menorUI": 3.57,
             "alvoMin": 44,
@@ -5131,11 +6945,13 @@
                 "«É sua vez» no combate",
                 "Sessão marcada pelo mestre",
                 "Convite aceito",
+                "Desativar avisos em todos os aparelhos",
                 "Política de Privacidade",
                 "Receber notificações neste aparelho",
                 "«É sua vez» no combate",
                 "Sessão marcada pelo mestre",
                 "Convite aceito",
+                "Desativar avisos em todos os aparelhos",
                 "Política de Privacidade"
               ],
               "primeiro": "Receber notificações neste aparelho",
@@ -5145,7 +6961,7 @@
             },
             "corte": {
               "topo": 8,
-              "fim": 576,
+              "fim": 664,
               "visivel": 664,
               "cortado": false
             }
@@ -5176,6 +6992,12 @@
                 "w": 558,
                 "h": 48,
                 "cls": "push-tipo__btn"
+              },
+              {
+                "alvo": "Desativar avisos em todos os aparelhos",
+                "w": 268,
+                "h": 48,
+                "cls": "ms-btn ms-btn--secundario ms-btn--48 push-outros__btn"
               },
               {
                 "alvo": "Política de Privacidade",
@@ -5283,6 +7105,22 @@
               },
               {
                 "tipo": "texto",
+                "onde": "p.ap-p",
+                "txt": "Você recebe avisos em 1 aparelho.",
+                "razao": 9.77,
+                "px": 13,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "button.ms-btn",
+                "txt": "Desativar em todos os aparelhos",
+                "razao": 16.15,
+                "px": 15,
+                "peso": 600
+              },
+              {
+                "tipo": "texto",
                 "onde": "p.ap-note",
                 "txt": "Os avisos usam o serviço de notificações do ",
                 "razao": 6.61,
@@ -5381,13 +7219,45 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "C",
+              "tipos": [
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "true",
+                  "disabled": false,
+                  "polegar": {
+                    "centro": 37,
+                    "trilho": 52,
+                    "lado": "dir"
+                  }
+                }
+              ]
+            },
             "menorTexto": 6.61,
             "menorUI": 3.84,
             "alvoMin": 44,
             "ariaOk": true,
             "corte": {
               "topo": 8,
-              "fim": 576,
+              "fim": 664,
               "visivel": 664,
               "cortado": false
             }
@@ -5634,14 +7504,44 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "D",
+              "tipos": [
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                }
+              ]
+            },
             "menorTexto": 6.53,
             "menorUI": 11.99,
             "alvoMin": 44,
             "ariaOk": true,
             "foco": {
               "ordem": [
-                "Como desbloquear",
-                "Política de Privacidade",
                 "Como desbloquear",
                 "Política de Privacidade",
                 "Como desbloquear",
@@ -5893,6 +7793,38 @@
               "banner": false,
               "faixa": false,
               "info": false
+            },
+            "ariaVariante": {
+              "variante": "D",
+              "tipos": [
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                }
+              ]
             },
             "menorTexto": 5.64,
             "menorUI": 5.22,
@@ -6142,6 +8074,38 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "D",
+              "tipos": [
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                }
+              ]
+            },
             "menorTexto": 6.02,
             "menorUI": 11.05,
             "alvoMin": 44,
@@ -6152,8 +8116,7 @@
                 "Política de Privacidade",
                 "Como desbloquear",
                 "Política de Privacidade",
-                "Como desbloquear",
-                "Política de Privacidade"
+                "Como desbloquear"
               ],
               "primeiro": "Como desbloquear",
               "outline": "solid 2px",
@@ -6401,6 +8364,38 @@
               "banner": false,
               "faixa": false,
               "info": false
+            },
+            "ariaVariante": {
+              "variante": "D",
+              "tipos": [
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                }
+              ]
             },
             "menorTexto": 6.61,
             "menorUI": 6.12,
@@ -6677,6 +8672,38 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "D2",
+              "tipos": [
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                }
+              ]
+            },
             "menorTexto": 6.53,
             "menorUI": 11.99,
             "alvoMin": 44,
@@ -6688,8 +8715,7 @@
                 "Política de Privacidade",
                 "Como desbloquear",
                 "Já desbloqueei, verificar",
-                "Política de Privacidade",
-                "Como desbloquear"
+                "Política de Privacidade"
               ],
               "primeiro": "Como desbloquear",
               "outline": "solid 2px",
@@ -6959,6 +8985,38 @@
               "banner": false,
               "faixa": false,
               "info": false
+            },
+            "ariaVariante": {
+              "variante": "D2",
+              "tipos": [
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                }
+              ]
             },
             "menorTexto": 5.64,
             "menorUI": 5.22,
@@ -7230,15 +9288,44 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "D2",
+              "tipos": [
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                }
+              ]
+            },
             "menorTexto": 6.02,
             "menorUI": 11.05,
             "alvoMin": 44,
             "ariaOk": true,
             "foco": {
               "ordem": [
-                "Como desbloquear",
-                "Já desbloqueei, verificar",
-                "Política de Privacidade",
                 "Como desbloquear",
                 "Já desbloqueei, verificar",
                 "Política de Privacidade",
@@ -7515,6 +9602,38 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "D2",
+              "tipos": [
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                },
+                {
+                  "checked": "false",
+                  "disabled": true,
+                  "polegar": {
+                    "centro": 15,
+                    "trilho": 52,
+                    "lado": "esq"
+                  }
+                }
+              ]
+            },
             "menorTexto": 6.61,
             "menorUI": 6.12,
             "alvoMin": 44,
@@ -7582,6 +9701,10 @@
               "faixa": false,
               "info": true
             },
+            "ariaVariante": {
+              "variante": "E",
+              "tipos": []
+            },
             "menorTexto": 7.99,
             "menorUI": 9.98,
             "alvoMin": null,
@@ -7590,8 +9713,8 @@
               "ordem": []
             },
             "corte": {
-              "topo": 226,
-              "fim": 366,
+              "topo": 114,
+              "fim": 254,
               "visivel": 744,
               "cortado": false
             }
@@ -7645,13 +9768,17 @@
               "faixa": false,
               "info": true
             },
+            "ariaVariante": {
+              "variante": "E",
+              "tipos": []
+            },
             "menorTexto": 10.37,
             "menorUI": 5.22,
             "alvoMin": null,
             "ariaOk": true,
             "corte": {
-              "topo": 226,
-              "fim": 366,
+              "topo": 114,
+              "fim": 254,
               "visivel": 744,
               "cortado": false
             }
@@ -7707,6 +9834,10 @@
               "faixa": false,
               "info": true
             },
+            "ariaVariante": {
+              "variante": "E",
+              "tipos": []
+            },
             "menorTexto": 7.99,
             "menorUI": 9.98,
             "alvoMin": null,
@@ -7715,8 +9846,8 @@
               "ordem": []
             },
             "corte": {
-              "topo": 208,
-              "fim": 325,
+              "topo": 96,
+              "fim": 213,
               "visivel": 664,
               "cortado": false
             }
@@ -7770,13 +9901,17 @@
               "faixa": false,
               "info": true
             },
+            "ariaVariante": {
+              "variante": "E",
+              "tipos": []
+            },
             "menorTexto": 10.37,
             "menorUI": 6.12,
             "alvoMin": null,
             "ariaOk": true,
             "corte": {
-              "topo": 208,
-              "fim": 325,
+              "topo": 96,
+              "fim": 213,
               "visivel": 664,
               "cortado": false
             }
@@ -7837,6 +9972,10 @@
               "faixa": false,
               "info": true
             },
+            "ariaVariante": {
+              "variante": "E2",
+              "tipos": []
+            },
             "menorTexto": 7.99,
             "menorUI": 9.98,
             "alvoMin": null,
@@ -7845,8 +9984,8 @@
               "ordem": []
             },
             "corte": {
-              "topo": 248,
-              "fim": 365,
+              "topo": 136,
+              "fim": 253,
               "visivel": 744,
               "cortado": false
             }
@@ -7900,13 +10039,17 @@
               "faixa": false,
               "info": true
             },
+            "ariaVariante": {
+              "variante": "E2",
+              "tipos": []
+            },
             "menorTexto": 10.37,
             "menorUI": 5.22,
             "alvoMin": null,
             "ariaOk": true,
             "corte": {
-              "topo": 248,
-              "fim": 365,
+              "topo": 136,
+              "fim": 253,
               "visivel": 744,
               "cortado": false
             }
@@ -7962,6 +10105,10 @@
               "faixa": false,
               "info": true
             },
+            "ariaVariante": {
+              "variante": "E2",
+              "tipos": []
+            },
             "menorTexto": 7.99,
             "menorUI": 9.98,
             "alvoMin": null,
@@ -7970,8 +10117,8 @@
               "ordem": []
             },
             "corte": {
-              "topo": 230,
-              "fim": 324,
+              "topo": 118,
+              "fim": 212,
               "visivel": 664,
               "cortado": false
             }
@@ -8025,13 +10172,17 @@
               "faixa": false,
               "info": true
             },
+            "ariaVariante": {
+              "variante": "E2",
+              "tipos": []
+            },
             "menorTexto": 10.37,
             "menorUI": 6.12,
             "alvoMin": null,
             "ariaOk": true,
             "corte": {
-              "topo": 230,
-              "fim": 324,
+              "topo": 118,
+              "fim": 212,
               "visivel": 664,
               "cortado": false
             }
@@ -8100,6 +10251,10 @@
               "faixa": false,
               "info": true
             },
+            "ariaVariante": {
+              "variante": "F",
+              "tipos": []
+            },
             "menorTexto": 7.99,
             "menorUI": 9.98,
             "alvoMin": null,
@@ -8108,8 +10263,8 @@
               "ordem": []
             },
             "corte": {
-              "topo": 153,
-              "fim": 366,
+              "topo": 41,
+              "fim": 254,
               "visivel": 744,
               "cortado": false
             }
@@ -8171,13 +10326,17 @@
               "faixa": false,
               "info": true
             },
+            "ariaVariante": {
+              "variante": "F",
+              "tipos": []
+            },
             "menorTexto": 10.37,
             "menorUI": 5.22,
             "alvoMin": null,
             "ariaOk": true,
             "corte": {
-              "topo": 153,
-              "fim": 366,
+              "topo": 41,
+              "fim": 254,
               "visivel": 744,
               "cortado": false
             }
@@ -8241,6 +10400,10 @@
               "faixa": false,
               "info": true
             },
+            "ariaVariante": {
+              "variante": "F",
+              "tipos": []
+            },
             "menorTexto": 7.99,
             "menorUI": 9.98,
             "alvoMin": null,
@@ -8249,8 +10412,8 @@
               "ordem": []
             },
             "corte": {
-              "topo": 171,
-              "fim": 325,
+              "topo": 59,
+              "fim": 213,
               "visivel": 664,
               "cortado": false
             }
@@ -8312,13 +10475,17 @@
               "faixa": false,
               "info": true
             },
+            "ariaVariante": {
+              "variante": "F",
+              "tipos": []
+            },
             "menorTexto": 10.37,
             "menorUI": 6.12,
             "alvoMin": null,
             "ariaOk": true,
             "corte": {
-              "topo": 171,
-              "fim": 325,
+              "topo": 59,
+              "fim": 213,
               "visivel": 664,
               "cortado": false
             }
@@ -8379,6 +10546,10 @@
               "faixa": false,
               "info": true
             },
+            "ariaVariante": {
+              "variante": "G",
+              "tipos": []
+            },
             "menorTexto": 7.99,
             "menorUI": 9.98,
             "alvoMin": null,
@@ -8387,8 +10558,8 @@
               "ordem": []
             },
             "corte": {
-              "topo": 248,
-              "fim": 365,
+              "topo": 136,
+              "fim": 253,
               "visivel": 744,
               "cortado": false
             }
@@ -8442,13 +10613,17 @@
               "faixa": false,
               "info": true
             },
+            "ariaVariante": {
+              "variante": "G",
+              "tipos": []
+            },
             "menorTexto": 10.37,
             "menorUI": 5.22,
             "alvoMin": null,
             "ariaOk": true,
             "corte": {
-              "topo": 248,
-              "fim": 365,
+              "topo": 136,
+              "fim": 253,
               "visivel": 744,
               "cortado": false
             }
@@ -8504,6 +10679,10 @@
               "faixa": false,
               "info": true
             },
+            "ariaVariante": {
+              "variante": "G",
+              "tipos": []
+            },
             "menorTexto": 7.99,
             "menorUI": 9.98,
             "alvoMin": null,
@@ -8512,8 +10691,8 @@
               "ordem": []
             },
             "corte": {
-              "topo": 230,
-              "fim": 324,
+              "topo": 118,
+              "fim": 212,
               "visivel": 664,
               "cortado": false
             }
@@ -8567,13 +10746,17 @@
               "faixa": false,
               "info": true
             },
+            "ariaVariante": {
+              "variante": "G",
+              "tipos": []
+            },
             "menorTexto": 10.37,
             "menorUI": 6.12,
             "alvoMin": null,
             "ariaOk": true,
             "corte": {
-              "topo": 230,
-              "fim": 324,
+              "topo": 118,
+              "fim": 212,
               "visivel": 664,
               "cortado": false
             }
@@ -8642,6 +10825,10 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "H",
+              "tipos": []
+            },
             "menorTexto": 9.6,
             "menorUI": 11.99,
             "alvoMin": null,
@@ -8650,8 +10837,8 @@
               "ordem": []
             },
             "corte": {
-              "topo": 174,
-              "fim": 366,
+              "topo": 62,
+              "fim": 254,
               "visivel": 744,
               "cortado": false
             }
@@ -8713,13 +10900,17 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "H",
+              "tipos": []
+            },
             "menorTexto": 8.34,
             "menorUI": 5.22,
             "alvoMin": null,
             "ariaOk": true,
             "corte": {
-              "topo": 174,
-              "fim": 366,
+              "topo": 62,
+              "fim": 254,
               "visivel": 744,
               "cortado": false
             }
@@ -8783,6 +10974,10 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "H",
+              "tipos": []
+            },
             "menorTexto": 8.85,
             "menorUI": 11.05,
             "alvoMin": null,
@@ -8791,8 +10986,8 @@
               "ordem": []
             },
             "corte": {
-              "topo": 153,
-              "fim": 325,
+              "topo": 41,
+              "fim": 213,
               "visivel": 664,
               "cortado": false
             }
@@ -8854,13 +11049,17 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "H",
+              "tipos": []
+            },
             "menorTexto": 9.77,
             "menorUI": 6.12,
             "alvoMin": null,
             "ariaOk": true,
             "corte": {
-              "topo": 153,
-              "fim": 325,
+              "topo": 41,
+              "fim": 213,
               "visivel": 664,
               "cortado": false
             }
@@ -8947,6 +11146,10 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "I",
+              "tipos": []
+            },
             "menorTexto": 8.45,
             "menorUI": 11.99,
             "alvoMin": 48,
@@ -8963,8 +11166,8 @@
               "fv": true
             },
             "corte": {
-              "topo": 120,
-              "fim": 366,
+              "topo": 8,
+              "fim": 254,
               "visivel": 744,
               "cortado": false
             }
@@ -9044,13 +11247,17 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "I",
+              "tipos": []
+            },
             "menorTexto": 6.22,
             "menorUI": 5.22,
             "alvoMin": 48,
             "ariaOk": true,
             "corte": {
-              "topo": 120,
-              "fim": 366,
+              "topo": 8,
+              "fim": 254,
               "visivel": 744,
               "cortado": false
             }
@@ -9132,6 +11339,10 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "I",
+              "tipos": []
+            },
             "menorTexto": 8.45,
             "menorUI": 11.05,
             "alvoMin": 48,
@@ -9148,8 +11359,8 @@
               "fv": true
             },
             "corte": {
-              "topo": 99,
-              "fim": 325,
+              "topo": 8,
+              "fim": 234,
               "visivel": 664,
               "cortado": false
             }
@@ -9229,13 +11440,17 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "I",
+              "tipos": []
+            },
             "menorTexto": 6.22,
             "menorUI": 6.12,
             "alvoMin": 48,
             "ariaOk": true,
             "corte": {
-              "topo": 99,
-              "fim": 325,
+              "topo": 8,
+              "fim": 234,
               "visivel": 664,
               "cortado": false
             }
@@ -9322,6 +11537,10 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "I2",
+              "tipos": []
+            },
             "menorTexto": 8.45,
             "menorUI": 11.99,
             "alvoMin": 48,
@@ -9338,8 +11557,8 @@
               "fv": true
             },
             "corte": {
-              "topo": 120,
-              "fim": 366,
+              "topo": 8,
+              "fim": 254,
               "visivel": 744,
               "cortado": false
             }
@@ -9419,13 +11638,17 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "I2",
+              "tipos": []
+            },
             "menorTexto": 6.22,
             "menorUI": 5.22,
             "alvoMin": 48,
             "ariaOk": true,
             "corte": {
-              "topo": 120,
-              "fim": 366,
+              "topo": 8,
+              "fim": 254,
               "visivel": 744,
               "cortado": false
             }
@@ -9507,6 +11730,10 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "I2",
+              "tipos": []
+            },
             "menorTexto": 8.45,
             "menorUI": 11.05,
             "alvoMin": 48,
@@ -9523,8 +11750,8 @@
               "fv": true
             },
             "corte": {
-              "topo": 99,
-              "fim": 325,
+              "topo": 8,
+              "fim": 234,
               "visivel": 664,
               "cortado": false
             }
@@ -9604,13 +11831,17 @@
               "faixa": false,
               "info": false
             },
+            "ariaVariante": {
+              "variante": "I2",
+              "tipos": []
+            },
             "menorTexto": 6.22,
             "menorUI": 6.12,
             "alvoMin": 48,
             "ariaOk": true,
             "corte": {
-              "topo": 99,
-              "fim": 325,
+              "topo": 8,
+              "fim": 234,
               "visivel": 664,
               "cortado": false
             }
@@ -12945,8 +15176,18 @@
     "np-01-b-outros-360--claro.png",
     "np-01-b-outros-1280--escuro.png",
     "np-01-b-outros-1280--claro.png",
+    "np-01-b-prefs-null-360--escuro.png",
+    "np-01-b-prefs-null-360--escuro-rodape.png",
+    "np-01-b-prefs-null-360--claro.png",
+    "np-01-b-prefs-null-360--claro-rodape.png",
+    "np-01-b-prefs-null-1280--escuro.png",
+    "np-01-b-prefs-null-1280--escuro-rodape.png",
+    "np-01-b-prefs-null-1280--claro.png",
+    "np-01-b-prefs-null-1280--claro-rodape.png",
     "np-01-c-360--escuro.png",
+    "np-01-c-360--escuro-rodape.png",
     "np-01-c-360--claro.png",
+    "np-01-c-360--claro-rodape.png",
     "np-01-c-1280--escuro.png",
     "np-01-c-1280--claro.png",
     "np-01-d-360--escuro.png",
@@ -13193,6 +15434,12 @@
     }
   ],
   "observacoes": [
+    "NP-01 B (prefs: null) 360 escuro: bloco mais alto que a viewport (808px) → 2º print «-rodape»",
+    "NP-01 B (prefs: null) 360 claro: bloco mais alto que a viewport (808px) → 2º print «-rodape»",
+    "NP-01 B (prefs: null) 1280 escuro: bloco mais alto que a viewport (711px) → 2º print «-rodape»",
+    "NP-01 B (prefs: null) 1280 claro: bloco mais alto que a viewport (711px) → 2º print «-rodape»",
+    "NP-01 C 360 escuro: bloco mais alto que a viewport (749px) → 2º print «-rodape»",
+    "NP-01 C 360 claro: bloco mais alto que a viewport (749px) → 2º print «-rodape»",
     "NP-01 D 360 escuro: bloco mais alto que a viewport (748px) → 2º print «-rodape»",
     "NP-01 D 360 claro: bloco mais alto que a viewport (748px) → 2º print «-rodape»",
     "NP-01 D expandido 360 escuro: bloco mais alto que a viewport (916px) → 2º print «-rodape»",
@@ -13231,8 +15478,8 @@
     "ok": true
   },
   "resumo": {
-    "quadros": 86,
-    "prints": 92,
+    "quadros": 90,
+    "prints": 102,
     "textos_falhas": 0,
     "ui_falhas": 0,
     "alvos_abaixo": 0,
