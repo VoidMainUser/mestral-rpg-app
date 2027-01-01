@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { iniciarGoogle } from '../auth/gsi.js'
 import { get, post, del, mensagemErro } from '../api.js'
 import { Notificacoes } from '../components/Notificacoes.jsx'
+import { SecaoSessoes } from '../components/sessoes.jsx'
 import { lerFila, contarFila } from '../outbox.js'
 import { navegar } from '../router.js'
 
@@ -110,6 +111,8 @@ export function Conta() {
       </section>
 
       <Notificacoes />
+
+      <SecaoSessoes />
 
       <section className="conta-sec">
         <h2 className="conta-sec__titulo">Sair</h2>

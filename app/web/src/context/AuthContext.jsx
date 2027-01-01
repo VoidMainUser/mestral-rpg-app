@@ -179,6 +179,36 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('mestral:nao-autorizado', on401)
   }, [limparLocal])
 
+  /* SES-29 / AC-372: ao voltar para a aba (`visibilitychange` → visível) ou foco da
+     janela, com usuário logado, revalida a sessão com `GET /api/auth/me`
+     (`noAuthRedirect: true`) no máximo 1× a cada 30 s. 401 → fluxo global (`on401`);
+     200 → nada visível muda. Sem `setInterval`; aba oculta não dispara. */
+  useEffect(() => {
+    let ultimo = 0
+    const revalidar = () => {
+      try {
+        if (!ref.current.user) return
+        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+        if (!navOnline()) return
+        const agora = Date.now()
+        if (agora - ultimo < 30_000) return
+        ultimo = agora
+        get('/api/auth/me', { noAuthRedirect: true }).catch((err) => {
+          if (err && err.status === 401) {
+            try { window.dispatchEvent(new CustomEvent('mestral:nao-autorizado')) } catch { /* ignora */ }
+          }
+        })
+      } catch { /* revalidação é best-effort */ }
+    }
+    const onVisivel = () => { if (typeof document !== 'undefined' && document.visibilityState === 'visible') revalidar() }
+    document.addEventListener('visibilitychange', onVisivel)
+    window.addEventListener('focus', revalidar)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisivel)
+      window.removeEventListener('focus', revalidar)
+    }
+  }, [])
+
   const definirCampanhas = useCallback((campanhas) => {
     const atual = ref.current
     guardarSessaoLocal({ setupRequired: atual.setupRequired, user: atual.user, campanhas })

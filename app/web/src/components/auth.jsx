@@ -53,7 +53,7 @@ export function AuthShell({ kicker, titulo, apoio, children, rodape = true, larg
   )
 }
 
-export function AlertaAuth({ tipo = 'erro', titulo, texto, children, foco = true, tom, icone, role }) {
+export function AlertaAuth({ tipo = 'erro', titulo, texto, children, foco = true, tom, icone, role, className }) {
   const ref = useRef(null)
   const chave = String(titulo || '') + '|' + String(texto || '')
   useEffect(() => {
@@ -67,7 +67,7 @@ export function AlertaAuth({ tipo = 'erro', titulo, texto, children, foco = true
   return (
     <div
       ref={ref}
-      className={'ms-alerta ms-alerta--auth' + (variante ? ' ms-alerta--' + variante : '') + ' ms-alerta--status'}
+      className={'ms-alerta ms-alerta--auth' + (variante ? ' ms-alerta--' + variante : '') + ' ms-alerta--status' + (className ? ' ' + className : '')}
       role={r}
       aria-atomic="true"
       tabIndex={r === 'alert' ? -1 : undefined}
