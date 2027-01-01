@@ -75,5 +75,15 @@ O R20f **confirmou o contrato de estado** do REV33-01 no protótipo (medido por 
 
 ## 5 · Publicação (GitHub Pages)
 
-<!-- PAGES -->
+- **Commit 1:** `96f08aa` — `fix(ux): delta css do push no prototipo (REV33-01)` — **2 arquivos, +309/−0**: `ux\07-prototipo\index.html` (+230 linhas, só o bloco CSS antes de `</style>`) e esta evidência (+79). Commit **por pathspec** (o índice do working tree compartilhado tem `app\web` do PU5/SES5 e `app\e2e` de outros cards, fora deste commit).
+- **Push:** `git push origin main` — `74ecb0f..96f08aa`, **fast-forward**, ahead/behind **0**. (O push levou junto os 2 commits locais de revisão que já estavam em `main` — `5238f73` revisão do SES5 e `0999f5c` re-review do FIX-PT-F — nenhum deles toca `ux\07`.)
+- **Conferido (sessão nova, `urllib` + sha256 contra `git show HEAD:<path>`):** a 1.ª consulta ainda pegou o build antigo (`07` = 820 853 B, `861ffc83a653`, e a evidência 404); ~10 s depois o deploy publicou e os dois arquivos ficaram 200 + sha256 == HEAD:
+
+| URL (base `https://voidmainuser.github.io/mestral-rpg-app/`) | HTTP | Bytes | sha256 (12) | == HEAD |
+|---|---|---|---|---|
+| `/ux/07-prototipo/index.html` | 200 | 835 190 | `cd545e916d89` | ✓ |
+| `/evidencia/pos-fase-b/fixpu3b-r20f.md` | 200 | 9 999 | `a097876e68ea` | ✓ (versão do commit `96f08aa`; a seção 5 entra no commit seguinte) |
+
+- **Commit 2 (`docs(ux): evidencia do FIX-PU3b (commit e Pages)`):** só esta evidência (a seção 5). Push ff; reconferido: `/ux/07-prototipo/index.html` continua **200 + `cd545e916d89` == HEAD** e `/evidencia/pos-fase-b/fixpu3b-r20f.md` volta **200 + sha256 == HEAD** (o hash novo é o do próprio commit 2, registrado no comentário do card).
+
 
