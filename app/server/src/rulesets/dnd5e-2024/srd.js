@@ -76,7 +76,7 @@ export const CONDITIONS = [
   {
     id: 'paralyzed',
     label: 'Paralisado',
-    summary: 'Está incapacitado, falha em salvaguardas de Força e Destreza e ataques contra ela têm vantagem.',
+    summary: 'Está incapacitado, falha em testes de resistência de Força e Destreza e ataques contra ela têm vantagem.',
   },
   {
     id: 'petrified',
@@ -96,17 +96,17 @@ export const CONDITIONS = [
   {
     id: 'restrained',
     label: 'Impedido',
-    summary: 'Tem deslocamento 0, desvantagem em ataques e salvaguardas de Destreza e ataques contra ela têm vantagem.',
+    summary: 'Tem deslocamento 0, desvantagem em ataques e testes de resistência de Destreza e ataques contra ela têm vantagem.',
   },
   {
     id: 'stunned',
     label: 'Atordoado',
-    summary: 'Está incapacitado, falha em salvaguardas de Força e Destreza e ataques contra ela têm vantagem.',
+    summary: 'Está incapacitado, falha em testes de resistência de Força e Destreza e ataques contra ela têm vantagem.',
   },
   {
     id: 'unconscious',
     label: 'Inconsciente',
-    summary: 'Está incapacitado, cai no chão e falha em salvaguardas de Força e Destreza.',
+    summary: 'Está incapacitado, cai no chão e falha em testes de resistência de Força e Destreza.',
   },
 ]
 
@@ -148,7 +148,7 @@ export const MASTERIES = [
   {
     id: 'topple',
     label: 'Topple',
-    summary: 'A criatura atingida deve passar em salvaguarda de Constituição ou cai no chão.',
+    summary: 'A criatura atingida deve passar em teste de resistência de Constituição ou cai no chão.',
   },
   {
     id: 'vex',

@@ -10,7 +10,7 @@
     "numeros": "Dados e números idênticos ao EN (2d6, 1d8 + 2, 8d6, DC 15 → «CD 15»). Distâncias em pés sem conversão (30 feet → «30 pés»).",
     "fonteDaTraducao": "Traduzir sempre do inglês do SRD 5.2.1. Proibido copiar a tradução oficial da Wizards/D&D Beyond ou traduções de terceiros.",
     "textoDoUsuario": "Nenhum texto do usuário (fichas, NPCs, notas) é tocado.",
-    "consistencia": "Os termos em PT já usados na ficha e nas regras (server/src/rulesets/dnd5e-2024/srd.js — 15 condições, CA/PV/Iniciativa/CD) são a referência: o glossário parte deles, não inventa sinônimos. Decisão nova = entrada nova aqui, no mesmo commit."
+    "consistencia": "Os termos em PT já usados na ficha e nas regras (server/src/rulesets/dnd5e-2024/srd.js — 15 condições, CA/PV/Iniciativa/CD) são a referência: o glossário parte deles, não inventa sinônimos. Decisão nova = entrada nova aqui, no mesmo commit. Em 31/12/2026 (FIX-PT-A) os resumos do ruleset foram alinhados ao glossário («salvaguardas» → «teste de resistência», sem exceções) e a condição `exhaustion` passou a usar «Exausto» no catálogo, igual à ficha (srd.js:53) e à busca; «exaustão» permanece como substantivo dos níveis de exaustão."
   },
   "termos": [
     { "en": "saving throw", "pt": "teste de resistência", "ocorrenciasSnapshot": 910 },
@@ -27,6 +27,7 @@
     { "en": "reaction", "pt": "reação", "ocorrenciasSnapshot": 51 },
     { "en": "cantrip", "pt": "truque", "ocorrenciasSnapshot": 96 },
     { "en": "condition", "pt": "condição", "ocorrenciasSnapshot": 1272 },
+    { "en": "exhaustion", "pt": "exausto", "ocorrenciasSnapshot": 67, "nota": "Nome da condição = «Exausto» no catálogo e na ficha (srd.js:53); «exaustão» fica como substantivo dos níveis de exaustão e alias de busca (catalog-aliases.js)." },
     { "en": "condition immunity", "pt": "imunidade a condição", "ocorrenciasSnapshot": null },
     { "en": "ability score (Strength, Dexterity, …)", "pt": "valor de atributo (Força, Destreza, …)", "ocorrenciasSnapshot": null },
     { "en": "skill (Stealth, Perception, …)", "pt": "perícia (Furtividade, Percepção, …)", "ocorrenciasSnapshot": null },

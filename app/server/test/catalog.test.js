@@ -49,6 +49,15 @@ describe('catalogo SRD 5.2.1 — loader/busca/licenca', () => {
     expect(license.edition).toContain('SRD 5.2.1')
     expect(license.licenseUrl).toContain('creativecommons.org/licenses/by/4.0')
   })
+
+  it('modifications declara a traducao parcial PT-BR (CC BY 4.0) e nao nega alteracao', () => {
+    const license = buildCatalogLicense(getCatalogManifest())
+    expect(license.modifications).toMatch(/parcialmente traduzidas/i)
+    expect(license.modifications).toMatch(/portugu[eê]s brasileiro/i)
+    expect(license.modifications).toMatch(/snapshot original .* intacto/i)
+    expect(license.modifications).toMatch(/campos mec[aâ]nicos permanecem em ingl[eê]s/i)
+    expect(license.modifications).not.toMatch(/nenhum texto do SRD foi traduzido/i)
+  })
 })
 
 describe('catalogo — rotas', () => {

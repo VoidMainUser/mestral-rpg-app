@@ -16,6 +16,7 @@
     "build": "node scripts/build.mjs",
     "start": "node server/src/server.js",
     "test": "npm test --workspaces --if-present",
+    "lint:i18n": "npm run lint:i18n -w server",
     "smoke": "node scripts/smoke.mjs",
     "backup": "node scripts/backup.mjs",
     "restore": "node scripts/restore.mjs"

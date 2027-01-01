@@ -6,7 +6,7 @@ export const SRD_LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/'
 export const SRD_LICENSE_LEGAL_URL = 'https://creativecommons.org/licenses/by/4.0/legalcode'
 
 export const SRD_MODIFICATIONS =
-  'O texto do SRD 5.2.1 é mantido em inglês; a interface, os rótulos e os resumos de metadados estão em português brasileiro (PT-BR). O conteúdo foi convertido em snapshot JSON versionado e normalizado para consulta; nenhum texto do SRD foi traduzido ou alterado.'
+  'O conteúdo do SRD 5.2.1 foi convertido em snapshot JSON versionado e normalizado para consulta. As descrições foram parcialmente traduzidas e adaptadas para português brasileiro (PT-BR) a partir do texto em inglês do SRD 5.2.1, como tradução de apoio; os nomes canônicos e os campos mecânicos permanecem em inglês, e a interface, os rótulos e os resumos de metadados estão em PT-BR. O snapshot original é mantido intacto ao lado do overlay de tradução; onde ainda não há tradução, o texto aparece somente em inglês.'
 
 export function buildCatalogLicense(manifest) {
   return {

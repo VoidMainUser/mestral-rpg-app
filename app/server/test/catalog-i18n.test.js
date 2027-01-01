@@ -116,30 +116,34 @@ const SAMPLE_OVERLAY = overlayDocument({
   },
 })
 
-describe('PT-1 — dados reais do repositório (fase 0: sem conteúdo traduzido)', () => {
-  it('overlay real valida, tem 0 entradas e o snapshot segue intocado (hash 20cab21f…)', () => {
+describe('PT-1 — dados reais do repositório (overlay real: 15 condições traduzidas)', () => {
+  it('overlay real valida, tem 15 entradas e o snapshot segue intocado (hash 20cab21f…)', () => {
     clearCatalogCache()
     expect(SNAPSHOT_SHA256.startsWith('20cab21f')).toBe(true)
     const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'))
     expect(manifest.snapshot.sha256).toBe(SNAPSHOT_SHA256)
     expect(manifest.snapshot.bytes).toBe(readFileSync(SNAPSHOT_PATH).length)
 
+    const overlayFile = join(PT_DIR, 'catalog.pt-BR.json')
+    const overlayBytes = readFileSync(overlayFile)
+    const overlayJson = JSON.parse(overlayBytes.toString('utf8'))
+    const REAL_ENTRIES = Object.keys(overlayJson.entries).length
+    expect(REAL_ENTRIES).toBe(15)
+
     const loaded = loadCatalog({ catalogDir: REAL_CATALOG_DIR })
     expect(loaded.overlay.status).toBe('loaded')
-    expect(loaded.overlay.entries.size).toBe(0)
+    expect(loaded.overlay.entries.size).toBe(REAL_ENTRIES)
     expect(catalogOverlayInfo({ catalogDir: REAL_CATALOG_DIR })).toEqual({
       locale: 'pt-BR',
       status: 'loaded',
       code: null,
-      entries: 0,
+      entries: REAL_ENTRIES,
     })
 
-    const overlayFile = join(PT_DIR, 'catalog.pt-BR.json')
-    const overlayBytes = readFileSync(overlayFile)
     const overlayManifest = JSON.parse(readFileSync(join(PT_DIR, 'manifest.pt-BR.json'), 'utf8'))
     expect(overlayManifest.sha256).toBe(sha256Hex(overlayBytes))
     expect(overlayManifest.bytes).toBe(overlayBytes.length)
-    expect(overlayManifest.entries).toBe(0)
+    expect(overlayManifest.entries).toBe(REAL_ENTRIES)
     expect(overlayManifest.sourceSnapshotSha256).toBe(SNAPSHOT_SHA256)
 
     // Leitura estrita (o que o script/CI usa) passa.
@@ -149,7 +153,7 @@ describe('PT-1 — dados reais do repositório (fase 0: sem conteúdo traduzido)
       snapshotSha256: SNAPSHOT_SHA256,
     })
     expect(strict.status).toBe('loaded')
-    expect(strict.entries.size).toBe(0)
+    expect(strict.entries.size).toBe(REAL_ENTRIES)
   })
 
   it('glossário fixo e lista canônica EN estão versionados e coerentes com a proposta', () => {
@@ -177,9 +181,11 @@ describe('PT-1 — dados reais do repositório (fase 0: sem conteúdo traduzido)
     const fireball = getCatalogEntry('spells', 'fireball')
     expect(fireball.name).toBe('Fireball')
     expect(Object.hasOwn(fireball, 'i18n')).toBe(false)
+    expect(fireball.description).toBe(rawRecord('spells', 'fireball').description)
     const prone = getCatalogEntry('conditions', 'prone')
     expect(prone.name).toBe('Prone')
-    expect(Object.hasOwn(prone, 'i18n')).toBe(false)
+    expect(prone.i18n).toMatchObject({ locale: 'pt-BR', nomePt: 'Caído' })
+    expect(prone.description).toBe(rawRecord('conditions', 'prone').description)
 
     const byName = searchCatalog({ q: 'fireball', type: 'spells', limit: 5 })
     expect(byName.results[0]).toMatchObject({ index: 'fireball', name: 'Fireball', nomePt: null })
@@ -187,6 +193,8 @@ describe('PT-1 — dados reais do repositório (fase 0: sem conteúdo traduzido)
     expect(byAlias.results.some((item) => item.index === 'fireball')).toBe(true)
     const byConditionAlias = searchCatalog({ q: 'caido', type: 'conditions', limit: 5 })
     expect(byConditionAlias.results.some((item) => item.index === 'prone')).toBe(true)
+    const proneByNamePt = searchCatalog({ q: 'prone', type: 'conditions', limit: 5 })
+    expect(proneByNamePt.results[0]).toMatchObject({ index: 'prone', name: 'Prone', nomePt: 'Caído' })
   })
 })
 
@@ -695,6 +703,8 @@ describe('PT-1 — rotas /api/catalog (aditivas, 200 com EN, nunca 503 por overl
     const license = await ctx.app.inject({ method: 'GET', url: '/api/catalog/license' })
     expect(license.statusCode).toBe(200)
     expect(license.json().license).toBe('CC BY 4.0')
+    expect(license.json().modifications).toMatch(/parcialmente traduzidas/i)
+    expect(license.json().modifications).not.toMatch(/nenhum texto do SRD foi traduzido/i)
   })
 
   it('overlay inválido (id inexistente): rotas seguem 200 em EN (nunca 503)', async () => {

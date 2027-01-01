@@ -60,6 +60,13 @@ jobs:
         working-directory: app
         run: npm test -w server
 
+      # FIX-PT-A (REV15-03): lint de invariantes do overlay pt-BR (proposta §6.3)
+      # — dados/números do EN ⊆ PT, nomes canônicos EN preservados, termos
+      # proibidos ausentes, sem placeholder; é o portão das fases 2–5.
+      - name: Lint de invariantes i18n (EN×PT)
+        working-directory: app
+        run: npm run lint:i18n -w server
+
   test-web:
     runs-on: ubuntu-latest
     timeout-minutes: 15

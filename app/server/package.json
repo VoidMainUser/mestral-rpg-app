@@ -11,7 +11,9 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "lint:i18n": "node scripts/i18n-lint.mjs",
+    "catalog:check": "node scripts/catalog-ptbr.mjs"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.6",

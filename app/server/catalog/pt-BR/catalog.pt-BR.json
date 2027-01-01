@@ -10,15 +10,15 @@
     },
     "conditions/charmed": {
       "nomePt": "Enfeitiçado",
-      "descricaoPt": "Enquanto você está com a condição Enfeitiçado, você sofre os seguintes efeitos.\n**Não pode ferir quem enfeitiçou.** Você não pode atacar quem o enfeitiçou nem atingi-lo com habilidades ou efeitos mágicos que causem dano.\n**Vantagem social.** Quem o enfeitiçou tem vantagem em testes de habilidade para interagir socialmente com você."
+      "descricaoPt": "Enquanto você está com a condição Enfeitiçado, você sofre os seguintes efeitos.\n**Não pode ferir quem enfeitiçou.** Você não pode atacar quem o enfeitiçou nem torná-lo alvo de habilidades ou efeitos mágicos que causem dano.\n**Vantagem social.** Quem o enfeitiçou tem vantagem em testes de habilidade para interagir socialmente com você."
     },
     "conditions/deafened": {
       "nomePt": "Surdo",
       "descricaoPt": "Enquanto você está com a condição Surdo, você sofre o seguinte efeito.\n**Não pode ouvir.** Você não ouve e falha automaticamente em qualquer teste de habilidade que exija audição."
     },
     "conditions/exhaustion": {
-      "nomePt": "Exaustão",
-      "descricaoPt": "Enquanto você está com a condição Exaustão, você sofre os seguintes efeitos.\n**Níveis de exaustão.** Esta condição é cumulativa. Cada vez que você a recebe, você ganha 1 nível de exaustão. Você morre se o seu nível de exaustão for 6.\n**Testes de d20 afetados.** Quando você faz um teste de d20, a rolagem é reduzida em 2 vezes o seu nível de exaustão.\n**Deslocamento reduzido.** Seu deslocamento é reduzido em um número de pés igual a 5 vezes o seu nível de exaustão.\n**Remoção de níveis de exaustão.** Terminar um descanso longo remove 1 dos seus níveis de exaustão. Quando o seu nível de exaustão chega a 0, a condição termina."
+      "nomePt": "Exausto",
+      "descricaoPt": "Enquanto você está com a condição Exausto, você sofre os seguintes efeitos.\n**Níveis de exaustão.** Esta condição é cumulativa. Cada vez que você a recebe, você ganha 1 nível de exaustão. Você morre se o seu nível de exaustão for 6.\n**Testes de d20 afetados.** Quando você faz um teste de d20, a rolagem é reduzida em 2 vezes o seu nível de exaustão.\n**Deslocamento reduzido.** Seu deslocamento é reduzido em um número de pés igual a 5 vezes o seu nível de exaustão.\n**Remoção de níveis de exaustão.** Terminar um descanso longo remove 1 dos seus níveis de exaustão. Quando o seu nível de exaustão chega a 0, a condição termina."
     },
     "conditions/frightened": {
       "nomePt": "Amedrontado",
@@ -26,7 +26,7 @@
     },
     "conditions/grappled": {
       "nomePt": "Agarrado",
-      "descricaoPt": "Enquanto você está com a condição Agarrado, você sofre os seguintes efeitos.\n**Deslocamento 0.** Seu deslocamento é 0 e não pode aumentar.\n**Ataques afetados.** Você tem desvantagem em jogadas de ataque contra qualquer alvo que não seja quem o agarrou.\n**Pode ser movido.** Quem o agarrou pode arrastá-lo ou carregá-lo quando se move, mas cada pé de movimento custa 1 pé extra, a menos que você seja Minúsculo ou pelo menos duas categorias menor."
+      "descricaoPt": "Enquanto você está com a condição Agarrado, você sofre os seguintes efeitos.\n**Deslocamento 0.** Seu deslocamento é 0 e não pode aumentar.\n**Ataques afetados.** Você tem desvantagem em jogadas de ataque contra qualquer alvo que não seja quem o agarrou.\n**Pode ser movido.** Quem o agarrou pode arrastá-lo ou carregá-lo quando se move, mas cada pé de movimento custa 1 pé extra, a menos que você seja Minúsculo ou pelo menos duas categorias menores."
     },
     "conditions/incapacitated": {
       "nomePt": "Incapacitado",
