@@ -67,7 +67,8 @@
 - **Contagens (grep em `ux/29-sessions-ui`):** TX-03c nas **16/16** amostras (1× cada) e 2× no `_estados`; `"disabled"` fora de `aria-disabled` → só proibições/DS; `destruivo` = **0**; `c7b4c21|em curso|AC-310|D-SES2-01…14` = **0**; `157 ?px|122 ?px|140 ?px|116 ?px` = **0** nos docs/catálogo; `458|369|594 px|449 px|1000 px|692 px|794|556 px` = **0**; `ses-vivo` = **0**; `alvos-medidos` = **0**.
 - **Tabela `04` × `medicoes.json`:** as 64 linhas (amostra × viewport × tema) conferem com o JSON (0 divergências) — 10 linhas re-medidas (A e D, que agora têm TX-03/TX-03c em `--cor-texto-3`).
 - **Tokens do delta:** `grep -E '#[0-9a-fA-F]{3,8}' ux/29-sessions-ui/css/extensoes-sessoes.css` → **0** (só `var(--*)`).
-- **Git:** commit `docs(ui): ajustes da revisao R22 (SES2 sessoes UI)` + push ff; GitHub Pages conferido por HTTP após o build (ver `metadata` do card).
+- **Git:** commit **`9d67fb1`** — `docs(ui): ajustes da revisao R22 (SES2 sessoes UI)` (103 arquivos, +3359/−390, só `ux\29-sessions-ui\` + esta evidência) — push **fast-forward** `0e9cd2b..9d67fb1` (`origin main`).
+- **GitHub Pages (HTTP após o build):** `/ux/29-sessions-ui/`, `/telas/ss-01-a.html`, `/telas/_estados.html`, `/03-dossiers/prints/medicoes.json` e `/evidencia/pos-fase-b/fixses2-r22.md` = **200**; `index.html` baixado do Pages com **md5 idêntico ao HEAD** após normalizar CRLF (`693bd7633c31ace941f90af67e95cfdd`); servido contém `134px`, `var(--cor-texto-sobre-primaria)`, «SS-01 B, E, F, H, I · SS-02 D · C = só frase» e «O último uso é atualizado a cada 5 minutos.»; `ss-01-a.html` servido contém a TX-03c; `_estados.html` servido contém «há 4 h».
 
 ## 5 · O que o SES3 precisa propagar
 
