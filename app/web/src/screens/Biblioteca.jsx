@@ -75,15 +75,25 @@ function valDesloc(record) {
 }
 function textoSrd(record) {
   if (!record) return ''
-  if (record.armor_class !== undefined || record.actions || record.traits || record.hit_points !== undefined) {
+  /* FIX-MON-UI · REV34-01: o registro de monstro do SRD 5.2.1 não tem `traits`
+     — as habilidades ficam em `special_abilities`. Sem isso o «Ver original em
+     inglês» (textoSrd) não imprimia o bloco EN que o cartão PT já mostrava. */
+  if (record.armor_class !== undefined || record.actions || record.traits || record.special_abilities || record.hit_points !== undefined) {
     const linhas = []
     const cab = [record.size, record.type, record.alignment].filter(Boolean).join(', ')
     if (record.name) linhas.push(record.name + (cab ? ' — ' + cab : ''))
     linhas.push('AC ' + valCa(record) + ' · HP ' + (record.hit_points ?? '—') + (record.hit_dice ? ' (' + record.hit_dice + ')' : '') + ' · Speed ' + valDesloc(record))
-    if (record.abilities) {
-      const ab = record.abilities
-      linhas.push('STR ' + ab.str + ' DEX ' + ab.dex + ' CON ' + ab.con + ' INT ' + ab.int + ' WIS ' + ab.wis + ' CHA ' + ab.cha)
-    }
+    /* REV34-01: o snapshot 5.2.1 traz os atributos como campos soltos
+       (`strength`…`charisma`); o formato antigo do statblock usava `abilities`. */
+    const ab = record.abilities
+      ? [record.abilities.str, record.abilities.dex, record.abilities.con, record.abilities.int, record.abilities.wis, record.abilities.cha]
+      : [record.strength, record.dexterity, record.constitution, record.intelligence, record.wisdom, record.charisma]
+    if (ab.every((v) => v != null)) linhas.push('STR ' + ab[0] + ' DEX ' + ab[1] + ' CON ' + ab[2] + ' INT ' + ab[3] + ' WIS ' + ab[4] + ' CHA ' + ab[5])
+    const sentidos = record.senses && typeof record.senses === 'object' && !Array.isArray(record.senses)
+      ? Object.entries(record.senses).map(([k, v]) => (k === 'passive_perception' ? 'passive Perception ' + v : k + ' ' + v)).join(', ')
+      : (typeof record.senses === 'string' ? record.senses : '')
+    if (sentidos) linhas.push('Senses: ' + sentidos)
+    if (record.languages) linhas.push('Languages: ' + (Array.isArray(record.languages) ? record.languages.join(', ') : record.languages))
     const bloco = (titulo, itens) => {
       if (!Array.isArray(itens) || !itens.length) return
       linhas.push('', titulo)
@@ -94,6 +104,7 @@ function textoSrd(record) {
     }
     if (Array.isArray(record.desc) && record.desc.length) { linhas.push('', ...record.desc) }
     bloco('Traits', record.traits)
+    bloco('Special Abilities', record.special_abilities)
     bloco('Actions', record.actions)
     bloco('Bonus Actions', record.bonus_actions)
     bloco('Reactions', record.reactions)
@@ -168,7 +179,10 @@ const ROTULO_CAMPO_PT = {
   notes: 'Notas (notes)',
 }
 const ROTULO_BLOCO_PT = {
-  special_abilities: 'Ações especiais',
+  /* FIX-MON-UI · REV34-07: `special_abilities` é habilidade/traço (no statblock
+     mapeia `traits`), não ação — «Ações especiais» sugeria ação e divergia do
+     EN («Special Abilities»). Rótulo aprovado no R-PT12: «Habilidades especiais». */
+  special_abilities: 'Habilidades especiais',
   actions: 'Ações',
   reactions: 'Reações',
   bonus_actions: 'Ações bônus',

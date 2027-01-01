@@ -159,6 +159,41 @@ test.describe('PT-2 · tradução de apoio PT-BR no catálogo e na Licença', ()
     await expect(linha).toHaveAttribute('href', `/c/${C(state)}/biblioteca/catalogo/conditions/blinded`)
   })
 
+  // FIX-MON-UI · REV34-01/07: monstro com `special_abilities` (aboleth: 5 no
+  // overlay PT). O cartão PT abre por «Habilidades especiais · Amphibious»
+  // (nome canônico EN sempre visível) e o «Ver original em inglês» imprime o
+  // bloco EN «Special Abilities» — antes só o PT aparecia (monstro 5.2.1 não
+  // tem `traits`) e o rótulo dizia «Ações especiais».
+  test('monstro com special_abilities (aboleth): bloco PT «Habilidades especiais · Amphibious» + original EN com «Special Abilities»', async ({ gmPage, state }) => {
+    await gotoRetry(gmPage, `/c/${C(state)}/biblioteca/catalogo/monsters/aboleth`, {})
+    await dismissSplash(gmPage)
+    await expect(gmPage.getByRole('heading', { level: 1, name: 'Aboleth' })).toBeVisible({ timeout: 20_000 })
+    const cartaoPt = gmPage.locator('section.cat-pt')
+    await expect(cartaoPt).toBeVisible()
+    // REV34-07: rótulo aprovado + nome EN do item no próprio título do bloco
+    await expect(cartaoPt.locator('.cat-pt__rotulo').first()).toHaveText('Habilidades especiais · Amphibious')
+    await expect(cartaoPt.getByRole('heading', { level: 3, name: 'Habilidades especiais · Amphibious' })).toBeVisible()
+    await expect(cartaoPt.getByRole('heading', { level: 3, name: 'Habilidades especiais · Legendary Resistance' })).toBeVisible()
+    await expect(cartaoPt).toContainText('O aboleth pode respirar ar e água.')
+    await expect(gmPage.locator('main')).not.toContainText('Ações especiais')
+    // REV34-01: o original EN (sempre no DOM) traz o bloco EN das habilidades
+    const orig = cartaoPt.locator('details.cat-origem')
+    await expect(orig.locator('summary')).toHaveText('Ver original em inglês')
+    const en = orig.locator('[lang="en"]')
+    await expect(en).toContainText('Special Abilities')
+    await expect(en).toContainText('- Amphibious. The aboleth can breathe air and water.')
+    await expect(en).toContainText('- Legendary Resistance. If the aboleth fails a saving throw, it can choose to succeed instead.')
+    await expect(en).toContainText('STR 21 DEX 9 CON 15 INT 18 WIS 15 CHA 18')
+    await expect(en).toContainText('Senses: darkvision 120 ft., passive Perception 20')
+    // a ordem do statblock: Special Abilities antes de Actions
+    const textoEn = await en.textContent()
+    expect(textoEn.indexOf('Special Abilities')).toBeGreaterThan(textoEn.indexOf('CHA 18'))
+    expect(textoEn.indexOf('Special Abilities')).toBeLessThan(textoEn.indexOf('\nActions'))
+    await orig.locator('summary').click()
+    await expect(en).toBeVisible()
+    await expectNoHorizontalOverflow(gmPage)
+  })
+
   test('Licença: mantém o crédito, indica a alteração (tradução/adaptação PT-BR) e traz links reais da CC BY 4.0, sem logos', async ({ gmPage }) => {
     await gotoRetry(gmPage, '/licenca', {})
     await expect(gmPage.getByRole('heading', { level: 1, name: 'Licença e créditos' })).toBeVisible({ timeout: 20_000 })
