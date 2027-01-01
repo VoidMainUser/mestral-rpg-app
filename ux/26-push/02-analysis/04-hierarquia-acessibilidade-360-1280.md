@@ -46,7 +46,8 @@
 │                                       │
 │ Receber notificações neste aparelho   │
 │ (ligado)                [ ●────── ]   │  switch 48×48 de alvo, rótulo à esquerda
-│ Avisos ativos neste aparelho.         │  linha de estado (role=status)
+│ Avisos ativos neste aparelho.         │  linha persistente (SEM live; aria-describedby)
+│                                       │  região de feedback: role="status", vazia em repouso
 │                                       │
 │ O que você recebe                     │  h3 / legend
 │ Vale para todos os aparelhos.         │  legenda
@@ -152,23 +153,31 @@ Posição: **primeiro elemento do conteúdo** da tela do momento (depois do tít
 └────────────────────────────────────────┘
 ```
 Na ordem de `Banners` (`Shells.jsx:154+`): depois de offline/WS/limite, antes de «nova versão». Não usa `role="alert"` (não interrompe); `role="status"`.
+**Variante bloqueada (REV24-10 — `ativou='1'` e permissão virou `denied`):**
+```
+┌─────────────────────────────────────────────────┐
+│ Os avisos estão bloqueados neste navegador.     │
+│ [ Como desbloquear ▾ ]                   [ × ] │
+└─────────────────────────────────────────────────┘
+```
+Sem [Reativar]; [Como desbloquear] expande a instrução do navegador (§6 do `03`) com [Entendi] para dispensar a faixa na sessão.
 
 ## 3 · Teclado, foco e ordem de Tab
 
 **NP-01 (estado B) — ordem de Tab (DOM = ordem de leitura):**
 1. `‹ Minhas campanhas` (link) — inalterado
 2. `[Trocar senha]` / `[Definir senha]` — inalterado
-3. **Interruptor-mestre** («Receber notificações neste aparelho»)
+3. **Interruptor-mestre** («Receber notificações neste aparelho») — **único** controle em A/B/C
 4. **«É sua vez» no combate**
 5. **Sessão marcada pelo mestre**
 6. **Convite aceito**
-7. **`[Desativar nos outros aparelhos]`** (só se T > 1)
+7. **`[Desativar nos outros aparelhos]`** (com este aparelho ativo e T > 1) **ou `[Desativar em todos os aparelhos]`** (sem este aparelho ativo e T > 0) — ver F-06
 8. **`[Política de Privacidade]`** (link da nota)
 9. `[Sair]` (M1)
 10. `[Excluir minha conta]` (M1)
 - **`role="switch"` + `Space`/`Enter`** alternam; o foco não sai do controle após ativar; o status é anunciado pela região `role="status"` do bloco (não por mudança de foco).
 - **Nenhum foco preso; nenhum `tabindex` positivo; nenhum controle só com hover.**
-- **Estado A:** o foco cai no botão **[Ativar notificações neste aparelho]** (o switch e o botão são o mesmo controle: um `role="switch"` com rótulo ou um botão — PU2 escolhe; Tab = 1 parada). Os tipos desabilitados ficam fora da ordem (`disabled`/`aria-disabled` sem `tabindex`).
+- **Estado A (REV24-09):** o interruptor-mestre é o **único** controle — o clique/`Space`/`Enter` nele pede a permissão na mesma tarefa (`aria-checked="false"` → `aria-busy` → `true`); **não existe botão «Ativar notificações neste aparelho»** (nem como rótulo do controle); Tab = 1 parada. Os tipos desabilitados ficam fora da ordem (`disabled`/`aria-disabled` sem `tabindex`).
 - **Estado D:** Tab = interruptor (desabilitado, fora da ordem) → **[Como desbloquear]** → (expandido) **[Já desbloqueei, verificar]** → link Política.
 - **Banner (NP-02):** Tab = **[Ativar avisos]** → **[Agora não]** → resto da página. A aparição do banner **não** move o foco (não há overlay; não rouba foco de quem está digitando no composer). Ao sumir depois de ativado, o foco vai para o primeiro elemento estável do conteúdo da tela (ex.: o `h1` com `tabIndex={-1}` da tela, sem scroll) — nunca para o `body`.
 - **Faixa NP-05:** **[Reativar]** → **[×]**; aparece sem mover foco; some sem mover foco.
@@ -179,9 +188,10 @@ Na ordem de `Banners` (`Shells.jsx:154+`): depois de offline/WS/limite, antes de
 | Peça | Semântica |
 |---|---|
 | Bloco NP-01 | `<section className="conta-sec" aria-labelledby="conta-notif-t">` · `<h2 className="conta-sec__titulo" id="conta-notif-t">Notificações</h2>` |
-| Interruptor-mestre | `role="switch"` `aria-checked` `aria-busy` (durante) `aria-describedby` (linha de estado) — `aria-checked` reflete **este aparelho**; desabilitado em D/G/E/F |
+| Interruptor-mestre | `role="switch"` `aria-checked` `aria-busy` (durante) `aria-describedby="conta-notif-estado"` (linha de estado **persistente, não-live**) — `aria-checked` reflete **este aparelho**; desabilitado em D/G/E/F; em A é o único controle de ativação |
 | Tipos | `role="switch"` `aria-checked` `aria-describedby` (a descrição do tipo); dentro de `role="group" aria-labelledby="conta-notif-tipos"` |
-| Estado / feedback | **um** `<p role="status" aria-live="polite" aria-atomic="true">` por bloco (o texto muda; não criar N regiões) |
+| Linha de estado persistente | `<p id="conta-notif-estado">` — **sem** `role="status"`/`aria-live`; muda com o estado; alvo do `aria-describedby` do interruptor (REV24-08) |
+| Feedback de ação | **um** `<p role="status" aria-live="polite" aria-atomic="true">` por bloco, **separado** da linha persistente (sempre no DOM, vazio em repouso); recebe a mensagem transitória de sucesso e esvazia depois de ~8 s ou quando a próxima ação começa |
 | Erro | `<div role="alert">` com o `.ms-alerta` existente (`AlertaAuth`) |
 | Painel de desbloqueio | botão `aria-expanded` + `aria-controls`; painel `id` correspondente; `hidden` quando recolhido |
 | Banner | `role="region"` `aria-labelledby="push-pm-t"` (id único por momento) |
@@ -197,9 +207,9 @@ Na ordem de `Banners` (`Shells.jsx:154+`): depois de offline/WS/limite, antes de
 |---|---|---|
 | Interruptor-mestre (linha inteira clicável? **sim** — o rótulo também alterna; alvo ≥ 48 de altura) | 48 × 48 (o controle) / linha ≥ 48 de altura | ≥ 8 px da linha de estado seguinte |
 | Cada interruptor de tipo | 48 × 48 | ≥ 8 px; a descrição não é clicável (não alterna) |
-| `[Ativar notificações neste aparelho]` / `[Ativar avisos]` | 48 de altura, largura do conteúdo (360) | ≥ 8 px |
+| `[Ativar avisos]` (só no banner NP-02) | 48 de altura, largura do conteúdo (360) | ≥ 8 px |
 | `[Agora não]` | 44 de altura (texto) | ≥ 8 px dos demais |
-| `[Desativar nos outros aparelhos]` | 48 de altura, bloco (360) | ≥ 8 px |
+| `[Desativar nos outros aparelhos]` / `[Desativar em todos os aparelhos]` | 48 de altura, bloco (360) | ≥ 8 px |
 | `[Como desbloquear]`, `[Já desbloqueei, verificar]`, `[Entendi]` | 44–48 | ≥ 8 px |
 | `[Reativar]`, `[×]` da faixa | 44 | ≥ 8 px |
 | Links (Política) | ≥ 44 de alvo (padding) | — |

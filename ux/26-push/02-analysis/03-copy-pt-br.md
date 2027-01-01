@@ -4,7 +4,7 @@
 - **Tom:** linguagem de mesa, não de software (`ux\13\03 §0`; `ux\21\03 §0`). «Você», voz ativa, frase curta, sem culpa, sem termo de sistema. A mesa é «mesa», a pessoa é «mestre» ou «jogador», o aparelho é «aparelho» (ou «navegador» quando a instrução é do navegador).
 - **Convenção:** `[texto]` = botão/link · «texto» = título/ajuda/mensagem · `{variável}` = dado do servidor · **`aria`** = rótulo falado pelo leitor de tela. **[novo]** = tudo aqui é novo (o push não tem texto hoje).
 - **Vocabulário fixo:** **Notificações** (o bloco e o substantivo), **avisos** (sinônimo curto no corpo/banner: «Ativar avisos», «Avisos ativos neste aparelho»), **Este aparelho**, **Outros aparelhos**, **«É sua vez»**, **«Sessão marcada»**, **«Convite aceito»**, **Sua conta**, **Política de Privacidade**.
-- **Não usar:** «push», «Web Push», «permissão do sistema» (usar «o navegador»), «subscription», «endpoint», «VAPID», «token», «usuário», «notificação push» como rótulo visível, «bloqueado pelo administrador», «habilitar/desabilitar» (usar «ativar/desativar»), «receber alertas» (é «avisos»), «pop-up», «login», «logout», «deletar».
+- **Não usar:** «push», «Web Push», «permissão» na copy visível (usar «avisos liberados», «o navegador liberou os avisos», «bloqueados neste navegador» — REV24-14), «subscription», «endpoint», «VAPID», «token», «usuário», «notificação push» como rótulo visível, «bloqueado pelo administrador», «habilitar/desabilitar» (usar «ativar/desativar»), «receber alertas» (é «avisos»), «pop-up», «login», «logout», «deletar».
 
 ## 1 · NP-01 — bloco «Notificações» em `/conta`
 
@@ -13,10 +13,10 @@
 | `h2` (id `conta-notif-t`) | **Notificações** |
 | Apoio (sempre que o bloco A/B/C estiver visível) | «Avisamos neste aparelho quando for sua vez no combate, quando o mestre marcar sessão e quando alguém aceitar o seu convite.» |
 | Interruptor-mestre — rótulo | **Receber notificações neste aparelho** · `aria`: «Receber notificações neste aparelho» (`role="switch"`, `aria-checked="true\|false"`) |
-| Ação do estado **A** (botão abaixo do interruptor; em 360 é o rótulo do controle) | **[Ativar notificações neste aparelho]** · `aria`: «Ativar notificações neste aparelho» |
+| Ação do estado **A** | **Sem botão extra** (REV24-09): o interruptor-mestre é o **único** controle — acioná-lo pede a permissão do navegador (`aria-checked="false"` → `aria-busy` → `aria-checked="true"` em B). Não existe o rótulo «Ativar notificações neste aparelho» em nenhuma tela |
 | Linha de estado — **A** | «Avisos desligados neste aparelho.» |
 | Linha de estado — **B** | «Avisos ativos neste aparelho.» |
-| Linha de estado — **C** | «A permissão já está dada neste navegador. Ligue para voltar a receber.» |
+| Linha de estado — **C** | «Os avisos já estão liberados neste navegador. Ligue para voltar a receber.» |
 | Linha de estado — **D** | «Os avisos estão bloqueados neste navegador.» |
 | Título da lista de tipos | **O que você recebe** |
 | Legenda da lista | «Vale para todos os aparelhos.» |
@@ -24,9 +24,10 @@
 | Tipo 2 — rótulo | **Sessão marcada pelo mestre** · descrição: «Quando o mestre marcar ou mudar uma sessão da mesa.» |
 | Tipo 3 — rótulo | **Convite aceito** · descrição: «Quando alguém que você convidou entrar na mesa.» |
 | Tipos desabilitados (T = 0) — nota | «Ative as notificações em um aparelho para escolher.» |
-| Linha «outros aparelhos» (T > 1) | «Você também recebe avisos em {N} outro(s) aparelho(s)» (N = total − 1; singular: «em 1 outro aparelho»; plural: «em {N} outros aparelhos») + **[Desativar nos outros aparelhos]** · `aria`: «Desativar avisos nos outros aparelhos» |
+| Linha «outros aparelhos» — este aparelho ativo (`id` local em `aparelhos.itens` com `revogado:false`) e `total > 1` | «Você também recebe avisos em {N} outro(s) aparelho(s)» (N = total − 1; singular: «em 1 outro aparelho»; plural: «em {N} outros aparelhos») + **[Desativar nos outros aparelhos]** · `aria`: «Desativar avisos nos outros aparelhos» |
+| Linha «aparelhos» — este aparelho desligado (`id` local ausente ou revogado) e `total > 0` | «Você recebe avisos em {N} aparelho(s)» (N = total; singular: «em 1 aparelho»; plural: «em {N} aparelhos») + **[Desativar em todos os aparelhos]** · `aria`: «Desativar avisos em todos os aparelhos» |
 | Nota de rodapé do bloco | «Os avisos usam o serviço de notificações do seu navegador. Você pode desligar a qualquer momento — sem afetar a sua conta nem a mesa. Detalhes na [Política de Privacidade]» (link `/privacidade`) |
-| Variante **E** (sem suporte) | «Este navegador não recebe notificações do Mestral. Tente no Chrome, Edge, Firefox ou Safari atualizados.» |
+| Variante **E** (sem suporte) | «Este navegador não recebe notificações do Mestral. Tente no Chrome, Edge, Firefox ou Safari atualizados.» · em endereço sem HTTPS (`!isSecureContext`): «Neste navegador não dá para receber avisos do Mestral.» |
 | Variante **F** (iOS sem PWA) — título | «No iPhone e iPad, é preciso instalar o app» |
 | Variante **F** — corpo | «As notificações só funcionam com o Mestral instalado na Tela de Início. No iPhone/iPad (Safari): toque em Compartilhar → «Adicionar à Tela de Início». Depois de instalar, abra o Mestral pelo ícone e ative aqui.» (a instrução é a de `instrucoesInstalacao()`, `pwa.js:65`) |
 | Variante **G** (sem VAPID) | «As notificações estão indisponíveis no momento.» |
@@ -35,20 +36,20 @@
 | Variante **I** — erro | título «Não consegui abrir suas notificações» · «Tente de novo em instantes.» · **[Tentar de novo]** |
 | Variante **I** — `429` | «Muitas tentativas. Aguarde {N} s e tente de novo.» (contagem no botão) |
 
-**Estados de sucesso/erro do bloco (linhas `role="status"` / `role="alert"`):**
+**Estados de sucesso/erro do bloco (linhas `role="status"` / `role="alert"`):** a tabela abaixo é o **feedback transitório** da região `role="status"` (uma por bloco, `aria-live="polite" aria-atomic="true"`, separada da linha de estado persistente que não é live; some depois de ~8 s — REV24-08, `04` §4).
 
 | Ação | Sucesso (`role="status"`, `aria-live="polite"`) | Erro (`role="alert"`) |
 |---|---|---|
-| Ativar (A→B) | «Avisos ativados neste aparelho.» | «Não consegui ativar os avisos agora. Nada mudou. Tente de novo.» + [Tentar de novo] (rede) · «Muitas tentativas. Aguarde {N} s e tente de novo.» (`429`) · «Isto precisa de conexão. Nada mudou.» (offline) |
+| Ativar (A→B) | «Avisos ativados neste aparelho.» (A é acionado pelo **interruptor-mestre** — não há botão «Ativar…» no bloco) | «Não consegui ativar os avisos agora. Nada mudou. Tente de novo.» + [Tentar de novo] (rede) · «Muitas tentativas. Aguarde {N} s e tente de novo.» (`429`) · «Isto precisa de conexão. Nada mudou.» (offline) |
 | Ativar — fechou o prompt sem escolher | «Nenhuma mudança. Você pode ativar quando quiser.» | — |
 | Ativar — negação no prompt | — | «Os avisos estão bloqueados neste navegador.» + [Como desbloquear] |
-| Ativar — assinou mas pref falhou | — | «Os avisos foram ativados, mas não consegui salvar o que você quer receber. Tente de novo.» + [Tentar de novo] |
+| Ativar — assinou mas pref falhou | — | «Os avisos foram ativados, mas não consegui salvar o que você quer receber. Tente de novo.» + [Tentar de novo] (enquanto o `PUT` não resolver, `prefs` é `null`: nada é enviado) |
 | Desativar (B→C) | «Avisos desativados neste aparelho.» | (offline funciona: «Avisos desativados neste aparelho. O servidor será avisado quando a conexão voltar.») |
-| Desativar outros | «Avisos desativados nos outros aparelhos.» · «Não havia outros aparelhos com avisos.» (0) | «Não consegui desativar nos outros aparelhos. Nada mudou. Tente de novo.» |
+| Desativar outros | «Avisos desativados nos outros aparelhos.» · «Avisos desativados em todos os aparelhos.» (`keep:null`) · «Não havia outros aparelhos com avisos.» (0) | «Não consegui desativar nos outros aparelhos. Nada mudou. Tente de novo.» |
 | Tipo ligado | ««É sua vez» ligado.» · ««Sessão marcada» ligado.» · ««Convite aceito» ligado.» | «Não consegui salvar. Nada mudou. Tente de novo.» |
 | Tipo desligado | ««É sua vez» desligado.» · ««Sessão marcada» desligado.» · ««Convite aceito» desligado.» | idem |
 | Re-sincronização falhou (em `/conta`) | — | «Não consegui religar os avisos deste aparelho. Tente de novo.» |
-| [Já desbloqueei, verificar] | (sucesso = segue o fluxo de ativar → «Avisos ativados neste aparelho.») | «Ainda está bloqueado. No Chrome ou Edge: clique no cadeado ao lado do endereço → Notificações → Permitir. Depois toque em «Já desbloqueei, verificar» de novo.» · «O navegador ainda não deu permissão. Toque em «Ativar notificações neste aparelho».» |
+| [Já desbloqueei, verificar] | (sucesso = segue o fluxo de ativar → «Avisos ativados neste aparelho.») | «Ainda está bloqueado. No Chrome ou Edge: clique no cadeado ao lado do endereço → Notificações → Permitir. Depois toque em «Já desbloqueei, verificar» de novo.» · «O navegador ainda não liberou os avisos. Ligue «Receber notificações neste aparelho» e confirme quando o navegador perguntar.» |
 
 ## 2 · NP-02 — Banner contextual de ativação (3 momentos)
 
@@ -103,11 +104,11 @@ Nenhum literal novo: o destino usa as telas existentes (Combate / Caderno → Se
 | Fechar | **[×]** · `aria-label`: «Fechar aviso» (dispensa só nesta sessão; a faixa volta no próximo carregamento se ainda estiver quebrado) |
 | Reativou com sucesso | faixa some; `role="status"` «Avisos reativados neste aparelho.» |
 | Falhou | `role="alert"` «Não consegui reativar os avisos agora. Tente de novo.» · «Isto precisa de conexão. Nada mudou.» |
-| Permissão virou `denied` | a faixa troca por: «Os avisos estão bloqueados neste navegador.» + [Como desbloquear] (expande; mesma instrução de §6) |
+| Bloqueado (`ativou='1'` e a permissão vira `denied` — REV24-10) | a faixa troca por: «Os avisos estão bloqueados neste navegador.» + **[Como desbloquear]** (expande; mesma instrução de §6) — **sem [Reativar]**; dispensa com [Entendi] |
 
 ## 6 · Instruções de desbloqueio (PT-BR, por navegador detectado)
 
-Escolher **uma** instrução pela plataforma (mesma lógica de `plataformaInstalacao`, `pwa.js:54-58`; o desktop cobre Chrome/Edge/Firefox/Safari com a frase genérica quando não é possível distinguir):
+Escolher **uma** instrução pela plataforma (mesma lógica de `plataformaInstalacao`, `pwa.js:54-58`; o desktop cobre Chrome/Edge/Firefox/Safari com a frase genérica quando não é possível distinguir). **iPad com UA de computador** (`navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1`) conta como iPhone/iPad (REV24-15) — usa a linha de iPhone/iPad.
 
 | Plataforma | Texto (para o bloco «Como desbloquear» e para o erro de [Já desbloqueei, verificar]) |
 |---|---|
@@ -137,6 +138,7 @@ Escolher **uma** instrução pela plataforma (mesma lógica de `plataformaInstal
 | `subscribe()` lançou | «Não consegui ativar os avisos agora. Nada mudou. Tente de novo.» | F-01 3d |
 | `configurado:false` | «As notificações estão indisponíveis no momento.» | NP-01 G |
 | Sem suporte | «Este navegador não recebe notificações do Mestral. Tente no Chrome, Edge, Firefox ou Safari atualizados.» | NP-01 E |
+| Contexto inseguro (`!isSecureContext`) | «Neste navegador não dá para receber avisos do Mestral.» | NP-01 E |
 | iOS sem PWA | «No iPhone e iPad, é preciso instalar o app» + §1 F | NP-01 F |
 
 ## 8 · `aria-label`, regiões vivas e foco (resumo falado)
@@ -148,7 +150,8 @@ Escolher **uma** instrução pela plataforma (mesma lógica de `plataformaInstal
 | Tipos | `role="switch"` + `aria-describedby` (descrição do tipo) | ««É sua vez» no combate, interruptor, ligado — Quando o turno chegar ao seu personagem, se você não estiver com a mesa aberta.» |
 | Lista de tipos | `role="group"` `aria-labelledby` («O que você recebe») + legenda | «O que você recebe, grupo» |
 | Linha outros aparelhos | `<p>` + botão com `aria-label` | «Desativar avisos nos outros aparelhos, botão» |
-| Status de ação | `role="status"` `aria-live="polite"` `aria-atomic="true"` (uma região só por bloco) | lê a linha de sucesso/estado |
+| Linha de estado persistente (não-live) | `<p id="conta-notif-estado">` **sem** `role="status"`/`aria-live`; alvo do `aria-describedby` do interruptor | «Avisos ativos neste aparelho.» (o estado deste aparelho, sempre visível — REV24-08) |
+| Feedback de ação | `role="status"` `aria-live="polite"` `aria-atomic="true"` — **uma região de feedback por bloco**, separada da linha persistente (sempre no DOM, vazia em repouso; o texto some depois de ~8 s ou quando a próxima ação começa) | lê a mensagem transitória de sucesso («Avisos ativados neste aparelho.», ««É sua vez» ligado.»…) |
 | Erro | `role="alert"` (`.ms-alerta`) | lê título + texto + botão |
 | Bloqueado | linha + botão `aria-expanded` | «Como desbloquear, botão, recolhido/expandido» |
 | Banner | `role="region"` `aria-labelledby` | «Avisar quando for sua vez, região» (sem `aria-live`: não interrompe) |

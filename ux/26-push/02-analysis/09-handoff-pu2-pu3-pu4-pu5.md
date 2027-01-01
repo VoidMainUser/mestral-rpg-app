@@ -11,7 +11,7 @@
 4. **NP-04 — aterrissagem**: não é tela nova; basta a nota de destino por tipo (`01` NP-04) e o caso de sessão expirada (já desenhado em M2/CM-05).
 5. **NP-05 — faixa «parou de receber»** na campanha, 360 e 1280, com [Reativar] e [×].
 
-**Componentes novos (numeração fica com o PU2; os últimos usados por M2/IB2 foram C59–C68 — `ux\22`, `ux\25`):** «interruptor (switch) com rótulo e descrição» (estados ligado/desligado/desabilitado/foco, ≥44/48), «linha de tipo de aviso com descrição», «banner de permissão contextual» (título + frase + primário + «Agora não»), «painel de desbloqueio expansível» (`aria-expanded`), «faixa de reativação», «estado informativo discreto» (E/F/G sem tom de erro).
+**Componentes novos (numeração fica com o PU2; o DS tem C1–C70 — 69 componentes, sem o C53 — `ux\05-design-system\README.md:27,92`; os últimos usados foram C66–C70 do IB2/IB3 — `ux\25\00-index.md:11`; **o PU2 começa em C71** — REV24-12):** «interruptor (switch) com rótulo e descrição» (estados ligado/desligado/desabilitado/foco, ≥44/48), «linha de tipo de aviso com descrição», «banner de permissão contextual» (título + frase + primário + «Agora não»), «painel de desbloqueio expansível» (`aria-expanded`), «faixa de reativação», «estado informativo discreto» (E/F/G sem tom de erro).
 
 **Reuso obrigatório:** `AuthShell largo`, `.conta-sec` / `.conta-sec__titulo` / `.conta-acoes`, `.ms-alerta` (`AlertaAuth`), `StatusBanner`, `.ms-btn--primario--48`, `.ms-btn--secundario--48`, `.ms-banner`/`.ms-cartao` (como `Shells.jsx:154+`), `.ap-note`, `.ap-p`, o anel de foco e os tokens de `ux\05`. **Proibido:** `Dialogo`/`<dialog>`/`aria-modal`; cores/hex novos; esconder o estado atrás de hover; estado só por cor; ícone de alerta vermelho em E/F/G; mudar a ordem dos blocos de `/conta` além de encaixar «Notificações» entre «Senha» e «Sair».
 
@@ -22,7 +22,7 @@
 ## 2 · Para o PU3 · artefatos + `ux\08`
 
 - **Artefatos:** criar `NP-01` (9 variantes) e `NP-02` (3 momentos + bloqueado), a peça `NP-03` (4 payloads), a faixa `NP-05`; ligar o bloco no mockup de `/conta` (CM-01) e os banners nas telas Convites/Combate/Caderno → Sessões; 2 temas; 360 e 1280.
-- **`ux\08`:** incorporar **PU-01…PU-56** como AC (49 P0 · 7 P1) na próxima faixa livre após as AC-310 de M1 (**conferir o maior AC vigente antes de numerar**); anotar que PU-05, 09, 12, 25, 28, 42, 43 são P1.
+- **`ux\08`:** incorporar **PU-01…PU-61** como AC (54 P0 · 7 P1; PU-57…PU-61 cobrem NP-05, F-08, F-13 e F-09 — REV24-05) na próxima faixa livre após as AC-310 de M1 (**conferir o maior AC vigente antes de numerar**); anotar que PU-05, 09, 12, 25, 28, 42, 43 são P1.
 - **`ux\03` (emendas [D]):** §7 rotas — **nenhuma rota nova no cliente**; acrescentar o bloco «Notificações» em `/conta`; §8.1/§8.7 — estados de `/conta` ganham o bloco (A–I); §3.6/§7 — o banner contextual aparece em Convites/Combate/Sessões quando elegível.
 - **`ux\21` (M1):** o bloco «Notificações» entra entre «Senha» e «Sair» na CM-01 (não reabre MC-01…MC-58; a ordem de CM-01 ganha uma linha).
 - **`ux\12` (PWA/splash):** nada muda; a nota do ciclo de atualização (`ux\12:86-88`) continua valendo — o SW ganha `push`/`notificationclick` sem tocar no ciclo.
@@ -46,26 +46,30 @@ push_subscriptions
 
 notification_prefs
   user_id     TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE
-  convites    INTEGER NOT NULL DEFAULT 1
-  vez         INTEGER NOT NULL DEFAULT 1
-  sessao      INTEGER NOT NULL DEFAULT 1
+  convites    INTEGER NOT NULL DEFAULT 0
+  vez         INTEGER NOT NULL DEFAULT 0
+  sessao      INTEGER NOT NULL DEFAULT 0
   updated_at  TEXT NOT NULL
 ```
 > **Migração:** usar o **próximo número livre** (o PU4 lê o número usado pelo RL1 — não fixar aqui).
-> Sem `user_agent` no v1 (DP-09). Sem tabela de histórico/envio.
+> Sem `user_agent` no v1 (DP-09). Sem tabela de histórico/envio. **`DEFAULT 0` (REV24-01):** linha ausente = nenhum tipo ligado.
 
 **Rotas (todas autenticadas; escopo do próprio usuário; `Origin` nas escritas):**
 
 | Rota | Corpo | 200/201 | Erros |
 |---|---|---|---|
-| `GET /api/push/status` | — | `{ configurado, vapidPublicKey\|null, prefs:{convites,vez,sessao}, aparelhos:{ total, itens:[{id, criadoEm, ultimoUsoEm}] } }` | 401, 429, 5xx |
+| `GET /api/push/status` | — | `{ configurado, vapidPublicKey\|null, prefs: {convites,vez,sessao} \| null, aparelhos:{ total, itens:[{id, criadoEm, ultimoUsoEm, revogado}] } }` | 401, 429, 5xx |
 | `POST /api/push/subscriptions` | `{ endpoint, expirationTime\|null, keys:{p256dh, auth} }` | `201 {id}` novo / `200 {id}` upsert | 400, 401, 429 |
 | `DELETE /api/push/subscriptions/:id` | — | `204` (idempotente) / `404` se não é do usuário | 401, 429 |
 | `POST /api/push/subscriptions/revoke-others` | `{ keep: string\|null }` | `200 {revogadas}` | 400, 401, 429 |
 | `PUT /api/push/prefs` | `{convites, vez, sessao}` (3 obrigatórios, booleanos) | `200 {prefs}` | 400, 401, 429 |
+| `POST /api/auth/logout` (delta aditivo) | corpo opcional `{ pushId?: string }` | `204` (sempre) | — (corpo inválido é ignorado) |
 
 - `GET /api/push/status` **nunca** devolve `endpoint`, `p256dh` nem `auth`.
-- Prefs de usuário sem linha: devolver os defaults `{convites:true, vez:true, sessao:true}` (só fazem efeito quando houver assinatura).
+- **`prefs` é `null` quando o usuário não tem linha em `notification_prefs`** (REV24-01) — nunca defaults `{true,true,true}`. Linha ausente = nenhum tipo ligado: **o despachante não envia nada**. A linha nasce no primeiro `PUT /api/push/prefs`.
+- **`aparelhos.total`** conta só assinaturas **ativas** (`revoked_at IS NULL`); **`aparelhos.itens`** lista as ativas (`revogado:false`) **e** as revogadas ainda retidas (`revogado:true`, até 7 dias — REV24-04). O cliente procura o `id` local nesse array.
+- **`POST /api/auth/logout` com `{ pushId }`:** se o `pushId` for do usuário da sessão, marcar `revoked_at` nessa assinatura **na mesma requisição** (antes de revogar a sessão); ausência/campo inválido = comportamento atual. É o logout que revoga a assinatura autenticado (REV24-03) — o cliente não precisa de `DELETE` depois do `204`.
+- **Payloads do push (idênticos a `01` §4.2):** `convites` = `{ tipo:'convites', campanhaId, campanha, inviteId, nome, url }` (`inviteId` = `invites.id` do convite aceito, para o `tag` `convite-{inviteId}` — REV24-02); `vez` = `{ tipo:'vez', campanhaId, campanha, personagem, rodada, url }`; `sessao` = `{ tipo:'sessao', campanhaId, campanha, titulo, data:'DD/MM/AAAA', acao:'created'|'updated', sessionId, url }`.
 - Novas rotas entram em `docs\fase-b\contrato-api.md` (PU4) — fora do escopo de `ux\26`.
 - Rate limit: família sensível (120/min) ou escrita (300/min) — decisão do PU4; a UI trata `429` com `Retry-After`.
 
@@ -73,7 +77,11 @@ notification_prefs
 
 **Migração:** as duas tabelas de §3; índices em `user_id` e `endpoint` (único); cascata em `user_id`.
 
-**Rotas:** as 5 de §3, com validação estrita (zod), ownership (id alheio → `404`), limite e `Origin`. `POST` faz upsert por `endpoint` (o mesmo navegador re-assina → mesmo `id`); `revoke-others` marca `revoked_at` em todas as outras do usuário (e devolve a contagem); `DELETE` marca `revoked_at` (ou apaga — decisão do PU4; a UI não distingue).
+**Rotas:** as 5 de §3, com validação estrita (zod), ownership (id alheio → `404`), limite e `Origin`. `POST` faz upsert por `endpoint` (o mesmo navegador re-assina → mesmo `id`) e **não grava prefs**; `revoke-others` marca `revoked_at` em todas as outras do usuário (e devolve a contagem) — **mantendo as linhas** para que o outro aparelho leia `revogado:true` em `GET /status` até a retenção (7 dias; REV24-04); `DELETE` marca `revoked_at` (ou apaga — decisão do PU4; para o próprio aparelho a UI não distingue, porque ausente = re-`POST`; quem revoga outros precisa do `revoke-others` com a linha retida).
+
+**Delta no logout (`POST /api/auth/logout`, `auth.route.js:391` — REV24-03):** aceitar corpo opcional `{ pushId }`; se o `pushId` existir e pertencer ao usuário da sessão (`push_subscriptions.id` + `user_id`), marcar `revoked_at` nessa assinatura **na mesma requisição** antes de revogar a sessão; corpo ausente/inválido ou `pushId` de outro usuário → ignora e devolve `204` como hoje. Sem campo novo no cookie, sem rota nova. O cliente envia `{ pushId }` só no handler de sair.
+
+**Prefs (REV24-01):** `GET /api/push/status` devolve `prefs: null` quando não existe linha em `notification_prefs`; colunas `DEFAULT 0`; o despachante **não envia** para usuário sem linha (ou com os três `false`); a linha nasce no `PUT /api/push/prefs`.
 
 **Envio:** `web-push` (ou equivalente) com `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`/`VAPID_SUBJECT` por env — ausentes → desligado (`configurado:false`), log claro uma vez, nada quebra. Disparo **depois do commit**, best-effort, nos eventos:
 
@@ -87,10 +95,10 @@ notification_prefs
 1. ≠ ator;
 2. membro ativo da campanha;
 3. **não** online naquela campanha (`presenceSnapshot(campaignId)`, `ws.js:208-221`);
-4. tem ≥ 1 assinatura não revogada e com o `tipo` ligado nas prefs (defaults do §3);
+4. tem ≥ 1 assinatura não revogada e o `tipo` ligado nas prefs — **usuário sem linha em `notification_prefs` = nenhum tipo ligado: não envia** (nunca defaults `true`; REV24-01);
 5. `vez`: não reenviar para a mesma dupla (combate, rodada, combatente) em janela de 30 s;
 6. `404`/`410` do serviço de push → **apagar** a assinatura; `429`/`5xx`/rede → descartar sem retry; teto por usuário (ex.: 20/min) e 1 push por assinatura por evento;
-7. **payload** = só os campos do `01` §4.2 (`tipo, campanhaId, campanha, …` + `url`); nunca texto de mensagem/sussurro/nota/ficha/token; nunca `endpoint`/chaves em log (logar `id` e, no máximo, o host do endpoint).
+7. **payload** = só os campos do `01` §4.2 (`tipo, campanhaId, campanha, …` + `url`; `convites` inclui `inviteId` — o `tag` é `convite-{inviteId}`, REV24-02); nunca texto de mensagem/sussurro/nota/ficha/token; nunca `endpoint`/chaves em log (logar `id` e, no máximo, o host do endpoint).
 
 **Texto da notificação:** o **servidor** monta `title`/`body`/`tag` a partir do payload (os literais e os limites ≤60/≤120 estão no `03` §3) e envia `{ title, body, tag, icon:'/icons/icon-192.png', data:{ url, tipo, campanhaId } }`; o SW só exibe. Datas de sessão: `date` é `YYYY-MM-DD` → formatar `DD/MM/AAAA` para o corpo (igual à tela `dataBR`, `Caderno.jsx:370`).
 
@@ -104,21 +112,21 @@ notification_prefs
 | Arquivo | Delta |
 |---|---|
 | `sw/sw-template.js` | + `addEventListener('push', …)`: `event.data.json()` → `showNotification(title, { body, icon, tag, data:{url,tipo,campanhaId}, renotify:false, requireInteraction:false, silent:false })` (fallback se JSON inválido: ignorar); + `addEventListener('notificationclick', …)`: `notification.close()`, `clients.matchAll({type:'window', includeUncontrolled:true})` → foca a primeira e navega/`postMessage` para `data.url`; senão `clients.openWindow(data.url)`. **Não tocar** em `install`/`activate`/`message`/`fetch`. (O `notificationclick` roda no SW; `client.navigate` só funciona em clientes controlados — o `postMessage` + `navigate` é o caminho; o PU5 escolhe o detalhe.) |
-| `src/push.js` (novo; ou bloco em `pwa.js`) | `suportado()` (R2 de `02` §0, usa `emModoApp()` para iOS); `estado()` → `'suportado'\|'ios-sem-pwa'\|'sem-suporte'`; `ativar({ tipoDoMomento })` (pede permissão no clique → `subscribe` → `POST` → `PUT prefs` → grava `id`/`ativou`; desfaz em falha); `desativarEste()`; `desativarOutros()`; `sincronizar()` (boot e `online`); `lerPrefs()`, `gravarPrefs()`; tratamento de `429`/`401` conforme `02` §4 |
-| `src/screens/Conta.jsx` | + `<section className="conta-sec" aria-labelledby="conta-notif-t">` entre «Senha» (`:109`) e «Sair» (`:111`) — NP-01 A–I, copy do `03` §1, aria do `03` §8; estados de sucesso em `role="status"`, erro em `role="alert"`; foco permanece no controle |
-| `src/screens/Campanha.jsx` (Convites) | + NP-02 PM-1 após convite enviado com sucesso (elegibilidade de `01` NP-02) |
-| `src/screens/Combate.jsx` | + NP-02 PM-2 quando há combate ativo (jogador) |
-| `src/screens/Caderno.jsx` (sub `sessoes`) | + NP-02 PM-3 quando há ≥1 sessão marcada (jogador) |
-| `src/components/Shells.jsx` (`Banners`) | + NP-05 (faixa «Este aparelho parou de receber avisos.») quando `ativou==='1'` e a sincronização automática falhou; `role="status"`; depois das faixas existentes |
-| `src/context/AuthContext.jsx` | ao concluir logout / exclusão / `esquecerSessao`: cancelar assinatura local + `DELETE` best-effort + limpar `mestral.push.id`, `mestral.push.ativou`, `mestral.push.dispensado` (F-13). Na sessão expirada (`401`/`4401`): **não** cancelar |
+| `src/push.js` (novo; ou bloco em `pwa.js`) | `suportado()` (R2 de `02` §0, usa `emModoApp()` para iOS e trata iPad com UA de computador — `platform==='MacIntel' && maxTouchPoints>1` — como iOS; `!isSecureContext` distinguido para a copy de E); `estado()` → `'suportado'\|'ios-sem-pwa'\|'sem-suporte'`; `ativar({ tipoDoMomento })` (pede permissão no clique → `subscribe` → `POST` → `PUT prefs`: `prefs===null` → só o tipo do momento true; `prefs!==null` → mantém e liga o tipo → grava `id`/`ativou`; desfaz em falha); `desativarEste()`; `desativarOutros(keep)`; `sincronizar()` (boot e `online`; id local em `itens` com `revogado:true` → cleanup local e não re-assina; ausente → re-`POST`); `lerPrefs()`, `gravarPrefs()`; tratamento de `429`/`401` conforme `02` §4 |
+| `src/screens/Conta.jsx` | + `<section className="conta-sec" aria-labelledby="conta-notif-t">` entre «Senha» (`:109`) e «Sair» (`:111`) — NP-01 A–I, copy do `03` §1, aria do `03` §8; estado A com o **interruptor-mestre como único controle** (sem botão extra); linha de estado persistente (não-live, `aria-describedby`) + **uma** região de feedback `role="status"` separada (esvazia em ~8 s); erro em `role="alert"`; foco permanece no controle |
+| `src/screens/Campanha.jsx` (Convites) | + NP-02 PM-1 após convite enviado com sucesso (elegibilidade de `01` NP-02; grava `mestral.push.visto.PM-1='1'` na 1ª exibição) |
+| `src/screens/Combate.jsx` | + NP-02 PM-2 quando há combate ativo **e** personagem do jogador vinculado a um combatente do combate (`Shells.jsx:95-100`; REV24-13); grava `visto.PM-2='1'` |
+| `src/screens/Caderno.jsx` (sub `sessoes`) | + NP-02 PM-3 quando há ≥1 sessão marcada (jogador); grava `visto.PM-3='1'` |
+| `src/components/Shells.jsx` (`Banners`) | + NP-05 (faixa «Este aparelho parou de receber avisos.») quando `ativou==='1'` e a sincronização automática falhou; `role="status"`; depois das faixas existentes; variante bloqueada com `ativou==='1'` + `permission==='denied'` («Os avisos estão bloqueados neste navegador.» + [Como desbloquear], sem [Reativar]; REV24-10) |
+| `src/context/AuthContext.jsx` | no **[Sair]**: envia `POST /api/auth/logout` com corpo `{ pushId: localStorage['mestral.push.id'] \|\| null }` — o servidor revoga essa assinatura na mesma requisição; **depois do `204`**: `getSubscription()?.unsubscribe()` (best-effort) + remove `mestral.push.id`, `.ativou`, `.dispensado`, `.visto.PM-1`, `.visto.PM-2`, `.visto.PM-3`, `.pendenteRemocao`; se o logout falhar, nada muda (F-13/PU-60). Excluir a conta: só o cleanup local depois do 2xx (cascata no servidor). Na sessão expirada (`401`/`4401`): **não** cancelar |
 | `src/screens/Ajuda.jsx` | (P1) 1 parágrafo «Notificações» em «Este dispositivo»: «Para receber avisos neste aparelho, ative em Sua conta → Notificações. Dá para desligar quando quiser.» + link `[Sua conta](/conta)` |
 | `src/screens/Legais.jsx` | texto de `08` §5 (blocos (a)–(d)) + `VIGENCIA` (DP-10); nada nos Termos |
 | `public/icons/badge-96.png` | (P1) badge monocromático (PU2 desenha) |
 
 ### 5.2 Regras do cliente (invariantes)
 - `Notification.requestPermission` **só** em handler de clique (PU-01/02) — nunca em `useEffect`, no boot, em `visibilitychange` ou `beforeunload`.
-- **Nenhuma** chamada a `subscribe`/`pushManager` no primeiro carregamento; `sincronizar()` no boot **só** lê (`getSubscription`) e **re-assina** unicamente com `permission==='granted'` + `ativou==='1'` + (`total===0` **ou** assinatura local nula) — nunca quando `total>0` e o `id` local foi revogado (F-14).
-- `localStorage`: só as 4 chaves de `01` §4.3 (`mestral.push.id`, `.ativou`, `.dispensado`, `.pendenteRemocao`); **não** guardar permissão nem prefs.
+- **Nenhuma** chamada a `subscribe`/`pushManager` no primeiro carregamento; `sincronizar()` no boot **só** lê (`getSubscription`/`GET /status`) e **re-assina** unicamente com `permission==='granted'` + `ativou==='1'` + o `id` local **ausente** de `aparelhos.itens` (nem como revogado — vale com `total===0` ou `total>0`); quando o `id` local aparece em `itens` com `revogado:true`, **não** re-assina: `unsubscribe()` local e limpa `mestral.push.id`/`.ativou` (F-08/F-14; REV24-04).
+- `localStorage`: só as chaves de `01` §4.3 (`mestral.push.id`, `.ativou`, `.dispensado`, `.visto.PM-1`, `.visto.PM-2`, `.visto.PM-3`, `.pendenteRemocao`); **não** guardar permissão nem prefs; o banner contextual grava `visto.<momento>='1'` na primeira exibição (nunca reexibe aquele momento; REV24-06).
 - O estado é sempre derivado na abertura de `/conta` (sem cache de estado) e nunca se mostra «ativo» com `permission==='denied'` (D vence).
 - Erro: nada muda (`R6`); `401` não gera alerta local (fluxo global).
 - `GET /api/push/status` não é chamado em rota pública nem antes do login.
@@ -126,7 +134,7 @@ notification_prefs
 - Sem novas rotas de cliente; sem mudança no `manifest.webmanifest`; sem tocar `outbox.js`.
 
 ### 5.3 Testes que o PU5 deve deixar
-Os critérios `PU-01…PU-56` de `06` (49 P0 · 7 P1) com stubs de `Notification`/`PushManager`/`serviceWorker` e rotas `/api/push/*` interceptadas; `sw.js` gerado pelo `pwa-build` contém `push` e `notificationclick`; o ciclo de update do SW (testes `pwa-atualizacao.test.jsx`, `pwa-instalacao.test.js`) continua verde sem alteração.
+Os critérios `PU-01…PU-61` de `06` (54 P0 · 7 P1) com stubs de `Notification`/`PushManager`/`serviceWorker` e rotas `/api/push/*` interceptadas; `sw.js` gerado pelo `pwa-build` contém `push` e `notificationclick`; o ciclo de update do SW (testes `pwa-atualizacao.test.jsx`, `pwa-instalacao.test.js`) continua verde sem alteração.
 
 ### 5.4 O que o PU5 **não** faz
 Não altera o ciclo do SW, não cria segundo worker, não muda `/conta` além do bloco, não põe banner no primeiro acesso, não implementa quiet hours nem lembretes agendados, não guarda `user_agent`, não adiciona notificação de convite recebido, não altera Termos.

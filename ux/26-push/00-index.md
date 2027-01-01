@@ -2,7 +2,7 @@
 
 - **Card:** PU1 · UX das notificações push (Web Push) do Mestral · **Data:** 2026-12-31
 - **Cadeia:** PU1 (esta) → PU2 · UI Designer (`ux\27-push-ui\`) → PU3 · artefatos → PU4 · backend (`app\server\`) → PU5 · web (`app\web\`).
-- **Escopo:** (A) **quando** pedir a permissão (nunca no primeiro carregamento): 3 momentos contextuais (`PM-1…PM-3`) + o cartão explícito em `Sua conta → Notificações` (`/conta`, sem rota nova); (B) **preferências por tipo** — 3 tipos no v1 a partir do que o app já gera (`convites` = convite aceito, `vez` = é sua vez no combate, `sessao` = sessão marcada pelo mestre), opt-in por aparelho + opt-out por tipo, sem quiet hours no v1; (C) **estados/fluxos** — suporte, permissão (padrão/concedida/negada), assinatura válida/expirada, autodiagnóstico e re-sincronização, múltiplos aparelhos, 404/410, offline, erros de rede (15 fluxos `F-01…F-15`); (D) **copy PT-BR** de tela, banner, notificação do SO, instruções por navegador, `aria-label` e regiões vivas; (E) **privacidade/LGPD** — consentimento, finalidade, dados guardados, retenção, texto proposto para a Política e nota para ADR; (F) **critérios `PU-01…PU-56`** (P0/P1) + handoff curto à UI (PU2), artefatos (PU3), backend (PU4) e web (PU5). **Fora:** implementação, CSS/visual (tokens, cor, tipografia — PU2), `ux\04…08`, `decisoes\`, `app\`, `docs\`.
+- **Escopo:** (A) **quando** pedir a permissão (nunca no primeiro carregamento): 3 momentos contextuais (`PM-1…PM-3`) + o cartão explícito em `Sua conta → Notificações` (`/conta`, sem rota nova); (B) **preferências por tipo** — 3 tipos no v1 a partir do que o app já gera (`convites` = convite aceito, `vez` = é sua vez no combate, `sessao` = sessão marcada pelo mestre), opt-in por aparelho + opt-out por tipo, sem quiet hours no v1; (C) **estados/fluxos** — suporte, permissão (padrão/concedida/negada), assinatura válida/expirada, autodiagnóstico e re-sincronização, múltiplos aparelhos, 404/410, offline, erros de rede (15 fluxos `F-01…F-15`); (D) **copy PT-BR** de tela, banner, notificação do SO, instruções por navegador, `aria-label` e regiões vivas; (E) **privacidade/LGPD** — consentimento, finalidade, dados guardados, retenção, texto proposto para a Política e nota para ADR; (F) **critérios `PU-01…PU-61`** (P0/P1) + handoff curto à UI (PU2), artefatos (PU3), backend (PU4) e web (PU5). **Ajustes da revisão R-PU1 (`REV24-01…16`) aplicados em FIX-PU1** — ver «Proveniência». **Fora:** implementação, CSS/visual (tokens, cor, tipografia — PU2), `ux\04…08`, `decisoes\`, `app\`, `docs\`.
 - **Fronteira:** só `ux\26-push\`. Não altera `ux\04…08`, `ux\21`, `ux\24`, `ux\25`, `decisoes\`, `app\`, `docs\`. Sem `kanban_create`. Sem `web\` do original.
 - **Regra de leitura:** cada camada é auto-contida. Comece pela L1; desça só ao que precisar. Este `00-index` é **só navegação e proveniência** — não contém veredito nem achados.
 
@@ -10,7 +10,7 @@
 
 - **Telas/estados:** `NP-01…NP-05` (NP = Notificações Push) · **Momentos contextuais de pedido:** `PM-1…PM-3`.
 - **Fluxos:** `F-01…F-15`.
-- **Critérios de aceite UX:** `PU-01…PU-56` (prefixo pedido pelo card: `PU-xx` = critério; `NP-xx` = tela/estado).
+- **Critérios de aceite UX:** `PU-01…PU-61` (prefixo pedido pelo card: `PU-xx` = critério; `NP-xx` = tela/estado) — 54 P0 · 7 P1.
 - **Decisões abertas:** `DP-01…DP-10` (cada uma com recomendação; as marcadas **decididas por esta UX** valem já para PU2–PU5).
 - **Evidência:** `[V]` = fato lido no código/doc deste repo (linha em `03-dossiers\01-fontes-lidas.md`); `[D]` = decisão de design desta análise (PU1); `[NV]` = não verificado.
 
@@ -26,7 +26,7 @@ ux\26-push\
 │   ├── 03-copy-pt-br.md                              ← texto final de tela, banner, notificação do SO, instruções, erros e aria
 │   ├── 04-hierarquia-acessibilidade-360-1280.md      ← hierarquia, ASCII 360→1280, Tab, foco, aria, alvos ≥44, 2 temas, reduced-motion
 │   ├── 05-heuristicas-e-riscos.md                    ← 10 heurísticas de Nielsen aplicadas, riscos, o que se evita
-│   ├── 06-criterios-aceite-pu.md                     ← PU-01…PU-56 testáveis (tela/estado, método, esperado, P0/P1)
+│   ├── 06-criterios-aceite-pu.md                     ← PU-01…PU-61 testáveis (tela/estado, método, esperado, P0/P1)
 │   ├── 07-decisoes-abertas.md                        ← DP-01…DP-10, com recomendação e dono
 │   ├── 08-privacidade-lgpd-e-nota-adr.md             ← consentimento, finalidade, dados, retenção, texto da Política, nota p/ ADR
 │   └── 09-handoff-pu2-pu3-pu4-pu5.md                 ← o que UI, artefatos, backend e web consomem (contrato, payloads, regras)
@@ -53,5 +53,6 @@ ux\26-push\
 - **Não lido (proibido):** `web\` do original `C:\Users\jonna\Documents\mestral-rpg-app\`, designs anteriores, `docs\plano\`, `docs\investigacao\`.
 - **Não alterado:** `ux\04…08`, `ux\21`, `ux\24`, `ux\25`, `decisoes\`, `app\`, `docs\`.
 - **O que ainda não existe (e esta pirâmide pressupõe do PU4/PU5):** qualquer rota `/api/push/*`; qualquer tabela `push_subscriptions`/`notification_prefs`; `VAPID_*` no `fly.toml`/env; handler `push`/`notificationclick` no SW; o bloco «Notificações» em `/conta`; o banner contextual; a seção de notificações na Política de Privacidade; o ícone de badge do SO. Nenhum trecho disso existe hoje no código (`03-dossiers\02…`).
+- **Revisão R20 / FIX-PU1 (2027-01-01):** `ux\23-revisoes\R20-PU1-push-ux.md` (commit `2823688`) — veredito **AJUSTES** ao PU1 (commit `80f4ae2`): 1 Bloqueador / 8 Atritos / 7 Polimentos (`REV24-01…16`). Aplicados em `FIX-PU1` (16/16): contrato de `prefs` (`prefs: null` = sem linha = nenhum tipo ligado; `itens[].revogado`), cleanup do push no logout **no servidor** (`pushId` no corpo do logout), payload de `convites` com `inviteId`, 5 critérios novos (`PU-57…PU-61`, totais 61 = 54 P0 · 7 P1) e os polimentos; evidência em `evidencia\pos-fase-b\fixpu1-r20.md`. Núcleo aprovado no mérito pelo R20 **não** foi refeito (permissão nunca no 1º carregamento, 3 momentos, 3 tipos, LGPD).
 - **Domínio canônico:** toda URL citada é `https://mestral-rpg.com.br`.
 - **O que não é desta pirâmide:** cor, tipografia, sombra, espaçamento e o desenho visual dos componentes (PU2); os artefatos gráficos e a renumeração do `ux\08` (PU3); o contrato em `docs\fase-b\contrato-api.md` e a migração (PU4); o código (PU5).

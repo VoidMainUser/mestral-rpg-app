@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 1 | **Visibilidade do estado** | O bloco diz em texto o estado deste aparelho («Avisos ativos neste aparelho.» / «Avisos desligados…» / «bloqueados…»); cada interruptor tem estado visual + `aria-checked` + linha de texto; o sucesso e o erro aparecem na mesma região (`role=status`/`role=alert`); nada de «ativado» antes do servidor responder (sem otimismo) | NP-01, §2 | PU-14, 15, 17, 20 |
 | 2 | **Falar a língua do usuário** | «Avisos», «Este aparelho», «É sua vez», «Sessão marcada», «Convite aceito»; nunca «push», «subscription», «VAPID», «endpoint», «permissão do sistema»; o que será avisado está escrito por extenso em cada tipo | `03` §1 | PU-31–33, 55 |
-| 3 | **Controle e liberdade do usuário** | «Agora não» dispensa e não volta; desligar este aparelho é 1 toque; desligar outros é 1 botão; desativar funciona offline; a saída de cada tipo está na mesma tela; nada é modal; pygame nenhum bloqueia a página | NP-01, NP-02 | PU-06, 24, 25, 27 |
+| 3 | **Controle e liberdade do usuário** | «Agora não» dispensa e não volta; desligar este aparelho é 1 toque; desligar outros é 1 botão; desativar funciona offline; a saída de cada tipo está na mesma tela; nada é modal; nada bloqueia a página | NP-01, NP-02 | PU-06, 24, 25, 27 |
 | 4 | **Consistência e padrões** | O bloco usa `conta-sec`/`conta-sec__titulo` como os demais de `/conta`; o banner é da família `.ms-banner`/`.ms-cartao`; `.ms-alerta` para erro; o padrão de `role="switch"` é o do DS; as rotas-destino são as que já existem; a linguagem de erro é a de `ux\21` («Nada mudou. Tente de novo.») | `04` §2–4 | PU-13, 29, 55 |
 | 5 | **Prevenção de erros** | Não há como pedir permissão sem clique; sem suporte não há botão; sem VAPID não há botão; com `denied` o botão de ativar não aparece (o navegador não deixa repetir); a assinatura criada antes de um `POST` que falhou é desfeita; cliques duplos em toggles são serializados | `02` F-01/F-07 | PU-01, 02, 10, 22, 39 |
 | 6 | **Reconhecer em vez de lembrar** | O estado está todo à vista no bloco (sem memorizar em qual aparelho ativou); a linha «outros aparelhos» diz o que existe sem a usuária precisar lembrar; o banner contextual diz o que será avisado e onde desligar; as instruções de desbloqueio são copiáveis por navegador — a usuária não precisa descobrir o caminho | `03` §1, §6 | PU-26, 31, 11 |
@@ -23,12 +23,12 @@
 
 | Risco | Por que importa | Mitigação nesta UX | De quem depende |
 |---|---|---|---|
-| **R1 — Pedir no primeiro acesso (o clássico)** | Negação quase permanente: o navegador bloqueia e a UI não pode perguntar de novo; a usuária perde a feature sem entender | Proibido por PU-01/PU-02; só por clique; 3 momentos com benefício concreto; uma dispensa por aparelho | PU5 (não chamar em efeito/boot) |
+| **R1 — Pedir no primeiro acesso (o clássico)** | Negação quase permanente: o navegador bloqueia e a UI não pode perguntar de novo; a usuária perde a feature sem entender | Proibido por PU-01/PU-02; só por clique; 3 momentos com benefício concreto; **uma exibição por momento e por aparelho** (`visto.<momento>='1'`, no máximo 3) + dispensa por aparelho (`dispensado='1'`) | PU5 (não chamar em efeito/boot) |
 | **R2 — Push como spam (muitos avisos por turno)** | Combate avança rápido e o badge «Sua vez» pisca; notificação repetida vira ruído e a usuária desliga tudo | Um envio por mudança de turno + `tag` `vez-{cid}` (substitui) + não notificar quem está online na campanha; sem lembretes agendados no v1 | PU4 (dedupe, presença) |
 | **R3 — Vazar conteúdo privado na tela bloqueada** | Sussurro/mensagem no corpo da notificação aparece para quem olha o aparelho | Só 3 tipos, nenhum com conteúdo do feed; sussurro/mensagem fora; payload sem token/senha/texto | PU4 (payload), PU5 (SW só exibe o contrato) |
-| **R4 — Entrega para o usuário errado no mesmo navegador** | Outro usuário loga no mesmo navegador e recebe avisos do anterior | Sair/excluir cancela a assinatura local + `DELETE`; `ativou`/`dispensado` apagados; `id` local por usuário | PU5 (F-13), PU4 (escopo por `user_id`) |
-| **R5 — Assinatura zumbi (410/404 silenciosos)** | A usuária pensa que está recebendo e não recebe; ou o banco acumula lixo | Servidor apaga em 404/410; cliente re-sincroniza em silêncio no boot e só avisa na faixa NP-05 se falhar | PU4, PU5 |
-| **R6 — «Desativar nos outros» × re-assinatura automática** | Aparelho B com o app aberto se re-assina sozinho e «desfaz» a escolha de A | Regra do `F-14`: só re-assina quando `total === 0` ou a assinatura local sumiu; não re-assina quando `total > 0` e o `id` local foi revogado | PU5 |
+| **R4 — Entrega para o usuário errado no mesmo navegador** | Outro usuário loga no mesmo navegador e recebe avisos do anterior | No logout o `pushId` vai no corpo do `POST /api/auth/logout` (o servidor revoga a assinatura na mesma requisição, autenticado); depois do `204` o cliente desassina localmente e apaga `mestral.push.id`, `.ativou`, `.dispensado`, `.visto.*`, `.pendenteRemocao`; excluir a conta idem (cascata no servidor); `id` local por usuário | PU5 (F-13/PU-60), PU4 (escopo por `user_id` + delta do logout) |
+| **R5 — Assinatura zumbi (410/404 silenciosos)** | A usuária pensa que está recebendo e não recebe; ou o banco acumula lixo | Servidor apaga em 404/410 e o cliente re-sincroniza em silêncio no boot (id local ausente → re-`POST`); só avisa na faixa NP-05 se falhar. **Limite aceito:** a linha revogada por «Desativar nos outros» é retida por 7 dias e marcada `revogado:true`; o aparelho que só voltar a abrir o app depois da purga vê o `id` ausente e se re-assina uma vez | PU4, PU5 |
+| **R6 — «Desativar nos outros» × re-assinatura automática** | Aparelho B com o app aberto se re-assina sozinho e «desfaz» a escolha de A | Regra do `F-08`/`F-14`: só **não** re-assina quando `GET /status` devolve o `id` local com `revogado:true` (aí limpa o estado local e fica em C); se o `id` local sumiu (limpeza 410/404), re-`POST` em silêncio | PU5 |
 | **R7 — iOS: prometer o que não existe** | No iPhone, fora do PWA instalado, não há Web Push; pedir permissão ali nunca funciona | Variante F detectada por `emModoApp()`; instrução de instalar que já existe; nenhum banner no iOS fora do PWA | PU5 (deteção), PU2 (estado) |
 | **R8 — Servidor sem VAPID derruba a tela** | `GET /api/push/status` poderia dar 500 e quebrar `/conta` | `configurado:false` é resposta normal (200); variante G; restante de `/conta` não depende de `/api/push/*` | PU4 |
 | **R9 — Fricção no desbloqueio** | A instrução do navegador errado faz a usuária desistir | Instrução por plataforma detectada + «Já desbloqueei, verificar» (relê a permissão sem recarregar) | PU2 (copy do §6), PU5 (detecção) |
@@ -46,7 +46,7 @@
 - **Nada de payload com conteúdo do feed**; nada de log de endpoint/chaves.
 - **Nada de quiet hours** sem agendador/fuso; nada de lembretes de sessão agendados no v1.
 - **Nada de lista de aparelhos com rótulo/remoção individual** (fica com SES1) e nada de `user_agent` guardado no v1 (DP-09).
-- **Nada de preferência local de tema/estado do push em `localStorage`** além das 4 chaves do `01` §4.3 — o estado real é o navegador + o servidor.
+- **Nada de estado do push em `localStorage` além das chaves do `01` §4.3** (`id`, `ativou`, `dispensado`, `visto.<momento>`, `pendenteRemocao`) — o estado real continua sendo o navegador + o servidor.
 - **Nada de botão «Testar notificação»** (multiplica estados; o primeiro evento real é o teste).
 - **Nada de «reativar» automático para quem desligou de propósito**: banners só para quem nunca ativou; faixa só para quem já ativou e quebrou.
 
@@ -57,4 +57,6 @@
 - [ ] Nenhum `aria-modal`/`dialog` novo no fluxo (PU-29).
 - [ ] Print 360×800 e 1280×720 nos 2 temas, com contraste e alvo medidos (PU-55).
 - [ ] `Legais.jsx` tem «Notificações (push)» e a linha de serviços de push (PU-54).
-- [ ] Payload do push sem campos privados (PU-53).
+- [ ] Payload do push sem campos privados (PU-53); `convites` leva `inviteId` (`tag` `convite-{inviteId}`, PU-44/45).
+- [ ] `GET /api/push/status` devolve `prefs: null` sem linha, `itens[].revogado`, e `notification_prefs` nasce com `DEFAULT 0` (PU-34/50; REV24-01/04).
+- [ ] `AuthContext` manda `pushId` no corpo do `POST /api/auth/logout` e só limpa `mestral.push.*` + `unsubscribe()` depois do `204` (PU-60).

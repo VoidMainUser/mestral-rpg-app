@@ -10,7 +10,7 @@
 | Proposta «Push notifications (Web Push)» | `README.md:244` | «exige VAPID/serviço de push e consentimento; sem isso o feed/WS + badge já avisam quem está no app» — a frase do card e o que hoje existe |
 | Push fora do escopo da Fase B | `app\docs\fase-b\arquitetura.md:29` e `:316` | «Fora de escopo: … push …»; a arquitetura prevê, não implementa |
 | PWA no app | `app\docs\fase-b\arquitetura.md:174` | SW escrito à mão: precache, sem `skipWaiting`, cache de leitura escopado por usuário |
-| Eventos ao vivo (9 tipos) | `app\docs\fase-b\contrato-api.md:439` | `message · whisper · roll · note · session · combat · handout · hp · death_save`; ações `combat`: `created`, `combatant_added`, `combatant_updated`, `combatant_removed`, `condition_added`, `condition_removed`, `turn_advanced`, `turn_retreated`, `ended` (+ `turn_skipped` §3.5) |
+| Eventos ao vivo (9 tipos) | `app\docs\fase-b\contrato-api.md:436-438` | §5.7 «Tipos de evento ao vivo (9)»: `message` · `whisper` · `roll` · `note` · `session` · `combat` · `handout` · `hp` · **`death_save`**; ações `combat`: `created`, `combatant_added`, `combatant_updated`, `combatant_removed`, `condition_added`, `condition_removed`, `turn_advanced`, `turn_retreated`, `ended` (+ `turn_skipped` §3.5) |
 | WS | `app\docs\fase-b\contrato-api.md:375-432` | frames, retomada por sequência, presença, regras de audiência |
 
 ## 2 · PWA e service worker atuais
@@ -35,12 +35,12 @@
 |---|---|---|
 | CM-01 `/conta` (699 linhas) | `app\web\src\screens\Conta.jsx:72-148` | ordem atual: identidade (:75-78) → «Seu e-mail» (:80-84) → «Como você entra» (:86-89) → «Senha» (:91-109) → «Sair» (:111-134) → «Excluir minha conta» (:136-141) → rodapé legal (:143). **Não há** bloco de notificações |
 | Padrão de confirmação inline | `Conta.jsx:119-127` | `role="group"`, `autoFocus` em [Cancelar], `.ms-confirmar` — reusado como referência de padrão (não há aqui ação destrutiva que exija confirmação) |
-| Lista de rotas de conta | `app\web\src\router.js:83-95` | `/conta`, `/conta/definir-senha`, `/conta/excluir`, `/conta/excluida`; nenhuma rota de notificações |
+| Lista de rotas de conta | `app\web\src\router.js:74` (`/trocar-senha`), `:76` (`/conta`), `:88-90` (`/conta/definir-senha`, `/conta/excluir`, `/conta/excluida`) | `/conta`, `/trocar-senha`, `/conta/definir-senha`, `/conta/excluir`, `/conta/excluida`; nenhuma rota de notificações |
 | Rotas de campanha | `app\web\src\router.js:24, 28` | `/c/:id/campanha`, `/campanha/convites`, `/campanha/ajustes`; `ABAS` inclui `campanha` e `ajuda` |
 | Sub-aba Sessões | `app\web\src\App.jsx:82-83` | `caderno` + `sub === 'sessoes'` → `/c/:id/caderno/sessoes` |
 | Títulos e casos | `app\web\src\App.jsx:202-234` | `conta: <Conta />` (:211); sufixo global `' · Mestral RPG'` (ver `ux\21` §handoff item 10) |
 | Ajuda → Este dispositivo | `app\web\src\screens\Ajuda.jsx:61-89` | tema (do dispositivo), e o bloco «Instalar o app» com `instrucoesInstalacao()` e `instalarApp()` |
-| Ajuda → Conta | `app\web\src\screens\Ajuda.jsx:107-115` | [Sua conta], [Trocar senha], [Sair da conta] — nenhum item de notificações |
+| Ajuda → Conta | `app\web\src\screens\Ajuda.jsx:127-137` | [Sua conta], [Trocar senha], [Sair da conta] — nenhum item de notificações (**nota:** bloco em `:126-136` no commit revisado `80f4ae2`; `fa56fa9` deslocou +1) |
 | Política de Privacidade | `app\web\src\screens\Legais.jsx:64-128` | §1 «Quais dados guardamos» (:73-82: Conta, Conteúdo, **Preferências locais** :78-79, Segurança); §2 «Para que usamos» (:85-87); §3 «Quem vê» (:90-92); §4 «Onde ficam» + subprocessadores (:95-103: **Fly.io, Google, Resend**); §5 Cookies (:106-108); §6 Retenção (:111-113); §7 Direitos LGPD (:117-120); §8 Alterações (:123-125) |
 | Vigência legal | `app\web\src\screens\Legais.jsx:15` | `VIGENCIA = '30 de dezembro de 2026'` (única para Privacidade e Termos) |
 | Contato do responsável | `app\web\src\screens\Legais.jsx:16` | `CONTATO_PENDENTE` — nenhum e-mail oficial publicado |
@@ -58,7 +58,7 @@
 | `appendEvent` | `app\server\src\events.js:51-81` | grava `events` com `type`, `visibility`, `payload_json`, `actor_user_id`, `recipient_user_id`, `request_id` |
 | Leitura por audiência | `app\server\src\events.js:105-114, 128-193` | sussurro só ator/destinatário; `listEvents` com filtros de papel/sussurro — regra que o push **não** pode furar |
 | Evento `session` | `app\server\src\routes\sessions.route.js:86-100, 118-135, 150-168` | `payload: { sessionId, action: 'created'\|'updated'\|'deleted', title, date }`; `date` é `YYYY-MM-DD` (`DATE_RE`, :15) |
-| Evento `combat` | `app\server\src\routes\combat.route.js:223, 315, 333, 418, 506, 565, 610, 691, 764, 835, 900, 960` | ações de combate; `turn_advanced` etc. (lista em `contrato-api.md:439`) |
+| Evento `combat` | `app\server\src\routes\combat.route.js:223, 315, 333, 418, 506, 565, 610, 691, 764, 835, 900, 960` | ações de combate; `turn_advanced` etc. (lista em `contrato-api.md:436-438`) |
 | Convite | `app\server\src\routes\invites.route.js:253-263` | `INSERT INTO invites (…, token_hash, …)` — o token em claro **não** é recuperável |
 | Aceite de convite | `app\server\src\routes\invites.route.js:460+` | `POST /api/invites/:token/accept`; `join.route.js` (ADR-0012) para conta existente |
 | Presença no servidor | `app\server\src\ws.js:208-221, 548+` | `presenceSnapshot(campaignId)` devolve `[{ userId, role }]` dos online; `publish` revalida acesso por socket |
@@ -74,7 +74,7 @@
 | ADR-0019 (exclusão) | `decisoes\ADR-0019-exclusao-conta.md` | exclusão imediata; FKs com `ON DELETE CASCADE`; o que apaga/anonimiza/fica |
 | ADR-0020 (convite) | `decisoes\ADR-0020-convite-por-email.md` | «o token só existe em hash no banco (`invites.token_hash = sha256(token)`), então um reenvio não consegue reenviar o mesmo link»; padrão 7 dias; Resend (ADR-0017) |
 | M1 (`ux\21`) | `ux\21-conta-membros\00-index.md`, `01-summary\resumo-ux.md`, `02-analysis\03-copy-pt-br.md`, `08-handoff-ui-u5-u6.md` | ordem e copy de CM-01; tom de mesa; convenção de pirâmide, IDs, handoff e «O que ainda não existe» |
-| IB1/IB2 (`ux\24`, `ux\25`) | `ux\24-barra-topo-icones\00-index.md`; `ux\25-barra-topo-icones-ui\00-index.md` | convenção de `00-index`, `01-summary`, `02-analysis\NN-…`, `03-dossiers\NN-…`; handoff curto por papel; catálogo de componentes (C59–C68 usados por M2/IB2 — o próximo número fica para o PU2) |
+| IB1/IB2 (`ux\24`, `ux\25`) | `ux\24-barra-topo-icones\00-index.md`; `ux\25-barra-topo-icones-ui\00-index.md` | convenção de `00-index`, `01-summary`, `02-analysis\NN-…`, `03-dossiers\NN-…`; handoff curto por papel; catálogo de componentes: o DS tem **C1–C70** (69, sem o C53 — `ux\05-design-system\README.md:27,92`) e os últimos usados foram **C66–C70** (`ux\25\00-index.md:11`) — o PU2 começa em **C71** (REV24-12) |
 
 ## 6 · O que NÃO foi lido (proibido) e o que NÃO foi verificado
 

@@ -32,9 +32,9 @@
 | Fato | Onde |
 |---|---|
 | `events` grava `type`, `visibility`, `actor_user_id`, `payload_json`, `created_at` (+ colunas derivadas `recipient_user_id`, `request_id`) | `app\server\src\events.js:51-81` |
-| 9 tipos de evento | `app\docs\fase-b\contrato-api.md:439` |
+| 9 tipos de evento | `app\docs\fase-b\contrato-api.md:436-438` |
 | `session` criado/alterado/excluído → `payload: { sessionId, action, title, date }`; `date` = `YYYY-MM-DD` | `sessions.route.js:15, 93-99, 127-133, 159-165` |
-| Ações de `combat` (incl. `turn_advanced`, `turn_skipped`, `created`, `turn_retreated`) | `contrato-api.md:439`; `combat.route.js:223…960` |
+| Ações de `combat` (incl. `turn_advanced`, `turn_skipped`, `created`, `turn_retreated`) | `contrato-api.md:436-438`; `combat.route.js:223…960` |
 | `currentCombatantId` usado pelo badge para «Sua vez» | `Shells.jsx:95-100` |
 | Convite: `token_hash` (não recuperável), `expires_at` (padrão 7 dias), `created_by`, `used_by`, `acceptedByName` | `invites.route.js:63-99, 152-155, 253-263`; `ADR-0020` |
 | Presença por campanha (quem está online) | `ws.js:208-221` (`presenceSnapshot`), `:548+` (`publish`) |
