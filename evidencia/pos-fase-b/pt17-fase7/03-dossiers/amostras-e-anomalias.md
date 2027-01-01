@@ -110,7 +110,7 @@ Elefante de mármore (Rara). Esta estatueta de mármore lembra um elefante tocan
 - **Tabelas em texto:** 22 itens com tabela (246 linhas `|`) + o bloco de estatísticas da Estatueta (8 linhas `|`) = 254 linhas; `|` 877 no EN = 877 no PT; separadores `|---|---|` inalterados.
 - **`Table:`/título:** `Table: Deck of Illusions` → «Tabela: Baralho de ilusões»; a tabela de `feather-token` no EN não tem linha de título — mantida sem título.
 - **Seções citadas:** `"Monsters"` → `"Monstros"`; `"Equipment"` → `"Equipamento"`.
-- **Canônico:** `Bag of Holding` fica em EN (3× no EN → 3× no PT: bag-of-holding, bag-of-devouring, handy-haversack); `Fireball` (2→2), `Magic Missile` (1→1) e `Cure Wounds` (1→1) também; `Shield` (a magia, 1× na tabela de `cube-of-force`) também — os outros 9 «Shield» do EN são o escudo físico/o item mágico e viram «Escudo» (`animated-shield`, `arrow-catching-shield`, `bracers-of-defense` («using no Shield»), `shield-of-missile-attraction`…).
+- **Canônico:** `Bag of Holding` fica em EN (3× no EN → 3× no PT: bag-of-holding, bag-of-devouring, handy-haversack); `Fireball` (2→2), `Magic Missile` (1→1) e `Cure Wounds` (1→1) também; `Shield` (a magia, 1× na tabela de `cube-of-force`) também — os outros 9 «Shield» do EN são o escudo físico/o item mágico e viram «Escudo»: **5** em `animated-shield`, **3** em `arrow-catching-shield` e **1** em `bracers-of-defense` («using no Shield» → «não estiver usando Escudo») — corrigido no FIX-PT-I (REV40-07): `shield-of-missile-attraction` é de M–Z, fora do recorte A–L.
 
 
 ## 3 · Termos do glossário no PT (contagem EN → PT no recorte; `\b`, caixa insensível)
