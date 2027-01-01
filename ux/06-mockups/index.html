@@ -5758,7 +5758,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
           '<span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>' +
         '<p class="push-tipo__desc" id="' + id + '-d-' + k + '">' + desc + '</p></div>';
     };
-    var card = '<section class="ms-conta-sec push-bloco" id="' + id + '" aria-labelledby="' + id + '-t" data-variante="' + variante.toUpperCase() + '">' +
+    var card = '<section class="ms-conta-sec push-bloco" id="' + id + '" aria-labelledby="' + id + '-t" data-variante="' + (variante === 'bnull' ? 'BN' : variante.toUpperCase()) + '">' +
       '<h2 class="ms-conta-sec__titulo" id="' + id + '-t">Notificações</h2>';
     if (variante === 'e' || variante === 'f' || variante === 'g') {
       var texto = variante === 'e'
@@ -5777,20 +5777,23 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
         '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48">Tentar de novo</button></div></div></div></section>';
     }
     // A (desligado) · B (ativo) · C (liberado, sem assinatura) · D (bloqueado) · Bnull (B com prefs null / PUT falhou)
-    var ativo = (variante === 'b');
+    var bnull = (variante === 'bnull');
+    var ativo = (variante === 'b' || bnull);
     var liberado = (variante === 'c');
     var bloqueado = (variante === 'd');
-    var bnull = (variante === 'bnull');
+    /* REV33-01/07: tipos desabilitados só em A (T=0), B com prefs null (PU-23) e D; em C (T>0) habilitados. */
+    var tiposDesab = bloqueado || bnull || variante === 'a';
+    var ligado = ativo || liberado;
     var estado = ativo ? 'Avisos ativos neste aparelho.'
       : liberado ? 'Os avisos já estão liberados neste navegador. Ligue para voltar a receber.'
       : 'Avisos desligados neste aparelho.';
-    var tiposDesab = bloqueado || variante === 'a' || liberado || bnull;
     var h = card + apoio;
     if (bloqueado) {
-      h += '<div class="push-mestre"><button type="button" class="push-switch" role="switch" aria-checked="false" disabled>' +
+      h += '<div class="push-mestre"><button type="button" class="push-switch" role="switch" aria-checked="false" disabled aria-describedby="' + id + '-estado">' +
         '<span class="push-switch__rotulo">Receber notificações neste aparelho</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button></div>' +
-        '<div class="ms-alerta ms-alerta--aviso ms-alerta--auth ms-alerta--status push-alerta" role="alert" aria-atomic="true">' + aIc('alerta', '') +
-        '<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico push-este">Os avisos estão bloqueados neste navegador.</p>' +
+        /* REV33-14: o D estático NÃO tem role="alert" (o alert só existe no D pós-negação); REV33-05: id no alerta. */
+        '<div class="ms-alerta ms-alerta--aviso ms-alerta--auth ms-alerta--status push-alerta" aria-atomic="true">' + aIc('alerta', '') +
+        '<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico push-este" id="' + id + '-estado">Os avisos estão bloqueados neste navegador.</p>' +
         '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-desbloq__btn" id="' + id + '-db" aria-expanded="true" aria-controls="' + id + '-dp">Como desbloquear<span class="push-seta" aria-hidden="true">' + aIc('seta-baixo', '') + '</span></button></div>' +
         '</div></div>' +
         '<div class="push-desbloq__painel" id="' + id + '-dp" role="region" aria-labelledby="' + id + '-db">' +
@@ -5801,28 +5804,29 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
         '<span class="push-switch__rotulo">Receber notificações neste aparelho</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>' +
         '<p class="push-este" id="' + id + '-estado">' + estado + '</p></div>';
     }
+    /* REV33-03: B com prefs null (PU-23) — alerta role="alert" + [Tentar de novo] acima dos tipos, que ficam desabilitados. */
+    if (bnull) {
+      h += '<div class="ms-alerta ms-alerta--auth ms-alerta--status push-alerta" role="alert" aria-atomic="true">' + aIc('alerta', '') +
+        '<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">Os avisos foram ativados, mas não consegui salvar o que você quer receber. Tente de novo.</p>' +
+        '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48">Tentar de novo</button></div></div></div>';
+    }
     h += '<div class="push-tipos" role="group" aria-labelledby="' + id + '-tipos" aria-describedby="' + id + '-legenda">' +
       '<h3 class="push-tipos__titulo" id="' + id + '-tipos">O que você recebe</h3>' +
       '<p class="push-tipos__legenda" id="' + id + '-legenda">Vale para todos os aparelhos.</p>' +
-      tip('conv', 'Convites aceitos', 'Quando alguém que você convidou entra na mesa.', ativo, tiposDesab) +
-      tip('vez', 'É sua vez', 'Quando o turno do combate chega ao seu personagem.', ativo, tiposDesab) +
+      tip('conv', 'Convites aceitos', 'Quando alguém que você convidou entra na mesa.', ligado && !tiposDesab, tiposDesab) +
+      tip('vez', 'É sua vez', 'Quando o turno do combate chega ao seu personagem.', ligado && !tiposDesab, tiposDesab) +
       tip('ses', 'Sessão marcada ou alterada', 'Quando o mestre marca ou muda uma sessão da mesa.', false, tiposDesab) +
       (tiposDesab && !bloqueado && !bnull ? '<p class="push-tipos__nota">Ative as notificações em um aparelho para escolher.</p>' : '') +
       '</div>';
-    if (bloqueado) h += '<p class="push-feedback" id="' + id + '-fb" role="status" aria-live="polite" aria-atomic="true"></p>';
-    else if (ativo && !bnull) h += '<p class="push-feedback" id="' + id + '-fb" role="status" aria-live="polite" aria-atomic="true">Avisos ativados neste aparelho.</p>';
-    else if (ativo && bnull) {
-      h += '<p class="push-feedback" id="' + id + '-fb" role="status" aria-live="polite" aria-atomic="true"></p>';
-      h += '<div class="ms-alerta ms-alerta--auth push-alerta" role="alert">' + aIc('alerta', '') +
-        '<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">Os avisos foram ativados, mas não consegui salvar o que você quer receber. Tente de novo.</p>' +
-        '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48">Tentar de novo</button></div></div></div>';
-    } else h += '<p class="push-feedback" id="' + id + '-fb" role="status" aria-live="polite" aria-atomic="true"></p>';
-    if (ativo) {
+    if (bloqueado || bnull) h += '<p class="push-feedback" id="' + id + '-fb" role="status" aria-live="polite" aria-atomic="true"></p>';
+    else if (ativo) h += '<p class="push-feedback" id="' + id + '-fb" role="status" aria-live="polite" aria-atomic="true">Avisos ativados neste aparelho.</p>';
+    else h += '<p class="push-feedback" id="' + id + '-fb" role="status" aria-live="polite" aria-atomic="true"></p>';
+    if (ativo && !bnull) {
       h += '<div class="push-outros"><p class="ap-p push-outros__texto">Você também recebe avisos em 1 outro aparelho.</p>' +
-        '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-outros__btn" aria-label="Desativar nos outros aparelhos">Desativar nos outros aparelhos</button></div>';
+        '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-outros__btn" aria-label="Desativar avisos nos outros aparelhos">Desativar nos outros aparelhos</button></div>';
     } else if (liberado) {
       h += '<div class="push-outros"><p class="ap-p push-outros__texto">Você recebe avisos em 1 aparelho.</p>' +
-        '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-outros__btn" aria-label="Desativar em todos os aparelhos">Desativar em todos os aparelhos</button></div>';
+        '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-outros__btn" aria-label="Desativar avisos em todos os aparelhos">Desativar em todos os aparelhos</button></div>';
     }
     h += nota + '</section>';
     return h;
@@ -5836,16 +5840,20 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   }
 
   function pushBannerHTML(p, pm, bloqueado, erro){
+    var ctxKicker = pm === 'PM-1' ? 'Convites · banner contextual (NP-02)'
+      : pm === 'PM-3' ? 'Caderno · Sessões · banner contextual (NP-02)'
+      : 'Combate · banner contextual (NP-02)';
+    var ctxH1 = pm === 'PM-1' ? 'Convites' : pm === 'PM-3' ? 'Sessões' : 'Combate';
     if (bloqueado) {
       return '<div class="ms-pagina-wrap" data-tela="NP-02" style="max-width:720px;margin:0 auto;padding:16px">' +
-        '<p class="ap-kicker">Combate · banner contextual (NP-02)</p><h1 class="ap-h1" tabindex="-1">Avisar quando for sua vez?</h1>' +
+        '<p class="ap-kicker">' + ctxKicker + '</p><h1 class="ap-h1" tabindex="-1">' + (pm === 'PM-1' ? 'Avisar quando aceitarem o convite?' : pm === 'PM-3' ? 'Avisar quando marcarem sessão?' : 'Avisar quando for sua vez?') + '</h1>' +
         '<div class="push-banner push-banner--bloqueado" role="alert" aria-labelledby="' + p + '-t">' +
           '<div class="push-banner__corpo"><p class="push-banner__titulo" id="' + p + '-t">Os avisos estão bloqueados neste navegador.</p></div>' +
           '<div class="push-banner__acoes">' +
             '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-desbloq__btn" id="' + p + '-db" aria-expanded="false" aria-controls="' + p + '-dp">Como desbloquear<span class="push-seta" aria-hidden="true">' + aIc('seta-baixo', '') + '</span></button>' +
-            '<button type="button" class="ms-btn ms-btn--terciario">Entendi</button>' +
           '</div>' +
-          '<div class="push-desbloq__painel" id="' + p + '-dp" role="region" aria-labelledby="' + p + '-db" hidden><p class="ap-p">Bloqueados: clique no cadeado ao lado do endereço e mude «Notificações» para «Permitir». Depois recarregue a página.</p><div class="push-desbloq__acoes"><button type="button" class="ms-btn ms-btn--terciario">Entendi</button></div></div>' +
+          /* REV33-04: [Entendi] só dentro de .push-desbloq__acoes, junto com [Já desbloqueei, verificar]. */
+          '<div class="push-desbloq__painel" id="' + p + '-dp" role="region" aria-labelledby="' + p + '-db" hidden><p class="ap-p">Bloqueados: clique no cadeado ao lado do endereço e mude «Notificações» para «Permitir». Depois recarregue a página.</p><div class="push-desbloq__acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48">Já desbloqueei, verificar</button><button type="button" class="ms-btn ms-btn--terciario">Entendi</button></div></div>' +
         '</div></div>';
     }
     var titulo = pm === 'PM-1' ? 'Avisar quando aceitarem o convite?'
@@ -5855,7 +5863,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
       : pm === 'PM-3' ? 'Mandamos um aviso quando o mestre marcar ou mudar uma sessão da mesa. Dá para desligar depois em Sua conta.'
       : 'Se você sair da mesa, mandamos um aviso quando o turno chegar ao seu personagem. Dá para desligar depois em Sua conta.';
     return '<div class="ms-pagina-wrap" data-tela="NP-02" style="max-width:720px;margin:0 auto;padding:16px">' +
-      '<p class="ap-kicker">Combate · banner contextual (NP-02)</p><h1 class="ap-h1" tabindex="-1">Combate</h1>' +
+      '<p class="ap-kicker">' + ctxKicker + '</p><h1 class="ap-h1" tabindex="-1">' + ctxH1 + '</h1>' +
       '<section class="push-banner" role="region" aria-labelledby="' + p + '-t" data-pm="' + pm + '">' +
         '<div class="push-banner__corpo"><h2 class="push-banner__titulo" id="' + p + '-t">' + titulo + '</h2><p class="push-banner__texto">' + texto + '</p></div>' +
         '<div class="push-banner__acoes">' +
@@ -5880,6 +5888,12 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
               : '<button type="button" class="ms-btn ms-btn--secundario push-faixa__reativar" aria-label="Reativar avisos neste aparelho">Reativar</button>') +
             '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario push-faixa__fechar" aria-label="Fechar aviso">' + aIc('x', '') + '</button>' +
           '</div>' +
+          /* REV33-02: o painel do C74 existe no DOM (o aria-controls de [Como desbloquear] resolve). */
+          (bloqueada
+            ? '<div class="push-desbloq__painel" id="' + p + '-dp" role="region" aria-labelledby="' + p + '-db" hidden>' +
+              '<p class="ap-p">Bloqueados: clique no cadeado ao lado do endereço e mude «Notificações» para «Permitir». Depois recarregue a página.</p>' +
+              '<div class="push-desbloq__acoes"><button type="button" class="ms-btn ms-btn--terciario">Entendi</button></div></div>'
+            : '') +
         '</div>' +
       '</div>' +
       '<div style="padding:12px 16px"><p class="ap-kicker">Mesa · faixa de banners do shell (NP-05)</p><h1 class="ap-h1" tabindex="-1">Mesa ao vivo</h1>' +
@@ -5918,10 +5932,38 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     body: function(){ return pushBlocoRecorte('np01bc', 'b', 'Recorte do bloco «Notificações» dentro de CM-01 no tema claro — estado B.'); }
   });
   SCREENS.push({
+    id: 'np01c', n: 'NP-01C', g: 'Push · notificações', nome: 'Sua conta → Notificações — liberado sem assinatura (estado C) com C78 «todos»',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
+    cinco: ['Notificações (recorte de /conta)', 'C — granted sem assinatura: interruptor desligado, linha «Os avisos já estão liberados neste navegador. Ligue para voltar a receber.»', 'Tipos habilitados (T=1) · C78 «Você recebe avisos em 1 aparelho.» + [Desativar em todos os aparelhos]'],
+    why: 'Estado <b>C</b> (NP-01, AC-407/AC-419): permissão <code>granted</code> sem assinatura neste aparelho com <b>T=1</b> (outro aparelho recebe) — o interruptor-mestre fica <code>aria-checked="false"</code> e clicá-lo não pede prompt, só assina e vai a B. Os 3 tipos ficam <b>habilitados</b> e refletem as prefs da conta (<code>aria-checked</code>); o <b>C78</b> aparece com T &gt; 0 sem id local: «Você recebe avisos em 1 aparelho.» + [Desativar avisos em todos os aparelhos].',
+    body: function(){ return pushBlocoRecorte('np01c', 'c', 'Recorte do bloco «Notificações» dentro de CM-01 — estado C (liberado sem assinatura, T=1).'); }
+  });
+  SCREENS.push({
+    id: 'np01cc', n: 'NP-01CC', g: 'Push · notificações · claro', nome: 'Sua conta → Notificações — liberado sem assinatura (estado C), tema claro',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'claro',
+    cinco: ['Notificações (recorte de /conta) — tema claro', 'C — interruptor desligado; tipos habilitados (T=1)', 'C78 «Você recebe avisos em 1 aparelho.» + [Desativar em todos os aparelhos]'],
+    why: 'O estado <b>C</b> no <b>tema claro</b>: os mesmos tokens do bloco (trilho desligado, linha «Os avisos já estão liberados neste navegador. Ligue para voltar a receber.») e o C78 sobre <code>--cor-superficie-2</code> — nenhum desenho novo.',
+    body: function(){ return pushBlocoRecorte('np01cc', 'c', 'Recorte do bloco «Notificações» dentro de CM-01 no tema claro — estado C.'); }
+  });
+  SCREENS.push({
+    id: 'np01bn', n: 'NP-01BN', g: 'Push · notificações', nome: 'Sua conta → Notificações — B com prefs: null (PU-23): assinou, PUT /prefs falhou',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
+    cinco: ['Notificações (recorte de /conta)', 'B + prefs: null (PU-23) — interruptor ligado, 3 tipos desabilitados, alerta «Os avisos foram ativados, mas não consegui salvar o que você quer receber. Tente de novo.» + [Tentar de novo]', 'Tipos desligados e desabilitados; [Tentar de novo] repete só o PUT'],
+    why: 'Estado <b>B com <code>prefs: null</code></b> (PU-23, AC-414, <code>REV29-09</code>): o <code>POST</code> da assinatura deu certo e o <code>PUT /api/push/prefs</code> falhou. O interruptor-mestre fica <code>aria-checked="true"</code> com «Avisos ativos neste aparelho.»; os 3 tipos saem <code>aria-checked="false"</code> + <code>disabled</code> e <b>sem nota de T=0</b>; o alerta <code>role="alert"</code> com [Tentar de novo] (que repete só o PUT, com o objeto completo) fica logo acima dos tipos; o C78 não aparece (nenhum aparelho recebe até o PUT resolver).',
+    body: function(){ return pushBlocoRecorte('np01bn', 'bnull', 'Recorte do bloco «Notificações» dentro de CM-01 — B com prefs null (PU-23).'); }
+  });
+  SCREENS.push({
+    id: 'np01bnc', n: 'NP-01BNC', g: 'Push · notificações · claro', nome: 'Sua conta → Notificações — B com prefs: null (PU-23), tema claro',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'claro',
+    cinco: ['Notificações (recorte de /conta) — tema claro', 'B + prefs: null — tipos desabilitados + alerta com [Tentar de novo]', 'Tipos desligados; [Tentar de novo]'],
+    why: 'O <b>B com <code>prefs: null</code></b> no <b>tema claro</b>: o alerta usa os tokens do claro (superfície e âmbar fundo) e o texto do alerta mantém o contraste do bloco — nenhum token novo.',
+    body: function(){ return pushBlocoRecorte('np01bnc', 'bnull', 'Recorte do bloco «Notificações» dentro de CM-01 no tema claro — B com prefs null (PU-23).'); }
+  });
+  SCREENS.push({
     id: 'np01d', n: 'NP-01D', g: 'Push · notificações', nome: 'Sua conta → Notificações — negado (estado D): aviso + «Como desbloquear» expandido',
     role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
     cinco: ['Notificações (recorte de /conta)', 'D — permissão negada: interruptor desabilitado, alerta «Os avisos estão bloqueados neste navegador.»', '[Como desbloquear] (aria-expanded) · [Já desbloqueei, verificar]'],
-    why: 'Estado <b>D</b> (NP-01): com <code>Notification.permission===\'denied\'</code> o interruptor fica <code>disabled</code> (<code>aria-checked="false"</code>) e o bloco mostra o aviso <code>role="alert"</code> com [Como desbloquear] — que expande no lugar (C74, painel com a instrução do navegador detectado + [Já desbloqueei, verificar]) — sem nenhum botão de pedir permissão. Os tipos ficam desabilitados.',
+    why: 'Estado <b>D</b> (NP-01): com <code>Notification.permission===\'denied\'</code> o interruptor fica <code>disabled</code> (<code>aria-checked="false"</code>, <code>aria-describedby</code> do aviso) e o bloco mostra o aviso «Os avisos estão bloqueados neste navegador.» com [Como desbloquear] — que expande no lugar (C74, painel com a instrução do navegador detectado + [Já desbloqueei, verificar]) — sem nenhum botão de pedir permissão. Os tipos ficam desabilitados e desligados. <b>D estático sem <code>role</code></b> (<code>REV33-14</code>): o <code>role="alert"</code> é só no D que veio de negação do prompt.',
     body: function(){ return pushBlocoRecorte('np01d', 'd', 'Recorte do bloco «Notificações» dentro de CM-01 — estado D (permissão negada).'); }
   });
   SCREENS.push({
@@ -5972,6 +6014,15 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
     cinco: ['«Avisar quando for sua vez?» — tema claro', 'PM-2 · [Ativar avisos] · [Agora não]', '[Ativar avisos] (primário 48)'],
     why: 'O banner no <b>tema claro</b>: superfície <code>--cor-superficie-2</code> e barra esquerda <code>--cor-primaria</code> (6,36 no claro); [Ativar avisos] usa o âmbar fundo (6,41) e [Agora não] fica em <code>--cor-texto-2</code> sobre S2 (10,37).',
     body: function(){ return pushBannerHTML('np02cl', 'PM-2', false, false); }
+  });
+  SCREENS.push({
+    id: 'np02b', n: 'NP-02B', g: 'Push · banner contextual', nome: 'Convites (PM-1) e Caderno → Sessões (PM-3) — banner contextual dos outros dois momentos',
+    role: 'player', tab: null, plain: true, tema: 'escuro',
+    cinco: ['PM-1 em Convites (depois do envio confirmado) · PM-3 em Caderno → Sessões (≥ 1 sessão)', '«Avisar quando aceitarem o convite?» e «Avisar quando marcarem sessão?» — cada um com 1 frase de ux\\26-push\\03 §2', '[Ativar avisos] (primário 48) · [Agora não] (terciário) nos dois'],
+    why: 'Os outros dois momentos do <b>NP-02</b> (<code>REV33-08</code>): <b>PM-1</b> (mestre, em Convites, somente <b>após</b> o envio bem-sucedido de um convite — AC-394) e <b>PM-3</b> (jogador, em Caderno → Sessões, <b>≥ 1 sessão</b> registrada — AC-396). Mesmo markup do PM-2: <code>role="region"</code> + <code>aria-labelledby</code>, 2 botões, sem <code>dialog</code>/<code>aria-modal</code>/<code>aria-live</code>, sem mover o foco; a 1ª exibição grava <code>mestral.push.visto.PM-x=\'1\'</code> e cada momento aparece uma vez por aparelho.',
+    body: function(){
+      return '<div style="display:flex;flex-direction:column;gap:0">' + pushBannerHTML('np02pm1', 'PM-1', false, false) + pushBannerHTML('np02pm3', 'PM-3', false, false) + '</div>';
+    }
   });
 
   /* ---------- NP-05 · faixa de reativação ---------- */
