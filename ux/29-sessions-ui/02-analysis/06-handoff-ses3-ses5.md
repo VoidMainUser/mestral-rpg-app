@@ -7,7 +7,7 @@
 
 1. **Componentes novos:** **C79…C88** (10) de `01-componentes-sessoes.md` §1 — copie a tabela e o markup de referência.
 2. **Amostras:** `telas\` (16 amostras + `_estados.html`); em `ux\06`/`ux\07`, incorporar **SS-01** (A–I: `ss-01-a…ss-01-i-longos`) e **SS-02** (A–D: `ss-02-a-1-outro…ss-02-d-5xx`) ao mockup de `/conta` (**CM-01**, `ux\21`/`ux\22`), **entre «Notificações» e «Sair»**; 2 temas; 360 e 1280. **SS-03** = reuso de CM-05 (`ux\22-conta-membros-ui\telas\entrar-sessao.html`), sem peça nova.
-3. **`ux\08`:** anotar que o bloco é UI de **SES-01…SES-48** (critérios UX de `ux\28\06-criterios-aceite-ses.md`); **não renumerar** os critérios; se a faixa de AC (artefato) precisar de entradas, siga a regra do card (próxima faixa livre após as AC-310 de M1 — conferir antes; **não** é desta camada numerar AC). P1: SES-06, 21, 30, 32, 38, 42, 47, 48.
+3. **`ux\08`:** anotar que o bloco é UI de **SES-01…SES-48** (critérios UX de `ux\28\06-criterios-aceite-ses.md`); **não renumerar** os critérios; se a faixa de AC (artefato) precisar de entradas, siga a regra do card (**após as AC-343 — o SES3 começa em AC-344**; conferir o maior AC vigente antes de numerar; **não** é desta camada numerar AC). P1: SES-06, 21, 30, 32, 38, 42, 47, 48.
 4. **`ux\21` (MC-56):** a parte «não existe gerenciar sessões/aparelhos, sair de todos os aparelhos» sai (o bloco existe agora) — já previsto por SES1 `09` §2; a ordem da CM-01 ganha a linha do bloco novo.
 5. **`ux\03` §8.1/§8.7:** estados de `/conta` ganham o bloco de sessões; **sem rota nova** em §7.
 6. **`README.md`:** a proposta «Gerenciar sessões ativas / dispositivos por usuário» só sai quando o **SES5 entrar no deploy** (anotar no card de fechamento do SES5, como em PU1/RL1).
@@ -44,9 +44,10 @@
 - **Foco após remover a linha (F-03 / `ux\28\04` §4):** ir para o botão «Sair deste aparelho» da próxima linha de outro aparelho; se não houver, para `document.getElementById('conta-sessoes-t').focus()` (o `h2` tem `tabIndex={-1}` e `.ses-bloco__titulo:focus` desenha o anel). Confirme que o elemento ainda existe depois do re-render (`useEffect`/`ref`).
 - **SS-02 (C85):** `<div className="ms-confirmar ses-confirmar" role="group" aria-label="Confirmar saída dos outros aparelhos" aria-describedby="ses-conf-corpo">`; `[Cancelar]` com `autoFocus` (ou `useEffect` → `.focus()`), confirmar com rótulo TX-15a (1 outro) / TX-15b (2+); **os dois** `.ms-btn--secundario .ms-btn--48`; `Esc` fecha e devolve foco ao gatilho; ao abrir, o gatilho some. **Nunca** `Dialogo`/`<dialog>`/`aria-modal`.
 - **Sem hover-only, sem spinner, sem colapso animado.** Contagem do 429 sem animação.
+- **Notas do rodapé (TX-03 e TX-03c):** `<div className="ses-notas">` com dois `<p className="ap-note ses-em-massa__nota">` — **TX-03** «O aparelho onde você está agora só sai pelo botão **Sair**, logo abaixo.» (com `<b>Sair</b>`) e **TX-03c** «O último uso é atualizado a cada 5 minutos.» — no fim do bloco, **em todos os estados** (inclusive A, sob o esqueleto, e D, sob o alerta; e no SS-02 A–D, sob o grupo). SES-46 (P0): a TX-03c fica **sempre** visível no bloco — a histerese de 5 min do `last_seen_at` torna o «Último uso» aproximado.
 
 ### 2.4 · Textos (literais de `ux\28\03`; NÃO copiar de `02` §4 — DIV-02)
-`03` §1–§8. Em especial: «Onde você está conectado» · TX-02 · TX-03 · «Este aparelho» · «Sair deste aparelho» · «Sair dos outros aparelhos» / «(N)» · «Saindo…» · «Você só está conectado neste aparelho.» · «Carregando onde você está conectado…» · erros de `03` §6 · SS-02 de `03` §5 · anúncios de `03` §7.
+`03` §1–§8. Em especial: «Onde você está conectado» · TX-02 · TX-03 · **TX-03c** («O último uso é atualizado a cada 5 minutos.» — sempre junto da TX-03, em `.ses-notas`) · «Este aparelho» · «Sair deste aparelho» · «Sair dos outros aparelhos» / «(N)» · «Saindo…» · «Você só está conectado neste aparelho.» · «Carregando onde você está conectado…» · erros de `03` §6 · SS-02 de `03` §5 · anúncios de `03` §7.
 
 ### 2.5 · Testes (sugestão de e2e — `sessions.spec.mjs`)
 - estados A–I com `page.route`/stubs: 200 (1 sessão, 2+), 500, offline (`route.abort`), 429 com `retry-after`; `DELETE` 204/404/409/offline/500; `POST revoke-others` 200 `{revogadas:0|1|2}`/429/500.
@@ -54,6 +55,7 @@
 - SS-02: foco em [Cancelar]; `Esc` devolve ao gatilho; confirmação → C + foco no `h2`.
 - `aria-live` não muda 1×/s no 429 (observar `MutationObserver` na região `.ms-sr` = 1 mutação por 429; `.ses-espera` não tem `role`).
 - Sem `disabled` em botões do bloco (assertiva de DOM — o `medir.mjs` desta camada já reprova).
+- **TX-03c presente em todos os estados** do bloco (A, B, C, D, E, F, H, I, SS-02 A–D): `expect(bloco).toContainText('O último uso é atualizado a cada 5 minutos.')`; a nota não é anunciada em região viva (é texto estático).
 - `visibilitychange` com `page.evaluate` → `GET /api/auth/me` 401 → fluxo global para `/entrar?motivo=sessao&voltar=%2Fconta`.
 - `Legais.jsx`: parágrafo de `ux\28\08` §5 em «Quais dados guardamos» (quando o deploy for do SES5; `VIGENCIA` com o dono).
 
@@ -62,13 +64,13 @@
 | Critério SES1 | Evidência nesta camada |
 |---|---|
 | SES-01…07 (IA/encaixe/visual) | `03-telas-e-estados.md` §1–§2; prints 360/1280 × 2 temas; bloco entre «Notificações» e «Sair» `[V]` |
-| SES-10/11 (C: só este) | `ss-01-c.html` — `.ses-vazio`, sem botão, TX-03 |
+| SES-10/11 (C: só este) | `ss-01-c.html` — `.ses-vazio`, sem botão, TX-03 + TX-03c |
 | SES-12…16 (E/H) | `ss-01-e-linha-saindo`, `ss-01-e-linha-removida`, `ss-01-h-ja-nao-estava`; `aria-disabled` (REV26-02) |
 | SES-17…20 (SS-02) | `ss-02-a…d`; 2 botões secundários 48; `role=group`; `autofocus` em Cancelar |
 | SES-21/22 (erro ao revogar) | `ss-01-d-*`, `ss-02-d-*` (C87) |
 | SES-23 (429) | `ss-01-f-429`; contagem não-live + anúncio único (REV26-11) |
 | SES-24 (erro de carga) | `ss-01-d-offline`, `ss-01-d-5xx` |
-| SES-43…48 (a11y/datas) | `04-contraste-alvos-medicoes.md`: 0 falhas AA/UI/foco/alvo/overflow; `<time datetime>` válido; literais de `03` conferidos |
+| SES-43…48 (a11y/datas) | `04-contraste-alvos-medicoes.md`: 0 falhas AA/UI/foco/alvo/overflow; `<time datetime>` válido; literais de `03` conferidos; **TX-03c** (§2.4) nas 16 amostras (`EXIGE` do `medir.mjs`) e bucket «há 4 h» no `_estados` |
 | REV26-02 / REV26-11 / REV26-01 / REV26-10 | D-SES2-06/07/11; DIV-04/05 |
 
 > O que é do SES4 (rotas, banco, `user_agent`, `rotulo`, `409`, rate limit) e do SES5 (implementação/testes/Política) **não** é provado aqui.

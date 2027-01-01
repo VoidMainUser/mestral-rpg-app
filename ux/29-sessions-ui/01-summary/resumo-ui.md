@@ -1,7 +1,7 @@
 # SES2 · UI das sessões ativas em «Sua conta» — resumo (L1)
 
-- **Card:** SES2 · **Data:** 2026-01-01 · **Pacote:** `ux\29-sessions-ui\` · **Base:** `ux\28-sessions\` (SES1, `c7b4c21`) + `ux\05-design-system\` («Vela e tinta») + `/conta` de `ux\21`/`ux\22` (CM-01) + «Notificações» de `ux\27-push-ui`.
-- **Em uma frase:** bloco «Onde você está conectado» em `/conta` (entre «Notificações» e «Sair») desenhado em **10 componentes novos C79–C88** (linha de aparelho, lista com divisórias, selo «Este aparelho», botão por linha, ação em massa, confirmação inline, esqueleto, erro, 429, anúncio), **secundário e nunca destrutivo**, em **16 amostras 1:1 + folha de estados**, **82 prints** 360/1280 × 2 temas, com **0 falhas** de contraste (AA/UI/foco), alvo (≥ 48), overflow, aria/copy e reduced-motion.
+- **Card:** SES2 · **Data:** 2026-01-01 · **Pacote:** `ux\29-sessions-ui\` · **Base:** `ux\28-sessions\` (SES1, `56870ed` = FIX-SES1 pós-R21b) + `ux\05-design-system\` («Vela e tinta») + `/conta` de `ux\21`/`ux\22` (CM-01) + «Notificações» de `ux\27-push-ui`. **Ajustes do R-SES2:** `FIX-SES2` (`evidencia\pos-fase-b\fixses2-r22.md`).
+- **Em uma frase:** bloco «Onde você está conectado» em `/conta` (entre «Notificações» e «Sair») desenhado em **10 componentes novos C79–C88** (linha de aparelho, lista com divisórias, selo «Este aparelho», botão por linha, ação em massa, confirmação inline, esqueleto, erro, 429, anúncio), **secundário e nunca destrutivo**, com as notas **TX-03** e **TX-03c** («O último uso é atualizado a cada 5 minutos.») sempre no rodapé do bloco, em **16 amostras 1:1 + folha de estados**, **82 prints** 360/1280 × 2 temas, com **0 falhas** de contraste (AA/UI/foco), alvo (≥ 48), overflow, aria/copy e reduced-motion.
 
 ## 1 · Veredito
 
@@ -22,7 +22,7 @@
 - **0** alvos < 44 px (menor lado de qualquer alvo = **48 px**) · **0** botões do bloco < 48 px · **0** overflow horizontal / vazamento / desalinhamento 1280 / respiro < 8 (respiro medido = **28 px** entre o último botão de linha e a ação em massa).
 - **0** falhas de aria/copy (literal de `ux\28\03` conferido por substring em cada amostra; 0 termo proibido; 0 `<button disabled>`; 0 `.ms-btn--destrutivo`; 0 `<dialog>`/`aria-modal`; 0 botão na linha atual).
 - **0** falhas de reduced-motion · **0** pares de token reprovados (33 pares × 2 temas).
-- **Salto A → B (1 outro):** **1 px** em 360 (458 → 459) e **1 px** em 1280 (369 → 368) — limite 8.
+- **Salto A → B (1 outro):** **1 px** em 360 (480 → 481) e **1 px** em 1280 (390 → 389) — limite 8.
 - **Selo «Este aparelho»:** pílula âmbar cheia, 105×24; texto 9,72/6,41 · fundo × cartão 9,32/5,99.
 - **Alvos em 360 / 1280:** botão por linha 328×48 / 175×48; ação em massa 328×48 / 241×48 (2 outros) e 218×48 (1 outro); SS-02 302×48 (empilhados) / 262×48 (lado a lado).
 - **Ordem de foco** (Tab real): linhas → ação em massa (→ grupo SS-02: Cancelar → confirmar); 0 parada na linha atual; anel `solid 2px` em todos os controles.
@@ -35,18 +35,19 @@
 4. **Selo «Este aparelho»:** pílula âmbar cheia (`--cor-primaria` + `--cor-texto-sobre-primaria`) com ponto + texto + `ms-sr` « (onde você está agora)». A linha atual **não tem botão/link**; o [Sair] do bloco seguinte continua sendo a saída do aparelho atual.
 5. **Divisória:** 1 px `--cor-linha-forte` (≥ 3:1) + 16 px de respiro — não é o único separador.
 6. **Esqueleto A:** 2 linhas (3 barras cada) com altura calibrada para A ≈ B (1 outro) — salto 1 px; sem spinner.
-7. **Confirmação inline SS-02:** `.ms-confirmar.ses-confirmar` no lugar do gatilho, `role="group"` + `aria-label` + `aria-describedby`; sem `dialog`/`aria-modal`; a nota TX-03 continua abaixo do grupo.
-8. **Datas:** amostras só com formas inequívocas («agora mesmo», «há 12 min», «ontem, 21:04», «{dd/mm/aaaa}, {HH:MM}») — **não dependem** da unificação «hoje/ontem/há N h» que o FIX-SES1 está fazendo (REV26-01); `rotulo` = «navegador · sistema» ou «Aparelho desconhecido» (só navegador quando não há sistema — mesmo `<span>`).
+7. **Confirmação inline SS-02:** `.ms-confirmar.ses-confirmar` no lugar do gatilho, `role="group"` + `aria-label` + `aria-describedby`; sem `dialog`/`aria-modal`; as notas TX-03 e TX-03c continuam abaixo do grupo.
+8. **Datas (regime único, SES-46):** «agora mesmo» → «há N min» → «há 1 h»/«há N h» → «ontem, HH:MM» → «{dd/mm/aaaa}, {HH:MM}»; `criadaEm` = «hoje»/«ontem»/«{dd/mm/aaaa}». As 16 amostras usam «agora mesmo», «há 12 min», «ontem, 21:04» e «{dd/mm/aaaa}, {HH:MM}»; o bucket «há 4 h» tem caso na folha de estados (`_estados.html`). `rotulo` = «navegador · sistema» ou «Aparelho desconhecido» (só navegador quando não há sistema — mesmo `<span>`).
 9. **Ordem em `/conta`:** «Notificações» (PU1) → **«Onde você está conectado»** → «Sair». Se o PU1 ainda não estiver no código: entre «Senha» e «Sair».
-10. **Tokens:** 8 tokens novos (par 360/1280 do esqueleto em 9 declarações no `:root`), **sem hex novo**; reuso total do DS.
+10. **Tokens:** 8 tokens novos (par 360/1280 do esqueleto em 9 declarações no `:root`), **sem hex novo**; reuso total do DS. `--ses-esqueleto-linha` = **134 px** (360) / **107 px** (≥768) — re-calibrado no FIX-SES2 para o salto A→B continuar em **1 px** (480→481 / 390→389).
+11. **Notas do rodapé (C84, `.ses-notas`):** **TX-03** e **TX-03c** («O último uso é atualizado a cada 5 minutos.») juntas, no fim do bloco, **em todos os estados** (inclusive A sob o esqueleto, D sob o alerta e SS-02 A–D sob o grupo) — **SES-46 P0**: a TX-03c fica sempre visível (histerese de 5 min do `last_seen_at`).
 
 ## 4 · Ajustes do R-SES1 considerados (aviso do orchestrator)
 
 - **REV26-02 (P0):** aplicado — 0 `<button disabled>` nas raízes (verificado pelo `medir.mjs`); desenho do estado ocupado por `aria-disabled` + `aria-busy` (D-SES2-06; DIV-04).
 - **REV26-11:** aplicado — contagem do 429 fora de `role="status"`; anúncio único pela região viva (D-SES2-07; DIV-05; `medir.mjs` reprova `.ses-espera[role|aria-live]`).
-- **REV26-01 / REV26-10:** amostras usam só datas inequívocas (D-SES2-11; DIV-01); rótulos de aparelho no formato final (DIV-03).
+- **REV26-01 / REV26-10:** datas no regime único de SES1 pós-FIX (D-SES2-11; DIV-01); rótulos de aparelho no formato final (DIV-03).
 - **Numeração C79–C88:** mantida (confirmada pelo orchestrator).
-- O FIX-SES1 ainda omitia `ux\28-sessions\` no `git log` desta sessão (`c7b4c21` era o HEAD do diretório); se o FIX já tiver fechado depois, confira `03-copy-pt-br.md` e ajuste os literais aqui: são os mesmos de `03` (as amostras e o `EXIGE` do `medir.mjs` contêm os strings em um lugar só — `gerar_catalogo.py` e `medir.mjs`).
+- **Ajustes do R-SES2 (`FIX-SES2`, 2027-01-01):** `REV28-01…13` aplicados — **TX-03c** nas 16 amostras e no `EXIGE` do `medir.mjs` (com re-calibragem do esqueleto: salto 1 px), 3 tokens do `index.html` §5 alinhados ao delta, «disabled» residual trocado por `aria-disabled="true"` nos textos/comentários, `ss-02-a` com as notas, AC-343/AC-344, D-SES2-01…15, respiro 28 px e selo 105×24, contagem de `-rodape`, 1 região de anúncio (A tem 2 `role=status` por desenho), comentários do CSS/`medir.mjs`, «destrutivo» + Onde do C84, datas/DIV-01 e o FIX-SES1 descrito no passado. Ver `evidencia\pos-fase-b\fixses2-r22.md`.
 
 ## 5 · O que NÃO foi verificado (`[NV]`)
 

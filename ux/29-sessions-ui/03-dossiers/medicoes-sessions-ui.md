@@ -65,10 +65,10 @@
 
 | Tela | viewport | tema | menor texto | menor UI | alvos (n) | alvo mín | overflow | aria |
 |---|---|---|---|---|---|---|---|---|
-| ss-01-a | 360x800 | escuro | 9.6 | 3.88 | 0 | None | 0 | True |
-| ss-01-a | 360x800 | claro | 8.34 | 3.27 | 0 | None | 0 | True |
-| ss-01-a | 1280x720 | escuro | 8.85 | 3.57 | 0 | None | 0 | True |
-| ss-01-a | 1280x720 | claro | 9.77 | 3.84 | 0 | None | 0 | True |
+| ss-01-a | 360x800 | escuro | 6.53 | 3.88 | 0 | None | 0 | True |
+| ss-01-a | 360x800 | claro | 5.64 | 3.27 | 0 | None | 0 | True |
+| ss-01-a | 1280x720 | escuro | 6.02 | 3.57 | 0 | None | 0 | True |
+| ss-01-a | 1280x720 | claro | 6.61 | 3.84 | 0 | None | 0 | True |
 | ss-01-b | 360x800 | escuro | 6.53 | 3.88 | 3 | 48 | 0 | True |
 | ss-01-b | 360x800 | claro | 5.64 | 3.27 | 3 | 48 | 0 | True |
 | ss-01-b | 1280x720 | escuro | 6.02 | 3.57 | 3 | 48 | 0 | True |
@@ -81,13 +81,13 @@
 | ss-01-c | 360x800 | claro | 5.64 | 5.11 | 0 | None | 0 | True |
 | ss-01-c | 1280x720 | escuro | 6.02 | 9.32 | 0 | None | 0 | True |
 | ss-01-c | 1280x720 | claro | 6.41 | 5.99 | 0 | None | 0 | True |
-| ss-01-d-offline | 360x800 | escuro | 8.45 | 4.13 | 1 | 48 | 0 | True |
-| ss-01-d-offline | 360x800 | claro | 6.22 | 4.59 | 1 | 48 | 0 | True |
-| ss-01-d-offline | 1280x720 | escuro | 8.45 | 4.13 | 1 | 48 | 0 | True |
+| ss-01-d-offline | 360x800 | escuro | 6.53 | 4.13 | 1 | 48 | 0 | True |
+| ss-01-d-offline | 360x800 | claro | 5.64 | 4.59 | 1 | 48 | 0 | True |
+| ss-01-d-offline | 1280x720 | escuro | 6.02 | 4.13 | 1 | 48 | 0 | True |
 | ss-01-d-offline | 1280x720 | claro | 6.22 | 4.59 | 1 | 48 | 0 | True |
-| ss-01-d-5xx | 360x800 | escuro | 8.45 | 4.13 | 1 | 48 | 0 | True |
-| ss-01-d-5xx | 360x800 | claro | 6.22 | 4.59 | 1 | 48 | 0 | True |
-| ss-01-d-5xx | 1280x720 | escuro | 8.45 | 4.13 | 1 | 48 | 0 | True |
+| ss-01-d-5xx | 360x800 | escuro | 6.53 | 4.13 | 1 | 48 | 0 | True |
+| ss-01-d-5xx | 360x800 | claro | 5.64 | 4.59 | 1 | 48 | 0 | True |
+| ss-01-d-5xx | 1280x720 | escuro | 6.02 | 4.13 | 1 | 48 | 0 | True |
 | ss-01-d-5xx | 1280x720 | claro | 6.22 | 4.59 | 1 | 48 | 0 | True |
 | ss-01-e-linha-saindo | 360x800 | escuro | 6.53 | 3.23 | 3 | 48 | 0 | True |
 | ss-01-e-linha-saindo | 360x800 | claro | 5.64 | 3.27 | 3 | 48 | 0 | True |
@@ -132,22 +132,22 @@
 
 ## Alertas / observações
 
-- SS-01 I longos 360 escuro: bloco mais alto que a viewport (1000px) → 2º print «-rodape»
-- SS-01 I longos 360 claro: bloco mais alto que a viewport (1000px) → 2º print «-rodape»
-- SS-01 I longos 1280 escuro: bloco mais alto que a viewport (692px) → 2º print «-rodape»
-- SS-01 I longos 1280 claro: bloco mais alto que a viewport (692px) → 2º print «-rodape»
-- SS-02 B 2 outros 360 escuro: bloco mais alto que a viewport (794px) → 2º print «-rodape»
-- SS-02 B 2 outros 360 claro: bloco mais alto que a viewport (794px) → 2º print «-rodape»
-- SS-02 C ocupado 360 escuro: bloco mais alto que a viewport (794px) → 2º print «-rodape»
-- SS-02 C ocupado 360 claro: bloco mais alto que a viewport (794px) → 2º print «-rodape»
-- SS-02 D offline 360 escuro: bloco mais alto que a viewport (955px) → 2º print «-rodape»
-- SS-02 D offline 360 claro: bloco mais alto que a viewport (955px) → 2º print «-rodape»
-- SS-02 D offline 1280 escuro: bloco mais alto que a viewport (697px) → 2º print «-rodape»
-- SS-02 D offline 1280 claro: bloco mais alto que a viewport (697px) → 2º print «-rodape»
-- SS-02 D 5xx 360 escuro: bloco mais alto que a viewport (974px) → 2º print «-rodape»
-- SS-02 D 5xx 360 claro: bloco mais alto que a viewport (974px) → 2º print «-rodape»
-- SS-02 D 5xx 1280 escuro: bloco mais alto que a viewport (697px) → 2º print «-rodape»
-- SS-02 D 5xx 1280 claro: bloco mais alto que a viewport (697px) → 2º print «-rodape»
+- SS-01 I longos 360 escuro: bloco mais alto que a viewport (1022px) → 2º print «-rodape»
+- SS-01 I longos 360 claro: bloco mais alto que a viewport (1022px) → 2º print «-rodape»
+- SS-01 I longos 1280 escuro: bloco mais alto que a viewport (714px) → 2º print «-rodape»
+- SS-01 I longos 1280 claro: bloco mais alto que a viewport (714px) → 2º print «-rodape»
+- SS-02 B 2 outros 360 escuro: bloco mais alto que a viewport (816px) → 2º print «-rodape»
+- SS-02 B 2 outros 360 claro: bloco mais alto que a viewport (816px) → 2º print «-rodape»
+- SS-02 C ocupado 360 escuro: bloco mais alto que a viewport (816px) → 2º print «-rodape»
+- SS-02 C ocupado 360 claro: bloco mais alto que a viewport (816px) → 2º print «-rodape»
+- SS-02 D offline 360 escuro: bloco mais alto que a viewport (976px) → 2º print «-rodape»
+- SS-02 D offline 360 claro: bloco mais alto que a viewport (976px) → 2º print «-rodape»
+- SS-02 D offline 1280 escuro: bloco mais alto que a viewport (719px) → 2º print «-rodape»
+- SS-02 D offline 1280 claro: bloco mais alto que a viewport (719px) → 2º print «-rodape»
+- SS-02 D 5xx 360 escuro: bloco mais alto que a viewport (996px) → 2º print «-rodape»
+- SS-02 D 5xx 360 claro: bloco mais alto que a viewport (996px) → 2º print «-rodape»
+- SS-02 D 5xx 1280 escuro: bloco mais alto que a viewport (719px) → 2º print «-rodape»
+- SS-02 D 5xx 1280 claro: bloco mais alto que a viewport (719px) → 2º print «-rodape»
 
 ## Reproduzir
 

@@ -8,16 +8,16 @@
      C81  .ses-linha ................ linha de sessão (atual · outro · saindo)
      C82  .ses-selo ................. selo «Este aparelho» (sobre .ms-selo)
      C83  .ses-acao ................. botão «Sair deste aparelho» (sobre .ms-btn--secundario --48)
-     C84  .ses-em-massa ............. ação em massa + vazio (C) + nota TX-03
+     C84  .ses-em-massa ............. ação em massa + vazio (C) + notas TX-03 e TX-03c
      C85  .ses-confirmar ............ confirmação inline SS-02 (sobre .ms-confirmar, sem destrutivo)
      C86  .ses-esqueleto ............ estado A · carregando (esqueleto de 2 linhas)
      C87  .ses-erro ................. estado D · erro de carga (sobre AlertaAuth/.ms-alerta)
-     C88  .ses-espera ............... estado F · 429 «Aguarde N s» (role="status") + .ses-vivo (região viva)
+     C88  .ses-espera ............... estado F · 429 «Aguarde N s» (SEM role/aria-live; o anúncio é da região viva única .ms-sr[role="status"][aria-live="polite"])
    Só amostra: .ses-demo (faixa tracejada que mostra, no print, o texto da região viva).
 
    Copy: ux\28-sessions\02-analysis\03-copy-pt-br.md (literal; não reescrever).
    Estrutura/aria: ux\28-sessions\02-analysis\04-hierarquia-acessibilidade-360-1280.md.
-   Catálogo e medidas: 02-analysis\01-componentes-sessoes.md · 04-contraste-alvos-medidos.md.
+   Catálogo e medidas: 02-analysis\01-componentes-sessoes.md · 04-contraste-alvos-medicoes.md.
    ===================================================================== */
 
 :root{
@@ -32,8 +32,8 @@
   /* alvo dos botões do bloco (mesmo 48 do DS) */
   --ses-alvo: 48px;
   /* altura de cada linha do esqueleto (A) — calibrada para A ≈ B com 1 outro (salto ≤ 8 px, medido) */
-  --ses-esqueleto-linha: 157px;
-  --ses-esqueleto-linha-1280: 122px;
+  --ses-esqueleto-linha: 134px;
+  --ses-esqueleto-linha-1280: 107px;
   /* confirmação inline SS-02 — superfície e borda do .ms-confirmar (sem destrutivo) */
   --ses-confirmar-fundo: var(--cor-superficie-2);
   --ses-confirmar-borda: var(--cor-linha-forte);
@@ -66,7 +66,7 @@
    C81 · LINHA DE SESSÃO — rótulo + metadados (+ nota, se atual) + ação (se outro)
    360: empilhada, botão de largura total. ≥768: 2 colunas (info · botão à direita,
    alinhado ao topo, min-height 56). Estado da linha: atual (selo, sem botão) ·
-   outro (botão) · saindo (botão disabled + aria-busy). Nunca hover-only.
+   outro (botão) · saindo (botão aria-disabled="true" + aria-busy, nunca disabled). Nunca hover-only.
    ===================================================================== */
 .ses-linha{
   display: flex; flex-direction: column; gap: var(--esp-3);
@@ -114,13 +114,16 @@
 }
 
 /* =====================================================================
-   C84 · AÇÃO EM MASSA + VAZIO (C) + NOTA TX-03
-   360: botão 100%. ≥768: botão à direita (largura do conteúdo), nota à esquerda.
+   C84 · AÇÃO EM MASSA + VAZIO (C) + NOTAS TX-03 / TX-03c
+   360: botão 100%. ≥768: botão à direita (largura do conteúdo), notas à esquerda.
    Vazio (só este aparelho): frase no lugar do botão, sem botão.
+   As duas notas (TX-03 e TX-03c — «O último uso é atualizado a cada 5 minutos.»)
+   ficam juntas em .ses-notas, logo abaixo do botão/grupo.
    ===================================================================== */
 .ses-em-massa{ display: flex; flex-direction: column; gap: var(--esp-3); min-width: 0; }
 .ses-em-massa .ms-btn{ width: 100%; }
 .ses-vazio{ margin: 0; overflow-wrap: anywhere; }
+.ses-notas{ display: flex; flex-direction: column; gap: var(--esp-1); min-width: 0; }
 .ses-em-massa__nota{ margin: 0; overflow-wrap: anywhere; }
 
 /* =====================================================================
@@ -148,7 +151,8 @@
 
 /* =====================================================================
    C88 · ESTADO F · 429 «Muitas tentativas. Aguarde N s e tente de novo.»
-   Tom de aviso (não é erro do usuário); role="status" (não interrompe);
+   Tom de aviso (não é erro do usuário); SEM role/aria-live (a contagem muda 1×/s — o anúncio
+   sai uma vez pela região viva única do bloco, .ms-sr[role="status"][aria-live="polite"]);
    ícone info em --cor-aviso (nunca o «alerta» vermelho).
    ===================================================================== */
 .ses-espera{ min-width: 0; }

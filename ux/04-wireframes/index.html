@@ -5524,6 +5524,265 @@ S({
   next: [['e2', 'E2 · Entrar (AV-01)'], ['e12', 'E12 · Entrar — estados'], ['cm01', 'CM-01 · Sua conta']]
 });
 
+
+/* ================= PU3 · PUSH — 6 telas (NP-01, NP-02, NP-05) ================= */
+
+/* ---------- PU-01 · Sua conta → Notificações (A/B/C) ---------- */
+S({
+  id: 'pu01', n: 'PU-01', g: 'Push e notificações', k: 'tela', mode: 'auth', wide: 2, more: true,
+  t: 'Sua conta → Notificações — interruptor mestre, tipos e feedback',
+  c: 'Sua conta · Notificações (NP-01 A/B/C)',
+  r: '/conta — bloco «Notificações»',
+  w: 'Autenticado (Mestre ou Jogador)',
+  why: 'O bloco <b>«Notificações»</b> (NP-01) entra em <code>/conta</code> <b>entre «Senha» e «Sair»</b> (PU-13) e é o único lugar que ativa avisos: <b>um interruptor</b> («Receber notificações neste aparelho», <code>role=switch</code>) pede a permissão <b>no próprio clique</b> (PU-02); a linha de estado <b>persistente e não-live</b> (<code>#conta-notif-estado</code>, alvo do <code>aria-describedby</code>) diz onde está — A «Avisos desligados neste aparelho.», B «Avisos ativos neste aparelho.», C «Os avisos já estão liberados neste navegador. Ligue para voltar a receber.»; «O que você recebe» traz 3 tipos <b>desabilitados em A</b> e habilitados em B/C; e <b>uma só</b> região <code>role=status</code> (<code>#conta-notif-feedback</code>, sempre montada) anuncia o resultado e esvazia em ~8 s. <b>Não existe</b> botão extra «Ativar notificações neste aparelho» (FIX-PU1/REV24-09).',
+  body: () =>
+    '<p class="kicker">Sua conta</p>' +
+    '<h1 class="t22">Sua conta</h1>' +
+    '<div class="card"><p class="t13"><b>L</b> · você@exemplo.com</p><p class="t12 mut">Seu e-mail (texto somente leitura)</p></div>' +
+    '<div class="card"><p class="t17 b7">Como você entra</p><p class="t13 mut">Você entra com e-mail e senha e com o Google.</p></div>' +
+    '<div class="card"><p class="t17 b7">Senha</p><p class="t13 mut">Para trocar a sua senha, confirme a atual e escolha a nova.</p><span class="b b--s b--48">Trocar senha</span></div>' +
+    '<div class="card">' +
+      '<p class="t17 b7">Notificações ' + pin(1) + '</p>' +
+      '<p class="t13 mut">Avisamos neste aparelho quando for sua vez no combate, quando o mestre marcar sessão e quando alguém aceitar o seu convite.</p>' +
+      '<div class="r"><span class="grow t14 b7">Receber notificações neste aparelho</span><span class="tag">◯ desligado</span></div>' +
+      '<p class="t12 mut">Avisos desligados neste aparelho. ' + pin(2) + '</p>' +
+      '<p class="t14 b7">O que você recebe</p><p class="t12 mut">Vale para todos os aparelhos.</p>' +
+      '<div class="r"><span class="grow t13">Convites aceitos</span><span class="tag">◯</span></div><p class="t12 mut">Quando alguém que você convidou entra na mesa.</p>' +
+      '<div class="r"><span class="grow t13">É sua vez</span><span class="tag">◯</span></div><p class="t12 mut">Quando o turno do combate chega ao seu personagem.</p>' +
+      '<div class="r"><span class="grow t13">Sessão marcada ou alterada</span><span class="tag">◯</span></div><p class="t12 mut">Quando o mestre marca ou muda uma sessão da mesa.</p>' +
+      '<p class="t12 mut">Ative as notificações em um aparelho para escolher.</p>' +
+      '<p class="t13 mut">— feedback vazio em repouso (role=status) ' + pin(3) + '</p>' +
+      '<p class="t12 mut">Os avisos usam o serviço de notificações do seu navegador. Você pode desligar a qualquer momento — sem afetar a sua conta nem a mesa. Detalhes na Política de Privacidade</p>' +
+    '</div>' +
+    '<div class="card"><p class="t17 b7">Sair</p><p class="t13 mut">Você sai neste aparelho. O que estava guardado para ler offline é apagado.</p><span class="b b--s b--48">Sair</span></div>' +
+    '<p class="t12 mut2">Depois de «Sair» (não antes): «Excluir minha conta» e o bloco de perigo.</p>',
+  five: ['«Notificações» em Sua conta (o bloco entre «Senha» e «Sair»)', 'A — interruptor desligado, tipos desabilitados, linha de estado em texto', 'Ligar «Receber notificações neste aparelho» (único controle · 1 parada de Tab)'],
+  focus: ['h1 «Sua conta» (tabindex=-1)', 'Trocar senha', 'interruptor «Receber notificações neste aparelho» (role=switch) — 1 parada', 'os 3 tipos (só habilitados em B/C)', '[Desativar nos outros aparelhos] (só com outros aparelhos)', 'Sair', 'Excluir minha conta'],
+  beh: [
+    '<b>A</b> (suportado, <code>default</code>, <code>configurado:true</code>, sem assinatura): interruptor <code>aria-checked="false"</code> e <b>único</b> controle de ativação; tipo desabilitados + nota «Ative as notificações em um aparelho para escolher.» (PU-14).',
+    'O clique <b>pede a permissão na mesma tarefa do clique</b> (<code>Notification.requestPermission</code>) e, se <code>granted</code>, assina (<code>userVisibleOnly:true</code> + <code>applicationServerKey</code>) → <code>POST</code> → <code>PUT prefs</code> com <code>{convites:true, vez:true, sessao:true}</code> (PU-02/PU-34).',
+    '<b>B</b>: <code>aria-checked="true"</code>, linha «Avisos ativos neste aparelho.», tipos com <code>aria-checked</code> = prefs do servidor (com <code>prefs: null</code> — o <code>PUT</code> falhou — os tipos ficam <b>desligados e desabilitados</b> + alerta de PU-23, ver <b>PU-01E</b>). <b>C</b> (<code>granted</code> sem assinatura): linha «Os avisos já estão liberados neste navegador. Ligue para voltar a receber.» — acionar <b>não</b> mostra prompt (PU-16); com <code>total &gt; 0</code> e sem este aparelho ativo, a linha <b>C78</b> aparece: «Você recebe avisos em 1 aparelho.» + [Desativar em todos os aparelhos] (PU-26/PU-27).',
+    'Sucesso: o feedback (<code>role=status</code>) diz «Avisos ativados neste aparelho.» e esvazia em ~8 s; o <b>foco permanece no controle</b> (PU-20). Erro: <code>role=alert</code> «Não consegui ativar os avisos agora. Nada mudou. Tente de novo.» + [Tentar de novo] (PU-21/PU-22).',
+    'Cada tipo envia <code>PUT /api/push/prefs</code> com o <b>objeto completo</b> e o feedback diz ««É sua vez» ligado.» / ««É sua vez» desligado.»; se falhar, o interruptor <b>volta</b> ao estado anterior e «Não consegui salvar. Nada mudou. Tente de novo.» (PU-37/PU-38).',
+    '<b>429</b> (com <code>Retry-After</code>): «Muitas tentativas. Aguarde N s e tente de novo.» e o controle fica desabilitado na contagem (PU-40); <b>401</b> não mostra alerta local — vai para <code>/entrar?motivo=sessao&amp;voltar=/conta</code> (PU-41); <b>desativar</b> este aparelho vai a C, mantém as prefs e «Avisos desativados neste aparelho.» (PU-24).'
+  ],
+  second: 'Estados D/E/F/G/H/I em <b>PU-01E</b>; o banner contextual em <b>PU-02</b>/<b>PU-02B</b>/<b>PU-02E</b>; a faixa «parou de receber» em <b>PU-05</b>. O resto de <code>/conta</code> mantém CM-01 (identidade, e-mail em texto, «Como você entra», Senha, Sair e perigo).',
+  marks: [
+    ['1', 'A sessão vive <b>entre «Senha» e «Sair»</b> (<code>&lt;section aria-labelledby&gt;</code> → <code>h2</code> «Notificações»); nada acima dela mudou (PU-13)'],
+    ['2', 'Linha de estado <b>persistente e não-live</b> <code>#conta-notif-estado</code> — alvo do <code>aria-describedby</code> do interruptor; A/B/C mudam só o texto'],
+    ['3', 'A <b>única</b> região <code>role="status"</code> do bloco (<code>#conta-notif-feedback</code>): sempre montada, vazia em repouso, esvazia em ~8 s — nunca <code>:empty{display:none}</code>']
+  ],
+  st: [
+    'n/a — o bloco sempre tem conteúdo em A/B/C; o vazio não se aplica.',
+    'H — esqueleto + <code>role="status"</code> «Carregando notificações» com <code>aria-busy="true"</code>; não mostra A/B/C antes da resposta (PU-17).',
+    'I — 5xx: «Não consegui abrir suas notificações» + «Tente de novo em instantes.» + [Tentar de novo] (PU-19); o resto de <code>/conta</code> renderiza normal.',
+    'I (offline) — «Sem conexão» + «Abrir as notificações precisa de conexão.» + [Tentar de novo] (<code>role=alert</code>) (PU-18).'
+  ],
+  mob: [A.alvoSemAbas, A.foco, '360: o bloco empilha em 1 coluna — interruptor (alvo 48), tipos (48 cada), feedback e nota; nenhum controle < 44.', '1280: cartão 980 em 2 colunas; «Notificações» fica na coluna 2 entre «Senha» e «Sair», 1 coluna dentro do bloco.', A.semcor],
+  next: [['pu01e', 'PU-01E · Notificações — estados D/E/F/G/H/I'], ['pu02', 'PU-02 · Banner contextual (PM-2)'], ['cm01', 'CM-01 · Sua conta']]
+});
+
+/* ---------- PU-01E · Notificações — estados ---------- */
+S({
+  id: 'pu01e', n: 'PU-01E', g: 'Push e notificações', k: 'estado', mode: 'auth', wide: 2, more: true,
+  t: 'Notificações — estados D (bloqueado), E (sem suporte), F (iOS sem app), G (indisponível), H (carregando) e I (erro/offline)',
+  c: 'Sua conta · Notificações (estados)',
+  r: '/conta — bloco «Notificações»',
+  w: 'Autenticado (Mestre ou Jogador)',
+  why: 'Os seis estados restantes do bloco NP-01. <b>D</b> (permissão <code>denied</code>): interruptor <b>desabilitado</b>, aviso <code>role="alert"</code> «Os avisos estão bloqueados neste navegador.», [Como desbloquear] com <code>aria-expanded</code> (painel C74 com a instrução do navegador + [Já desbloqueei, verificar]) e <b>sem</b> botão de ativar. <b>E/F/G</b> são <b>informativos e discretos</b> — sem tom de erro, sem ícone vermelho, sem controle. <b>H</b> é esqueleto com <code>aria-busy</code>; <b>I</b> é o alerta de erro/offline com [Tentar de novo].',
+  body: () =>
+    '<p class="kicker">Sua conta</p><h1 class="t22">Sua conta</h1>' +
+    '<div class="card"><p class="t17 b7">Notificações — D · bloqueado</p>' +
+      '<div class="r"><span class="grow t14 b7">Receber notificações neste aparelho</span><span class="tag tag--dash">◯ desabilitado</span></div>' +
+      '<div class="note"><b>⚠ Os avisos estão bloqueados neste navegador.</b> <span class="t12 mut">role=alert</span> ' + pin(1) +
+        '<div class="r" style="margin-top:6px"><span class="b b--s b--48">Como desbloquear ⌄</span></div>' +
+        '<div class="card card--dash" style="margin-top:6px"><p class="t12 mut">Painel C74 (aria-expanded=true): «Bloqueados: clique no cadeado ao lado do endereço e mude «Notificações» para «Permitir». Depois recarregue a página.»</p><span class="b b--s b--48">Já desbloqueei, verificar</span></div>' +
+      '</div>' +
+      '<p class="t13 b7">O que você recebe</p><div class="r"><span class="grow t13">É sua vez</span><span class="tag tag--dash">◯</span></div>' +
+    '</div>' +
+    '<div class="card"><p class="t17 b7">E · sem suporte</p><p class="t13 mut">Este navegador não recebe notificações do Mestral. Tente no Chrome, Edge, Firefox ou Safari atualizados.</p><p class="t12 mut">Em contexto não seguro: «Neste navegador não dá para receber avisos do Mestral.» — sem controle.</p></div>' +
+    '<div class="card"><p class="t17 b7">F · iPhone/iPad fora do modo app</p><p class="t13 mut"><b>No iPhone e iPad, é preciso instalar o app</b> — No Safari, toque em Compartilhar → «Adicionar à Tela de Início».</p><p class="t13 mut">Depois de instalar, abra o Mestral pelo ícone e ative aqui.</p><p class="t12 mut">iPad com UA de computador (MacIntel + toque) também cai em F — nunca em E.</p></div>' +
+    '<div class="card"><p class="t17 b7">B com prefs null (PU-23) ' + pin(4) + '</p><p class="t13 mut">B — assinatura criada (<code>POST</code> ok) mas o <code>PUT /api/push/prefs</code> falhou: interruptor ligado, <b>os 3 tipos desligados e desabilitados</b> (o servidor segue com <code>prefs: null</code> — nada é enviado) e o alerta <code>role="alert"</code> «Os avisos foram ativados, mas não consegui salvar o que você quer receber. Tente de novo.» + [Tentar de novo] que repete <b>só</b> o <code>PUT</code>.</p></div>' +
+    '<div class="card"><p class="t17 b7">G · indisponível</p><p class="t13 mut">As notificações estão indisponíveis no momento. <span class="t12 mut">(configurado:false — sem interruptor)</span></p></div>' +
+    '<div class="card"><p class="t17 b7">H · carregando</p><div class="skl-row"></div><div class="skl-row"></div><p class="t12 mut">role=status «Carregando notificações» + aria-busy=true ' + pin(2) + '</p></div>' +
+    '<div class="card"><p class="t17 b7">I · erro / offline</p><div class="note"><b>Sem conexão</b> · «Abrir as notificações precisa de conexão.» · <span class="b b--s b--48">Tentar de novo</span> ' + pin(3) + '</div><p class="t12 mut">5xx: «Não consegui abrir suas notificações» · «Tente de novo em instantes.» · [Tentar de novo]</p></div>',
+  five: ['Notificações — estados', 'D bloqueado (aviso + painel) · E/F/G informativos · H esqueleto · I erro', '[Como desbloquear] (D) · [Já desbloqueei, verificar] · [Tentar de novo] (I)'],
+  focus: ['h1 «Sua conta» (tabindex=-1)', 'Em D: interruptor desabilitado (não tabulável) → [Como desbloquear] (aria-expanded) → [Já desbloqueei, verificar] dentro do painel', 'Em E/F/G: nenhum controle (estado final)', 'Em I: [Tentar de novo]'],
+  beh: [
+    '<b>D</b> (PU-11): aviso «Os avisos estão bloqueados neste navegador.» + switch <code>disabled</code> com <code>aria-checked="false"</code>; [Como desbloquear] expande a instrução do <b>navegador detectado</b> e mostra [Já desbloqueei, verificar]; nunca há botão de pedir permissão.',
+    '[Já desbloqueei, verificar] (PU-12) relê a permissão: <code>granted</code> → assina e vai a B com «Avisos ativados neste aparelho.»; <code>denied</code> → <code>role=alert</code> «Ainda está bloqueado. …»; <code>default</code> → <code>role=alert</code> «O navegador ainda não liberou os avisos. Ligue «Receber notificações neste aparelho» e confirme quando o navegador perguntar.» — sem recarregar.',
+    '<b>E</b> (PU-09): sem <code>PushManager</code>/<code>serviceWorker</code>; <b>F</b> (PU-08): iPhone/iPad fora do modo app (inclui iPad com UA de computador); <b>G</b> (PU-10): <code>configurado:false</code>. Em E/F/G <b>nenhum</b> banner de NP-02 aparece.',
+    '<b>H</b> (PU-17): <code>role="status" aria-busy="true"</code> + «Carregando notificações»; nunca mostra A/B/C antes da resposta. <b>I</b> (PU-18/19): offline/5xx com [Tentar de novo] que refaz o <code>GET /api/push/status</code>.',
+    '<b>F-09/PU-61</b>: com o bloco em D e o usuário desbloqueando o navegador fora do app, voltar a aba (<code>visibilitychange</code> → <code>visible</code>) troca para C/A <b>sem recarregar</b> e sem chamar <code>requestPermission</code>.'
+  ],
+  second: 'O bloco em A/B/C está em <b>PU-01</b>; a faixa de reativação (NP-05) em <b>PU-05</b>. A política de privacidade (texto de «Notificações (push)») é de <code>ux\\26-push</code>.',
+  marks: [
+    ['1', 'D — o aviso é <code>role="alert"</code> só quando vem de <b>negação</b>; no D estático o alerta não tem papel. O switch fica <code>disabled</code> (some do Tab) e o único foco é [Como desbloquear]'],
+    ['2', 'H — o esqueleto usa <code>.ms-esqueleto</code> (C17) e o <code>role=status</code> está no contêiner com <code>aria-busy="true"</code>'],
+    ['3', 'I — o alerta de erro/offline é <code>.ms-alerta</code> (C18) com a ação [Tentar de novo] (44+); o resto de <code>/conta</code> não é afetado'],
+    ['4', 'B com <code>prefs: null</code> (PU-23): interruptor ligado, 3 tipos <b>desligados e desabilitados</b>, alerta com [Tentar de novo] que repete só o <code>PUT</code>; o <code>[Entendi]</code> do banner bloqueado (PU-02E) fica <b>dentro</b> de <code>.push-desbloq__acoes</code> e há <b>um só</b> <code>id="conta-notif-estado"</code> no bloco']
+  ],
+  st: [
+    'n/a — os estados são o próprio conteúdo.',
+    'H — esqueleto + «Carregando notificações».',
+    'I — erro 5xx «Não consegui abrir suas notificações» + [Tentar de novo].',
+    'I (offline) — «Sem conexão» + «Abrir as notificações precisa de conexão.».'
+  ],
+  mob: [A.alvoSemAbas, A.foco, '360: em D o painel expande no lugar (sem modal) e o botão fica com 48 de altura; E/F/G viram cartões de texto sem controle.', '1280: os estados ficam no mesmo cartão de 980 em 2 colunas; o texto quebra sem overflow horizontal.', A.semcor + ' E/F/G não usam tom de erro.'],
+  next: [['pu01', 'PU-01 · Sua conta → Notificações'], ['pu02e', 'PU-02E · Banner bloqueado e erro'], ['pu05', 'PU-05 · Faixa «parou de receber»']]
+});
+
+/* ---------- PU-02 · Banner contextual (PM-2, Combate) ---------- */
+S({
+  id: 'pu02', n: 'PU-02', g: 'Push e notificações', k: 'tela', tab: 'combate', role: 'player',
+  t: 'Combate — banner contextual PM-2 «Avisar quando for sua vez?»',
+  c: 'Combate · banner PM-2',
+  r: '/c/:id/combate — banner NP-02',
+  w: 'Jogador (personagem vinculado a um combatente)',
+  why: 'O <b>banner de permissão contextual</b> (NP-02) aparece no momento de valor: em <b>Combate</b>, com combate ativo <b>e</b> o personagem do jogador vinculado a um combatente do combate (PM-2, PU-04). É <code>role="region"</code> + <code>aria-labelledby</code>, <b>dois</b> botões — [Ativar avisos] (48) e [Agora não] —, sem <code>dialog</code>/<code>aria-modal</code>, sem <code>aria-live</code> e sem mover o foco (PU-29/PU-30). Aparece uma vez por aparelho (grava <code>mestral.push.visto.PM-2=1</code> na 1ª exibição) e não volta; [Agora não] grava <code>dispensado=1</code> e não mostra mais nenhum dos 3 momentos.',
+  body: () =>
+    '<div class="card card--wash">' +
+      '<p class="t17 b7">Avisar quando for sua vez? ' + pin(1) + '</p>' +
+      '<p class="t13 mut">Se você sair da mesa, mandamos um aviso quando o turno chegar ao seu personagem. Dá para desligar depois em Sua conta.</p>' +
+      '<div class="col g10"><span class="b b--p b--48">Ativar avisos</span><span class="b b--g b--48">Agora não</span></div>' +
+    '</div>' +
+    '<p class="t12 mut2">360: ações empilham na largura do conteúdo · 1280: lado a lado à direita, 2 botões.</p>' +
+    '<div class="card"><p class="t13 b7">Ordem do combate</p><p class="t13">1 · Lira (você) — <b>seu turno</b></p><p class="t13 mut">2 · Orc batedor</p><p class="t13 mut">3 · Kaio, o andarilho</p></div>' +
+    '<div class="card"><p class="t12 mut">O banner vem <b>depois do h1 e do meta</b>, antes do corpo, dentro de <code>.app-col</code>; no PM-1 fica depois do StatusBanner do convite enviado.</p></div>',
+  five: ['«Avisar quando for sua vez?»', 'banner contextual no topo do conteúdo (PM-2) · vê uma vez por aparelho', '[Ativar avisos] (primário 48) · [Agora não] (terciário 48)'],
+  focus: ['h2 do título da tela (o banner não recebe foco ao aparecer)', 'Ativar avisos', 'Agora não', 'ordem do combate'],
+  beh: [
+    'Elegível: permissão <code>default</code>, <code>configurado:true</code>, <code>ativou!==\'1\'</code>, <code>dispensado!==\'1\'</code> e aquele momento nunca visto; em Combate exige <b>combate ativo</b> e <b>personagem do jogador na luta</b> (PU-04).',
+    '1ª exibição grava <code>localStorage[«mestral.push.visto.PM-2»]=\'1\'</code>; recarregar a mesma tela não reexibe (PU-06). Com permissão <code>denied</code>, <code>ativou=\'1\'</code> ou <code>configurado:false</code>, <b>nenhum</b> banner aparece (PU-07).',
+    '[Ativar avisos] pede a permissão no clique; com sucesso o banner some, o <code>role=status</code> diz «Avisos ativados neste aparelho.» e o <b>foco vai ao h1</b> (<code>tabindex=-1</code>), nunca a <code>body</code> (PU-36); <code>ativou=1</code> e <code>prefs</code> recebem <b>só</b> o tipo do momento quando <code>prefs===null</code> (PM-2 → <code>{convites:false, vez:true, sessao:false}</code>) (PU-34).',
+    'Se o prompt é <b>negado</b>, o banner <b>vira</b> o estado bloqueado inline: <code>role="alert"</code> «Os avisos estão bloqueados neste navegador.» + [Como desbloquear] (painel C74) + [Entendi] — [Entendi] remove e grava <code>dispensado=1</code> (PU-35) — ver <b>PU-02E</b>.',
+    'Exceção ao ativar: <code>role="alert"</code> «Não consegui ativar os avisos agora. Nada mudou. Tente de novo.» + [Tentar de novo] (o primário vira «Tentar de novo») — o banner continua (PU-21).'
+  ],
+  second: 'Os outros dois momentos (PM-1 em Convites depois do envio · PM-3 em Caderno → Sessões com sessão marcada) estão em <b>PU-02B</b>; bloqueado e erro em <b>PU-02E</b>; a faixa «parou de receber» em <b>PU-05</b>; o bloco em Sua conta em <b>PU-01</b>.',
+  marks: [
+    ['1', 'PM-2 — título literal «Avisar quando for sua vez?» e a frase de <code>ux\\26-push\\03</code>; <code>role="region"</code> + <code>aria-labelledby</code>, <b>2 botões</b>, sem modal (PU-29)'],
+    ['2', '[Agora não] com <code>aria-label</code> «Agora, não — não perguntar de novo neste aparelho» — remove o banner e grava <code>dispensado=1</code>'],
+    ['3', 'Aparência: superfície elevada + barra esquerda 4 px âmbar (nunca ícone de alerta vermelho); 360 empilha, ≥ 768 lado a lado']
+  ],
+  st: [
+    'n/a — o banner só existe quando há o que oferecer.',
+    'n/a — o banner não tem esqueleto; o bloco de Sua conta tem (PU-01E H).',
+    'Erro ao ativar: o banner continua com [Tentar de novo] e o alerta abaixo (PU-02E).',
+    'Offline: [Ativar avisos] falha → alerta «Não consegui ativar os avisos agora. Nada mudou. Tente de novo.»; nada muda.'
+  ],
+  mob: [A.alvo, A.foco + ' O banner não recebe foco ao aparecer e não tem aria-live.', '360: os 2 botões empilham com 48 de altura cada (largura do conteúdo); 1280: lado a lado, à direita do texto.', 'O banner é o primeiro elemento do conteúdo depois do h1; nada depende de hover; alvos 48/48.', A.semcor + ' O estado «bloqueado» usa texto + role=alert, nunca só cor.'],
+  next: [['pu02b', 'PU-02B · PM-1 (Convites) e PM-3 (Sessões)'], ['pu02e', 'PU-02E · Banner bloqueado e erro'], ['pu01', 'PU-01 · Sua conta → Notificações']]
+});
+
+/* ---------- PU-02B · PM-1 e PM-3 ---------- */
+S({
+  id: 'pu02b', n: 'PU-02B', g: 'Push e notificações', k: 'estado', mode: 'plain',
+  t: 'Banner contextual — os outros dois momentos: PM-1 (Convites) e PM-3 (Caderno → Sessões)',
+  c: 'Convites · PM-1 / Sessões · PM-3',
+  r: '/c/:id/campanha/convites · /c/:id/caderno/sessoes',
+  w: 'Mestre (PM-1) · Jogador (PM-3)',
+  why: 'Os mesmos três elementos do banner (título-pergunta + 1 frase + 2 botões) nos outros dois momentos. <b>PM-1</b> (Convites): aparece <b>só depois</b> do envio bem-sucedido de um convite — nunca ao abrir a tela —, com «Avisar quando aceitarem o convite?» (PU-03). <b>PM-3</b> (Caderno → Sessões): aparece com <b>≥ 1 sessão marcada</b> (P1), com «Avisar quando marcarem sessão?» (PU-05). Cada momento exibe <b>uma vez por aparelho</b> (<code>visto.PM-1</code>/<code>visto.PM-3</code>); ao todo, no máximo 3 banners.',
+  body: () =>
+    '<div class="card card--wash"><p class="t17 b7">Avisar quando aceitarem o convite? ' + pin(1) + '</p>' +
+      '<p class="t13 mut">Mandamos um aviso neste aparelho quando alguém que você convidou entrar na mesa. Dá para desligar depois em Sua conta.</p>' +
+      '<div class="col g10"><span class="b b--p b--48">Ativar avisos</span><span class="b b--g b--48">Agora não</span></div></div>' +
+    '<p class="t12 mut2">PM-1 · Convites — logo depois do bloco «Convite enviado» (confirmado pelo servidor).</p>' +
+    '<div class="card card--wash"><p class="t17 b7">Avisar quando marcarem sessão? ' + pin(2) + '</p>' +
+      '<p class="t13 mut">Mandamos um aviso quando o mestre marcar ou mudar uma sessão da mesa. Dá para desligar depois em Sua conta.</p>' +
+      '<div class="col g10"><span class="b b--p b--48">Ativar avisos</span><span class="b b--g b--48">Agora não</span></div></div>' +
+    '<p class="t12 mut2">PM-3 · Caderno → Sessões — 1ª dobra, antes da lista de sessões (jogador com ≥ 1 sessão marcada).</p>',
+  five: ['PM-1 (Convites) e PM-3 (Sessões)', 'banner no topo do conteúdo, depois do h1 · uma vez por aparelho', '[Ativar avisos] · [Agora não]'],
+  focus: ['h1 da tela', 'Ativar avisos', 'Agora não', 'conteúdo da tela'],
+  beh: [
+    '<b>PM-1</b> (PU-03): elegível só para quem pode convidar; aparece <b>após</b> o envio bem-sucedido de um convite — não ao abrir a tela. Grava <code>visto.PM-1=\'1\'</code> na 1ª exibição (PU-06).',
+    '<b>PM-3</b> (PU-05, P1): jogador em Caderno → Sessões com ≥ 1 sessão marcada; sem sessões, não aparece. Grava <code>visto.PM-3=\'1\'</code>.',
+    'Ativar pelo banner com <code>prefs===null</code> grava <b>só</b> o tipo do momento: PM-1 → <code>{convites:true, vez:false, sessao:false}</code>; PM-3 → <code>{convites:false, vez:false, sessao:true}</code>. Com prefs existentes, mantém e liga só o tipo do momento (PU-34).',
+    'Os mesmos estados de bloqueado inline (PU-35) e erro (PU-21) de PU-02E valem aqui; [Agora não] grava <code>dispensado=1</code> e encerra os três momentos.'
+  ],
+  second: 'PM-2 em <b>PU-02</b> (Combate); negado/erro em <b>PU-02E</b>; o bloco em Sua conta em <b>PU-01</b>.',
+  marks: [
+    ['1', 'PM-1 aparece <b>depois</b> do envio confirmado — texto literal de <code>ux\\26-push\\03</code> §2 (PU-31)'],
+    ['2', 'PM-3 exige ≥ 1 sessão marcada (P1); sem sessões o banner não existe (PU-33)']
+  ],
+  st: ['n/a — banner só aparece quando há o que oferecer.', 'n/a — sem esqueleto.', 'Erro ao ativar: banner continua + alerta (PU-02E).', 'Offline: falha → «Nada mudou.» (PU-02E).'],
+  mob: [A.alvo, A.foco, '360: ações empilham (48 cada); 1280: lado a lado à direita.', 'Banner como primeiro bloco do conteúdo; nada depende de hover.', A.semcor],
+  next: [['pu02', 'PU-02 · Banner contextual (PM-2)'], ['pu02e', 'PU-02E · Banner bloqueado e erro'], ['pu01', 'PU-01 · Sua conta → Notificações']]
+});
+
+/* ---------- PU-02E · Banner bloqueado e erro ---------- */
+S({
+  id: 'pu02e', n: 'PU-02E', g: 'Push e notificações', k: 'estado', mode: 'plain',
+  t: 'Banner contextual — negou no prompt (bloqueado inline) e erro de rede',
+  c: 'Banner contextual · bloqueado e erro',
+  r: 'Combate · Convites · Sessões (NP-02)',
+  w: 'Jogador (PM-2) · Mestre (PM-1) · Jogador (PM-3)',
+  why: 'Se o usuário <b>negar</b> o prompt a partir do banner, ele <b>não some</b>: vira o estado bloqueado inline — <code>role="alert"</code> «Os avisos estão bloqueados neste navegador.» + [Como desbloquear] (painel C74 com a instrução do navegador, <code>aria-expanded</code>) + [Entendi] (PU-35). [Entendi] remove o banner e grava <code>dispensado=1</code>. Se a ativação falhar por rede/servidor, o banner continua com [Tentar de novo] e o alerta abaixo.',
+  body: () =>
+    '<div class="card">' +
+      '<p class="t14 b7">Os avisos estão bloqueados neste navegador. <span class="t12 mut">role=alert</span> ' + pin(1) + '</p>' +
+      '<div class="col g10"><span class="b b--s b--48">Como desbloquear ⌄</span><span class="b b--g b--48">Entendi</span></div>' +
+      '<div class="card card--dash"><p class="t12 mut">Painel C74 expandido: instrução do navegador detectado + [Já desbloqueei, verificar]</p></div>' +
+    '</div>' +
+    '<p class="t12 mut2">Bloqueado inline — 360: botões empilham; 1280: lado a lado. Sem [Ativar avisos], sem [Agora não].</p>' +
+    '<div class="card card--wash">' +
+      '<p class="t17 b7">Avisar quando for sua vez?</p>' +
+      '<p class="t13 mut">Se você sair da mesa, mandamos um aviso quando o turno chegar ao seu personagem. Dá para desligar depois em Sua conta.</p>' +
+      '<div class="col g10"><span class="b b--p b--48">Tentar de novo</span><span class="b b--g b--48">Agora não</span></div>' +
+    '</div>' +
+    '<div class="note"><b>⚠ Não consegui ativar os avisos agora. Nada mudou. Tente de novo.</b> <span class="t12 mut">role=alert · abaixo do banner</span> ' + pin(2) + '</div>',
+  five: ['Banner — negado e erro', 'bloqueado inline (alert) + painel C74 · erro com [Tentar de novo]', '[Como desbloquear] · [Entendi] · [Tentar de novo]'],
+  focus: ['[Como desbloquear] (aria-expanded)', '[Já desbloqueei, verificar] (dentro do painel)', 'Entendi', 'em erro: Tentar de novo → Agora não'],
+  beh: [
+    'Negado no prompt (PU-35): o banner <b>vira</b> <code>.push-banner--bloqueado</code> com <code>role="alert"</code> e <code>aria-labelledby</code>; [Como desbloquear] abre o painel (C74) no lugar; [Entendi] remove e grava <code>dispensado=1</code>.',
+    'Erro (PU-21): <code>subscribe</code> rejeita → <code>role="alert"</code> «Não consegui ativar os avisos agora. Nada mudou. Tente de novo.» + [Tentar de novo]; nenhum <code>POST</code>/<code>PUT</code> é feito e o bloco de <code>/conta</code> continua em A.',
+    'Se o <code>POST</code> falha depois do <code>subscribe()</code> (PU-22): o app chama <code>subscription.unsubscribe()</code> e alerta o mesmo texto.',
+    '<code>Esc</code> fecha o painel e devolve o foco a [Como desbloquear]; nenhum estado depende de hover (PU-56).'
+  ],
+  second: 'Fluxo felizes (PM-1/PM-2/PM-3) em <b>PU-02</b> e <b>PU-02B</b>; o painel C74 também aparece no estado D do bloco — <b>PU-01E</b>.',
+  marks: [
+    ['1', 'Bloqueado = <code>role="alert"</code> + título + [Como desbloquear] + [Entendi]; <b>nunca</b> modal nem <code>aria-modal</code>'],
+    ['2', 'Erro: o banner continua e o alerta fica abaixo dele, com o primário virando «Tentar de novo» (mesmo aria-label)']
+  ],
+  st: ['n/a', 'n/a', 'Este é o estado de erro (5xx/rede).', 'Offline: mesmo alerta; nada é enviado.'],
+  mob: [A.alvo, A.foco, '360: botões do banner bloqueado empilham (48/44); 1280: lado a lado.', 'Painel do C74 ocupa a largura do banner; sem overflow horizontal.', A.semcor],
+  next: [['pu02', 'PU-02 · Banner contextual (PM-2)'], ['pu01e', 'PU-01E · Notificações — estados'], ['pu05', 'PU-05 · Faixa «parou de receber»']]
+});
+
+/* ---------- PU-05 · Faixa NP-05 ---------- */
+S({
+  id: 'pu05', n: 'PU-05', g: 'Push e notificações', k: 'estado', tab: 'mesa', role: 'player',
+  t: 'Mesa — faixa «Este aparelho parou de receber avisos.» (reativar e bloqueada)',
+  c: 'Faixa de reativação (NP-05)',
+  r: '/c/:id/* — faixa de banners do shell',
+  w: 'Jogador ou Mestre (já ativou neste aparelho)',
+  why: 'NP-05 vive em <code>.app-banners</code>, <b>depois</b> das faixas existentes (offline/WS/limite) e antes de «nova versão»: <code>role="status"</code> (nunca <code>alert</code>) «Este aparelho parou de receber avisos.» + [Reativar] (aria «Reativar avisos neste aparelho») + [×] (aria «Fechar aviso», dispensa só na sessão) — aparece só para quem já ativou (<code>ativou===\'1\'</code>) quando a re-sincronização do boot falha (PU-57). Com <code>ativou===\'1\'</code> e permissão <code>denied</code>, a faixa aparece na variante <b>bloqueada</b>: «Os avisos estão bloqueados neste navegador.» + [Como desbloquear] (C74), <b>sem</b> [Reativar].',
+  banner: '⚠ Este aparelho parou de receber avisos. <span class="b b--s b--mini">Reativar</span> <span class="b b--g b--mini">×</span>',
+  body: () =>
+    '<div class="card"><p class="t13 b7">Mesa ao vivo</p><p class="t13 mut">A faixa ocupa a faixa de banners do shell, acima do conteúdo e abaixo do cabeçalho — não cobre a Mesa nem o compositor.</p></div>' +
+    '<div class="card"><p class="t14 b7">Variante bloqueada (ativou=1 + permission=denied) ' + pin(1) + '</p>' +
+      '<div class="note"><b>⚠ Os avisos estão bloqueados neste navegador.</b> <span class="r"><span class="b b--s b--48">Como desbloquear ⌄</span> <span class="b b--g b--mini">×</span></span>' +
+      '<div class="card card--dash" style="margin-top:6px"><p class="t12 mut">Painel C74 com a instrução + [Entendi] (dispensa na sessão)</p></div></div>' +
+      '<p class="t12 mut">Sem [Reativar]; <code>role="status"</code> nos dois casos — nunca <code>alert</code>.</p>' +
+    '</div>' +
+    '<div class="card"><p class="t12 mut">Não aparece para quem nunca ativou (<code>ativou!==\'1\'</code>) nem em <code>/conta</code>. [×] dispensa só na sessão; [Reativar] com sucesso remove a faixa e a região de status anuncia «Avisos reativados neste aparelho.» ' + pin(2) + '</p></div>',
+  five: ['Faixa «Este aparelho parou de receber avisos.»', 'variante reativar (no topo, role=status) · variante bloqueada (sem [Reativar])', '[Reativar] (44) · [×] (44×44) · [Como desbloquear] (48)'],
+  focus: ['cabeçalho da campanha', 'Reativar', 'Fechar aviso (×)', 'conteúdo (Mesa)', 'abas/dock'],
+  beh: [
+    '<b>Reativar</b> (PU-57): com sucesso, a faixa some e o <code>role="status"</code> anuncia «Avisos reativados neste aparelho.»; se falhar, a faixa continua.',
+    '<b>[×]</b>: dispensa a faixa <b>só na sessão</b>; não grava <code>dispensado</code> (aquele é do banner contextual).',
+    'Ordem em <code>.app-banners</code>: offline → WS → limite → <b>push (NP-05)</b> → nova versão; <code>role="status"</code>, nunca <code>role="alert"</code>.',
+    'Variante bloqueada (REV24-10): <code>ativou=\'1\'</code> + <code>permission===\'denied\'</code> → «Os avisos estão bloqueados neste navegador.» + [Como desbloquear] (aria-expanded) + [×]; o painel expande na linha inteira e traz [Entendi].'
+  ],
+  second: 'O bloco em Sua conta (D) está em <b>PU-01E</b>; o banner contextual em <b>PU-02</b>/<b>PU-02E</b>; a notificação do SO (NP-03) é peça de arte (badge 96×96, P1) em <code>ux\\27-push-ui</code>.',
+  marks: [
+    ['1', 'Faixa bloqueada: [Como desbloquear] (48) no lugar de [Reativar]; o painel C74 ocupa a linha inteira abaixo do corpo'],
+    ['2', '[×] é <code>.ms-btn--icone</code> 44×44 com aria «Fechar aviso»; [Reativar] é secundário 44+ com aria «Reativar avisos neste aparelho»']
+  ],
+  st: ['n/a', 'n/a', 'n/a — a faixa é o próprio aviso de falha de re-sincronização.', 'Offline: a faixa pode coexistir com a faixa «Sem conexão» (a de push vem depois).'],
+  mob: [A.alvo, A.foco + ' A faixa não recebe foco ao aparecer (não é aria-live interrompendo).', '360: corpo e botões empilham (Reativar 44+, × 44×44); 1280: corpo à esquerda, ações à direita na mesma linha.', 'Largura total do conteúdo; sem overflow horizontal; nada depende de hover.', A.semcor + ' Bloqueado usa texto + ícone, nunca só cor.'],
+  next: [['pu01', 'PU-01 · Sua conta → Notificações'], ['pu02', 'PU-02 · Banner contextual (PM-2)'], ['pu01e', 'PU-01E · Notificações — estados']]
+});
+
 /* ---------------- boot ---------------- */
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', boot);

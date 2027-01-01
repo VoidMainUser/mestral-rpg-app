@@ -52,6 +52,7 @@ TX01 = "Onde você está conectado"
 TX02 = ("Estes são os aparelhos que entram na sua conta agora. Se você não reconhece um deles, "
         "saia dele e troque a sua senha.")
 TX03_HTML = "O aparelho onde você está agora só sai pelo botão <b>Sair</b>, logo abaixo."
+TX03C = "O último uso é atualizado a cada 5 minutos."
 SELO_TXT = "Este aparelho"
 SELO_SR = " (onde você está agora)"
 NOTA_ATUAL_HTML = "Para sair aqui, use <b>Sair</b> logo abaixo."
@@ -98,6 +99,8 @@ AND2 = S("Chrome · Android", "2026-12-29T14:10:00-03:00", "29/12/2026 às 14:10
          "2026-12-27T14:20:00-03:00", "27/12/2026 às 14:20", "Entrou em", "27/12/2026")
 FFX = S("Firefox · Linux", "2026-12-29T19:20:00-03:00", "29/12/2026 às 19:20", "29/12/2026, 19:20",
         "2026-12-19T11:00:00-03:00", "19/12/2026 às 11:00", "Entrou em", "19/12/2026")
+HOJE4H = S("Firefox · Android", "2027-01-01T06:48:00-03:00", "01/01/2027 às 06:48", "há 4 h",
+           "2026-12-26T12:00:00-03:00", "26/12/2026 às 12:00", "Entrou em", "26/12/2026")
 
 # ---------------------------------------------------------------- scripts das amostras
 TEMA_PRE_PAINT = """<script>
@@ -214,12 +217,22 @@ def lista(itens):
     return f'<ul class="ses-lista" aria-label="Aparelhos conectados">{"".join(itens)}</ul>'
 
 
+def notas():
+    """Notas do rodapé do bloco: TX-03 e, junto dela, TX-03c (histerese de 5 min — SES-46 / REV28-01)."""
+    return (
+        '<div class="ses-notas">'
+        f'<p class="ap-note ses-em-massa__nota">{TX03_HTML}</p>'
+        f'<p class="ap-note ses-em-massa__nota ses-em-massa__nota-uso">{TX03C}</p>'
+        '</div>'
+    )
+
+
 def em_massa(n_outros):
     txt = "Sair dos outros aparelhos" if n_outros <= 1 else f"Sair dos outros aparelhos ({n_outros})"
     return (
         '<div class="ses-em-massa">'
         f'<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-em-massa__btn">{txt}</button>'
-        f'<p class="ap-note ses-em-massa__nota">{TX03_HTML}</p></div>'
+        + notas() + '</div>'
     )
 
 
@@ -227,7 +240,7 @@ def em_massa_vazio():
     return (
         '<div class="ses-em-massa">'
         f'<p class="ap-p ses-vazio">{TX_VAZIO}</p>'
-        f'<p class="ap-note ses-em-massa__nota">{TX03_HTML}</p></div>'
+        + notas() + '</div>'
     )
 
 
@@ -237,7 +250,7 @@ def em_massa_429():
         '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-em-massa__btn" aria-disabled="true">Sair dos outros aparelhos</button>'
         f'<div class="ms-alerta ms-alerta--aviso ses-espera">{ICONE("info", 20)}'
         f'<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">{TX_429}</p></div></div>'
-        f'<p class="ap-note ses-em-massa__nota">{TX03_HTML}</p></div>'
+        + notas() + '</div>'
     )
 
 
@@ -309,7 +322,7 @@ def bloco(variante, conteudo, vivo="", demo=""):
 def amostras():
     A = {}
     A["ss-01-a"] = ("SS-01 A", "carregando — esqueleto de 2 linhas (role=status aria-busy)",
-                    bloco("A", esqueleto()))
+                    bloco("A", esqueleto() + notas()))
     A["ss-01-b"] = ("SS-01 B", "lista com 2 outros aparelhos (padrão)",
                     bloco("B", lista([linha_atual(ATUAL), linha_outro(WIN), linha_outro(IPH)]) + em_massa(2)))
     A["ss-01-b-1-outro"] = ("SS-01 B", "lista com 1 outro aparelho (botão sem contagem)",
@@ -317,14 +330,14 @@ def amostras():
     A["ss-01-c"] = ("SS-01 C", "só este aparelho (vazio — sem botão em massa)",
                     bloco("C", lista([linha_atual(ATUAL)]) + em_massa_vazio()))
     A["ss-01-d-offline"] = ("SS-01 D", "erro de carga — offline",
-                            bloco("D", alerta_erro(*TX_ERRO_OFFLINE)))
-    A["ss-01-d-5xx"] = ("SS-01 D", "erro de carga — 5xx", bloco("D", alerta_erro(*TX_ERRO_5XX)))
-    A["ss-01-e-linha-saindo"] = ("SS-01 E", "revogando linha — «Saindo…» (disabled, aria-busy)",
+                            bloco("D", alerta_erro(*TX_ERRO_OFFLINE) + notas()))
+    A["ss-01-d-5xx"] = ("SS-01 D", "erro de carga — 5xx", bloco("D", alerta_erro(*TX_ERRO_5XX) + notas()))
+    A["ss-01-e-linha-saindo"] = ("SS-01 E", "revogando linha — «Saindo…» (aria-disabled, aria-busy)",
                                  bloco("E", lista([linha_atual(ATUAL), linha_outro(WIN, saindo=True), linha_outro(IPH)]) + em_massa(2)))
     A["ss-01-e-linha-removida"] = ("SS-01 E", "resultado — linha removida + anúncio na região viva",
                                    bloco("E", lista([linha_atual(ATUAL), linha_outro(IPH)]) + em_massa(1),
                                          vivo=TX_SAIU_UM, demo=TX_SAIU_UM))
-    A["ss-01-f-429"] = ("SS-01 F", "429 — «Aguarde 27 s» (botão desabilitado)",
+    A["ss-01-f-429"] = ("SS-01 F", "429 — «Aguarde 27 s» (botão aria-disabled)",
                         bloco("F", lista([linha_atual(ATUAL), linha_outro(WIN), linha_outro(IPH)]) + em_massa_429(),
                               vivo=TX_429, demo=TX_429))
     A["ss-01-h-ja-nao-estava"] = ("SS-01 H", "«já não estava conectado» — lista atualizada + anúncio",
@@ -334,22 +347,22 @@ def amostras():
                            bloco("I", lista([linha_atual(SAM), linha_outro(WIN), linha_outro(AND2),
                                              linha_outro(DESC), linha_outro(FFX), linha_outro(IPH)]) + em_massa(5)))
     A["ss-02-a-1-outro"] = ("SS-02 A", "confirmar «Sair dos outros aparelhos» — 1 outro",
-                            bloco("S2A", lista([linha_atual(ATUAL), linha_outro(WIN)]) + confirmar(TX12A, n_confirm=1)))
+                            bloco("S2A", lista([linha_atual(ATUAL), linha_outro(WIN)]) + confirmar(TX12A, n_confirm=1) + notas()))
     A["ss-02-b-2-outros"] = ("SS-02 B", "confirmar — 2+ outros (corpo + nota TX-13)",
                              bloco("S2B", lista([linha_atual(ATUAL), linha_outro(WIN), linha_outro(IPH)])
-                                   + confirmar(TX12B, n_confirm=2, nota=TX13) + f'<p class="ap-note ses-em-massa__nota">{TX03_HTML}</p>'))
-    A["ss-02-c-ocupado"] = ("SS-02 C", "confirmando — «Saindo…» (botões desabilitados)",
+                                   + confirmar(TX12B, n_confirm=2, nota=TX13) + notas()))
+    A["ss-02-c-ocupado"] = ("SS-02 C", "confirmando — «Saindo…» (aria-disabled + aria-busy; Cancelar aria-disabled)",
                             bloco("S2C", lista([linha_atual(ATUAL), linha_outro(WIN), linha_outro(IPH)])
                                   + confirmar(TX12B, n_confirm=2, nota=TX13, ocupado=True)
-                                  + f'<p class="ap-note ses-em-massa__nota">{TX03_HTML}</p>'))
+                                  + notas()))
     A["ss-02-d-offline"] = ("SS-02 D", "erro inline — offline (grupo continua aberto)",
                             bloco("S2D", lista([linha_atual(ATUAL), linha_outro(WIN), linha_outro(IPH)])
                                   + alerta_erro(*TX17) + confirmar(TX12B, n_confirm=2, nota=TX13)
-                                  + f'<p class="ap-note ses-em-massa__nota">{TX03_HTML}</p>'))
+                                  + notas()))
     A["ss-02-d-5xx"] = ("SS-02 D", "erro inline — 5xx (TX-16)",
                         bloco("S2D", lista([linha_atual(ATUAL), linha_outro(WIN), linha_outro(IPH)])
                               + alerta_erro(*TX16) + confirmar(TX12B, n_confirm=2, nota=TX13)
-                              + f'<p class="ap-note ses-em-massa__nota">{TX03_HTML}</p>'))
+                              + notas()))
     return A
 
 
@@ -368,7 +381,8 @@ def tela_estados():
     cels_linha = "".join([
         cel("C81 · atual (selo «Este aparelho», sem botão)", palco_lista([linha_atual(ATUAL)])),
         cel("C81 · outro (botão 48)", palco_lista([linha_outro(WIN)])),
-        cel("C81 · outro · saindo (disabled + aria-busy)", palco_lista([linha_outro(WIN, saindo=True)])),
+        cel("C81 · outro · saindo (aria-disabled=\"true\" + aria-busy)", palco_lista([linha_outro(WIN, saindo=True)])),
+        cel("C81 · outro · último uso «há 4 h» (bucket 1–24 h)", palco_lista([linha_outro(HOJE4H)])),
         cel("C81 · rótulo longo (Samsung Internet · Android)", palco_lista([linha_outro(SAM)]), "360px"),
         cel("C81 · Aparelho desconhecido (UA nulo)", palco_lista([linha_outro(DESC)])),
         cel("C82 · selo isolado", selo()),
@@ -396,7 +410,7 @@ def tela_estados():
         cel("C84 · 2+ outros — com contagem", '<div class="ses-em-massa">'
             '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-em-massa__btn">Sair dos outros aparelhos (2)</button></div>'),
         cel("C84 · vazio (C) — frase no lugar do botão", em_massa_vazio()),
-        cel("C84 + C88 · 429 — botão desabilitado + aviso (sem botão destrutivo)", em_massa_429()),
+        cel("C84 + C88 · 429 — botão aria-disabled + aviso (sem botão destrutivo)", em_massa_429()),
     ])
 
     cels_conf = "".join([
@@ -453,10 +467,18 @@ def tela_estados():
 
 # ---------------------------------------------------------------- CSS combinado
 def escrever_css():
+    import subprocess
     partes = []
     for nome in CSS_FONTES:
-        partes.append(f"/* ===== app/web/src/styles/{nome} (cópia somente leitura em {datetime.date.today().isoformat()}) ===== */\n")
-        partes.append((APP / nome).read_text(encoding="utf-8"))
+        rel = f"app/web/src/styles/{nome}"
+        try:
+            blob = subprocess.run(["git", "-C", str(REPO), "show", f"HEAD:{rel}"],
+                                  capture_output=True, timeout=20)
+            txt = blob.stdout.decode("utf-8") if blob.returncode == 0 and blob.stdout else (APP / nome).read_text(encoding="utf-8")
+        except Exception:
+            txt = (APP / nome).read_text(encoding="utf-8")
+        partes.append(f"/* ===== {rel} (cópia somente leitura do HEAD — {datetime.date.today().isoformat()}) ===== */\n")
+        partes.append(txt)
     partes.append("\n/* ===== delta SES2: css/extensoes-sessoes.css ===== */\n")
     partes.append(CSS_DELTA.read_text(encoding="utf-8"))
     CSS_FINAL.write_text("\n".join(partes), encoding="utf-8")
@@ -527,16 +549,16 @@ def bloco_componentes():
     return '''
 <section class="cx" id="componentes">
   <h2>§3 · Componentes C79…C88 — catálogo</h2>
-  <p class="cx-p"><b>C79 bloco:</b> <code>&lt;section class="conta-sec ses-bloco" id="conta-sessoes" aria-labelledby="conta-sessoes-t"&gt;</code> em <code>/conta</code>, <b>entre «Notificações» e «Sair»</b> (ou entre «Senha» e «Sair» se o PU1 ainda não estiver no código). Reusa <code>.conta-sec</code> / <code>.conta-sec__titulo</code> / <code>.ap-p</code> / <code>.ap-note</code> / <code>.ms-selo</code> / <code>.ms-btn--secundario .ms-btn--48</code> / <code>.ms-confirmar</code> / <code>.ms-alerta</code> / <code>.ms-esqueleto</code> / <code>.ms-sr</code>. <b>Nenhum</b> botão primário, <b>nenhum</b> destruivo, <b>nenhum</b> <code>&lt;dialog&gt;</code>.</p>
+  <p class="cx-p"><b>C79 bloco:</b> <code>&lt;section class="conta-sec ses-bloco" id="conta-sessoes" aria-labelledby="conta-sessoes-t"&gt;</code> em <code>/conta</code>, <b>entre «Notificações» e «Sair»</b> (ou entre «Senha» e «Sair» se o PU1 ainda não estiver no código). Reusa <code>.conta-sec</code> / <code>.conta-sec__titulo</code> / <code>.ap-p</code> / <code>.ap-note</code> / <code>.ms-selo</code> / <code>.ms-btn--secundario .ms-btn--48</code> / <code>.ms-confirmar</code> / <code>.ms-alerta</code> / <code>.ms-esqueleto</code> / <code>.ms-sr</code>. <b>Nenhum</b> botão primário, <b>nenhum</b> destrutivo, <b>nenhum</b> <code>&lt;dialog&gt;</code>.</p>
   <table class="cx-tab">
     <thead><tr><th>Componente</th><th>Classe raiz</th><th>Semântica / aria</th><th>Alvo</th><th>Onde aparece</th></tr></thead>
     <tbody>
       <tr><td>C79 bloco «Onde você está conectado»</td><td><code>.ses-bloco</code></td><td><code>&lt;section aria-labelledby="conta-sessoes-t"&gt;</code> · <code>h2 tabindex="-1"</code> · 1 região viva <code>.ms-sr[role=status][aria-live=polite]</code></td><td>—</td><td>SS-01 A–I, SS-02 A–D</td></tr>
       <tr><td>C80 lista com separadores</td><td><code>.ses-lista</code></td><td><code>&lt;ul aria-label="Aparelhos conectados"&gt;</code> + <code>&lt;li&gt;</code>; divisória 1 px <code>--ses-divisoria</code> (<code>--cor-linha-forte</code> ≥ 3:1)</td><td>—</td><td>SS-01 B–F, H, I · SS-02</td></tr>
-      <tr><td>C81 linha de sessão</td><td><code>.ses-linha</code> (+ <code>--atual</code> / <code>--saindo</code>)</td><td>rótulo <code>.ses-linha__rotulo</code> + <code>.ses-linha__meta</code> com 2 <code>&lt;time datetime&gt;</code>; atual não tem botão; saindo = botão <code>disabled aria-busy="true"</code></td><td>min-height 56 (1280); botão 48</td><td>SS-01, SS-02</td></tr>
+      <tr><td>C81 linha de sessão</td><td><code>.ses-linha</code> (+ <code>--atual</code> / <code>--saindo</code>)</td><td>rótulo <code>.ses-linha__rotulo</code> + <code>.ses-linha__meta</code> com 2 <code>&lt;time datetime&gt;</code>; atual não tem botão; saindo = botão <code>aria-disabled="true" aria-busy="true"</code> (nunca <code>disabled</code>)</td><td>min-height 56 (1280); botão 48</td><td>SS-01, SS-02</td></tr>
       <tr><td>C82 selo «Este aparelho»</td><td><code>.ms-selo.ses-selo</code></td><td>texto visível + <code>ms-sr</code> « (onde você está agora)»; ponto <code>aria-hidden</code></td><td>24 de altura</td><td>linha atual</td></tr>
       <tr><td>C83 botão «Sair deste aparelho»</td><td><code>.ms-btn--secundario .ms-btn--48 .ses-acao</code></td><td><code>button</code> nativo · <code>aria-label="Sair deste aparelho — {rotulo}"</code></td><td>≥ 48 (100% em 360)</td><td>linhas que não são a atual</td></tr>
-      <tr><td>C84 ação em massa · vazio · nota</td><td><code>.ses-em-massa</code></td><td>botão <code>.ses-em-massa__btn</code> (<code>ms-btn--secundario ms-btn--48</code> — <b>não destrutivo</b>); vazio = <code>.ses-vazio</code>; nota TX-03</td><td>≥ 48 · 360: 100% · 1280: à direita</td><td>SS-01 B, E, F, I · C = só frase</td></tr>
+      <tr><td>C84 ação em massa · vazio · nota</td><td><code>.ses-em-massa</code> · <code>.ses-notas</code></td><td>botão <code>.ses-em-massa__btn</code> (<code>ms-btn--secundario ms-btn--48</code> — <b>não destrutivo</b>); vazio = <code>.ses-vazio</code>; notas <b>TX-03</b> e <b>TX-03c</b> («O último uso é atualizado a cada 5 minutos.»)</td><td>≥ 48 · 360: 100% · 1280: à direita</td><td>SS-01 B, E, F, H, I · SS-02 D · C = só frase</td></tr>
       <tr><td>C85 confirmação inline SS-02</td><td><code>.ms-confirmar.ses-confirmar</code></td><td><code>role="group" aria-label="Confirmar saída dos outros aparelhos" aria-describedby</code>; foco em [Cancelar]; Esc devolve ao gatilho</td><td>2 × 48</td><td>SS-02 A–D</td></tr>
       <tr><td>C86 carregando (A)</td><td><code>.ses-esqueleto</code></td><td><code>role="status" aria-busy="true" aria-label="Carregando onde você está conectado"</code> + texto visível</td><td>—</td><td>SS-01 A</td></tr>
       <tr><td>C87 erro de carga (D)</td><td><code>.ms-alerta.ms-alerta--auth.ses-erro</code></td><td><code>role="alert" aria-atomic="true" tabindex="-1"</code>; [Tentar de novo] 48</td><td>48</td><td>SS-01 D (offline · 5xx) · SS-02 D</td></tr>
@@ -564,7 +586,10 @@ def bloco_componentes():
   &lt;/ul&gt;
   &lt;div class="ses-em-massa"&gt;
     &lt;button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-em-massa__btn"&gt;Sair dos outros aparelhos (2)&lt;/button&gt;
-    &lt;p class="ap-note ses-em-massa__nota"&gt;O aparelho onde você está agora só sai pelo botão &lt;b&gt;Sair&lt;/b&gt;, logo abaixo.&lt;/p&gt;
+    &lt;div class="ses-notas"&gt;
+      &lt;p class="ap-note ses-em-massa__nota"&gt;O aparelho onde você está agora só sai pelo botão &lt;b&gt;Sair&lt;/b&gt;, logo abaixo.&lt;/p&gt;
+      &lt;p class="ap-note ses-em-massa__nota ses-em-massa__nota-uso"&gt;O último uso é atualizado a cada 5 minutos.&lt;/p&gt;
+    &lt;/div&gt;
   &lt;/div&gt;
   &lt;div class="ms-sr" role="status" aria-live="polite" aria-atomic="true"&gt;&lt;/div&gt;
 &lt;/section&gt;</pre>
@@ -579,11 +604,11 @@ def bloco_tokens():
     <thead><tr><th>Token</th><th>Valor</th><th>Onde / por quê</th></tr></thead>
     <tbody>
       <tr><td><code>--ses-divisoria</code></td><td><code>var(--cor-linha-forte)</code></td><td>border-top de 1 px entre linhas (<code>.ses-linha + .ses-linha</code>, esqueleto). ≥ 3:1 nos 2 temas; não é o único separador (respiro 16 px).</td></tr>
-      <tr><td><code>--ses-selo-fundo</code></td><td><code>var(--cor-primaria-suave)</code></td><td>fundo do selo «Este aparelho» (C82)</td></tr>
-      <tr><td><code>--ses-selo-borda</code></td><td><code>var(--cor-primaria)</code></td><td>borda 1 px do selo (≥ 3:1 contra o cartão e o fundo)</td></tr>
-      <tr><td><code>--ses-selo-texto</code></td><td><code>var(--cor-primaria)</code></td><td>texto do selo (≥ 4,5:1 sobre <code>--cor-primaria-suave</code>)</td></tr>
+      <tr><td><code>--ses-selo-fundo</code></td><td><code>var(--cor-primaria)</code></td><td>fundo do selo «Este aparelho» (C82) — pílula âmbar cheia (a variante suave <code>--cor-primaria-suave</code> foi rejeitada: 1,34:1 / 1,12:1 contra a linha)</td></tr>
+      <tr><td><code>--ses-selo-borda</code></td><td><code>var(--cor-primaria)</code></td><td>borda 1 px do selo (≥ 3:1 contra o cartão e a página)</td></tr>
+      <tr><td><code>--ses-selo-texto</code></td><td><code>var(--cor-texto-sobre-primaria)</code></td><td>texto do selo (9,72:1 escuro / 6,41:1 claro sobre <code>--ses-selo-fundo</code>)</td></tr>
       <tr><td><code>--ses-alvo</code></td><td><code>48px</code></td><td>alvo dos botões do bloco (registro; <code>.ms-btn--48</code> já define <code>min-height:48px</code>)</td></tr>
-      <tr><td><code>--ses-esqueleto-linha</code></td><td><code>140px</code> (360) / <code>116px</code> (≥768)</td><td>altura de cada linha do esqueleto (C86) — calibrada para A ≈ B com 1 outro (<code>salto</code> medido ≤ 8 px)</td></tr>
+      <tr><td><code>--ses-esqueleto-linha</code></td><td><code>134px</code> (360) / <code>107px</code> (≥768, via <code>--ses-esqueleto-linha-1280</code>)</td><td>altura de cada linha do esqueleto (C86) — calibrada para A ≈ B com 1 outro (<code>salto</code> medido 1 px; limite 8). As notas TX-03/TX-03c aparecem em A e em B; o esqueleto reserva só a lista + o botão.</td></tr>
       <tr><td><code>--ses-confirmar-fundo</code></td><td><code>var(--cor-superficie-2)</code></td><td>fundo do grupo SS-02 (C85) — sobre <code>.ms-confirmar</code></td></tr>
       <tr><td><code>--ses-confirmar-borda</code></td><td><code>var(--cor-linha-forte)</code></td><td>borda 1 px do grupo SS-02 (≥ 3:1)</td></tr>
     </tbody>
@@ -691,7 +716,7 @@ def gerar_catalogo():
 
 <section class="cx" id="handoff">
   <h2>§7 · Handoff curto</h2>
-  <p class="cx-p"><b>SES3 (artefatos + ux\\04…08):</b> copie C79–C88 de <code>02-analysis\\01-componentes-sessoes.md</code> e as 16 amostras de <code>telas\\</code> (SS-01 A–F/H/I = 11; SS-02 A–D = 5); incorpore SS-01/SS-02 ao mockup de <code>/conta</code> (CM-01) entre «Notificações» e «Sair»; mantenha a copy literal de <code>ux\\28-sessions\\02-analysis\\03-copy-pt-br.md</code>; anote no <code>ux\\08</code> que SES-01…SES-48 são UX e que o bloco tem 10 componentes novos C79–C88.</p>
+  <p class="cx-p"><b>SES3 (artefatos + ux\\04…08):</b> copie C79–C88 de <code>02-analysis\\01-componentes-sessoes.md</code> e as 16 amostras de <code>telas\\</code> (SS-01 A–F/H/I = 11; SS-02 A–D = 5); incorpore SS-01/SS-02 ao mockup de <code>/conta</code> (CM-01) entre «Notificações» e «Sair»; mantenha a copy literal de <code>ux\\28-sessions\\02-analysis\\03-copy-pt-br.md</code> (as notas <b>TX-03</b> e <b>TX-03c</b> andam juntas no bloco); anote no <code>ux\\08</code> que SES-01…SES-48 são UX e que o bloco tem 10 componentes novos C79–C88.</p>
   <p class="cx-p"><b>SES5 (app\\web):</b> copie <code>css\\extensoes-sessoes.css</code> (8 tokens + C79–C88, sem hex novo) e o markup/aria de <code>02-analysis\\06-handoff-ses3-ses5.md</code> §2. Delta: <code>Conta.jsx</code> — seção entre «Notificações» e «Sair» (ou entre «Senha» e «Sair» se o PU1 não estiver lá), <code>GET /api/auth/sessions</code> ao montar, <code>DELETE /api/auth/sessions/:id</code>, <code>POST /api/auth/sessions/revoke-others</code>, esqueleto com <code>aria-busy</code>, região viva única, foco por linha → próxima linha → <code>h2</code>, SS-02 com <code>autoFocus</code> em [Cancelar] e Esc no gatilho. <b>Não</b> use <code>.ms-btn--destrutivo</code>, <code>&lt;dialog&gt;</code> nem cache para a lista.</p>
   <p class="cx-p" style="color:var(--cor-texto-3);font-size:12px">Arquivos do pacote: <code>00-index.md</code> · <code>01-summary\\resumo-ui.md</code> · <code>02-analysis\\01…06</code> · <code>03-dossiers\\</code> (geradores, medições, prints) · <code>css\\</code> · <code>telas\\</code>.</p>
 </section>

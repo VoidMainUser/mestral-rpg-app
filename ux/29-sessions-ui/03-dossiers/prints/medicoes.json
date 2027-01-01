@@ -35,6 +35,30 @@
                 "peso": 400
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O aparelho onde você está agora só sai pelo ",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "b.",
+                "txt": "Sair",
+                "razao": 15.63,
+                "px": 12,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "divisória × fundo",
                 "razao": 3.88
@@ -65,11 +89,11 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 458,
+              "alturaBloco": 480,
               "larguraBloco": 328,
-              "alturaEsqueleto": 342
+              "alturaEsqueleto": 296
             },
-            "menorTexto": 9.6,
+            "menorTexto": 6.53,
             "menorDesab": null,
             "menorUI": 3.88,
             "alvoMin": null,
@@ -80,7 +104,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 466,
+              "fim": 488,
               "visivel": 744,
               "cortado": false
             }
@@ -114,6 +138,30 @@
                 "peso": 400
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O aparelho onde você está agora só sai pelo ",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "b.",
+                "txt": "Sair",
+                "razao": 13.78,
+                "px": 12,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "divisória × fundo",
                 "razao": 3.27
@@ -144,18 +192,18 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 458,
+              "alturaBloco": 480,
               "larguraBloco": 328,
-              "alturaEsqueleto": 342
+              "alturaEsqueleto": 296
             },
-            "menorTexto": 8.34,
+            "menorTexto": 5.64,
             "menorDesab": null,
             "menorUI": 3.27,
             "alvoMin": null,
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 466,
+              "fim": 488,
               "visivel": 744,
               "cortado": false
             }
@@ -191,6 +239,30 @@
                 "peso": 400
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O aparelho onde você está agora só sai pelo ",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "b.",
+                "txt": "Sair",
+                "razao": 14.41,
+                "px": 12,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "divisória × fundo",
                 "razao": 3.57
@@ -221,11 +293,11 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 369,
+              "alturaBloco": 390,
               "larguraBloco": 558,
-              "alturaEsqueleto": 272
+              "alturaEsqueleto": 242
             },
-            "menorTexto": 8.85,
+            "menorTexto": 6.02,
             "menorDesab": null,
             "menorUI": 3.57,
             "alvoMin": null,
@@ -236,7 +308,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 377,
+              "fim": 398,
               "visivel": 664,
               "cortado": false
             }
@@ -270,6 +342,30 @@
                 "peso": 400
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O aparelho onde você está agora só sai pelo ",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "b.",
+                "txt": "Sair",
+                "razao": 16.15,
+                "px": 12,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "divisória × fundo",
                 "razao": 3.84
@@ -300,18 +396,18 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 369,
+              "alturaBloco": 390,
               "larguraBloco": 558,
-              "alturaEsqueleto": 272
+              "alturaEsqueleto": 242
             },
-            "menorTexto": 9.77,
+            "menorTexto": 6.61,
             "menorDesab": null,
             "menorUI": 3.84,
             "alvoMin": null,
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 377,
+              "fim": 398,
               "visivel": 664,
               "cortado": false
             }
@@ -523,6 +619,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 10.1
@@ -588,7 +692,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 594,
+              "alturaBloco": 616,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -619,7 +723,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 602,
+              "fim": 624,
               "visivel": 744,
               "cortado": false
             }
@@ -824,6 +928,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.11
@@ -889,7 +1001,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 594,
+              "alturaBloco": 616,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -909,7 +1021,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 602,
+              "fim": 624,
               "visivel": 744,
               "cortado": false
             }
@@ -1116,6 +1228,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 9.32
@@ -1181,7 +1301,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 449,
+              "alturaBloco": 470,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -1213,7 +1333,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 457,
+              "fim": 479,
               "visivel": 664,
               "cortado": false
             }
@@ -1418,6 +1538,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.99
@@ -1483,7 +1611,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 449,
+              "alturaBloco": 470,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -1504,7 +1632,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 457,
+              "fim": 479,
               "visivel": 664,
               "cortado": false
             }
@@ -1670,6 +1798,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 10.1
@@ -1725,7 +1861,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 459,
+              "alturaBloco": 481,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -1755,7 +1891,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 467,
+              "fim": 488,
               "visivel": 744,
               "cortado": false
             }
@@ -1914,6 +2050,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.11
@@ -1969,7 +2113,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 459,
+              "alturaBloco": 481,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -1989,7 +2133,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 467,
+              "fim": 488,
               "visivel": 744,
               "cortado": false
             }
@@ -2150,6 +2294,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 9.32
@@ -2205,7 +2357,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 368,
+              "alturaBloco": 389,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -2236,7 +2388,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 376,
+              "fim": 398,
               "visivel": 664,
               "cortado": false
             }
@@ -2395,6 +2547,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.99
@@ -2450,7 +2610,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 368,
+              "alturaBloco": 389,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -2471,7 +2631,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 376,
+              "fim": 398,
               "visivel": 664,
               "cortado": false
             }
@@ -2584,6 +2744,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 10.1
@@ -2624,7 +2792,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 295,
+              "alturaBloco": 317,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -2641,8 +2809,8 @@
               "naoAplicavel": "sem controles no bloco (estado A / C)"
             },
             "bloco": {
-              "topo": 70,
-              "fim": 365,
+              "topo": 8,
+              "fim": 325,
               "visivel": 744,
               "cortado": false
             }
@@ -2748,6 +2916,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.11
@@ -2788,7 +2964,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 295,
+              "alturaBloco": 317,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -2801,8 +2977,8 @@
             "alvoMin": null,
             "ariaOk": true,
             "bloco": {
-              "topo": 70,
-              "fim": 365,
+              "topo": 8,
+              "fim": 325,
               "visivel": 744,
               "cortado": false
             }
@@ -2910,6 +3086,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 9.32
@@ -2950,7 +3134,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 258,
+              "alturaBloco": 280,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -2967,8 +3151,8 @@
               "naoAplicavel": "sem controles no bloco (estado A / C)"
             },
             "bloco": {
-              "topo": 66,
-              "fim": 325,
+              "topo": 8,
+              "fim": 288,
               "visivel": 664,
               "cortado": false
             }
@@ -3074,6 +3258,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.99
@@ -3114,7 +3306,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 258,
+              "alturaBloco": 280,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -3127,8 +3319,8 @@
             "alvoMin": null,
             "ariaOk": true,
             "bloco": {
-              "topo": 66,
-              "fim": 325,
+              "topo": 8,
+              "fim": 288,
               "visivel": 664,
               "cortado": false
             }
@@ -3192,6 +3384,30 @@
                 "peso": 600
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O aparelho onde você está agora só sai pelo ",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "b.",
+                "txt": "Sair",
+                "razao": 15.63,
+                "px": 12,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "botão (borda) × fundo",
                 "razao": 4.13
@@ -3222,10 +3438,10 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 265,
+              "alturaBloco": 333,
               "larguraBloco": 328
             },
-            "menorTexto": 8.45,
+            "menorTexto": 6.53,
             "menorDesab": null,
             "menorUI": 4.13,
             "alvoMin": 48,
@@ -3240,8 +3456,8 @@
               "fv": true
             },
             "bloco": {
-              "topo": 100,
-              "fim": 365,
+              "topo": 8,
+              "fim": 341,
               "visivel": 744,
               "cortado": false
             }
@@ -3298,6 +3514,30 @@
                 "peso": 600
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O aparelho onde você está agora só sai pelo ",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "b.",
+                "txt": "Sair",
+                "razao": 13.78,
+                "px": 12,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "botão (borda) × fundo",
                 "razao": 4.59
@@ -3328,17 +3568,17 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 265,
+              "alturaBloco": 333,
               "larguraBloco": 328
             },
-            "menorTexto": 6.22,
+            "menorTexto": 5.64,
             "menorDesab": null,
             "menorUI": 4.59,
             "alvoMin": 48,
             "ariaOk": true,
             "bloco": {
-              "topo": 100,
-              "fim": 365,
+              "topo": 8,
+              "fim": 341,
               "visivel": 744,
               "cortado": false
             }
@@ -3397,6 +3637,30 @@
                 "peso": 600
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O aparelho onde você está agora só sai pelo ",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "b.",
+                "txt": "Sair",
+                "razao": 14.41,
+                "px": 12,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "botão (borda) × fundo",
                 "razao": 4.13
@@ -3427,10 +3691,10 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 226,
+              "alturaBloco": 277,
               "larguraBloco": 558
             },
-            "menorTexto": 8.45,
+            "menorTexto": 6.02,
             "menorDesab": null,
             "menorUI": 4.13,
             "alvoMin": 48,
@@ -3445,8 +3709,8 @@
               "fv": true
             },
             "bloco": {
-              "topo": 98,
-              "fim": 325,
+              "topo": 8,
+              "fim": 285,
               "visivel": 664,
               "cortado": false
             }
@@ -3503,6 +3767,30 @@
                 "peso": 600
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O aparelho onde você está agora só sai pelo ",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "b.",
+                "txt": "Sair",
+                "razao": 16.15,
+                "px": 12,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "botão (borda) × fundo",
                 "razao": 4.59
@@ -3533,7 +3821,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 226,
+              "alturaBloco": 277,
               "larguraBloco": 558
             },
             "menorTexto": 6.22,
@@ -3542,8 +3830,8 @@
             "alvoMin": 48,
             "ariaOk": true,
             "bloco": {
-              "topo": 98,
-              "fim": 325,
+              "topo": 8,
+              "fim": 285,
               "visivel": 664,
               "cortado": false
             }
@@ -3607,6 +3895,30 @@
                 "peso": 600
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O aparelho onde você está agora só sai pelo ",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "b.",
+                "txt": "Sair",
+                "razao": 15.63,
+                "px": 12,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "botão (borda) × fundo",
                 "razao": 4.13
@@ -3637,10 +3949,10 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 246,
+              "alturaBloco": 314,
               "larguraBloco": 328
             },
-            "menorTexto": 8.45,
+            "menorTexto": 6.53,
             "menorDesab": null,
             "menorUI": 4.13,
             "alvoMin": 48,
@@ -3655,8 +3967,8 @@
               "fv": true
             },
             "bloco": {
-              "topo": 120,
-              "fim": 366,
+              "topo": 8,
+              "fim": 322,
               "visivel": 744,
               "cortado": false
             }
@@ -3713,6 +4025,30 @@
                 "peso": 600
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O aparelho onde você está agora só sai pelo ",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "b.",
+                "txt": "Sair",
+                "razao": 13.78,
+                "px": 12,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "botão (borda) × fundo",
                 "razao": 4.59
@@ -3743,17 +4079,17 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 246,
+              "alturaBloco": 314,
               "larguraBloco": 328
             },
-            "menorTexto": 6.22,
+            "menorTexto": 5.64,
             "menorDesab": null,
             "menorUI": 4.59,
             "alvoMin": 48,
             "ariaOk": true,
             "bloco": {
-              "topo": 120,
-              "fim": 366,
+              "topo": 8,
+              "fim": 322,
               "visivel": 744,
               "cortado": false
             }
@@ -3812,6 +4148,30 @@
                 "peso": 600
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O aparelho onde você está agora só sai pelo ",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "b.",
+                "txt": "Sair",
+                "razao": 14.41,
+                "px": 12,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "botão (borda) × fundo",
                 "razao": 4.13
@@ -3842,10 +4202,10 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 226,
+              "alturaBloco": 277,
               "larguraBloco": 558
             },
-            "menorTexto": 8.45,
+            "menorTexto": 6.02,
             "menorDesab": null,
             "menorUI": 4.13,
             "alvoMin": 48,
@@ -3860,8 +4220,8 @@
               "fv": true
             },
             "bloco": {
-              "topo": 98,
-              "fim": 325,
+              "topo": 8,
+              "fim": 285,
               "visivel": 664,
               "cortado": false
             }
@@ -3918,6 +4278,30 @@
                 "peso": 600
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O aparelho onde você está agora só sai pelo ",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "b.",
+                "txt": "Sair",
+                "razao": 16.15,
+                "px": 12,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "botão (borda) × fundo",
                 "razao": 4.59
@@ -3948,7 +4332,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 226,
+              "alturaBloco": 277,
               "larguraBloco": 558
             },
             "menorTexto": 6.22,
@@ -3957,8 +4341,8 @@
             "alvoMin": 48,
             "ariaOk": true,
             "bloco": {
-              "topo": 98,
-              "fim": 325,
+              "topo": 8,
+              "fim": 285,
               "visivel": 664,
               "cortado": false
             }
@@ -4170,6 +4554,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 10.1
@@ -4240,7 +4632,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 594,
+              "alturaBloco": 616,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -4271,7 +4663,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 602,
+              "fim": 624,
               "visivel": 744,
               "cortado": false
             }
@@ -4476,6 +4868,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.11
@@ -4546,7 +4946,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 594,
+              "alturaBloco": 616,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -4566,7 +4966,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 602,
+              "fim": 624,
               "visivel": 744,
               "cortado": false
             }
@@ -4773,6 +5173,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 9.32
@@ -4843,7 +5251,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 449,
+              "alturaBloco": 470,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -4875,7 +5283,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 457,
+              "fim": 479,
               "visivel": 664,
               "cortado": false
             }
@@ -5080,6 +5488,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.99
@@ -5150,7 +5566,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 449,
+              "alturaBloco": 470,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -5171,7 +5587,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 457,
+              "fim": 479,
               "visivel": 664,
               "cortado": false
             }
@@ -5338,6 +5754,14 @@
               },
               {
                 "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
                 "onde": "p.ses-demo",
                 "txt": "Anúncio na região viva (",
                 "razao": 9.6,
@@ -5413,7 +5837,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 459,
+              "alturaBloco": 481,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -5443,7 +5867,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 467,
+              "fim": 488,
               "visivel": 744,
               "cortado": false
             }
@@ -5603,6 +6027,14 @@
               },
               {
                 "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
                 "onde": "p.ses-demo",
                 "txt": "Anúncio na região viva (",
                 "razao": 8.34,
@@ -5678,7 +6110,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 459,
+              "alturaBloco": 481,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -5698,7 +6130,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 467,
+              "fim": 488,
               "visivel": 744,
               "cortado": false
             }
@@ -5860,6 +6292,14 @@
               },
               {
                 "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
                 "onde": "p.ses-demo",
                 "txt": "Anúncio na região viva (",
                 "razao": 8.85,
@@ -5935,7 +6375,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 368,
+              "alturaBloco": 389,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -5966,7 +6406,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 376,
+              "fim": 398,
               "visivel": 664,
               "cortado": false
             }
@@ -6126,6 +6566,14 @@
               },
               {
                 "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
                 "onde": "p.ses-demo",
                 "txt": "Anúncio na região viva (",
                 "razao": 9.77,
@@ -6201,7 +6649,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 368,
+              "alturaBloco": 389,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -6222,7 +6670,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 376,
+              "fim": 398,
               "visivel": 664,
               "cortado": false
             }
@@ -6443,6 +6891,14 @@
               },
               {
                 "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
                 "onde": "p.ses-demo",
                 "txt": "Anúncio na região viva (",
                 "razao": 9.6,
@@ -6533,7 +6989,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 677,
+              "alturaBloco": 699,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -6564,7 +7020,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 685,
+              "fim": 707,
               "visivel": 744,
               "cortado": false
             }
@@ -6778,6 +7234,14 @@
               },
               {
                 "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
                 "onde": "p.ses-demo",
                 "txt": "Anúncio na região viva (",
                 "razao": 8.34,
@@ -6868,7 +7332,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 677,
+              "alturaBloco": 699,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -6888,7 +7352,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 685,
+              "fim": 707,
               "visivel": 744,
               "cortado": false
             }
@@ -7104,6 +7568,14 @@
               },
               {
                 "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
                 "onde": "p.ses-demo",
                 "txt": "Anúncio na região viva (",
                 "razao": 8.85,
@@ -7194,7 +7666,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 509,
+              "alturaBloco": 531,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -7226,7 +7698,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 518,
+              "fim": 539,
               "visivel": 664,
               "cortado": false
             }
@@ -7440,6 +7912,14 @@
               },
               {
                 "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
                 "onde": "p.ses-demo",
                 "txt": "Anúncio na região viva (",
                 "razao": 9.77,
@@ -7530,7 +8010,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 509,
+              "alturaBloco": 531,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -7551,7 +8031,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 518,
+              "fim": 539,
               "visivel": 664,
               "cortado": false
             }
@@ -7718,6 +8198,14 @@
               },
               {
                 "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
                 "onde": "p.ses-demo",
                 "txt": "Anúncio na região viva (",
                 "razao": 9.6,
@@ -7793,7 +8281,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 459,
+              "alturaBloco": 481,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -7823,7 +8311,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 467,
+              "fim": 488,
               "visivel": 744,
               "cortado": false
             }
@@ -7983,6 +8471,14 @@
               },
               {
                 "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
                 "onde": "p.ses-demo",
                 "txt": "Anúncio na região viva (",
                 "razao": 8.34,
@@ -8058,7 +8554,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 459,
+              "alturaBloco": 481,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -8078,7 +8574,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 467,
+              "fim": 488,
               "visivel": 744,
               "cortado": false
             }
@@ -8240,6 +8736,14 @@
               },
               {
                 "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
                 "onde": "p.ses-demo",
                 "txt": "Anúncio na região viva (",
                 "razao": 8.85,
@@ -8315,7 +8819,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 368,
+              "alturaBloco": 389,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -8346,7 +8850,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 376,
+              "fim": 398,
               "visivel": 664,
               "cortado": false
             }
@@ -8506,6 +9010,14 @@
               },
               {
                 "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
                 "onde": "p.ses-demo",
                 "txt": "Anúncio na região viva (",
                 "razao": 9.77,
@@ -8581,7 +9093,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 368,
+              "alturaBloco": 389,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -8602,7 +9114,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 376,
+              "fim": 398,
               "visivel": 664,
               "cortado": false
             }
@@ -8952,6 +9464,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 10.1
@@ -9047,7 +9567,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 1000,
+              "alturaBloco": 1022,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -9081,7 +9601,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 1008,
+              "fim": 1030,
               "visivel": 744,
               "cortado": true
             }
@@ -9424,6 +9944,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.11
@@ -9519,7 +10047,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 1000,
+              "alturaBloco": 1022,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -9539,7 +10067,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 1008,
+              "fim": 1030,
               "visivel": 744,
               "cortado": true
             }
@@ -9884,6 +10412,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 9.32
@@ -9979,7 +10515,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 692,
+              "alturaBloco": 713,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -10014,7 +10550,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 700,
+              "fim": 722,
               "visivel": 664,
               "cortado": true
             }
@@ -10357,6 +10893,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.99
@@ -10452,7 +10996,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 692,
+              "alturaBloco": 713,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -10473,7 +11017,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 700,
+              "fim": 722,
               "visivel": 664,
               "cortado": true
             }
@@ -10653,6 +11197,30 @@
                 "peso": 600
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O aparelho onde você está agora só sai pelo ",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "b.",
+                "txt": "Sair",
+                "razao": 15.63,
+                "px": 12,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 10.1
@@ -10718,7 +11286,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 589,
+              "alturaBloco": 657,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -10748,7 +11316,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 597,
+              "fim": 665,
               "visivel": 744,
               "cortado": false
             }
@@ -10921,6 +11489,30 @@
                 "peso": 600
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O aparelho onde você está agora só sai pelo ",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "b.",
+                "txt": "Sair",
+                "razao": 13.78,
+                "px": 12,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.11
@@ -10986,7 +11578,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 589,
+              "alturaBloco": 657,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -11005,7 +11597,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 597,
+              "fim": 665,
               "visivel": 744,
               "cortado": false
             }
@@ -11180,6 +11772,30 @@
                 "peso": 600
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O aparelho onde você está agora só sai pelo ",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "b.",
+                "txt": "Sair",
+                "razao": 14.41,
+                "px": 12,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 9.32
@@ -11245,7 +11861,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 440,
+              "alturaBloco": 491,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -11276,7 +11892,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 448,
+              "fim": 499,
               "visivel": 664,
               "cortado": false
             }
@@ -11449,6 +12065,30 @@
                 "peso": 600
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O aparelho onde você está agora só sai pelo ",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
+                "tipo": "texto",
+                "onde": "b.",
+                "txt": "Sair",
+                "razao": 16.15,
+                "px": 12,
+                "peso": 700
+              },
+              {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.99
@@ -11514,7 +12154,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 440,
+              "alturaBloco": 491,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -11534,7 +12174,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 448,
+              "fim": 499,
               "visivel": 664,
               "cortado": false
             }
@@ -11784,6 +12424,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 10.1
@@ -11859,7 +12507,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 794,
+              "alturaBloco": 816,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -11890,7 +12538,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 802,
+              "fim": 824,
               "visivel": 744,
               "cortado": true
             }
@@ -12133,6 +12781,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.11
@@ -12208,7 +12864,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 794,
+              "alturaBloco": 816,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -12227,7 +12883,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 802,
+              "fim": 824,
               "visivel": 744,
               "cortado": true
             }
@@ -12472,6 +13128,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 9.32
@@ -12547,7 +13211,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 556,
+              "alturaBloco": 577,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -12579,7 +13243,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 564,
+              "fim": 586,
               "visivel": 664,
               "cortado": false
             }
@@ -12822,6 +13486,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.99
@@ -12897,7 +13569,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 556,
+              "alturaBloco": 577,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -12917,7 +13589,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 564,
+              "fim": 586,
               "visivel": 664,
               "cortado": false
             }
@@ -13167,6 +13839,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 10.1
@@ -13252,7 +13932,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 794,
+              "alturaBloco": 816,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -13283,7 +13963,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 802,
+              "fim": 824,
               "visivel": 744,
               "cortado": true
             }
@@ -13526,6 +14206,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.11
@@ -13611,7 +14299,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 794,
+              "alturaBloco": 816,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -13630,7 +14318,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 802,
+              "fim": 824,
               "visivel": 744,
               "cortado": true
             }
@@ -13875,6 +14563,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 9.32
@@ -13960,7 +14656,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 556,
+              "alturaBloco": 577,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -13992,7 +14688,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 564,
+              "fim": 586,
               "visivel": 664,
               "cortado": false
             }
@@ -14235,6 +14931,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.99
@@ -14320,7 +15024,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 556,
+              "alturaBloco": 577,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -14340,7 +15044,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 564,
+              "fim": 586,
               "visivel": 664,
               "cortado": false
             }
@@ -14620,6 +15324,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 10.1
@@ -14700,7 +15412,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 955,
+              "alturaBloco": 976,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -14732,7 +15444,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 963,
+              "fim": 984,
               "visivel": 744,
               "cortado": true
             }
@@ -15005,6 +15717,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.11
@@ -15085,7 +15805,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 955,
+              "alturaBloco": 976,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -15104,7 +15824,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 963,
+              "fim": 984,
               "visivel": 744,
               "cortado": true
             }
@@ -15379,6 +16099,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 9.32
@@ -15459,7 +16187,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 697,
+              "alturaBloco": 718,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -15492,7 +16220,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 705,
+              "fim": 727,
               "visivel": 664,
               "cortado": true
             }
@@ -15765,6 +16493,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.99
@@ -15845,7 +16581,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 697,
+              "alturaBloco": 718,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -15865,7 +16601,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 705,
+              "fim": 727,
               "visivel": 664,
               "cortado": true
             }
@@ -16145,6 +16881,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.53,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 10.1
@@ -16225,7 +16969,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 974,
+              "alturaBloco": 996,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -16257,7 +17001,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 982,
+              "fim": 1004,
               "visivel": 744,
               "cortado": true
             }
@@ -16530,6 +17274,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 5.64,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.11
@@ -16610,7 +17362,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 974,
+              "alturaBloco": 996,
               "larguraBloco": 328,
               "selo": {
                 "w": 105,
@@ -16629,7 +17381,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 982,
+              "fim": 1004,
               "visivel": 744,
               "cortado": true
             }
@@ -16904,6 +17656,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.02,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 9.32
@@ -16984,7 +17744,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 697,
+              "alturaBloco": 718,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -17017,7 +17777,7 @@
             },
             "bloco": {
               "topo": 8,
-              "fim": 705,
+              "fim": 727,
               "visivel": 664,
               "cortado": true
             }
@@ -17290,6 +18050,14 @@
                 "peso": 700
               },
               {
+                "tipo": "texto",
+                "onde": "p.ap-note",
+                "txt": "O último uso é atualizado a cada 5 minutos.",
+                "razao": 6.61,
+                "px": 12,
+                "peso": 400
+              },
+              {
                 "tipo": "ui",
                 "onde": "selo: borda × cartão",
                 "razao": 5.99
@@ -17370,7 +18138,7 @@
               "destruivos": 0
             },
             "medidas": {
-              "alturaBloco": 697,
+              "alturaBloco": 718,
               "larguraBloco": 558,
               "selo": {
                 "w": 105,
@@ -17390,7 +18158,7 @@
             "ariaOk": true,
             "bloco": {
               "topo": 8,
-              "fim": 705,
+              "fim": 727,
               "visivel": 664,
               "cortado": true
             }
@@ -17401,7 +18169,7 @@
   },
   "estados": {
     "escuro": {
-      "roots": 23,
+      "roots": 24,
       "alvos": [
         {
           "alvo": "Sair deste aparelho — Chrome · Windows",
@@ -17412,6 +18180,12 @@
         {
           "alvo": "Sair deste aparelho — Chrome · Windows",
           "w": 102,
+          "h": 48,
+          "cls": "ms-btn ms-btn--secundario ms-btn--48 ses-acao"
+        },
+        {
+          "alvo": "Sair deste aparelho — Firefox · Android",
+          "w": 175,
           "h": 48,
           "cls": "ms-btn ms-btn--secundario ms-btn--48 ses-acao"
         },
@@ -17680,7 +18454,55 @@
         {
           "tipo": "texto",
           "onde": "code.",
-          "txt": "C81 · outro · saindo (disabled + aria-busy)",
+          "txt": "C81 · outro · saindo (aria-disabled=\"true\" +",
+          "razao": 5.44,
+          "px": 12,
+          "peso": 400
+        },
+        {
+          "tipo": "texto",
+          "onde": "span.ses-linha__rotulo",
+          "txt": "Firefox · Android",
+          "razao": 14.41,
+          "px": 15,
+          "peso": 600
+        },
+        {
+          "tipo": "texto",
+          "onde": "p.ses-linha__meta",
+          "txt": "Último uso",
+          "razao": 8.85,
+          "px": 13,
+          "peso": 400
+        },
+        {
+          "tipo": "texto",
+          "onde": "time.",
+          "txt": "há 4 h",
+          "razao": 8.85,
+          "px": 13,
+          "peso": 400
+        },
+        {
+          "tipo": "texto",
+          "onde": "time.",
+          "txt": "26/12/2026",
+          "razao": 8.85,
+          "px": 13,
+          "peso": 400
+        },
+        {
+          "tipo": "texto",
+          "onde": "button.ms-btn",
+          "txt": "Sair deste aparelho",
+          "razao": 14.41,
+          "px": 15,
+          "peso": 600
+        },
+        {
+          "tipo": "texto",
+          "onde": "code.",
+          "txt": "C81 · outro · último uso «há 4 h» (bucket 1–",
           "razao": 5.44,
           "px": 12,
           "peso": 400
@@ -17935,6 +18757,14 @@
         },
         {
           "tipo": "texto",
+          "onde": "p.ap-note",
+          "txt": "O último uso é atualizado a cada 5 minutos.",
+          "razao": 6.02,
+          "px": 12,
+          "peso": 400
+        },
+        {
+          "tipo": "texto",
           "onde": "code.",
           "txt": "C84 · vazio (C) — frase no lugar do botão",
           "razao": 5.44,
@@ -17975,8 +18805,16 @@
         },
         {
           "tipo": "texto",
+          "onde": "p.ap-note",
+          "txt": "O último uso é atualizado a cada 5 minutos.",
+          "razao": 6.02,
+          "px": 12,
+          "peso": 400
+        },
+        {
+          "tipo": "texto",
           "onde": "code.",
-          "txt": "C84 + C88 · 429 — botão desabilitado + aviso",
+          "txt": "C84 + C88 · 429 — botão aria-disabled + avis",
           "razao": 5.44,
           "px": 12,
           "peso": 400
@@ -18252,6 +19090,16 @@
           "tipo": "ui-desab",
           "onde": "botão ocupado/desabilitado: texto × fundo",
           "razao": 4.07
+        },
+        {
+          "tipo": "foco",
+          "onde": "anel de foco × fundo",
+          "razao": 11.05
+        },
+        {
+          "tipo": "ui",
+          "onde": "botão (borda) × fundo",
+          "razao": 4.24
         },
         {
           "tipo": "foco",
@@ -18509,8 +19357,8 @@
       "scrollers": [],
       "aria": {
         "bloco": false,
-        "linhas": 5,
-        "botoesLinha": 9,
+        "linhas": 6,
+        "botoesLinha": 10,
         "grupos": 3,
         "status": 0,
         "alert": 0,
@@ -18526,7 +19374,7 @@
       "ariaOk": true
     },
     "claro": {
-      "roots": 23,
+      "roots": 24,
       "alvos": [
         {
           "alvo": "Sair deste aparelho — Chrome · Windows",
@@ -18537,6 +19385,12 @@
         {
           "alvo": "Sair deste aparelho — Chrome · Windows",
           "w": 102,
+          "h": 48,
+          "cls": "ms-btn ms-btn--secundario ms-btn--48 ses-acao"
+        },
+        {
+          "alvo": "Sair deste aparelho — Firefox · Android",
+          "w": 175,
           "h": 48,
           "cls": "ms-btn ms-btn--secundario ms-btn--48 ses-acao"
         },
@@ -18805,7 +19659,55 @@
         {
           "tipo": "texto",
           "onde": "code.",
-          "txt": "C81 · outro · saindo (disabled + aria-busy)",
+          "txt": "C81 · outro · saindo (aria-disabled=\"true\" +",
+          "razao": 7.02,
+          "px": 12,
+          "peso": 400
+        },
+        {
+          "tipo": "texto",
+          "onde": "span.ses-linha__rotulo",
+          "txt": "Firefox · Android",
+          "razao": 16.15,
+          "px": 15,
+          "peso": 600
+        },
+        {
+          "tipo": "texto",
+          "onde": "p.ses-linha__meta",
+          "txt": "Último uso",
+          "razao": 9.77,
+          "px": 13,
+          "peso": 400
+        },
+        {
+          "tipo": "texto",
+          "onde": "time.",
+          "txt": "há 4 h",
+          "razao": 9.77,
+          "px": 13,
+          "peso": 400
+        },
+        {
+          "tipo": "texto",
+          "onde": "time.",
+          "txt": "26/12/2026",
+          "razao": 9.77,
+          "px": 13,
+          "peso": 400
+        },
+        {
+          "tipo": "texto",
+          "onde": "button.ms-btn",
+          "txt": "Sair deste aparelho",
+          "razao": 16.15,
+          "px": 15,
+          "peso": 600
+        },
+        {
+          "tipo": "texto",
+          "onde": "code.",
+          "txt": "C81 · outro · último uso «há 4 h» (bucket 1–",
           "razao": 7.02,
           "px": 12,
           "peso": 400
@@ -19060,6 +19962,14 @@
         },
         {
           "tipo": "texto",
+          "onde": "p.ap-note",
+          "txt": "O último uso é atualizado a cada 5 minutos.",
+          "razao": 6.61,
+          "px": 12,
+          "peso": 400
+        },
+        {
+          "tipo": "texto",
           "onde": "code.",
           "txt": "C84 · vazio (C) — frase no lugar do botão",
           "razao": 7.02,
@@ -19100,8 +20010,16 @@
         },
         {
           "tipo": "texto",
+          "onde": "p.ap-note",
+          "txt": "O último uso é atualizado a cada 5 minutos.",
+          "razao": 6.61,
+          "px": 12,
+          "peso": 400
+        },
+        {
+          "tipo": "texto",
           "onde": "code.",
-          "txt": "C84 + C88 · 429 — botão desabilitado + aviso",
+          "txt": "C84 + C88 · 429 — botão aria-disabled + avis",
           "razao": 7.02,
           "px": 12,
           "peso": 400
@@ -19405,6 +20323,16 @@
         },
         {
           "tipo": "ui",
+          "onde": "botão (borda) × fundo",
+          "razao": 5.13
+        },
+        {
+          "tipo": "foco",
+          "onde": "anel de foco × fundo",
+          "razao": 6.12
+        },
+        {
+          "tipo": "ui",
           "onde": "selo: borda × cartão",
           "razao": 5.99
         },
@@ -19634,8 +20562,8 @@
       "scrollers": [],
       "aria": {
         "bloco": false,
-        "linhas": 5,
-        "botoesLinha": 9,
+        "linhas": 6,
+        "botoesLinha": 10,
         "grupos": 3,
         "status": 0,
         "alert": 0,
@@ -19969,46 +20897,46 @@
     }
   ],
   "observacoes": [
-    "SS-01 I longos 360 escuro: bloco mais alto que a viewport (1000px) → 2º print «-rodape»",
-    "SS-01 I longos 360 claro: bloco mais alto que a viewport (1000px) → 2º print «-rodape»",
-    "SS-01 I longos 1280 escuro: bloco mais alto que a viewport (692px) → 2º print «-rodape»",
-    "SS-01 I longos 1280 claro: bloco mais alto que a viewport (692px) → 2º print «-rodape»",
-    "SS-02 B 2 outros 360 escuro: bloco mais alto que a viewport (794px) → 2º print «-rodape»",
-    "SS-02 B 2 outros 360 claro: bloco mais alto que a viewport (794px) → 2º print «-rodape»",
-    "SS-02 C ocupado 360 escuro: bloco mais alto que a viewport (794px) → 2º print «-rodape»",
-    "SS-02 C ocupado 360 claro: bloco mais alto que a viewport (794px) → 2º print «-rodape»",
-    "SS-02 D offline 360 escuro: bloco mais alto que a viewport (955px) → 2º print «-rodape»",
-    "SS-02 D offline 360 claro: bloco mais alto que a viewport (955px) → 2º print «-rodape»",
-    "SS-02 D offline 1280 escuro: bloco mais alto que a viewport (697px) → 2º print «-rodape»",
-    "SS-02 D offline 1280 claro: bloco mais alto que a viewport (697px) → 2º print «-rodape»",
-    "SS-02 D 5xx 360 escuro: bloco mais alto que a viewport (974px) → 2º print «-rodape»",
-    "SS-02 D 5xx 360 claro: bloco mais alto que a viewport (974px) → 2º print «-rodape»",
-    "SS-02 D 5xx 1280 escuro: bloco mais alto que a viewport (697px) → 2º print «-rodape»",
-    "SS-02 D 5xx 1280 claro: bloco mais alto que a viewport (697px) → 2º print «-rodape»"
+    "SS-01 I longos 360 escuro: bloco mais alto que a viewport (1022px) → 2º print «-rodape»",
+    "SS-01 I longos 360 claro: bloco mais alto que a viewport (1022px) → 2º print «-rodape»",
+    "SS-01 I longos 1280 escuro: bloco mais alto que a viewport (714px) → 2º print «-rodape»",
+    "SS-01 I longos 1280 claro: bloco mais alto que a viewport (714px) → 2º print «-rodape»",
+    "SS-02 B 2 outros 360 escuro: bloco mais alto que a viewport (816px) → 2º print «-rodape»",
+    "SS-02 B 2 outros 360 claro: bloco mais alto que a viewport (816px) → 2º print «-rodape»",
+    "SS-02 C ocupado 360 escuro: bloco mais alto que a viewport (816px) → 2º print «-rodape»",
+    "SS-02 C ocupado 360 claro: bloco mais alto que a viewport (816px) → 2º print «-rodape»",
+    "SS-02 D offline 360 escuro: bloco mais alto que a viewport (976px) → 2º print «-rodape»",
+    "SS-02 D offline 360 claro: bloco mais alto que a viewport (976px) → 2º print «-rodape»",
+    "SS-02 D offline 1280 escuro: bloco mais alto que a viewport (719px) → 2º print «-rodape»",
+    "SS-02 D offline 1280 claro: bloco mais alto que a viewport (719px) → 2º print «-rodape»",
+    "SS-02 D 5xx 360 escuro: bloco mais alto que a viewport (996px) → 2º print «-rodape»",
+    "SS-02 D 5xx 360 claro: bloco mais alto que a viewport (996px) → 2º print «-rodape»",
+    "SS-02 D 5xx 1280 escuro: bloco mais alto que a viewport (719px) → 2º print «-rodape»",
+    "SS-02 D 5xx 1280 claro: bloco mais alto que a viewport (719px) → 2º print «-rodape»"
   ],
   "salto": {
     "360x800": {
       "escuro": {
-        "a": 458,
-        "b": 459,
+        "a": 480,
+        "b": 481,
         "delta": 1
       },
       "claro": {
-        "a": 458,
-        "b": 459,
+        "a": 480,
+        "b": 481,
         "delta": 1
       },
       "pior": 1
     },
     "1280x720": {
       "escuro": {
-        "a": 369,
-        "b": 368,
+        "a": 390,
+        "b": 389,
         "delta": 1
       },
       "claro": {
-        "a": 369,
-        "b": 368,
+        "a": 390,
+        "b": 389,
         "delta": 1
       },
       "pior": 1

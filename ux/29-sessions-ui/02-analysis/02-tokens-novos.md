@@ -13,7 +13,7 @@
 | `--ses-selo-borda` | `var(--cor-primaria)` | C82 | borda 1 px do selo (mesma cor do fundo → contorno limpo nos 2 temas). |
 | `--ses-selo-texto` | `var(--cor-texto-sobre-primaria)` | C82 | texto do selo: 9,72:1 (escuro) / 6,41:1 (claro) `[V]`. |
 | `--ses-alvo` | `48px` | C83/C84 | registro da altura mínima dos botões do bloco (o `min-height: 48px` vem de `.ms-btn--48`; o token documenta a intenção). |
-| `--ses-esqueleto-linha` | `157px` (360) · `122px` (≥ 768, via `--ses-esqueleto-linha-1280`) | C86 | altura de cada linha do esqueleto — calibrada para `altura(A) ≈ altura(B com 1 outro)` `[V]` salto = 1 px nos 2 viewports. |
+| `--ses-esqueleto-linha` | `134px` (360) · `107px` (≥ 768, via `--ses-esqueleto-linha-1280`) | C86 | altura de cada linha do esqueleto — calibrada para `altura(A) ≈ altura(B com 1 outro)` `[V]` salto = 1 px nos 2 viewports (as notas TX-03/TX-03c, em `.ses-notas`, aparecem em A e em B, então o esqueleto só reserva lista + botão). |
 | `--ses-confirmar-fundo` | `var(--cor-superficie-2)` | C85 | superfície do grupo SS-02 (o `.ms-confirmar` do DS já usa `--cor-superficie-2`; o token fixa o contrato do bloco). |
 | `--ses-confirmar-borda` | `var(--cor-linha-forte)` | C85 | borda 1 px do grupo SS-02 (≥ 3:1). |
 

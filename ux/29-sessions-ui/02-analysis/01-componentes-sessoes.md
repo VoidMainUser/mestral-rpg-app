@@ -18,7 +18,7 @@ Bloco `<section class="conta-sec ses-bloco" id="conta-sessoes" aria-labelledby="
 | **C81** | Linha de sessão | `.ses-linha` (+ `--atual`, `--saindo`) | `.ap-note` · `.ms-sr` | SS-01, SS-02 |
 | **C82** | Selo «Este aparelho» | `.ms-selo.ses-selo` | `.ms-selo` | linha atual |
 | **C83** | Botão «Sair deste aparelho» | `.ms-btn--secundario .ms-btn--48.ses-acao` | `.ms-btn` | linhas que não são a atual |
-| **C84** | Ação em massa · vazio · nota | `.ses-em-massa` (+ `.ses-em-massa__btn`, `.ses-vazio`, `.ses-em-massa__nota`) | `.ms-btn` · `.ap-note` | SS-01 B, E, F, I · C = só frase |
+| **C84** | Ação em massa · vazio · nota | `.ses-em-massa` (+ `.ses-em-massa__btn`, `.ses-vazio`, `.ses-notas`, `.ses-em-massa__nota`) | `.ms-btn` · `.ap-note` | SS-01 B, E, F, H, I · SS-02 D · C = só frase |
 | **C85** | Confirmação inline SS-02 | `.ms-confirmar.ses-confirmar` | `.ms-confirmar` · `.ms-confirmar__acoes` | SS-02 A–D |
 | **C86** | Carregando (A) | `.ses-esqueleto` | `.ms-esqueleto` | SS-01 A |
 | **C87** | Erro de carga (D) / erro inline | `.ms-alerta.ms-alerta--auth.ms-alerta--status.ses-erro` | `AlertaAuth`/`.ms-alerta` | SS-01 D · SS-02 D |
@@ -97,7 +97,7 @@ Bloco `<section class="conta-sec ses-bloco" id="conta-sessoes" aria-labelledby="
 
 - Sobre `.ms-selo` (pílula, `min-height: 24px`, 12 px peso 600): **pílula âmbar cheia** — fundo `--ses-selo-fundo` (`--cor-primaria`), borda 1 px `--ses-selo-borda` (`--cor-primaria`), texto `--ses-selo-texto` (`--cor-texto-sobre-primaria`), ponto de 6 px `currentColor` antes do texto (`aria-hidden`). Mesma família visual do `.ms-selo--atencao` do DS; a versão suave (`--cor-primaria-suave` de fundo) foi rejeitada porque o fundo dava 1,34:1 / 1,12:1 contra o cartão (`02-tokens-novos.md` §4).
 - **Marca por texto + forma:** a palavra «Este aparelho» é a marca; o ponto, a borda e o fundo são reforço. Contraste `[V]`: texto ≥ 4,5:1, borda e fundo ≥ 3:1 contra a linha nos 2 temas.
-- Altura medida `[V]`: 26 px (24 de `min-height` + 2 de borda); não entra em nenhum alvo (não é clicável).
+- Altura medida `[V]`: **24 px** (`min-height: 24px` em border-box — a borda de 1+1 px é desenhada dentro da caixa); não entra em nenhum alvo (não é clicável).
 - **Não** usar `aria-hidden` na linha atual; o selo é conteúdo.
 
 ## 6 · C83 — botão por linha
@@ -118,15 +118,19 @@ Bloco `<section class="conta-sec ses-bloco" id="conta-sessoes" aria-labelledby="
 ```
 <div class="ses-em-massa">
   <button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-em-massa__btn">Sair dos outros aparelhos (2)</button>
-  <p class="ap-note ses-em-massa__nota">O aparelho onde você está agora só sai pelo botão <b>Sair</b>, logo abaixo.</p>
+  <div class="ses-notas">
+    <p class="ap-note ses-em-massa__nota">O aparelho onde você está agora só sai pelo botão <b>Sair</b>, logo abaixo.</p>
+    <p class="ap-note ses-em-massa__nota ses-em-massa__nota-uso">O último uso é atualizado a cada 5 minutos.</p>
+  </div>
 </div>
 ```
 
 - **Peso: secundário, NÃO destrutivo** [D — o card perguntava «destrutivo?»; SES1 decidiu: só encerra sessão, não apaga dado; a confirmação inline não usa vermelho]. Rótulo conforme `03` §3: 1 outro → «Sair dos outros aparelhos»; 2+ → «Sair dos outros aparelhos (N)»; ocupado → «Saindo…»; 429 → «Sair dos outros aparelhos» + aviso.
 - **Posição:** depois da lista (a pessoa lê os aparelhos antes de agir sobre vários).
-- **360:** botão 100% da largura, 48 de altura; **≥768:** botão à direita (`align-self: flex-end`, largura do conteúdo), `.ses-em-massa` em coluna → botão em cima, nota embaixo à esquerda (como o wireframe de `ux\28\04` §3). Respiro entre o último botão de linha e a massa = 16 px `[V]` (≥ 8).
-- **Vazio (C):** `<p class="ap-p ses-vazio">Você só está conectado neste aparelho.</p>` no lugar do botão; a nota TX-03 continua.
-- **Nota (TX-03):** `.ap-note` 12 px `--cor-texto-3`; `Sair` em `<b>`.
+- **360:** botão 100% da largura, 48 de altura; **≥768:** botão à direita (`align-self: flex-end`, largura do conteúdo), `.ses-em-massa` em coluna → botão em cima, notas embaixo à esquerda (como o wireframe de `ux\28\04` §3). Respiro entre o último botão de linha e a massa = **28 px** `[V]` (16 da linha + 12 do gap `--esp-3`; ≥ 8).
+- **Vazio (C):** `<p class="ap-p ses-vazio">Você só está conectado neste aparelho.</p>` no lugar do botão; as notas TX-03 e TX-03c continuam.
+- **Notas (TX-03 e TX-03c):** juntas em `.ses-notas` (`gap: 4px`), `.ap-note` 12 px `--cor-texto-3`; `Sair` em `<b>`. **TX-03** «O aparelho onde você está agora só sai pelo botão **Sair**, logo abaixo.»; **TX-03c** «O último uso é atualizado a cada 5 minutos.» (SES1 pós-FIX `TX-03c`; **SES-46 P0** — o bloco mostra sempre a nota, porque `last_seen_at` tem histerese de 5 min). Em 360 a TX-03 ocupa 2 linhas e a TX-03c 1 linha (`[V]`); em 1280, 2 + 1.
+- **Em todos os estados:** `.ses-notas` fecha o bloco também em A (sob o esqueleto) e D (sob o alerta) e nas amostras SS-02 A–D (sob o grupo) — sempre com as duas notas.
 
 ## 8 · C85 — confirmação inline SS-02
 
@@ -160,11 +164,15 @@ Bloco `<section class="conta-sec ses-bloco" id="conta-sessoes" aria-labelledby="
     <div class="ses-esqueleto__linha">…</div>
   </div>
 </div>
+<div class="ses-notas">
+  <p class="ap-note ses-em-massa__nota">O aparelho onde você está agora só sai pelo botão <b>Sair</b>, logo abaixo.</p>
+  <p class="ap-note ses-em-massa__nota ses-em-massa__nota-uso">O último uso é atualizado a cada 5 minutos.</p>
+</div>
 ```
 
-- 2 linhas de 3 barras (`título` + 2 `texto`), separadas pela mesma divisória; `aria-hidden` nas barras; o texto visível repete o `aria-label`.
+- 2 linhas de 3 barras (`título` + 2 `texto`), separadas pela mesma divisória; `aria-hidden` nas barras; o texto visível repete o `aria-label`. Sob o esqueleto ficam as mesmas `.ses-notas` (TX-03 e TX-03c) dos demais estados.
 - **Sem spinner** (SES1 04 §7). Animação de pulso é a do `.ms-esqueleto` do DS (`ms-pulsar`), desligada por `prefers-reduced-motion` do DS.
-- **Altura calibrada:** cada linha do esqueleto tem `--ses-esqueleto-linha` (157 px em 360; 122 px em ≥768, via `--ses-esqueleto-linha-1280`). `[V]`: o salto de altura A → B (com 1 outro) é de **1 px** em 360 (458 → 459) e **1 px** em 1280 (369 → 368) — limite 8 (ver `04` §3).
+- **Altura calibrada:** cada linha do esqueleto tem `--ses-esqueleto-linha` (**134 px** em 360; **107 px** em ≥768, via `--ses-esqueleto-linha-1280`). Como as notas `.ses-notas` aparecem **nos dois lados** (em A sob o esqueleto, em B(1) sob o botão), o esqueleto reserva só a lista + o botão da ação em massa. `[V]`: o salto de altura A → B (com 1 outro) é de **1 px** em 360 (480 → 481) e **1 px** em 1280 (390 → 389) — limite 8 (ver `04` §3).
 
 ## 10 · C87 — erro de carga (D) e erro inline (SS-02 D)
 
@@ -201,21 +209,21 @@ Bloco `<section class="conta-sec ses-bloco" id="conta-sessoes" aria-labelledby="
 
 | Variante SES1 | Amostra (`telas\`) | O que prova |
 |---|---|---|
-| SS-01 A carregando | `ss-01-a.html` | C86, `aria-busy`, sem botão, salto ≤ 8 px para B (1 outro) |
-| SS-01 B lista (≥1 outro) | `ss-01-b.html` (2 outros) · `ss-01-b-1-outro.html` (1 outro) | C80/C81/C82/C83/C84, contagem no botão só com 2+ |
-| SS-01 C só este | `ss-01-c.html` | `.ses-vazio`, sem botão em massa, TX-03 |
-| SS-01 D erro de carga | `ss-01-d-offline.html` · `ss-01-d-5xx.html` | C87, [Tentar de novo], resto de `/conta` intacto |
+| SS-01 A carregando | `ss-01-a.html` | C86, `aria-busy`, sem botão, salto ≤ 8 px para B (1 outro) + `.ses-notas` (TX-03/TX-03c) |
+| SS-01 B lista (≥1 outro) | `ss-01-b.html` (2 outros) · `ss-01-b-1-outro.html` (1 outro) | C80/C81/C82/C83/C84, contagem no botão só com 2+, TX-03 + TX-03c |
+| SS-01 C só este | `ss-01-c.html` | `.ses-vazio`, sem botão em massa, TX-03 + TX-03c |
+| SS-01 D erro de carga | `ss-01-d-offline.html` · `ss-01-d-5xx.html` | C87, [Tentar de novo], resto de `/conta` intacto + `.ses-notas` |
 | SS-01 E em andamento / resultado | `ss-01-e-linha-saindo.html` · `ss-01-e-linha-removida.html` | «Saindo…» `aria-disabled aria-busy` (foco fica); linha removida + anúncio (demo) |
-| SS-01 F 429 | `ss-01-f-429.html` | C88 com contagem, botão desabilitado, região viva |
+| SS-01 F 429 | `ss-01-f-429.html` | C88 com contagem, botão `aria-disabled`, região viva |
 | SS-01 H desatualizada | `ss-01-h-ja-nao-estava.html` | lista atualizada + anúncio «já não estava…» |
 | SS-01 I borda | `ss-01-i-longos.html` | 6 aparelhos, rótulo longo (atual), «Aparelho desconhecido», rótulo repetido, `(5)` |
-| SS-02 A 1 outro | `ss-02-a-1-outro.html` | TX-12a, [Sair do aparelho], foco em [Cancelar] |
-| SS-02 B 2+ | `ss-02-b-2-outros.html` | TX-12b + TX-13, [Sair dos outros aparelhos (2)] |
-| SS-02 C ocupado | `ss-02-c-ocupado.html` | «Saindo…» + Cancelar `disabled` |
-| SS-02 D erro | `ss-02-d-offline.html` · `ss-02-d-5xx.html` | alerta inline acima do grupo (TX-16/TX-17) |
+| SS-02 A 1 outro | `ss-02-a-1-outro.html` | TX-12a, [Sair do aparelho], foco em [Cancelar] + notas TX-03/TX-03c abaixo do grupo |
+| SS-02 B 2+ | `ss-02-b-2-outros.html` | TX-12b + TX-13, [Sair dos outros aparelhos (2)] + notas TX-03/TX-03c |
+| SS-02 C ocupado | `ss-02-c-ocupado.html` | «Saindo…» `aria-disabled="true" aria-busy="true"` + [Cancelar] `aria-disabled="true"` (nunca `disabled`) |
+| SS-02 D erro | `ss-02-d-offline.html` · `ss-02-d-5xx.html` | alerta inline acima do grupo (TX-16/TX-17) + notas TX-03/TX-03c |
 | SS-03 (reuso) | — (CM-05, `ux\22`) | `/entrar?motivo=sessao&voltar=%2Fconta` não muda |
 
-- Folha de estados C81…C88 (hover/pressionado/foco/desabilitado): `telas\_estados.html` (2 temas).
+- Folha de estados C81…C88 (normal/hover/pressionado/foco/ocupado `aria-disabled`): `telas\_estados.html` (2 temas). Inclui o caso «último uso há 4 h» (bucket 1–24 h do regime único de datas).
 - Catálogo offline: `index.html`.
 
 ## 13 · Proibições respeitadas (`[V]` por `medir.mjs`)

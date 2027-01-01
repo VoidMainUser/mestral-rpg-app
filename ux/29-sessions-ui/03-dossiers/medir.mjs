@@ -77,6 +77,9 @@ const EXIGE = {
 };
 /* anti-copy (03 §9) — nada disto pode aparecer no texto do bloco */
 const PROIBIDO = [/mozilla/i, /\bIP\b/, /localiza/i, /expira/i, /user.?agent/i, /token/i, /sess[aã]o/i, /todos os (outros )?aparelhos/i];
+/* TX-03c (SES1 pós-FIX, SES-46 P0 / REV28-01) — a nota acompanha TX-03 em todas as 16 amostras */
+const TX03C = 'O último uso é atualizado a cada 5 minutos.';
+for (const k of Object.keys(EXIGE)) EXIGE[k] = [...EXIGE[k], TX03C];
 
 const url = (arq, tema) => pathToFileURL(path.join(RAIZ, 'telas', arq + '.html')).href + '?tema=' + tema;
 
@@ -246,7 +249,7 @@ const MEDIR = () => {
     for (const esp of bloco.querySelectorAll('.ses-espera')) {
       if (esp.hasAttribute('role') || esp.hasAttribute('aria-live')) out.falhas.push('aria: .ses-espera com role/aria-live (contagem muda 1x/s — REV26-11)');
     }
-    if (bloco.querySelector('.ses-espera') && !bloco.querySelector('.ses-vivo, .ms-sr[role="status"]')) out.falhas.push('aria: 429 sem regiao viva para o anuncio unico');
+    if (bloco.querySelector('.ses-espera') && !bloco.querySelector('.ms-sr[role="status"]')) out.falhas.push('aria: 429 sem regiao viva para o anuncio unico');
     if (bloco.querySelector('.ms-btn--destrutivo, [class*="destrutivo"]')) out.falhas.push('aria: classe destrutiva dentro do bloco');
     if (bloco.querySelector('[aria-modal="true"], dialog')) out.falhas.push('aria: modal dentro do bloco');
     const grupo = bloco.querySelector('.ses-confirmar');

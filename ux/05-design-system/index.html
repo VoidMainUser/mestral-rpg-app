@@ -189,6 +189,18 @@
   --icone-topo: 24px;            /* glifo dentro do alvo de 44 px (C66) */
   --esp-topo: 8px;               /* respiro entre os botões de topo (C67) */
   --faixa-subabas-visivel: 45px; /* altura visível da faixa sticky das sub-abas (360 e 1280) — MEDIDA no IB2 */
+
+  /* ---------- NOTIFICAÇÕES PUSH (PU2 · C71–C78) — 10 tokens, nenhum hex novo ---------- */
+  --push-trilho-largura: 52px;                /* trilho do interruptor (C71) */
+  --push-trilho-altura: 30px;                 /* altura do trilho (C71) */
+  --push-polegar-tam: 22px;                   /* diâmetro do polegar (C71) */
+  --push-alvo: 48px;                          /* altura mínima da linha clicável do interruptor (C71/C72) */
+  --push-trilho-on: var(--cor-primaria);      /* trilho ligado (C71) */
+  --push-trilho-off: var(--cor-superficie-2); /* preenchimento do trilho desligado/desabilitado (C71) */
+  --push-trilho-borda: var(--cor-linha-forte);/* borda 2 px do trilho desligado e desabilitado (3:1 nos 2 temas) */
+  --push-polegar-on: var(--cor-texto-sobre-primaria); /* polegar ligado */
+  --push-polegar-off: var(--cor-texto-2);     /* polegar desligado */
+  --push-polegar-desab: var(--cor-texto-desabilitado); /* polegar desabilitado */
 }
 
 /* =====================================================================
@@ -2368,6 +2380,238 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
   .ms-conta--ampla .ms-perigo{ margin-top: 0; padding-top: var(--esp-4); gap: var(--esp-2); }
 }
 
+
+/* ===== PU2 · NOTIFICAÇÕES PUSH — delta entregue em ux/27-push-ui/css/extensoes-push.css ===== */
+/* =====================================================================
+   PU2 · Notificações push — delta visual sobre «Vela e tinta»
+   (ds.css + app.css + auth.css, tokens de ux\05 — sem hex novo).
+
+   Componentes novos:
+     C71  .ms-switch .............. interruptor (trilho + polegar), 48×48 de alvo
+     C72  .push-tipo .............. linha de tipo de aviso (switch + rótulo + descrição)
+     C73  .push-banner ............ banner de permissão contextual (NP-02)
+     C74  .push-desbloq__painel ... painel «Como desbloquear» (aria-expanded)
+     C75  .push-faixa ............. faixa de reativação (NP-05) sobre .ms-banner
+     C76  .push-info .............. estado informativo discreto (E/F/G)
+     C77  .push-bloco ............. bloco «Notificações» em Sua conta (NP-01)
+     C78  .push-outros ............ linha «outros aparelhos» + [Desativar nos outros]
+   Ver 02-analysis\01-componentes-push.md (anatomia) e 03-tokens-push.md.
+   ===================================================================== */
+
+:root{
+  /* geometria do interruptor (C71) — 52×30 de trilho, polegar 22, alvo 48 */
+  --push-trilho-largura: 52px;
+  --push-trilho-altura: 30px;
+  --push-polegar-tam: 22px;
+  --push-alvo: 48px;
+  /* cores por estado — todas derivadas dos tokens de ux\05 (2 temas automáticos) */
+  --push-trilho-on: var(--cor-primaria);
+  --push-trilho-off: var(--cor-superficie-2);
+  --push-trilho-borda: var(--cor-linha-forte);
+  --push-polegar-on: var(--cor-texto-sobre-primaria);
+  --push-polegar-off: var(--cor-texto-2);
+  --push-polegar-desab: var(--cor-texto-desabilitado);
+}
+
+/* =====================================================================
+   C71 · INTERRUPTOR (role="switch") — trilho 52×30, polegar 22, alvo 48
+   O estado NUNCA depende só de cor: posição do polegar + aria-checked +
+   linha de estado persistente em texto (.push-este, NÃO-live — a única
+   região role="status" do bloco é o feedback transitório #conta-notif-feedback).
+   Contraste medido nos 2 temas inclusive no estado desligado (borda 2 px
+   --cor-linha-forte). Em A/D (tipos disabled) o polegar fica à esquerda
+   (aria-checked="false"): desabilitado = desligado (REV29-01).
+   ===================================================================== */
+.ms-switch{
+  position: relative; display: inline-block; flex: none;
+  width: var(--push-trilho-largura); height: var(--push-trilho-altura);
+  border: 2px solid var(--push-trilho-borda); border-radius: var(--raio-pilula);
+  background: var(--push-trilho-off);
+  transition: background-color var(--dur-rapida) var(--ease-padrao), border-color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-switch__polegar{
+  position: absolute; top: 50%; left: 2px;
+  width: var(--push-polegar-tam); height: var(--push-polegar-tam);
+  border-radius: var(--raio-pilula); background: var(--push-polegar-off);
+  transform: translateY(-50%);
+  transition: left var(--dur-rapida) var(--ease-padrao), background-color var(--dur-rapida) var(--ease-padrao);
+}
+[role="switch"][aria-checked="true"] .ms-switch{ background: var(--push-trilho-on); border-color: var(--push-trilho-on); }
+[role="switch"][aria-checked="true"] .ms-switch__polegar{ left: calc(100% - var(--push-polegar-tam) - 2px); background: var(--push-polegar-on); }
+/* desabilitado: trilho tracejado + polegar apagado; a posição (aria-checked) continua dizendo ligado/desligado */
+[role="switch"]:disabled .ms-switch, [role="switch"][aria-disabled="true"] .ms-switch{
+  border-style: dashed; border-color: var(--push-trilho-borda); background: var(--push-trilho-off);
+}
+[role="switch"]:disabled .ms-switch__polegar, [role="switch"][aria-disabled="true"] .ms-switch__polegar{ background: var(--push-polegar-desab); }
+
+/* linha clicável que contém o interruptor (C71/C72): alvo ≥ 48 de altura, linha inteira clicável */
+.push-switch, .push-tipo__btn{
+  display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3);
+  width: 100%; min-height: var(--push-alvo); margin: 0; padding: var(--esp-2);
+  border: 0; border-radius: var(--raio-md); background: transparent; color: var(--cor-texto);
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-forte); line-height: 1.35;
+  text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-rapida) var(--ease-padrao);
+}
+.push-switch__rotulo, .push-tipo__rotulo{ flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.push-switch:hover:not(:disabled), .push-tipo__btn:hover:not(:disabled),
+.push-switch.is-hover, .push-tipo__btn.is-hover{ background: var(--cor-superficie-2); }
+.push-switch:active:not(:disabled), .push-tipo__btn:active:not(:disabled),
+.push-switch.is-pressionado, .push-tipo__btn.is-pressionado{ background: var(--cor-superficie-3); }
+.push-switch:disabled, .push-tipo__btn:disabled,
+.push-switch[aria-disabled="true"], .push-tipo__btn[aria-disabled="true"]{ cursor: not-allowed; }
+.push-switch:disabled:hover, .push-tipo__btn:disabled:hover{ background: transparent; }
+.push-switch.is-foco, .push-tipo__btn.is-foco{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+/* no pressionado o fundo da linha sobe para --cor-superficie-3; a borda do trilho sobe junto
+   (--cor-texto-2) para manter o 3:1 do estado desligado (medido: 6,87 escuro / 7,60 claro) */
+.push-switch:active:not(:disabled) .ms-switch, .push-tipo__btn:active:not(:disabled) .ms-switch,
+.push-switch.is-pressionado .ms-switch, .push-tipo__btn.is-pressionado .ms-switch{ border-color: var(--cor-texto-2); }
+
+/* =====================================================================
+   C77 · BLOCO «NOTIFICAÇÕES» (NP-01) — composição sobre .conta-sec
+   Ordem: título → apoio → interruptor-mestre (a MESMA linha role="switch" em
+   A–D; disabled só em D) → linha de estado → «O que você recebe» (C72 ×3)
+   → alerta de erro (B com prefs: null, PU-23) → outros aparelhos (C78)
+   → nota de privacidade. 1 coluna em 360 e 1280.
+   ===================================================================== */
+.push-bloco{ gap: var(--esp-3); }
+.push-apoio{ margin: 0; }
+.push-mestre{ display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0; }
+.push-este{
+  margin: 0; padding-inline: var(--esp-2);
+  font-size: var(--t-sm); color: var(--cor-texto-2); line-height: 1.45; overflow-wrap: anywhere;
+}
+.push-alerta{ min-width: 0; }
+.push-alerta .push-este{ padding-inline: 0; }
+
+/* C72 · grupo «O que você recebe» */
+.push-tipos{ display: flex; flex-direction: column; gap: var(--esp-3); min-width: 0; }
+.push-tipos__titulo{ margin: 0; font-size: var(--t-md); font-weight: var(--peso-forte); line-height: 1.3; color: var(--cor-texto); }
+.push-tipos__legenda{ margin: 0; padding-inline: var(--esp-2); font-size: var(--t-sm); color: var(--cor-texto-2); line-height: 1.45; }
+.push-tipo{ display: flex; flex-direction: column; gap: var(--esp-1); min-width: 0; }
+.push-tipo__desc{
+  margin: 0; padding-inline: var(--esp-2);
+  font-size: var(--t-sm); color: var(--cor-texto-2); line-height: 1.45; overflow-wrap: anywhere;
+}
+.push-tipos__nota{ margin: 0; padding-inline: var(--esp-2); font-size: var(--t-sm); color: var(--cor-texto-3); line-height: 1.45; overflow-wrap: anywhere; }
+
+/* C78 · linha «outros aparelhos» + [Desativar nos outros aparelhos] */
+.push-outros{ display: flex; flex-direction: column; align-items: flex-start; gap: var(--esp-2); min-width: 0; }
+.push-outros__texto{ margin: 0; }
+.push-outros__btn{ width: 100%; white-space: normal; }
+
+/* nota de rodapé do bloco (privacidade) */
+.push-nota{ margin: 0; overflow-wrap: anywhere; }
+
+/* C77 · região ÚNICA de feedback transitório do bloco (REV24-08): role="status"
+   aria-live="polite" aria-atomic="true", sempre no DOM; em repouso fica vazia (altura 0).
+   A linha de estado persistente (.push-este) NÃO é live — é o alvo do aria-describedby. */
+.push-feedback{
+  margin: 0; min-width: 0; font-size: var(--t-sm); font-weight: var(--peso-medio);
+  color: var(--cor-texto); line-height: 1.45; overflow-wrap: anywhere;
+}
+.push-feedback:not(:empty){
+  padding: var(--esp-2) var(--esp-3);
+  border-left: 3px solid var(--cor-sucesso); border-radius: var(--raio-xs); background: var(--cor-sucesso-fundo);
+}
+
+/* estados H (carregando) e I (erro/offline) */
+.push-carregando{ margin: 0; padding-inline: var(--esp-2); }
+.push-esqueleto{ display: flex; flex-direction: column; gap: var(--esp-2); padding-inline: var(--esp-2); }
+
+/* =====================================================================
+   C74 · PAINEL «COMO DESBLOQUEAR» — expande no lugar (sem modal)
+   Botão [Como desbloquear] com aria-expanded + aria-controls; painel
+   hidden quando recolhido; tom informativo (--cor-aviso na barra).
+   ===================================================================== */
+.push-desbloq__painel{
+  display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0;
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--cor-linha); border-left: 4px solid var(--cor-aviso);
+  border-radius: var(--raio-md); background: var(--cor-superficie-2); color: var(--cor-texto);
+}
+.push-desbloq__painel[hidden]{ display: none; }
+.push-desbloq__painel .ap-p{ overflow-wrap: anywhere; }
+.push-desbloq__acoes{ display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.push-desbloq__btn svg{ width: 18px; height: 18px; }
+.push-desbloq__btn .push-seta{ display: inline-flex; flex: none; }
+/* glifo do botão «Como desbloquear»: seta para baixo que vira cima quando expandido (sem animação) */
+.push-desbloq__btn .push-seta{ transition: none; }
+.push-desbloq__btn[aria-expanded="true"] .push-seta{ transform: rotate(180deg); }
+
+/* =====================================================================
+   C73 · BANNER DE PERMISSÃO CONTEXTUAL (NP-02) — no fluxo, nunca modal
+   Título (pergunta) + 1 frase + [Ativar avisos] (48) + [Agora não] (44).
+   360: botões empilham, largura do conteúdo. ≥768: lado a lado, à direita.
+   Tom: superfície elevada + barra âmbar (--cor-primaria). Sem ícone de erro.
+   ===================================================================== */
+.push-banner{
+  display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0;
+  padding: var(--esp-4);
+  border: 1px solid var(--cor-linha); border-left: 4px solid var(--cor-primaria);
+  border-radius: var(--raio-lg); background: var(--cor-superficie-2); color: var(--cor-texto);
+}
+.push-banner__corpo{ display: flex; flex-direction: column; gap: var(--esp-1); min-width: 0; }
+.push-banner__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo);
+  line-height: var(--lh-titulo); color: var(--cor-texto); overflow-wrap: anywhere;
+}
+.push-banner__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.push-banner__acoes{ display: flex; flex-direction: column; gap: var(--esp-2); margin-top: var(--esp-1); }
+.push-banner__acoes .ms-btn{ width: 100%; white-space: normal; }
+/* estado bloqueado inline (o banner vira o aviso + [Como desbloquear] + [Entendi]) */
+.push-banner--bloqueado{ border-left-color: var(--cor-aviso); }
+.push-banner--bloqueado .push-banner__titulo{ font-family: var(--fonte-ui); font-size: var(--t-md); }
+.push-banner--bloqueado .push-desbloq__painel{ background: var(--cor-superficie-1); }
+/* erro de rede abaixo do banner */
+.push-banner-erro{ margin: 0; }
+
+/* =====================================================================
+   C75 · FAIXA DE REATIVAÇÃO (NP-05) — sobre .ms-banner (.app-banners)
+   role="status" (não interrompe); [Reativar] 44 + [×] 44×44.
+   ===================================================================== */
+.app-banner.push-faixa{ align-items: center; }
+.push-faixa .ms-banner__corpo{ flex: 1 1 180px; min-width: 0; font-size: var(--t-md); font-weight: var(--peso-medio); overflow-wrap: anywhere; }
+.push-faixa .ms-banner__acoes{ display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2); margin-left: auto; }
+.push-faixa__reativar{ white-space: nowrap; }
+/* variante bloqueada (REV24-10): [Como desbloquear] + painel ocupam a linha inteira embaixo do corpo */
+.push-faixa--bloqueada .push-desbloq__btn{ white-space: nowrap; }
+.push-faixa--bloqueada .push-desbloq__painel{ flex: 1 1 100%; background: var(--cor-superficie-1); }
+.push-faixa__fechar svg{ width: 20px; height: 20px; color: var(--cor-texto-2); }
+
+/* =====================================================================
+   C76 · ESTADO INFORMATIVO DISCRETO (E / F / G) — sem tom de erro
+   Superfície + barra neutra (--cor-linha-forte). Nenhum ícone vermelho.
+   ===================================================================== */
+.push-info{
+  display: flex; flex-direction: column; gap: var(--esp-1); margin: 0; min-width: 0;
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--cor-linha); border-left: 4px solid var(--cor-linha-forte);
+  border-radius: var(--raio-md); background: var(--cor-superficie-2);
+  color: var(--cor-texto-2); font-size: var(--t-md); line-height: var(--lh-corpo); overflow-wrap: anywhere;
+}
+.push-info__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-md); font-weight: var(--peso-maximo);
+  line-height: var(--lh-titulo); color: var(--cor-texto); overflow-wrap: anywhere;
+}
+.push-info .ap-p{ color: var(--cor-texto-2); }
+
+/* =====================================================================
+   1280 (≥ 768 px): ações lado a lado; botões deixam de ser bloco
+   ===================================================================== */
+@media (min-width: 768px){
+  .push-outros__btn{ width: auto; }
+  .push-banner__acoes{ flex-direction: row; justify-content: flex-end; align-items: center; }
+  .push-banner__acoes .ms-btn{ width: auto; }
+}
+
+/* =====================================================================
+   prefers-reduced-motion: interruptor e abertura sem animação
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce){
+  .ms-switch, .ms-switch__polegar, .push-switch, .push-tipo__btn, .push-banner{ transition: none; }
+}
+
 </style>
 </head>
 <body>
@@ -2403,7 +2647,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 <header class="ds-topo" id="topo">
   <p class="ds-kicker">Mestral RPG · Reconstrução UI-driven · Fase A (UX) · Card A5</p>
   <h1>Direção visual <em>«Vela e tinta»</em> — design system</h1>
-  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. <b>O escuro é o padrão</b>; o <b>tema claro</b> («papel ao sol») é opção do dispositivo e usa <b>os mesmos tokens</b>, sobrescritos em <code>[data-tema="claro"]</code> — ADR-0009. Aqui estão os <b><span data-total-tokens>124</span> tokens</b>, os <b><span data-total-componentes>64</span> componentes com todos os estados</b>, o <b>contraste AA medido nos dois temas</b>, os <b>alvos ≥ 44 px</b>, os <b>9 componentes do Auth v2</b> (C24–C32: cartão de auth, botão Google, campo de senha com revelar, requisitos, alerta, banner de status, botão-link, «enviando» e divisor) os <b>9 da exclusão de conta</b> (C33–C41: moldura de conta, zona de perigo, consequências, cartão de mesa, linha «Falta», confirmar, diálogo fora do fluxo, tela final e deltas) e os <b>9 do convite por e-mail</b> (C42–C50: moldura da aba Convites, formulário de convidar, «Convite enviado» uniforme, seção/lista, linha com status, confirmação inline de revogar, cartão de dados da prévia, aviso de sessão e tela «não vale mais»), os <b>7 da landing</b> (C51 tela/cabeçalho, C52 herói com os CTAs 48, C54 blocos de valor, C55 fecho, C56 rodapé, C57 faixa de estado e C58 boot — C53 seção/prova retirado, LA-10) os <b>7 de Sua conta e membros</b> (C59 seção «Sua conta» com e-mail somente leitura, C60 selo de papel «Mestre/Jogador», C61 linha de membro, C62 confirmação inline de membro + checkbox, C63 bloco «Sair da mesa/campanha», C64 aviso de sessão expirada e C65 cartão OG 1200×630) que o frontend e os mockups (A6) vão consumir.</p>
+  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. <b>O escuro é o padrão</b>; o <b>tema claro</b> («papel ao sol») é opção do dispositivo e usa <b>os mesmos tokens</b>, sobrescritos em <code>[data-tema="claro"]</code> — ADR-0009. Aqui estão os <b><span data-total-tokens>134</span> tokens</b>, os <b><span data-total-componentes>77</span> componentes com todos os estados</b>, o <b>contraste AA medido nos dois temas</b>, os <b>alvos ≥ 44 px</b>, os <b>9 componentes do Auth v2</b> (C24–C32: cartão de auth, botão Google, campo de senha com revelar, requisitos, alerta, banner de status, botão-link, «enviando» e divisor) os <b>9 da exclusão de conta</b> (C33–C41: moldura de conta, zona de perigo, consequências, cartão de mesa, linha «Falta», confirmar, diálogo fora do fluxo, tela final e deltas) e os <b>9 do convite por e-mail</b> (C42–C50: moldura da aba Convites, formulário de convidar, «Convite enviado» uniforme, seção/lista, linha com status, confirmação inline de revogar, cartão de dados da prévia, aviso de sessão e tela «não vale mais»), os <b>7 da landing</b> (C51 tela/cabeçalho, C52 herói com os CTAs 48, C54 blocos de valor, C55 fecho, C56 rodapé, C57 faixa de estado e C58 boot — C53 seção/prova retirado, LA-10) os <b>7 de Sua conta e membros</b> (C59 seção «Sua conta» com e-mail somente leitura, C60 selo de papel «Mestre/Jogador», C61 linha de membro, C62 confirmação inline de membro + checkbox, C63 bloco «Sair da mesa/campanha», C64 aviso de sessão expirada e C65 cartão OG 1200×630) que o frontend e os mockups (A6) vão consumir.</p>
 
   <div class="ds-nota">
     <div>
@@ -2427,7 +2671,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
       <p>Vem de <code>ux/03-arquitetura-informacao.md</code> (abas, ajuda, estados), <code>ux/04-wireframes</code> (P1–P7) e ADR-0001..0005. Folha em branco: nada da interface original foi olhado. Fase A: sem código de produção. A direção está em <code>decisoes/ADR-0006-direcao-visual.md</code> e o tema claro em <code>decisoes/ADR-0009-tema-claro.md</code>.</p>
     </div>
   </div>
-  <p class="ds-base">Data: 2026-12-29 (atualizado 2026-12-31 com a exclusão de conta, o convite por e-mail, a landing, Sua conta e membros e a barra de topo) · <span data-total-tokens>121</span> tokens (escuro = <code>:root</code>; claro = sobrescrita de 49 em <code>[data-tema="claro"]</code>) · <span data-total-componentes>64</span> componentes · seções: Direção · Tokens · Contraste AA · Alvos · Componentes · Como consumir · Verificação. · <b>Tema desta página:</b> use o alternador na barra fixa (padrão = escuro).</p>
+  <p class="ds-base">Data: 2026-12-29 (atualizado 2026-12-31 com a exclusão de conta, o convite por e-mail, a landing, Sua conta e membros e a barra de topo) · <span data-total-tokens>134</span> tokens (escuro = <code>:root</code>; claro = sobrescrita de 49 em <code>[data-tema="claro"]</code>) · <span data-total-componentes>77</span> componentes · seções: Direção · Tokens · Contraste AA · Alvos · Componentes · Como consumir · Verificação. · <b>Tema desta página:</b> use o alternador na barra fixa (padrão = escuro).</p>
 </header>
 
 <nav class="ds-nav" aria-label="Índice do design system">
@@ -2583,7 +2827,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 <!-- ============================================================ 2 · TOKENS -->
 <section id="tokens" class="ds-secao" aria-labelledby="tokens-t">
   <h2 id="tokens-t">2 · Tokens — valores nomeados em CSS custom properties</h2>
-  <p class="ds-p">Todos os valores vivem no <code>:root</code> deste arquivo (<b><span data-total-tokens>124</span> tokens</b>, contados pelo próprio JS). Componentes e mockups consomem <b>só tokens</b> — nenhum hex solto fora do <code>:root</code> (nem no tema claro). Nomes em pt-BR; <code>--esp-*</code> multiplica 4 px; <code>--t-*</code> é a escala tipográfica.</p>
+  <p class="ds-p">Todos os valores vivem no <code>:root</code> deste arquivo (<b><span data-total-tokens>134</span> tokens</b>, contados pelo próprio JS). Componentes e mockups consomem <b>só tokens</b> — nenhum hex solto fora do <code>:root</code> (nem no tema claro). Nomes em pt-BR; <code>--esp-*</code> multiplica 4 px; <code>--t-*</code> é a escala tipográfica.</p>
   <p class="ds-p"><b>Dois temas, os mesmos nomes:</b> o <code>:root</code> é o <b>escuro (padrão)</b>; <code>html[data-tema="claro"]</code> sobrescreve <b>49 dos 124 tokens</b> (cor e sombra — tipografia, espaço, raio, movimento, medidas e camadas são iguais nos dois). As tabelas 2.1–2.5 mostram os valores do <b>escuro</b>; a <a href="#tema-claro">2.11</a> lista a sobrescrita do <b>claro</b> lado a lado. Nenhum componente é duplicado — todo <code>.ms-*</code> lê os mesmos nomes.</p>
 
   <h3 class="ds-sub">2.1 · Cor — superfícies e estrutura</h3>
@@ -2975,9 +3219,30 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
     <div><span>Claro · pares medidos</span><b id="resumo-total-pares-claro">90</b></div>
     <div><span>Claro · falhas</span><b id="resumo-falhas-claro">0</b></div>
   </div>
-  <p class="ds-p" style="font-size:var(--t-sm)">O JS mede a tabela <b>duas vezes</b> no carregamento: com a página no escuro e com <code>data-tema="claro"</code> (e devolve o tema escolhido pelo usuário em seguida). No <b>escuro</b>, o menor par de texto é <b>texto terciário sobre S3</b> (4,68:1) e o menor de UI é a <b>borda da caixa de consequência sobre fundo de erro</b> e a <b>borda do selo de sucesso sobre fundo de sucesso</b> (3,17:1). No <b>claro</b>, o menor par de texto é o <b>[Revogar] contorno em hover sobre fundo de erro</b> (4,88:1 — <code>--cor-destrutivo-borda</code> sobre <code>--cor-erro-fundo</code>) e o menor de UI continua o <b>divisor forte sobre fundo</b> (3,27:1); o texto desabilitado continua isento (3,35:1 sobre S2 e 2,70:1 sobre o fundo do select travado). Os dois temas têm <b>90 pares, 0 falhas</b>: os 77 anteriores + 11 de Sua conta e membros (M2, C59–C65) + 2 da barra de topo (IB2/IB3, C66: borda do botão em hover sobre S2 — 3,23 / 4,07 — e destino atual em hover sobre primária suave — 9,61 / 5,46); os pares de texto/ícone/foco do topo (8,85 / 9,77 · 13,01 / 17,14 · 6,97 / 5,33 · 9,32 / 5,99 · 11,05 / 6,12 · 11,99 / 5,22 · 9,60 / 8,34) já estavam nas linhas acima e não foram duplicados — 4 de texto ([Remover da mesa] cheio 5,93/5,93; [Remover] contorno sobre cartão 6,68/5,45; confirmação destrutiva sobre fundo de erro 14,03/14,45; transferir sobre S2 13,01/17,14) e 7 de UI ([Sair da campanha] sobre fundo 7,25/4,65; selo Mestre texto 6,97/5,33 e borda isenta; selo Jogador 8,85/9,77; sessão título 10,21/6,25 e corpo 13,31/14,91; checkbox marca 9,32/5,99), todos ≥ o limite nos dois temas. Os pares que Sua conta e membros reusa — <code>--cor-borda-campo</code>/S1 (borda da marca do checkbox e [Cancelar]), <code>--cor-destrutivo-borda</code>/S1 no limite de UI (borda do [Remover]), <code>--cor-erro</code>/erro-fundo, <code>--cor-texto</code>/erro-fundo, <code>--cor-aviso</code>/aviso-fundo, <code>--cor-info</code>/info-fundo, <code>--cor-sucesso</code>/sucesso-fundo, <code>--cor-texto</code>/primária-suave e o trio do botão destrutivo — já estavam nas linhas acima e não foram duplicados; e, com o M2, o menor texto do claro passa a ser o <b>[Sair da campanha] contorno sobre fundo (4,65:1)</b>, acima do [Revogar] em hover (4,88:1).</p>
+  <p class="ds-p" style="font-size:var(--t-sm)">O JS mede a tabela <b>duas vezes</b> no carregamento: com a página no escuro e com <code>data-tema="claro"</code> (e devolve o tema escolhido pelo usuário em seguida). No <b>escuro</b>, o menor par de texto é <b>texto terciário sobre S3</b> (4,68:1) e o menor de UI é a <b>borda da caixa de consequência sobre fundo de erro</b> e a <b>borda do selo de sucesso sobre fundo de sucesso</b> (3,17:1). No <b>claro</b>, o menor par de texto é o <b>[Revogar] contorno em hover sobre fundo de erro</b> (4,88:1 — <code>--cor-destrutivo-borda</code> sobre <code>--cor-erro-fundo</code>) e o menor de UI continua o <b>divisor forte sobre fundo</b> (3,27:1); o texto desabilitado continua isento (3,35:1 sobre S2 e 2,70:1 sobre o fundo do select travado). Os dois temas têm <b>102 pares, 0 falhas</b>: os 77 anteriores + 11 de Sua conta e membros (M2, C59–C65) + 2 da barra de topo (IB2/IB3, C66: borda do botão em hover sobre S2 — 3,23 / 4,07 — e destino atual em hover sobre primária suave — 9,61 / 5,46); os pares de texto/ícone/foco do topo (8,85 / 9,77 · 13,01 / 17,14 · 6,97 / 5,33 · 9,32 / 5,99 · 11,05 / 6,12 · 11,99 / 5,22 · 9,60 / 8,34) já estavam nas linhas acima e não foram duplicados — 4 de texto ([Remover da mesa] cheio 5,93/5,93; [Remover] contorno sobre cartão 6,68/5,45; confirmação destrutiva sobre fundo de erro 14,03/14,45; transferir sobre S2 13,01/17,14) e 7 de UI ([Sair da campanha] sobre fundo 7,25/4,65; selo Mestre texto 6,97/5,33 e borda isenta; selo Jogador 8,85/9,77; sessão título 10,21/6,25 e corpo 13,31/14,91; checkbox marca 9,32/5,99), todos ≥ o limite nos dois temas. Os pares que Sua conta e membros reusa — <code>--cor-borda-campo</code>/S1 (borda da marca do checkbox e [Cancelar]), <code>--cor-destrutivo-borda</code>/S1 no limite de UI (borda do [Remover]), <code>--cor-erro</code>/erro-fundo, <code>--cor-texto</code>/erro-fundo, <code>--cor-aviso</code>/aviso-fundo, <code>--cor-info</code>/info-fundo, <code>--cor-sucesso</code>/sucesso-fundo, <code>--cor-texto</code>/primária-suave e o trio do botão destrutivo — já estavam nas linhas acima e não foram duplicados; e, com o M2, o menor texto do claro passa a ser o <b>[Sair da campanha] contorno sobre fundo (4,65:1)</b>, acima do [Revogar] em hover (4,88:1).</p>
 
-  <h3 class="ds-sub">3.1 · Texto (limite 4,5:1)</h3>
+  
+  <h3 class="ds-sub" id="tokens-push">2.19 · Tokens das notificações push — 10 novos (C71–C78, PU2)</h3>
+  <p class="ds-p">O pacote <code>ux\27-push-ui</code> (PU2) acrescentou <b>10 tokens</b> — <b>nenhum hex novo</b>: as 6 cores são apelidos de tokens existentes e trocam sozinhas no tema claro; as 4 medidas são px iguais nos dois temas. Nenhuma sobrescrita em <code>html[data-tema="claro"]</code>.</p>
+  <div class="ds-tabela-rolagem">
+    <table class="ds-tabela">
+      <thead><tr><th>Token</th><th>Valor</th><th>Onde é consumido</th><th>Claro</th></tr></thead>
+      <tbody>
+        <tr><td><code>--push-trilho-largura</code></td><td><code>52px</code></td><td class="mut">largura do trilho do interruptor (C71)</td><td class="mut">igual</td></tr>
+        <tr><td><code>--push-trilho-altura</code></td><td><code>30px</code></td><td class="mut">altura do trilho (C71)</td><td class="mut">igual</td></tr>
+        <tr><td><code>--push-polegar-tam</code></td><td><code>22px</code></td><td class="mut">diâmetro do polegar (C71)</td><td class="mut">igual</td></tr>
+        <tr><td><code>--push-alvo</code></td><td><code>48px</code></td><td class="mut">altura mínima da linha clicável do interruptor (C71/C72)</td><td class="mut">igual</td></tr>
+        <tr><td><code>--push-trilho-on</code></td><td><code>var(--cor-primaria)</code></td><td class="mut">trilho ligado (C71)</td><td class="mut">herda o âmbar do claro</td></tr>
+        <tr><td><code>--push-trilho-off</code></td><td><code>var(--cor-superficie-2)</code></td><td class="mut">trilho desligado/desabilitado (C71)</td><td class="mut">herda</td></tr>
+        <tr><td><code>--push-trilho-borda</code></td><td><code>var(--cor-linha-forte)</code></td><td class="mut">borda 2 px do trilho desligado e desabilitado (3:1 nos 2 temas)</td><td class="mut">herda</td></tr>
+        <tr><td><code>--push-polegar-on</code></td><td><code>var(--cor-texto-sobre-primaria)</code></td><td class="mut">polegar ligado</td><td class="mut">herda</td></tr>
+        <tr><td><code>--push-polegar-off</code></td><td><code>var(--cor-texto-2)</code></td><td class="mut">polegar desligado</td><td class="mut">herda</td></tr>
+        <tr><td><code>--push-polegar-desab</code></td><td><code>var(--cor-texto-desabilitado)</code></td><td class="mut">polegar desabilitado</td><td class="mut">herda</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="ds-p" style="font-size:var(--t-sm)"><b>Estados do interruptor (C71):</b> ligado (<code>aria-checked="true"</code> + polegar à direita + trilho <code>--push-trilho-on</code>) · desligado (<code>aria-checked="false"</code> + polegar à esquerda) · desabilitado (trilho tracejado + polegar <code>--push-polegar-desab</code>) · foco (<code>outline 2px --cor-foco</code>) · hover/pressionado (fundo da linha <code>--cor-superficie-2</code>/<code>3</code>). <b>Nunca só por cor:</b> a linha de estado em texto (C77, <code>.push-este</code>, não-live) acompanha o interruptor.</p>
+<h3 class="ds-sub">3.1 · Texto (limite 4,5:1)</h3>
   <div class="ds-tabela-rolagem">
     <table class="ds-tabela">
       <thead><tr><th>Par (amostra real)</th><th class="ds-col-token">Tokens</th><th>Escuro · razão</th><th>Escuro · veredito</th><th>Claro · razão</th><th>Claro · veredito</th></tr></thead>
@@ -3081,6 +3346,18 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
         <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-primaria);background:var(--cor-superficie-1)">Aa</span>Marca marcada do checkbox de transferência sobre cartão (S1) (C62)</td><td class="ds-col-token"><code>--cor-primaria</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">9,32</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓ (AAA)</span></td><td class="num" data-razao="claro">5,99</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
         <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-linha-forte);background:var(--cor-superficie-2)">Aa</span>Borda do botão de topo em hover sobre S2 (C66)</td><td class="ds-col-token"><code>--cor-linha-forte</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">3,23</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">4,07</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
         <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-primaria-hover);background:var(--cor-primaria-suave)">Aa</span>Destino atual em hover: ícone e borda sobre primária suave (C66)</td><td class="ds-col-token"><code>--cor-primaria-hover</code> / <code>--cor-primaria-suave</code></td><td class="num" data-razao="escuro">9,61</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">5,46</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-superficie-2)">Aa</span>Rótulo do interruptor e do tipo de aviso sobre cartão (C71/C72)</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">—</td><td><span class="ds-veredito" data-veredito="escuro">—</span></td><td class="num" data-razao="claro">—</td><td><span class="ds-veredito" data-veredito="claro">—</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-2);background:var(--cor-superficie-2)">Aa</span>Apoio e descrição do tipo de aviso sobre cartão (C77/C72)</td><td class="ds-col-token"><code>--cor-texto-2</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">—</td><td><span class="ds-veredito" data-veredito="escuro">—</span></td><td class="num" data-razao="claro">—</td><td><span class="ds-veredito" data-veredito="claro">—</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-3);background:var(--cor-superficie-2)">Aa</span>Nota e legenda dos tipos de aviso sobre cartão (C72/C77)</td><td class="ds-col-token"><code>--cor-texto-3</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">—</td><td><span class="ds-veredito" data-veredito="escuro">—</span></td><td class="num" data-razao="claro">—</td><td><span class="ds-veredito" data-veredito="claro">—</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--push-trilho-borda);background:var(--push-trilho-off)">Aa</span>Borda do trilho desligado sobre o trilho (C71)</td><td class="ds-col-token"><code>--push-trilho-borda</code> / <code>--push-trilho-off</code></td><td class="num" data-razao="escuro">—</td><td><span class="ds-veredito" data-veredito="escuro">—</span></td><td class="num" data-razao="claro">—</td><td><span class="ds-veredito" data-veredito="claro">—</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--push-polegar-off);background:var(--push-trilho-off)">Aa</span>Polegar desligado sobre trilho desligado (C71)</td><td class="ds-col-token"><code>--push-polegar-off</code> / <code>--push-trilho-off</code></td><td class="num" data-razao="escuro">—</td><td><span class="ds-veredito" data-veredito="escuro">—</span></td><td class="num" data-razao="claro">—</td><td><span class="ds-veredito" data-veredito="claro">—</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--push-polegar-on);background:var(--push-trilho-on)">Aa</span>Polegar ligado sobre trilho ligado (C71)</td><td class="ds-col-token"><code>--push-polegar-on</code> / <code>--push-trilho-on</code></td><td class="num" data-razao="escuro">—</td><td><span class="ds-veredito" data-veredito="escuro">—</span></td><td class="num" data-razao="claro">—</td><td><span class="ds-veredito" data-veredito="claro">—</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--push-trilho-on);background:var(--cor-superficie-2)">Aa</span>Trilho ligado sobre cartão (C71)</td><td class="ds-col-token"><code>--push-trilho-on</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">—</td><td><span class="ds-veredito" data-veredito="escuro">—</span></td><td class="num" data-razao="claro">—</td><td><span class="ds-veredito" data-veredito="claro">—</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-primaria);background:var(--cor-superficie-2)">Aa</span>Barra do banner de permissão sobre S2 (C73)</td><td class="ds-col-token"><code>--cor-primaria</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">—</td><td><span class="ds-veredito" data-veredito="escuro">—</span></td><td class="num" data-razao="claro">—</td><td><span class="ds-veredito" data-veredito="claro">—</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-aviso);background:var(--cor-superficie-2)">Aa</span>Barra do painel «Como desbloquear» sobre S2 (C74/C73)</td><td class="ds-col-token"><code>--cor-aviso</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">—</td><td><span class="ds-veredito" data-veredito="escuro">—</span></td><td class="num" data-razao="claro">—</td><td><span class="ds-veredito" data-veredito="claro">—</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-sucesso);background:var(--cor-sucesso-fundo)">Aa</span>Barra do feedback do bloco sobre sucesso-fundo (C77)</td><td class="ds-col-token"><code>--cor-sucesso</code> / <code>--cor-sucesso-fundo</code></td><td class="num" data-razao="escuro">—</td><td><span class="ds-veredito" data-veredito="escuro">—</span></td><td class="num" data-razao="claro">—</td><td><span class="ds-veredito" data-veredito="claro">—</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-sucesso-fundo)">Aa</span>Texto do feedback do bloco sobre sucesso-fundo (C77)</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-sucesso-fundo</code></td><td class="num" data-razao="escuro">—</td><td><span class="ds-veredito" data-veredito="escuro">—</span></td><td class="num" data-razao="claro">—</td><td><span class="ds-veredito" data-veredito="claro">—</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-foco);background:var(--cor-superficie-1)">Aa</span>Anel de foco do interruptor sobre cartão S1 (C71)</td><td class="ds-col-token"><code>--cor-foco</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">—</td><td><span class="ds-veredito" data-veredito="escuro">—</span></td><td class="num" data-razao="claro">—</td><td><span class="ds-veredito" data-veredito="claro">—</span></td></tr>
 </tbody>
     </table>
   </div>
@@ -3090,7 +3367,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 <!-- ============================================================ 4 · ALVOS -->
 <section id="alvos" class="ds-secao" aria-labelledby="alvos-t">
   <h2 id="alvos-t">4 · Alvos ≥ 44 × 44 px — medidos nos componentes reais</h2>
-  <p class="ds-p"><b>Como foi medido:</b> o JS localiza o exemplo vivo de cada componente nesta página (<code>[data-medir]</code>), lê <code>getBoundingClientRect()</code> e escreve largura × altura e o lado menor na tabela. O mínimo é <code>--alvo-min: 44px</code>; no celular, ações primárias, campos e abas usam 48–56 px. Alvos vizinhos ficam a ≥ 8 px (<code>--esp-2</code>). A medição é feita <b>nos dois temas</b> (escuro e claro): os tamanhos não mudam com a paleta e as duas colunas do resumo registram o mesmo mínimo. Medido em 1440×1000; no celular (360) o dock continua com 5 × 72 px e o resto não encolhe abaixo de 44. Desde a barra de topo (IB2/IB3, C66–C70) a tabela tem <b>64 componentes</b>: os 59 anteriores + 5 do topo (← Campanhas 44×44, tema 44×44, Ajuda 44×44, ⚙ Configurações 44×44 e «&lt; Mesa» 69×44). Antes, com Sua conta e membros (M2, C59–C65), eram <b>59</b>: os 48 anteriores + 11 do M2 (C59 [Trocar senha] e [Sair]; C61 [Transferir mestre] e [Remover]; C62 [Cancelar] (remover) 44, [Remover da mesa] 48, checkbox «Sair depois» (rótulo inteiro ≥ 52), [Cancelar] (transferir) 44 e [Transferir mestre] 48; C63 [Sair da campanha] 48 e [Abrir Ajustes] 48).</p>
+  <p class="ds-p"><b>Como foi medido:</b> o JS localiza o exemplo vivo de cada componente nesta página (<code>[data-medir]</code>), lê <code>getBoundingClientRect()</code> e escreve largura × altura e o lado menor na tabela. O mínimo é <code>--alvo-min: 44px</code>; no celular, ações primárias, campos e abas usam 48–56 px. Alvos vizinhos ficam a ≥ 8 px (<code>--esp-2</code>). A medição é feita <b>nos dois temas</b> (escuro e claro): os tamanhos não mudam com a paleta e as duas colunas do resumo registram o mesmo mínimo. Medido em 1440×1000; no celular (360) o dock continua com 5 × 72 px e o resto não encolhe abaixo de 44. Desde a barra de topo (IB2/IB3, C66–C70) a tabela tem <b>74 componentes</b>: os 59 anteriores + 5 do topo (← Campanhas 44×44, tema 44×44, Ajuda 44×44, ⚙ Configurações 44×44 e «&lt; Mesa» 69×44). Antes, com Sua conta e membros (M2, C59–C65), eram <b>59</b>: os 48 anteriores + 11 do M2 (C59 [Trocar senha] e [Sair]; C61 [Transferir mestre] e [Remover]; C62 [Cancelar] (remover) 44, [Remover da mesa] 48, checkbox «Sair depois» (rótulo inteiro ≥ 52), [Cancelar] (transferir) 44 e [Transferir mestre] 48; C63 [Sair da campanha] 48 e [Abrir Ajustes] 48).</p>
   <div class="ds-resumo" aria-label="Resumo da medição de alvos">
     <div><span>Escuro · menor lado</span><b id="resumo-alvo-min-escuro">44</b></div>
     <div><span>Escuro · medidos</span><b id="resumo-alvo-total-escuro">64</b></div>
@@ -3167,6 +3444,16 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
         <tr data-alvo-linha="topo-ajuda"><td>Botão de topo — Ajuda (44×44)</td><td class="mut">C66/C67 · «?» → /c/:id/ajuda</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
         <tr data-alvo-linha="topo-config"><td>Botão de topo — Configurações (44×44)</td><td class="mut">C66/C67 · engrenagem → /c/:id/campanha (destino atual)</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
         <tr data-alvo-linha="topo-mesa-voltar"><td>«&lt; Mesa» (C69 · .voltar-link, 69×44)</td><td class="mut">C69 · primeiro item do &lt;main&gt; nas configurações</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c71-switch"><td>Interruptor da linha inteira (switch)</td><td class="mut">C71 · «Receber notificações neste aparelho»</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c72-tipo"><td>Linha de tipo de aviso (switch)</td><td class="mut">C72 · «Convites aceitos»</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c73-primario"><td>Banner · «Ativar avisos» (48)</td><td class="mut">C73 · primário do banner contextual</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c73-agora-nao"><td>Banner · «Agora não» (terciário)</td><td class="mut">C73 · secundário do banner contextual</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c74-desbloquear"><td>«Como desbloquear» (48)</td><td class="mut">C74 · aria-expanded/aria-controls</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c74-verificar"><td>«Já desbloqueei, verificar» (48)</td><td class="mut">C74 · dentro do painel expandido</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c75-reativar"><td>Faixa NP-05 · «Reativar»</td><td class="mut">C75 · aria «Reativar avisos neste aparelho»</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c75-fechar"><td>Faixa NP-05 · «Fechar aviso» (×)</td><td class="mut">C75 · 44×44 (ícone 20)</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c77-outros"><td>«Desativar nos outros aparelhos» (48)</td><td class="mut">C78 · linha «outros aparelhos»</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="c77-entendi"><td>«Entendi» do banner bloqueado (terciário)</td><td class="mut">C73 · variante bloqueada inline</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
 </tbody>
     </table>
   </div>
@@ -3175,7 +3462,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 
 <!-- ============================================================ 5 · COMPONENTES -->
 <section id="componentes" class="ds-secao" aria-labelledby="componentes-t">
-  <h2 id="componentes-t">5 · Componentes — <span data-total-componentes>64</span> fichas com todos os estados</h2>
+  <h2 id="componentes-t">5 · Componentes — <span data-total-componentes>77</span> fichas com todos os estados</h2>
   <p class="ds-p">Cada ficha traz três coisas: <b>palco de estados</b> (normal · hover · focus-visible · pressionado · desabilitado · carregando · erro · vazio — os que existem para aquele componente), <b>exemplo vivo</b> para testar com mouse e teclado, e <b>anatomia</b> (estrutura, <code>aria</code>, foco, teclado e consumo). O palco usa <code>--cor-fundo</code>, o mesmo fundo do app.</p>
   <p class="ds-p" style="font-size:var(--t-sm)"><b>Convenção de estado:</b> <code>.is-hover</code>, <code>.is-foco</code>, <code>.is-pressionado</code>, <code>.is-desabilitado</code>, <code>.is-carregando</code>, <code>.is-ativa</code> existem <b>só para congelar o estado neste documento</b> — a regra CSS é a mesma dos pseudo-estados reais (<code>:hover</code>, <code>:focus-visible</code>, <code>:active</code>). Em produção o estado vem de pseudo-classe + <code>disabled</code>/<code>aria-*</code>. Nada depende de hover: todo controle abre por clique, toque, Enter ou Espaço.</p>
   <p class="ds-p" style="font-size:var(--t-sm)">As fichas <b>C59–C65</b> (Sua conta e membros — M2) seguem a mesma convenção: palcos nos <b>dois temas</b> (escuro/claro, 360 e ≥ 720) e anatomia com estrutura, <code>aria</code>/teclado, tokens/contraste e consumo. Os 5 tokens <code>--og-*</code> do cartão OG (C65) ficam <b>só no escopo <code>.ms-og</code></b> — não entram no <code>:root</code> (ver 2.17 e a anatomia do C65).</p>
@@ -8444,6 +8731,621 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
   </details>
 </article>
 
+<!-- C71 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c71" aria-labelledby="c71-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C71</p>
+    <h3 id="c71-t">Interruptor (switch) — trilho 52×30, polegar 22, alvo 48</h3>
+    <p class="ds-comp__desc">O controle único de ativação do bloco «Notificações» (NP-01, A–D) e de cada tipo de aviso (C72). É um <code>&lt;button role="switch" aria-checked&gt;</code> de linha inteira clicável (<code>--push-alvo: 48px</code>), com o trilho e o polegar decorativos (<code>aria-hidden</code>). <b>O estado nunca depende só de cor:</b> posição do polegar + <code>aria-checked</code> + a linha de estado em texto (C77, <code>.push-este</code>, não-live). Estados: desligado · ligado · desabilitado (trilho tracejado) · hover · pressionado · foco visível. <code>Space</code>/<code>Enter</code> alternam.</p>
+  </div>
+  <div class="ds-palco" data-tema="escuro" role="group" aria-label="C71 · escuro · desligado, ligado, desabilitado e foco">
+    <div class="ds-estado"><span class="ds-estado__rotulo">escuro · desligado (estado A · único controle do bloco)</span>
+      <div style="width:340px;max-width:100%;min-width:0">
+        <button type="button" class="push-switch" role="switch" aria-checked="false" aria-describedby="c71-est-a" data-medir="c71-switch"><span class="push-switch__rotulo">Receber notificações neste aparelho</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>
+        <p class="push-este" id="c71-est-a">Avisos desligados neste aparelho.</p>
+      </div>
+    </div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">escuro · ligado (estado B)</span>
+      <div style="width:340px;max-width:100%;min-width:0">
+        <button type="button" class="push-switch" role="switch" aria-checked="true" aria-describedby="c71-est-b"><span class="push-switch__rotulo">Receber notificações neste aparelho</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>
+        <p class="push-este" id="c71-est-b">Avisos ativos neste aparelho.</p>
+      </div>
+    </div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">escuro · desabilitado (estado D · trilho tracejado, polegar apagado)</span>
+      <div style="width:340px;max-width:100%;min-width:0">
+        <button type="button" class="push-switch" role="switch" aria-checked="false" disabled><span class="push-switch__rotulo">Receber notificações neste aparelho</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>
+      </div>
+    </div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">escuro · hover · pressionado · foco (classes forçadas do catálogo)</span>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <button type="button" class="push-switch is-hover" role="switch" aria-checked="false" tabindex="-1"><span class="push-switch__rotulo">Hover</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>
+        <button type="button" class="push-switch is-pressionado" role="switch" aria-checked="false" tabindex="-1"><span class="push-switch__rotulo">Pressionado</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>
+        <button type="button" class="push-switch is-foco" role="switch" aria-checked="true" tabindex="-1"><span class="push-switch__rotulo">Foco</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco" data-tema="claro" role="group" aria-label="C71 · claro · desligado, ligado e desabilitado">
+    <div class="ds-estado"><span class="ds-estado__rotulo">claro · desligado</span>
+      <div style="width:340px;max-width:100%;min-width:0">
+        <button type="button" class="push-switch" role="switch" aria-checked="false" tabindex="-1"><span class="push-switch__rotulo">Receber notificações neste aparelho</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>
+        <p class="push-este">Avisos desligados neste aparelho.</p>
+      </div>
+    </div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">claro · ligado</span>
+      <div style="width:340px;max-width:100%;min-width:0">
+        <button type="button" class="push-switch" role="switch" aria-checked="true" tabindex="-1"><span class="push-switch__rotulo">Receber notificações neste aparelho</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>
+        <p class="push-este">Avisos ativos neste aparelho.</p>
+      </div>
+    </div>
+    <div class="ds-estado"><span class="ds-estado__rotulo">claro · desabilitado</span>
+      <div style="width:340px;max-width:100%;min-width:0">
+        <button type="button" class="push-switch" role="switch" aria-checked="false" disabled tabindex="-1"><span class="push-switch__rotulo">Receber notificações neste aparelho</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C71 · Interruptor</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;button type="button" class="push-switch" role="switch" aria-checked="false" aria-describedby="conta-notif-estado"&gt;
+  &lt;span class="push-switch__rotulo"&gt;Receber notificações neste aparelho&lt;/span&gt;
+  &lt;span class="ms-switch" aria-hidden="true"&gt;&lt;span class="ms-switch__polegar"&gt;&lt;/span&gt;&lt;/span&gt;
+&lt;/button&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul>
+        <li><code>role="switch"</code> + <code>aria-checked</code>; o trilho e o polegar são <code>aria-hidden="true"</code> (decorativos). <code>Space</code>/<code>Enter</code> alternam.</li>
+        <li><code>aria-busy="true"</code> durante a ação; <code>disabled</code> só em D/E/F/G e nos tipos desabilitados. O motivo do estado fica em <code>aria-describedby</code> → <code>#conta-notif-estado</code> (não-live).</li>
+        <li>Foco visível 2 px <code>--cor-foco</code> offset 2 nos 2 temas (classe <code>.is-foco</code> no catálogo).</li>
+      </ul></div>
+      <div><h4>Tokens e contraste</h4><ul>
+        <li>Trilho 52×30 (<code>--push-trilho-largura/altura</code>), polegar 22 (<code>--push-polegar-tam</code>), alvo 48 (<code>--push-alvo</code>).</li>
+        <li>Pares novos (§3): borda do trilho <code>--push-trilho-borda</code> / <code>--push-trilho-off</code>; polegar <code>--push-polegar-off</code> / <code>--push-trilho-off</code>; trilho ligado <code>--push-trilho-on</code> / <code>--cor-superficie-2</code>; polegar ligado <code>--push-polegar-on</code> / <code>--push-trilho-on</code>; anel de foco <code>--cor-foco</code> / <code>--cor-superficie-1</code>. 0 falhas nos 2 temas, inclusive desligado.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.ms-switch</code>, <code>.ms-switch__polegar</code>, <code>.push-switch</code>, <code>.push-switch__rotulo</code>; CSS de origem: <code>ux\\27-push-ui\\css\\extensoes-push.css</code> (PU2, C71).</li>
+        <li><code>prefers-reduced-motion</code>: trilho e polegar sem transição. <b>Nunca</b> recriar o interruptor com hex.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C72 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c72" aria-labelledby="c72-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C72</p>
+    <h3 id="c72-t">Linha de tipo de aviso — interruptor + rótulo + descrição</h3>
+    <p class="ds-comp__desc">Uma linha por tipo («Convites aceitos», «É sua vez», «Sessão marcada ou alterada») dentro do grupo «O que você recebe» do bloco NP-01: <code>&lt;button role="switch"&gt;</code> com rótulo + trilho e a descrição (<code>--t-sm</code> <code>--cor-texto-2</code>) ligada por <code>aria-describedby</code>. Preliminar: <code>prefs: null</code> = todos <code>aria-checked="false"</code>; em A/D desabilitados com a nota «Ative as notificações em um aparelho para escolher.»; em B/C habilitados se <code>total &gt; 0</code>.</p>
+  </div>
+  <div class="ds-palco" data-tema="escuro" role="group" aria-label="C72 · escuro · grupo O que você recebe, tipos ligados">
+    <div style="width:340px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · B — tipos habilitados (2 ligados, 1 desligado)</span>
+      <div class="push-tipos" style="margin-top:6px">
+        <p class="push-tipos__titulo">O que você recebe</p>
+        <p class="push-tipos__legenda">Vale para todos os aparelhos.</p>
+        <div class="push-tipo">
+          <button type="button" class="push-tipo__btn" role="switch" aria-checked="true" aria-describedby="c72-d1" data-medir="c72-tipo"><span class="push-tipo__rotulo">Convites aceitos</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>
+          <p class="push-tipo__desc" id="c72-d1">Quando alguém que você convidou entra na mesa.</p>
+        </div>
+        <div class="push-tipo">
+          <button type="button" class="push-tipo__btn" role="switch" aria-checked="true" aria-describedby="c72-d2"><span class="push-tipo__rotulo">É sua vez</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>
+          <p class="push-tipo__desc" id="c72-d2">Quando o turno do combate chega ao seu personagem.</p>
+        </div>
+        <div class="push-tipo">
+          <button type="button" class="push-tipo__btn" role="switch" aria-checked="false" aria-describedby="c72-d3"><span class="push-tipo__rotulo">Sessão marcada ou alterada</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>
+          <p class="push-tipo__desc" id="c72-d3">Quando o mestre marca ou muda uma sessão da mesa.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco" data-tema="claro" role="group" aria-label="C72 · claro · tipos desabilitados (estado A)">
+    <div style="width:340px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · A — tipos desabilitados + nota</span>
+      <div class="push-tipos" style="margin-top:6px">
+        <p class="push-tipos__titulo">O que você recebe</p>
+        <p class="push-tipos__legenda">Vale para todos os aparelhos.</p>
+        <div class="push-tipo">
+          <button type="button" class="push-tipo__btn" role="switch" aria-checked="false" disabled tabindex="-1"><span class="push-tipo__rotulo">É sua vez</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>
+          <p class="push-tipo__desc">Quando o turno do combate chega ao seu personagem.</p>
+        </div>
+        <p class="push-tipos__nota">Ative as notificações em um aparelho para escolher.</p>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C72 · Linha de tipo de aviso</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="push-tipos" role="group" aria-labelledby="conta-notif-tipos" aria-describedby="conta-notif-legenda"&gt;
+  &lt;h3 class="push-tipos__titulo" id="conta-notif-tipos"&gt;O que você recebe&lt;/h3&gt;
+  &lt;p class="push-tipos__legenda" id="conta-notif-legenda"&gt;Vale para todos os aparelhos.&lt;/p&gt;
+  &lt;div class="push-tipo"&gt;
+    &lt;button type="button" class="push-tipo__btn" role="switch" aria-checked="true" aria-describedby="conta-notif-vez-d"&gt;…&lt;/button&gt;
+    &lt;p class="push-tipo__desc" id="conta-notif-vez-d"&gt;…&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul>
+        <li><code>role="group"</code> nomeado pelo título; cada linha é um <code>role="switch"</code> independente (1 parada de Tab cada).</li>
+        <li><code>aria-describedby</code> aponta para a própria descrição (<code>#conta-notif-&lt;tipo&gt;-d</code>); <code>aria-busy</code> no interruptor durante o <code>PUT</code>; em erro o interruptor volta ao estado anterior e o <code>role="alert"</code> do bloco anuncia.</li>
+      </ul></div>
+      <div><h4>Tokens e contraste</h4><ul>
+        <li>Rótulo <code>--cor-texto</code> / cartão; descrição <code>--cor-texto-2</code> / cartão; nota <code>--cor-texto-3</code> / cartão (pares novos de §3, 0 falhas).</li>
+        <li>Alvo: linha inteira <code>min-height: var(--push-alvo)</code> (48). Nada depende de hover.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.push-tipos</code>, <code>.push-tipos__titulo</code>, <code>.push-tipos__legenda</code>, <code>.push-tipos__nota</code>, <code>.push-tipo</code>, <code>.push-tipo__btn</code>, <code>.push-tipo__rotulo</code>, <code>.push-tipo__desc</code>.</li>
+        <li>CSS de origem: <code>ux\\27-push-ui\\css\\extensoes-push.css</code> (C72).</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C73 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c73" aria-labelledby="c73-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C73</p>
+    <h3 id="c73-t">Banner de permissão contextual — título + frase + [Ativar avisos] + [Agora não]</h3>
+    <p class="ds-comp__desc">NP-02: o pedido de permissão no <b>momento de valor</b> (PM-1 Convites depois do envio · PM-2 Combate com personagem na luta · PM-3 Caderno → Sessões com sessão marcada), no fluxo e <b>nunca</b> em modal. <code>role="region"</code> + <code>aria-labelledby</code> do título; <code>aria-live</code> ausente (não interrompe; <code>document.activeElement</code> não muda). 360: ações empilham; ≥ 768: lado a lado à direita. Barra esquerda 4 px <code>--cor-primaria</code>. Variantes: bloqueado inline (<code>--bloqueado</code>, <code>role="alert"</code>, [Como desbloquear] + [Entendi]) e erro de rede abaixo (<code>.push-banner-erro</code>).</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C73 · escuro · PM-2 em 360, bloqueado e erro">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · PM-2 «Avisar quando for sua vez?» (360: ações empilhadas)</span>
+      <section class="push-banner" role="region" aria-labelledby="c73-t1" style="margin-top:6px">
+        <div class="push-banner__corpo">
+          <h4 class="push-banner__titulo" id="c73-t1">Avisar quando for sua vez?</h4>
+          <p class="push-banner__texto">Se você sair da mesa, mandamos um aviso quando o turno chegar ao seu personagem. Dá para desligar depois em Sua conta.</p>
+        </div>
+        <div class="push-banner__acoes">
+          <button type="button" class="ms-btn ms-btn--primario ms-btn--48 push-banner__primario" aria-label="Ativar avisos neste aparelho" data-medir="c73-primario">Ativar avisos</button>
+          <button type="button" class="ms-btn ms-btn--terciario push-banner__secundario" aria-label="Agora, não — não perguntar de novo neste aparelho" data-medir="c73-agora-nao">Agora não</button>
+        </div>
+      </section>
+    </div>
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · bloqueado inline (negou no prompt) — role=alert</span>
+      <div class="push-banner push-banner--bloqueado" role="alert" aria-labelledby="c73-t2" style="margin-top:6px">
+        <div class="push-banner__corpo"><p class="push-banner__titulo" id="c73-t2">Os avisos estão bloqueados neste navegador.</p></div>
+        <div class="push-banner__acoes">
+          <button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-desbloq__btn" id="c73-db" aria-expanded="false" aria-controls="c73-dp">Como desbloquear<span class="push-seta" aria-hidden="true"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-seta-baixo"/></svg></span></button>
+          <button type="button" class="ms-btn ms-btn--terciario" data-medir="c77-entendi">Entendi</button>
+        </div>
+        <div class="push-desbloq__painel" id="c73-dp" role="region" aria-labelledby="c73-db" hidden><p class="ap-p">Bloqueados: clique no cadeado ao lado do endereço e mude «Notificações» para «Permitir». Depois recarregue a página.</p><div class="push-desbloq__acoes"><button type="button" class="ms-btn ms-btn--terciario">Entendi</button></div></div>
+      </div>
+    </div>
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · PM-2 com erro de rede abaixo (role=alert) + [Tentar de novo]</span>
+      <section class="push-banner" role="region" aria-labelledby="c73-t3" style="margin-top:6px">
+        <div class="push-banner__corpo">
+          <h4 class="push-banner__titulo" id="c73-t3">Avisar quando for sua vez?</h4>
+          <p class="push-banner__texto">Se você sair da mesa, mandamos um aviso quando o turno chegar ao seu personagem. Dá para desligar depois em Sua conta.</p>
+        </div>
+        <div class="push-banner__acoes">
+          <button type="button" class="ms-btn ms-btn--primario ms-btn--48 push-banner__primario" aria-label="Ativar avisos neste aparelho">Tentar de novo</button>
+          <button type="button" class="ms-btn ms-btn--terciario push-banner__secundario" aria-label="Agora, não — não perguntar de novo neste aparelho">Agora não</button>
+        </div>
+      </section>
+      <div class="ms-alerta ms-alerta--auth ms-alerta--status push-alerta push-banner-erro" role="alert" aria-atomic="true" style="margin-top:8px">
+        <svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-alerta"/></svg>
+        <div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">Não consegui ativar os avisos agora. Nada mudou. Tente de novo.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco" data-tema="claro" role="group" aria-label="C73 · claro · PM-1 e PM-3 em 720 (ações lado a lado)">
+    <div style="width:680px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · PM-1 «Avisar quando aceitarem o convite?» (≥ 768: lado a lado)</span>
+      <section class="push-banner" role="region" aria-labelledby="c73-t4" style="margin-top:6px">
+        <div class="push-banner__corpo">
+          <h4 class="push-banner__titulo" id="c73-t4">Avisar quando aceitarem o convite?</h4>
+          <p class="push-banner__texto">Mandamos um aviso neste aparelho quando alguém que você convidou entrar na mesa. Dá para desligar depois em Sua conta.</p>
+        </div>
+        <div class="push-banner__acoes">
+          <button type="button" class="ms-btn ms-btn--primario ms-btn--48 push-banner__primario" tabindex="-1">Ativar avisos</button>
+          <button type="button" class="ms-btn ms-btn--terciario push-banner__secundario" tabindex="-1">Agora não</button>
+        </div>
+      </section>
+    </div>
+    <div style="width:680px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · PM-3 «Avisar quando marcarem sessão?»</span>
+      <section class="push-banner" role="region" aria-labelledby="c73-t5" style="margin-top:6px">
+        <div class="push-banner__corpo">
+          <h4 class="push-banner__titulo" id="c73-t5">Avisar quando marcarem sessão?</h4>
+          <p class="push-banner__texto">Mandamos um aviso quando o mestre marcar ou mudar uma sessão da mesa. Dá para desligar depois em Sua conta.</p>
+        </div>
+        <div class="push-banner__acoes">
+          <button type="button" class="ms-btn ms-btn--primario ms-btn--48 push-banner__primario" tabindex="-1">Ativar avisos</button>
+          <button type="button" class="ms-btn ms-btn--terciario push-banner__secundario" tabindex="-1">Agora não</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C73 · Banner de permissão contextual</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;section class="push-banner" role="region" aria-labelledby="push-pm-t" data-pm="PM-2"&gt;
+  &lt;div class="push-banner__corpo"&gt;
+    &lt;h2 class="push-banner__titulo" id="push-pm-t"&gt;Avisar quando for sua vez?&lt;/h2&gt;
+    &lt;p class="push-banner__texto"&gt;…&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div class="push-banner__acoes"&gt;
+    &lt;button class="ms-btn ms-btn--primario ms-btn--48 push-banner__primario" aria-label="Ativar avisos neste aparelho"&gt;Ativar avisos&lt;/button&gt;
+    &lt;button class="ms-btn ms-btn--terciario push-banner__secundario" aria-label="Agora, não — não perguntar de novo neste aparelho"&gt;Agora não&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul>
+        <li><code>role="region"</code> + <code>aria-labelledby</code> do título; <b>exatamente 2 botões</b>; sem <code>dialog</code>/<code>aria-modal</code>, sem foco preso, sem <code>aria-live</code>, sem mover o foco ao aparecer.</li>
+        <li>Aparece 1× por aparelho e por momento (<code>mestral.push.visto.PM-x</code>); [Agora não] grava <code>dispensado='1'</code>; ativação com exceção vira o estado bloqueado inline (<code>role="alert"</code>) com [Como desbloquear] (C74) + [Entendi].</li>
+        <li>Ativar com sucesso: o banner some, o <code>role="status"</code> anuncia «Avisos ativados neste aparelho.» e o foco vai ao <code>h1</code> da tela (<code>tabindex=-1</code>), nunca a <code>body</code>.</li>
+      </ul></div>
+      <div><h4>Tokens e contraste</h4><ul>
+        <li>Superfície <code>--cor-superficie-2</code>, borda esquerda 4 px <code>--cor-primaria</code>; título <code>--fonte-titulo</code> <code>--cor-texto</code>; texto <code>--cor-texto-2</code>; [Ativar avisos] primário 48; [Agora não] <code>--cor-texto-2</code> sobre S2.</li>
+        <li>Pares novos (§3): barra <code>--cor-primaria</code> / <code>--cor-superficie-2</code>; barra bloqueada <code>--cor-aviso</code> / <code>--cor-superficie-2</code>; título e texto sobre S2. 0 falhas AA; alvos: primário 48, secundário 44.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.push-banner</code>, <code>--bloqueado</code>, <code>.push-banner__corpo</code>, <code>__titulo</code>, <code>__texto</code>, <code>__acoes</code>, <code>__primario</code>, <code>__secundario</code>, <code>.push-banner-erro</code>.</li>
+        <li>CSS de origem: <code>ux\\27-push-ui\\css\\extensoes-push.css</code> (C73). Posição: primeiro elemento do conteúdo depois do <code>h1</code> (no PM-1, depois do StatusBanner do convite).</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C74 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c74" aria-labelledby="c74-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C74</p>
+    <h3 id="c74-t">Painel «Como desbloquear» — expansível no lugar (aria-expanded, sem modal)</h3>
+    <p class="ds-comp__desc">A instrução do <b>navegador detectado</b> (Chrome/Edge, Firefox, Safari) expande dentro do próprio bloco, no estado D (NP-01) e no banner bloqueado de NP-02: botão [Como desbloquear] com <code>aria-expanded</code> + <code>aria-controls</code>, painel <code>hidden</code> quando recolhido, seta que gira 180° sem animação. Dentro dele, [Já desbloqueei, verificar] relê <code>Notification.permission</code>. <code>Esc</code> fecha e devolve o foco ao botão.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C74 · escuro · recolhido e expandido">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · recolhido (aria-expanded=false · painel hidden)</span>
+      <div class="ms-alerta ms-alerta--aviso ms-alerta--auth ms-alerta--status push-alerta" aria-atomic="true" style="margin-top:6px">
+        <svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-alerta"/></svg>
+        <div class="ms-alerta__corpo">
+          <p class="ms-alerta__texto ms-alerta__texto--unico push-este">Os avisos estão bloqueados neste navegador.</p>
+          <div class="ms-alerta__acao">
+            <button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-desbloq__btn" id="c74-b1" aria-expanded="false" aria-controls="c74-p1" data-medir="c74-desbloquear">Como desbloquear<span class="push-seta" aria-hidden="true"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-seta-baixo"/></svg></span></button>
+          </div>
+        </div>
+      </div>
+      <div class="push-desbloq__painel" id="c74-p1" role="region" aria-labelledby="c74-b1" hidden><p class="ap-p">Bloqueados: clique no cadeado ao lado do endereço e mude «Notificações» para «Permitir».</p></div>
+    </div>
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · expandido (aria-expanded=true · painel visível + [Já desbloqueei, verificar])</span>
+      <div class="ms-alerta ms-alerta--aviso ms-alerta--auth ms-alerta--status push-alerta" aria-atomic="true" style="margin-top:6px">
+        <svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-alerta"/></svg>
+        <div class="ms-alerta__corpo">
+          <p class="ms-alerta__texto ms-alerta__texto--unico push-este">Os avisos estão bloqueados neste navegador.</p>
+          <div class="ms-alerta__acao">
+            <button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-desbloq__btn" id="c74-b2" aria-expanded="true" aria-controls="c74-p2">Como desbloquear<span class="push-seta" aria-hidden="true"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-seta-baixo"/></svg></span></button>
+          </div>
+        </div>
+      </div>
+      <div class="push-desbloq__painel" id="c74-p2" role="region" aria-labelledby="c74-b2">
+        <p class="ap-p">Bloqueados: clique no cadeado ao lado do endereço e mude «Notificações» para «Permitir». Depois recarregue a página.</p>
+        <div class="push-desbloq__acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-medir="c74-verificar">Já desbloqueei, verificar</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C74 · claro · expandido">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · expandido</span>
+      <div class="push-desbloq__painel" style="margin-top:6px">
+        <p class="ap-p">Bloqueados: clique no cadeado ao lado do endereço e mude «Notificações» para «Permitir». Depois recarregue a página.</p>
+        <div class="push-desbloq__acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" tabindex="-1">Já desbloqueei, verificar</button></div>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C74 · Painel «Como desbloquear»</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-desbloq__btn" id="push-desbloq-b"
+        aria-expanded="false" aria-controls="push-desbloq-p"&gt;Como desbloquear&lt;span class="push-seta" aria-hidden="true"&gt;…&lt;/span&gt;&lt;/button&gt;
+&lt;div class="push-desbloq__painel" id="push-desbloq-p" role="region" aria-labelledby="push-desbloq-b" hidden&gt;
+  &lt;p class="ap-p"&gt;{instrução do navegador}&lt;/p&gt;
+  &lt;div class="push-desbloq__acoes"&gt;&lt;button class="ms-btn ms-btn--secundario ms-btn--48"&gt;Já desbloqueei, verificar&lt;/button&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul>
+        <li><code>aria-expanded</code> + <code>aria-controls</code>; o painel é <code>role="region"</code> nomeado pelo botão e fica <code>hidden</code> quando recolhido. <code>Esc</code> fecha e devolve o foco ao botão.</li>
+        <li>[Já desbloqueei, verificar] relê a permissão: <code>granted</code> → assina e vai a B com «Avisos ativados neste aparelho.»; <code>denied</code> → <code>role="alert"</code> «Ainda está bloqueado. …»; <code>default</code> → <code>role="alert"</code> «O navegador ainda não liberou os avisos. …».</li>
+      </ul></div>
+      <div><h4>Tokens e contraste</h4><ul>
+        <li>Borda esquerda 4 px <code>--cor-aviso</code>; fundo <code>--cor-superficie-2</code> (no banner bloqueado, <code>--cor-superficie-1</code>); texto <code>--cor-texto</code>. Seta 18 px; <code>transition:none</code> (sem animação).</li>
+        <li>Alvos medidos: [Como desbloquear] 48; [Já desbloqueei, verificar] 48.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.push-desbloq__btn</code>, <code>.push-seta</code>, <code>.push-desbloq__painel</code>, <code>.push-desbloq__acoes</code>; CSS de origem: <code>ux\\27-push-ui\\css\\extensoes-push.css</code> (C74).</li>
+        <li><b>Nunca</b> <code>&lt;dialog&gt;</code>/<code>aria-modal</code>; a instrução vem do navegador detectado (Chrome/Edge, Firefox, Safari, incluindo «Microsoft (Edge no Windows)»).</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C75 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c75" aria-labelledby="c75-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C75</p>
+    <h3 id="c75-t">Faixa de reativação — «Este aparelho parou de receber avisos.»</h3>
+    <p class="ds-comp__desc">NP-05, na faixa de banners do shell (<code>.app-banners</code>), <b>depois</b> das faixas existentes (offline/WS/limite) e antes de «nova versão». <code>role="status"</code> (não interrompe, nunca <code>alert</code>): aparece para quem já ativou (<code>ativou==='1'</code>) quando a re-sincronização do boot falha. [Reativar] (aria «Reativar avisos neste aparelho») + [×] (aria «Fechar aviso», dispensa só na sessão). Variante <code>--bloqueada</code> (<code>ativou==='1'</code> + permissão negada): [Como desbloquear] (C74) no lugar de [Reativar].</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C75 · escuro · reativar e bloqueada">
+    <div class="app-banners" style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · reativar (360)</span>
+      <div class="app-banner ms-banner ms-banner--aviso push-faixa" role="status" data-banner="push-reativar" style="margin-top:6px">
+        <svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-alerta"/></svg>
+        <div class="ms-banner__corpo">Este aparelho parou de receber avisos.</div>
+        <div class="ms-banner__acoes">
+          <button type="button" class="ms-btn ms-btn--secundario push-faixa__reativar" aria-label="Reativar avisos neste aparelho" data-medir="c75-reativar">Reativar</button>
+          <button type="button" class="ms-btn ms-btn--icone ms-btn--terciario push-faixa__fechar" aria-label="Fechar aviso" data-medir="c75-fechar"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="app-banners" style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · bloqueada (sem [Reativar]; [Como desbloquear] + [×])</span>
+      <div class="app-banner ms-banner ms-banner--aviso push-faixa push-faixa--bloqueada" role="status" data-banner="push-bloqueado" style="margin-top:6px">
+        <svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-alerta"/></svg>
+        <div class="ms-banner__corpo">Os avisos estão bloqueados neste navegador.</div>
+        <div class="ms-banner__acoes">
+          <button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-desbloq__btn" id="c75-db" aria-expanded="false" aria-controls="c75-dp">Como desbloquear<span class="push-seta" aria-hidden="true"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-seta-baixo"/></svg></span></button>
+          <button type="button" class="ms-btn ms-btn--icone ms-btn--terciario push-faixa__fechar" aria-label="Fechar aviso"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C75 · claro · reativar em 720">
+    <div class="app-banners" style="width:680px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · reativar (≥ 768: corpo e ações na mesma linha)</span>
+      <div class="app-banner ms-banner ms-banner--aviso push-faixa" role="status" style="margin-top:6px">
+        <svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-alerta"/></svg>
+        <div class="ms-banner__corpo">Este aparelho parou de receber avisos.</div>
+        <div class="ms-banner__acoes">
+          <button type="button" class="ms-btn ms-btn--secundario push-faixa__reativar" aria-label="Reativar avisos neste aparelho" tabindex="-1">Reativar</button>
+          <button type="button" class="ms-btn ms-btn--icone ms-btn--terciario push-faixa__fechar" aria-label="Fechar aviso" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C75 · Faixa de reativação</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="app-banner ms-banner ms-banner--aviso push-faixa" role="status" data-banner="push-reativar"&gt;
+  &lt;svg class="ms-icone" aria-hidden="true"&gt;&lt;use href="#i-alerta"/&gt;&lt;/svg&gt;
+  &lt;div class="ms-banner__corpo"&gt;Este aparelho parou de receber avisos.&lt;/div&gt;
+  &lt;div class="ms-banner__acoes"&gt;
+    &lt;button class="ms-btn ms-btn--secundario push-faixa__reativar" aria-label="Reativar avisos neste aparelho"&gt;Reativar&lt;/button&gt;
+    &lt;button class="ms-btn ms-btn--icone ms-btn--terciario push-faixa__fechar" aria-label="Fechar aviso"&gt;…&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul>
+        <li><code>role="status"</code> — <b>nunca</b> <code>alert</code>; não aparece em <code>/conta</code> nem para quem nunca ativou. [×] dispensa só na sessão; [Reativar] com sucesso remove a faixa e o <code>role="status"</code> anuncia «Avisos reativados neste aparelho.».</li>
+        <li>Variante <code>--bloqueada</code>: «Os avisos estão bloqueados neste navegador.» + [Como desbloquear] (C74, <code>aria-expanded</code>) + [×], <b>sem</b> [Reativar]; o painel expande na linha inteira (<code>flex: 1 1 100%</code>).</li>
+      </ul></div>
+      <div><h4>Tokens e contraste</h4><ul>
+        <li>Sobre <code>.ms-banner--aviso</code> (C29/C18): fundo e tokens herdados; corpo <code>--t-md</code> <code>--peso-medio</code>. Nenhum hex novo.</li>
+        <li>Alvos medidos: [Reativar] 44 (mín. 44); [×] 44×44; [Como desbloquear] 48.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.push-faixa</code>, <code>--bloqueada</code>, <code>.push-faixa__reativar</code>, <code>.push-faixa__fechar</code>; CSS de origem: <code>ux\\27-push-ui\\css\\extensoes-push.css</code> (C75).</li>
+        <li>Ordem em <code>.app-banners</code>: offline → WS → limite → <b>push (C75)</b> → nova versão.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C76 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c76" aria-labelledby="c76-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C76</p>
+    <h3 id="c76-t">Estado informativo discreto — E (sem suporte), F (iOS sem PWA) e G (indisponível)</h3>
+    <p class="ds-comp__desc">Os três estados em que não há o que ligar: <b>sem tom de erro</b> (barra neutra <code>--cor-linha-forte</code>, nenhum ícone vermelho, nenhum papel de alerta). <b>E</b> «Este navegador não recebe notificações do Mestral. Tente no Chrome, Edge, Firefox ou Safari atualizados.» (contexto não seguro: «Neste navegador não dá para receber avisos do Mestral.»). <b>F</b> (iPhone/iPad fora do modo app) «No iPhone e iPad, é preciso instalar o app» + instrução de instalação + «Depois de instalar, abra o Mestral pelo ícone e ative aqui.». <b>G</b> (<code>configurado:false</code>) «As notificações estão indisponíveis no momento.». Sem interruptor, sem botão, sem apoio, sem tipos, sem nota.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C76 · escuro · F (iOS), E e G">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · F — iPhone/iPad fora do modo app</span>
+      <div class="push-info" style="margin-top:6px"><p class="push-info__titulo">No iPhone e iPad, é preciso instalar o app</p><p class="ap-p">No Safari, toque em Compartilhar → «Adicionar à Tela de Início».</p><p class="ap-p">Depois de instalar, abra o Mestral pelo ícone e ative aqui.</p></div>
+    </div>
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · E — sem suporte</span>
+      <div class="push-info" style="margin-top:6px"><p class="ap-p">Este navegador não recebe notificações do Mestral. Tente no Chrome, Edge, Firefox ou Safari atualizados.</p></div>
+    </div>
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · G — indisponível (configurado:false)</span>
+      <div class="push-info" style="margin-top:6px"><p class="ap-p">As notificações estão indisponíveis no momento.</p></div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C76 · claro · E sem HTTPS e G">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · E em contexto não seguro</span>
+      <div class="push-info" style="margin-top:6px"><p class="ap-p">Neste navegador não dá para receber avisos do Mestral.</p></div>
+    </div>
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · G — indisponível</span>
+      <div class="push-info" style="margin-top:6px"><p class="ap-p">As notificações estão indisponíveis no momento.</p></div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C76 · Estado informativo discreto</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="push-info"&gt;
+  &lt;p class="push-info__titulo"&gt;No iPhone e iPad, é preciso instalar o app&lt;/p&gt;   &lt;!-- só em F --&gt;
+  &lt;p class="ap-p"&gt;…&lt;/p&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul>
+        <li>Sem <code>role="alert"</code>, sem <code>role="status"</code>, sem ícone de alerta, sem controle: é o estado final de E/F/G (nada a focar).</li>
+        <li>F também cobre o iPad com UA de computador (<code>platform==='MacIntel' &amp;&amp; maxTouchPoints&gt;1</code>) fora do modo app — nunca E.</li>
+      </ul></div>
+      <div><h4>Tokens e contraste</h4><ul>
+        <li>Superfície <code>--cor-superficie-2</code>, borda esquerda 4 px <code>--cor-linha-forte</code> (neutra); texto <code>--cor-texto-2</code>; título <code>--fonte-titulo</code> <code>--cor-texto</code>. Par novo (§3): barra <code>--cor-linha-forte</code> / <code>--cor-superficie-2</code>.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.push-info</code>, <code>.push-info__titulo</code>; CSS de origem: <code>ux\\27-push-ui\\css\\extensoes-push.css</code> (C76).</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C77 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c77" aria-labelledby="c77-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C77</p>
+    <h3 id="c77-t">Bloco «Notificações» em Sua conta — composição NP-01 (A–I)</h3>
+    <p class="ds-comp__desc">A <code>&lt;section class="ms-conta-sec push-bloco"&gt;</code> de <code>/conta</code>, <b>entre «Senha» e «Sair»</b> (a ordem de CM-01 ganha esta linha). Título «Notificações» (<code>aria-labelledby</code>) → apoio → interruptor-mestre (C71) → linha de estado persistente <code>.push-este</code> (<b>não-live</b>, alvo do <code>aria-describedby</code>) → «O que você recebe» (C72 ×3) → <b>uma única</b> região <code>role="status"</code> de feedback (<code>.push-feedback</code>, sempre montada, esvazia em ~8 s) → «outros aparelhos» (C78) → nota de privacidade. <b>A/B/C/D = só a linha <code>role="switch"</code></b> (1 parada de Tab; em A o clique pede a permissão; em D fica <code>disabled</code>). <b>Nunca</b> criar um botão «Ativar notificações neste aparelho» (FIX-PU1).</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C77 · escuro · estado A (desligado) e B (ligado, com outros aparelhos)">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · A — suportado, permissão default, sem assinatura</span>
+      <section class="ms-conta-sec push-bloco" aria-labelledby="c77-tA" style="margin-top:6px">
+        <h4 class="ms-conta-sec__titulo" id="c77-tA">Notificações</h4>
+        <p class="ap-p push-apoio">Avisamos neste aparelho quando for sua vez no combate, quando o mestre marcar sessão e quando alguém aceitar o seu convite.</p>
+        <div class="push-mestre">
+          <button type="button" class="push-switch" role="switch" aria-checked="false" aria-describedby="c77-estA" tabindex="-1"><span class="push-switch__rotulo">Receber notificações neste aparelho</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>
+          <p class="push-este" id="c77-estA">Avisos desligados neste aparelho.</p>
+        </div>
+        <div class="push-tipos" role="group" aria-labelledby="c77-tipA">
+          <p class="push-tipos__titulo" id="c77-tipA">O que você recebe</p>
+          <p class="push-tipos__legenda">Vale para todos os aparelhos.</p>
+          <div class="push-tipo"><button type="button" class="push-tipo__btn" role="switch" aria-checked="false" disabled tabindex="-1"><span class="push-tipo__rotulo">Convites aceitos</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button><p class="push-tipo__desc">Quando alguém que você convidou entra na mesa.</p></div>
+          <p class="push-tipos__nota">Ative as notificações em um aparelho para escolher.</p>
+        </div>
+        <p class="push-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p class="ap-note push-nota">Os avisos usam o serviço de notificações do seu navegador. Você pode desligar a qualquer momento — sem afetar a sua conta nem a mesa. Detalhes na Política de Privacidade</p>
+      </section>
+    </div>
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · B — ativo neste aparelho, 2 ligados, feedback de sucesso (role=status)</span>
+      <section class="ms-conta-sec push-bloco" aria-labelledby="c77-tB" style="margin-top:6px">
+        <h4 class="ms-conta-sec__titulo" id="c77-tB">Notificações</h4>
+        <p class="ap-p push-apoio">Avisamos neste aparelho quando for sua vez no combate, quando o mestre marcar sessão e quando alguém aceitar o seu convite.</p>
+        <div class="push-mestre">
+          <button type="button" class="push-switch" role="switch" aria-checked="true" aria-describedby="c77-estB" tabindex="-1"><span class="push-switch__rotulo">Receber notificações neste aparelho</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>
+          <p class="push-este" id="c77-estB">Avisos ativos neste aparelho.</p>
+        </div>
+        <div class="push-tipos" role="group" aria-labelledby="c77-tipB">
+          <p class="push-tipos__titulo" id="c77-tipB">O que você recebe</p>
+          <p class="push-tipos__legenda">Vale para todos os aparelhos.</p>
+          <div class="push-tipo"><button type="button" class="push-tipo__btn" role="switch" aria-checked="true" aria-describedby="c77-d1" tabindex="-1"><span class="push-tipo__rotulo">Convites aceitos</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button><p class="push-tipo__desc" id="c77-d1">Quando alguém que você convidou entra na mesa.</p></div>
+          <div class="push-tipo"><button type="button" class="push-tipo__btn" role="switch" aria-checked="true" aria-describedby="c77-d2" tabindex="-1"><span class="push-tipo__rotulo">É sua vez</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button><p class="push-tipo__desc" id="c77-d2">Quando o turno do combate chega ao seu personagem.</p></div>
+          <div class="push-tipo"><button type="button" class="push-tipo__btn" role="switch" aria-checked="false" aria-describedby="c77-d3" tabindex="-1"><span class="push-tipo__rotulo">Sessão marcada ou alterada</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button><p class="push-tipo__desc" id="c77-d3">Quando o mestre marca ou muda uma sessão da mesa.</p></div>
+        </div>
+        <p class="push-feedback" role="status" aria-live="polite" aria-atomic="true">Avisos ativados neste aparelho.</p>
+        <div class="push-outros">
+          <p class="ap-p push-outros__texto">Você também recebe avisos em 1 outro aparelho.</p>
+          <button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-outros__btn" aria-label="Desativar nos outros aparelhos" data-medir="c77-outros">Desativar nos outros aparelhos</button>
+        </div>
+        <p class="ap-note push-nota">Os avisos usam o serviço de notificações do seu navegador. Você pode desligar a qualquer momento — sem afetar a sua conta nem a mesa. Detalhes na Política de Privacidade</p>
+      </section>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C77 · claro · estado D (bloqueado + painel expandido)">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · D — permissão negada (aviso + [Como desbloquear] expandido, sem [Ativar])</span>
+      <section class="ms-conta-sec push-bloco" aria-labelledby="c77-tD" style="margin-top:6px">
+        <h4 class="ms-conta-sec__titulo" id="c77-tD">Notificações</h4>
+        <p class="ap-p push-apoio">Avisamos neste aparelho quando for sua vez no combate, quando o mestre marcar sessão e quando alguém aceitar o seu convite.</p>
+        <div class="push-mestre">
+          <button type="button" class="push-switch" role="switch" aria-checked="false" disabled tabindex="-1"><span class="push-switch__rotulo">Receber notificações neste aparelho</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>
+        </div>
+        <div class="ms-alerta ms-alerta--aviso ms-alerta--auth ms-alerta--status push-alerta" role="alert" aria-atomic="true">
+          <svg class="ms-icone ms-alerta__icone" aria-hidden="true" focusable="false"><use href="#i-alerta"/></svg>
+          <div class="ms-alerta__corpo">
+            <p class="ms-alerta__texto ms-alerta__texto--unico push-este">Os avisos estão bloqueados neste navegador.</p>
+            <div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-desbloq__btn" id="c77-db" aria-expanded="true" aria-controls="c77-dp" tabindex="-1">Como desbloquear<span class="push-seta" aria-hidden="true"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-seta-baixo"/></svg></span></button></div>
+          </div>
+        </div>
+        <div class="push-desbloq__painel" id="c77-dp" role="region" aria-labelledby="c77-db">
+          <p class="ap-p">Bloqueados: clique no cadeado ao lado do endereço e mude «Notificações» para «Permitir». Depois recarregue a página.</p>
+          <div class="push-desbloq__acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" tabindex="-1">Já desbloqueei, verificar</button></div>
+        </div>
+        <div class="push-tipos" role="group" aria-labelledby="c77-tipD">
+          <p class="push-tipos__titulo" id="c77-tipD">O que você recebe</p>
+          <p class="push-tipos__legenda">Vale para todos os aparelhos.</p>
+          <div class="push-tipo"><button type="button" class="push-tipo__btn" role="switch" aria-checked="false" disabled tabindex="-1"><span class="push-tipo__rotulo">É sua vez</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button><p class="push-tipo__desc">Quando o turno do combate chega ao seu personagem.</p></div>
+        </div>
+        <p class="push-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C77 · Bloco «Notificações»</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;section class="ms-conta-sec push-bloco" id="conta-notificacoes" aria-labelledby="conta-notif-t" data-variante="A"&gt;
+  &lt;h2 class="ms-conta-sec__titulo" id="conta-notif-t"&gt;Notificações&lt;/h2&gt;
+  &lt;p class="ap-p push-apoio"&gt;Avisamos neste aparelho quando for sua vez no combate, quando o mestre marcar sessão e quando alguém aceitar o seu convite.&lt;/p&gt;
+  &lt;div class="push-mestre"&gt;
+    &lt;button class="push-switch" role="switch" aria-checked="false" aria-describedby="conta-notif-estado"&gt;…&lt;/button&gt;
+    &lt;p class="push-este" id="conta-notif-estado"&gt;Avisos desligados neste aparelho.&lt;/p&gt;   &lt;!-- NÃO-live --&gt;
+  &lt;/div&gt;
+  &lt;div class="push-tipos" role="group" aria-labelledby="conta-notif-tipos" aria-describedby="conta-notif-legenda"&gt;… C72 ×3 …&lt;/div&gt;
+  &lt;p class="push-feedback" id="conta-notif-feedback" role="status" aria-live="polite" aria-atomic="true"&gt;&lt;/p&gt; &lt;!-- ÚNICA live, sempre montada, esvazia em ~8 s --&gt;
+  &lt;div class="push-outros"&gt;… C78 …&lt;/div&gt;
+  &lt;p class="ap-note push-nota"&gt;…&lt;/p&gt;
+&lt;/section&gt;</code></pre></div>
+      <div><h4>ARIA e estados A–I</h4><ul>
+        <li><b>A</b> (suportado, default, sem assinatura): switch <code>false</code>, linha «Avisos desligados neste aparelho.», tipos desabilitados, nota «Ative as notificações em um aparelho para escolher.». <b>B</b> (ativo aqui): <code>true</code>, «Avisos ativos neste aparelho.», tipos habilitados com <code>aria-checked</code> = prefs. <b>C</b> (<code>granted</code>, sem assinatura): <code>false</code>, «Os avisos já estão liberados neste navegador. Ligue para voltar a receber.». <b>D</b> (<code>denied</code>): switch <code>disabled</code> + aviso <code>role="alert"</code> + C74. <b>E/F/G</b> = C76. <b>H</b> = esqueleto + «Carregando notificações» (<code>role="status" aria-busy="true"</code>). <b>I</b> = <code>.ms-alerta</code> de erro/offline com [Tentar de novo].</li>
+        <li><b>Uma</b> parada de Tab por interruptor; ordem: mestre → [Como desbloquear] → [Já desbloqueei, verificar] → tipos → «outros aparelhos». O feedback esvazia em ~8 s; o foco <b>permanece</b> no controle acionado.</li>
+        <li><b>Nunca</b> tornar <code>#conta-notif-estado</code> live; <b>nunca</b> montar <code>#conta-notif-feedback</code> condicionalmente; <b>nunca</b> <code>role="status"</code> na linha persistente; <b>nunca</b> <code>:empty{display:none}</code> no <code>.push-feedback</code>.</li>
+      </ul></div>
+      <div><h4>Tokens e contraste</h4><ul>
+        <li>Composição sobre <code>.conta-sec</code> (C59): rótulo <code>--cor-texto</code>, apoio/descrição <code>--cor-texto-2</code>, nota <code>--cor-texto-3</code>; feedback com barra <code>--cor-sucesso</code> sobre <code>--cor-sucesso-fundo</code>.</li>
+        <li>Pares novos (§3): feedback <code>--cor-sucesso</code> / <code>--cor-sucesso-fundo</code> e <code>--cor-texto</code> / <code>--cor-sucesso-fundo</code>; texto/descrição/nota sobre S2. 0 falhas AA; alvos ≥ 44 (switch 48).</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.push-bloco</code>, <code>.push-apoio</code>, <code>.push-mestre</code>, <code>.push-este</code>, <code>.push-feedback</code>, <code>.push-alerta</code>, <code>.push-nota</code>, <code>.push-carregando</code>, <code>.push-esqueleto</code>; CSS de origem: <code>ux\\27-push-ui\\css\\extensoes-push.css</code> (C77).</li>
+        <li>Entre «Senha» e «Sair» no DOM (PU-13); nenhuma rota nova no cliente.</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C78 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c78" aria-labelledby="c78-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C78</p>
+    <h3 id="c78-t">Linha «outros aparelhos» — as duas copy + [Desativar nos outros / em todos]</h3>
+    <p class="ds-comp__desc">A linha de múltiplos aparelhos do bloco NP-01 (B/C), com as <b>duas copy</b> (REV24-07): <b>com este aparelho ativo</b> e <code>total &gt; 1</code> → «Você também recebe avisos em {N} outro(s) aparelho(s)» (N = total − 1) + [Desativar nos outros aparelhos] (<code>keep: &lt;id local&gt;</code>); <b>sem este aparelho ativo</b> e <code>total &gt; 0</code> → «Você recebe avisos em {N} aparelho(s)» (N = total) + [Desativar em todos os aparelhos] (<code>keep: null</code>). Some com total 0 (ou 1, com este aparelho ativo). Concordância: «em 1 outro aparelho» / «em 2 outros aparelhos».</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="escuro" role="group" aria-label="C78 · escuro · as duas copy">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · com este aparelho ativo (total 3 → N = 2)</span>
+      <div class="push-outros" style="margin-top:6px">
+        <p class="ap-p push-outros__texto">Você também recebe avisos em 2 outros aparelhos.</p>
+        <button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-outros__btn" aria-label="Desativar nos outros aparelhos">Desativar nos outros aparelhos</button>
+      </div>
+    </div>
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">escuro · sem este aparelho ativo (total 1 → N = 1)</span>
+      <div class="push-outros" style="margin-top:6px">
+        <p class="ap-p push-outros__texto">Você recebe avisos em 1 aparelho.</p>
+        <button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-outros__btn" aria-label="Desativar em todos os aparelhos">Desativar em todos os aparelhos</button>
+      </div>
+    </div>
+  </div>
+  <div class="ds-palco ds-palco--coluna" data-tema="claro" role="group" aria-label="C78 · claro · com este aparelho ativo">
+    <div style="width:360px;max-width:100%;min-width:0">
+      <span class="ds-estado__rotulo">claro · com este aparelho ativo (total 2 → N = 1)</span>
+      <div class="push-outros" style="margin-top:6px">
+        <p class="ap-p push-outros__texto">Você também recebe avisos em 1 outro aparelho.</p>
+        <button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-outros__btn" aria-label="Desativar nos outros aparelhos" tabindex="-1">Desativar nos outros aparelhos</button>
+      </div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C78 · Linha «outros aparelhos»</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="push-outros"&gt;
+  &lt;p class="ap-p push-outros__texto"&gt;Você também recebe avisos em 1 outro aparelho.&lt;/p&gt;
+  &lt;button class="ms-btn ms-btn--secundario ms-btn--48 push-outros__btn" aria-label="Desativar nos outros aparelhos"&gt;Desativar nos outros aparelhos&lt;/button&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul>
+        <li>Um único botão, rótulo visível = <code>aria-label</code>; 360: largura do conteúdo (<code>width:100%</code>), ≥ 768: <code>width:auto</code>.</li>
+        <li><code>200</code> → a linha some e o feedback diz «Avisos desativados nos outros aparelhos.» (com id) ou «Avisos desativados em todos os aparelhos.» (<code>keep:null</code>); <code>revogadas:0</code> → «Não havia outros aparelhos com avisos.»; erro → <code>role="alert"</code> «Não consegui desativar nos outros aparelhos. Nada mudou. Tente de novo.».</li>
+      </ul></div>
+      <div><h4>Tokens e contraste</h4><ul>
+        <li>Reuso de <code>.ap-p</code> e <code>.ms-btn--secundario ms-btn--48</code>; nenhum token próprio. Alvo medido: 48 de altura.</li>
+      </ul></div>
+      <div><h4>Consumo</h4><ul>
+        <li>Classes: <code>.push-outros</code>, <code>.push-outros__texto</code>, <code>.push-outros__btn</code>; CSS de origem: <code>ux\\27-push-ui\\css\\extensoes-push.css</code> (C78).</li>
+      </ul></div>
+    </div>
+  </details>
+</article>
+
+
 </section>
 
 <!-- ============================================================ 6 · CONSUMO -->
@@ -8537,16 +9439,16 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
   <h2 id="verificacao-t">7 · Verificação — o que foi medido e o que ficou «Não verificado»</h2>
   <p class="ds-p"><b>Como este arquivo foi conferido:</b> servido por <code>python3 -m http.server</code> e aberto em <b>Chrome headless 159</b> em três larguras — <b>1440×1000</b> (desktop), <b>390×844</b> e <b>360×800</b> (emulação de dispositivo via CDP, 1×) — com o JS executando e recarga sem cache a cada ajuste. Contraste e alvos são calculados no próprio arquivo (<code>getComputedStyle</code> e <code>getBoundingClientRect</code>), <b>nos dois temas</b>: o JS mede com a página no escuro, repete com <code>data-tema="claro"</code> e devolve o tema escolhido na sequência. Os números foram lidos do navegador para o registro do card (<code>window.__medicao</code>).</p>
   <div class="ds-resumo" aria-label="Resumo da verificação">
-    <div><span>Tokens no <code>:root</code></span><b data-total-tokens>124</b></div>
-    <div><span>Componentes (C1–C70, menos o C53)</span><b data-total-componentes>69</b></div>
-    <div><span>Pares de contraste por tema</span><b>90 × 2</b></div>
-    <div><span>Alvos medidos por tema</span><b>64 × 2</b></div>
+    <div><span>Tokens no <code>:root</code></span><b data-total-tokens>134</b></div>
+    <div><span>Componentes (C1–C78, menos o C53)</span><b data-total-componentes>77</b></div>
+    <div><span>Pares de contraste por tema</span><b>102 × 2</b></div>
+    <div><span>Alvos medidos por tema</span><b>74 × 2</b></div>
     <div><span>Recursos externos</span><b>0</b></div>
   </div>
   <ul class="ds-lista-solta">
-    <li><b>Contraste — escuro:</b> 90 pares medidos no navegador (53 do DS + 7 do Auth v2 + 8 da exclusão de conta + 7 do convite por e-mail + 2 da landing + 11 de Sua conta e membros — M2, C59–C65 + 2 da barra de topo: C66 hover e destino atual em hover); <b>0 falhas</b>; menor razão de texto <b>4,68:1</b> (texto terciário sobre S3); menor razão de UI <b>3,17:1</b> (borda da caixa de consequência sobre fundo de erro / borda do selo de sucesso sobre fundo de sucesso); desabilitado isento em 4,07:1 (S2) e 4,89:1 (fundo); Google: rótulo 14,47:1 e borda 5,50:1 / 5,97:1. Os pares novos de texto do M2 mínimos: [Remover da mesa] cheio 5,93:1 e [Sair da campanha] contorno sobre fundo 7,25:1; de UI: marca do checkbox 9,32:1 (S1) e selo Mestre 6,97:1 (primária suave).</li>
-    <li><b>Contraste — claro:</b> os mesmos 90 pares com <code>html[data-tema="claro"]</code>; <b>0 falhas</b>; menor razão de texto <b>4,65:1</b> ([Sair da campanha] contorno sobre fundo — <code>--cor-destrutivo-borda</code> sobre <code>--cor-fundo</code>, C63; o lacre é o mesmo nos dois temas: 5,93:1 no [Remover da mesa] cheio e 4,92:1 no texto sobre destrutivo em hover, acima do [Revogar] em hover sobre fundo de erro a 4,88:1); menor razão de UI <b>3,27:1</b> (divisor forte sobre fundo); desabilitado isento em 3,35:1 (S2) e 2,70:1 (fundo do select travado). O âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel (1,73:1) — por isso o claro usa âmbar fundo <code>#82540a</code> (5,11:1 no fundo, 6,41:1 de texto claro sobre ele).</li>
-    <li><b>Alvos:</b> 64 elementos medidos com <code>getBoundingClientRect()</code> em cada tema (18 do DS + 5 do Auth v2: tema 44×44, Google 48, [Mostrar] 44×44, ação do alerta 44 e botão-link 44 + 8 da exclusão de conta: botão destrutivo 48, select 48, linha «Falta» 44, ação do diálogo 48, selo 44×44, [Entrar] 48, [Sua conta] 48 e [Sair] 48 + 11 do convite: campo de e-mail 48, «Mais opções» 44, [Enviar convite] 48, [Atualizar] 44, [Reenviar] 44, [Revogar] 44, [Convidar de novo] 44, [Revogar convite] 48, [Cancelar] 44 e as duas ações públicas 48 + 6 da landing: marca 44, botão de tema 44×44, [Criar conta] 48, [Entrar] 48, link legal do rodapé 44 e [Tentar de novo] 48 + 11 de Sua conta e membros (M2): [Trocar senha] 48, [Sair] 48, [Transferir mestre] 48, [Remover] 48, [Cancelar] (remover) 44, [Remover da mesa] 48, checkbox «Sair depois» (rótulo inteiro, ≥ 52), [Cancelar] (transferir) 44, [Transferir mestre] 48, [Sair da campanha] 48 e [Abrir Ajustes] 48 + 5 do topo: ← Campanhas 44, tema 44×44, Ajuda 44×44, ⚙ Configurações 44×44 e «&lt; Mesa» 69×44); menor lado <b>44 px</b>; <b>0 abaixo</b> do mínimo nos dois temas. No dock de 360 px: 5 × 72 × 56.</li>
+    <li><b>Contraste — escuro:</b> 102 pares medidos no navegador (53 do DS + 7 do Auth v2 + 8 da exclusão de conta + 7 do convite por e-mail + 2 da landing + 11 de Sua conta e membros — M2, C59–C65 + 2 da barra de topo: C66 hover e destino atual em hover); <b>0 falhas</b>; menor razão de texto <b>4,68:1</b> (texto terciário sobre S3); menor razão de UI <b>3,17:1</b> (borda da caixa de consequência sobre fundo de erro / borda do selo de sucesso sobre fundo de sucesso); desabilitado isento em 4,07:1 (S2) e 4,89:1 (fundo); Google: rótulo 14,47:1 e borda 5,50:1 / 5,97:1. Os pares novos de texto do M2 mínimos: [Remover da mesa] cheio 5,93:1 e [Sair da campanha] contorno sobre fundo 7,25:1; de UI: marca do checkbox 9,32:1 (S1) e selo Mestre 6,97:1 (primária suave).</li>
+    <li><b>Contraste — claro:</b> os mesmos 102 pares com <code>html[data-tema="claro"]</code>; <b>0 falhas</b>; menor razão de texto <b>4,65:1</b> ([Sair da campanha] contorno sobre fundo — <code>--cor-destrutivo-borda</code> sobre <code>--cor-fundo</code>, C63; o lacre é o mesmo nos dois temas: 5,93:1 no [Remover da mesa] cheio e 4,92:1 no texto sobre destrutivo em hover, acima do [Revogar] em hover sobre fundo de erro a 4,88:1); menor razão de UI <b>3,27:1</b> (divisor forte sobre fundo); desabilitado isento em 3,35:1 (S2) e 2,70:1 (fundo do select travado). O âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel (1,73:1) — por isso o claro usa âmbar fundo <code>#82540a</code> (5,11:1 no fundo, 6,41:1 de texto claro sobre ele).</li>
+    <li><b>Alvos:</b> 74 elementos medidos com <code>getBoundingClientRect()</code> em cada tema (18 do DS + 5 do Auth v2: tema 44×44, Google 48, [Mostrar] 44×44, ação do alerta 44 e botão-link 44 + 8 da exclusão de conta: botão destrutivo 48, select 48, linha «Falta» 44, ação do diálogo 48, selo 44×44, [Entrar] 48, [Sua conta] 48 e [Sair] 48 + 11 do convite: campo de e-mail 48, «Mais opções» 44, [Enviar convite] 48, [Atualizar] 44, [Reenviar] 44, [Revogar] 44, [Convidar de novo] 44, [Revogar convite] 48, [Cancelar] 44 e as duas ações públicas 48 + 6 da landing: marca 44, botão de tema 44×44, [Criar conta] 48, [Entrar] 48, link legal do rodapé 44 e [Tentar de novo] 48 + 11 de Sua conta e membros (M2): [Trocar senha] 48, [Sair] 48, [Transferir mestre] 48, [Remover] 48, [Cancelar] (remover) 44, [Remover da mesa] 48, checkbox «Sair depois» (rótulo inteiro, ≥ 52), [Cancelar] (transferir) 44, [Transferir mestre] 48, [Sair da campanha] 48 e [Abrir Ajustes] 48 + 5 do topo: ← Campanhas 44, tema 44×44, Ajuda 44×44, ⚙ Configurações 44×44 e «&lt; Mesa» 69×44); menor lado <b>44 px</b>; <b>0 abaixo</b> do mínimo nos dois temas. No dock de 360 px: 5 × 72 × 56.</li>
     <li><b>Tema claro e C22:</b> clicar «Claro» na barra fixa ou no C22 troca <code>data-tema</code> no <code>&lt;html&gt;</code> (fundo computado <code>rgb(236,227,208)</code>), migra <code>aria-pressed</code> nos dois controles e grava <code>localStorage.mestral.tema="claro"</code>; setas ←/→ movem e selecionam; recarregando com o mesmo perfil a página já vem com <code>&lt;html data-tema="claro"&gt;</code> (script do <code>&lt;head&gt;</code>, antes do paint) e os controles sincronizados. Sem escolha salva, o padrão é o escuro. Nada de <code>prefers-color-scheme</code> automático.</li>
     <li><b>Sem recursos externos:</b> nenhuma requisição fora do próprio arquivo; CSS, JS e sprite SVG inline; fontes do sistema; o único <code>data:</code> é o chevron do <code>&lt;select&gt;</code>.</li>
     <li><b>Layout:</b> sem rolagem horizontal no documento em 1440, 390 e 360 px, nos dois temas (barra fixa com o alternador de tema cabe em 360: 62 px de altura, botões 90×44 e 81×44); tabelas e blocos de código rolam dentro do próprio contêiner quando não cabem; o compositor de duas linhas cabe em 360 px sem quebrar (48 + 48).</li>
@@ -8556,8 +9458,9 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
     <li><b>C33–C41 · Exclusão de conta (E2):</b> 9 fichas novas (C33 moldura, C34 perigo, C35 consequências, C36 cartão de mesa, C37 linha «Falta», C38 confirmar, C39 diálogo fora do fluxo, C40 tela final, C41 deltas), todas com palco de estados nos dois temas e anatomia; CSS copiado de <code>ux/16-auth-account-delete-ui/css/extensoes-ds.css</code> (+ <code>.ms-btn--quebra</code> e o ajuste do campo <code>:disabled</code>); 1 token novo em 2.13 (<code>--largura-conta-cartao</code>). O C39 tem demonstração viva (<code>showModal()</code>, foco inicial em [Cancelar], <kbd>Esc</kbd>) e fica <b>fora do fluxo</b> — o ED-26 fixa página (SC-01 → SC-02 → SC-03).</li>
     <li><b>C42–C50 · Convite por e-mail (G2/G3):</b> 9 fichas novas (C42 moldura da aba Convites, C43 formulário convidar, C44 bloco «Convite enviado» uniforme, C45 seção/lista, C46 linha de convite com os 5 status + cooldown, C47 confirmação inline de revogar, C48 cartão de dados da prévia, C49 aviso de sessão (a/b/c) e C50 tela «não vale mais»), todas com palco nos dois temas e anatomia; CSS copiado de <code>ux/18-invite-email-ui/css/extensoes-convite.css</code> (+ <code>.ms-btn--perigo</code>, chevron claro do select e <code>.ms-btn.is-foco</code>); 1 token novo em 2.14 (<code>--largura-convite-cartao</code>: 560px). Os palcos de tema claro usam <code>data-tema="claro"</code> no próprio palco (o bloco de tokens do claro vale para <code>html[data-tema="claro"]</code> e para qualquer <code>[data-tema="claro"]</code>).</li>
     <li><b>C51–C58 · Landing `/` (H1/H2/H3):</b> 7 fichas novas (C51 tela/cabeçalho/skip-link, C52 herói com os 2 CTAs 48 + prancha 148, C54 4 blocos de valor, C55 fecho, C56 rodapé legal, C57 faixa offline/erro, C58 boot — C53 seção/prova <b>retirado</b>, LA-10), todas com palco nos dois temas (360 e 720) e anatomia; CSS copiado de <code>ux/20-landing-ui/css/extensoes-landing.css</code> (H2 FIX4); 8 tokens novos em 2.15 (só px; nenhuma cor nova; sem sobrescrita no claro); 2 pares de contraste novos (link do rodapé em hover / S1 e borda do secundário / fundo — 77 pares, 0 falhas) e 6 alvos novos (48 no total). A landing não tem <code>&lt;figure&gt;</code>/<code>&lt;img&gt;</code>; o tema claro/escuro usa os mesmos tokens e o <code>theme-color</code> troca antes do paint no app.</li>
-        <li><b>C66–C70 · Barra de topo (IB2/IB3):</b> 5 fichas novas — C66 botão de topo só-ícone (44×44, glifo 24, 5 estados + desabilitado inexistente), C67 barra da campanha com 3 botões (tema → Ajuda → ⚙), C68 jogo de ícones do topo (<code>#i-engrenagem</code> refeito, <code>#i-sol</code>/<code>#i-lua</code> refeitos, <code>#i-ajuda</code> ajustado, <code>#i-seta-esquerda</code> mantido — cheios em <code>fill="currentColor"</code>, D-IB2-02), C69 «&lt; Mesa» (<code>.voltar-link</code> reutilizado acima das sub-abas/kicker, não sticky), C70 barra pública/conta com o tema; CSS do delta <code>ux\25-barra-topo-icones-ui\css\extensoes-topo.css</code>; 3 tokens novos em 2.18 (só px); 2 pares de contraste e 5 alvos novos (90 pares · 64 alvos, 0 falhas); aritmética do topo medida no IB2: 8,85/9,77 repouso, 13,01/17,14 hover, 6,97/5,33 atual, 11,05/6,12 foco, 9,60/8,34 «&lt; Mesa»; 0 alvos &lt; 44; 0 overflow.</li>
+        <li><b>C66–C70 · Barra de topo (IB2/IB3):</b> 5 fichas novas — C66 botão de topo só-ícone (44×44, glifo 24, 5 estados + desabilitado inexistente), C67 barra da campanha com 3 botões (tema → Ajuda → ⚙), C68 jogo de ícones do topo (<code>#i-engrenagem</code> refeito, <code>#i-sol</code>/<code>#i-lua</code> refeitos, <code>#i-ajuda</code> ajustado, <code>#i-seta-esquerda</code> mantido — cheios em <code>fill="currentColor"</code>, D-IB2-02), C69 «&lt; Mesa» (<code>.voltar-link</code> reutilizado acima das sub-abas/kicker, não sticky), C70 barra pública/conta com o tema; CSS do delta <code>ux\25-barra-topo-icones-ui\css\extensoes-topo.css</code>; 3 tokens novos em 2.18 (só px); 2 pares de contraste e 5 alvos novos (102 pares · 64 alvos, 0 falhas); aritmética do topo medida no IB2: 8,85/9,77 repouso, 13,01/17,14 hover, 6,97/5,33 atual, 11,05/6,12 foco, 9,60/8,34 «&lt; Mesa»; 0 alvos &lt; 44; 0 overflow.</li>
         <li><b>C59–C65 · Sua conta e membros (M2):</b> 7 fichas novas (C59 seção «Sua conta» com e-mail somente leitura e grade 2 colunas, C60 selo de papel «Mestre/Jogador», C61 linha de membro com estados carregando/vazio/erro/offline, C62 confirmação inline de membro + checkbox, C63 bloco «Sair da mesa/campanha», C64 aviso de sessão expirada e C65 cartão OG 1200×630 — peça única escura, sem <code>&lt;figure&gt;</code> de prova), todas com palco dos dois temas (360 e ≥ 720) e anatomia; CSS copiado de <code>ux\22-conta-membros-ui\css\extensoes-conta-membros.css</code> (C59–C65); 1 token novo em 2.16 (<code>--largura-conta-ampla</code>: 980px) e 5 tokens locais <code>--og-*</code> no escopo <code>.ms-og</code> em 2.17 — fora do <code>:root</code> e do tema; 11 pares de contraste novos (88 no total, 0 falhas) e 11 alvos novos (59 no total).</li>
+<li><b>C71–C78 · Notificações push (PU2):</b> 8 fichas novas (C71 interruptor 52×30/alvo 48, C72 linha de tipo de aviso, C73 banner de permissão contextual, C74 painel «Como desbloquear», C75 faixa de reativação, C76 estado informativo discreto E/F/G, C77 bloco «Notificações» em Sua conta A–I e C78 linha «outros aparelhos»), todas com palco nos dois temas e anatomia; CSS copiado de <code>ux\27-push-ui\css\extensoes-push.css</code>; 10 tokens novos em 2.19 (nenhum hex novo; 6 são apelidos de tokens existentes — sem sobrescrita no claro) e 12 pares de contraste + 10 alvos novos (102 pares · 74 alvos, 0 falhas; texto mínimo 4,68 / 4,65 e UI 3,17 / 3,27 iguais ao estado anterior); 0 overflow em 1440 e 360; <code>node --check</code> OK; nenhuma <code>&lt;p&gt;undefined&lt;/p&gt;</code> e nenhum <code>&lt;use&gt;</code> novo zerado.</li>
 <li><b>C23 · marca e splash:</b> hexágono = <code>#i-dado</code> (mesmos <code>path</code> do sprite) + wordmark «Mestral» em <code>--fonte-titulo</code> <code>--t-3xl</code>; símbolo em <code>--cor-primaria</code> sobre <code>--cor-fundo</code> (10,10:1 escuro · 5,11:1 claro, pares já medidos na tabela 3); canais do símbolo ≥ 3:1 nos dois temas. Splash: <code>--splash-duracao: 1000ms</code>, 1× por sessão, dispensável (toque/clique/Enter/Esc/Espaço), <code>prefers-reduced-motion</code> sem animação — revalidado no protótipo (<code>evidencia/pos-splash.md</code>).</li>
   </ul>
   <h3 class="ds-sub">Não verificado (e por quê)</h3>

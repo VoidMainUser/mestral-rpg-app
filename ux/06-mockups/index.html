@@ -2127,6 +2127,238 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   .ms-conta--ampla .ms-conta-sec__acoes{ margin-top: 2px; }
   .ms-conta--ampla .ms-perigo{ margin-top: 0; padding-top: var(--esp-4); gap: var(--esp-2); }
 }
+
+/* ===== PU3 · Notificações push — delta visual (ux\27-push-ui\css\extensoes-push.css) ===== */
+/* =====================================================================
+   PU2 · Notificações push — delta visual sobre «Vela e tinta»
+   (ds.css + app.css + auth.css, tokens de ux\05 — sem hex novo).
+
+   Componentes novos:
+     C71  .ms-switch .............. interruptor (trilho + polegar), 48×48 de alvo
+     C72  .push-tipo .............. linha de tipo de aviso (switch + rótulo + descrição)
+     C73  .push-banner ............ banner de permissão contextual (NP-02)
+     C74  .push-desbloq__painel ... painel «Como desbloquear» (aria-expanded)
+     C75  .push-faixa ............. faixa de reativação (NP-05) sobre .ms-banner
+     C76  .push-info .............. estado informativo discreto (E/F/G)
+     C77  .push-bloco ............. bloco «Notificações» em Sua conta (NP-01)
+     C78  .push-outros ............ linha «outros aparelhos» + [Desativar nos outros]
+   Ver 02-analysis\01-componentes-push.md (anatomia) e 03-tokens-push.md.
+   ===================================================================== */
+
+:root{
+  /* geometria do interruptor (C71) — 52×30 de trilho, polegar 22, alvo 48 */
+  --push-trilho-largura: 52px;
+  --push-trilho-altura: 30px;
+  --push-polegar-tam: 22px;
+  --push-alvo: 48px;
+  /* cores por estado — todas derivadas dos tokens de ux\05 (2 temas automáticos) */
+  --push-trilho-on: var(--cor-primaria);
+  --push-trilho-off: var(--cor-superficie-2);
+  --push-trilho-borda: var(--cor-linha-forte);
+  --push-polegar-on: var(--cor-texto-sobre-primaria);
+  --push-polegar-off: var(--cor-texto-2);
+  --push-polegar-desab: var(--cor-texto-desabilitado);
+}
+
+/* =====================================================================
+   C71 · INTERRUPTOR (role="switch") — trilho 52×30, polegar 22, alvo 48
+   O estado NUNCA depende só de cor: posição do polegar + aria-checked +
+   linha de estado persistente em texto (.push-este, NÃO-live — a única
+   região role="status" do bloco é o feedback transitório #conta-notif-feedback).
+   Contraste medido nos 2 temas inclusive no estado desligado (borda 2 px
+   --cor-linha-forte). Em A/D (tipos disabled) o polegar fica à esquerda
+   (aria-checked="false"): desabilitado = desligado (REV29-01).
+   ===================================================================== */
+.ms-switch{
+  position: relative; display: inline-block; flex: none;
+  width: var(--push-trilho-largura); height: var(--push-trilho-altura);
+  border: 2px solid var(--push-trilho-borda); border-radius: var(--raio-pilula);
+  background: var(--push-trilho-off);
+  transition: background-color var(--dur-rapida) var(--ease-padrao), border-color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-switch__polegar{
+  position: absolute; top: 50%; left: 2px;
+  width: var(--push-polegar-tam); height: var(--push-polegar-tam);
+  border-radius: var(--raio-pilula); background: var(--push-polegar-off);
+  transform: translateY(-50%);
+  transition: left var(--dur-rapida) var(--ease-padrao), background-color var(--dur-rapida) var(--ease-padrao);
+}
+[role="switch"][aria-checked="true"] .ms-switch{ background: var(--push-trilho-on); border-color: var(--push-trilho-on); }
+[role="switch"][aria-checked="true"] .ms-switch__polegar{ left: calc(100% - var(--push-polegar-tam) - 2px); background: var(--push-polegar-on); }
+/* desabilitado: trilho tracejado + polegar apagado; a posição (aria-checked) continua dizendo ligado/desligado */
+[role="switch"]:disabled .ms-switch, [role="switch"][aria-disabled="true"] .ms-switch{
+  border-style: dashed; border-color: var(--push-trilho-borda); background: var(--push-trilho-off);
+}
+[role="switch"]:disabled .ms-switch__polegar, [role="switch"][aria-disabled="true"] .ms-switch__polegar{ background: var(--push-polegar-desab); }
+
+/* linha clicável que contém o interruptor (C71/C72): alvo ≥ 48 de altura, linha inteira clicável */
+.push-switch, .push-tipo__btn{
+  display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3);
+  width: 100%; min-height: var(--push-alvo); margin: 0; padding: var(--esp-2);
+  border: 0; border-radius: var(--raio-md); background: transparent; color: var(--cor-texto);
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-forte); line-height: 1.35;
+  text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-rapida) var(--ease-padrao);
+}
+.push-switch__rotulo, .push-tipo__rotulo{ flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.push-switch:hover:not(:disabled), .push-tipo__btn:hover:not(:disabled),
+.push-switch.is-hover, .push-tipo__btn.is-hover{ background: var(--cor-superficie-2); }
+.push-switch:active:not(:disabled), .push-tipo__btn:active:not(:disabled),
+.push-switch.is-pressionado, .push-tipo__btn.is-pressionado{ background: var(--cor-superficie-3); }
+.push-switch:disabled, .push-tipo__btn:disabled,
+.push-switch[aria-disabled="true"], .push-tipo__btn[aria-disabled="true"]{ cursor: not-allowed; }
+.push-switch:disabled:hover, .push-tipo__btn:disabled:hover{ background: transparent; }
+.push-switch.is-foco, .push-tipo__btn.is-foco{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+/* no pressionado o fundo da linha sobe para --cor-superficie-3; a borda do trilho sobe junto
+   (--cor-texto-2) para manter o 3:1 do estado desligado (medido: 6,87 escuro / 7,60 claro) */
+.push-switch:active:not(:disabled) .ms-switch, .push-tipo__btn:active:not(:disabled) .ms-switch,
+.push-switch.is-pressionado .ms-switch, .push-tipo__btn.is-pressionado .ms-switch{ border-color: var(--cor-texto-2); }
+
+/* =====================================================================
+   C77 · BLOCO «NOTIFICAÇÕES» (NP-01) — composição sobre .conta-sec
+   Ordem: título → apoio → interruptor-mestre (a MESMA linha role="switch" em
+   A–D; disabled só em D) → linha de estado → «O que você recebe» (C72 ×3)
+   → alerta de erro (B com prefs: null, PU-23) → outros aparelhos (C78)
+   → nota de privacidade. 1 coluna em 360 e 1280.
+   ===================================================================== */
+.push-bloco{ gap: var(--esp-3); }
+.push-apoio{ margin: 0; }
+.push-mestre{ display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0; }
+.push-este{
+  margin: 0; padding-inline: var(--esp-2);
+  font-size: var(--t-sm); color: var(--cor-texto-2); line-height: 1.45; overflow-wrap: anywhere;
+}
+.push-alerta{ min-width: 0; }
+.push-alerta .push-este{ padding-inline: 0; }
+
+/* C72 · grupo «O que você recebe» */
+.push-tipos{ display: flex; flex-direction: column; gap: var(--esp-3); min-width: 0; }
+.push-tipos__titulo{ margin: 0; font-size: var(--t-md); font-weight: var(--peso-forte); line-height: 1.3; color: var(--cor-texto); }
+.push-tipos__legenda{ margin: 0; padding-inline: var(--esp-2); font-size: var(--t-sm); color: var(--cor-texto-2); line-height: 1.45; }
+.push-tipo{ display: flex; flex-direction: column; gap: var(--esp-1); min-width: 0; }
+.push-tipo__desc{
+  margin: 0; padding-inline: var(--esp-2);
+  font-size: var(--t-sm); color: var(--cor-texto-2); line-height: 1.45; overflow-wrap: anywhere;
+}
+.push-tipos__nota{ margin: 0; padding-inline: var(--esp-2); font-size: var(--t-sm); color: var(--cor-texto-3); line-height: 1.45; overflow-wrap: anywhere; }
+
+/* C78 · linha «outros aparelhos» + [Desativar nos outros aparelhos] */
+.push-outros{ display: flex; flex-direction: column; align-items: flex-start; gap: var(--esp-2); min-width: 0; }
+.push-outros__texto{ margin: 0; }
+.push-outros__btn{ width: 100%; white-space: normal; }
+
+/* nota de rodapé do bloco (privacidade) */
+.push-nota{ margin: 0; overflow-wrap: anywhere; }
+
+/* C77 · região ÚNICA de feedback transitório do bloco (REV24-08): role="status"
+   aria-live="polite" aria-atomic="true", sempre no DOM; em repouso fica vazia (altura 0).
+   A linha de estado persistente (.push-este) NÃO é live — é o alvo do aria-describedby. */
+.push-feedback{
+  margin: 0; min-width: 0; font-size: var(--t-sm); font-weight: var(--peso-medio);
+  color: var(--cor-texto); line-height: 1.45; overflow-wrap: anywhere;
+}
+.push-feedback:not(:empty){
+  padding: var(--esp-2) var(--esp-3);
+  border-left: 3px solid var(--cor-sucesso); border-radius: var(--raio-xs); background: var(--cor-sucesso-fundo);
+}
+
+/* estados H (carregando) e I (erro/offline) */
+.push-carregando{ margin: 0; padding-inline: var(--esp-2); }
+.push-esqueleto{ display: flex; flex-direction: column; gap: var(--esp-2); padding-inline: var(--esp-2); }
+
+/* =====================================================================
+   C74 · PAINEL «COMO DESBLOQUEAR» — expande no lugar (sem modal)
+   Botão [Como desbloquear] com aria-expanded + aria-controls; painel
+   hidden quando recolhido; tom informativo (--cor-aviso na barra).
+   ===================================================================== */
+.push-desbloq__painel{
+  display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0;
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--cor-linha); border-left: 4px solid var(--cor-aviso);
+  border-radius: var(--raio-md); background: var(--cor-superficie-2); color: var(--cor-texto);
+}
+.push-desbloq__painel[hidden]{ display: none; }
+.push-desbloq__painel .ap-p{ overflow-wrap: anywhere; }
+.push-desbloq__acoes{ display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.push-desbloq__btn svg{ width: 18px; height: 18px; }
+.push-desbloq__btn .push-seta{ display: inline-flex; flex: none; }
+/* glifo do botão «Como desbloquear»: seta para baixo que vira cima quando expandido (sem animação) */
+.push-desbloq__btn .push-seta{ transition: none; }
+.push-desbloq__btn[aria-expanded="true"] .push-seta{ transform: rotate(180deg); }
+
+/* =====================================================================
+   C73 · BANNER DE PERMISSÃO CONTEXTUAL (NP-02) — no fluxo, nunca modal
+   Título (pergunta) + 1 frase + [Ativar avisos] (48) + [Agora não] (44).
+   360: botões empilham, largura do conteúdo. ≥768: lado a lado, à direita.
+   Tom: superfície elevada + barra âmbar (--cor-primaria). Sem ícone de erro.
+   ===================================================================== */
+.push-banner{
+  display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0;
+  padding: var(--esp-4);
+  border: 1px solid var(--cor-linha); border-left: 4px solid var(--cor-primaria);
+  border-radius: var(--raio-lg); background: var(--cor-superficie-2); color: var(--cor-texto);
+}
+.push-banner__corpo{ display: flex; flex-direction: column; gap: var(--esp-1); min-width: 0; }
+.push-banner__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo);
+  line-height: var(--lh-titulo); color: var(--cor-texto); overflow-wrap: anywhere;
+}
+.push-banner__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.push-banner__acoes{ display: flex; flex-direction: column; gap: var(--esp-2); margin-top: var(--esp-1); }
+.push-banner__acoes .ms-btn{ width: 100%; white-space: normal; }
+/* estado bloqueado inline (o banner vira o aviso + [Como desbloquear] + [Entendi]) */
+.push-banner--bloqueado{ border-left-color: var(--cor-aviso); }
+.push-banner--bloqueado .push-banner__titulo{ font-family: var(--fonte-ui); font-size: var(--t-md); }
+.push-banner--bloqueado .push-desbloq__painel{ background: var(--cor-superficie-1); }
+/* erro de rede abaixo do banner */
+.push-banner-erro{ margin: 0; }
+
+/* =====================================================================
+   C75 · FAIXA DE REATIVAÇÃO (NP-05) — sobre .ms-banner (.app-banners)
+   role="status" (não interrompe); [Reativar] 44 + [×] 44×44.
+   ===================================================================== */
+.app-banner.push-faixa{ align-items: center; }
+.push-faixa .ms-banner__corpo{ flex: 1 1 180px; min-width: 0; font-size: var(--t-md); font-weight: var(--peso-medio); overflow-wrap: anywhere; }
+.push-faixa .ms-banner__acoes{ display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2); margin-left: auto; }
+.push-faixa__reativar{ white-space: nowrap; }
+/* variante bloqueada (REV24-10): [Como desbloquear] + painel ocupam a linha inteira embaixo do corpo */
+.push-faixa--bloqueada .push-desbloq__btn{ white-space: nowrap; }
+.push-faixa--bloqueada .push-desbloq__painel{ flex: 1 1 100%; background: var(--cor-superficie-1); }
+.push-faixa__fechar svg{ width: 20px; height: 20px; color: var(--cor-texto-2); }
+
+/* =====================================================================
+   C76 · ESTADO INFORMATIVO DISCRETO (E / F / G) — sem tom de erro
+   Superfície + barra neutra (--cor-linha-forte). Nenhum ícone vermelho.
+   ===================================================================== */
+.push-info{
+  display: flex; flex-direction: column; gap: var(--esp-1); margin: 0; min-width: 0;
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--cor-linha); border-left: 4px solid var(--cor-linha-forte);
+  border-radius: var(--raio-md); background: var(--cor-superficie-2);
+  color: var(--cor-texto-2); font-size: var(--t-md); line-height: var(--lh-corpo); overflow-wrap: anywhere;
+}
+.push-info__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-md); font-weight: var(--peso-maximo);
+  line-height: var(--lh-titulo); color: var(--cor-texto); overflow-wrap: anywhere;
+}
+.push-info .ap-p{ color: var(--cor-texto-2); }
+
+/* =====================================================================
+   1280 (≥ 768 px): ações lado a lado; botões deixam de ser bloco
+   ===================================================================== */
+@media (min-width: 768px){
+  .push-outros__btn{ width: auto; }
+  .push-banner__acoes{ flex-direction: row; justify-content: flex-end; align-items: center; }
+  .push-banner__acoes .ms-btn{ width: auto; }
+}
+
+/* =====================================================================
+   prefers-reduced-motion: interruptor e abertura sem animação
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce){
+  .ms-switch, .ms-switch__polegar, .push-switch, .push-tipo__btn, .push-banner{ transition: none; }
+}
+
 </style>
 </head>
 <body data-view="ambos">
@@ -4969,6 +5201,7 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
             '<p class="ms-conta-sec__texto">Para trocar a sua senha, confirme a atual e escolha a nova.</p>' +
             '<a class="ms-btn ms-btn--48 ms-btn--secundario" href="/trocar-senha">Trocar senha</a>' +
           '</section>' +
+          pushBloco(p, 'b') +
           '<section class="ms-conta-sec" aria-labelledby="' + p + '-h-sair">' +
             '<h2 class="ms-conta-sec__titulo" id="' + p + '-h-sair">Sair</h2>' +
             '<p class="ms-conta-sec__texto">Você sai neste aparelho. O que estava guardado para ler offline é apagado.</p>' +
@@ -5176,6 +5409,253 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
       })
       .replace(/\shref="#([^"]+)"/g, function(_, id){ return ' href="#' + pref(id) + '"'; });
   }
+
+  /* ================= PU3 · PUSH — NP-01 (bloco), NP-02 (banner) e NP-05 (faixa) ================= */
+
+  function pushBloco(p, variante){
+    var id = p + '-notif';
+    var apoio = '<p class="ap-p push-apoio">Avisamos neste aparelho quando for sua vez no combate, quando o mestre marcar sessão e quando alguém aceitar o seu convite.</p>';
+    var nota = '<p class="ap-note push-nota">Os avisos usam o serviço de notificações do seu navegador. Você pode desligar a qualquer momento — sem afetar a sua conta nem a mesa. Detalhes na <a class="ms-btn-link ms-btn-link--sm" href="/privacidade">Política de Privacidade</a></p>';
+    var tip = function (k, rot, desc, on, dis, aberto){
+      return '<div class="push-tipo">' +
+        '<button type="button" class="push-tipo__btn" role="switch" aria-checked="' + (on ? 'true' : 'false') + '"' +
+          (dis ? ' disabled' : '') + ' aria-describedby="' + id + '-d-' + k + '">' +
+          '<span class="push-tipo__rotulo">' + rot + '</span>' +
+          '<span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>' +
+        '<p class="push-tipo__desc" id="' + id + '-d-' + k + '">' + desc + '</p></div>';
+    };
+    var card = '<section class="ms-conta-sec push-bloco" id="' + id + '" aria-labelledby="' + id + '-t" data-variante="' + variante.toUpperCase() + '">' +
+      '<h2 class="ms-conta-sec__titulo" id="' + id + '-t">Notificações</h2>';
+    if (variante === 'e' || variante === 'f' || variante === 'g') {
+      var texto = variante === 'e'
+        ? '<p class="ap-p">Este navegador não recebe notificações do Mestral. Tente no Chrome, Edge, Firefox ou Safari atualizados.</p>'
+        : variante === 'f'
+          ? '<p class="push-info__titulo">No iPhone e iPad, é preciso instalar o app</p><p class="ap-p">No Safari, toque em Compartilhar → «Adicionar à Tela de Início».</p><p class="ap-p">Depois de instalar, abra o Mestral pelo ícone e ative aqui.</p>'
+          : '<p class="ap-p">As notificações estão indisponíveis no momento.</p>';
+      return card + '<div class="push-info">' + texto + '</div></section>';
+    }
+    if (variante === 'h') {
+      return card + '<p class="push-carregando">Carregando notificações</p><div class="push-esqueleto" role="status" aria-busy="true" aria-label="Carregando notificações"><span class="ms-esqueleto ms-esqueleto--texto"></span><span class="ms-esqueleto ms-esqueleto--campo"></span><span class="ms-esqueleto ms-esqueleto--texto"></span></div></section>';
+    }
+    if (variante === 'i') {
+      return card + '<div class="ms-alerta ms-alerta--auth push-alerta" role="alert">' + aIc('alerta', '') +
+        '<div class="ms-alerta__corpo"><p class="ms-alerta__titulo">Não consegui abrir suas notificações</p><p class="ms-alerta__texto ms-alerta__texto--unico">Tente de novo em instantes.</p>' +
+        '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48">Tentar de novo</button></div></div></div></section>';
+    }
+    // A (desligado) · B (ativo) · C (liberado, sem assinatura) · D (bloqueado) · Bnull (B com prefs null / PUT falhou)
+    var ativo = (variante === 'b');
+    var liberado = (variante === 'c');
+    var bloqueado = (variante === 'd');
+    var bnull = (variante === 'bnull');
+    var estado = ativo ? 'Avisos ativos neste aparelho.'
+      : liberado ? 'Os avisos já estão liberados neste navegador. Ligue para voltar a receber.'
+      : 'Avisos desligados neste aparelho.';
+    var tiposDesab = bloqueado || variante === 'a' || liberado || bnull;
+    var h = card + apoio;
+    if (bloqueado) {
+      h += '<div class="push-mestre"><button type="button" class="push-switch" role="switch" aria-checked="false" disabled>' +
+        '<span class="push-switch__rotulo">Receber notificações neste aparelho</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button></div>' +
+        '<div class="ms-alerta ms-alerta--aviso ms-alerta--auth ms-alerta--status push-alerta" role="alert" aria-atomic="true">' + aIc('alerta', '') +
+        '<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico push-este">Os avisos estão bloqueados neste navegador.</p>' +
+        '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-desbloq__btn" id="' + id + '-db" aria-expanded="true" aria-controls="' + id + '-dp">Como desbloquear<span class="push-seta" aria-hidden="true">' + aIc('seta-baixo', '') + '</span></button></div>' +
+        '</div></div>' +
+        '<div class="push-desbloq__painel" id="' + id + '-dp" role="region" aria-labelledby="' + id + '-db">' +
+        '<p class="ap-p">Bloqueados: clique no cadeado ao lado do endereço e mude «Notificações» para «Permitir». Depois recarregue a página.</p>' +
+        '<div class="push-desbloq__acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48">Já desbloqueei, verificar</button></div></div>';
+    } else {
+      h += '<div class="push-mestre"><button type="button" class="push-switch" role="switch" aria-checked="' + (ativo ? 'true' : 'false') + '" aria-describedby="' + id + '-estado">' +
+        '<span class="push-switch__rotulo">Receber notificações neste aparelho</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button>' +
+        '<p class="push-este" id="' + id + '-estado">' + estado + '</p></div>';
+    }
+    h += '<div class="push-tipos" role="group" aria-labelledby="' + id + '-tipos" aria-describedby="' + id + '-legenda">' +
+      '<h3 class="push-tipos__titulo" id="' + id + '-tipos">O que você recebe</h3>' +
+      '<p class="push-tipos__legenda" id="' + id + '-legenda">Vale para todos os aparelhos.</p>' +
+      tip('conv', 'Convites aceitos', 'Quando alguém que você convidou entra na mesa.', ativo, tiposDesab) +
+      tip('vez', 'É sua vez', 'Quando o turno do combate chega ao seu personagem.', ativo, tiposDesab) +
+      tip('ses', 'Sessão marcada ou alterada', 'Quando o mestre marca ou muda uma sessão da mesa.', false, tiposDesab) +
+      (tiposDesab && !bloqueado && !bnull ? '<p class="push-tipos__nota">Ative as notificações em um aparelho para escolher.</p>' : '') +
+      '</div>';
+    if (bloqueado) h += '<p class="push-feedback" id="' + id + '-fb" role="status" aria-live="polite" aria-atomic="true"></p>';
+    else if (ativo && !bnull) h += '<p class="push-feedback" id="' + id + '-fb" role="status" aria-live="polite" aria-atomic="true">Avisos ativados neste aparelho.</p>';
+    else if (ativo && bnull) {
+      h += '<p class="push-feedback" id="' + id + '-fb" role="status" aria-live="polite" aria-atomic="true"></p>';
+      h += '<div class="ms-alerta ms-alerta--auth push-alerta" role="alert">' + aIc('alerta', '') +
+        '<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">Os avisos foram ativados, mas não consegui salvar o que você quer receber. Tente de novo.</p>' +
+        '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48">Tentar de novo</button></div></div></div>';
+    } else h += '<p class="push-feedback" id="' + id + '-fb" role="status" aria-live="polite" aria-atomic="true"></p>';
+    if (ativo) {
+      h += '<div class="push-outros"><p class="ap-p push-outros__texto">Você também recebe avisos em 1 outro aparelho.</p>' +
+        '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-outros__btn" aria-label="Desativar nos outros aparelhos">Desativar nos outros aparelhos</button></div>';
+    } else if (liberado) {
+      h += '<div class="push-outros"><p class="ap-p push-outros__texto">Você recebe avisos em 1 aparelho.</p>' +
+        '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-outros__btn" aria-label="Desativar em todos os aparelhos">Desativar em todos os aparelhos</button></div>';
+    }
+    h += nota + '</section>';
+    return h;
+  }
+
+  function pushBlocoRecorte(p, variante, nota){
+    return cmAmpla({ tela: 'NP-01',
+      corpo: '<div class="ms-conta__cabeca"><p class="ms-auth__kicker">Sua conta · recorte do bloco «Notificações» (entre «Senha» e «Sair»)</p>' +
+        '<h1 class="ms-auth__titulo" tabindex="-1">Notificações</h1></div>' +
+        '<p class="ms-nota ms-conta__valor-nota">' + String(nota).replace(/<a [^>]*>|<\/a>/g, '') + '</p>' + pushBloco(p, variante) });
+  }
+
+  function pushBannerHTML(p, pm, bloqueado, erro){
+    if (bloqueado) {
+      return '<div class="ms-pagina-wrap" data-tela="NP-02" style="max-width:720px;margin:0 auto;padding:16px">' +
+        '<p class="ap-kicker">Combate · banner contextual (NP-02)</p><h1 class="ap-h1" tabindex="-1">Avisar quando for sua vez?</h1>' +
+        '<div class="push-banner push-banner--bloqueado" role="alert" aria-labelledby="' + p + '-t">' +
+          '<div class="push-banner__corpo"><p class="push-banner__titulo" id="' + p + '-t">Os avisos estão bloqueados neste navegador.</p></div>' +
+          '<div class="push-banner__acoes">' +
+            '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-desbloq__btn" id="' + p + '-db" aria-expanded="false" aria-controls="' + p + '-dp">Como desbloquear<span class="push-seta" aria-hidden="true">' + aIc('seta-baixo', '') + '</span></button>' +
+            '<button type="button" class="ms-btn ms-btn--terciario">Entendi</button>' +
+          '</div>' +
+          '<div class="push-desbloq__painel" id="' + p + '-dp" role="region" aria-labelledby="' + p + '-db" hidden><p class="ap-p">Bloqueados: clique no cadeado ao lado do endereço e mude «Notificações» para «Permitir». Depois recarregue a página.</p><div class="push-desbloq__acoes"><button type="button" class="ms-btn ms-btn--terciario">Entendi</button></div></div>' +
+        '</div></div>';
+    }
+    var titulo = pm === 'PM-1' ? 'Avisar quando aceitarem o convite?'
+      : pm === 'PM-3' ? 'Avisar quando marcarem sessão?'
+      : 'Avisar quando for sua vez?';
+    var texto = pm === 'PM-1' ? 'Mandamos um aviso neste aparelho quando alguém que você convidou entrar na mesa. Dá para desligar depois em Sua conta.'
+      : pm === 'PM-3' ? 'Mandamos um aviso quando o mestre marcar ou mudar uma sessão da mesa. Dá para desligar depois em Sua conta.'
+      : 'Se você sair da mesa, mandamos um aviso quando o turno chegar ao seu personagem. Dá para desligar depois em Sua conta.';
+    return '<div class="ms-pagina-wrap" data-tela="NP-02" style="max-width:720px;margin:0 auto;padding:16px">' +
+      '<p class="ap-kicker">Combate · banner contextual (NP-02)</p><h1 class="ap-h1" tabindex="-1">Combate</h1>' +
+      '<section class="push-banner" role="region" aria-labelledby="' + p + '-t" data-pm="' + pm + '">' +
+        '<div class="push-banner__corpo"><h2 class="push-banner__titulo" id="' + p + '-t">' + titulo + '</h2><p class="push-banner__texto">' + texto + '</p></div>' +
+        '<div class="push-banner__acoes">' +
+          '<button type="button" class="ms-btn ms-btn--primario ms-btn--48 push-banner__primario" aria-label="Ativar avisos neste aparelho">Ativar avisos</button>' +
+          '<button type="button" class="ms-btn ms-btn--terciario push-banner__secundario" aria-label="Agora, não — não perguntar de novo neste aparelho">Agora não</button>' +
+        '</div>' +
+      '</section>' +
+      (erro ? '<div class="ms-alerta ms-alerta--auth ms-alerta--status push-alerta push-banner-erro" role="alert" aria-atomic="true">' + aIc('alerta', '') + '<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">Não consegui ativar os avisos agora. Nada mudou. Tente de novo.</p></div></div>' : '') +
+      '<div class="ms-lista" style="margin-top:16px"><p class="ms-nota">Ordem do combate · 1 Lira (sua vez) · 2 Orc batedor · 3 Kaio, o andarilho</p></div>' +
+      '</div>';
+  }
+
+  function pushFaixaHTML(p, bloqueada){
+    return '<div class="ms-pagina-wrap" data-tela="NP-05" style="max-width:820px;margin:0 auto;padding:0 0 16px">' +
+      '<div class="app-banners" style="padding:12px 16px 0">' +
+        '<div class="app-banner ms-banner ms-banner--aviso push-faixa' + (bloqueada ? ' push-faixa--bloqueada' : '') + '" role="status" data-banner="' + (bloqueada ? 'push-bloqueado' : 'push-reativar') + '">' +
+          aIc('alerta', '') +
+          '<div class="ms-banner__corpo">' + (bloqueada ? 'Os avisos estão bloqueados neste navegador.' : 'Este aparelho parou de receber avisos.') + '</div>' +
+          '<div class="ms-banner__acoes">' +
+            (bloqueada
+              ? '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-desbloq__btn" id="' + p + '-db" aria-expanded="false" aria-controls="' + p + '-dp">Como desbloquear<span class="push-seta" aria-hidden="true">' + aIc('seta-baixo', '') + '</span></button>'
+              : '<button type="button" class="ms-btn ms-btn--secundario push-faixa__reativar" aria-label="Reativar avisos neste aparelho">Reativar</button>') +
+            '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario push-faixa__fechar" aria-label="Fechar aviso">' + aIc('x', '') + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="padding:12px 16px"><p class="ap-kicker">Mesa · faixa de banners do shell (NP-05)</p><h1 class="ap-h1" tabindex="-1">Mesa ao vivo</h1>' +
+        '<p class="ap-p">A faixa fica em <code>.app-banners</code>, depois das faixas existentes (offline/WS/limite) e antes de «nova versão». Moratória: <code>role="status"</code> — nunca <code>alert</code>. Não aparece para quem nunca ativou nem em <code>/conta</code>.</p>' +
+        '<p class="ms-nota">Variante bloqueada: <code>ativou=\'1\'</code> + permissão negada → [Como desbloquear] no lugar de [Reativar].</p></div>' +
+      '</div>';
+  }
+
+  /* ---------- NP-01 · Sua conta → Notificações (recortes do bloco em /conta) ---------- */
+  SCREENS.push({
+    id: 'np01a', n: 'NP-01', g: 'Push · notificações', nome: 'Sua conta → Notificações — desligado (estado A, permissão default)',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
+    cinco: ['Notificações (recorte de /conta, entre «Senha» e «Sair»)', 'A — interruptor desligado, tipos desabilitados, linha «Avisos desligados neste aparelho.»', 'Ligar «Receber notificações neste aparelho» (único controle)'],
+    why: 'Estado <b>A</b> (NP-01): permissão <code>default</code>, <code>configurado:true</code>, sem assinatura. O interruptor-mestre é o <b>único</b> controle de ativação (sem botão extra), a linha de estado persistente (não-live) diz «Avisos desligados neste aparelho.», os 3 tipos ficam <b>desabilitados</b> (<code>aria-checked="false"</code>, polegar à esquerda) e a nota aparece. A região <code>role="status"</code> de feedback está vazia e montada. Recorte do bloco dentro de <a href="#t-cm01">CM-01</a> — não há segundo corpo de <code>/conta</code>.',
+    body: function(){ return pushBlocoRecorte('np01a', 'a', 'Recorte do bloco «Notificações» dentro de CM-01 (o resto da página de /conta é o desenho de CM-01).'); }
+  });
+  SCREENS.push({
+    id: 'np01ac', n: 'NP-01C', g: 'Push · notificações · claro', nome: 'Sua conta → Notificações — desligado (estado A), tema claro',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'claro',
+    cinco: ['Notificações (recorte de /conta) — tema claro', 'A — desligado, tipos desabilitados com polegar apagado', 'Ligar «Receber notificações neste aparelho»'],
+    why: 'O mesmo estado <b>A</b> no <b>tema claro</b> («papel ao sol»): os 10 tokens <code>--push-*</code> são px ou apelidos de tokens do DS e trocam sozinhos — o trilho desligado mantém o 3:1 da borda (4,07 no claro) e o polegar apagado fica isento. Nenhum componente duplicado.',
+    body: function(){ return pushBlocoRecorte('np01ac', 'a', 'Recorte do bloco «Notificações» dentro de CM-01 no tema claro.'); }
+  });
+  SCREENS.push({
+    id: 'np01b', n: 'NP-01B', g: 'Push · notificações', nome: 'Sua conta → Notificações — ativo (estado B) com outros aparelhos e feedback',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
+    cinco: ['Notificações (recorte de /conta)', 'B — ativo neste aparelho, 2 tipos ligados, feedback «Avisos ativados neste aparelho.»', 'Tipos (3 switches) · [Desativar nos outros aparelhos]'],
+    why: 'Estado <b>B</b>: interruptor-mestre <code>aria-checked="true"</code>, linha «Avisos ativos neste aparelho.», tipos habilitados com <code>aria-checked</code> = prefs, região <code>role="status"</code> com o feedback de sucesso (esvazia em ~8 s) e a linha <b>C78</b> «Você também recebe avisos em 1 outro aparelho.» + [Desativar nos outros aparelhos]. O feedback nunca é anunciado pela linha persistente: são dois nós, uma live só.',
+    body: function(){ return pushBlocoRecorte('np01b', 'b', 'Recorte do bloco «Notificações» dentro de CM-01 — estado B (ativo neste aparelho).'); }
+  });
+  SCREENS.push({
+    id: 'np01bc', n: 'NP-01BC', g: 'Push · notificações · claro', nome: 'Sua conta → Notificações — ativo (estado B), tema claro',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'claro',
+    cinco: ['Notificações (recorte de /conta) — tema claro', 'B — ativo, tipos ligados em âmbar fundo, feedback sucesso', 'Tipos · [Desativar nos outros aparelhos]'],
+    why: 'O estado <b>B</b> no <b>tema claro</b>: trilho ligado usa o âmbar fundo <code>#82540a</code> (5,11:1 no fundo) e o polegar claro 6,41:1; o feedback usa <code>--cor-sucesso</code> sobre <code>--cor-sucesso-fundo</code>. Mesmis tokens, mesma geometria.',
+    body: function(){ return pushBlocoRecorte('np01bc', 'b', 'Recorte do bloco «Notificações» dentro de CM-01 no tema claro — estado B.'); }
+  });
+  SCREENS.push({
+    id: 'np01d', n: 'NP-01D', g: 'Push · notificações', nome: 'Sua conta → Notificações — negado (estado D): aviso + «Como desbloquear» expandido',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
+    cinco: ['Notificações (recorte de /conta)', 'D — permissão negada: interruptor desabilitado, alerta «Os avisos estão bloqueados neste navegador.»', '[Como desbloquear] (aria-expanded) · [Já desbloqueei, verificar]'],
+    why: 'Estado <b>D</b> (NP-01): com <code>Notification.permission===\'denied\'</code> o interruptor fica <code>disabled</code> (<code>aria-checked="false"</code>) e o bloco mostra o aviso <code>role="alert"</code> com [Como desbloquear] — que expande no lugar (C74, painel com a instrução do navegador detectado + [Já desbloqueei, verificar]) — sem nenhum botão de pedir permissão. Os tipos ficam desabilitados.',
+    body: function(){ return pushBlocoRecorte('np01d', 'd', 'Recorte do bloco «Notificações» dentro de CM-01 — estado D (permissão negada).'); }
+  });
+  SCREENS.push({
+    id: 'np01dc', n: 'NP-01DC', g: 'Push · notificações · claro', nome: 'Sua conta → Notificações — negado (estado D), tema claro',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'claro',
+    cinco: ['Notificações (recorte de /conta) — tema claro', 'D — bloqueado; alerta âmbar + painel «Como desbloquear» expandido', '[Como desbloquear] · [Já desbloqueei, verificar]'],
+    why: 'O estado <b>D</b> no <b>tema claro</b>: o aviso mantém <code>--cor-aviso</code> e <code>--cor-aviso-fundo</code> próprios do claro (9,61 → 6,10 no título), e o painel do C74 usa <code>--cor-superficie-1</code> sobre <code>--cor-superficie-2</code>.',
+    body: function(){ return pushBlocoRecorte('np01dc', 'd', 'Recorte do bloco «Notificações» dentro de CM-01 no tema claro — estado D.'); }
+  });
+  SCREENS.push({
+    id: 'np01e', n: 'NP-01E', g: 'Push · notificações', nome: 'Sua conta → Notificações — sem suporte (E), iOS sem app (F) e indisponível (G)',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'escuro',
+    cinco: ['Notificações — estados informativos', 'E sem suporte · F iOS sem app · G indisponível — sem tom de erro, sem controle', 'nada a acionar (estado final)'],
+    why: 'Os três estados sem nada a ligar: <b>E</b> (sem <code>PushManager</code>/<code>serviceWorker</code>) «Este navegador não recebe notificações do Mestral. Tente no Chrome, Edge, Firefox ou Safari atualizados.»; <b>F</b> (iPhone/iPad fora do modo app) «No iPhone e iPad, é preciso instalar o app» + instrução + «Depois de instalar, abra o Mestral pelo ícone e ative aqui.»; <b>G</b> (<code>configurado:false</code>) «As notificações estão indisponíveis no momento.». Barra neutra <code>--cor-linha-forte</code>, nenhum ícone vermelho, nenhum papel ARIA de alerta.',
+    body: function(){
+      return cmAmpla({ tela: 'NP-01', corpo:
+        '<div class="ms-conta__cabeca"><p class="ms-auth__kicker">Sua conta · recorte do bloco «Notificações»</p><h1 class="ms-auth__titulo" tabindex="-1">Notificações</h1></div>' +
+        pushBloco('np01e', 'e') + pushBloco('np01f', 'f') + pushBloco('np01g', 'g') });
+    }
+  });
+  SCREENS.push({
+    id: 'np01ec', n: 'NP-01EC', g: 'Push · notificações · claro', nome: 'Sua conta → Notificações — sem suporte (E) e indisponível (G), tema claro',
+    role: 'public', tab: null, plain: true, auth: true, land: true, tema: 'claro',
+    cinco: ['Notificações — estados informativos no tema claro', 'E sem suporte · G indisponível', 'nada a acionar'],
+    why: 'Os estados <b>E</b> e <b>G</b> no <b>tema claro</b>: a superfície <code>--cor-superficie-2</code> e a barra neutra <code>--cor-linha-forte</code> (4,07 no claro) são os mesmos tokens; o texto <code>--cor-texto-2</code> fica em 9,77:1 sobre o cartão.',
+    body: function(){
+      return cmAmpla({ tela: 'NP-01', corpo:
+        '<div class="ms-conta__cabeca"><p class="ms-auth__kicker">Sua conta · recorte do bloco «Notificações» (claro)</p><h1 class="ms-auth__titulo" tabindex="-1">Notificações</h1></div>' +
+        pushBloco('np01ec', 'e') + pushBloco('np01gc', 'g') });
+    }
+  });
+
+  /* ---------- NP-02 · banner contextual ---------- */
+  SCREENS.push({
+    id: 'np02', n: 'NP-02', g: 'Push · banner contextual', nome: 'Combate — banner contextual PM-2 «Avisar quando for sua vez?» (bloqueado e erro)',
+    role: 'player', tab: 'combate', plain: true, tema: 'escuro',
+    cinco: ['«Avisar quando for sua vez?» (banner no fluxo)', 'PM-2 · 2 botões: [Ativar avisos] 48 e [Agora não] · uma vez por aparelho', '[Ativar avisos] (primário 48) · [Agora não] (terciário)'],
+    why: 'Banner de permissão contextual (NP-02) no momento de valor: <code>role="region"</code> + <code>aria-labelledby</code>, <b>dois</b> botões, sem <code>dialog</code> nem <code>aria-modal</code>, sem <code>aria-live</code> e sem mover o foco. Aqui o PM-2 (combate ativo com personagem do jogador na luta) em 360/1280; abaixo, o estado <b>bloqueado inline</b> (negou no prompt → <code>role="alert"</code> + [Como desbloquear] + [Entendi]) e o <b>erro</b> de rede com [Tentar de novo].',
+    body: function(){
+      return '<div style="display:flex;flex-direction:column;gap:0">' + pushBannerHTML('np02a', 'PM-2', false, false) +
+        '<div style="max-width:720px;margin:0 auto;padding:0 16px 8px"><p class="ap-p"><b>Bloqueado inline</b> (negou no prompt) e <b>erro</b>:</p></div>' +
+        pushBannerHTML('np02b', 'PM-2', true, false) + pushBannerHTML('np02c', 'PM-2', false, true) + '</div>';
+    }
+  });
+  SCREENS.push({
+    id: 'np02c', n: 'NP-02C', g: 'Push · banner contextual · claro', nome: 'Combate — banner contextual PM-2, tema claro',
+    role: 'player', tab: 'combate', plain: true, tema: 'claro',
+    cinco: ['«Avisar quando for sua vez?» — tema claro', 'PM-2 · [Ativar avisos] · [Agora não]', '[Ativar avisos] (primário 48)'],
+    why: 'O banner no <b>tema claro</b>: superfície <code>--cor-superficie-2</code> e barra esquerda <code>--cor-primaria</code> (6,36 no claro); [Ativar avisos] usa o âmbar fundo (6,41) e [Agora não] fica em <code>--cor-texto-2</code> sobre S2 (10,37).',
+    body: function(){ return pushBannerHTML('np02cl', 'PM-2', false, false); }
+  });
+
+  /* ---------- NP-05 · faixa de reativação ---------- */
+  SCREENS.push({
+    id: 'np05', n: 'NP-05', g: 'Push · faixa de reativação', nome: 'Mesa — faixa «Este aparelho parou de receber avisos.» (reativar e bloqueada)',
+    role: 'player', tab: 'mesa', plain: true, tema: 'escuro',
+    cinco: ['Faixa «Este aparelho parou de receber avisos.» (role=status)', 'reativar [Reativar] + [×] · bloqueada [Como desbloquear] + [×]', '[Reativar] (44+) · [×] (44×44)'],
+    why: 'NP-05 em <code>.app-banners</code>, <b>depois</b> das faixas existentes e antes de «nova versão»: <code>role="status"</code> (nunca <code>alert</code>) «Este aparelho parou de receber avisos.» + [Reativar] (aria «Reativar avisos neste aparelho») + [×] (aria «Fechar aviso», dispensa só na sessão) — só para quem já ativou (<code>ativou===\'1\'</code>) e a re-sincronização falhou. Abaixo, a variante <b>bloqueada</b> (<code>ativou=\'1\'</code> + permissão negada): «Os avisos estão bloqueados neste navegador.» + [Como desbloquear] (C74), sem [Reativar].',
+    body: function(){ return '<div>' + pushFaixaHTML('np05a', false) + pushFaixaHTML('np05b', true) + '</div>'; }
+  });
+  SCREENS.push({
+    id: 'np05c', n: 'NP-05C', g: 'Push · faixa de reativação · claro', nome: 'Mesa — faixa «Este aparelho parou de receber avisos.», tema claro',
+    role: 'player', tab: 'mesa', plain: true, tema: 'claro',
+    cinco: ['Faixa de reativação — tema claro', 'reativar [Reativar] + [×]', '[Reativar] · [×]'],
+    why: 'A faixa NP-05 no <b>tema claro</b>: o <code>.ms-banner--aviso</code> usa os tokens do claro (<code>--cor-aviso</code> / <code>--cor-aviso-fundo</code>, 6,10 no título) e o botão secundário 16,15:1; nenhum token novo.',
+    body: function(){ return pushFaixaHTML('np05cl', false); }
+  });
+
   function quadroHTML(s, vp){
     var tema = s.tema;
     var corpo = scopeIds(appFrame(s, vp, s.body(vp)), 'q-' + s.id + '-' + vp + '-');

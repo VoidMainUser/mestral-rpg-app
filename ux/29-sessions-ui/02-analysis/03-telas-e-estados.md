@@ -8,25 +8,25 @@
 
 | Arquivo (`telas\`) | ID SES1 | Variante | O que muda no bloco | Prints (360/1280 × escuro/claro) |
 |---|---|---|---|---|
-| `ss-01-a.html` | SS-01 A | carregando | C86: esqueleto de 2 linhas + texto; **sem** botão; região viva presente e vazia | 4 |
-| `ss-01-b.html` | SS-01 B | lista (2 outros) | 3 linhas (atual + 2) e «Sair dos outros aparelhos (2)» | 4 |
-| `ss-01-b-1-outro.html` | SS-01 B | lista (1 outro) | 2 linhas e «Sair dos outros aparelhos» **sem** contagem | 4 |
-| `ss-01-c.html` | SS-01 C | só este aparelho | 1 linha + «Você só está conectado neste aparelho.» no lugar do botão; TX-03 continua | 4 |
-| `ss-01-d-offline.html` | SS-01 D | erro de carga (rede) | C87 inline: «Sem conexão» / «Ver os aparelhos conectados precisa de conexão. Nada mudou.» + [Tentar de novo] | 4 |
-| `ss-01-d-5xx.html` | SS-01 D | erro de carga (5xx) | C87 inline: «Não consegui ver seus aparelhos» / «Nada mudou. Tente de novo em instantes.» + [Tentar de novo] | 4 |
+| `ss-01-a.html` | SS-01 A | carregando | C86: esqueleto de 2 linhas + texto; **sem** botão; `.ses-notas` (TX-03 e TX-03c) sob o esqueleto; região viva presente e vazia | 4 |
+| `ss-01-b.html` | SS-01 B | lista (2 outros) | 3 linhas (atual + 2) e «Sair dos outros aparelhos (2)»; notas TX-03 e TX-03c | 4 |
+| `ss-01-b-1-outro.html` | SS-01 B | lista (1 outro) | 2 linhas e «Sair dos outros aparelhos» **sem** contagem; notas TX-03 e TX-03c | 4 |
+| `ss-01-c.html` | SS-01 C | só este aparelho | 1 linha + «Você só está conectado neste aparelho.» no lugar do botão; TX-03 e TX-03c continuam | 4 |
+| `ss-01-d-offline.html` | SS-01 D | erro de carga (rede) | C87 inline: «Sem conexão» / «Ver os aparelhos conectados precisa de conexão. Nada mudou.» + [Tentar de novo]; notas TX-03 e TX-03c | 4 |
+| `ss-01-d-5xx.html` | SS-01 D | erro de carga (5xx) | C87 inline: «Não consegui ver seus aparelhos» / «Nada mudou. Tente de novo em instantes.» + [Tentar de novo]; notas TX-03 e TX-03c | 4 |
 | `ss-01-e-linha-saindo.html` | SS-01 E | revogando 1 linha | botão da linha = «Saindo…» `aria-disabled="true" aria-busy="true"`; em massa continua habilitado | 4 |
 | `ss-01-e-linha-removida.html` | SS-01 E | resultado | linha de «Chrome · Windows» removida (1 outro restante) + anúncio na região viva | 4 |
 | `ss-01-f-429.html` | SS-01 F | 429 | botão em massa `aria-disabled` («Sair dos outros aparelhos», sem contagem) + C88 «Muitas tentativas. Aguarde 27 s e tente de novo.» | 4 |
 | `ss-01-h-ja-nao-estava.html` | SS-01 H | lista desatualizada | linha removida + anúncio «Esse aparelho já não estava conectado. A lista foi atualizada.» | 4 |
 | `ss-01-i-longos.html` | SS-01 I | borda | 6 aparelhos (5 outros): atual = «Samsung Internet · Android» + selo; «Aparelho desconhecido»; rótulo repetido «Chrome · Android»; botão «(5)» | 4 + 4 `-rodape` |
-| `ss-02-a-1-outro.html` | SS-02 A | confirmação (1 outro) | grupo C85 com TX-12a, [Cancelar] `autofocus`, [Sair do aparelho] | 4 |
-| `ss-02-b-2-outros.html` | SS-02 B | confirmação (2+) | TX-12b + TX-13; [Cancelar] · [Sair dos outros aparelhos (2)] | 4 + 4 `-rodape` |
-| `ss-02-c-ocupado.html` | SS-02 C | confirmando | confirmar = «Saindo…» `aria-disabled aria-busy`; [Cancelar] `aria-disabled` | 4 + 4 `-rodape` |
+| `ss-02-a-1-outro.html` | SS-02 A | confirmação (1 outro) | grupo C85 com TX-12a, [Cancelar] `autofocus`, [Sair do aparelho] + notas TX-03 e TX-03c abaixo do grupo | 4 |
+| `ss-02-b-2-outros.html` | SS-02 B | confirmação (2+) | TX-12b + TX-13; [Cancelar] · [Sair dos outros aparelhos (2)] + notas TX-03 e TX-03c | 4 + 2 `-rodape` (360) |
+| `ss-02-c-ocupado.html` | SS-02 C | confirmando | confirmar = «Saindo…» `aria-disabled`+`aria-busy`; [Cancelar] `aria-disabled` | 4 + 2 `-rodape` (360) |
 | `ss-02-d-offline.html` | SS-02 D | erro inline (rede) | alerta TX-17 **acima** do grupo; grupo continua aberto | 4 + 4 `-rodape` |
 | `ss-02-d-5xx.html` | SS-02 D | erro inline (5xx) | alerta TX-16 acima do grupo; grupo continua aberto | 4 + 4 `-rodape` |
 
-- **Total:** 16 amostras × 2 viewports × 2 temas = **64 quadros** + **16 `-rodape`** (blocos mais altos que a viewport: `ss-01-i-longos`, `ss-02-a…d` — 2º print com o fim do bloco) + **2** da folha de estados = **82 prints** `[V]`.
-- **Folha de estados:** `telas\_estados.html` (1100 px, 2 temas) → `estados-ses2-1100--escuro.png` / `--claro.png`: C81 (atual · outro · saindo · rótulo longo · desconhecido), C82, C83 (normal · hover · pressionado · foco · ocupado), C84 (1 · 2+ · vazio · 429), C85 (A/B/C), C86, C87 (offline/5xx), C88.
+- **Total:** 16 amostras × 2 viewports × 2 temas = **64 quadros** + **16 `-rodape`** (blocos mais altos que a viewport: `ss-01-i-longos` 4 · `ss-02-b-2-outros` 2 · `ss-02-c-ocupado` 2 · `ss-02-d-offline` 4 · `ss-02-d-5xx` 4 — em 360 e/ou 1280; 2º print com o fim do bloco) + **2** da folha de estados = **82 prints** `[V]`.
+- **Folha de estados:** `telas\_estados.html` (1100 px, 2 temas) → `estados-ses2-1100--escuro.png` / `--claro.png`: C81 (atual · outro · saindo · «há 4 h» · rótulo longo · desconhecido), C82, C83 (normal · hover · pressionado · foco · ocupado), C84 (1 · 2+ · vazio · 429), C85 (A/B/C), C86, C87 (offline/5xx), C88.
 - **SS-03** (aparelho derrubado → `/entrar?motivo=sessao&voltar=%2Fconta`): **reuso** de CM-05 (M1, `ux\22-conta-membros-ui\telas\entrar-sessao.html`). Não é peça nova; `voltar=%2Fconta` já é o destino do fluxo global (SES5).
 
 ## 2 · Matriz de estados (o que cada variante usa)
@@ -44,6 +44,8 @@
 | SS-02 A–D | ✓ | ✓ | atual + outros | — (gatilho some) | ✓ | — | D: ✓ | vazia |
 | G/401 | (fluxo global de M1 → SS-03) | | | | | | | |
 
+> **Notas do rodapé (C84, `.ses-notas`):** TX-03 e **TX-03c** («O último uso é atualizado a cada 5 minutos.») aparecem em **todos** os estados do bloco — inclusive A (sob o esqueleto), D (sob o alerta) e SS-02 A–D (sob o grupo) — porque SES-46 (P0) pede que o bloco mostre sempre a TX-03c (o «Último uso» tem histerese de 5 min). Por isso a coluna C83/C84 das linhas A e D é «—» (sem botão), mas o bloco nunca fecha sem `.ses-notas`.
+
 ## 3 · Copy — literais usados (de `ux\28\03`, sem reescrever) `[V]`
 
 | Onde | Literal |
@@ -51,11 +53,12 @@
 | `h2` (TX-01) | «Onde você está conectado» |
 | Apoio (TX-02) | «Estes são os aparelhos que entram na sua conta agora. Se você não reconhece um deles, saia dele e troque a sua senha.» |
 | Selo (C82) | «Este aparelho» + `ms-sr` « (onde você está agora)» |
-| Metadados | «Último uso agora mesmo · Entrou hoje» · «Último uso há 12 min · Entrou em 29/12/2026» · «Último uso ontem, 21:04 · Entrou em 28/12/2026» · «Último uso 30/12/2026, 08:15 · Entrou em 20/12/2026» · «Último uso 27/12/2026, 09:30 · Entrou em 18/12/2026» · «Último uso 29/12/2026, 14:10 · Entrou em 27/12/2026» · «Último uso 29/12/2026, 19:20 · Entrou em 19/12/2026» |
+| Metadados | «Último uso agora mesmo · Entrou hoje» · «Último uso há 12 min · Entrou em 29/12/2026» · «Último uso ontem, 21:04 · Entrou em 28/12/2026» · «Último uso 30/12/2026, 08:15 · Entrou em 20/12/2026» · «Último uso 27/12/2026, 09:30 · Entrou em 18/12/2026» · «Último uso 29/12/2026, 14:10 · Entrou em 27/12/2026» · «Último uso 29/12/2026, 19:20 · Entrou em 19/12/2026» · na folha de estados, bucket 1–24 h: «Último uso há 4 h · Entrou em 26/12/2026» |
 | Nota da atual | «Para sair aqui, use **Sair** logo abaixo.» |
 | Ação da linha | «Sair deste aparelho» (`aria-label` «Sair deste aparelho — {rótulo}») · ocupado «Saindo…» |
 | Ação em massa | «Sair dos outros aparelhos» (1 outro) · «Sair dos outros aparelhos (N)» (2+) · ocupado «Saindo…» · 429 «Sair dos outros aparelhos» |
 | Nota (TX-03) | «O aparelho onde você está agora só sai pelo botão **Sair**, logo abaixo.» |
+| Nota (TX-03c) | «O último uso é atualizado a cada 5 minutos.» — sempre junto da TX-03, em `.ses-notas` (todas as 16 amostras) |
 | Vazio (C) | «Você só está conectado neste aparelho.» |
 | A | «Carregando onde você está conectado…» (`aria-label` «Carregando onde você está conectado») |
 | D offline | «Sem conexão» · «Ver os aparelhos conectados precisa de conexão. Nada mudou.» · «Tentar de novo» |
@@ -65,8 +68,8 @@
 | SS-02 D | TX-16 «Não consegui desconectar os aparelhos» / «Nada mudou — eles continuam conectados. Tente de novo.» · TX-17 «Sem conexão» / «Nada mudou — os aparelhos continuam conectados.» |
 | Região viva | «Você saiu de Chrome · Windows. Esse aparelho vai precisar entrar de novo.» · «Esse aparelho já não estava conectado. A lista foi atualizada.» · «Muitas tentativas. Aguarde 27 s e tente de novo.» |
 
-- Todos os literais acima são verificados por substring pelo `medir.mjs` (`EXIGE[slug]`) e **passam** `[V]`. A lista de termos proibidos (`mozilla`, `IP`, `localiza`, `expira`, `user agent`, `token`, `sessão`, `todos os … aparelhos`) também passa `[V]`.
-- **Datas:** as amostras usam só formas inequívocas («agora mesmo», «há 12 min», «ontem, 21:04», «{dd/mm/aaaa}, {HH:MM}», «hoje», «{dd/mm/aaaa}») — **evitam de propósito** a faixa «há N h» × «hoje, HH:MM», que está sendo unificada entre `ux\28\02` e `03` pelo FIX-SES1 (REV26-01). O que quer que o FIX decida, o desenho das linhas não muda (o `<time>` recebe o rótulo pronto).
+- Todos os literais acima são verificados por substring pelo `medir.mjs` (`EXIGE[slug]`, inclui **TX-03c** nas 16 amostras) e **passam** `[V]`. A lista de termos proibidos (`mozilla`, `IP`, `localiza`, `expira`, `user agent`, `token`, `sessão`, `todos os … aparelhos`) também passa `[V]`.
+- **Datas (regime único, SES-46):** «agora mesmo» (< 60 s) → «há N min» (< 60 min) → «há 1 h» / «há {N} h» (< 24 h) → «ontem, HH:MM» → «dd/mm/aaaa, HH:MM»; `criadaEm` = «hoje»/«ontem»/«dd/mm/aaaa»; relógio adiantado → «agora mesmo». As 16 amostras usam só formas desse regime («agora mesmo», «há 12 min», «ontem, 21:04», «{dd/mm/aaaa}, {HH:MM}», «hoje», «{dd/mm/aaaa}»); o bucket **«há 4 h»** tem caso na folha de estados (`telas\_estados.html`, célula «C81 · outro · último uso «há 4 h» (bucket 1–24 h)»). O `<time datetime>` recebe o ISO e o rótulo pronto do cliente — o desenho da linha não muda.
 - **Rótulo de aparelho:** as amostras usam «navegador · sistema» (sistema conhecido) ou «Aparelho desconhecido»; o caso «só navegador» (sistema desconhecido, REV26-10) cai na mesma linha (um `<span class="ses-linha__rotulo">` com o `rotulo` do servidor) — nenhum ajuste visual.
 
 ## 4 · Layout 360 × 1280 (números `[V]`)
@@ -93,10 +96,10 @@
 | Rótulo longo | quebra em 2 linhas; o selo desce para baixo (flex-wrap) — sem overflow | cabe em 1 linha; selo ao lado |
 | Ação em massa | botão 100%, nota embaixo à esquerda | botão à direita, nota embaixo à esquerda (largura toda) |
 | Confirmação SS-02 | os 2 botões empilham (302×48 cada `[V]`) | 2 botões na mesma linha (262×48 cada `[V]`, `flex:1 1 160px`) |
-| Altura do bloco em B (2 outros) | 594 px `[V]` | 449 px `[V]` |
-| Altura do bloco em A (esqueleto) | 458 px `[V]` | 369 px `[V]` |
+| Altura do bloco em B (2 outros) | 616 px `[V]` | 470 px `[V]` |
+| Altura do bloco em A (esqueleto) | 480 px `[V]` | 390 px `[V]` |
 
-- **A → B (1 outro):** 360: A **458** vs B(1 outro) **459** → **salto 1 px**; 1280: A **369** vs B(1 outro) **368** → **salto 1 px** `[V]` (limite 8). C = 295 / 258; B (2 outros) = 594 / 449; I (6 aparelhos) = 1000 / 692; SS-02 B = 794 / 556. O esqueleto reserva o espaço da resposta típica (atual + 1 outro); com N outros a lista cresce (rola com a página, sem scroll interno — SES1 04 §8).
+- **A → B (1 outro):** 360: A **480** vs B(1 outro) **481** → **salto 1 px**; 1280: A **390** vs B(1 outro) **389** → **salto 1 px** `[V]` (limite 8). C = 317 / 280; B (2 outros) = 616 / 470; I (6 aparelhos) = 1022 / 713; SS-02 A = 657 / 491; SS-02 B = 816 / 577. O esqueleto reserva só a lista + o botão (as notas TX-03/TX-03c estão em A e em B, iguais nos dois); com N outros a lista cresce (rola com a página, sem scroll interno — SES1 04 §8).
 
 ## 6 · Foco e teclado `[V]` (medido com Tab real, tema escuro)
 

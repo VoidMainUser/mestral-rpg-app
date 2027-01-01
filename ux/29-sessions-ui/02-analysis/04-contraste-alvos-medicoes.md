@@ -19,7 +19,7 @@
 | Overflow horizontal / vazamento / alinhamento 1280 / respiro < 8 | **0** (documento, `.ms-auth__principal`, `.ses-bloco`, `.ses-linha__topo`, `.ses-linha__rotulo`) | 0 |
 | Falhas de **aria/copy** (estrutura, aria-*, ids, literais, anti-copy) | **0** | 0 |
 | Falhas de **reduced-motion** (transição > 1 ms nas peças novas) | **0** | 0 |
-| **Salto A → B (1 outro)** | **360: 1 px** (A 458 → B 459) · **1280: 1 px** (A 369 → B 368) | ≤ 8 |
+| **Salto A → B (1 outro)** | **360: 1 px** (A 480 → B 481) · **1280: 1 px** (A 390 → B 389) | ≤ 8 |
 | Pares de tokens reprovados (`pares[]`, 33 pares × 2 temas) | **0** | 0 |
 | `<button disabled>` nas raízes (REV26-02) | **0** (ocupado = `aria-disabled="true"` + `aria-busy="true"`) | 0 |
 | **Total de falhas** | **0** | 0 |
@@ -28,10 +28,10 @@
 
 | Amostra | Viewport | Tema | menor texto | menor UI | alvos (n) | alvo mín (px) | overflow | aria+copy |
 |---|---|---|---|---|---|---|---|---|
-| `ss-01-a` | 360 | escuro | 9,60 | 3,88 | 0 | None | 0 | ok |
-| `ss-01-a` | 360 | claro | 8,34 | 3,27 | 0 | None | 0 | ok |
-| `ss-01-a` | 1280 | escuro | 8,85 | 3,57 | 0 | None | 0 | ok |
-| `ss-01-a` | 1280 | claro | 9,77 | 3,84 | 0 | None | 0 | ok |
+| `ss-01-a` | 360 | escuro | 6,53 | 3,88 | 0 | None | 0 | ok |
+| `ss-01-a` | 360 | claro | 5,64 | 3,27 | 0 | None | 0 | ok |
+| `ss-01-a` | 1280 | escuro | 6,02 | 3,57 | 0 | None | 0 | ok |
+| `ss-01-a` | 1280 | claro | 6,61 | 3,84 | 0 | None | 0 | ok |
 | `ss-01-b` | 360 | escuro | 6,53 | 3,88 | 3 | 48 | 0 | ok |
 | `ss-01-b` | 360 | claro | 5,64 | 3,27 | 3 | 48 | 0 | ok |
 | `ss-01-b` | 1280 | escuro | 6,02 | 3,57 | 3 | 48 | 0 | ok |
@@ -44,13 +44,13 @@
 | `ss-01-c` | 360 | claro | 5,64 | 5,11 | 0 | None | 0 | ok |
 | `ss-01-c` | 1280 | escuro | 6,02 | 9,32 | 0 | None | 0 | ok |
 | `ss-01-c` | 1280 | claro | 6,41 | 5,99 | 0 | None | 0 | ok |
-| `ss-01-d-offline` | 360 | escuro | 8,45 | 4,13 | 1 | 48 | 0 | ok |
-| `ss-01-d-offline` | 360 | claro | 6,22 | 4,59 | 1 | 48 | 0 | ok |
-| `ss-01-d-offline` | 1280 | escuro | 8,45 | 4,13 | 1 | 48 | 0 | ok |
+| `ss-01-d-offline` | 360 | escuro | 6,53 | 4,13 | 1 | 48 | 0 | ok |
+| `ss-01-d-offline` | 360 | claro | 5,64 | 4,59 | 1 | 48 | 0 | ok |
+| `ss-01-d-offline` | 1280 | escuro | 6,02 | 4,13 | 1 | 48 | 0 | ok |
 | `ss-01-d-offline` | 1280 | claro | 6,22 | 4,59 | 1 | 48 | 0 | ok |
-| `ss-01-d-5xx` | 360 | escuro | 8,45 | 4,13 | 1 | 48 | 0 | ok |
-| `ss-01-d-5xx` | 360 | claro | 6,22 | 4,59 | 1 | 48 | 0 | ok |
-| `ss-01-d-5xx` | 1280 | escuro | 8,45 | 4,13 | 1 | 48 | 0 | ok |
+| `ss-01-d-5xx` | 360 | escuro | 6,53 | 4,13 | 1 | 48 | 0 | ok |
+| `ss-01-d-5xx` | 360 | claro | 5,64 | 4,59 | 1 | 48 | 0 | ok |
+| `ss-01-d-5xx` | 1280 | escuro | 6,02 | 4,13 | 1 | 48 | 0 | ok |
 | `ss-01-d-5xx` | 1280 | claro | 6,22 | 4,59 | 1 | 48 | 0 | ok |
 | `ss-01-e-linha-saindo` | 360 | escuro | 6,53 | 3,23 | 3 | 48 | 0 | ok |
 | `ss-01-e-linha-saindo` | 360 | claro | 5,64 | 3,27 | 3 | 48 | 0 | ok |
@@ -94,7 +94,7 @@
 | `ss-02-d-5xx` | 1280 | claro | 6,22 | 3,84 | 5 | 48 | 0 | ok |
 
 - Todos os 64 quadros: `overflowDoc = 0`, `.ms-auth__principal` `over = 0`, `.ses-bloco` `over = 0`, sem vazamento da viewport (`[V]` `falhas[]` vazio).
-- Folha de estados (`_estados`, 1100 px): escuro menor texto 5,44 / UI 3,23; claro 6,22 / 3,35; 20 alvos (todos ≥ 44; botões `ms-btn--48` ≥ 48); `overflow 0`; 0 falhas.
+- Folha de estados (`_estados`, 1100 px): escuro menor texto 5,44 / UI 3,23; claro 6,22 / 3,35; **21 alvos** (todos ≥ 44; botões `ms-btn--48` ≥ 48; inclui a célula «último uso há 4 h»); `overflow 0`; 0 falhas.
 
 ## 3 · Alvos e geometria medidos `[V]`
 
@@ -111,7 +111,7 @@
 | Linha atual (C81) | rótulo + selo (flex-wrap) → metadados → nota; sem botão | rótulo + selo na mesma linha → metadados → nota; sem botão |
 
 - **Rótulo longo em 360** (`ss-01-i-longos`, atual = «Samsung Internet · Android»): `scrollWidth ≤ clientWidth` em `.ses-linha__rotulo` e `.ses-linha__topo`; sem overflow de documento (0). O selo desce para baixo do rótulo quando não cabe (flex-wrap) — sem corte.
-- **5+ aparelhos** (`ss-01-i-longos` = 6 linhas): bloco de 1000 px em 360 e 692 px em 1280; rola com a página (sem scroll interno); botão em massa e TX-03 depois de todas as linhas → 2º print `-rodape`.
+- **5+ aparelhos** (`ss-01-i-longos` = 6 linhas): bloco de 1022 px em 360 e 713 px em 1280; rola com a página (sem scroll interno); botão em massa e as notas TX-03/TX-03c depois de todas as linhas → 2º print `-rodape`.
 
 ## 4 · Foco e teclado `[V]`
 
@@ -120,7 +120,8 @@
 - `ss-01-a` e `ss-01-c`: nenhum controle no bloco → `foco.naoAplicavel` (não há parada de Tab).
 - `h2` do bloco (`tabindex="-1"`) tem anel próprio (`.ses-bloco__titulo:focus`, 2 px `--cor-foco`, offset 2) — para quando o foco vai ao título após a última linha sumir (SES5). Não foi exercitado por Tab (não é tabulável, por desenho).
 - **REV26-02:** nenhum botão do bloco usa o atributo `disabled` (verificado em todas as raízes). Os estados ocupados usam `aria-disabled="true"` + `aria-busy="true"`; o foco permanece no botão (teste: `activeElement` após clique simulado é validado no SES5; aqui a marcação e o visual do `[aria-disabled="true"]` do DS foram medidos).
-- **REV26-11:** a mensagem do 429 com contagem vive em `.ses-espera` **sem `role`/`aria-live`**; a região viva única (`ms-sr`, `role="status" aria-live="polite"`) recebe o texto **uma vez**. Verificado: 1 região viva por bloco em todos os estados; nenhum `aria-live` em `.ses-espera` (`[V]`).
+- **REV26-11:** a mensagem do 429 com contagem vive em `.ses-espera` **sem `role`/`aria-live`**; a região viva única (`ms-sr`, `role="status" aria-live="polite"`) recebe o texto **uma vez**. Verificado: **1** região de anúncio `[role="status"][aria-live="polite"]` (`.ms-sr`) por bloco em todos os estados e nenhum `aria-live` em `.ses-espera` (`[V]`). **Ressalva:** o estado A tem **2** `[role="status"]` por desenho — o esqueleto (`role="status" aria-busy="true"`, SES1 `03` §4/§8) e o `.ms-sr`; o `medir.mjs` conta a região de anúncio pelo par `[role="status"][aria-live="polite"]`.
+- **TX-03c (`[V]`):** a nota «O último uso é atualizado a cada 5 minutos.» entra nas 16 amostras em `--cor-texto-3` (12 px) e é verificada por substring em cada uma; em A e D ela é o menor texto do quadro (6,53 / 5,64 · 6,02 / 6,61 — 360/1280, escuro/claro) — folga sobre 4,5:1.
 
 ## 5 · O que **não** foi verificado (`[NV]`)
 

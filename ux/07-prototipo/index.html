@@ -4091,6 +4091,151 @@ function cabecalhoCampanha(c, r) {
     '</header>';
 }
 
+
+/* ================= PU3 · NOTIFICAÇÕES PUSH (NP-01 · NP-02 · NP-05) ================= */
+function pushUI(){
+  if(!UI.push){
+    UI.push = { variante:'A', perm:'default', prefs:{convites:true, vez:false, sessao:false}, outros:2,
+      prompt:'permitir', feedback:'', alerta:'', painel:false, bnull:false,
+      bannerEstado:'oculto', faixa:'off' };
+  }
+  return UI.push;
+}
+var PUSH_TIPOS = [
+  ['convites', 'Convites aceitos', 'Quando alguém que você convidou entra na mesa.'],
+  ['vez', 'É sua vez', 'Quando o turno do combate chega ao seu personagem.'],
+  ['sessao', 'Sessão marcada ou alterada', 'Quando o mestre marca ou muda uma sessão da mesa.']
+];
+function pushSw(checked, disabled, extra){
+  return '<span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span>';
+}
+function pushBlocoConta(){
+  var p = pushUI();
+  var v = p.variante;
+  var fb = p.feedback ? esc(p.feedback) : '';
+  var al = p.alerta ? '<div class="ms-alerta ms-alerta--auth push-alerta" role="alert" tabindex="-1">' + ic('alerta', 20) +
+    '<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">' + esc(p.alerta) + '</p>' +
+    (v === 'Bnull' ? '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="push-tentar">Tentar de novo</button></div>' : '') +
+    (v === 'I' ? '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="push-tentar">Tentar de novo</button></div>' : '') +
+    '</div></div>' : '';
+  var h = '<section class="ms-conta-sec push-bloco" id="conta-notificacoes" aria-labelledby="conta-notif-t" data-variante="' + esc(v) + '">' +
+    '<h2 class="ms-conta-sec__titulo" id="conta-notif-t">Notificações</h2>';
+  if (v === 'E' || v === 'F' || v === 'G') {
+    var txt = v === 'E' ? '<p class="ap-p">Este navegador não recebe notificações do Mestral. Tente no Chrome, Edge, Firefox ou Safari atualizados.</p>'
+      : v === 'F' ? '<p class="push-info__titulo">No iPhone e iPad, é preciso instalar o app</p><p class="ap-p">No Safari, toque em Compartilhar → «Adicionar à Tela de Início».</p><p class="ap-p">Depois de instalar, abra o Mestral pelo ícone e ative aqui.</p>'
+      : '<p class="ap-p">As notificações estão indisponíveis no momento.</p>';
+    return h + '<div class="push-info">' + txt + '</div></section>';
+  }
+  if (v === 'H') {
+    return h + '<p class="push-carregando">Carregando notificações</p><div class="push-esqueleto" role="status" aria-busy="true" aria-label="Carregando notificações">' +
+      '<span class="ms-esqueleto ms-esqueleto--texto"></span><span class="ms-esqueleto ms-esqueleto--campo"></span><span class="ms-esqueleto ms-esqueleto--texto"></span></div></section>';
+  }
+  if (v === 'I') {
+    return h + '<div class="ms-alerta ms-alerta--auth push-alerta" role="alert">' + ic('alerta', 20) +
+      '<div class="ms-alerta__corpo"><p class="ms-alerta__titulo">Não consegui abrir suas notificações</p>' +
+      '<p class="ms-alerta__texto ms-alerta__texto--unico">Tente de novo em instantes.</p>' +
+      '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="push-tentar">Tentar de novo</button></div></div></div></section>';
+  }
+  var ativo = v === 'B';
+  var liberado = v === 'C';
+  var bloqueado = v === 'D';
+  var bnull = v === 'Bnull';
+  var estadoTxt = ativo ? 'Avisos ativos neste aparelho.'
+    : liberado ? 'Os avisos já estão liberados neste navegador. Ligue para voltar a receber.'
+    : 'Avisos desligados neste aparelho.';
+  var tiposDesab = bloqueado || v === 'A' || liberado || bnull;
+  h += '<p class="ap-p push-apoio">Avisamos neste aparelho quando for sua vez no combate, quando o mestre marcar sessão e quando alguém aceitar o seu convite.</p>';
+  h += '<div class="push-mestre">';
+  if (bloqueado) {
+    h += '<button type="button" class="push-switch" role="switch" aria-checked="false" disabled aria-describedby="conta-notif-estado">' +
+      '<span class="push-switch__rotulo">Receber notificações neste aparelho</span>' + pushSw() + '</button>';
+    h += '<p class="push-este" id="conta-notif-estado" hidden>Os avisos estão bloqueados neste navegador.</p>';
+  } else {
+    h += '<button type="button" class="push-switch" id="conta-notif-mestre" role="switch" aria-checked="' + (ativo ? 'true' : 'false') +
+      '" aria-describedby="conta-notif-estado" data-act="push-mestre">' +
+      '<span class="push-switch__rotulo">Receber notificações neste aparelho</span>' + pushSw() + '</button>' +
+      '<p class="push-este" id="conta-notif-estado">' + estadoTxt + '</p>';
+  }
+  h += '</div>';
+  if (bloqueado) {
+    h += '<div class="ms-alerta ms-alerta--aviso ms-alerta--auth ms-alerta--status push-alerta"' + (p.alerta ? ' role="alert"' : '') + ' aria-atomic="true">' + ic('alerta', 20) +
+      '<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico push-este" id="conta-notif-estado-b">Os avisos estão bloqueados neste navegador.</p>' +
+      '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-desbloq__btn" id="push-desbloq-b" aria-expanded="' + (p.painel ? 'true' : 'false') + '" aria-controls="push-desbloq-p" data-act="push-desbloquear">Como desbloquear<span class="push-seta" aria-hidden="true">' + ic('seta-baixo', 18) + '</span></button></div>' +
+      '</div></div>' +
+      '<div class="push-desbloq__painel" id="push-desbloq-p" role="region" aria-labelledby="push-desbloq-b"' + (p.painel ? '' : ' hidden') + '>' +
+      '<p class="ap-p">Bloqueados: clique no cadeado ao lado do endereço e mude «Notificações» para «Permitir». Depois recarregue a página.</p>' +
+      '<div class="push-desbloq__acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="push-verificar">Já desbloqueei, verificar</button></div></div>';
+  }
+  h += '<div class="push-tipos" role="group" aria-labelledby="conta-notif-tipos" aria-describedby="conta-notif-legenda">' +
+    '<h3 class="push-tipos__titulo" id="conta-notif-tipos">O que você recebe</h3>' +
+    '<p class="push-tipos__legenda" id="conta-notif-legenda">Vale para todos os aparelhos.</p>';
+  PUSH_TIPOS.forEach(function (t) {
+    var on = p.prefs[t[0]] === true;
+    h += '<div class="push-tipo"><button type="button" class="push-tipo__btn" role="switch" aria-checked="' + (on ? 'true' : 'false') + '"' +
+      (tiposDesab ? ' disabled' : '') + ' aria-describedby="conta-notif-' + t[0] + '-d" data-act="push-tipo" data-tipo="' + t[0] + '">' +
+      '<span class="push-tipo__rotulo">' + t[1] + '</span>' + pushSw() + '</button>' +
+      '<p class="push-tipo__desc" id="conta-notif-' + t[0] + '-d">' + t[2] + '</p></div>';
+  });
+  if (tiposDesab && !bloqueado && !bnull) h += '<p class="push-tipos__nota">Ative as notificações em um aparelho para escolher.</p>';
+  h += '</div>';
+  h += al;
+  h += '<p class="push-feedback" id="conta-notif-feedback" role="status" aria-live="polite" aria-atomic="true">' + fb + '</p>';
+  if (ativo && p.outros > 1) {
+    h += '<div class="push-outros"><p class="ap-p push-outros__texto">Você também recebe avisos em ' + (p.outros - 1) + (p.outros - 1 === 1 ? ' outro aparelho.' : ' outros aparelhos.') + '</p>' +
+      '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-outros__btn" aria-label="Desativar nos outros aparelhos" data-act="push-desativar-outros">Desativar nos outros aparelhos</button></div>';
+  } else if (!ativo && p.outros > 0 && !bloqueado) {
+    h += '<div class="push-outros"><p class="ap-p push-outros__texto">Você recebe avisos em ' + p.outros + (p.outros === 1 ? ' aparelho.' : ' aparelhos.') + '</p>' +
+      '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-outros__btn" aria-label="Desativar em todos os aparelhos" data-act="push-desativar-outros">Desativar em todos os aparelhos</button></div>';
+  }
+  h += '<p class="ap-note push-nota">Os avisos usam o serviço de notificações do seu navegador. Você pode desligar a qualquer momento — sem afetar a sua conta nem a mesa. Detalhes na <a class="ms-btn-link ms-btn-link--sm" href="#/privacidade">Política de Privacidade</a></p>';
+  h += '</section>';
+  return h;
+}
+function pushBanner(pm){
+  var p = pushUI();
+  if (p.bannerEstado === 'oculto') return '';
+  if (p.dispensado) return '';
+  if (p.bannerEstado !== 'bloqueado' && (p.perm === 'denied' || p.ativou)) return '';
+  var tit = pm === 'PM-1' ? 'Avisar quando aceitarem o convite?'
+    : pm === 'PM-3' ? 'Avisar quando marcarem sessão?'
+    : 'Avisar quando for sua vez?';
+  var txt = pm === 'PM-1' ? 'Mandamos um aviso neste aparelho quando alguém que você convidou entrar na mesa. Dá para desligar depois em Sua conta.'
+    : pm === 'PM-3' ? 'Mandamos um aviso quando o mestre marcar ou mudar uma sessão da mesa. Dá para desligar depois em Sua conta.'
+    : 'Se você sair da mesa, mandamos um aviso quando o turno chegar ao seu personagem. Dá para desligar depois em Sua conta.';
+  if (p.bannerEstado === 'bloqueado') {
+    return '<div class="push-banner push-banner--bloqueado" role="alert" aria-labelledby="push-pm-t" data-pm="' + pm + '">' +
+      '<div class="push-banner__corpo"><p class="push-banner__titulo" id="push-pm-t">Os avisos estão bloqueados neste navegador.</p></div>' +
+      '<div class="push-banner__acoes">' +
+      '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-desbloq__btn" id="push-banner-desbloq" aria-expanded="' + (p.painel ? 'true' : 'false') + '" aria-controls="push-banner-painel" data-act="push-desbloquear">Como desbloquear<span class="push-seta" aria-hidden="true">' + ic('seta-baixo', 18) + '</span></button>' +
+      '<button type="button" class="ms-btn ms-btn--terciario" data-act="push-banner-entendi">Entendi</button>' +
+      '</div>' +
+      '<div class="push-desbloq__painel" id="push-banner-painel" role="region" aria-labelledby="push-banner-desbloq"' + (p.painel ? '' : ' hidden') + '>' +
+      '<p class="ap-p">Bloqueados: clique no cadeado ao lado do endereço e mude «Notificações» para «Permitir». Depois recarregue a página.</p>' +
+      '<div class="push-desbloq__acoes"><button type="button" class="ms-btn ms-btn--terciario" data-act="push-banner-entendi">Entendi</button></div></div>' +
+      '</div>';
+  }
+  var erro = p.alerta ? '<div class="ms-alerta ms-alerta--auth ms-alerta--status push-alerta push-banner-erro" role="alert" aria-atomic="true">' + ic('alerta', 18) +
+    '<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">' + esc(p.alerta) + '</p></div></div>' : '';
+  return '<section class="push-banner" role="region" aria-labelledby="push-pm-t" data-pm="' + pm + '">' +
+    '<div class="push-banner__corpo"><h2 class="push-banner__titulo" id="push-pm-t">' + tit + '</h2><p class="push-banner__texto">' + txt + '</p></div>' +
+    '<div class="push-banner__acoes">' +
+    '<button type="button" class="ms-btn ms-btn--primario ms-btn--48 push-banner__primario" aria-label="Ativar avisos neste aparelho" data-act="push-banner-ativar">' + (p.alerta ? 'Tentar de novo' : 'Ativar avisos') + '</button>' +
+    '<button type="button" class="ms-btn ms-btn--terciario push-banner__secundario" aria-label="Agora, não — não perguntar de novo neste aparelho" data-act="push-banner-agora-nao">Agora não</button>' +
+    '</div></section>' + erro;
+}
+function pushFaixaHTML(){
+  var p = pushUI();
+  if (p.faixa === 'off') return '';
+  var bloq = p.faixa === 'bloqueada';
+  return '<div class="app-banner ms-banner ms-banner--aviso push-faixa' + (bloq ? ' push-faixa--bloqueada' : '') + '" role="status" data-banner="push-reativar">' + ic('alerta', 18) +
+    '<div class="ms-banner__corpo">' + (bloq ? 'Os avisos estão bloqueados neste navegador.' : 'Este aparelho parou de receber avisos.') + '</div>' +
+    '<div class="ms-banner__acoes">' +
+    (bloq ? '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 push-desbloq__btn" id="push-faixa-desbloq" aria-expanded="' + (p.painel ? 'true' : 'false') + '" aria-controls="push-faixa-painel" data-act="push-desbloquear">Como desbloquear<span class="push-seta" aria-hidden="true">' + ic('seta-baixo', 18) + '</span></button>'
+      : '<button type="button" class="ms-btn ms-btn--secundario push-faixa__reativar" aria-label="Reativar avisos neste aparelho" data-act="push-faixa-reativar">Reativar</button>') +
+    '<button type="button" class="ms-btn ms-btn--icone ms-btn--terciario push-faixa__fechar" aria-label="Fechar aviso" data-act="push-faixa-fechar">' + ic('x', 20) + '</button>' +
+    '</div></div>';
+}
+
 function bannersTransversais(c) {
   var h = '';
   if (!online()) {
@@ -4100,6 +4245,7 @@ function bannersTransversais(c) {
     h += '<div class="app-banner ms-banner ms-banner--sucesso" role="status">' + ic('check', 18) +
       '<div class="ms-banner__corpo"><b>Conexão restabelecida.</b> Sincronizando os itens guardados…</div></div>';
   }
+  h += pushFaixaHTML();
   if (UI.novaVersao) {
     h += '<div class="app-banner ms-banner ms-banner--info" role="status">' + ic('atualizar', 18) +
       '<div class="ms-banner__corpo"><b>Nova versão disponível</b> — atualize quando puder.' +
@@ -4174,6 +4320,8 @@ var ROTEIRO = [
   { n: 18, t: 'Sua conta: Ajuda → Sua conta → Sair / Excluir (M1/M2)', d: 'Na Mesa → ? Ajuda → bloco «Sua conta» → [Sua conta] → #/conta (CM-01): e-mail somente leitura, «Como você entra», Senha, Sair e o bloco final «Excluir minha conta» (segue o fluxo de E1/E2). [Sair] com fila pede confirmação inline (foco em [Cancelar], Esc devolve o foco); sem fila sai para #/entrar?motivo=saiu. Em «Demo · Sua conta e Membros (M2)»: perfil «Só Google» mostra [Definir senha] → #/conta/definir-senha; «Fila: 2 itens»; e-mail/erro de saída.', acao: 'rot-conta-m2' },
   { n: 19, t: 'Membros: remover, transferir mestre e sair (M1/M2)', d: 'Campanha → Membros (⚙): remover jogador (confirmação inline na linha, foco em [Cancelar], Esc), transferir mestre (com «Sair da mesa depois de transferir»; sem marcar, você vira jogador e a tela vira CM-04) e mestre único (sem [Sair] + [Abrir Ajustes]). Troque para Jogador (Rafa): ⚙ abre Membros somente leitura e o bloco final é «Sair da campanha». Erros no Demo (404/403/409/429/5xx/offline).', acao: 'rot-membros' },
   { n: 20, t: 'Sessão expirada: aviso em /entrar?motivo=sessao (CM-05)', d: 'O aviso único «Sua sessão expirou.» (role=status) abaixo do h1, com linhas de voltar e de 2 itens perdidos; o motivo some da URL depois de anunciar (F5 não repete) e o login volta para a rota de origem. Offline, 5xx, 403, 404, 429 e senha errada não disparam o aviso.', acao: 'rot-sessao' }
+,
+  { n: 21, t: 'Notificações push: negar → estado e caminho; ativar → preferências; alternar toggles', d: 'Em Sua conta → Notificações (ou no Demo → Notificações push): com «prompt: negar», toque em [Ativar avisos] no banner de Combate (PM-2) → o banner vira o estado bloqueado inline (role=alert) com [Como desbloquear] e [Entendi]; «Já desbloqueei, verificar» relê a permissão. Com «prompt: permitir», ativar leva o bloco a B e grava só o tipo do momento. Em B, alterne os 3 tipos (feedback ««É sua vez» ligado.») e use [Desativar nos outros aparelhos]. O bloco vive entre «Senha» e «Sair», sem becos: todos os controles têm ação.', acao: 'rot-push' },
 ];
 
 function abrirDemoDialog() {
@@ -4255,6 +4403,29 @@ function abrirDemoDialog() {
         '<button type="button" class="ms-chip" data-act="sim-sessao-so">' + ic('info', 16) + 'Só o aviso (sem voltar/perdidos)</button>' +
       '</div>' +
       '<p class="dp-nota">O aviso é um só (título «Sua sessão expirou.» + uma linha), <code>role=status</code>, nunca toast nem alerta. Com <code>voltar</code> e <code>perdidos=2</code> ganha as duas linhas extras; o motivo some da URL depois de anunciar (F5 não repete).</p></section>' +
+    '<section class="demo-sec"><h3 class="ap-h3">Notificações push (PU3)</h3>' +
+      '<div class="demo-chips" role="group" aria-label="Variante do bloco NP-01">' +
+        ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'].map(function (v) {
+          return '<button type="button" class="ms-chip' + ((UI.push && UI.push.variante) === v ? ' ms-chip--ligado' : '') + '" aria-pressed="' + !!((UI.push && UI.push.variante) === v) + '" data-act="push-demo" data-v="var-' + v + '">' + v + '</button>';
+        }).join('') +
+      '</div>' +
+      '<p class="dp-nota">A = desligado (interruptor único) · B = ativo neste aparelho · C = liberado sem assinatura · D = negado (bloqueado + painel) · E/F/G = informativos · H = carregando · I = erro.</p>' +
+      '<div class="demo-chips" role="group" aria-label="Permissão e prompt">' +
+        '<button type="button" class="ms-chip" data-act="push-demo" data-v="perm-default">perm default</button>' +
+        '<button type="button" class="ms-chip" data-act="push-demo" data-v="perm-granted">perm granted</button>' +
+        '<button type="button" class="ms-chip" data-act="push-demo" data-v="perm-denied">perm denied</button>' +
+        '<button type="button" class="ms-chip" data-act="push-demo" data-v="prompt-permitir">prompt: permitir</button>' +
+        '<button type="button" class="ms-chip" data-act="push-demo" data-v="prompt-negar">prompt: negar</button>' +
+      '</div>' +
+      '<div class="demo-chips" role="group" aria-label="Banner NP-02 e faixa NP-05">' +
+        '<button type="button" class="ms-chip" data-act="push-demo" data-v="banner-oculto">banner oculto</button>' +
+        '<button type="button" class="ms-chip" data-act="push-demo" data-v="banner-visivel">banner visível (PM do momento)</button>' +
+        '<button type="button" class="ms-chip" data-act="push-demo" data-v="banner-bloqueado">banner bloqueado</button>' +
+        '<button type="button" class="ms-chip" data-act="push-demo" data-v="faixa-off">sem faixa</button>' +
+        '<button type="button" class="ms-chip" data-act="push-demo" data-v="faixa-reativar">faixa reativar</button>' +
+        '<button type="button" class="ms-chip" data-act="push-demo" data-v="faixa-bloqueada">faixa bloqueada</button>' +
+      '</div>' +
+      '<p class="dp-nota">Com <b>prompt: permitir</b>, [Ativar avisos]/interruptor vão para B e gravam o tipo do momento; com <b>prompt: negar</b>, o banner vira o estado bloqueado inline (role=alert + [Como desbloquear] + [Entendi]) e o bloco vai a D. [Agora não]/[Entendi] gravam dispensado.</p></section>' +
     '<section class="demo-sec"><h3 class="ap-h3">Recomeçar</h3><div class="demo-chips">' +
       '<button type="button" class="ms-btn ms-btn--secundario" data-act="demo-reset">' + ic('atualizar', 18) + 'Restaurar dados de exemplo</button>' +
       '<button type="button" class="ms-btn ms-btn--destrutivo" data-act="demo-zerar">' + ic('lixo', 18) + 'Recomeçar do primeiro uso</button>' +
@@ -6054,7 +6225,8 @@ function viewCombate(r) {
 
   var estadoTxt = 'Rodada ' + cb.rodada + ' · Turno ' + (cb.turnoIdx + 1) + '/' + total + ' · ' +
     (cb.turnoIdx === total - 1 ? 'último turno (depois nova rodada)' : 'Próximo: ' + (prox ? prox.nome : '—'));
-  corpo = apontamentoHTML('combate') +
+  UI.pushPm = 'PM-2';
+  corpo = pushBanner('PM-2') + apontamentoHTML('combate') +
     '<div class="cab-tela"><div><p class="ap-kicker">Combate ativo</p>' +
     '<h1 class="ap-h1" tabindex="-1">' + esc(cb.titulo) + '</h1>' +
     '<p class="ap-meta cb-estado" aria-live="polite">' + esc(estadoTxt) + '</p></div>' +
@@ -6457,7 +6629,7 @@ function viewSessoesLista(r) {
     return { html: shell(c, r, { aba: 'caderno', corpo: corpo }), titulo: 'Caderno · Sessões', chaveTela: 'caderno' };
   }
   var lista = sessoesOrdenadas(c);
-  corpo = cadernoSubabas(c, 'sessoes') +
+  corpo = cadernoSubabas(c, 'sessoes') + pushBanner('PM-3') +
     '<div class="cab-tela"><div><p class="ap-kicker">Caderno</p><h1 class="ap-h1" tabindex="-1">Sessões</h1>' +
     '<p class="ap-meta">A crônica da noite: data, resumo e as notas vinculadas. ' + lista.length + ' ' + (lista.length === 1 ? 'sessão registrada' : 'sessões registradas') + '.</p></div>' +
     (gm ? '<button type="button" class="ms-btn ms-btn--primario ms-btn--48" data-act="abrir-sessao-nova">' + ic('mais', 18) + 'Registrar sessão</button>' : '') + '</div>' +
@@ -7383,7 +7555,7 @@ function viewConvites(r) {
   corpo += '<div id="conv-status" class="conv-vivo" role="status" aria-live="polite" aria-atomic="true"></div>' +
            '<div id="conv-alert" class="conv-vivo" role="alert" tabindex="-1"></div>';
 
-  if (UI.conviteEnviado) corpo += conviteEnviadoHTML(UI.conviteEnviado);
+  if (UI.conviteEnviado) corpo += conviteEnviadoHTML(UI.conviteEnviado) + pushBanner('PM-1');
   if (UI.conviteAviso) corpo += conviteAvisoHTML(UI.conviteAviso);
 
   /* C45 · Convites desta mesa */
@@ -7663,6 +7835,7 @@ function viewConta() {
       '<div class="ms-conta-grade__col">' + aviso +
         '<section class="ms-conta-sec" aria-labelledby="t-entra"><h2 class="ms-conta-sec__titulo" id="t-entra">Como você entra</h2><p class="ms-conta-sec__texto">' + entra + '</p></section>' +
         '<section class="ms-conta-sec" aria-labelledby="t-senha"><h2 class="ms-conta-sec__titulo" id="t-senha">Senha</h2>' + senhaBloco + '</section>' +
+        pushBlocoConta() +
         '<section class="ms-conta-sec" aria-labelledby="t-sair"><h2 class="ms-conta-sec__titulo" id="t-sair">Sair</h2>' + sairBloco + '</section>' +
       '</div>' +
     '</div>' +
@@ -7975,6 +8148,89 @@ function montarTela(r) {
    ========================================================================= */
 
 var H = {}, F = {}, C = {}, I = {};
+H['push-mestre'] = function(){
+  var p = pushUI(); p.alerta = '';
+  if (p.variante === 'A') {
+    if (p.prompt === 'negar') { p.variante = 'D'; p.perm = 'denied'; p.alerta = 'Os avisos estão bloqueados neste navegador.'; p.painel = false; p.feedback = ''; }
+    else { p.variante = 'B'; p.perm = 'granted'; p.ativou = true; p.prefs = { convites:true, vez:true, sessao:true }; p.feedback = 'Avisos ativados neste aparelho.'; }
+  } else if (p.variante === 'B') {
+    p.variante = 'C'; p.feedback = 'Avisos desativados neste aparelho.'; p.ativou = false;
+  } else if (p.variante === 'C') {
+    p.variante = 'B'; p.feedback = 'Avisos ativados neste aparelho.'; p.ativou = true;
+  }
+  render(); pushFocar('#conta-notif-mestre');
+};
+H['push-tipo'] = function(el){
+  var p = pushUI(); var t = el.getAttribute('data-tipo');
+  var rot = t === 'convites' ? 'Convites aceitos' : t === 'vez' ? 'É sua vez' : 'Sessão marcada ou alterada';
+  p.prefs[t] = !p.prefs[t];
+  p.feedback = '«' + rot + '» ' + (p.prefs[t] ? 'ligado.' : 'desligado.');
+  p.alerta = '';
+  render(); pushFocar('[data-act="push-tipo"][data-tipo="' + t + '"]');
+};
+H['push-desbloquear'] = function(){ var p = pushUI(); p.painel = !p.painel; render(); };
+H['push-verificar'] = function(){
+  var p = pushUI();
+  if (p.perm === 'granted') { p.variante = 'B'; p.ativou = true; p.painel = false; p.alerta = ''; p.feedback = 'Avisos ativados neste aparelho.'; }
+  else if (p.perm === 'denied') { p.alerta = 'Ainda está bloqueado. Mude «Notificações» para «Permitir» no cadeado do endereço e tente de novo.'; }
+  else { p.alerta = 'O navegador ainda não liberou os avisos. Ligue «Receber notificações neste aparelho» e confirme quando o navegador perguntar.'; }
+  render();
+};
+H['push-desativar-outros'] = function(){
+  var p = pushUI();
+  p.feedback = p.variante === 'B' ? 'Avisos desativados nos outros aparelhos.' : 'Avisos desativados em todos os aparelhos.';
+  p.outros = 0; p.alerta = '';
+  render();
+};
+H['push-tentar'] = function(){
+  var p = pushUI();
+  if (p.variante === 'Bnull') { p.variante = 'B'; p.bnull = false; p.alerta = ''; p.feedback = 'Preferências salvas.'; }
+  else if (p.variante === 'I') { p.variante = 'A'; p.alerta = ''; }
+  else { p.alerta = ''; }
+  render();
+};
+H['push-banner-ativar'] = function(){
+  var p = pushUI();
+  if (p.prompt === 'negar') { p.bannerEstado = 'bloqueado'; p.perm = 'denied'; p.alerta = ''; render(); pushFocar('#push-banner-desbloq'); return; }
+  p.bannerEstado = 'oculto'; p.ativou = true; p.perm = 'granted'; p.variante = 'B'; p.alerta = '';
+  p.prefs = { convites:false, vez:false, sessao:false };
+  if (UI.pushPm === 'PM-1') p.prefs.convites = true;
+  if (UI.pushPm === 'PM-3') p.prefs.sessao = true;
+  if (UI.pushPm === 'PM-2') p.prefs.vez = true;
+  p.feedback = 'Avisos ativados neste aparelho.';
+  render();
+  var h1 = document.querySelector('h1[tabindex="-1"], h1');
+  if (h1) { try { h1.focus(); } catch (e) {} }
+  toast('Avisos ativados neste aparelho.');
+};
+H['push-banner-agora-nao'] = function(){ var p = pushUI(); p.bannerEstado = 'oculto'; p.dispensado = true; render(); };
+H['push-banner-entendi'] = function(){ var p = pushUI(); p.bannerEstado = 'oculto'; p.dispensado = true; p.painel = false; render(); };
+H['push-faixa-reativar'] = function(){
+  var p = pushUI(); p.faixa = 'off'; p.ativou = true; p.perm = 'granted'; p.variante = 'B';
+  p.feedback = 'Avisos reativados neste aparelho.';
+  toast('Avisos reativados neste aparelho.'); render();
+};
+H['push-faixa-fechar'] = function(){ var p = pushUI(); p.faixa = 'off'; render(); };
+H['push-demo'] = function(el){
+  var p = pushUI(); var v = el.getAttribute('data-v');
+  if (v === 'perm-default' || v === 'perm-granted' || v === 'perm-denied') { p.perm = v.split('-')[1]; }
+  else if (v === 'prompt-permitir' || v === 'prompt-negar') { p.prompt = v.split('-')[1]; }
+  else if (v === 'outros-0' || v === 'outros-1' || v === 'outros-2') { p.outros = parseInt(v.split('-')[1], 10); }
+  else if (v === 'banner-oculto' || v === 'banner-visivel' || v === 'banner-bloqueado') {
+    p.bannerEstado = v.split('-')[1] === 'oculto' ? 'oculto' : v.split('-')[1] === 'visivel' ? 'visivel' : 'bloqueado';
+    if (p.bannerEstado !== 'oculto') { p.dispensado = false; p.ativou = false; if (p.perm === 'denied') p.perm = 'default'; }
+  }
+  else if (v === 'faixa-off' || v === 'faixa-reativar' || v === 'faixa-bloqueada') { p.faixa = v.split('-')[1]; }
+  else if (v.indexOf('var-') === 0) {
+    p.variante = v.split('-')[1];
+    p.painel = false; p.alerta = ''; p.feedback = '';
+    if (p.variante === 'D') p.perm = 'denied';
+    if (p.variante === 'B') { p.perm = 'granted'; p.ativou = true; }
+  }
+  render();
+};
+function pushFocar(sel){ try { var el = document.querySelector(sel); if (el) el.focus(); } catch (e) {} }
+
 
 /* H3 · L-03 — painel «Tenho um convite» (inline, sem modal) */
 H['ln-convite-toggle'] = function () {
@@ -8153,6 +8409,7 @@ H['conta-erro'] = function (el) {
   fecharTodosDialogos();
   if ((location.hash || '').indexOf('conta/excluir') >= 0) render(); else navegarPara('#/conta/excluir');
 };
+H['rot-push'] = function(){ var p = pushUI(); p.prompt = 'negar'; p.bannerEstado = 'oculto'; p.variante = 'A'; p.perm = 'default'; p.ativou = false; p.dispensado = false; render(); navegarPara('#/c/cr/combate'); };
 H['rot-conta'] = function () {
   fecharTodosDialogos();
   UI.contaPerfil = 'normal'; UI.contaErro = ''; UI.contaAviso = ''; UI.contaFim = null;

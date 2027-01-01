@@ -1,7 +1,7 @@
 # 29 · Sessões ativas em «Sua conta» — UI (componentes C79–C88, estados, 2 temas, 360/1280, prints, handoff) — índice da pirâmide
 
 - **Card:** SES2 · UI das sessões/aparelhos em `Sua conta` (`/conta`), sobre «Vela e tinta» · **Data:** 2026-01-01.
-- **Cadeia:** SES1 (UX, `ux\28-sessions\`, `c7b4c21`) → **SES2 (esta UI, `ux\29-sessions-ui\`)** → SES3 (artefatos + `ux\04…08`) → SES4 (backend `app\server\`) → SES5 (web `app\web\`).
+- **Cadeia:** SES1 (UX, `ux\28-sessions\`, `56870ed` = FIX-SES1 pós-R21b) → **SES2 (esta UI, `ux\29-sessions-ui\`)** → SES3 (artefatos + `ux\04…08`) → SES4 (backend `app\server\`) → SES5 (web `app\web\`). **Ajustes do R-SES2:** `FIX-SES2` (REV28-01…13) — ver `evidencia\pos-fase-b\fixses2-r22.md`.
 - **Escopo:** forma visual, estados, aria, tokens, amostras 1:1, prints e medições do bloco **«Onde você está conectado»** em `/conta` — `<section class="conta-sec ses-bloco">` **entre «Notificações» e «Sair»** (ou entre «Senha» e «Sair» se o PU1 não estiver no código), sem rota/aba/modal; **C79…C88** (10 componentes novos, continuação de C78 do PU2); **8 tokens** (sem hex novo); **16 amostras** (SS-01 A–I = 11 · SS-02 A–D = 5) + folha de estados; **82 prints** (360×800 / 1280×720 × escuro/claro); catálogo offline; medições AA/alvo/overflow/foco/reduced-motion; handoff SES3/SES5. **Fora:** implementação (`app\`), contrato HTTP (SES4), `ux\04…08`, `ux\28`, `decisoes\`, copy (fixa em `ux\28\03`).
 - **Fronteira:** só `ux\29-sessions-ui\`. `ux\04…08`, `ux\28`, `ux\21…27`, `app\`, `decisoes\` não alterados. `web\` do original **não lido**. Sem `kanban_create`.
 - **Regra de leitura:** cada camada é auto-contida. Comece pela L1; desça só ao que precisar. Este `00-index` é **só navegação e proveniência** — não contém veredito nem achados.
@@ -12,7 +12,7 @@
 - **Telas/estados:** os mesmos de `ux\28\` — `SS-01` (A–I), `SS-02` (A–D), `SS-03` = reuso de CM-05 (M1). Amostras em `telas\ss-01-*.html` / `ss-02-*.html`; folha de estados `telas\_estados.html`.
 - **Decisões de forma:** `D-SES2-01…15`; divergências/registros: `DIV-01…06`.
 - **Evidência:** `[V]` = medido no browser neste pacote (`03-dossiers\prints\medicoes.json`); `[D]` = decisão de design desta camada; `[NV]` = não verificado.
-- **Ajustes do R-SES1:** `REV26-01/02/10/11` (aviso do orchestrator) tratados em D-SES2-06/07/11 e DIV-01/03/04/05.
+- **Ajustes do R-SES1:** `REV26-01/02/10/11` tratados em D-SES2-06/07/11 e DIV-01/03/04/05 (base pós-FIX-SES1 `56870ed`). **Ajustes do R-SES2:** `REV28-01…13` aplicados no `FIX-SES2` — TX-03c nas 16 amostras, tokens do catálogo alinhados ao delta, textos de `aria-disabled`, re-calibragem do esqueleto (134/107 px), datas, contagens e comentários.
 
 ## Estrutura
 
@@ -59,7 +59,7 @@ ux\29-sessions-ui\
 - **Não alterado:** `ux\04…08`, `ux\21…28`, `app\`, `decisoes\`, `docs\`, `README.md`.
 - **O que ainda não existe no código (e o SES5 pressupõe do SES4):** rotas `/api/auth/sessions*`, `sessions.user_agent`, `sessionId` em `request.user`; o bloco em `Conta.jsx`; o bloco «Notificações» (PU1) em `Conta.jsx` — por isso as amostras montam «Notificações» → Sessões → «Sair», e o fallback é «Senha» → Sessões → «Sair».
 - **O que não é desta pirâmide:** rotas/status/campos (SES4); implementação e testes e2e (SES5); artefatos gráficos e renumeração (SES3); copy (fixa em `ux\28\03`); revisão jurídica da Política (dono).
-- **Sincronia com o FIX-SES1:** o `ux\28-sessions\` lido estava em `c7b4c21`; o R-SES1 está em AJUSTES (REV26-01/02/10/11). Esta camada já aplica o desenho corrigido que o orchestrator indicou (aria-disabled, contagem não-live, datas inequívocas, rótulo) e registra as divergências em `05`.
+- **Sincronia com o FIX-SES1:** a base desta camada é `ux\28-sessions\` em `56870ed` (**FIX-SES1**, `R21b` = APROVADO 13/13) — copy com `TX-03`, `TX-03c`, regime único de datas e `aria-disabled`. O SES2 aplica esse desenho (D-SES2-06/07/11) e o `FIX-SES2` fechou o que faltava (`TX-03c` nas 16 amostras, REV28-01); as divergências históricas ficam em `05`.
 
 SOURCES (NAVEGAÇÃO — CAMADA 1)
 C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\29-sessions-ui\01-summary\resumo-ui.md
