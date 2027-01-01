@@ -12,7 +12,8 @@
     "textoDoUsuario": "Nenhum texto do usuário (fichas, NPCs, notas) é tocado.",
     "consistencia": "Os termos em PT já usados na ficha e nas regras (server/src/rulesets/dnd5e-2024/srd.js — 15 condições, CA/PV/Iniciativa/CD) são a referência: o glossário parte deles, não inventa sinônimos. Decisão nova = entrada nova aqui, no mesmo commit. Em 31/12/2026 (FIX-PT-A) os resumos do ruleset foram alinhados ao glossário («salvaguardas» → «teste de resistência», sem exceções) e a condição `exhaustion` passou a usar «Exausto» no catálogo, igual à ficha (srd.js:53) e à busca; «exaustão» permanece como substantivo dos níveis de exaustão.",
     "fase2": "Fase 2 (magias nv 0–3, 183 registros): decisões de termo aplicadas — nomes de magias fora da lista canônica recebem nomePt (ex.: Acid Arrow → «Flecha Ácida»); as 5 magias da lista canônica (Fireball, Cure Wounds, Shield, Magic Missile, Fire Bolt) ficam sem nomePt; referências a magias já traduzidas usam o nome PT («Detectar Magia», «Rajada de Vento», «Tranca Arcana»…) e magias fora da fase 2 ficam em EN (Hallow, Raise Dead, Polymorph).",
-    "fase1b": "Fase 1b (PT-7; restante da fase 1 da proposta — 18 perícias, 8 maestrias de arma, 17 talentos, 9 espécies): (1) perícias: `nomePt` idêntico aos rótulos de `SKILLS` em `server/src/rulesets/dnd5e-2024/srd.js:12-31` (Acrobacia, Adestrar Animais, Arcanismo, Atletismo, Enganação, História, Intuição, Intimidação, Investigação, Medicina, Natureza, Percepção, Atuação, Persuasão, Religião, Prestidigitação, Furtividade, Sobrevivência); (2) espécies: o registro de `species` não tem `description` no snapshot (os traços são referências a `traits`, categoria fora desta fase) → só `nomePt`, com os nomes PT da ficha (`app/web/src/ficha/dados.js:109-117`, `:255-256`: Draconato, Anão, Elfo, Gnomo, Golias, Pequenino, Humano, Orc, Tiefling); (3) maestrias de arma: `nomePt` novo (Fender, Raspar, Corte Rápido, Empurrar, Debilitar, Desacelerar, Derrubar, Atormentar) — os rótulos de `MASTERIES` em `srd.js:117-158` seguem em EN; o texto PT usa pés («5 pés», «10 pés») e não a conversão em metros dos resumos do ruleset; (4) talentos: `Boon of …` → «Dádiva de …», `Ability Score Increase` → «Aumento de Valor de Atributo», `Attack Advantage` → «Vantagem de Ataque»; propriedades de arma Light/Two-Handed/Versatile → Leve/Duas Mãos/Versátil; armaduras Leve/Média/Pesada; tipos de dano Bludgeoning/Piercing/Slashing/Psychic/Radiant → contundente/perfurante/cortante/psíquico/radiante (maiúsculos quando substantivo, como na fase 2); opções do Ataque Desarmado Dano/Agarrar; classes Clérigo/Druida/Mago."
+    "fase1b": "Fase 1b (PT-7; restante da fase 1 da proposta — 18 perícias, 8 maestrias de arma, 17 talentos, 9 espécies): (1) perícias: `nomePt` idêntico aos rótulos de `SKILLS` em `server/src/rulesets/dnd5e-2024/srd.js:12-31` (Acrobacia, Adestrar Animais, Arcanismo, Atletismo, Enganação, História, Intuição, Intimidação, Investigação, Medicina, Natureza, Percepção, Atuação, Persuasão, Religião, Prestidigitação, Furtividade, Sobrevivência); (2) espécies: o registro de `species` não tem `description` no snapshot (os traços são referências a `traits`, categoria fora desta fase) → só `nomePt`, com os nomes PT da ficha (`app/web/src/ficha/dados.js:109-117`, `:255-256`: Draconato, Anão, Elfo, Gnomo, Golias, Pequenino, Humano, Orc, Tiefling); (3) maestrias de arma: `nomePt` novo (Fender, Raspar, Corte Rápido, Empurrar, Debilitar, Desacelerar, Derrubar, Atormentar) — os rótulos de `MASTERIES` em `srd.js:117-158` seguem em EN; o texto PT usa pés («5 pés», «10 pés») e não a conversão em metros dos resumos do ruleset; (4) talentos: `Boon of …` → «Dádiva de …», `Ability Score Increase` → «Aumento de Valor de Atributo», `Attack Advantage` → «Vantagem de Ataque»; propriedades de arma Light/Two-Handed/Versatile → Leve/Duas Mãos/Versátil; armaduras Leve/Média/Pesada; tipos de dano Bludgeoning/Piercing/Slashing/Psychic/Radiant → contundente/perfurante/cortante/psíquico/radiante (maiúsculos quando substantivo, como na fase 2); opções do Ataque Desarmado Dano/Agarrar; classes Clérigo/Druida/Mago.",
+    "fase3": "Fase 3 (PT-9; armas e equipamento — 182 registros de `equipment`, proposta.md:57): (1) `nomePt` para os 182 itens (51 armas/armaduras + 82 itens com descrição + 49 ferramentas/focos/munição), com a grafia da mesa brasileira (Battleaxe → «Machado de batalha», Shield → «Escudo» — aprovado em `nomePtAprovado` do nomes-canonicos-EN.json, porque «Shield» é também o nome canônico da magia; a magia `spells/shield` segue sem nomePt). (2) `descricaoPt` só nos 82 itens com `description` no snapshot; armas e armaduras não têm prosa (só mecânica: `damage`, `properties`, `mastery`, `armor_class`), então só `nomePt` — como `species` na fase 1b. (3) Grafia EN mantida em três nomes próprios: Glaive, Dragonchess e Three-Dragon Ante; «Perfume» e «Robe» coincidem com o PT. (4) Termos fixos desta fase: Utilize action → «ação de Utilizar»; Holy Symbol → «Símbolo Sagrado»; Spellcasting Focus → «Foco de Conjuração»; Material components → «componentes Materiais»; Spell Scroll → «Pergaminho de magia»; Potion of Healing → «Poção de cura»; Holy Water → «Água benta»; Rations → «Rações»; Cleric/Paladin → Clérigo/Paladino; Fiend/Undead/Humanoid → Corruptor/Morto-vivo/Humanoide; Indifferent → Indiferente; attack bonus → «bônus de ataque»; Simple Melee weapon → «arma corpo a corpo simples». (5) Propriedades de arma e as 8 maestrias ficam nas seções `propriedadesDeArma` e `maestriasDeArma` (campos mecânicos, EN no snapshot; o overlay não os traduz). (6) Referências de seção do livro: «Glossário de Regras» (Rules Glossary), «Caixa de Ferramentas de Jogo» (Gameplay Toolbox), «Desnutrição» (Malnutrition). (7) Unidades sem conversão: libras (pounds), pés, galões, pintas, onças; `equipment/bottle-glass` preserva o artefato do EN «11/2 pintas» (o original grafa 11/2 em vez de 1½); o erro de grafia «10-footsquare» de `equipment/ball-bearings` virou «10 pés quadrados»; o artefato «Lamp (5 SP)» de `equipment/ladder` é preservado literalmente (a sigla SP está em `siglas`). (8) `notes` de `equipment/lance` é ARRAY (`[\"Two-handed unless mounted\"]`) e o validador só aceita `notes` string (catalog-i18n.js:124) — fica só EN; registrado como lacuna do validador, fora do overlay."
   },
   "termos": [
     {
@@ -426,6 +427,89 @@
       "en": "Radiant",
       "pt": "radiante",
       "ocorrenciasSnapshot": 79
+    },
+    {
+      "en": "Utilize action",
+      "pt": "ação de Utilizar",
+      "ocorrenciasSnapshot": 38,
+      "nota": "Tipo de ação (2024) usada pelos itens de equipamento; nas demais fases não aparecia em prosa traduzida."
+    },
+    {
+      "en": "Holy Symbol",
+      "pt": "Símbolo Sagrado",
+      "ocorrenciasSnapshot": 26
+    },
+    {
+      "en": "Spellcasting Focus",
+      "pt": "Foco de Conjuração",
+      "ocorrenciasSnapshot": 13
+    },
+    {
+      "en": "Material components",
+      "pt": "componentes Materiais",
+      "ocorrenciasSnapshot": 53
+    },
+    {
+      "en": "Spell Scroll",
+      "pt": "Pergaminho de magia",
+      "ocorrenciasSnapshot": 9
+    },
+    {
+      "en": "Potion of Healing",
+      "pt": "Poção de cura",
+      "ocorrenciasSnapshot": 5
+    },
+    {
+      "en": "Holy Water",
+      "pt": "Água benta",
+      "ocorrenciasSnapshot": 5
+    },
+    {
+      "en": "Rations",
+      "pt": "Rações",
+      "ocorrenciasSnapshot": 7
+    },
+    {
+      "en": "Indifferent",
+      "pt": "Indiferente",
+      "ocorrenciasSnapshot": 3,
+      "nota": "Atitude de criatura (Hostil / Indiferente / Amigável)."
+    },
+    {
+      "en": "attack bonus",
+      "pt": "bônus de ataque",
+      "ocorrenciasSnapshot": 10
+    },
+    {
+      "en": "Cleric",
+      "pt": "Clérigo",
+      "ocorrenciasSnapshot": 35
+    },
+    {
+      "en": "Paladin",
+      "pt": "Paladino",
+      "ocorrenciasSnapshot": 24
+    },
+    {
+      "en": "Fiend",
+      "pt": "Corruptor",
+      "ocorrenciasSnapshot": 34,
+      "nota": "Tipo de criatura, como em «tipo de criatura (aberração, fera, corruptor…)»."
+    },
+    {
+      "en": "Undead",
+      "pt": "Morto-vivo",
+      "ocorrenciasSnapshot": 44
+    },
+    {
+      "en": "Humanoid",
+      "pt": "Humanoide",
+      "ocorrenciasSnapshot": 79
+    },
+    {
+      "en": "Simple Melee weapon",
+      "pt": "arma corpo a corpo simples",
+      "ocorrenciasSnapshot": 1
     }
   ],
   "termosProibidosNoPt": [
@@ -449,9 +533,9 @@
     ],
     "caixa": "insensível",
     "limiteDePalavra": true,
-    "aplicaSe": "36 termos da fase 2 (recontados no FIX-PT-D, REV21-02) + 20 termos da fase 1b (PT-7), todos pelo método `prosa`; os 24 termos da fase 1 mantêm os números da proposta §5.1 (contagem bruta de então)",
-    "recontadoEm": "2026-12-31",
-    "card": "FIX-PT-D (REV21-02)"
+    "aplicaSe": "36 termos da fase 2 (recontados no FIX-PT-D, REV21-02) + 20 termos da fase 1b (PT-7) + 16 termos da fase 3 (PT-9, recontados em 2027-01-01), todos pelo método `prosa`; os 24 termos da fase 1 mantêm os números da proposta §5.1 (contagem bruta de então)",
+    "recontadoEm": "2027-01-01",
+    "card": "FIX-PT-D (REV21-02); PT-9 (fase 3)"
   },
   "siglas": {
     "nota": "Siglas e abreviações usadas no texto PT-BR do overlay. CA, CD e PV vêm da ficha e das regras (regras.consistencia) e já aparecem em termos[].abreviacao; MOD, RES, XP, ND e BP foram registradas no FIX-PT-D (REV21-03) a partir do bloco de estatísticas de spells/find-steed (campos.higher_level). `MOD` coincide com o cabeçalho EN (MOD = modificador); `RES` substitui `SAVE`, `BP` substitui `PB` (Proficiency Bonus), `ND` substitui `CR` e `XP` é a mesma sigla nos dois idiomas.",
@@ -503,6 +587,116 @@
         "en": "PB",
         "pt": "Bônus de Proficiência",
         "onde": "linha do Nível de Desafio (spells/find-steed): «BP igual ao seu Bônus de Proficiência»"
+      },
+      {
+        "sigla": "SP",
+        "en": "SP",
+        "pt": "peça de prata (SP)",
+        "onde": "artefato preservado em equipment/ladder: «Lâmpada (5 SP)» — o EN cola a linha «Lamp (5 SP)» no fim da descrição; preservado literalmente",
+        "nota": "Sigla do EN mantida dentro do artefato (não é sigla do texto PT deste projeto; PP não foi adotada)."
+      }
+    ]
+  },
+  "propriedadesDeArma": {
+    "nota": "Propriedades de arma (`properties[].name`): campo mecânico, segue em EN no snapshot e o overlay não o traduz (validador recusa). O glossário fixa só o rótulo PT para as próximas fases; em prosa já existia «propriedade Leve» e «propriedade Duas Mãos ou Versátil» (fase 1b). Contagem entre parênteses = nº de armas de `equipment` (38) que trazem a propriedade.",
+    "itens": [
+      {
+        "en": "Ammunition",
+        "pt": "Munição",
+        "onde": "properties[].name (9 armas)"
+      },
+      {
+        "en": "Finesse",
+        "pt": "Acuidade",
+        "onde": "properties[].name (6 armas)"
+      },
+      {
+        "en": "Heavy",
+        "pt": "Pesada",
+        "onde": "properties[].name (9 armas)"
+      },
+      {
+        "en": "Light",
+        "pt": "Leve",
+        "onde": "properties[].name (8 armas)"
+      },
+      {
+        "en": "Loading",
+        "pt": "Recarga",
+        "onde": "properties[].name (6 armas)"
+      },
+      {
+        "en": "Reach",
+        "pt": "Alcance",
+        "onde": "properties[].name (5 armas)"
+      },
+      {
+        "en": "Thrown",
+        "pt": "Arremesso",
+        "onde": "properties[].name (7 armas)"
+      },
+      {
+        "en": "Two-Handed",
+        "pt": "Duas Mãos",
+        "onde": "properties[].name (13 armas)"
+      },
+      {
+        "en": "Versatile",
+        "pt": "Versátil",
+        "onde": "properties[].name (7 armas)"
+      }
+    ]
+  },
+  "maestriasDeArma": {
+    "nota": "As 8 maestrias de arma (`mastery`, campo mecânico em EN no snapshot) com o `nomePt` já entregue na fase 1b (PT-7, overlay `weapon-masteries/*`) — fixadas aqui para as fases 4–5. Contagem entre parênteses = nº de armas de `equipment` (38) com a maestria.",
+    "itens": [
+      {
+        "en": "Cleave",
+        "pt": "Fender",
+        "id": "weapon-masteries/cleave",
+        "onde": "mastery (2 armas)"
+      },
+      {
+        "en": "Graze",
+        "pt": "Raspar",
+        "id": "weapon-masteries/graze",
+        "onde": "mastery (2 armas)"
+      },
+      {
+        "en": "Nick",
+        "pt": "Corte Rápido",
+        "id": "weapon-masteries/nick",
+        "onde": "mastery (4 armas)"
+      },
+      {
+        "en": "Push",
+        "pt": "Empurrar",
+        "id": "weapon-masteries/push",
+        "onde": "mastery (4 armas)"
+      },
+      {
+        "en": "Sap",
+        "pt": "Debilitar",
+        "id": "weapon-masteries/sap",
+        "onde": "mastery (6 armas)"
+      },
+      {
+        "en": "Slow",
+        "pt": "Desacelerar",
+        "id": "weapon-masteries/slow",
+        "onde": "mastery (7 armas)"
+      },
+      {
+        "en": "Topple",
+        "pt": "Derrubar",
+        "id": "weapon-masteries/topple",
+        "onde": "mastery (5 armas)"
+      },
+      {
+        "en": "Vex",
+        "pt": "Atormentar",
+        "id": "weapon-masteries/vex",
+        "onde": "mastery (8 armas)"
       }
     ]
   }

@@ -1164,6 +1164,634 @@
     },
     "species/tiefling": {
       "nomePt": "Tiefling"
+    },
+    "equipment/acid": {
+      "nomePt": "Ácido",
+      "descricaoPt": "Quando você realiza a ação de Ataque, pode substituir um de seus ataques por arremessar uma ampola de Ácido. Escolha como alvo uma criatura ou um objeto que você possa ver a até 20 pés de você. O alvo deve ser bem-sucedido em um teste de resistência de Destreza (CD 8 mais o seu modificador de Destreza e seu Bônus de Proficiência) ou sofre 2d6 de dano de ácido."
+    },
+    "equipment/alchemists-fire": {
+      "nomePt": "Fogo do alquimista",
+      "descricaoPt": "Quando você realiza a ação de Ataque, pode substituir um de seus ataques por arremessar um frasco de Fogo do alquimista. Escolha como alvo uma criatura ou um objeto que você possa ver a até 20 pés de você. O alvo deve ser bem-sucedido em um teste de resistência de Destreza (CD 8 mais o seu modificador de Destreza e seu Bônus de Proficiência) ou sofre 1d4 de dano de fogo e começa a queimar (veja \"Glossário de Regras\")."
+    },
+    "equipment/alchemists-supplies": {
+      "nomePt": "Suprimentos de alquimista"
+    },
+    "equipment/amulet": {
+      "nomePt": "Amuleto",
+      "descricaoPt": "Um Símbolo Sagrado assume uma das formas da tabela de Símbolos Sagrados e é adornado com joias ou pintado para canalizar magia divina. Um Clérigo ou Paladino pode usar um Símbolo Sagrado como Foco de Conjuração.\nA tabela indica se um Símbolo Sagrado precisa ser empunhado, vestido ou trazido em tecido (como um tabardo ou estandarte) ou em um Escudo (Shield)."
+    },
+    "equipment/antitoxin": {
+      "nomePt": "Antitoxina",
+      "descricaoPt": "Como uma ação bônus, você pode beber uma ampola de Antitoxina para ganhar vantagem em testes de resistência para evitar ou encerrar a condição Envenenado por 1 hora."
+    },
+    "equipment/arrows": {
+      "nomePt": "Flechas"
+    },
+    "equipment/backpack": {
+      "nomePt": "Mochila",
+      "descricaoPt": "Uma Mochila comporta até 30 libras em 1 pé cúbico. Também pode servir como alforje."
+    },
+    "equipment/bagpipes": {
+      "nomePt": "Gaita de foles"
+    },
+    "equipment/ball-bearings": {
+      "nomePt": "Esferas de metal",
+      "descricaoPt": "Como uma ação de Utilizar, você pode derramar as Esferas de metal de sua bolsa. Elas se espalham e cobrem uma área plana de 10 pés quadrados a até 10 pés de você. Uma criatura que entre nessa área pela primeira vez em um turno deve ser bem-sucedida em um teste de resistência de Destreza (CD 10) ou fica com a condição Caído. Leva 10 minutos para recolher as Esferas de metal."
+    },
+    "equipment/barrel": {
+      "nomePt": "Barril",
+      "descricaoPt": "Um Barril comporta até 40 galões de líquido ou até 4 pés cúbicos de mercadorias secas."
+    },
+    "equipment/basket": {
+      "nomePt": "Cesto",
+      "descricaoPt": "Um Cesto comporta até 40 libras em 2 pés cúbicos."
+    },
+    "equipment/battleaxe": {
+      "nomePt": "Machado de batalha"
+    },
+    "equipment/bedroll": {
+      "nomePt": "Saco de dormir",
+      "descricaoPt": "Um Saco de dormir acomoda uma criatura Pequena ou Média. Enquanto estiver em um Saco de dormir, você é automaticamente bem-sucedido em testes de resistência contra frio extremo (veja \"Caixa de Ferramentas de Jogo\")."
+    },
+    "equipment/bell": {
+      "nomePt": "Sino",
+      "descricaoPt": "Quando tocado como uma ação de Utilizar, um Sino produz um som que pode ser ouvido a até 60 pés de distância."
+    },
+    "equipment/blanket": {
+      "nomePt": "Cobertor",
+      "descricaoPt": "Enquanto estiver enrolado em um cobertor, você tem vantagem em testes de resistência contra frio extremo (veja \"Caixa de Ferramentas de Jogo\")."
+    },
+    "equipment/block-and-tackle": {
+      "nomePt": "Talha",
+      "descricaoPt": "Uma Talha permite que você içar até quatro vezes o peso que normalmente consegue levantar."
+    },
+    "equipment/blowgun": {
+      "nomePt": "Zarabatana"
+    },
+    "equipment/book": {
+      "nomePt": "Livro",
+      "descricaoPt": "Um Livro contém ficção ou não ficção. Se você consultar um Livro de não ficção preciso sobre o seu tema, você ganha um bônus de +5 em testes de Inteligência (Arcanismo, História, Natureza ou Religião) que fizer sobre esse tema."
+    },
+    "equipment/bolts": {
+      "nomePt": "Virotes"
+    },
+    "equipment/bottle-glass": {
+      "nomePt": "Garrafa de vidro",
+      "descricaoPt": "Uma Garrafa de vidro comporta até 11/2 pintas."
+    },
+    "equipment/breastplate": {
+      "nomePt": "Peitoral"
+    },
+    "equipment/brewers-supplies": {
+      "nomePt": "Suprimentos de cervejeiro"
+    },
+    "equipment/bucket": {
+      "nomePt": "Balde",
+      "descricaoPt": "Um Balde comporta até meio pé cúbico de conteúdo."
+    },
+    "equipment/bullets-firearm": {
+      "nomePt": "Balas de arma de fogo"
+    },
+    "equipment/bullets-sling": {
+      "nomePt": "Balas de funda"
+    },
+    "equipment/burglars-pack": {
+      "nomePt": "Pacote de ladrão",
+      "descricaoPt": "Um Pacote de ladrão contém os seguintes itens: Mochila, Esferas de metal, Sino, 10 Velas, Pé de cabra, Lanterna coberta, 7 frascos de Óleo, 5 dias de Rações, Corda, Caixa de pederneira e Odre."
+    },
+    "equipment/calligraphers-supplies": {
+      "nomePt": "Suprimentos de calígrafo"
+    },
+    "equipment/caltrops": {
+      "nomePt": "Estrepes",
+      "descricaoPt": "Como uma ação de Utilizar, você pode espalhar os Estrepes de sua bolsa para cobrir uma área de 5 pés quadrados a até 5 pés de você. Uma criatura que entre nessa área pela primeira vez em um turno deve ser bem-sucedida em um teste de resistência de Destreza (CD 15) ou sofre 1 de dano perfurante e tem seu Deslocamento reduzido para 0 até o início do seu próximo turno. Leva 10 minutos para recolher os Estrepes."
+    },
+    "equipment/candle": {
+      "nomePt": "Vela",
+      "descricaoPt": "Por 1 hora, uma Vela acesa emite luz plena em um raio de 5 pés e luz penumbra por mais 5 pés."
+    },
+    "equipment/carpenters-tools": {
+      "nomePt": "Ferramentas de carpinteiro"
+    },
+    "equipment/cartographer-tools": {
+      "nomePt": "Ferramentas de cartógrafo"
+    },
+    "equipment/case-crossbow-bolt": {
+      "nomePt": "Estojo de virotes de besta",
+      "descricaoPt": "Um Estojo de virotes de besta comporta até 20 Virotes."
+    },
+    "equipment/case-map-or-scroll": {
+      "nomePt": "Estojo de mapa ou pergaminho",
+      "descricaoPt": "Um Estojo de mapa ou pergaminho comporta até 10 folhas de papel ou 5 folhas de pergaminho."
+    },
+    "equipment/chain": {
+      "nomePt": "Corrente",
+      "descricaoPt": "Como uma ação de Utilizar, você pode enrolar uma Corrente em uma criatura involuntária a até 5 pés de você que tenha as condições Agarrado, Incapacitado ou Impedido, se você for bem-sucedido em um teste de Força (Atletismo) de CD 13. Se as pernas da criatura forem amarradas, a criatura fica com a condição Impedido até escapar. Escapar da Corrente exige que a criatura faça um teste de Destreza (Acrobacia) de CD 18 bem-sucedido como uma ação. Romper a Corrente exige um teste de Força (Atletismo) de CD 20 bem-sucedido como uma ação."
+    },
+    "equipment/chain-mail": {
+      "nomePt": "Cota de malha"
+    },
+    "equipment/chain-shirt": {
+      "nomePt": "Camisa de malha"
+    },
+    "equipment/chest": {
+      "nomePt": "Baú",
+      "descricaoPt": "Um Baú comporta até 12 pés cúbicos de conteúdo."
+    },
+    "equipment/climbers-kit": {
+      "nomePt": "Kit de escalada",
+      "descricaoPt": "Um Kit de escalada inclui ponteiras de bota, luvas, pitões e um arnês. Como uma ação de Utilizar, você pode usar o Kit de escalada para se ancorar; ao fazer isso, você não pode cair mais de 25 pés a partir do ponto de ancoragem e não pode se mover mais de 25 pés a partir dali sem desfazer a ancoragem como uma ação bônus."
+    },
+    "equipment/clothes-fine": {
+      "nomePt": "Roupas finas",
+      "descricaoPt": "Roupas finas são feitas de tecidos caros e adornadas com detalhes de excelente acabamento. Alguns eventos e locais só admitem pessoas vestindo essas roupas."
+    },
+    "equipment/clothes-travelers": {
+      "nomePt": "Roupas de viajante",
+      "descricaoPt": "Roupas de viajante são vestimentas resistentes, feitas para viagens em diversos ambientes."
+    },
+    "equipment/club": {
+      "nomePt": "Clava"
+    },
+    "equipment/cobblers-tools": {
+      "nomePt": "Ferramentas de sapateiro"
+    },
+    "equipment/component-pouch": {
+      "nomePt": "Bolsa de componentes",
+      "descricaoPt": "Uma Bolsa de componentes é à prova d'água e cheia de compartimentos que guardam todos os componentes Materiais gratuitos das suas magias."
+    },
+    "equipment/cooks-utensils": {
+      "nomePt": "Utensílios de cozinheiro"
+    },
+    "equipment/costume": {
+      "nomePt": "Fantasia",
+      "descricaoPt": "Enquanto estiver vestindo uma Fantasia, você tem vantagem em qualquer teste de habilidade que fizer para se passar pela pessoa ou pelo tipo de pessoa que ela representa."
+    },
+    "equipment/crowbar": {
+      "nomePt": "Pé de cabra",
+      "descricaoPt": "Usar um Pé de cabra concede a você vantagem em testes de Força quando a alavanca do Pé de cabra puder ser aplicada."
+    },
+    "equipment/crystal": {
+      "nomePt": "Cristal"
+    },
+    "equipment/dagger": {
+      "nomePt": "Adaga"
+    },
+    "equipment/dart": {
+      "nomePt": "Dardo"
+    },
+    "equipment/dice": {
+      "nomePt": "Dados"
+    },
+    "equipment/diplomat-pack": {
+      "nomePt": "Pacote de diplomata",
+      "descricaoPt": "Um Pacote de diplomata contém os seguintes itens: Baú, Roupas finas, Tinta, 5 Canetas de tinta, Lâmpada, 2 Estojos de mapa ou pergaminho, 4 frascos de Óleo, 5 folhas de Papel, 5 folhas de Pergaminho, Perfume e Caixa de pederneira."
+    },
+    "equipment/disguise-kit": {
+      "nomePt": "Kit de disfarce"
+    },
+    "equipment/dragonchess": {
+      "nomePt": "Dragonchess"
+    },
+    "equipment/drum": {
+      "nomePt": "Tambor"
+    },
+    "equipment/dulcimer": {
+      "nomePt": "Saltério"
+    },
+    "equipment/dungeoneer-pack": {
+      "nomePt": "Pacote de explorador de masmorras",
+      "descricaoPt": "Um Pacote de explorador de masmorras contém os seguintes itens: Mochila, Estrepes, Pé de cabra, 2 frascos de Óleo, 10 dias de Rações, Corda, Caixa de pederneira, 10 Tochas e Odre."
+    },
+    "equipment/emblem": {
+      "nomePt": "Emblema",
+      "descricaoPt": "Um Símbolo Sagrado assume uma das formas da tabela de Símbolos Sagrados e é adornado com joias ou pintado para canalizar magia divina. Um Clérigo ou Paladino pode usar um Símbolo Sagrado como Foco de Conjuração.\nA tabela indica se um Símbolo Sagrado precisa ser empunhado, vestido ou trazido em tecido (como um tabardo ou estandarte) ou em um Escudo (Shield)."
+    },
+    "equipment/entertainers-pack": {
+      "nomePt": "Pacote de artista",
+      "descricaoPt": "Um Pacote de artista contém os seguintes itens: Mochila, Saco de dormir, Sino, Lanterna olho de boi, 3 Fantasias, Espelho, 8 frascos de Óleo, 9 dias de Rações, Caixa de pederneira e Odre."
+    },
+    "equipment/explorers-pack": {
+      "nomePt": "Pacote de explorador",
+      "descricaoPt": "Um Pacote de explorador contém os seguintes itens: Mochila, Saco de dormir, 2 frascos de Óleo, 10 dias de Rações, Corda, Caixa de pederneira, 10 Tochas e Odre."
+    },
+    "equipment/flail": {
+      "nomePt": "Mangual"
+    },
+    "equipment/flask": {
+      "nomePt": "Frasco",
+      "descricaoPt": "Um Frasco comporta até 1 pinta."
+    },
+    "equipment/flute": {
+      "nomePt": "Flauta"
+    },
+    "equipment/forgery-kit": {
+      "nomePt": "Kit de falsificação"
+    },
+    "equipment/glaive": {
+      "nomePt": "Glaive"
+    },
+    "equipment/glassblowers-tools": {
+      "nomePt": "Ferramentas de vidreiro"
+    },
+    "equipment/grappling-hook": {
+      "nomePt": "Gancho de escalada",
+      "descricaoPt": "Como uma ação de Utilizar, você pode arremessar o Gancho de escalada em uma grade, uma saliência ou outro apoio a até 50 pés de você, e o gancho se prende se você for bem-sucedido em um teste de Destreza (Acrobacia) de CD 13. Se você tiver amarrado uma Corda ao gancho, pode então escalá-la."
+    },
+    "equipment/greataxe": {
+      "nomePt": "Machado grande"
+    },
+    "equipment/greatclub": {
+      "nomePt": "Clava grande"
+    },
+    "equipment/greatsword": {
+      "nomePt": "Espada grande"
+    },
+    "equipment/halberd": {
+      "nomePt": "Alabarda"
+    },
+    "equipment/half-plate-armor": {
+      "nomePt": "Meia armadura"
+    },
+    "equipment/hand-crossbow": {
+      "nomePt": "Besta de mão"
+    },
+    "equipment/handaxe": {
+      "nomePt": "Machado de mão"
+    },
+    "equipment/healers-kit": {
+      "nomePt": "Kit de cura",
+      "descricaoPt": "Um Kit de cura tem dez usos. Como uma ação de Utilizar, você pode gastar um de seus usos para estabilizar uma criatura Inconsciente que tenha 0 pontos de vida, sem precisar fazer um teste de Sabedoria (Medicina)."
+    },
+    "equipment/heavy-crossbow": {
+      "nomePt": "Besta pesada"
+    },
+    "equipment/herbalism-kit": {
+      "nomePt": "Kit de herbalismo"
+    },
+    "equipment/hide-armor": {
+      "nomePt": "Armadura de peles"
+    },
+    "equipment/holy-water": {
+      "nomePt": "Água benta",
+      "descricaoPt": "Quando você realiza a ação de Ataque, pode substituir um de seus ataques por arremessar um frasco de Água benta. Escolha como alvo uma criatura que você possa ver a até 20 pés de você. O alvo deve ser bem-sucedido em um teste de resistência de Destreza (CD 8 mais o seu modificador de Destreza e seu Bônus de Proficiência) ou sofre 2d8 de dano radiante se for um Corruptor ou um Morto-vivo."
+    },
+    "equipment/horn": {
+      "nomePt": "Trompa"
+    },
+    "equipment/hunting-trap": {
+      "nomePt": "Armadilha de caça",
+      "descricaoPt": "Como uma ação de Utilizar, você pode armar uma Armadilha de caça, que é um anel de aço serrilhado que se fecha com um estalo quando uma criatura pisa em uma placa de pressão no centro. A armadilha é presa por uma corrente pesada a um objeto imóvel, como uma árvore ou um espeto fincado no chão. Uma criatura que pise na placa deve ser bem-sucedida em um teste de resistência de Destreza (CD 13) ou sofre 1d4 de dano perfurante e tem seu Deslocamento reduzido para 0 até o início do seu próximo turno. Depois disso, até a criatura se libertar da armadilha, o deslocamento dela é limitado pelo comprimento da corrente (normalmente 3 pés). Uma criatura pode usar sua ação para fazer um teste de Força (Atletismo) de CD 13, libertando a si mesma ou outra criatura ao seu alcance em um sucesso. Cada teste falho causa 1 de dano perfurante à criatura presa na armadilha."
+    },
+    "equipment/ink": {
+      "nomePt": "Tinta",
+      "descricaoPt": "A Tinta vem em um frasco de 1 onça, que fornece tinta suficiente para escrever cerca de 500 páginas."
+    },
+    "equipment/ink-pen": {
+      "nomePt": "Caneta de tinta",
+      "descricaoPt": "Usando Tinta, uma Caneta de tinta serve para escrever ou desenhar."
+    },
+    "equipment/javelin": {
+      "nomePt": "Azagaia"
+    },
+    "equipment/jewelers-tools": {
+      "nomePt": "Ferramentas de joalheiro"
+    },
+    "equipment/jug": {
+      "nomePt": "Jarro",
+      "descricaoPt": "Um Jarro comporta até 1 galão."
+    },
+    "equipment/ladder": {
+      "nomePt": "Escada",
+      "descricaoPt": "Uma Escada tem 10 pés de altura. Você deve escalá-la para se mover para cima ou para baixo. Lâmpada (5 SP)"
+    },
+    "equipment/lamp": {
+      "nomePt": "Lâmpada",
+      "descricaoPt": "Uma Lâmpada queima Óleo como combustível para emitir luz plena em um raio de 15 pés e luz penumbra por mais 30 pés"
+    },
+    "equipment/lance": {
+      "nomePt": "Lança de cavalaria"
+    },
+    "equipment/lantern-bullseye": {
+      "nomePt": "Lanterna olho de boi",
+      "descricaoPt": "Uma Lanterna olho de boi queima Óleo como combustível para emitir luz plena em um Cone de 60 pés e luz penumbra por mais 60 pés."
+    },
+    "equipment/lantern-hooded": {
+      "nomePt": "Lanterna coberta",
+      "descricaoPt": "Uma Lanterna coberta queima Óleo como combustível para emitir luz plena em um raio de 30 pés e luz penumbra por mais 30 pés. Como uma ação bônus, você pode baixar o abafador, reduzindo a luz para luz penumbra em um raio de 5 pés, ou levantá-lo novamente."
+    },
+    "equipment/leather-armor": {
+      "nomePt": "Armadura de couro"
+    },
+    "equipment/leatherworkers-tools": {
+      "nomePt": "Ferramentas de curtidor"
+    },
+    "equipment/light-crossbow": {
+      "nomePt": "Besta leve"
+    },
+    "equipment/light-hammer": {
+      "nomePt": "Martelo leve"
+    },
+    "equipment/lock": {
+      "nomePt": "Fechadura",
+      "descricaoPt": "Uma Fechadura vem com uma chave. Sem a chave, uma criatura pode usar Ferramentas de ladrão para arrombar esta Fechadura com um teste de Destreza (Prestidigitação) de CD 15 bem-sucedido."
+    },
+    "equipment/longbow": {
+      "nomePt": "Arco longo"
+    },
+    "equipment/longsword": {
+      "nomePt": "Espada longa"
+    },
+    "equipment/lute": {
+      "nomePt": "Alaúde"
+    },
+    "equipment/lyre": {
+      "nomePt": "Lira"
+    },
+    "equipment/mace": {
+      "nomePt": "Maça"
+    },
+    "equipment/magnifying-glass": {
+      "nomePt": "Lupa",
+      "descricaoPt": "Uma Lupa concede vantagem em qualquer teste de habilidade feito para avaliar ou inspecionar um item muito detalhado. Acender um fogo com uma Lupa exige luz tão forte quanto a luz do sol para focalizar, acendalha para pegar fogo e cerca de 5 minutos para o fogo iniciar."
+    },
+    "equipment/manacles": {
+      "nomePt": "Algemas",
+      "descricaoPt": "Como uma ação de Utilizar, você pode usar Algemas para amarrar uma criatura involuntária Pequena ou Média a até 5 pés de você que tenha as condições Agarrado, Incapacitado ou Impedido, se você for bem-sucedido em um teste de Destreza (Prestidigitação) de CD 13. Enquanto estiver amarrada, a criatura tem desvantagem em jogadas de ataque, e a criatura fica com a condição Impedido se as Algemas estiverem presas a uma corrente ou gancho fixado no lugar. Escapar das Algemas exige um teste de Destreza (Prestidigitação) de CD 20 bem-sucedido como uma ação. Rompê-las exige um teste de Força (Atletismo) de CD 25 bem-sucedido como uma ação.\nCada conjunto de Algemas vem com uma chave. Sem a chave, uma criatura pode usar Ferramentas de ladrão para arrombar a fechadura das Algemas com um teste de Destreza (Prestidigitação) de CD 15 bem-sucedido."
+    },
+    "equipment/masons-tools": {
+      "nomePt": "Ferramentas de pedreiro"
+    },
+    "equipment/map": {
+      "nomePt": "Mapa",
+      "descricaoPt": "Se você consultar um Mapa preciso, você ganha um bônus de +5 em testes de Sabedoria (Sobrevivência) que fizer para se orientar no lugar representado nele."
+    },
+    "equipment/mirror": {
+      "nomePt": "Espelho",
+      "descricaoPt": "Um Espelho de aço de mão é útil para cuidados pessoais, mas também para espiar esquinas e refletir luz como sinal."
+    },
+    "equipment/maul": {
+      "nomePt": "Marreta"
+    },
+    "equipment/morningstar": {
+      "nomePt": "Estrela da manhã"
+    },
+    "equipment/musket": {
+      "nomePt": "Mosquete"
+    },
+    "equipment/navigators-tools": {
+      "nomePt": "Ferramentas de navegador"
+    },
+    "equipment/needles": {
+      "nomePt": "Agulhas"
+    },
+    "equipment/net": {
+      "nomePt": "Rede",
+      "descricaoPt": "Quando você realiza a ação de Ataque, pode substituir um de seus ataques por arremessar uma Rede. Escolha como alvo uma criatura que você possa ver a até 15 pés de você. O alvo deve ser bem-sucedido em um teste de resistência de Destreza (CD 8 mais o seu modificador de Destreza e seu Bônus de Proficiência) ou fica com a condição Impedido até escapar. O alvo é automaticamente bem-sucedido se for Enorme ou maior.\nPara escapar, o alvo ou uma criatura a até 5 pés dele deve gastar uma ação para fazer um teste de Força (Atletismo) de CD 10, libertando a criatura Impedida em um sucesso. Destruir a Rede (CA 10; 5 PV; Imunidade a dano contundente, de veneno e psíquico) também liberta o alvo, encerrando o efeito."
+    },
+    "equipment/oil": {
+      "nomePt": "Óleo",
+      "descricaoPt": "Você pode encharcar uma criatura, um objeto ou um espaço com Óleo ou usá-lo como combustível, conforme detalhado abaixo.\n**Encharcar uma Criatura ou um Objeto.** Quando você realiza a ação de Ataque, pode substituir um de seus ataques por arremessar um frasco de Óleo. Escolha como alvo uma criatura ou um objeto a até 20 pés de você. O alvo deve ser bem-sucedido em um teste de resistência de Destreza (CD 8 mais o seu modificador de Destreza e seu Bônus de Proficiência) ou fica coberto de óleo. Se o alvo sofrer dano de fogo antes de o óleo secar (após 1 minuto), o alvo sofre 5 de dano de fogo extra por causa do óleo em chamas.\n**Encharcar um Espaço.** Você pode realizar a ação de Utilizar para derramar um frasco de Óleo em chão plano, cobrindo uma área de 5 pés quadrados a até 5 pés de você. Se aceso, o óleo queima até o fim do turno 2 rodadas após ter sido aceso (ou 12 segundos) e causa 5 de dano de fogo a qualquer criatura que entre na área ou termine o turno ali. Uma criatura pode sofrer esse dano apenas uma vez por turno.\n**Combustível.**  Óleo serve como combustível para Lâmpadas e Lanternas. Uma vez aceso, um frasco de Óleo queima por 6 horas em uma Lâmpada ou Lanterna. Essa duração não precisa ser consecutiva; você pode apagar o Óleo em chamas (como uma ação de Utilizar) e reacendê-lo novamente até que tenha queimado por um total de 6 horas"
+    },
+    "equipment/orb": {
+      "nomePt": "Orbe"
+    },
+    "equipment/padded-armor": {
+      "nomePt": "Armadura acolchoada"
+    },
+    "equipment/painters-supplies": {
+      "nomePt": "Suprimentos de pintor"
+    },
+    "equipment/pan-flute": {
+      "nomePt": "Flauta de pã"
+    },
+    "equipment/paper": {
+      "nomePt": "Papel",
+      "descricaoPt": "Uma folha de Papel comporta cerca de 250 palavras manuscritas."
+    },
+    "equipment/parchment": {
+      "nomePt": "Pergaminho",
+      "descricaoPt": "Uma folha de Pergaminho comporta cerca de 250 palavras manuscritas."
+    },
+    "equipment/perfume": {
+      "nomePt": "Perfume",
+      "descricaoPt": "O Perfume vem em uma ampola de 4 onças. Por 1 hora após aplicar Perfume em você, você tem vantagem em testes de Carisma (Persuasão) feitos para influenciar um Humanoide Indiferente a até 5 pés de você."
+    },
+    "equipment/pike": {
+      "nomePt": "Pique"
+    },
+    "equipment/pistol": {
+      "nomePt": "Pistola"
+    },
+    "equipment/poisoners-kit": {
+      "nomePt": "Kit de envenenador"
+    },
+    "equipment/plate-armor": {
+      "nomePt": "Armadura completa"
+    },
+    "equipment/playing-cards": {
+      "nomePt": "Baralho"
+    },
+    "equipment/poison-basic": {
+      "nomePt": "Veneno básico",
+      "descricaoPt": "Como uma ação bônus, você pode usar uma ampola de Veneno básico para revestir uma arma ou até três peças de munição. Uma criatura que sofra dano perfurante ou cortante da arma ou munição envenenada sofre 1d4 de dano de veneno extra. Uma vez aplicado, o veneno mantém a potência por 1 minuto ou até o dano ser causado, o que vier primeiro."
+    },
+    "equipment/pole": {
+      "nomePt": "Vara",
+      "descricaoPt": "Uma Vara tem 10 pés de comprimento. Você pode usá-la para tocar algo a até 10 pés de distância. Se precisar fazer um teste de Força (Atletismo) como parte de um Salto em Altura ou Salto em Distância, você pode usar a Vara para saltar com ela, ganhando vantagem no teste."
+    },
+    "equipment/pot-iron": {
+      "nomePt": "Panela de ferro",
+      "descricaoPt": "Uma Panela de ferro comporta até 1 galão."
+    },
+    "equipment/potion-of-healing": {
+      "nomePt": "Poção de cura",
+      "descricaoPt": "Esta poção é um item mágico. Como uma ação bônus, você pode bebê-la ou administrá-la a outra criatura a até 5 pés de você. A criatura que bebe o fluido vermelho mágico nesta ampola recupera 2d4 + 2 pontos de vida."
+    },
+    "equipment/potters-tools": {
+      "nomePt": "Ferramentas de oleiro"
+    },
+    "equipment/pouch": {
+      "nomePt": "Algibeira",
+      "descricaoPt": "Uma Algibeira comporta até 6 libras em um quinto de pé cúbico."
+    },
+    "equipment/priests-pack": {
+      "nomePt": "Pacote de sacerdote",
+      "descricaoPt": "Um Pacote de sacerdote contém os seguintes itens: Mochila, Cobertor, Água benta, Lâmpada, 7 dias de Rações, Robe e Caixa de pederneira."
+    },
+    "equipment/quarterstaff": {
+      "nomePt": "Bordão"
+    },
+    "equipment/quiver": {
+      "nomePt": "Aljava",
+      "descricaoPt": "Uma Aljava comporta até 20 Flechas."
+    },
+    "equipment/ram-portable": {
+      "nomePt": "Aríete portátil",
+      "descricaoPt": "Você pode usar um Aríete portátil para arrombar portas. Ao fazer isso, você ganha um bônus de +4 no teste de Força. Outro personagem pode ajudar você a usar o aríete, dando-lhe vantagem nesse teste."
+    },
+    "equipment/rapier": {
+      "nomePt": "Rapieira"
+    },
+    "equipment/rations": {
+      "nomePt": "Rações",
+      "descricaoPt": "Rações consistem em comida pronta para viagem, incluindo carne seca, frutas secas, biscoito duro e nozes. Veja \"Desnutrição\" em \"Glossário de Regras\" para os riscos de não comer."
+    },
+    "equipment/reliquary": {
+      "nomePt": "Relicário",
+      "descricaoPt": "Um Símbolo Sagrado assume uma das formas da tabela de Símbolos Sagrados e é adornado com joias ou pintado para canalizar magia divina. Um Clérigo ou Paladino pode usar um Símbolo Sagrado como Foco de Conjuração.\nA tabela indica se um Símbolo Sagrado precisa ser empunhado, vestido ou trazido em tecido (como um tabardo ou estandarte) ou em um Escudo (Shield)."
+    },
+    "equipment/ring-mail": {
+      "nomePt": "Cota de anéis"
+    },
+    "equipment/robe": {
+      "nomePt": "Robe",
+      "descricaoPt": "Um Robe tem significado profissional ou cerimonial. Alguns eventos e locais só admitem pessoas usando um Robe com determinadas cores ou símbolos."
+    },
+    "equipment/rod": {
+      "nomePt": "Bastão"
+    },
+    "equipment/rope": {
+      "nomePt": "Corda",
+      "descricaoPt": "Como uma ação de Utilizar, você pode dar um nó com uma Corda se for bem-sucedido em um teste de Destreza (Prestidigitação) de CD 10. A Corda pode ser rompida com um teste de Força (Atletismo) de CD 20 bem-sucedido.\n Você pode amarrar uma criatura involuntária com a Corda somente se a criatura tiver as condições Agarrado, Incapacitado ou Impedido. Se as pernas da criatura forem amarradas, a criatura fica com a condição Impedido até escapar. Escapar da Corda exige que a criatura faça um teste de Destreza (Acrobacia) de CD 15 bem-sucedido como uma ação."
+    },
+    "equipment/sack": {
+      "nomePt": "Saco",
+      "descricaoPt": "Um Saco comporta até 30 libras em 1 pé cúbico."
+    },
+    "equipment/scale-mail": {
+      "nomePt": "Cota de escamas"
+    },
+    "equipment/scholars-pack": {
+      "nomePt": "Pacote de estudioso",
+      "descricaoPt": "Um Pacote de estudioso contém os seguintes itens: Mochila, Livro, Tinta, Caneta de tinta, Lâmpada, 10 frascos de Óleo, 10 folhas de Pergaminho e Caixa de pederneira."
+    },
+    "equipment/scimitar": {
+      "nomePt": "Cimitarra"
+    },
+    "equipment/shawm": {
+      "nomePt": "Charamela"
+    },
+    "equipment/shield": {
+      "nomePt": "Escudo"
+    },
+    "equipment/shortbow": {
+      "nomePt": "Arco curto"
+    },
+    "equipment/shortsword": {
+      "nomePt": "Espada curta"
+    },
+    "equipment/shovel": {
+      "nomePt": "Pá",
+      "descricaoPt": "Trabalhando por 1 hora, você pode usar uma Pá para cavar um buraco de 5 pés de cada lado em solo ou material semelhante."
+    },
+    "equipment/sickle": {
+      "nomePt": "Foice"
+    },
+    "equipment/signal-whistle": {
+      "nomePt": "Apito de sinal",
+      "descricaoPt": "Quando soprado como uma ação de Utilizar, um Apito de sinal produz um som que pode ser ouvido a até 600 pés de distância."
+    },
+    "equipment/sling": {
+      "nomePt": "Funda"
+    },
+    "equipment/smiths-tools": {
+      "nomePt": "Ferramentas de ferreiro"
+    },
+    "equipment/spear": {
+      "nomePt": "Lança"
+    },
+    "equipment/spellbook": {
+      "nomePt": "Livro de magias",
+      "descricaoPt": "Essencial para magos, um Livro de magias é um tomo encadernado em couro com 100 páginas em branco de velino, adequadas para registrar magias."
+    },
+    "equipment/spell-scroll-cantrip": {
+      "nomePt": "Pergaminho de magia, truque",
+      "descricaoPt": "Um *Pergaminho de magia* (Truque) ou *Pergaminho de magia* (Nível 1) é um item mágico que contém as palavras de um truque ou de uma magia de nível 1, respectivamente, determinadas pelo criador do pergaminho. Se a magia estiver na lista de magias da sua classe, você pode ler o pergaminho e conjurar a magia usando o tempo de conjuração normal dela e sem fornecer quaisquer componentes Materiais.\nSe a magia exigir um teste de resistência ou uma jogada de ataque, a CD de resistência de magia é 13 e o bônus de ataque é +5. O pergaminho se desintegra quando a conjuração é concluída."
+    },
+    "equipment/spell-scroll-level-1": {
+      "nomePt": "Pergaminho de magia, nível 1",
+      "descricaoPt": "Um *Pergaminho de magia* (Truque) ou *Pergaminho de magia* (Nível 1) é um item mágico que contém as palavras de um truque ou de uma magia de nível 1, respectivamente, determinadas pelo criador do pergaminho. Se a magia estiver na lista de magias da sua classe, você pode ler o pergaminho e conjurar a magia usando o tempo de conjuração normal dela e sem fornecer quaisquer componentes Materiais.\nSe a magia exigir um teste de resistência ou uma jogada de ataque, a CD de resistência de magia é 13 e o bônus de ataque é +5. O pergaminho se desintegra quando a conjuração é concluída."
+    },
+    "equipment/spikes-iron": {
+      "nomePt": "Espetos de ferro",
+      "descricaoPt": "Espetos de ferro vêm em pacotes de dez. Como uma ação de Utilizar, você pode usar um objeto contundente, como um Martelo leve, para martelar um espeto em madeira, terra ou material semelhante. Você pode fazer isso para emperrar uma porta ou para então amarrar uma Corda ou Corrente ao Espeto."
+    },
+    "equipment/splint-armor": {
+      "nomePt": "Armadura de talas"
+    },
+    "equipment/sprig-of-mistletoe": {
+      "nomePt": "Ramo de visco"
+    },
+    "equipment/spyglass": {
+      "nomePt": "Luneta",
+      "descricaoPt": "Objetos vistos através de uma Luneta são ampliados para o dobro do seu tamanho."
+    },
+    "equipment/staff": {
+      "nomePt": "Cajado"
+    },
+    "equipment/string": {
+      "nomePt": "Cordão",
+      "descricaoPt": "Um Cordão tem 10 pés de comprimento. Você pode dar um nó nele como uma ação de Utilizar."
+    },
+    "equipment/studded-leather-armor": {
+      "nomePt": "Armadura de couro batido"
+    },
+    "equipment/tent": {
+      "nomePt": "Tenda",
+      "descricaoPt": "Uma Tenda acomoda até duas criaturas Pequenas ou Médias."
+    },
+    "equipment/thieves-tools": {
+      "nomePt": "Ferramentas de ladrão"
+    },
+    "equipment/three-dragon-ante": {
+      "nomePt": "Three-Dragon Ante"
+    },
+    "equipment/tinderbox": {
+      "nomePt": "Caixa de pederneira",
+      "descricaoPt": "Uma Caixa de pederneira é um recipiente pequeno contendo pederneira, ferro de fogo e acendalha (geralmente pano seco embebido em óleo leve) usados para acender um fogo. Usá-la para acender uma Vela, Lâmpada, Lanterna ou Tocha—ou qualquer outra coisa com combustível exposto—leva uma ação bônus. Acender qualquer outro fogo leva 1 minuto."
+    },
+    "equipment/tinkers-tools": {
+      "nomePt": "Ferramentas de funileiro"
+    },
+    "equipment/torch": {
+      "nomePt": "Tocha",
+      "descricaoPt": "Uma Tocha queima por 1 hora, emitindo luz plena em um raio de 20 pés e luz penumbra por mais 20 pés. Quando você realiza a ação de Ataque, pode atacar com a Tocha, usando-a como uma arma corpo a corpo simples. Em um acerto, o alvo sofre 1 de dano de fogo."
+    },
+    "equipment/trident": {
+      "nomePt": "Tridente"
+    },
+    "equipment/vial": {
+      "nomePt": "Ampola",
+      "descricaoPt": "Uma Ampola comporta até 4 onças."
+    },
+    "equipment/viol": {
+      "nomePt": "Viola de arco"
+    },
+    "equipment/wand": {
+      "nomePt": "Varinha"
+    },
+    "equipment/warhammer": {
+      "nomePt": "Martelo de guerra"
+    },
+    "equipment/war-pick": {
+      "nomePt": "Picareta de guerra"
+    },
+    "equipment/waterskin": {
+      "nomePt": "Odre",
+      "descricaoPt": "Um Odre comporta até 4 pintas. Se você não beber água suficiente, corre o risco de desidratação (veja \"Glossário de Regras\")."
+    },
+    "equipment/weavers-tools": {
+      "nomePt": "Ferramentas de tecelão"
+    },
+    "equipment/whip": {
+      "nomePt": "Açoite"
+    },
+    "equipment/woodcarvers-tools": {
+      "nomePt": "Ferramentas de entalhador"
+    },
+    "equipment/yew-wand": {
+      "nomePt": "Varinha de teixo"
     }
   }
 }

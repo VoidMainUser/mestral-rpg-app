@@ -16,5 +16,7 @@
     "Owlbear",
     "Bag of Holding"
   ],
-  "nomePtAprovado": {}
+  "nomePtAprovado": {
+    "Shield": "Escudo"
+  }
 }
