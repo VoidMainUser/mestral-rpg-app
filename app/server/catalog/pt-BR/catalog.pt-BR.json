@@ -1396,7 +1396,7 @@
     },
     "equipment/grappling-hook": {
       "nomePt": "Gancho de escalada",
-      "descricaoPt": "Como uma ação de Utilizar, você pode arremessar o Gancho de escalada em uma grade, uma saliência ou outro apoio a até 50 pés de você, e o gancho se prende se você for bem-sucedido em um teste de Destreza (Acrobacia) de CD 13. Se você tiver amarrado uma Corda ao gancho, pode então escalá-la."
+      "descricaoPt": "Como uma ação de Utilizar, você pode arremessar o Gancho de escalada em um corrimão, uma saliência ou outro apoio a até 50 pés de você, e o gancho se prende se você for bem-sucedido em um teste de Destreza (Acrobacia) de CD 13. Se você tiver amarrado uma Corda ao gancho, pode então escalá-la."
     },
     "equipment/greataxe": {
       "nomePt": "Machado grande"
@@ -1478,7 +1478,7 @@
     },
     "equipment/lantern-hooded": {
       "nomePt": "Lanterna coberta",
-      "descricaoPt": "Uma Lanterna coberta queima Óleo como combustível para emitir luz plena em um raio de 30 pés e luz penumbra por mais 30 pés. Como uma ação bônus, você pode baixar o abafador, reduzindo a luz para luz penumbra em um raio de 5 pés, ou levantá-lo novamente."
+      "descricaoPt": "Uma Lanterna coberta queima Óleo como combustível para emitir luz plena em um raio de 30 pés e luz penumbra por mais 30 pés. Como uma ação bônus, você pode baixar a tampa, reduzindo a luz para luz penumbra em um raio de 5 pés, ou levantá-la novamente."
     },
     "equipment/leather-armor": {
       "nomePt": "Armadura de couro"
@@ -1749,7 +1749,7 @@
     },
     "equipment/tinderbox": {
       "nomePt": "Caixa de pederneira",
-      "descricaoPt": "Uma Caixa de pederneira é um recipiente pequeno contendo pederneira, ferro de fogo e acendalha (geralmente pano seco embebido em óleo leve) usados para acender um fogo. Usá-la para acender uma Vela, Lâmpada, Lanterna ou Tocha—ou qualquer outra coisa com combustível exposto—leva uma ação bônus. Acender qualquer outro fogo leva 1 minuto."
+      "descricaoPt": "Uma Caixa de pederneira é um recipiente pequeno contendo sílex, ferro de fogo e acendalha (geralmente pano seco embebido em óleo leve) usados para acender um fogo. Usá-la para acender uma Vela, Lâmpada, Lanterna ou Tocha—ou qualquer outra coisa com combustível exposto—leva uma ação bônus. Acender qualquer outro fogo leva 1 minuto."
     },
     "equipment/tinkers-tools": {
       "nomePt": "Ferramentas de funileiro"

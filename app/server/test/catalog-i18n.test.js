@@ -224,6 +224,82 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 1
     const proneByNamePt = searchCatalog({ q: 'prone', type: 'conditions', limit: 5 })
     expect(proneByNamePt.results[0]).toMatchObject({ index: 'prone', name: 'Prone', nomePt: 'Caído' })
   })
+
+  it('REV31-01 — «escudo» abre com o equipamento (nome PT exato vence o alias escudo→shield)', () => {
+    clearCatalogCache()
+    // Antes: spells/shield e magic-items/shield (homônimos EN sem nomePt) empatavam em 3
+    // com equipment/shield via alias escudo→shield e ganhavam pelo TYPE_ORDER.
+    const escudo = searchCatalog({ q: 'escudo', limit: 10 })
+    expect(escudo.results[0]).toMatchObject({ type: 'equipment', index: 'shield', name: 'Shield', nomePt: 'Escudo' })
+    expect(escudo.results[1]).toMatchObject({ type: 'spells', index: 'shield-of-faith', nomePt: 'Escudo da Fé' })
+    const names = escudo.results.map((item) => `${item.type}/${item.index}`)
+    expect(names).toContain('spells/shield')
+    expect(names).toContain('magic-items/shield')
+    // Os homônimos EN continuam acháveis, mas depois do item de nome PT exato.
+    expect(names.indexOf('spells/shield')).toBeGreaterThan(0)
+    expect(names.indexOf('magic-items/shield')).toBeGreaterThan(names.indexOf('spells/shield'))
+    // Filtro por tipo continua com equipment/shield em 1º.
+    const onlyEquipment = searchCatalog({ q: 'escudo', type: 'equipment', limit: 5 })
+    expect(onlyEquipment.results[0]).toMatchObject({ type: 'equipment', index: 'shield', nomePt: 'Escudo' })
+  })
+
+  it('REV31-01 — «armadura» abre com as armaduras (nenhuma armadura do overlay fica atrás de armor/+1/+2/+3)', () => {
+    clearCatalogCache()
+    // Antes: magic-items/armor, armor-1..3 e armor-of-* (alias armadura→armor, score 3/4) ocupavam
+    // as 8 primeiras posições e as armaduras de equipment só apareciam a partir do 9º.
+    const armadura = searchCatalog({ q: 'armadura', limit: 20 })
+    const top8 = armadura.results.slice(0, 8).map((item) => `${item.type}/${item.index}`)
+    expect(top8).toEqual([
+      'spells/mage-armor',
+      'equipment/hide-armor',
+      'equipment/leather-armor',
+      'equipment/padded-armor',
+      'equipment/plate-armor',
+      'equipment/splint-armor',
+      'equipment/studded-leather-armor',
+      'equipment/half-plate-armor',
+    ])
+    expect(armadura.results.slice(0, 8).every((item) => /armadura/i.test(item.nomePt ?? ''))).toBe(true)
+    const magicArmor = armadura.results.findIndex((item) => item.type === 'magic-items' && item.index === 'armor')
+    expect(magicArmor).toBeGreaterThanOrEqual(top8.length)
+  })
+
+  it('REV31-01 — regressões: «bola de fogo» (alias), «fogo» (alias atrás de nome PT) e busca EN intactas', () => {
+    clearCatalogCache()
+    const bola = searchCatalog({ q: 'bola de fogo', limit: 5 })
+    expect(bola.results[0]).toMatchObject({ type: 'spells', index: 'fireball', name: 'Fireball' })
+    // Sem nome PT na disputa, o alias mantém a força antiga (fire-shield/fire-storm/flame-strike no topo).
+    const fogo = searchCatalog({ q: 'fogo', limit: 12 }).results.map((item) => `${item.type}/${item.index}`)
+    expect(fogo[0]).toBe('spells/faerie-fire')
+    expect(fogo).toContain('spells/fire-shield')
+    expect(fogo).toContain('spells/fire-storm')
+    // Busca EN: nome EN direto continua vencendo o nome PT e o alias (mesma ordem do PT-9).
+    const shield = searchCatalog({ q: 'shield', limit: 5 }).results.map((item) => `${item.type}/${item.index}`)
+    expect(shield.slice(0, 3)).toEqual(['spells/shield', 'magic-items/shield', 'equipment/shield'])
+    const armor = searchCatalog({ q: 'armor', limit: 5 })
+    expect(armor.results[0]).toMatchObject({ type: 'magic-items', index: 'armor' })
+    const fireball = searchCatalog({ q: 'fireball', type: 'spells', limit: 3 })
+    expect(fireball.results[0]).toMatchObject({ index: 'fireball', name: 'Fireball' })
+  })
+
+  it('REV31-02/03/04 — 3 strings do equipment da fase 3 (corrimão, sílex, tampa)', () => {
+    clearCatalogCache()
+    const hook = getCatalogEntry('equipment', 'grappling-hook').i18n.descricaoPt
+    expect(hook).toContain('em um corrimão, uma saliência ou outro apoio')
+    expect(hook).not.toMatch(/uma grade/i)
+    expect(hook).toContain('CD 13')
+    const box = getCatalogEntry('equipment', 'tinderbox').i18n
+    expect(box.nomePt).toBe('Caixa de pederneira')
+    expect(box.descricaoPt).toContain('contendo sílex, ferro de fogo e acendalha')
+    expect(box.descricaoPt).not.toContain('contendo pederneira')
+    expect(box.descricaoPt).toContain('1 minuto')
+    const lantern = getCatalogEntry('equipment', 'lantern-hooded').i18n
+    expect(lantern.nomePt).toBe('Lanterna coberta')
+    expect(lantern.descricaoPt).toContain('você pode baixar a tampa, reduzindo a luz')
+    expect(lantern.descricaoPt).toContain('ou levantá-la novamente')
+    expect(lantern.descricaoPt).not.toMatch(/abafador/i)
+    expect(lantern.descricaoPt).toContain('30 pés')
+  })
 })
 
 describe('PT-1 — sem overlay / overlay vazio → catálogo sobe só em EN', () => {

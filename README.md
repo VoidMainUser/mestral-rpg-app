@@ -1,6 +1,6 @@
 # Mestral RPG — reconstrução UI-driven (Fase B, auth v2 e tradução PT-BR publicadas)
 
-**Estado atual (31/12/2026):** **Fase B entregue e publicada** (29/12/2026) e, sobre ela, já no ar em produção: **auth v2** (cadastro, Google GIS, e-mail Resend, recuperação de senha, exclusão de conta, convite por e-mail, conta/membros, landing pública e papéis por campanha — U4–U9, migração `014-auth-v2.sql`, release v12 em 31/12/2026), **domínio próprio** `mestral-rpg.com.br` (D1, 30/12/2026), **rodada IB** (ícones do topo, tema global, ajuda, rolagem) e **tradução PT-BR do catálogo** (overlay i18n: fase 1 = 15 condições; fase 2 = 183 magias nv 0–3; 198 entradas no total — release **v14**, 31/12/2026 BRT). O relatório final da Fase B está em [`gate-1\relatorio.md`](C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\relatorio.md). A Fase A (UX) e o Gate 0 (aprovado pelo dono, com o splash da marca do card S) estão preservados em `ux\`, `decisoes\`, `evidencia\` e `gate-0\`.
+**Estado atual (31/12/2026):** **Fase B entregue e publicada** (29/12/2026) e, sobre ela, já no ar em produção: **auth v2** (cadastro, Google GIS, e-mail Resend, recuperação de senha, exclusão de conta, convite por e-mail, conta/membros, landing pública e papéis por campanha — U4–U9, migração `014-auth-v2.sql`, release v12 em 31/12/2026), **domínio próprio** `mestral-rpg.com.br` (D1, 30/12/2026), **rodada IB** (ícones do topo, tema global, ajuda, rolagem) e **tradução PT-BR do catálogo** (overlay i18n: fase 1 = 15 condições; fase 2 = 183 magias nv 0–3; fase 1b = 52 perícias/maestrias/talentos/espécies; fase 3 = 182 equipamentos; **432 entradas** no total — release **v14**, 31/12/2026 BRT). O relatório final da Fase B está em [`gate-1\relatorio.md`](C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\relatorio.md). A Fase A (UX) e o Gate 0 (aprovado pelo dono, com o splash da marca do card S) estão preservados em `ux\`, `decisoes\`, `evidencia\` e `gate-0\`.
 
 | Onde | Endereço |
 |---|---|
@@ -224,9 +224,9 @@ python3 -m http.server 8106 --directory C:/Users/jonna/Documents/mestral-rpg-ui-
 | 13 itens do briefing no app reconstruído | **11 OK · 2 PARCIAL · 0 FALTA** (PARCIAL: convite-logado e reimport pela UI) |
 | Itens novos (morte, V/D, tema claro, splash, convite-logado) | **4 OK · 1 PARCIAL** |
 | Screenshots da Fase B | 111 PNG em `evidencia\fase-b\` |
-| Última entrega registrada | tradução fase 2 (PT-5, commit `6bdf020`, 31/12/2026) — antes dela, deploy v14 (DEP-IBPT) e auth v2 (U9) |
+| Última entrega registrada | tradução fase 3 dos equipamentos (PT-9, commit `0feb6fb`, 31/12/2026) e polimentos da revisão da fase 3 (busca escudo/armadura + 3 strings, FIX-PT-E) — antes dela, deploy v14 (DEP-IBPT) e auth v2 (U9) |
 
-**Gate 0:** aprovado pelo dono (29/12/2026). **Fase B:** entregue e publicada — https://mestral-rpg.com.br · https://github.com/VoidMainUser/mestral-rpg-app. **Pós-Fase B no ar:** auth v2, domínio próprio, rodada IB e tradução PT-BR (fases 1 e 2). **Sem Fase C iniciada.**
+**Gate 0:** aprovado pelo dono (29/12/2026). **Fase B:** entregue e publicada — https://mestral-rpg.com.br · https://github.com/VoidMainUser/mestral-rpg-app. **Pós-Fase B no ar:** auth v2, domínio próprio, rodada IB e tradução PT-BR (fases 1, 1b, 2 e 3 = 432 entradas). **Sem Fase C iniciada.**
 
 ---
 
@@ -258,7 +258,7 @@ python3 -m http.server 8106 --directory C:/Users/jonna/Documents/mestral-rpg-ui-
 | Migrar os dados do volume Fly antigo (`/data/mestral.db`) para o banco novo | o deploy usa `/data/fase-b/` sem tocar no antigo; migrar exige decisão do dono e script próprio. |
 | Gerenciar sessões ativas / dispositivos por usuário | não há tela nem rota; hoje a saída revoga a sessão e o reset derruba as antigas. |
 | Splash nativo do SO no PWA instalado | o splash in-app (`ux\12`) é o aprovado; o nativo depende de manifest/ícones e do comportamento de cada SO (NV). |
-| Tradução PT-BR do catálogo SRD (overlay i18n + glossário) | **em andamento**: fase 1 (condições 15/15) e fase 2 (magias nv 0–3, 183/183) entregues = **198 entradas** no overlay `app/server/catalog/pt-BR/catalog.pt-BR.json` (revisão independente da fase 2 no card PT-6); ainda só EN: 52 registros restantes da fase 1 (skills 18, weapon-masteries 8, feats 17, species 9) e as fases 3–5 (armas/equipamento, monstros CR ≤ 5, resto) — proposta em `app\docs\fase-b\traducao-srd\proposta.md`. |
+| Tradução PT-BR do catálogo SRD (overlay i18n + glossário) | **em andamento**: fase 1 (condições 15/15), fase 2 (magias nv 0–3, 183/183), fase 1b (perícias 18, maestrias de arma 8, talentos 17, espécies 9 = 52) e fase 3 (equipamentos 182/182) entregues = **432 entradas** no overlay `app/server/catalog/pt-BR/catalog.pt-BR.json` (revisões independentes nos cards PT-6, PT-8 e PT-10); ainda só EN: as fases 4–5 (monstros CR ≤ 5; itens mágicos, magias nv 4–9, monstros CR > 5, classes/traços) — proposta em `app\docs\fase-b\traducao-srd\proposta.md`. |
 
 ---
 

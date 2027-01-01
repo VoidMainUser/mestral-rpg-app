@@ -262,10 +262,23 @@ function recordIndex(record) {
   return slug || 'item'
 }
 
-// Pontuação (menor = melhor): nome EN direto 0–2; nome PT (overlay) 3–5;
-// texto EN direto 6; texto PT (overlay) 7; texto via alias 7. Acerto direto
-// de NOME EN sempre vence o nome PT e o alias; um acerto só de texto (fraco)
-// perde para o nome traduzido.
+// Pontuação (menor = melhor). Duas famílias: NOME (0–8) e TEXTO (9–11) —
+// qualquer acerto de nome vence qualquer menção em texto.
+//   0–2  nome EN direto (exato / prefixo / inclusão)
+//   3–5  nome PT do overlay (exato / prefixo / inclusão)
+//   6–8  nome via alias pt-BR → EN (exato / prefixo / inclusão)
+//   9    texto EN direto
+//   10   texto PT do overlay
+//   11   texto via alias
+// Acerto direto de NOME EN vence o nome PT e o alias; um acerto só de texto
+// (fraco) perde para o nome traduzido. REV31-01: acerto de NOME via alias
+// (6–8) nunca vence o nome PT exato (3) — «escudo» devolve
+// `equipment/shield` («Escudo») em 1º, não os homônimos EN sem tradução
+// (`spells/shield`, `magic-items/shield`), e «armadura» abre com as armaduras
+// em vez de `magic-items/armor`.
+const TEXT_MATCH_SCORE = 9
+const TEXT_PT_MATCH_SCORE = 10
+
 function scoreEntry(entry, normalizedQuery) {
   const { nameNorm, textNorm, namePtNorm, textPtNorm } = entry
   if (nameNorm === normalizedQuery) return 0
@@ -276,20 +289,23 @@ function scoreEntry(entry, normalizedQuery) {
     if (namePtNorm.startsWith(normalizedQuery)) return 4
     if (namePtNorm.includes(normalizedQuery)) return 5
   }
-  if (textNorm.includes(normalizedQuery)) return 6
-  if (textPtNorm !== '' && textPtNorm.includes(normalizedQuery)) return 7
+  if (textNorm.includes(normalizedQuery)) return TEXT_MATCH_SCORE
+  if (textPtNorm !== '' && textPtNorm.includes(normalizedQuery)) return TEXT_PT_MATCH_SCORE
   return -1
 }
 
+// Fallback pt-BR → EN (BE-09): nome EN atrás de um termo pt-BR. A banda de
+// NOME via alias (6–8) fica abaixo do nome PT do overlay (3–5) e acima de
+// qualquer acerto só de texto (9–11) — ver o bloco de pontuação acima.
 function scoreEntryWithAliases(entry, aliasTerms) {
   let best = -1
   for (const needle of aliasTerms) {
     const { nameNorm, textNorm } = entry
     let score = -1
-    if (nameNorm === needle) score = 3
-    else if (nameNorm.startsWith(needle)) score = 4
-    else if (nameNorm.includes(needle)) score = 5
-    else if (textNorm.includes(needle)) score = 7
+    if (nameNorm === needle) score = 6
+    else if (nameNorm.startsWith(needle)) score = 7
+    else if (nameNorm.includes(needle)) score = 8
+    else if (textNorm.includes(needle)) score = 11
     if (score !== -1 && (best === -1 || score < best)) best = score
   }
   return best
