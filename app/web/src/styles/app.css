@@ -216,7 +216,9 @@ textarea.ms-area--alta{ min-height: 190px; line-height: var(--lh-leitura); }
 .ficha-col{ display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .ficha-sec{ display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .ficha-sec__cab{ display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-@media (min-width: 900px){ .ficha-grade{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+/* AJ-1: 2 colunas só em ponteiro preciso (celular em «site para computador»
+   tem viewport ~980 px e ponteiro grosso → 1 coluna, sem aperto). */
+@media (min-width: 900px) and (any-pointer: fine){ .ficha-grade{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
 .ficha-dado-sec{ display: flex; flex-direction: column; gap: 8px; }
 .ficha-dado{ width: 100%; }
 .ficha-dado .ms-tema__opcao{ flex: 1 1 0; min-height: 48px; padding: 0 8px; font-size: var(--t-sm); }
@@ -415,10 +417,22 @@ textarea.ms-area--alta{ min-height: 190px; line-height: var(--lh-leitura); }
 .campanha-card{ display: block; text-decoration: none; }
 .licenca-texto{ display: flex; flex-direction: column; gap: 12px; }
 
-/* ajuda */
-.ajuda-grade{ display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 900px){ .ajuda-grade{ grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
-.ajuda-sec{ display: flex; flex-direction: column; gap: 8px; }
+/* ajuda — AJ-1 (evidência: evidencia/pos-fase-b/aj1-ajuda-layout.md).
+   A 1 coluna por padrão (celular e janelas estreitas). A 2 colunas só quando
+   cada coluna tem largura confortável (≥ 420 px; a coluna de conteúdo tem no
+   máximo 880 px → 2×420 + 12 = 852) E o ponteiro é preciso: num celular em
+   «site para computador» o viewport de layout (~980 px) acionava o antigo
+   min-width: 900 e desenhava 2 colunas que, reduzidas ao ecrã de 360 px,
+   ficavam com ~160 px cada. Os cartões vivem em duas .ajuda-coluna (DOM na
+   ordem de leitura: 1ª) dispositivo/rever/como usar; 2ª) glossário/conta/
+   licença) — no celular empilham-se na ordem do DOM; no desktop ficam lado a
+   lado com alturas equilibradas, sem os buracos de 3 pares desiguais. */
+.ajuda-grade{ display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.ajuda-coluna{ display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (min-width: 900px) and (any-pointer: fine){
+  .ajuda-grade{ grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+}
+.ajuda-sec{ display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .ajuda-acoes{ display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
 .ajuda-acoes .ms-btn{ justify-content: flex-start; text-align: left; }
 .ap-gloss{ margin: 0; display: grid; gap: 6px; }

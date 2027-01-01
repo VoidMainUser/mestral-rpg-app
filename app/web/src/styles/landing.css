@@ -21,8 +21,14 @@
   .ln-hero{ padding-top: 28px; }
   .ln-acoes{ flex-direction: row; flex-wrap: wrap; }
   .ln-acoes .ms-btn{ flex: 0 1 auto; min-width: 180px; width: auto; }
-  .ln-grade{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ln-fecho{ align-items: flex-start; }
+}
+
+/* AJ-1: 2 colunas só em ponteiro preciso e com coluna confortável (≥ 320 px);
+   celular em «site para computador» (viewport ~980 px, ponteiro grosso) fica
+   em 1 coluna, como a Ajuda. */
+@media (min-width: 720px) and (any-pointer: fine){
+  .ln-grade{ grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce){
