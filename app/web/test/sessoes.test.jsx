@@ -88,7 +88,7 @@ describe('datas do bloco (03 §2)', () => {
   it('rotuloUso: agora mesmo · há N min · há 1 h · há N h · ontem, HH:MM · dd/mm/aaaa, HH:MM', () => {
     expect(rotuloUso(new Date(agora - 30_000).toISOString(), agora)).toBe('agora mesmo')
     expect(rotuloUso(new Date(agora + 5 * MIN).toISOString(), agora)).toBe('agora mesmo') // relógio adiantado
-    expect(rotuloUso(new Date(agora - 60_000).toISOString(), agora)).toBe('agora mesmo') // 60 s ainda é «agora»
+    expect(rotuloUso(new Date(agora - 60_000).toISOString(), agora)).toBe('há 1 min') // REV36-06: 60 s exatos já é «há N min»
     expect(rotuloUso(new Date(agora - 61_000).toISOString(), agora)).toBe('há 1 min')
     expect(rotuloUso(new Date(agora - 12 * MIN).toISOString(), agora)).toBe('há 12 min')
     expect(rotuloUso(new Date(agora - 59 * MIN).toISOString(), agora)).toBe('há 59 min')
@@ -198,6 +198,8 @@ describe('bloco «Onde você está conectado» (C79–C88) — estados', () => {
     expect(bloco().getAttribute('data-variante')).toBe('D')
     expect(screen.getByText(TX_03C)).toBeInTheDocument()
     expect(regiaoViva().textContent).toBe('')
+    // REV36-02: o foco vai para [Tentar de novo] do alerta
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Tentar de novo' })))
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
     await screen.findByRole('list', { name: 'Aparelhos conectados' })
@@ -367,6 +369,8 @@ describe('revogar (DELETE /api/auth/sessions/:id)', () => {
     expect(alerta).toHaveTextContent('Não consegui desconectar o aparelho')
     expect(alerta).toHaveTextContent('Nada mudou. Tente de novo.')
     expect(btn).toBeInTheDocument() // a lista não mudou
+    // REV36-02: foco no [Tentar de novo] do alerta inline
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Tentar de novo' })))
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
     await screen.findByText('Você só está conectado neste aparelho.')
     const deletes = s.chamadas.filter((c) => c.metodo === 'DELETE')
@@ -532,6 +536,8 @@ describe('«Sair dos outros aparelhos» (SS-02 · C85)', () => {
     const alerta = await screen.findByRole('alert')
     expect(alerta).toHaveTextContent('Não consegui desconectar os aparelhos')
     expect(alerta).toHaveTextContent('Nada mudou — eles continuam conectados. Tente de novo.')
+    // REV36-02: foco no [Tentar de novo] do alerta inline do POST
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Tentar de novo' })))
     expect(screen.getByRole('group', { name: 'Confirmar saída dos outros aparelhos' })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Sair dos outros aparelhos (2)' })).toHaveLength(1) // o confirmar do grupo
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
@@ -567,5 +573,146 @@ describe('«Sair dos outros aparelhos» (SS-02 · C85)', () => {
     expect(screen.getByRole('group', { name: 'Confirmar saída dos outros aparelhos' })).toBeInTheDocument()
     // Cancelar segue clicável (só fica aria-disabled enquanto revogando)
     expect(screen.getByRole('button', { name: 'Cancelar' })).not.toHaveAttribute('aria-disabled')
+  })
+})
+
+/* =====================================================================
+   REV36-01 / REV36-03 / REV36-04 — foco na volta, rótulo desconhecido, 204 idempotente
+   ===================================================================== */
+function comVisibilidade(valor) {
+  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => valor })
+}
+
+describe('REV36-01 · voltar o foco (visibilitychange / focus) refaz GET /api/auth/sessions', () => {
+  afterEach(() => {
+    try { Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' }) } catch { /* ignora */ }
+  })
+
+  it('visível → GET com throttle 30 s; anúncio 03 §7 só quando o total muda; oculta não dispara; focus também refaz', async () => {
+    let agora = 9_000_000
+    vi.spyOn(Date, 'now').mockImplementation(() => agora)
+    let nGet = 0
+    servidor({
+      sessões: lista('B'),
+      carregar: (estado) => {
+        nGet += 1
+        if (nGet === 1) return resp(200, { sessions: estado.sessoes.map((x) => ({ ...x })), total: 3 })
+        if (nGet === 2) {
+          estado.sessoes = estado.sessoes.slice(0, 2)
+          return resp(200, { sessions: estado.sessoes.map((x) => ({ ...x })), total: 2 })
+        }
+        estado.sessoes = estado.sessoes.slice(0, 1)
+        return resp(200, { sessions: estado.sessoes.map((x) => ({ ...x })), total: 1 })
+      },
+    })
+    render(<SecaoSessoes />)
+    await screen.findByRole('list', { name: 'Aparelhos conectados' })
+    expect(bloco().querySelectorAll('.ses-linha')).toHaveLength(3)
+    expect(regiaoViva().textContent).toBe('')
+    expect(nGet).toBe(1)
+
+    // aba oculta NÃO refaz o GET
+    comVisibilidade('hidden')
+    await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(nGet).toBe(1)
+
+    // visível → GET #2 (3 → 2 linhas) + anúncio com o total novo
+    comVisibilidade('visible')
+    await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+    await waitFor(() => expect(nGet).toBe(2))
+    await waitFor(() => expect(bloco().querySelectorAll('.ses-linha')).toHaveLength(2))
+    await waitFor(() => expect(regiaoViva()).toHaveTextContent('A lista foi atualizada: 2 aparelhos conectados.'))
+
+    // dentro dos 30 s não repete — nem por visibilitychange, nem por focus
+    agora += 10_000
+    await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+    await act(async () => { window.dispatchEvent(new Event('focus')) })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(nGet).toBe(2)
+
+    // depois de 30 s o focus refaz (2 → 1) e o anúncio vai ao singular
+    agora += 31_000
+    await act(async () => { window.dispatchEvent(new Event('focus')) })
+    await waitFor(() => expect(nGet).toBe(3))
+    await waitFor(() => expect(regiaoViva()).toHaveTextContent('A lista foi atualizada: 1 aparelho conectado.'))
+    await waitFor(() => expect(bloco().querySelectorAll('.ses-linha')).toHaveLength(1))
+  })
+
+  it('falha no GET do foco é silenciosa (sem esqueleto, sem alerta, lista intacta); em D não chama GET', async () => {
+    let agora = 12_000_000
+    vi.spyOn(Date, 'now').mockImplementation(() => agora)
+    let nGet = 0
+    servidor({
+      sessões: lista('B'),
+      carregar: (estado) => {
+        nGet += 1
+        if (nGet === 1) return resp(200, { sessions: estado.sessoes.map((x) => ({ ...x })), total: 3 })
+        throw new TypeError('Failed to fetch')
+      },
+    })
+    render(<SecaoSessoes />)
+    await screen.findByRole('list', { name: 'Aparelhos conectados' })
+    comVisibilidade('visible')
+    await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+    await waitFor(() => expect(nGet).toBe(2))
+    await new Promise((r) => setTimeout(r, 20))
+    expect(bloco().getAttribute('data-variante')).toBe('B')
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(bloco().querySelector('.ses-esqueleto')).toBeNull()
+    expect(regiaoViva().textContent).toBe('')
+    expect(bloco().querySelectorAll('.ses-linha')).toHaveLength(3)
+  })
+
+  it('estado D (erro de carga): voltar o foco não dispara GET', async () => {
+    let agora = 15_000_000
+    vi.spyOn(Date, 'now').mockImplementation(() => agora)
+    let nGet = 0
+    servidor({ carregar: () => { nGet += 1; return resp(500, { error: 'internal_error' }) } })
+    render(<SecaoSessoes />)
+    await screen.findByRole('alert')
+    comVisibilidade('visible')
+    await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(nGet).toBe(1)
+    expect(bloco().getAttribute('data-variante')).toBe('D')
+  })
+})
+
+describe('REV36-03 / REV36-04 · anúncio de saída', () => {
+  it('REV36-03 · rótulo «Aparelho desconhecido» (servidor real) usa o texto de fallback de 03 §7', async () => {
+    const atual = lista('C')[0]
+    const desconhecido = { id: 's-desc', atual: false, aparelho: 'desconhecido', navegador: null, sistema: null, rotulo: 'Aparelho desconhecido', criadaEm: iso(2 * DIA), ultimoUsoEm: iso(10 * MIN) }
+    servidor({ sessões: [atual, desconhecido] })
+    render(<SecaoSessoes />)
+    const btn = await screen.findByRole('button', { name: 'Sair deste aparelho — Aparelho desconhecido' })
+    const user = userEvent.setup()
+    await user.click(btn)
+    await waitFor(() => expect(regiaoViva()).toHaveTextContent('Você saiu do aparelho que não sabemos qual. Ele vai precisar entrar de novo.'))
+    expect(regiaoViva().textContent).not.toContain('Você saiu de Aparelho desconhecido')
+  })
+
+  it('REV36-03 · rótulo conhecido continua «Você saiu de {rotulo}. …»', async () => {
+    servidor({ sessões: lista('1') })
+    render(<SecaoSessoes />)
+    const btn = await screen.findByRole('button', { name: 'Sair deste aparelho — Chrome · Windows' })
+    const user = userEvent.setup()
+    await user.click(btn)
+    await waitFor(() => expect(regiaoViva()).toHaveTextContent('Você saiu de Chrome · Windows. Esse aparelho vai precisar entrar de novo.'))
+  })
+
+  it('REV36-04 · 204 idempotente (linha já revogada, SES-39) é sucesso normal; o anúncio «já não estava» fica no 404', async () => {
+    const s = servidor({
+      sessões: lista('1'),
+      del: (id, estado) => { estado.sessoes = estado.sessoes.filter((x) => x.id !== id); return resp(204, undefined) },
+    })
+    render(<SecaoSessoes />)
+    const btn = await screen.findByRole('button', { name: 'Sair deste aparelho — Chrome · Windows' })
+    const user = userEvent.setup()
+    await user.click(btn)
+    await waitFor(() => expect(regiaoViva()).toHaveTextContent('Você saiu de Chrome · Windows. Esse aparelho vai precisar entrar de novo.'))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(bloco().querySelectorAll('.ses-linha')).toHaveLength(1)
+    expect(s.chamadas.filter((c) => c.metodo === 'DELETE')).toHaveLength(1)
   })
 })

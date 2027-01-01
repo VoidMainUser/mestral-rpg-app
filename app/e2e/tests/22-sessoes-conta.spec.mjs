@@ -5,7 +5,9 @@
 // cai (401 no próximo pedido) → 401 nas sessões leva a /entrar?motivo=sessao.
 // Estados A/D/F e SS-02 com 2 outros ficam com stub de rede (page.route) — o número
 // de sessões reais por usuário é 2 (o mínimo do card).
-import { test, expect, dismissSplash, gotoRetry, convidarPorEmail, esperarMail } from '../helpers/fixtures.mjs'
+// REV36-05/07/08 (FIX-SES5): renumerado 21- → 22- (não colide com 21-push), SES-29 via
+// visibilitychange real no Chromium, overflow/7 linhas/layout e salto A→B ≤ 8 px.
+import { test, expect, dismissSplash, gotoRetry, convidarPorEmail, esperarMail, expectNoHorizontalOverflow } from '../helpers/fixtures.mjs'
 import { request as pwRequest } from '@playwright/test'
 
 const UA_ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6336.0 Mobile Safari/537.36'
@@ -282,6 +284,8 @@ test.describe('SES5 · sessões ativas em Sua conta', () => {
     await expect(alerta).toContainText('Nada mudou. Tente de novo em instantes.')
     await expect(bloco).toHaveAttribute('data-variante', 'D')
     await expect(bloco).toContainText('O último uso é atualizado a cada 5 minutos.')
+    // REV36-02: o foco vai para [Tentar de novo] do alerta (ux\28\04 §4)
+    await expect(bloco.getByRole('button', { name: 'Tentar de novo' })).toBeFocused()
 
     // D · offline
     modo = 'offline'
@@ -445,6 +449,138 @@ test.describe('SES5 · sessões ativas em Sua conta', () => {
     await expect(page.locator(VIVA)).toHaveText('Você saiu do outro aparelho. Esse aparelho vai precisar entrar de novo.')
     await expect(page.locator('#conta-sessoes-t')).toBeFocused()
     await expect(bloco.locator('li.ses-linha')).toHaveCount(1)
+    await ctx.close()
+  })
+
+  /* REV36-05 · SES-29 (P0) — e2e real de `visibilitychange` no Chromium (antes só jsdom) */
+  test('SES-29/REV36-05 · voltar o foco (visibilitychange) revalida GET /api/auth/me e refaz GET /api/auth/sessions; 1× em 30 s', async ({ browser, request, state }, testInfo) => {
+    const conta = await contaComSessoes(request, state, { uas: [UA_ANDROID, UA_IPHONE] })
+    const { ctx, page } = await contextoComCookie(browser, state, conta.cookies[0], testInfo)
+    let me = 0
+    let ses = 0
+    page.on('response', (r) => {
+      const u = new URL(r.url()).pathname
+      if (r.request().method() !== 'GET') return
+      if (u === '/api/auth/me') me += 1
+      if (u === '/api/auth/sessions') ses += 1
+    })
+    await abrirConta(page)
+    await expect(page.getByRole('list', { name: 'Aparelhos conectados' }).locator('li.ses-linha')).toHaveCount(2)
+    await expect.poll(() => ses).toBe(1)
+    const me0 = me
+    const ses0 = ses
+    expect(me0).toBeGreaterThanOrEqual(1) // o boot já chamou /me
+
+    // voltar a aba (visible no Chromium): revalida a sessão e refaz a lista
+    await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')) })
+    await expect.poll(() => me, { timeout: 10_000 }).toBe(me0 + 1)
+    await expect.poll(() => ses, { timeout: 10_000 }).toBe(ses0 + 1)
+
+    // dentro dos 30 s não repete (nem por visibilitychange, nem por focus)
+    await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')) })
+    await page.evaluate(() => { window.dispatchEvent(new Event('focus')) })
+    await page.waitForTimeout(500)
+    expect(me, '/api/auth/me repetiu dentro do throttle de 30 s').toBe(me0 + 1)
+    expect(ses, 'GET /api/auth/sessions repetiu dentro do throttle de 30 s').toBe(ses0 + 1)
+    await ctx.close()
+  })
+
+  /* REV36-05 · SES-29 — 401 a partir do foco: sessão revogada em outro lugar → fluxo global */
+  test('SES-29/REV36-05 · sessão revogada + visibilitychange (aba velha): /api/auth/me 401 → /entrar?motivo=sessao&voltar=%2Fconta', async ({ browser, request, state }, testInfo) => {
+    const conta = await contaComSessoes(request, state, { uas: [UA_ANDROID, UA_IPHONE] })
+    const { ctx, page } = await contextoComCookie(browser, state, conta.cookies[0], testInfo)
+    await abrirConta(page)
+    await expect(page.getByRole('list', { name: 'Aparelhos conectados' }).locator('li.ses-linha')).toHaveCount(2)
+
+    // a sessão desta aba é encerrada em outro lugar (logout revoga só a sessão do cookie)
+    const api = await pwRequest.newContext({ baseURL: state.baseURL })
+    const out = await api.post('/api/auth/logout', { headers: { cookie: conta.cookies[0], origin: state.baseURL } })
+    expect(out.status(), await out.text()).toBe(204)
+
+    const pedidos = []
+    page.on('request', (r) => {
+      const u = new URL(r.url()).pathname
+      if (r.method() === 'GET' && (u === '/api/auth/me' || u === '/api/auth/sessions')) pedidos.push(u)
+    })
+    // voltar a aba → /me e /sessions respondem 401 → fluxo global (sem alerta do bloco)
+    await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')) })
+    await expect(page).toHaveURL(/\/entrar\?/, { timeout: 15_000 })
+    await dismissSplash(page)
+    await expect(page.getByText('Sua sessão expirou.')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByText('Entre de novo para continuar.')).toBeVisible()
+    await expect(page).not.toHaveURL(/motivo=/)
+    expect(new URL(page.url()).searchParams.get('voltar')).toBe('/conta')
+    expect(pedidos).toContain('/api/auth/me')
+    await api.dispose()
+    await ctx.close()
+  })
+
+  /* REV36-08 · SES-04/SES-09 — 7 linhas com rótulo longo: overflow 0, coluna/2 colunas, alvos ≥ 44 */
+  test('REV36-08 · 7 sessões com rótulo longo (stub): sem overflow horizontal, coluna a 360 / 2 colunas a 1280, botões ≥ 44 px, rótulo sem corte', async ({ browser, request, state }, testInfo) => {
+    const conta = await contaComSessoes(request, state, { uas: [UA_WINDOWS] })
+    const { ctx, page } = await contextoComCookie(browser, state, conta.cookies[0], testInfo)
+    const agora = new Date().toISOString()
+    const mk = (id, rotulo, atual = false) => ({ id, atual, aparelho: atual ? 'celular' : 'computador', navegador: 'Chrome', sistema: 'Windows', rotulo, criadaEm: agora, ultimoUsoEm: agora })
+    const stub = [
+      mk('10000000-0000-4000-8000-000000000001', 'Samsung Internet · Android', true),
+      mk('10000000-0000-4000-8000-000000000002', 'Samsung Internet · Android'),
+      mk('10000000-0000-4000-8000-000000000003', 'Aparelho desconhecido'),
+      mk('10000000-0000-4000-8000-000000000004', 'Chrome · Windows'),
+      mk('10000000-0000-4000-8000-000000000005', 'Firefox · Linux'),
+      mk('10000000-0000-4000-8000-000000000006', 'Safari · iOS'),
+      mk('10000000-0000-4000-8000-000000000007', 'Navegador de nome comprido · Sistema operacional de nome ainda mais comprido'),
+    ]
+    await page.route('**/api/auth/sessions', (route) => {
+      if (route.request().method() !== 'GET') return route.continue()
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sessions: stub, total: stub.length }) })
+    })
+    await abrirConta(page)
+    const bloco = page.locator(BLOCO)
+    await expect(bloco.locator('li.ses-linha')).toHaveCount(7)
+    await expectNoHorizontalOverflow(page)
+    await expect(page.getByRole('button', { name: 'Sair dos outros aparelhos (6)', exact: true })).toBeVisible()
+    // rótulos quebram em vez de cortar/estourar
+    const cortados = await page.evaluate(() => Array.from(document.querySelectorAll('#conta-sessoes .ses-linha__rotulo')).filter((e) => e.scrollWidth > e.clientWidth).length)
+    expect(cortados).toBe(0)
+    // linha em coluna a 360 e 2 colunas a 1280 (mesma media query do CSS)
+    const vp = page.viewportSize().width
+    const direcao = await bloco.locator('li.ses-linha').nth(1).evaluate((el) => getComputedStyle(el).flexDirection)
+    expect(direcao).toBe(vp >= 768 ? 'row' : 'column')
+    for (const b of await bloco.locator('button').all()) {
+      expect(boxHeight(await b.boundingBox())).toBeGreaterThanOrEqual(44)
+    }
+    await ctx.close()
+  })
+
+  /* REV36-08 · SES-09 — a altura do bloco muda < 8 px de A (esqueleto) para B (lista com 1 outro) */
+  test('REV36-08 · SES-09 · altura do bloco A → B muda < 8 px', async ({ browser, request, state }, testInfo) => {
+    const conta = await contaComSessoes(request, state, { uas: [UA_WINDOWS] })
+    const { ctx, page } = await contextoComCookie(browser, state, conta.cookies[0], testInfo)
+    const agora = new Date().toISOString()
+    const stub = {
+      sessions: [
+        { id: '20000000-0000-4000-8000-000000000001', atual: true, aparelho: 'computador', navegador: 'Chrome', sistema: 'Windows', rotulo: 'Chrome · Windows', criadaEm: agora, ultimoUsoEm: agora },
+        { id: '20000000-0000-4000-8000-000000000002', atual: false, aparelho: 'celular', navegador: 'Safari', sistema: 'iOS', rotulo: 'Safari · iOS', criadaEm: agora, ultimoUsoEm: agora },
+      ],
+      total: 2,
+    }
+    let liberar = null
+    await page.route('**/api/auth/sessions', (route) => {
+      if (route.request().method() !== 'GET') return route.continue()
+      if (!liberar) { liberar = route; return }
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(stub) })
+    })
+    await gotoRetry(page, '/conta', {})
+    await dismissSplash(page)
+    const bloco = page.locator(BLOCO)
+    await expect(bloco).toBeVisible({ timeout: 15_000 })
+    await expect(bloco).toHaveAttribute('data-variante', 'A')
+    const hA = (await bloco.boundingBox()).height
+    await liberar.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(stub) })
+    await expect(bloco).toHaveAttribute('data-variante', 'B')
+    await expect(bloco.locator('li.ses-linha')).toHaveCount(2)
+    const hB = (await bloco.boundingBox()).height
+    expect(Math.abs(hB - hA), `altura A=${hA}px, B=${hB}px`).toBeLessThanOrEqual(8)
     await ctx.close()
   })
 })

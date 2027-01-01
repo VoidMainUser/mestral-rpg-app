@@ -31,8 +31,8 @@ export function rotuloUso(iso, agora = Date.now()) {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return ''
   const diff = agora - d.getTime()
-  /* relógio adiantado (diff negativa) → «agora mesmo» */
-  if (!(diff > 60000)) return 'agora mesmo'
+  /* relógio adiantado (diff negativa) ou < 60 s → «agora mesmo» (REV36-06: 60 s exatos = «há 1 min») */
+  if (diff < 60000) return 'agora mesmo'
   if (diff < 3600000) return 'há ' + Math.floor(diff / 60000) + ' min'
   if (diff < 86400000) { const h = Math.floor(diff / 3600000); return h <= 1 ? 'há 1 h' : 'há ' + h + ' h' }
   const ontem = diaAnterior(agora)
@@ -126,6 +126,10 @@ export function SecaoSessoes() {
   const retryRef = useRef(null)
   const focoN = useRef(0)
   const focarAposCarga = useRef(false)
+  const estadoRef = useRef(estado); estadoRef.current = estado
+  const totalRef = useRef(null) // último total lido (anúncio de 03 §7 só quando muda — REV36-01)
+  const ultimoFocoRef = useRef(0) // throttle de 30 s do GET ao voltar o foco (REV36-01)
+  const atualizandoRef = useRef(false)
 
   function pedirFoco(k, id) { focoN.current += 1; setFoco({ k, id, n: focoN.current }) }
 
@@ -144,7 +148,9 @@ export function SecaoSessoes() {
       try {
         const r = await get('/api/auth/sessions')
         if (!vivo) return
-        setSessoes(Array.isArray(r?.sessions) ? r.sessions : [])
+        const lista = Array.isArray(r?.sessions) ? r.sessions : []
+        setSessoes(lista)
+        totalRef.current = lista.length
         setErroCarga(null)
         setEstado('ok')
         if (focarAposCarga.current) { focarAposCarga.current = false; pedirFoco('h2') }
@@ -154,11 +160,52 @@ export function SecaoSessoes() {
         if (err?.status === 401) return
         setErroCarga(err?.status === 0 ? 'offline' : '5xx')
         setEstado('erro')
-        if (focarAposCarga.current) { focarAposCarga.current = false; pedirFoco('retry') }
+        /* REV36-02: o foco vai para [Tentar de novo] (ux\28\04 §4 / 03 §8 / 09 §5.3) */
+        focarAposCarga.current = false
+        pedirFoco('retry')
       }
     })()
     return () => { vivo = false }
   }, [tick])
+
+  /* REV36-01 · ao voltar a aba (`visibilitychange` → visível) ou no foco da janela, refaz
+     GET /api/auth/sessions com throttle de 30 s (ux\28\02 §5.7 / F-12 · 09 §5.6), SEM
+     esqueleto e sem trocar a tela em erro; se o total mudou, anuncia 03 §7. */
+  useEffect(() => {
+    let montado = true
+    const aoVoltar = async () => {
+      try {
+        if (estadoRef.current !== 'ok') return
+        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+        if (atualizandoRef.current) return
+        const agora = Date.now()
+        if (agora - ultimoFocoRef.current < 30_000) return
+        ultimoFocoRef.current = agora
+        atualizandoRef.current = true
+        try {
+          const r = await get('/api/auth/sessions')
+          if (!montado || !Array.isArray(r?.sessions)) return
+          const lista = r.sessions
+          const anterior = totalRef.current
+          setSessoes(lista)
+          totalRef.current = lista.length
+          if (anterior != null && lista.length !== anterior) {
+            setAnuncio(lista.length === 1
+              ? 'A lista foi atualizada: 1 aparelho conectado.'
+              : 'A lista foi atualizada: ' + lista.length + ' aparelhos conectados.')
+          }
+        } catch { /* silencioso: falha no foco não troca a tela (401 já dispara o fluxo global em api.js) */ }
+      } catch { /* best-effort */ } finally { atualizandoRef.current = false }
+    }
+    const onVisivel = () => { if (document.visibilityState === 'visible') aoVoltar() }
+    document.addEventListener('visibilitychange', onVisivel)
+    window.addEventListener('focus', aoVoltar)
+    return () => {
+      montado = false
+      document.removeEventListener('visibilitychange', onVisivel)
+      window.removeEventListener('focus', aoVoltar)
+    }
+  }, [])
 
   /* contagem regressiva do 429 (não-live; 1×/s até zerar) */
   useEffect(() => {
@@ -186,7 +233,7 @@ export function SecaoSessoes() {
   async function recarregarLista() {
     try {
       const r = await get('/api/auth/sessions')
-      if (Array.isArray(r?.sessions)) setSessoes(r.sessions)
+      if (Array.isArray(r?.sessions)) { setSessoes(r.sessions); totalRef.current = r.sessions.length }
     } catch { /* silencioso */ }
   }
 
@@ -202,11 +249,14 @@ export function SecaoSessoes() {
     setSessoes(restantes)
     const proxima = restantes.find((x) => !x.atual)
     if (proxima) pedirFoco('linha', proxima.id); else pedirFoco('h2')
+    /* REV36-03: o servidor devolve «Aparelho desconhecido» para UA ausente/navegador «Outro» —
+       esse caso usa o texto de 03 §7 (fallback), não «Você saiu de Aparelho desconhecido.» */
+    const semRotulo = !s.rotulo || s.rotulo === 'Aparelho desconhecido'
     setAnuncio(jaNaoEstava
       ? 'Esse aparelho já não estava conectado. A lista foi atualizada.'
-      : (s.rotulo
-        ? 'Você saiu de ' + s.rotulo + '. Esse aparelho vai precisar entrar de novo.'
-        : 'Você saiu do aparelho que não sabemos qual. Ele vai precisar entrar de novo.'))
+      : (semRotulo
+        ? 'Você saiu do aparelho que não sabemos qual. Ele vai precisar entrar de novo.'
+        : 'Você saiu de ' + s.rotulo + '. Esse aparelho vai precisar entrar de novo.'))
     recarregarLista()
   }
 
@@ -233,6 +283,8 @@ export function SecaoSessoes() {
         texto: offline ? 'Nada mudou — os aparelhos continuam conectados.' : 'Nada mudou. Tente de novo.',
         retry: { tipo: 'linha', id: s.id },
       })
+      /* REV36-02: o foco vai para [Tentar de novo] do alerta (ux\28\04 §4) */
+      pedirFoco('retry')
     } finally {
       setSaindo((m) => { if (!m[s.id]) return m; const nx = { ...m }; delete nx[s.id]; return nx })
     }
@@ -281,6 +333,8 @@ export function SecaoSessoes() {
         texto: offline ? 'Nada mudou — os aparelhos continuam conectados.' : 'Nada mudou — eles continuam conectados. Tente de novo.',
         retry: { tipo: 'outros' },
       })
+      /* REV36-02: mesmo foco em [Tentar de novo] no erro do POST */
+      pedirFoco('retry')
     } finally { setRevogandoOutros(false) }
   }
 

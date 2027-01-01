@@ -10,7 +10,7 @@
 - `app\web\src\context\AuthContext.jsx` (AC-372/SES-29: revalidação no foco/`visibilitychange` com `GET /api/auth/me`, 1×/30 s)
 - `app\web\index.html` (linha do `<link>` para `styles/sessoes.css`)
 - `app\web\test\sessoes.test.jsx` (novo — 27 testes) · `app\web\test\sessoes-revalidacao.test.jsx` (novo — 3 testes)
-- `app\e2e\tests\21-sessoes-conta.spec.mjs` (novo — 7 testes × 2 projetos = 14 execuções)
+- `app\e2e\tests\22-sessoes-conta.spec.mjs` (novo — 7 testes × 2 projetos = 14 execuções)
 
 **Não tocado:** `app\server\`, `ux\`, `decisoes\`, `web\` do original (somente leitura). Sem `kanban_create`; **commits locais, sem push**; sem segredo/PII.
 
@@ -75,7 +75,7 @@ Test Files  31 passed (31)
 - `sessoes.test.jsx` (jsdom + Testing Library, `fetch` mockado por rota/método): datas (`rotuloUso` 11 buckets incl. «há 15 h» de ontem e «ontem, 09:04»; `rotuloEntrou`; `tituloQuando`); **A** (esqueleto `role=status` + aria-label + notas + região viva vazia + 0 botões); **B** (3 linhas, selo da atual, atual sem botão, `aria-label` de cada botão, contagem, ordem de Tab = ordem do DOM, `<time datetime/title>`, 0 `disabled`, 0 destrutivo, 0 dialog/aria-modal); B/1 outro (sem contagem); **C**; **D** 500 (retry refaz só o GET) e D offline (fetch rejeita); **401** no GET (dispara `mestral:nao-autorizado`, sem alerta); TX-03c em A/C/D; termos proibidos («sessão», «token», «IP», «user agent», «Mozilla», «localiza», «expira»); **E** (deferred: `aria-disabled`+`aria-busy`, «Saindo…», sem `disabled`, foco fica no botão, clique repetido não dispara 2º DELETE; ao resolver: linha some, anúncio, foco no próximo botão, massa sem contagem, GET recarrega); última outra linha → foco no `h2` + C; **H** 404; **409** (alerta + GET + linha fica); **500** no DELETE (alerta + retry repete o mesmo `DELETE`); offline no DELETE; **429** (`Retry-After: 2` — texto na região viva 1×, `.ses-espera` sem `role`/`aria-live`, número `aria-hidden`, botão `aria-disabled` sem `disabled`, foco fica, `fireEvent` no botão desabilitado não dispara nada, contagem desce 1×/s, anúncio não muda — `MutationObserver`, reabilita ao zerar); **SS-02** (abrir com 2/1 outro: TX-12b+TX-13 / TX-12a, `[Cancelar]` focado, gatilho some, Esc devolve o foco, botões secundário 48); confirmar (corpo `{}` literal, «Saindo…» + `[Cancelar] aria-disabled` sem `disabled`, C + anúncio + foco no `h2` + GET); `revogadas: 0` e `2`; **500** e offline no POST (grupo continua aberto, retry repete o POST); **429** no POST (grupo aberto, botões `aria-disabled`, `[Cancelar]` segue clicável).
 - `sessoes-revalidacao.test.jsx`: foco revalida (`/api/auth/me`, `GET`, `noAuthRedirect`), throttle de 30 s (não repete em 5 s; repete após 31 s), `visibilitychange` oculto não dispara, voltar a visível dispara respeitando o throttle, anônimo não revalida, `401` na revalidação → usuário cai para anônimo e URL vira `/entrar?motivo=sessao…`.
 
-### 5.2 · e2e — `cd app\e2e && npx playwright test tests\21-sessoes-conta.spec.mjs`
+### 5.2 · e2e — `cd app\e2e && npx playwright test tests\22-sessoes-conta.spec.mjs`
 
 ```
 14 passed (39.8s)     ← 7 testes × [desktop-1280x720, mobile-360x800]
@@ -128,7 +128,7 @@ Servidor real + dist buildado (`npm run build` no global-setup). **2 sessões re
 ## 9 · Log desta execução
 
 - `npm test` (web): `31 passed (31)` arquivos · `357 passed (357)` testes.
-- `playwright test tests\21-sessoes-conta.spec.mjs` (desktop 1280×720 + mobile 360×800): `14 passed (39.8s)`.
+- `playwright test tests\22-sessoes-conta.spec.mjs` (desktop 1280×720 + mobile 360×800): `14 passed (39.8s)`.
 - Regressão e2e (auth/401/conta): `tests\01-acesso.spec.mjs` + `tests\12-conta-membros-sessao-og.spec.mjs` → **26 passed · 2 failed (2.1m)**; as 2 falhas = `12-conta…` «Minha conta: e-mail, método de login, sair e links legais» nos 2 projetos — **pré-existente do PU5** (§11)
 - Build de verificação: `cd app\web && npm run build` → `✓ built in 306ms` · `pwa-build: sw.js versão a3e50d38af46 · 31 arquivos no precache`.
 
