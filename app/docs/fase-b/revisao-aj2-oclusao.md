@@ -121,7 +121,7 @@ A linha **quebra; os botões não se movem** (o fluxo acomoda a altura) e o `pad
 | `cd app\web && npm test` | cópia isolada `aaf2100` (pai) | 220 passed |
 | `npm run build` | cópia isolada | ok — `sw.js` `fad273eb8c76` · **30 arquivos** no precache (`✓ built in 411ms`) |
 | e2e `13-exclusao` + `17-icones-topo` | cópia isolada, 2 projetos | **16 passed (45,0 s)** — 13-exclusao 6/6 (inclui o teste AJ-2 ×2 projetos), 17-icones-topo 10/10 |
-| e2e `16-rolagem` | cópia isolada, 2 projetos | **passed** (10/10; `.last-run.json` `{"status":"passed","failedTests":[]}`, ~7,5 min) — varredura **236/236 OK**, 0 falhas de oclusão, **650** controles verificados (o nº varia com o seed; a evidência tem 658) |
+| e2e `16-rolagem` | cópia isolada, 2 projetos | **passed** (10/10; `.last-run.json` `{"status":"passed","failedTests":[]}`, **10 passed (7,1 min)**) — varredura **236/236 OK**, 0 falhas de oclusão, **650** controles verificados (o nº varia com o seed; a evidência tem 658) |
 | sonda própria `zz-probe-aj2` | cópia isolada | **8 passed (2,1 min)**, 138 linhas |
 
 - **IB5 `/conta`** (do jsonl do meu `16-rolagem`): 1280 → `sh 1019 / ch 664 / scrollTop 355`; 360 → `1003 / 744 / 259`; último focável «Minhas campanhas» visível; a11y 4 linhas (skip-link → `main#conteudo` tabindex `-1`, Tab até o rodapé, `top 349`). Bate com `ib5-scroll-conta.md:66-69`.
