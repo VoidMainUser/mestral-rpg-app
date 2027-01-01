@@ -116,8 +116,8 @@ const SAMPLE_OVERLAY = overlayDocument({
   },
 })
 
-describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 339 magias (183 nv 0–3 da fase 2 + 156 nv 4–9 da fase 6) + 52 registros da fase 1b + 182 de equipamento da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c + 123 itens mágicos do recorte A–L da fase 7 traduzidos)', () => {
-  it('overlay real valida, tem 1052 entradas (15 condições + 339 magias — 183 nv 0–3 + 156 nv 4–9 — + 52 da fase 1b + 182 equipamentos da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c + 123 itens mágicos da fase 7) e o snapshot segue intocado (hash 20cab21f…)', () => {
+describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 339 magias (183 nv 0–3 da fase 2 + 156 nv 4–9 da fase 6) + 52 registros da fase 1b + 182 de equipamento da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c + 277 itens mágicos da fase 7/7b — 123 do recorte A–L + 154 do recorte M–Z traduzidos)', () => {
+  it('overlay real valida, tem 1206 entradas (15 condições + 339 magias — 183 nv 0–3 + 156 nv 4–9 — + 52 da fase 1b + 182 equipamentos da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c + 277 itens mágicos da fase 7/7b) e o snapshot segue intocado (hash 20cab21f…)', () => {
     clearCatalogCache()
     expect(SNAPSHOT_SHA256.startsWith('20cab21f')).toBe(true)
     const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'))
@@ -129,12 +129,13 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
     const overlayJson = JSON.parse(overlayBytes.toString('utf8'))
     const REAL_ENTRY_IDS = Object.keys(overlayJson.entries)
     const REAL_ENTRIES = REAL_ENTRY_IDS.length
-    expect(REAL_ENTRIES).toBe(1052)
+    expect(REAL_ENTRIES).toBe(1206)
     // fases entregues: 15 condições (PT-3) + 183 magias nv 0–3 (PT-5) + 52 da fase 1b (PT-7: 18 perícias,
     // 8 maestrias de arma, 17 talentos, 9 espécies) + 182 de equipamento da fase 3 (PT-9) + 251 monstros
     // CR ≤ 5 da fase 4 (PT-11) + 90 monstros CR > 5 da fase 5c (PT-13) = 341 monstros + 156 magias nv 4–9
     // da fase 6 (PT-15) = 339 magias (categoria `spells` 339/339) + 123 itens mágicos do recorte A–L da
-    // fase 7 (PT-17, 5a-1: `magic-items` A–L + horn-of-valhalla-1 = 122 + 1); nada além disso.
+    // fase 7 (PT-17, 5a-1: `magic-items` A–L + horn-of-valhalla-1 = 122 + 1) + 154 itens mágicos do
+    // recorte M–Z da fase 7b (PT-19, 5a-2: 1052 + 154 = 1206; `magic-items` 277/277); nada além disso.
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('conditions/'))).toHaveLength(15)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('spells/'))).toHaveLength(339)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('skills/'))).toHaveLength(18)
@@ -142,7 +143,7 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('feats/'))).toHaveLength(17)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('species/'))).toHaveLength(9)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('equipment/'))).toHaveLength(182)
-    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('magic-items/'))).toHaveLength(123)
+    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('magic-items/'))).toHaveLength(277)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('monsters/'))).toHaveLength(341)
     expect(
       REAL_ENTRY_IDS.every((id) =>
@@ -279,10 +280,13 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
     expect(bagOfHolding.i18n).toMatchObject({ locale: 'pt-BR' })
     expect(Object.hasOwn(bagOfHolding.i18n, 'nomePt')).toBe(false)
     expect(bagOfHolding.i18n.descricaoPt).toContain('Bag of Holding')
-    // Fora do recorte (M–Z) `magic-items` continua «só EN»: sem bloco i18n.
+    // PT-19 (fase 7b): o recorte M–Z de `magic-items` também tem texto PT-BR (`descricaoPt` = `desc`
+    // do snapshot unido por "\n") e `nomePt` em 154/154 — `magic-items` fecha 277/277.
     const vorpalSword = getCatalogEntry('magic-items', 'vorpal-sword')
     expect(vorpalSword.name).toBe('Vorpal Sword')
-    expect(Object.hasOwn(vorpalSword, 'i18n')).toBe(false)
+    expect(vorpalSword.i18n).toMatchObject({ locale: 'pt-BR', nomePt: 'Espada vorpal' })
+    expect(typeof vorpalSword.i18n.descricaoPt).toBe('string')
+    expect(vorpalSword.desc).toEqual(rawRecord('magic-items', 'vorpal-sword').desc)
 
     const byName = searchCatalog({ q: 'fireball', type: 'spells', limit: 5 })
     expect(byName.results[0]).toMatchObject({ index: 'fireball', name: 'Fireball', nomePt: null })
@@ -294,33 +298,38 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
     expect(proneByNamePt.results[0]).toMatchObject({ index: 'prone', name: 'Prone', nomePt: 'Caído' })
   })
 
-  it('REV31-01 — «escudo» abre com o equipamento (nome PT exato vence o alias escudo→shield)', () => {
+  it('REV31-01 — «escudo» abre com os nomes PT exatos (nome PT exato vence o alias escudo→shield)', () => {
     clearCatalogCache()
     // Antes: spells/shield e magic-items/shield (homônimos EN sem nomePt) empatavam em 3
     // com equipment/shield via alias escudo→shield e ganhavam pelo TYPE_ORDER.
+    // PT-19 (fase 7b): `magic-items/shield` («Escudo», nome canônico `Shield` aprovado em
+    // `nomePtAprovado`) passa a ser nome PT exato também — os dois itens de nome exato «Escudo»
+    // abrem a busca (1º magic-items/shield, 2º equipment/shield, desempate por TYPE_ORDER).
     const escudo = searchCatalog({ q: 'escudo', limit: 10 })
-    expect(escudo.results[0]).toMatchObject({ type: 'equipment', index: 'shield', name: 'Shield', nomePt: 'Escudo' })
+    expect(escudo.results[0]).toMatchObject({ type: 'magic-items', index: 'shield', name: 'Shield', nomePt: 'Escudo' })
+    expect(escudo.results[1]).toMatchObject({ type: 'equipment', index: 'shield', name: 'Shield', nomePt: 'Escudo' })
     // FIX-SEARCH: `spells/shield` é registro TRADUZIDO (prosa PT no overlay; só o nome ficou EN por
     // decisão de `nomes-canonicos-EN.json`) e casa o alias exato `escudo` = `shield` (faixa 4) —
-    // sobe para 2º, acima dos nomes PT mais longos `Escudo de Fogo` / `Escudo da Fé` (prefixo, 5),
-    // que passam a 3º e 4º. A exigência do REV31-01 segue: `equipment/shield` (nome PT exato) em 1º.
-    expect(escudo.results[1]).toMatchObject({ type: 'spells', index: 'shield', nomePt: null })
-    expect(escudo.results[2]).toMatchObject({ type: 'spells', index: 'fire-shield', nomePt: 'Escudo de Fogo' })
-    expect(escudo.results[3]).toMatchObject({ type: 'spells', index: 'shield-of-faith', nomePt: 'Escudo da Fé' })
+    // fica em 3º, acima dos nomes PT mais longos `Escudo de Fogo` / `Escudo da Fé` (prefixo, 5),
+    // que passam a 4º e 5º. A exigência do REV31-01 segue: o equipamento (nome PT exato) não perde
+    // para os homônimos EN; perde só para o item mágico de nome PT exato.
+    expect(escudo.results[2]).toMatchObject({ type: 'spells', index: 'shield', nomePt: null })
+    expect(escudo.results[3]).toMatchObject({ type: 'spells', index: 'fire-shield', nomePt: 'Escudo de Fogo' })
+    expect(escudo.results[4]).toMatchObject({ type: 'spells', index: 'shield-of-faith', nomePt: 'Escudo da Fé' })
     const names = escudo.results.map((item) => `${item.type}/${item.index}`)
     expect(names).toContain('spells/shield')
     expect(names).toContain('magic-items/shield')
-    // Os homônimos EN continuam acháveis, mas depois do item de nome PT exato — e o homônimo de
-    // `magic-items` (registro SEM tradução, alias fraco) também cai depois de todo acerto de nome PT.
+    // Os homônimos EN continuam acháveis, mas depois dos dois nomes PT exatos «Escudo».
     expect(names.indexOf('spells/shield')).toBeGreaterThan(0)
-    expect(names.indexOf('magic-items/shield')).toBeGreaterThan(names.indexOf('spells/shield'))
-    expect(names.indexOf('magic-items/shield')).toBeGreaterThan(names.indexOf('spells/shield-of-faith'))
+    expect(names.indexOf('magic-items/shield')).toBeLessThan(names.indexOf('spells/shield'))
+    expect(names.indexOf('equipment/shield')).toBeLessThan(names.indexOf('spells/shield'))
+    expect(names.indexOf('equipment/shield')).toBeLessThan(names.indexOf('spells/shield-of-faith'))
     // Filtro por tipo continua com equipment/shield em 1º.
     const onlyEquipment = searchCatalog({ q: 'escudo', type: 'equipment', limit: 5 })
     expect(onlyEquipment.results[0]).toMatchObject({ type: 'equipment', index: 'shield', nomePt: 'Escudo' })
   })
 
-  it('REV31-01 — «armadura» abre com as armaduras (PT-17/fase 7: as armaduras mágicas do recorte A–L agora têm nomePt PT e entram no topo)', () => {
+  it('REV31-01 — «armadura» abre com as armaduras (PT-17/fase 7 + PT-19/fase 7b: as armaduras mágicas ganham nomePt PT e entram no topo)', () => {
     clearCatalogCache()
     // Antes (fases 1–6): magic-items/armor, armor-1..3 e armor-of-* (alias armadura→armor, score 3/4)
     // ocupavam as 8 primeiras posições e as armaduras de equipment só apareciam a partir do 9º, porque
@@ -328,7 +337,10 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
     // preparou o terreno com `magic-items` ainda sem i18n.
     // PT-17 (fase 7, recorte A–L): `magic-items/armor` («Armadura»), `armor-1..3` («Armadura +1/+2/+3») e
     // `armor-of-*` agora são registros TRADUZIDOS — abrem por nome PT exato/prefixo, como qualquer outro
-    // item de nome PT; `equipment/hide-armor` («Armadura de peles») passa a 13º.
+    // item de nome PT.
+    // PT-19 (fase 7b, recorte M–Z): `mithral-armor` («Armadura de mitral») e `plate-armor-of-etherealness`
+    // («Armadura completa de etereidade») entram em 13º e 14º; `equipment/hide-armor` («Armadura de
+    // peles») passa a 15º (índice 14).
     const armadura = searchCatalog({ q: 'armadura', limit: 20 })
     const top12 = armadura.results.slice(0, 12).map((item) => `${item.type}/${item.index}`)
     expect(top12).toEqual([
@@ -346,7 +358,9 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
       'magic-items/glamoured-studded-leather',
     ])
     expect(armadura.results.slice(0, 12).every((item) => /armadura/i.test(item.nomePt ?? ''))).toBe(true)
-    expect(`${armadura.results[12].type}/${armadura.results[12].index}`).toBe('equipment/hide-armor')
+    expect(`${armadura.results[12].type}/${armadura.results[12].index}`).toBe('magic-items/mithral-armor')
+    expect(`${armadura.results[13].type}/${armadura.results[13].index}`).toBe('magic-items/plate-armor-of-etherealness')
+    expect(`${armadura.results[14].type}/${armadura.results[14].index}`).toBe('equipment/hide-armor')
     // O item que antes caía atrás por ser «só EN» agora abre com o nome PT exato.
     expect(armadura.results[0]).toMatchObject({ type: 'magic-items', index: 'armor', nomePt: 'Armadura' })
     expect(armadura.results[3]).toMatchObject({ type: 'magic-items', index: 'armor-1', nomePt: 'Armadura +1' })
@@ -417,10 +431,14 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
       type: 'spells',
       index: 'healing-word',
     })
-    // Alias de registro SEM tradução (magic-items/*) não sobe: fica atrás de todo nome PT.
+    // Alias de registro SEM nomePt (`spells/shield`, cujo nome fica EN) não sobe: fica atrás de todo
+    // nome PT exato. PT-19 (fase 7b): `magic-items/shield` ganhou nomePt «Escudo», então os dois nomes
+    // exatos abrem a busca e o alias de `spells/shield` fica em 3º.
     const escudo = searchCatalog({ q: 'escudo', limit: 10 }).results.map((item) => `${item.type}/${item.index}`)
-    expect(escudo[0]).toBe('equipment/shield')
-    expect(escudo.indexOf('magic-items/shield')).toBeGreaterThan(escudo.indexOf('spells/shield-of-faith'))
+    expect(escudo[0]).toBe('magic-items/shield')
+    expect(escudo[1]).toBe('equipment/shield')
+    expect(escudo[2]).toBe('spells/shield')
+    expect(escudo.indexOf('spells/shield')).toBeGreaterThan(escudo.indexOf('equipment/shield'))
     // Busca EN intacta: «fireball» (nome EN exato) segue em 1º e «wish» também.
     expect(searchCatalog({ q: 'fireball', limit: 5 }).results[0]).toMatchObject({
       type: 'spells',
