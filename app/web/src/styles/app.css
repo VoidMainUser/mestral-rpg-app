@@ -333,9 +333,26 @@ textarea.ms-area--alta{ min-height: 190px; line-height: var(--lh-leitura); }
 .cat-pt__bloco{ margin-top: 12px; }
 .cat-pt__rotulo{ margin: 0 0 4px; font-family: var(--fonte-dado); font-size: var(--t-sm); font-weight: var(--peso-medio); color: var(--cor-texto-2); }
 .cat-origem{ margin-top: 12px; border-top: 1px solid var(--cor-linha); padding-top: 4px; }
-.cat-origem > summary{ display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--cor-primaria); font-weight: var(--peso-medio); }
+.cat-origem > summary{ display: list-item; min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--cor-primaria); font-weight: var(--peso-medio); }
+.cat-origem > summary::marker{ color: var(--cor-primaria); }
 .cat-origem > summary:focus-visible{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
 .cat-realce{ background: var(--cor-primaria-suave); color: var(--cor-texto); border-radius: 3px; padding: 0 1px; }
+/* FIX-PT-B · REV15-04 — «exibir traduções» (preferência local, padrão ligado).
+   Input real checkbox (invisível, cobre a linha inteira = alvo ≥ 44 px e
+   focável) + trilha/polegar decorativos sem pointer-events; o foco aparece
+   na trilha via :focus-visible ~. */
+.cat-traducoes{ margin: 0; }
+.cat-traducoes--ficha{ margin: 0 0 12px; }
+.cat-traducoes--cab{ max-width: 300px; }
+.cat-traducoes__linha{ position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; color: var(--cor-texto); font-size: var(--t-sm); font-weight: var(--peso-medio); }
+.cat-traducoes__entrada{ position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; pointer-events: auto; }
+.cat-traducoes__controle{ position: static; display: inline-flex; flex: none; pointer-events: none; }
+.cat-traducoes__trilha{ display: inline-flex; align-items: center; width: 44px; height: 26px; padding: 2px; border: 1px solid var(--cor-linha-forte); border-radius: 999px; background: var(--cor-superficie-3); transition: background-color .18s ease, border-color .18s ease; }
+.cat-traducoes__polegar{ width: 20px; height: 20px; border-radius: 50%; background: var(--cor-texto-3); transition: transform .18s ease, background-color .18s ease; }
+.cat-traducoes__entrada:checked + .cat-traducoes__trilha{ background: var(--cor-primaria-suave); border-color: var(--cor-primaria); }
+.cat-traducoes__entrada:checked + .cat-traducoes__trilha .cat-traducoes__polegar{ transform: translateX(18px); background: var(--cor-primaria); }
+.cat-traducoes__entrada:focus-visible + .cat-traducoes__trilha{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+.cat-traducoes__nota{ margin: 0; font-size: var(--t-xs); line-height: 1.45; color: var(--cor-texto-3); }
 .npc-dl{ margin: 0; display: grid; gap: 6px; }
 .npc-dl > div{ display: flex; gap: 10px; font-size: var(--t-sm); line-height: 1.45; }
 .npc-dl dt{ flex: none; width: 120px; color: var(--cor-texto-3); font-weight: var(--peso-forte); }

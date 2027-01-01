@@ -11,6 +11,7 @@ import { Licenca } from '../src/screens/Publicas.jsx'
 import { Termos } from '../src/screens/Legais.jsx'
 import { ToastProvider } from '../src/components/ui.jsx'
 import { AuthProvider } from '../src/context/AuthContext.jsx'
+import { TRADUCOES_KEY } from '../src/traducoes.js'
 
 const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const appCss = readFileSync(resolve(WEB, 'src/styles/app.css'), 'utf8')
@@ -232,10 +233,10 @@ describe('PT-2 · Licença e Termos (CC BY 4.0 — indicação de alteração)',
     license: 'CC BY 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     licenseLegalUrl: 'https://creativecommons.org/licenses/by/4.0/legalcode',
-    modifications: 'O texto do SRD 5.2.1 é mantido em inglês; a interface, os rótulos e os resumos de metadados estão em português brasileiro (PT-BR). O conteúdo foi convertido em snapshot JSON versionado e normalizado para consulta; nenhum texto do SRD foi traduzido ou alterado.',
+    modifications: 'O conteúdo do SRD 5.2.1 foi convertido em snapshot JSON versionado e normalizado para consulta. As descrições foram parcialmente traduzidas e adaptadas para português brasileiro (PT-BR) a partir do texto em inglês do SRD 5.2.1, como tradução de apoio; os nomes canônicos e os campos mecânicos permanecem em inglês, e a interface, os rótulos e os resumos de metadados estão em PT-BR. O snapshot original é mantido intacto ao lado do overlay de tradução; onde ainda não há tradução, o texto aparece somente em inglês.',
   }
 
-  it('Licença mantém o crédito, indica a alteração (tradução/adaptação PT-BR) e traz links reais da CC BY 4.0, sem imagens/logos', async () => {
+  it('Licença renderiza dados.modifications da API (texto novo da tradução parcial), mantém crédito, links reais da CC BY 4.0 e nenhum logo', async () => {
     stubFetch({ '/api/catalog/license': LICENSE })
     const { container } = montar(<Licenca />)
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Licença e créditos'))
@@ -243,19 +244,35 @@ describe('PT-2 · Licença e Termos (CC BY 4.0 — indicação de alteração)',
     // crédito atual preservado literalmente
     expect(container.textContent).toContain('This work includes material from the System Reference Document 5.2.1')
     expect(container.textContent).toContain('Wizards of the Coast LLC')
-    // nota de alteração
+    // nota de alteração: parágrafo vem de modifications (fonte de verdade), integral
     const alt = screen.getByRole('heading', { level: 2, name: 'Alterações ao SRD (CC BY 4.0)' })
     expect(alt).toBeTruthy()
-    const texto = container.textContent
-    expect(texto).toContain('traduzidos e adaptados para português do Brasil (PT-BR) como apoio de leitura')
-    expect(texto).toContain('permanecem em inglês')
-    expect(texto).toContain('Onde ainda não há tradução, o texto aparece só em inglês')
+    const parag = container.querySelector('[data-modificacoes]')
+    expect(parag).not.toBeNull()
+    expect(parag.textContent).toBe(LICENSE.modifications)
+    expect(parag.textContent).toContain('parcialmente traduzidas e adaptadas para português brasileiro (PT-BR)')
+    expect(parag.textContent).toContain('os nomes canônicos e os campos mecânicos permanecem em inglês')
+    expect(parag.textContent).toContain('somente em inglês')
+    // o texto próprio fixo NÃO aparece quando a API manda modifications
+    expect(container.textContent).not.toContain('A licença CC BY 4.0 exige indicar se o material foi alterado')
+    expect(container.textContent).not.toContain('nenhum texto do SRD foi traduzido ou alterado')
     // links reais da licença
     const hrefs = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href'))
     expect(hrefs).toContain('https://creativecommons.org/licenses/by/4.0/')
     expect(hrefs).toContain('https://creativecommons.org/licenses/by/4.0/legalcode')
     // sem logos/marcas em imagem
     expect(container.querySelectorAll('img, picture, svg image').length).toBe(0)
+  })
+
+  it('Licença usa o cartão de fallback quando modifications vem vazio (fallback do cartão atual)', async () => {
+    stubFetch({ '/api/catalog/license': { ...LICENSE, modifications: '   ' } })
+    const { container } = montar(<Licenca />)
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Licença e créditos'))
+    expect(container.querySelector('[data-modificacoes]')).toBeNull()
+    const texto = container.textContent
+    expect(texto).toContain('traduzidos e adaptados para português do Brasil (PT-BR) como apoio de leitura')
+    expect(texto).toContain('permanecem em inglês')
+    expect(texto).toContain('Onde ainda não há tradução, o texto aparece só em inglês')
   })
 
   it('Termos §4 menciona a tradução parcial como apoio e aponta para a Licença', async () => {
@@ -275,8 +292,98 @@ describe('PT-2 · contrato de CSS (2 temas, 44 px, sem hex novo)', () => {
     const bloco = appCss.slice(appCss.indexOf('/* PT-2 — overlay pt-BR'))
     const fim = bloco.indexOf('.npc-dl{')
     const trecho = bloco.slice(0, fim)
+    // FIX-PT-B · REV15-05: list-item devolve o marcador nativo do <details> e mantém 44 px
+    expect(trecho).toMatch(/\.cat-origem > summary\{[^}]*display:\s*list-item/)
+    expect(trecho).not.toMatch(/\.cat-origem > summary\{[^}]*display:\s*flex/)
     expect(trecho).toMatch(/\.cat-origem > summary\{[^}]*min-height:\s*44px/)
     expect(trecho).toMatch(/\.cat-realce\{[^}]*background:\s*var\(--cor-primaria-suave\)/)
     expect(trecho).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
+  })
+
+  it('toggle «exibir traduções» (REV15-04): rótulo com alvo ≥ 44 px, foco na trilha, só tokens', () => {
+    const bloco = appCss.slice(appCss.indexOf('/* FIX-PT-B · REV15-04'))
+    const trecho = bloco.slice(0, bloco.indexOf('.npc-dl{'))
+    expect(trecho).toMatch(/\.cat-traducoes__linha\{[^}]*min-height:\s*44px/)
+    expect(trecho).toMatch(/\.cat-traducoes__entrada:focus-visible \+ \.cat-traducoes__trilha\{[^}]*outline/)
+    expect(trecho).toMatch(/\.cat-traducoes__entrada:checked \+ \.cat-traducoes__trilha/)
+    expect(trecho).toMatch(/\.cat-traducoes__trilha\{[^}]*background:\s*var\(--cor-superficie-3\)/)
+    expect(trecho).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
+  })
+})
+
+describe('FIX-PT-B · REV15-04 — preferência local «exibir traduções» (padrão ligado)', () => {
+  const BUSCA_PRONE = {
+    results: [{ type: 'conditions', typeLabel: 'Condições', index: 'prone', name: 'Prone', nomePt: 'Caído', summary: 'Prone condition' }],
+    total: 1, query: 'caido', type: '',
+  }
+
+  it('padrão ligado: switch acessível no cabeçalho do Catálogo, marcado, e a lista mostra «Prone (Caído)»', async () => {
+    stubFetch({ '/api/catalog/search': BUSCA_PRONE })
+    montar(<Catalogo />)
+    await waitFor(() => expect(screen.getByPlaceholderText(/Nome em inglês/)).toBeTruthy())
+    expect(localStorage.getItem(TRADUCOES_KEY)).toBeNull()
+    const sw = screen.getByRole('switch', { name: /Exibir traduções/i })
+    expect(sw.getAttribute('type')).toBe('checkbox')
+    expect(sw.checked).toBe(true)
+    // rótulo visível no cabeçalho + ajuda associada por aria-describedby
+    expect(document.querySelector('.cab-tela .cat-traducoes__rotulo').textContent).toBe('Exibir traduções')
+    expect(document.getElementById(sw.getAttribute('aria-describedby')).textContent).toMatch(/Vale só neste aparelho/)
+    // trilha/polegar decorativos escondidos do leitor de tela
+    expect(document.querySelector('.cat-traducoes__trilha').getAttribute('aria-hidden')).toBe('true')
+    // ligado: «EN (PT)» como antes
+    fireEvent.change(screen.getByPlaceholderText(/Nome em inglês/), { target: { value: 'caido' } })
+    fireEvent.click(screen.getByRole('button', { name: /^Buscar$/ }))
+    await waitFor(() => expect(document.querySelector('.ms-lista__titulo')).toBeTruthy())
+    expect(document.querySelector('.ms-lista__titulo').textContent).toBe('Prone (Caído)')
+  })
+
+  it('desligado: omite o PT na busca, grava em localStorage e persiste ao remontar; religar volta ao «EN (PT)»', async () => {
+    stubFetch({ '/api/catalog/search': BUSCA_PRONE })
+    const a = montar(<Catalogo />)
+    await waitFor(() => expect(screen.getByPlaceholderText(/Nome em inglês/)).toBeTruthy())
+    fireEvent.click(screen.getByRole('switch', { name: /Exibir traduções/i }))
+    expect(screen.getByRole('switch', { name: /Exibir traduções/i }).checked).toBe(false)
+    expect(localStorage.getItem(TRADUCOES_KEY)).toBe('off')
+    // a busca continua indo ao índice EN+PT; só a exibição fica só em EN
+    fireEvent.change(screen.getByPlaceholderText(/Nome em inglês/), { target: { value: 'caido' } })
+    fireEvent.click(screen.getByRole('button', { name: /^Buscar$/ }))
+    await waitFor(() => expect(document.querySelector('.ms-lista__titulo')).toBeTruthy())
+    const titulo = document.querySelector('.ms-lista__titulo')
+    expect(titulo.querySelector('[lang="en"]').textContent).toBe('Prone')
+    expect(titulo.querySelector('.cat-nome-pt')).toBeNull()
+    expect(titulo.textContent).toBe('Prone')
+    // persiste no aparelho: remontar (recarga) mantém desligado
+    cleanup()
+    montar(<Catalogo />)
+    await waitFor(() => expect(screen.getByPlaceholderText(/Nome em inglês/)).toBeTruthy())
+    const sw2 = screen.getByRole('switch', { name: /Exibir traduções/i })
+    expect(sw2.checked).toBe(false)
+    fireEvent.click(sw2)
+    expect(sw2.checked).toBe(true)
+    expect(localStorage.getItem(TRADUCOES_KEY)).toBe('on')
+    fireEvent.change(screen.getByPlaceholderText(/Nome em inglês/), { target: { value: 'caido' } })
+    fireEvent.click(screen.getByRole('button', { name: /^Buscar$/ }))
+    await waitFor(() => expect(document.querySelector('.ms-lista__titulo')).toBeTruthy())
+    expect(document.querySelector('.ms-lista__titulo').textContent).toBe('Prone (Caído)')
+    void a
+  })
+
+  it('ficha com preferência desligada usa o cartão EN atual (sem bloco PT); religar traz o cartão PT de volta', async () => {
+    stubFetch({ '/api/catalog/entries/conditions/prone': ENTRADA_PRONE_COM_PT })
+    localStorage.setItem(TRADUCOES_KEY, 'off')
+    montar(<RegistroCatalogo tipo="conditions" slug="prone" />)
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Prone'))
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Prone')
+    expect(document.querySelector('.cat-pt')).toBeNull()
+    expect(document.querySelector('.cat-nome-pt-linha')).toBeNull()
+    expect(screen.queryByText('Ver original em inglês')).toBeNull()
+    expect(screen.getByText('Texto do SRD (inglês)')).toBeTruthy()
+    expect(document.body.textContent).toContain('While you have the Prone condition')
+    const sw = screen.getByRole('switch', { name: /Exibir traduções/i })
+    expect(sw.checked).toBe(false)
+    fireEvent.click(sw)
+    await waitFor(() => expect(document.querySelector('.cat-pt')).not.toBeNull())
+    expect(document.querySelector('.cat-nome-pt-linha').textContent).toContain('Caído')
+    expect(localStorage.getItem(TRADUCOES_KEY)).toBe('on')
   })
 })

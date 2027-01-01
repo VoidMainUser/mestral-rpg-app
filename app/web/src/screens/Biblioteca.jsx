@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useId, useMemo, useState } from 'react'
 import { CampaignShell, Apontamento, VoltarLink } from '../components/Shells.jsx'
 import { BlocoErro, Caixa, Campo, Dialogo, EsqueletoLinhas, Icon, Selo, SubAbas, Vazio, useRecurso, useToast } from '../components/ui.jsx'
 import { useCampanha } from '../context/CampaignContext.jsx'
@@ -6,6 +6,7 @@ import { navegar } from '../router.js'
 import { get, post, put, patch, del, mensagemErro, novoRequestId } from '../api.js'
 import { CAMPOS_NPC, CAMPO_ROTULO, CAMPOS_UTEIS, ATTRS } from '../ficha/dados.js'
 import { Link } from '../components/ui.jsx'
+import { lerTraducoes, definirTraducoes, assinarTraducoes } from '../traducoes.js'
 
 function SubBiblioteca({ ativo }) {
   const camp = useCampanha()
@@ -197,9 +198,47 @@ function blocosPt(entry) {
   return blocos
 }
 
+/* FIX-PT-B / REV15-04 — «exibir traduções»: preferência local (padrão ligado).
+   Desligada, a busca/ficha mostram só o EN; ligada, o PT-BR entra como apoio
+   («Prone (Caído)»), como antes. Estado lido de traducoes.js (uma fonte só). */
+function useTraducoes() {
+  const [ativo, setAtivo] = useState(() => lerTraducoes())
+  useEffect(() => assinarTraducoes(setAtivo), [])
+  return ativo
+}
+
+/* Toggle acessível: input real checkbox cobrindo a linha inteira (opacity 0,
+   focável) + trilha/polegar decorativos (aria-hidden, sem pointer-events);
+   o foco aparece na trilha via :focus-visible ~ e o rótulo no <label> dá o
+   nome acessível «Exibir traduções». */
+export function ToggleTraducoes({ className }) {
+  const ativo = useTraducoes()
+  const ajudaId = useId()
+  return (
+    <div className={'cat-traducoes' + (className ? ' ' + className : '')}>
+      <label className="cat-traducoes__linha">
+        <span className="cat-traducoes__rotulo">Exibir traduções</span>
+        <span className="cat-traducoes__controle">
+          <input
+            type="checkbox"
+            role="switch"
+            className="cat-traducoes__entrada"
+            checked={ativo}
+            onChange={(e) => definirTraducoes(e.target.checked)}
+            aria-describedby={ajudaId}
+          />
+          <span className="cat-traducoes__trilha" aria-hidden="true"><span className="cat-traducoes__polegar"></span></span>
+        </span>
+      </label>
+      <p id={ajudaId} className="cat-traducoes__nota">Ligado: EN (PT). Desligado: só EN. Vale só neste aparelho.</p>
+    </div>
+  )
+}
+
 /* ------------------------------------------------------------------ Catálogo */
 export function Catalogo() {
   const camp = useCampanha()
+  const traducoes = useTraducoes()
   const tiposRes = useRecurso(() => get('/api/catalog/types'), [])
   const [q, setQ] = useState('')
   const [tipo, setTipo] = useState('')
@@ -225,6 +264,9 @@ export function Catalogo() {
           <p className="ap-kicker">Biblioteca</p>
           <h1 className="ap-h1" tabIndex={-1}>Catálogo</h1>
           <p className="ap-meta">Regras do SRD 5.2.1 em inglês, com tradução de apoio em PT-BR quando disponível · <b>{tipos.length || 14} tipos · {totalRegistros || 1326} registros</b> no total.</p>
+        </div>
+        <div className="cab-tela__acoes">
+          <ToggleTraducoes className="cat-traducoes--cab" />
         </div>
       </div>
       <form className="cat-busca" role="search" onSubmit={buscar} noValidate>
@@ -286,7 +328,7 @@ export function Catalogo() {
                       <span className="ms-lista__principal">
                         <span className="ms-lista__titulo">
                           <span lang="en">{realcar(reg.name, consulta.q)}</span>
-                          {reg.nomePt ? <span className="cat-nome-pt">{' ('}{realcar(reg.nomePt, consulta.q)}{')'}</span> : null}
+                          {traducoes && reg.nomePt ? <span className="cat-nome-pt">{' ('}{realcar(reg.nomePt, consulta.q)}{')'}</span> : null}
                         </span>
                         <span className="ms-lista__meta">{reg.summary}</span>
                       </span>
@@ -311,6 +353,7 @@ export function Catalogo() {
 export function RegistroCatalogo({ tipo, slug }) {
   const camp = useCampanha()
   const toast = useToast()
+  const traducoes = useTraducoes()
   const { dados, carregando, erro, recarregar } = useRecurso(() => get('/api/catalog/entries/' + encodeURIComponent(tipo) + '/' + encodeURIComponent(slug)), [tipo, slug])
   const meusRes = useRecurso(() => (camp.gm && tipo === 'monsters' ? get('/api/statblocks') : Promise.resolve(null)), [camp.gm, tipo])
   const [salvo, setSalvo] = useState(null)
@@ -351,9 +394,10 @@ export function RegistroCatalogo({ tipo, slug }) {
         <>
           <p className="ap-kicker">{entry.typeLabel || entry.type} · SRD 5.2.1</p>
           <h1 className="ap-h1" tabIndex={-1} lang="en">{entry.name}</h1>
-          {i18n?.nomePt ? (
+          {traducoes && i18n?.nomePt ? (
             <p className="cat-nome-pt-linha"><span className="cat-selo-pt">PT-BR</span> Nome em português: <b>{i18n.nomePt}</b></p>
           ) : null}
+          <ToggleTraducoes className="cat-traducoes--ficha" />
           <div className="ms-cartao">
             <p className="ap-p">{entry.summary}</p>
             {tipo === 'monsters' && entry.record ? (
@@ -365,7 +409,7 @@ export function RegistroCatalogo({ tipo, slug }) {
               </dl>
             ) : null}
           </div>
-          {i18n && blocos.length ? (
+          {traducoes && i18n && blocos.length ? (
             <section className="ms-cartao cat-pt">
               <h2 className="ms-cartao__titulo"><span className="cat-selo-pt">PT-BR</span> Tradução de apoio</h2>
               <p className="ap-nota">Tradução de apoio para leitura, feita a partir do inglês do SRD 5.2.1. O nome canônico em inglês e os campos mecânicos continuam em inglês — o texto original do SRD está sempre disponível abaixo.</p>

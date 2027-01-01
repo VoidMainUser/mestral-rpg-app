@@ -339,6 +339,10 @@ export function ConviteAceitar({ token }) {
 
 export function Licenca() {
   const { dados, carregando, erro, recarregar } = useRecurso(() => get('/api/catalog/license', { noAuthRedirect: true }), [])
+  /* FIX-PT-B / REV15-02 — a página exibe o texto de `modifications` que a API
+     publica (fonte de verdade da CC BY 4.0); o cartão próprio abaixo é só o
+     fallback quando o campo vier vazio/ausente. */
+  const modificacoes = typeof dados?.modifications === 'string' ? dados.modifications.trim() : ''
   return (
     <PublicShell>
       <p className="ap-kicker">Público · sem login</p>
@@ -358,8 +362,14 @@ export function Licenca() {
               </section>
               <section className="ms-cartao">
                 <h2 className="ms-cartao__titulo">Alterações ao SRD (CC BY 4.0)</h2>
-                <p className="ap-p">A licença CC BY 4.0 exige indicar se o material foi alterado. <b>As descrições e os resumos do catálogo podem aparecer traduzidos e adaptados para português do Brasil (PT-BR) como apoio de leitura</b>, feitos a partir do inglês do SRD 5.2.1.</p>
-                <p className="ap-p">Os nomes canônicos e todos os campos mecânicos (dados, CD/CA, alcances, propriedades) permanecem em inglês, e o arquivo original do SRD é mantido intacto ao lado do arquivo de tradução. Onde ainda não há tradução, o texto aparece só em inglês.</p>
+                {modificacoes ? (
+                  <p className="ap-p" data-modificacoes>{modificacoes}</p>
+                ) : (
+                  <>
+                    <p className="ap-p">A licença CC BY 4.0 exige indicar se o material foi alterado. <b>As descrições e os resumos do catálogo podem aparecer traduzidos e adaptados para português do Brasil (PT-BR) como apoio de leitura</b>, feitos a partir do inglês do SRD 5.2.1.</p>
+                    <p className="ap-p">Os nomes canônicos e todos os campos mecânicos (dados, CD/CA, alcances, propriedades) permanecem em inglês, e o arquivo original do SRD é mantido intacto ao lado do arquivo de tradução. Onde ainda não há tradução, o texto aparece só em inglês.</p>
+                  </>
+                )}
                 <p className="ap-nota">Texto da licença: <a href={dados?.licenseUrl || 'https://creativecommons.org/licenses/by/4.0/'} target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · <a href={dados?.licenseLegalUrl || 'https://creativecommons.org/licenses/by/4.0/legalcode'} target="_blank" rel="noopener noreferrer">texto integral (legalcode)</a>.</p>
               </section>
               <section className="ms-cartao">
