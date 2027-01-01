@@ -152,7 +152,7 @@ Posição: **primeiro elemento do conteúdo** da tela do momento (depois do tít
 │ [ Reativar ]                     [ × ] │
 └────────────────────────────────────────┘
 ```
-Na ordem de `Banners` (`Shells.jsx:154+`): depois de offline/WS/limite, antes de «nova versão». Não usa `role="alert"` (não interrompe); `role="status"`.
+Na ordem de `Banners` (`Shells.jsx:151`): depois de offline/WS/limite, antes de «nova versão». Não usa `role="alert"` (não interrompe); `role="status"`.
 **Variante bloqueada (REV24-10 — `ativou='1'` e permissão virou `denied`):**
 ```
 ┌─────────────────────────────────────────────────┐
@@ -177,7 +177,7 @@ Sem [Reativar]; [Como desbloquear] expande a instrução do navegador (§6 do `0
 10. `[Excluir minha conta]` (M1)
 - **`role="switch"` + `Space`/`Enter`** alternam; o foco não sai do controle após ativar; o status é anunciado pela região `role="status"` do bloco (não por mudança de foco).
 - **Nenhum foco preso; nenhum `tabindex` positivo; nenhum controle só com hover.**
-- **Estado A (REV24-09):** o interruptor-mestre é o **único** controle — o clique/`Space`/`Enter` nele pede a permissão na mesma tarefa (`aria-checked="false"` → `aria-busy` → `true`); **não existe botão «Ativar notificações neste aparelho»** (nem como rótulo do controle); Tab = 1 parada. Os tipos desabilitados ficam fora da ordem (`disabled`/`aria-disabled` sem `tabindex`).
+- **Estado A (REV24-09):** o interruptor-mestre é o **único** controle — o clique/`Space`/`Enter` nele pede a permissão na mesma tarefa (`aria-checked="false"` → `aria-busy` → `true`); **não existe botão «Ativar notificações neste aparelho»** (nem como rótulo do controle); Tab = 1 parada. Os tipos desabilitados ficam fora da ordem (`disabled`/`aria-disabled` sem `tabindex`) — quando `total === 0`; com `total > 0` (outro aparelho recebe) os 3 tipos ficam habilitados e entram na ordem (PU-28).
 - **Estado D:** Tab = interruptor (desabilitado, fora da ordem) → **[Como desbloquear]** → (expandido) **[Já desbloqueei, verificar]** → link Política.
 - **Banner (NP-02):** Tab = **[Ativar avisos]** → **[Agora não]** → resto da página. A aparição do banner **não** move o foco (não há overlay; não rouba foco de quem está digitando no composer). Ao sumir depois de ativado, o foco vai para o primeiro elemento estável do conteúdo da tela (ex.: o `h1` com `tabIndex={-1}` da tela, sem scroll) — nunca para o `body`.
 - **Faixa NP-05:** **[Reativar]** → **[×]**; aparece sem mover foco; some sem mover foco.

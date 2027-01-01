@@ -71,7 +71,7 @@ Nada além disso é coletado nem derivado (sem métricas de abertura, sem rastre
 ## 6 · Riscos jurídicos e mitigação
 | Risco | Mitigação |
 |---|---|
-| Notificar sem consentimento (ex.: assinar sozinho no boot) | Só assina por clique e só re-assina quem já tinha `ativou='1'` (reparo, não consentimento novo) |
+| Notificar sem consentimento (ex.: assinar sozinho no boot) | Só assina por clique e só re-assina quem já tinha `ativou='1'` **e** `mestral.push.id` presente (reparo, não consentimento novo; R-PU1b-01) |
 | Finalidade vaga | Finalidade por tipo (§2) + descrição de cada tipo na própria tela (`03` §1) |
 | Compartilhamento não declarado (serviço de push) | Item (c) do §5 |
 | Retenção indefinida | 404/410 apaga na hora; revogada em 7 dias; conta excluída em cascata |

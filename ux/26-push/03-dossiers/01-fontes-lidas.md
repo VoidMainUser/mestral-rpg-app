@@ -52,15 +52,15 @@
 |---|---|---|
 | `badgesAbas` | `app\web\src\components\Shells.jsx:92-101` | com combate ativo: `R{round}` na aba Combate; se o combatente atual tem `characterId` cujo personagem é do usuário → badge **«Sua vez»** |
 | Uso do badge | `Shells.jsx:103-129, 131-152` | `aria-label` da aba inclui o badge («Combate — Sua vez») |
-| `Banners` | `Shells.jsx:154+` | banners existentes da campanha (offline, WS, limite, reconectado) — o banner de push segue a mesma família visual (PU2) |
+| `Banners` | `Shells.jsx:151` | banners existentes da campanha (offline, WS, limite, reconectado) — o banner de push segue a mesma família visual (PU2) |
 | WS cliente | `app\web\src\ws.js:47-68` | `subscribed` → online; `event`; `presence`; `error`; close `4401` → sessão expirada; `4403`; `4408` |
 | Contexto da campanha | `app\web\src\context\CampaignContext.jsx:119, 152-156` | dedupe por `requestId`; `combat`/`hp`/`death_save` disparam atualização de estado |
 | `appendEvent` | `app\server\src\events.js:51-81` | grava `events` com `type`, `visibility`, `payload_json`, `actor_user_id`, `recipient_user_id`, `request_id` |
 | Leitura por audiência | `app\server\src\events.js:105-114, 128-193` | sussurro só ator/destinatário; `listEvents` com filtros de papel/sussurro — regra que o push **não** pode furar |
-| Evento `session` | `app\server\src\routes\sessions.route.js:86-100, 118-135, 150-168` | `payload: { sessionId, action: 'created'\|'updated'\|'deleted', title, date }`; `date` é `YYYY-MM-DD` (`DATE_RE`, :15) |
-| Evento `combat` | `app\server\src\routes\combat.route.js:223, 315, 333, 418, 506, 565, 610, 691, 764, 835, 900, 960` | ações de combate; `turn_advanced` etc. (lista em `contrato-api.md:436-438`) |
-| Convite | `app\server\src\routes\invites.route.js:253-263` | `INSERT INTO invites (…, token_hash, …)` — o token em claro **não** é recuperável |
-| Aceite de convite | `app\server\src\routes\invites.route.js:460+` | `POST /api/invites/:token/accept`; `join.route.js` (ADR-0012) para conta existente |
+| Evento `session` | `app\server\src\routes\sessions.route.js:93-104, 134-145, 173-184` | `payload: { sessionId, action: 'created'\|'updated'\|'deleted', title, date }`; `date` é `YYYY-MM-DD` (`DATE_RE`, :15) |
+| Evento `combat` | `app\server\src\routes\combat.route.js:230, 323, 341, 427, 515, 574, 619, 700, 773, 844, 910, 971` (blocos `appendEvent`) | ações de combate (`action`: `created` `:237`, `turn_advanced`/`turn_retreated` `:851`, `turn_skipped` `:917`, `ended` `:978`); lista em `contrato-api.md:436-438` |
+| Convite | `app\server\src\routes\invites.route.js:254-271` | `INSERT INTO invites (…, token_hash, …)` — o token em claro **não** é recuperável |
+| Aceite de convite | `app\server\src\routes\invites.route.js:462` | `POST /api/invites/:token/accept`; `join.route.js` (ADR-0012) para conta existente |
 | Presença no servidor | `app\server\src\ws.js:208-221, 548+` | `presenceSnapshot(campaignId)` devolve `[{ userId, role }]` dos online; `publish` revalida acesso por socket |
 | E-mail de convite | `app\server\src\mail-templates.js:182, 202` | link `${base}/convite/${token}`; «o convite expira sozinho» (7 dias por padrão: `invites.route.js:152`) |
 | Data na tela | `app\web\src\screens\Caderno.jsx:370, 439` | `dataBR(s.date)` exibe DD/MM/AAAA; o formulário pede `AAAA-MM-DD` |

@@ -26,17 +26,17 @@
 - `Shells.jsx:92-101` (`badgesAbas`): com `camp.combate` ativo, badge da aba Combate = `R{round}`; se o combatente atual (`currentCombatantId`) tem `characterId` cujo personagem (`camp.personagens`) tem `ownerUserId === camp.uid` → badge **«Sua vez»**. O `aria-label` da aba incorpora o badge (`Shells.jsx:117, 139`).
 - `ws.js:47-68`: frames `subscribed`/`event`/`presence`/`error`; close `4401` → sessão expirada, `4403` proibido, `4408` limite.
 - `CampaignContext.jsx:152-156`: `combat`/`hp`/`death_save` atualizam estado; `:119` dedupe por `requestId`.
-- `Shells.jsx:154+` (`Banners`): já existe a família de faixas inline da campanha (offline, WS, limite, reconectado, nova versão) — onde a faixa NP-05 se encaixa.
+- `Shells.jsx:151` (`Banners`): já existe a família de faixas inline da campanha (offline, WS, limite, reconectado, nova versão) — onde a faixa NP-05 se encaixa.
 
 ### 1.4 Eventos e dados que os 3 tipos do push usam
 | Fato | Onde |
 |---|---|
 | `events` grava `type`, `visibility`, `actor_user_id`, `payload_json`, `created_at` (+ colunas derivadas `recipient_user_id`, `request_id`) | `app\server\src\events.js:51-81` |
 | 9 tipos de evento | `app\docs\fase-b\contrato-api.md:436-438` |
-| `session` criado/alterado/excluído → `payload: { sessionId, action, title, date }`; `date` = `YYYY-MM-DD` | `sessions.route.js:15, 93-99, 127-133, 159-165` |
-| Ações de `combat` (incl. `turn_advanced`, `turn_skipped`, `created`, `turn_retreated`) | `contrato-api.md:436-438`; `combat.route.js:223…960` |
+| `session` criado/alterado/excluído → `payload: { sessionId, action, title, date }`; `date` = `YYYY-MM-DD` | `sessions.route.js:15, 93-104, 134-145, 173-184` |
+| Ações de `combat` (incl. `turn_advanced`, `turn_skipped`, `created`, `turn_retreated`) | `contrato-api.md:436-438`; `combat.route.js:230…978` (`turn_skipped` em `:917`; `turn_advanced`/`turn_retreated` em `:851`) |
 | `currentCombatantId` usado pelo badge para «Sua vez» | `Shells.jsx:95-100` |
-| Convite: `token_hash` (não recuperável), `expires_at` (padrão 7 dias), `created_by`, `used_by`, `acceptedByName` | `invites.route.js:63-99, 152-155, 253-263`; `ADR-0020` |
+| Convite: `token_hash` (não recuperável), `expires_at` (padrão 7 dias), `created_by`, `used_by`, `acceptedByName` | `invites.route.js:63-99, 152-155, 254-271`; `ADR-0020` |
 | Presença por campanha (quem está online) | `ws.js:208-221` (`presenceSnapshot`), `:548+` (`publish`) |
 | `dataBR(s.date)` → DD/MM/AAAA na tela | `Caderno.jsx:370, 484` |
 | Ajuda → «Este dispositivo» (tema + instalar app) | `Ajuda.jsx:61-89` |
@@ -69,7 +69,7 @@
 
 1. **Nada de `push` no SW atual:** o PU5 acrescenta **dois** listeners (`push` e `notificationclick`) sem tocar no ciclo de precache/update (`install`/`activate`/`message`/`fetch`), que é intencional (`pwa.js:1-16`, `ux\12:86-88`).
 2. **O `publish` só alcança quem está online** (`ws.js:548+`); o push é o outro canal — e a presença (`ws.js:208-221`) é exatamente o sinal para **não** notificar quem já está na mesa.
-3. **O token de convite não é recuperável** (`invites.route.js:254`, `ADR-0020`) → o push de «convite recebido» não poderia abrir o convite; a entrega desse caso continua sendo o e-mail (DP-05).
+3. **O token de convite não é recuperável** (`invites.route.js:255-263`, `ADR-0020`) → o push de «convite recebido» não poderia abrir o convite; a entrega desse caso continua sendo o e-mail (DP-05).
 4. **A data da sessão é `YYYY-MM-DD`** e a tela mostra `dataBR` (DD/MM/AAAA) → o corpo da notificação usa DD/MM/AAAA para bater com a tela.
 5. **«Sua vez» já tem regra de cálculo no cliente** (`Shells.jsx:95-100`) — o servidor precisa da mesma: combatente atual → `characterId` → `owner_user_id`.
 6. **`/conta` é uma tela sem rota nova e sem 6ª aba** (`ux\21`) — o bloco entra como mais um `conta-sec`.

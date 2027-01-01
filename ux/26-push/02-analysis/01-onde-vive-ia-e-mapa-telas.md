@@ -4,7 +4,7 @@
 
 ## 0 · Tese
 
-O push do Mestral tem **uma casa** (`Sua conta → Notificações`, em `/conta`), **três momentos** contextuais de pedido (banner inline, uma vez por aparelho) e **três tipos** de aviso. Nada disso cria rota nova no cliente: a única superfície persistente é um bloco a mais em `/conta`; o resto é efêmero (banner) ou vive no SO (a notificação). O servidor ganha 5 rotas `/api/push/*`, duas tabelas e um despachante disparado pelos eventos que já existem (`session`, `combat`) e pelo aceite de convite.
+O push do Mestral tem **uma casa** (`Sua conta → Notificações`, em `/conta`), **três momentos** contextuais de pedido (banner inline, uma vez por **momento** e por aparelho) e **três tipos** de aviso. Nada disso cria rota nova no cliente: a única superfície persistente é um bloco a mais em `/conta`; o resto é efêmero (banner) ou vive no SO (a notificação). O servidor ganha 5 rotas `/api/push/*`, duas tabelas e um despachante disparado pelos eventos que já existem (`session`, `combat`) e pelo aceite de convite.
 
 ## 1 · Onde cada peça mora (IA)
 
@@ -14,7 +14,7 @@ O push do Mestral tem **uma casa** (`Sua conta → Notificações`, em `/conta`)
 | Banner contextual de ativação (`PM-1…PM-3`) | Dentro do **conteúdo** da tela que originou o momento: `Convites` (mestre), `Combate` (jogador), `Caderno → Sessões` (jogador) | `/c/:id/campanha/convites` · `/c/:id/combate` · `/c/:id/caderno/sessoes` | O pedido aparece onde o valor é claro e a ação que o justificou acabou de acontecer; é inline (não modal) e some depois de usado ou dispensado |
 | Notificação do SO | Service worker (`push` + `notificationclick`) | — (SO) | O SW já é o dono do ciclo offline/PWA (`sw-template.js`); notificação é dele |
 | Aterrissagem ao tocar | Rota-destino de cada tipo; se não há sessão, cai no fluxo global `401/4401 → /entrar?motivo=sessao&voltar=…` (`ux\21` CM-05) | `/c/:id/combate` · `/c/:id/caderno/sessoes` · `/c/:id/campanha` | Aprofunda no lugar da ação, não na home |
-| Faixa «este aparelho parou de receber» (NP-05) | `CampaignShell` — mesma família de `Shells.jsx:154+` (`Banners`) | qualquer `/c/:id/*` | Só aparece para quem já tinha ativado e a re-sincronização falhou; sem toast, sem modal |
+| Faixa «este aparelho parou de receber» (NP-05) | `CampaignShell` — mesma família de `Shells.jsx:151` (`Banners`) | qualquer `/c/:id/*` | Só aparece para quem já tinha ativado e a re-sincronização falhou; sem toast, sem modal |
 | Nota curta em `Ajuda → Este dispositivo` (P1) | Um parágrafo «Notificações» + link para `/conta` | `/c/:id/ajuda#este-dispositivo` | Quem procura «como ativar» na Ajuda acha; o lugar de ligar continua sendo `/conta` |
 | Texto legal | Política de Privacidade §1 (dados), §2 (finalidade), §4 (subprocessadores), §7 (revogação) | `/privacidade` (`Legais.jsx`) | O que o push guarda e por onde passa precisa estar dito ali (`08-privacidade-lgpd-e-nota-adr.md` §5) |
 
@@ -26,11 +26,11 @@ Critério: (a) o app **já gera** o fato; (b) o destinatário **não é o ator**
 
 | # | Fato no app (fonte) | Destinatário | Tipo v1 | Por que sim/não |
 |---|---|---|---|---|
-| 1 | Convite **aceito** (`invites.route.js:460+` `accept`; `join.route.js`) | quem criou o convite (`invites.created_by`), se ainda membro; `acceptedByName` disponível | **`convites`** | O mestre está fora do app; saber que alguém entrou fecha o ciclo do convite. Não carrega segredo |
+| 1 | Convite **aceito** (`invites.route.js:462` `accept`; `join.route.js`) | quem criou o convite (`invites.created_by`), se ainda membro; `acceptedByName` disponível | **`convites`** | O mestre está fora do app; saber que alguém entrou fecha o ciclo do convite. Não carrega segredo |
 | 2 | Mudança de turno → `currentCombatantId` cujo combatente tem `characterId` de personagem do usuário: `combat` `action` ∈ {`created` (1º turno), `turn_advanced`, `turn_skipped`, `turn_retreated`} (`contrato-api.md:436-438`; regra do badge `Shells.jsx:95-100`) | dono do personagem (≠ ator) | **`vez`** | É o aviso que hoje só existe com a aba aberta (badge «Sua vez») |
-| 3 | Sessão **criada** ou **alterada** pelo mestre (`sessions.route.js:93-99, 127-133`) | demais membros da campanha (≠ ator) | **`sessao`** | Marcação de sessão é o compromisso da mesa; título e data não são privados |
+| 3 | Sessão **criada** ou **alterada** pelo mestre (`sessions.route.js:93-104, 134-145`) | demais membros da campanha (≠ ator) | **`sessao`** | Marcação de sessão é o compromisso da mesa; título e data não são privados |
 | 4 | Sessão **excluída** (`action: 'deleted'`) | — | não | Silêncio é menos ruidoso que «sessão cancelada»; o Caderno mostra |
-| 5 | **Convite recebido** (e-mail enviado ao convidado) | convidado | **não** (DP-05) | Já é notificação (e-mail, Resend/ADR-0017); o token só existe em hash (`invites.route.js:254`; `ADR-0020`) → não há URL para abrir; o push só diria «olhe o e-mail» |
+| 5 | **Convite recebido** (e-mail enviado ao convidado) | convidado | **não** (DP-05) | Já é notificação (e-mail, Resend/ADR-0017); o token só existe em hash (`invites.route.js:255-263`; `ADR-0020`) → não há URL para abrir; o push só diria «olhe o e-mail» |
 | 6 | `whisper` / `message` (feed) | membros | **não** | Conteúdo privado em tela bloqueada; o app já mostra no feed; risco de vazar sussurro em conteúdo de notificação |
 | 7 | `roll`, `hp`, `death_save`, `handout`, `note` | membros | **não** | Frequência alta, valor baixo fora do app |
 | 8 | `combat` `ended` / `combatant_added` / condição | membros | **não** | Ruído; o turno (`vez`) cobre o essencial |
@@ -48,9 +48,9 @@ Um `<section class="conta-sec">` com `h2` «Notificações», entre «Senha» e 
 
 | Variante | Suporte | Permissão | Servidor | O que o bloco mostra |
 |---|---|---|---|---|
-| **A** — desligado, permissão padrão | suportado | `default` | `configurado: true` | Apoio (1 frase) + interruptor-mestre **desligado** («Receber notificações neste aparelho», `aria-checked=false` — é o **único** controle: acioná-lo pede a permissão, REV24-09) + linha «Avisos desligados neste aparelho.» + tipos desabilitados com nota «Ative as notificações em um aparelho para escolher.» |
+| **A** — desligado, permissão padrão | suportado | `default` | `configurado: true` | Apoio (1 frase) + interruptor-mestre **desligado** («Receber notificações neste aparelho», `aria-checked=false` — é o **único** controle: acioná-lo pede a permissão, REV24-09) + linha «Avisos desligados neste aparelho.» + tipos desabilitados com nota «Ative as notificações em um aparelho para escolher.» quando `total === 0`; com `total > 0` (outro aparelho recebe) os 3 tipos ficam habilitados (PU-28) |
 | **B** — ativo | suportado | `granted` | assinatura deste aparelho válida | Interruptor-mestre **ligado** + tipos (3) com o estado real (`prefs`; se `prefs: null`, os tipos aparecem desabilitados com o alerta de falha do `PUT` — F-01 3f) + «Este aparelho»: linha persistente «Avisos ativos neste aparelho.» + linha/ação de outros aparelhos conforme F-06 (`total > 1` com este ativo → «outros»; `total > 0` sem este ativo → «todos») |
-| **C** — permissão dada, avisos desligados | suportado | `granted` | sem assinatura deste aparelho | Interruptor **desligado** + «Os avisos já estão liberados neste navegador. Ligue para voltar a receber.» + tipos conforme prefs (editáveis se `total > 0`) |
+| **C** — permissão dada, avisos desligados | suportado | `granted` | sem assinatura deste aparelho | Interruptor **desligado** + «Os avisos já estão liberados neste navegador. Ligue para voltar a receber.» + tipos conforme prefs (habilitados se `total > 0`; desabilitados + nota se `total === 0` — PU-28) |
 | **D** — bloqueado | suportado | `denied` | qualquer | «Os avisos estão bloqueados neste navegador.» + **[Como desbloquear]** (expande instrução do navegador) + depois de expandir **[Já desbloqueei, verificar]**; **sem** interruptor clicável (desabilitado, `aria-checked=false`) |
 | **E** — não suportado (desktop/Android antigo) | não | — | `configurado: true` | 1 frase: «Este navegador não recebe notificações…» — sem botão, sem alerta (em `!isSecureContext`: «Neste navegador não dá para receber avisos do Mestral.») |
 | **F** — iOS fora do PWA instalado | não (precisa instalar) | — | `configurado: true` | «No iPhone e iPad, as notificações só funcionam com o Mestral instalado na Tela de Início.» + instrução (`instrucoesInstalacao`) + «Depois de instalar, abra o Mestral pelo ícone e ative aqui.» — **inclui iPad com UA de computador** (`navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1` → iOS) |
@@ -76,7 +76,7 @@ Bloco inline no topo do conteúdo da tela do momento, `role="region"`, `aria-lab
 | casos de borda | — | (1) sem sessão → o app já trata `401`/`4401`: `/entrar?motivo=sessao&voltar=<url>` (`ux\21` CM-05; `AuthContext.on401`); (2) mesa onde o usuário não é mais membro → tela de erro existente (`404 campaign_not_found`); (3) app já aberto na mesma rota → só foco, sem recarregar |
 
 ### NP-05 — Faixa «este aparelho parou de receber» (na campanha)
-Só para quem **já tinha ativado** neste aparelho (`mestral.push.ativou === '1'`) e a re-sincronização automática falhou (servidor sem a assinatura / `pushManager` a devolveu nula e o `POST` falhou). Faixa inline curta no topo do conteúdo — «Este aparelho parou de receber avisos. [Reativar]» + [×] (dispensa na sessão). Não aparece para quem nunca ativou; não substitui nem empilha com os banners existentes (offline/limite/atualização) — entra depois deles na ordem de `Banners` (`Shells.jsx:154+`).
+Só para quem **já tinha ativado** neste aparelho (`mestral.push.ativou === '1'`), com **`mestral.push.id` presente** e a re-sincronização automática falhou (servidor sem a assinatura / `pushManager` a devolveu nula e o `POST` falhou; R-PU1b-01). Faixa inline curta no topo do conteúdo — «Este aparelho parou de receber avisos. [Reativar]» + [×] (dispensa na sessão). Não aparece para quem nunca ativou, nem no estado C legítimo (`mestral.push.id` ausente, pós-F-05 — não há reparo a falhar), nem em `/conta`; não substitui nem empilha com os banners existentes (offline/limite/atualização) — entra depois deles na ordem de `Banners` (`Shells.jsx:151`).
 **Regra do estado `denied` (REV24-10):** com `ativou === '1'` **e** `Notification.permission === 'denied'` (o usuário bloqueou o navegador depois de ter ativado), a faixa aparece no estado bloqueado — «Os avisos estão bloqueados neste navegador.» + **[Como desbloquear]** (expande a instrução do navegador), **sem [Reativar]**; some em [Entendi] (dispensa na sessão) ou some sozinha quando a permissão voltar a `granted`. Com `ativou !== '1'`, nada aparece mesmo em `denied`.
 
 ### O que NÃO é tela
@@ -124,7 +124,7 @@ O **texto final** (título/corpo) é montado **no servidor a partir do payload**
 | Arquivo | Delta |
 |---|---|
 | `app\web\sw\sw-template.js` | + listener `push` (mostra a notificação) e `notificationclick` (foca/abre `data.url`); **não tocar** em `install`/`activate`/`message`/`fetch` |
-| `app\web\src\pwa.js` (ou novo `push.js`) | módulo de push: `suportado()`, `estadoPermissao()`, `ativar({ tipoDoMomento? })`, `desativarEste()`, `desativarOutros()`, `sincronizar()` no boot, `lerPrefs()`, `gravarPrefs()` |
+| `app\web\src\pwa.js` (ou novo `push.js`) | módulo de push: `suportado()`, `estadoPermissao()`, `ativar({ tipoDoMomento? })`, `desativarEste()`, `desativarOutros()`, `sincronizar()` no boot (só re-assina com `mestral.push.id` presente — R-PU1b-01; `id` local ausente = C → nada), `lerPrefs()`, `gravarPrefs()` |
 | `app\web\src\screens\Conta.jsx` | + `<section className="conta-sec" aria-labelledby="conta-notif-t">` entre «Senha» (:109) e «Sair» (:111) — NP-01 nas 9 variantes |
 | `app\web\src\screens\Campanha.jsx` (Convites) | + NP-02 `PM-1` após convite enviado com sucesso |
 | `app\web\src\screens\Combate.jsx` | + NP-02 `PM-2` com combate ativo **e** personagem do jogador entre os combatentes (`Shells.jsx:95-100`) |

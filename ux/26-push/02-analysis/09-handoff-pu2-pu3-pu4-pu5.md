@@ -13,7 +13,7 @@
 
 **Componentes novos (numeração fica com o PU2; o DS tem C1–C70 — 69 componentes, sem o C53 — `ux\05-design-system\README.md:27,92`; os últimos usados foram C66–C70 do IB2/IB3 — `ux\25\00-index.md:11`; **o PU2 começa em C71** — REV24-12):** «interruptor (switch) com rótulo e descrição» (estados ligado/desligado/desabilitado/foco, ≥44/48), «linha de tipo de aviso com descrição», «banner de permissão contextual» (título + frase + primário + «Agora não»), «painel de desbloqueio expansível» (`aria-expanded`), «faixa de reativação», «estado informativo discreto» (E/F/G sem tom de erro).
 
-**Reuso obrigatório:** `AuthShell largo`, `.conta-sec` / `.conta-sec__titulo` / `.conta-acoes`, `.ms-alerta` (`AlertaAuth`), `StatusBanner`, `.ms-btn--primario--48`, `.ms-btn--secundario--48`, `.ms-banner`/`.ms-cartao` (como `Shells.jsx:154+`), `.ap-note`, `.ap-p`, o anel de foco e os tokens de `ux\05`. **Proibido:** `Dialogo`/`<dialog>`/`aria-modal`; cores/hex novos; esconder o estado atrás de hover; estado só por cor; ícone de alerta vermelho em E/F/G; mudar a ordem dos blocos de `/conta` além de encaixar «Notificações» entre «Senha» e «Sair».
+**Reuso obrigatório:** `AuthShell largo`, `.conta-sec` / `.conta-sec__titulo` / `.conta-acoes`, `.ms-alerta` (`AlertaAuth`), `StatusBanner`, `.ms-btn--primario--48`, `.ms-btn--secundario--48`, `.ms-banner`/`.ms-cartao` (como `Shells.jsx:151`), `.ap-note`, `.ap-p`, o anel de foco e os tokens de `ux\05`. **Proibido:** `Dialogo`/`<dialog>`/`aria-modal`; cores/hex novos; esconder o estado atrás de hover; estado só por cor; ícone de alerta vermelho em E/F/G; mudar a ordem dos blocos de `/conta` além de encaixar «Notificações» entre «Senha» e «Sair».
 
 **O que o PU2 precisa provar (prints + medição):** contraste AA (texto 4,5:1; switch/bordas/foco 3:1) nos 2 temas **inclusive switch desligado**; alvos ≥44 (primário ≥48); 0 overflow em 360 e 1280; foco visível nos 2 temas; `prefers-reduced-motion` (sem transição); ordem de Tab do `04` §3; textos **exatos** do `03` (não reescrever).
 
@@ -79,7 +79,7 @@ notification_prefs
 
 **Rotas:** as 5 de §3, com validação estrita (zod), ownership (id alheio → `404`), limite e `Origin`. `POST` faz upsert por `endpoint` (o mesmo navegador re-assina → mesmo `id`) e **não grava prefs**; `revoke-others` marca `revoked_at` em todas as outras do usuário (e devolve a contagem) — **mantendo as linhas** para que o outro aparelho leia `revogado:true` em `GET /status` até a retenção (7 dias; REV24-04); `DELETE` marca `revoked_at` (ou apaga — decisão do PU4; para o próprio aparelho a UI não distingue, porque ausente = re-`POST`; quem revoga outros precisa do `revoke-others` com a linha retida).
 
-**Delta no logout (`POST /api/auth/logout`, `auth.route.js:391` — REV24-03):** aceitar corpo opcional `{ pushId }`; se o `pushId` existir e pertencer ao usuário da sessão (`push_subscriptions.id` + `user_id`), marcar `revoked_at` nessa assinatura **na mesma requisição** antes de revogar a sessão; corpo ausente/inválido ou `pushId` de outro usuário → ignora e devolve `204` como hoje. Sem campo novo no cookie, sem rota nova. O cliente envia `{ pushId }` só no handler de sair.
+**Delta no logout (`POST /api/auth/logout`, `auth.route.js:398` — REV24-03; o PU4 já aceita `{ pushId }`; era `:391` no `79fd17a`):** aceitar corpo opcional `{ pushId }`; se o `pushId` existir e pertencer ao usuário da sessão (`push_subscriptions.id` + `user_id`), marcar `revoked_at` nessa assinatura **na mesma requisição** antes de revogar a sessão; corpo ausente/inválido ou `pushId` de outro usuário → ignora e devolve `204` como hoje. Sem campo novo no cookie, sem rota nova. O cliente envia `{ pushId }` só no handler de sair.
 
 **Prefs (REV24-01):** `GET /api/push/status` devolve `prefs: null` quando não existe linha em `notification_prefs`; colunas `DEFAULT 0`; o despachante **não envia** para usuário sem linha (ou com os três `false`); a linha nasce no `PUT /api/push/prefs`.
 
@@ -112,7 +112,7 @@ notification_prefs
 | Arquivo | Delta |
 |---|---|
 | `sw/sw-template.js` | + `addEventListener('push', …)`: `event.data.json()` → `showNotification(title, { body, icon, tag, data:{url,tipo,campanhaId}, renotify:false, requireInteraction:false, silent:false })` (fallback se JSON inválido: ignorar); + `addEventListener('notificationclick', …)`: `notification.close()`, `clients.matchAll({type:'window', includeUncontrolled:true})` → foca a primeira e navega/`postMessage` para `data.url`; senão `clients.openWindow(data.url)`. **Não tocar** em `install`/`activate`/`message`/`fetch`. (O `notificationclick` roda no SW; `client.navigate` só funciona em clientes controlados — o `postMessage` + `navigate` é o caminho; o PU5 escolhe o detalhe.) |
-| `src/push.js` (novo; ou bloco em `pwa.js`) | `suportado()` (R2 de `02` §0, usa `emModoApp()` para iOS e trata iPad com UA de computador — `platform==='MacIntel' && maxTouchPoints>1` — como iOS; `!isSecureContext` distinguido para a copy de E); `estado()` → `'suportado'\|'ios-sem-pwa'\|'sem-suporte'`; `ativar({ tipoDoMomento })` (pede permissão no clique → `subscribe` → `POST` → `PUT prefs`: `prefs===null` → só o tipo do momento true; `prefs!==null` → mantém e liga o tipo → grava `id`/`ativou`; desfaz em falha); `desativarEste()`; `desativarOutros(keep)`; `sincronizar()` (boot e `online`; id local em `itens` com `revogado:true` → cleanup local e não re-assina; ausente → re-`POST`); `lerPrefs()`, `gravarPrefs()`; tratamento de `429`/`401` conforme `02` §4 |
+| `src/push.js` (novo; ou bloco em `pwa.js`) | `suportado()` (R2 de `02` §0, usa `emModoApp()` para iOS e trata iPad com UA de computador — `platform==='MacIntel' && maxTouchPoints>1` — como iOS; `!isSecureContext` distinguido para a copy de E); `estado()` → `'suportado'\|'ios-sem-pwa'\|'sem-suporte'`; `ativar({ tipoDoMomento })` (pede permissão no clique → `subscribe` → `POST` → `PUT prefs`: `prefs===null` → só o tipo do momento true; `prefs!==null` → mantém e liga o tipo → grava `id`/`ativou`; desfaz em falha); `desativarEste()`; `desativarOutros(keep)`; `sincronizar()` (boot e `online`; **só age com `mestral.push.id` presente** — id local em `itens` com `revogado:true` → cleanup local e não re-assina; id local presente e ausente de `itens`, ou `getSubscription()` nula → re-`POST`/`subscribe`; **`mestral.push.id` ausente do `localStorage` (estado C pós-F-05) → nada, 0 chamadas a `subscribe`/`POST`** — algoritmo em §5.2.1); `lerPrefs()`, `gravarPrefs()`; tratamento de `429`/`401` conforme `02` §4 |
 | `src/screens/Conta.jsx` | + `<section className="conta-sec" aria-labelledby="conta-notif-t">` entre «Senha» (`:109`) e «Sair» (`:111`) — NP-01 A–I, copy do `03` §1, aria do `03` §8; estado A com o **interruptor-mestre como único controle** (sem botão extra); linha de estado persistente (não-live, `aria-describedby`) + **uma** região de feedback `role="status"` separada (esvazia em ~8 s); erro em `role="alert"`; foco permanece no controle |
 | `src/screens/Campanha.jsx` (Convites) | + NP-02 PM-1 após convite enviado com sucesso (elegibilidade de `01` NP-02; grava `mestral.push.visto.PM-1='1'` na 1ª exibição) |
 | `src/screens/Combate.jsx` | + NP-02 PM-2 quando há combate ativo **e** personagem do jogador vinculado a um combatente do combate (`Shells.jsx:95-100`; REV24-13); grava `visto.PM-2='1'` |
@@ -125,13 +125,40 @@ notification_prefs
 
 ### 5.2 Regras do cliente (invariantes)
 - `Notification.requestPermission` **só** em handler de clique (PU-01/02) — nunca em `useEffect`, no boot, em `visibilitychange` ou `beforeunload`.
-- **Nenhuma** chamada a `subscribe`/`pushManager` no primeiro carregamento; `sincronizar()` no boot **só** lê (`getSubscription`/`GET /status`) e **re-assina** unicamente com `permission==='granted'` + `ativou==='1'` + o `id` local **ausente** de `aparelhos.itens` (nem como revogado — vale com `total===0` ou `total>0`); quando o `id` local aparece em `itens` com `revogado:true`, **não** re-assina: `unsubscribe()` local e limpa `mestral.push.id`/`.ativou` (F-08/F-14; REV24-04).
+- **Nenhuma** chamada a `subscribe`/`pushManager` no primeiro carregamento; `sincronizar()` no boot **só** lê (`getSubscription`/`GET /status`) e **re-assina unicamente com `mestral.push.id` presente no `localStorage`** (estado B), `permission==='granted'` e `ativou==='1'`, e (`getSubscription()` nula **ou** o `id` local **ausente** de `aparelhos.itens`, nem como revogado — vale com `total===0` ou `total>0`); **`mestral.push.id` ausente = estado C legítimo (pós-F-05, pós-F-14, pós-logout) → nada: 0 chamadas a `subscribe`/`POST`** (o app não assina sozinho — R-PU1b-01); quando o `id` local **presente** aparece em `itens` com `revogado:true`, **não** re-assina (precedência): `unsubscribe()` local e limpa `mestral.push.id`/`.ativou` (F-08/F-14; REV24-04). Algoritmo do reparo do boot em §5.2.1.
 - `localStorage`: só as chaves de `01` §4.3 (`mestral.push.id`, `.ativou`, `.dispensado`, `.visto.PM-1`, `.visto.PM-2`, `.visto.PM-3`, `.pendenteRemocao`); **não** guardar permissão nem prefs; o banner contextual grava `visto.<momento>='1'` na primeira exibição (nunca reexibe aquele momento; REV24-06).
 - O estado é sempre derivado na abertura de `/conta` (sem cache de estado) e nunca se mostra «ativo» com `permission==='denied'` (D vence).
 - Erro: nada muda (`R6`); `401` não gera alerta local (fluxo global).
 - `GET /api/push/status` não é chamado em rota pública nem antes do login.
 - Textos: exatamente os do `03` (não reescrever).
 - Sem novas rotas de cliente; sem mudança no `manifest.webmanifest`; sem tocar `outbox.js`.
+
+### 5.2.1 Algoritmo do reparo do boot (`sincronizar()`) — condição de reparo (R-PU1b-01, FIX-PU1b)
+
+```
+sincronizar()   // 1x por boot (depois do login) e ao voltar `online`; timeout curto; sem toast; sem tocar em prefs
+1. se !suportado() ou configurado === false -> retorna (nada)
+2. se Notification.permission !== 'granted' -> retorna (nada; com ativou='1' + 'denied' a faixa NP-05 aparece bloqueada)
+3. se localStorage['mestral.push.ativou'] !== '1' -> retorna (nunca ativou; 0 chamadas a subscribe/POST)
+4. id = localStorage['mestral.push.id']
+   se id AUSENTE -> retorna (estado C legítimo: pós-F-05 / pós-F-14 / pós-logout; 0 chamadas a subscribe/POST)
+5. GET /api/push/status -> itens
+   a. id em itens com revogado:true -> getSubscription()?.unsubscribe(); apaga 'mestral.push.id' e 'mestral.push.ativou'
+      (mantém 'dispensado'); retorna (C, sem faixa; 0 chamadas a subscribe/POST)          // PRECEDÊNCIA
+   b. id em itens com revogado:false ->
+        getSubscription() presente -> retorna (saudável)
+        getSubscription() nula     -> subscribe() -> POST /api/push/subscriptions -> grava o novo id
+   c. id NÃO está em itens (nem como revogado; servidor limpou por 410/404) ->
+        getSubscription() presente -> re-POST (upsert por endpoint) -> grava o id devolvido
+        getSubscription() nula     -> subscribe() -> POST -> grava o novo id
+        (vale com total === 0 e com total > 0)
+6. falha no reparo (subscribe() ou POST) com ativou='1' -> NP-05 na campanha; em /conta, NP-01 C + role="alert"
+   «Não consegui religar os avisos deste aparelho. Tente de novo.»
+```
+
+- **Nunca** chama `Notification.requestPermission` neste fluxo (spy = 0).
+- **Condição de reparo, em uma frase:** `permission==='granted'` **e** `ativou==='1'` **e** `mestral.push.id` **presente** **e** (`getSubscription()` nula **ou** o `id` local ausente de `aparelhos.itens`, nem como revogado) → `subscribe()`/re-`POST`; `id` local em `itens` com `revogado:true` → limpa e para; `mestral.push.id` ausente do `localStorage` → **nada**.
+- **Por que:** «Desativar neste aparelho» (F-05) deixa `ativou='1'` (para o banner não voltar) e apaga `mestral.push.id`; sem o guarda de `id` presente o boot re-assinava sozinho e desfazer não durava (R-PU1b-01; PU-24 × PU-58).
 
 ### 5.3 Testes que o PU5 deve deixar
 Os critérios `PU-01…PU-61` de `06` (54 P0 · 7 P1) com stubs de `Notification`/`PushManager`/`serviceWorker` e rotas `/api/push/*` interceptadas; `sw.js` gerado pelo `pwa-build` contém `push` e `notificationclick`; o ciclo de update do SW (testes `pwa-atualizacao.test.jsx`, `pwa-instalacao.test.js`) continua verde sem alteração.
