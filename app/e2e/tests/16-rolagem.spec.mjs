@@ -18,12 +18,22 @@
 //   - trocar de rota começa no topo (scrollTop 0) no scroller novo;
 //   - teclado: Tab até o último controle rola o container e mantém o foco visível.
 //
+// AJ-2 · OCLUSÃO (complemento do IB5): depois de rolar até o fim, cada controle
+// que está inteiramente dentro da área visível do scroller precisa ser o
+// elemento no seu centro (`elementFromPoint` = ele ou descendente) — nada de
+// fixo/sticky/overlay por cima; e o último focável do DOM precisa estar visível.
+// O resultado vai em `oclusao: { verificados, falhas[], ultimoFocavel }` de cada
+// linha do jsonl. Há também um teste com o teclado virtual emulado pela
+// `visualViewport` (AC-010/TO-30): `--vvh` (`app.css:15`) tem de seguir a área
+// visível para o fim do scroller não ficar atrás do teclado.
+//
 // A varredura é registrada em .ib5-rolagem/rolagem.jsonl (uma linha por
 // rota × projeto × tema; pasta ignorada no git), que vira a tabela da evidência.
 // FIX-IB5/REV18-03: o arquivo é limpo por projeto no início de cada teste do spec
 // (desktop e mobile rodam em workers separados e escrevem no mesmo arquivo) e cada
 // linha leva `run` (timestamp) + `ts` — nada de dado append-only de corridas antigas.
 import { test, expect, dismissSplash, gotoRetry, criarContaVerificada, esperarMail } from '../helpers/fixtures.mjs'
+import { initVisualViewportFalso, alturaComTeclado } from '../helpers/oclusao.mjs'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -137,6 +147,62 @@ function medirNoNavegador() {
     info.folgaPadding = { folga, pb }
     if (folga > pb + 2) falhas.push('rolagem fantasma: conteúdo cabe na viewport mas há scroller com sobra: ' + JSON.stringify(info.scrollers))
   }
+
+  /* AJ-2 · OCLUSÃO NO FIM DO SCROLL: depois de rolar até o fim, os controles
+     «do fim» — os 3 mais ao pé da área visível do scroller (maior `bottom`) —
+     precisam ser o elemento no seu centro: `elementFromPoint(cx,cy)` = ele ou
+     descendente. Um elemento fixo/sticky por cima do fim (overlay, barra que
+     come o rodapé) reprova. Controles no meio que passam por baixo de uma barra
+     sticky do topo (sub-abas, resumo da ficha) NÃO reprovam: eles são
+     alcançáveis rolando de volta — o critério é o fim do scroll.
+     `ultimoFocavel` = o controle mais ao pé (onde o Tab termina). */
+  const oclusao = { verificados: 0, falhas: [], ultimoFocavel: null }
+  {
+    const scEl = scrollers[0] || main
+    const sr = scEl.getBoundingClientRect()
+    const mr = main.getBoundingClientRect()
+    const area = { left: Math.max(sr.left, mr.left, 0), top: Math.max(sr.top, mr.top, 0), right: Math.min(sr.right, mr.right, innerWidth), bottom: Math.min(sr.bottom, mr.bottom, innerHeight) }
+    const nome = (el) => el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '')
+    const focaveis = [...main.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]')]
+      .filter((el) => visivel(el) && !el.disabled && el.getAttribute('tabindex') !== '-1')
+    const dentro = focaveis.filter((el) => {
+      const r = el.getBoundingClientRect()
+      return r.top >= area.top - 1 && r.bottom <= area.bottom + 1 && r.left >= area.left - 1 && r.right <= area.right + 1
+    })
+    const doFim = dentro.slice().sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom).slice(0, 3)
+    for (const el of doFim) {
+      const r = el.getBoundingClientRect()
+      const cx = Math.round(r.left + r.width / 2)
+      const cy = Math.round(r.top + r.height / 2)
+      oclusao.verificados++
+      const hit = document.elementFromPoint(cx, cy)
+      const ok = !!hit && (hit === el || el.contains(hit) || hit.contains(el))
+      if (!ok) {
+        oclusao.falhas.push({
+          el: nome(el),
+          txt: (el.getAttribute('aria-label') || el.textContent || el.name || el.tagName).trim().slice(0, 30),
+          cx, cy,
+          coberto: hit ? nome(hit) : 'null',
+          txtCoberto: hit ? (hit.textContent || '').trim().slice(0, 30) : '',
+        })
+      }
+    }
+    const ult = doFim[0]
+    if (ult) {
+      const r = ult.getBoundingClientRect()
+      oclusao.ultimoFocavel = {
+        el: nome(ult),
+        txt: (ult.getAttribute('aria-label') || ult.textContent || ult.name || ult.tagName).trim().slice(0, 30),
+        top: Math.round(r.top), bottom: Math.round(r.bottom),
+        dentro: r.top >= area.top - 1 && r.bottom <= area.bottom + 1,
+      }
+      if (!oclusao.ultimoFocavel.dentro) falhas.push('controle do fim fora da área visível depois de rolar até o fim: ' + JSON.stringify(oclusao.ultimoFocavel))
+    }
+  }
+  if (oclusao.falhas.length) {
+    falhas.push('oclusão no fim do scroll (elementFromPoint ≠ controle): ' + oclusao.falhas.map((f) => `${f.el} "${f.txt}" em (${f.cx},${f.cy}) → ${f.coberto} "${f.txtCoberto}"`).join(' | '))
+  }
+  info.oclusao = oclusao
   return Object.assign(info, { ok: falhas.length === 0, falhas })
 }
 
@@ -552,5 +618,74 @@ test.describe('IB5 · rolagem das telas (48 padrões renderizáveis + 2 redirect
     expect(m.docOver).toBeLessThanOrEqual(1)
     expect(m.feedVisivel).toBe(true)
     await ctx.close()
+  })
+
+  /* AJ-2 · TECLADO VIRTUAL (visualViewport emulada, AC-010/TO-30): com o teclado
+     aberto a viewport de LAYOUT (e o `100dvh`) NÃO encolhe — só a área visível.
+     O app precisa acompanhar (`--vvh` em `app.css:15`) para que o fim do
+     scroller (botões de `/conta/excluir`, do compositor da Mesa, etc.) fique
+     ACIMA do teclado e clicável. Antes do AJ-2 `--vvh` nunca era definida e o
+     último trecho ficava atrás do teclado. */
+  test('AJ-2 · teclado virtual (visualViewport): --vvh encolhe e o último controle fica acima do teclado', async ({ browser, state }, testInfo) => {
+    test.setTimeout(300_000)
+    const vp = testInfo.project.use.viewport
+    const mobile = testInfo.project.name.startsWith('mobile')
+    const alturaTeclado = alturaComTeclado(vp.height)
+    const rotas = [
+      ['/entrar', null],
+      ['/conta/excluir', state.gm.cookie],
+      ['/trocar-senha', state.gm.cookie],
+      [`/c/${state.campaignId}/campanha/ajustes`, state.gm.cookie],
+      [`/c/${state.campaignId}/mesa`, state.gm.cookie],
+    ]
+    const medir = (limite) => {
+      const main = document.querySelector('main#conteudo') || document.querySelector('main')
+      const s = [...document.querySelectorAll('*')].find((el) => {
+        const st = getComputedStyle(el)
+        return /(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 1 && el.clientHeight > 80
+      })
+      if (s) s.scrollTop = s.scrollHeight
+      const visivel = (el) => { const r = el.getBoundingClientRect(); const st = getComputedStyle(el); return r.width > 1 && r.height > 1 && st.visibility !== 'hidden' && st.display !== 'none' }
+      const foco = [...(main || document).querySelectorAll('a[href],button,input,select,textarea,summary')].filter((el) => visivel(el) && !el.disabled && el.getAttribute('tabindex') !== '-1')
+      const ult = foco[foco.length - 1]
+      let ultimo = null
+      if (ult) {
+        const r = ult.getBoundingClientRect()
+        const cx = Math.round(r.left + r.width / 2)
+        const cy = Math.round(r.top + r.height / 2)
+        const hit = cy >= 0 && cy < innerHeight ? document.elementFromPoint(cx, cy) : null
+        ultimo = { txt: (ult.getAttribute('aria-label') || ult.textContent || ult.name || ult.tagName).trim().slice(0, 36), top: Math.round(r.top), bottom: Math.round(r.bottom), acima: r.top >= 0 && r.bottom <= Math.min(innerHeight, limite), hitOk: !!(hit && (hit === ult || ult.contains(hit) || hit.contains(ult))) }
+      }
+      return { vvh: document.documentElement.style.getPropertyValue('--vvh').trim(), bodyH: Math.round(document.body.getBoundingClientRect().height), ultimo, scroller: s ? (s.className || s.tagName).toString().slice(0, 30) : null }
+    }
+    for (const tema of ['escuro', 'claro']) {
+      for (const [rota, cookie] of rotas) {
+        const ctx = await browser.newContext({ baseURL: state.baseURL, serviceWorkers: 'block', viewport: vp, isMobile: mobile, hasTouch: mobile })
+        if (cookie) await ctx.addCookies([{ name: 'mestral_sid', value: cookie.split('=')[1], url: state.baseURL }])
+        await ctx.addInitScript((t) => { try { localStorage.setItem('mestral.tema', t) } catch { /* */ } }, tema)
+        await ctx.addInitScript(initVisualViewportFalso)
+        const page = await ctx.newPage()
+        await gotoRetry(page, rota, {})
+        await dismissSplash(page)
+        await aguardarTela(page)
+        const base = await page.evaluate(medir, vp.height)
+        expect(base.vvh, `${rota} ${tema}: --vvh no load`).toBe(vp.height + 'px')
+        await page.evaluate((h) => window.__vvFake.definir(h), alturaTeclado)
+        await page.waitForTimeout(120)
+        const com = await page.evaluate(medir, alturaTeclado)
+        expect(com.vvh, `${rota} ${tema}: --vvh com teclado`).toBe(alturaTeclado + 'px')
+        expect(com.bodyH, `${rota} ${tema}: body com teclado`).toBe(alturaTeclado)
+        if (com.ultimo) {
+          expect(com.ultimo.acima, `${rota} ${tema}: último controle atrás do teclado ${JSON.stringify(com)}`).toBe(true)
+          expect(com.ultimo.hitOk, `${rota} ${tema}: último controle coberto ${JSON.stringify(com)}`).toBe(true)
+        }
+        await page.evaluate(() => window.__vvFake.fechar())
+        await page.waitForTimeout(80)
+        const fechou = await page.evaluate(medir, vp.height)
+        expect(fechou.vvh, `${rota} ${tema}: --vvh ao fechar o teclado`).toBe(vp.height + 'px')
+        console.log('AJ2TECLADO ' + JSON.stringify({ p: testInfo.project.name, tema, rota, base, com, fechou }))
+        await ctx.close()
+      }
+    }
   })
 })

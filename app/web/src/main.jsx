@@ -5,10 +5,15 @@ import { AuthProvider } from './context/AuthContext.jsx'
 import { App } from './App.jsx'
 import { aplicarTema, lerTemaSalvo } from './theme.js'
 import { registrarPWA } from './pwa.js'
+import { sincronizarAlturaVisivel } from './viewport.js'
 
 /* espelho do /tema.js do <head> (antes do paint): garante o tema também em dev/HMR */
 aplicarTema(lerTemaSalvo())
 registrarPWA()
+/* AJ-2: `--vvh` segue a ÁREA VISÍVEL (visualViewport), não só a viewport de
+   layout — com o teclado virtual aberto o app encolhe e o fim do scroller
+   (ex.: botões de /conta/excluir) continua alcançável acima do teclado. */
+sincronizarAlturaVisivel()
 
 class LimiteErro extends Component {
   constructor(props) { super(props); this.state = { erro: null } }

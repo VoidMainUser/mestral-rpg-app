@@ -1,7 +1,7 @@
 # Contrato de API — Fase B (Mestral RPG)
 
 - **Card:** B1 · **Data:** 2026-12-29 · **Base:** `arquitetura.md` + `modelo-dados.md` + protótipo aprovado (`ux\07-prototipo`, 36 rotas + 404) + inventário verificado (`ux\00`).
-- **Contagem:** **75 rotas HTTP** na abertura + `+1` (ADR-0012, `/join` → 76) + **`+12`** do **auth v2 (card U4, §10)** = **88 rotas HTTP** hoje em contrato (1 asset estático novo `/og/mestral-rpg-1200x630.png`); **auth v2 detalhado em `auth-v2\contrato-auth.md`** (fonte normativa das rotas de auth/convite/membros/landing). Mais **1 endpoint WS** (`/ws`, frames inalterados; 1 novo **tipo de evento** `death_save`).
+- **Contagem:** **75 rotas HTTP** na abertura + `+1` (ADR-0012, `/join` → 76) + **`+12`** do **auth v2 (card U4, §10)** + **`+5`** do **Web Push (card PU4, §11)** = **93 rotas HTTP** hoje em contrato (1 asset estático novo `/og/mestral-rpg-1200x630.png`); **auth v2 detalhado em `auth-v2\contrato-auth.md`** (fonte normativa das rotas de auth/convite/membros/landing). Mais **1 endpoint WS** (`/ws`, frames inalterados; 1 novo **tipo de evento** `death_save`).
 - **Convenção de evidência:** `arquivo:linha` = relativo a `C:\Users\jonna\Documents\mestral-rpg-app\` (original, somente leitura; `[V]` = lido). `[D]` = decisão desta arquitetura. `ux\…` = pacote Fase A (destino).
 - **Sem campo `mode` de vantagem/desvantagem** (ADR-0014): V/D viajam na expressão (`2d20kh1`/`2d20kl1`). **Tema claro não vai ao servidor** (ADR-0009): é do dispositivo.
 - **Status de cada rota herdada:** `reuso` (idêntica) ou `estendida` (mesma rota, resposta/validação ampliada de forma compatível).
@@ -537,6 +537,65 @@ Derivada dos sockets vivos (zero persistência); múltiplos sockets do mesmo usu
 **ADRs deste bloco:** ADR-0016 (Google GIS), ADR-0017 (Resend + token), ADR-0018 (cadastro/ativação/vínculo), ADR-0019 (exclusão de conta), ADR-0020 (convite por e-mail), ADR-0021 (papéis por campanha e landing), ADR-0022 (conta, membros, sessão expirada), ADR-0023 (domínio canônico e links).
 
 **Documentos do bloco:** `auth-v2\arquitetura-auth.md` (C4, segurança, env/secrets, checklist do dono), `auth-v2\contrato-auth.md` (contrato), `auth-v2\modelo-auth.md` (schema 014).
+
+---
+
+## 11 · Web Push (card PU4, 01/01/2027) — subscriptions, preferências e envio VAPID
+
+> **UX de origem:** `ux\26-push\02-analysis\01-onde-vive-ia-e-mapa-telas.md` §4 e `09-handoff-pu2-pu3-pu4-pu5.md` §3–§4. **Migração:** `016-push.sql`. **Código:** `server\src\push.js`, `server\src\routes\push.route.js`. **Operação (dono):** `docs\operacao\push-vapid.md`.
+
+### 11.1 Rotas novas (+5) — todas autenticadas (`requireAuth`), escopo do próprio usuário, `Origin` nas escritas
+
+| Método | Caminho | Pedido (Zod, estrito) | Resposta | Erros |
+|---|---|---|---|---|
+| GET | `/api/push/status` | — | `200 { configurado, vapidPublicKey, prefs: { convites, vez, sessao }, aparelhos: { total, itens: [{ id, criadoEm, ultimoUsoEm }] } }` | `401`, `429` |
+| POST | `/api/push/subscriptions` | `{ endpoint, expirationTime?, keys: { p256dh, auth } }` | `201 { id }` novo · `200 { id }` upsert do mesmo `endpoint` | `400 invalid_input`, `401`, `429` |
+| DELETE | `/api/push/subscriptions/:id` | — | `204` (idempotente, inclusive já revogada) | `404 not_found` (inexistente ou de outro usuário), `401`, `429` |
+| POST | `/api/push/subscriptions/revoke-others` | `{ keep?: string \| null }` | `200 { revogadas }` | `400 invalid_input`, `401`, `429` |
+| PUT | `/api/push/prefs` | `{ convites, vez, sessao }` (3 booleanos obrigatórios) | `200 { prefs }` | `400 invalid_input`, `401`, `429` |
+
+- `configurado` = VAPID completo e válido (`VAPID_PUBLIC_KEY` + `VAPID_PRIVATE_KEY` + `VAPID_SUBJECT`); `vapidPublicKey` é a chave pública (base64url) **só** quando `configurado` (senão `null`). `GET /status` **nunca** devolve `endpoint`, `p256dh` nem `auth`.
+- `prefs` sem linha no banco = `{ convites: true, vez: true, sessao: true }` (defaults; só têm efeito quando há assinatura). "Este aparelho" é resolvido pelo cliente com o `id` devolvido no `POST` (`localStorage`).
+- **Validação da assinatura:** `endpoint` https ≤ 2048, porta padrão, sem credenciais, host de serviço de push conhecido (`fcm.googleapis.com`, `push.apple.com`, `push.services.mozilla.com`, `notify.windows.com`; override por `PUSH_ALLOWED_HOSTS`, `*` desliga) e nunca IP literal/localhost (defesa de SSRF — o servidor faz POST para o endpoint guardado); `p256dh` base64url de 65 bytes com prefixo `0x04`; `auth` base64url de 16 bytes; `expirationTime` número ou `null` (opcional); chave extra → `400`.
+- **Upsert por `endpoint`** (único): mesmo navegador re-assina → mesmo `id` (atualiza `p256dh`/`auth`/`last_seen_at`, limpa `revoked_at`). Endpoint que estava com outro usuário passa para o usuário logado no navegador (o portador da assinatura) — não existe leitura cruzada.
+- **`DELETE`** marca `revoked_at` (a linha fica; a UI não distingue); `revoke-others` revoga todas as ativas do usuário exceto `keep` (id desta assinatura ou `null`) e devolve a contagem.
+- **Rate limit:** escritas `/api/push/*` na família sensível (`write-limit.js` → 120/min por usuário, além do balde geral de 300/min) → `429 too_many_requests` + `Retry-After`.
+- **`403` não existe nestas rotas** (sem `:campaignId`, sem papel de mesa); id alheio → `404`.
+- `POST /subscriptions` é aceito mesmo com `configurado:false` (a assinatura é guardada; o envio fica desligado) — o cliente não assina quando `/status` diz indisponível.
+
+### 11.2 Envio (servidor → push service)
+
+| Origem (rota/evento) | `tipo` | Destinatário | `title` / `body` (`03-copy` §3) | `tag` | `data.url` |
+|---|---|---|---|---|---|
+| convite aceito (`POST /api/invites/:token/accept`, `POST /api/invites/:token/join`) | `convites` | `invites.created_by` (se ainda membro e ≠ ator) | `Convite aceito em «{campanha}»` / `{nome} entrou na mesa.` | `convite-{inviteId}` | `/c/{id}/campanha` |
+| `combat` `created` (só quando o 1º combatente já é de personagem de jogador), `turn_advanced`, `turn_retreated`, `turn_skipped` — `from-sheets` incluso | `vez` | dono (`characters.owner_user_id`) do personagem do `currentCombatantId` (≠ ator) | `É sua vez em «{campanha}»` / `{personagem} · rodada {rodada}` | `vez-{campanhaId}` | `/c/{id}/combate` |
+| `session` `created` / `updated` (nunca `deleted`) | `sessao` | membros da campanha (≠ ator) | `Sessão marcada em «{campanha}»` (`updated` → `Sessão alterada em «{campanha}»`) / `{título} · {DD/MM/AAAA}` | `sessao-{campanhaId}-{sessionId}` | `/c/{id}/caderno/sessoes` |
+
+- **Payload enviado (JSON):** `{ title, body, tag, icon: '/icons/icon-192.png', data: { url, tipo, campanhaId } }` — só isso (nunca mensagem/sussurro/nota/ficha/token/e-mail). Limites `title ≤ 60` (nome da campanha truncado com «…» em fronteira de palavra), `body ≤ 120`. Fallbacks: campanha sem nome → «Mestral»; personagem vazio → «Seu personagem»; sessão sem título → «Sessão»; sem data → omite ` · data`.
+- **Regras do destinatário** (no despachante, depois do commit, best-effort): ≠ ator; membro ativo da campanha; **offline** na campanha (`presenceSnapshot(campaignId)` do hub WS); ≥ 1 assinatura ativa; tipo ligado nas prefs; teto de 20/min por usuário (`PUSH_MAX_PER_USER_PER_MINUTE`); 1 push por assinatura por evento; dedupe de `vez` por `(combate, rodada, combatente, usuário)` em 30 s (`PUSH_VEZ_DEDUPE_SECONDS`, `0` desliga).
+- **Falhas:** `404`/`410` (resposta ou erro do `web-push`) → **apaga** a assinatura; `429`/`5xx`/erro de rede → descarta sem retry. Logs (`push.sent|failed|subscription_removed|skipped`) levam no máximo `subscription_id`, `tipo`, `status` — nunca endpoint, `p256dh`, `auth` nem VAPID.
+- **Sem VAPID** → recurso desligado (`configured=false`); o boot loga `push.disabled` (ou `config_warning` se há configuração parcial inválida) e nada quebra.
+- **Ordem:** as chamadas de push ocorrem depois do commit/publicação do evento e não bloqueiam a resposta HTTP.
+
+### 11.3 Migração `016-push.sql`
+
+- `push_subscriptions (id TEXT PK, user_id → users ON DELETE CASCADE, endpoint TEXT NOT NULL UNIQUE, p256dh, auth, created_at, last_seen_at, revoked_at)` + índice `idx_push_subscriptions_user (user_id)`. Sem `user_agent` (DP-09 da UX).
+- `notification_prefs (user_id TEXT PK → users ON DELETE CASCADE, convites/vez/sessao INTEGER NOT NULL DEFAULT 1 CHECK IN (0,1), updated_at)`.
+- Aditiva: nenhuma tabela herdada é tocada. Excluir a conta leva assinaturas e prefs (cascata).
+
+### 11.4 Env / segredos
+
+| Variável | Onde | Uso |
+|---|---|---|
+| `VAPID_PUBLIC_KEY` | secret | chave pública VAPID (87 chars base64url; também exposta em `/api/push/status`) |
+| `VAPID_PRIVATE_KEY` | secret | chave privada VAPID (43 chars base64url; nunca sai do servidor) |
+| `VAPID_SUBJECT` | secret | `mailto:` ou `https://` (contato do emissor) |
+| `PUSH_MAX_PER_USER_PER_MINUTE` | env opcional | teto de envios por usuário (20) |
+| `PUSH_VEZ_DEDUPE_SECONDS` | env opcional | janela do dedupe de `vez` (30; `0` desliga) |
+| `PUSH_TTL_SECONDS` | env opcional | TTL da mensagem no serviço de push (600) |
+| `PUSH_ALLOWED_HOSTS` | env opcional | sufixos de host aceitos no `endpoint`, separados por vírgula (`*` desliga) |
+
+Checklist do dono (comandos sem valores): `docs\operacao\push-vapid.md`.
 
 ---
 
