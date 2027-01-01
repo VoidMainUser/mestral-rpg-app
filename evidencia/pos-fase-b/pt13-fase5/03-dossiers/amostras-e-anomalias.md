@@ -52,27 +52,29 @@
 
 ## 3 · Os 40 ajustes editoriais (35 campos) — 1ª passada → decisão
 
-| Grupo | Antes (divergência) | Depois (fórmula única) | Campos |
+| Grupo | Antes (divergência) | Depois (fórmula única) | Ajustes |
 |---|---|---|---:|
 | Shape-Shift das 3 formas do vampiro | «ou × nem em água corrente»; «nuvem Média de névoa × nuvem de névoa Média»; «[hover] [pairando] × [pairando] [hover]» | texto único: «não estiver à luz do sol **ou** em água corrente… nuvem de névoa Média… `[pairando]`» | 3 |
 | Misty Escape (3 formas) | «cair **para** × **a** 0 pontos de vida»; «Se ele não puder usar ShapeShift × Se não puder usar Shape-Shift»; «Depois de estar × Uma vez em» | texto único com «cair para 0 pontos de vida», «ShapeShift» (como no EN), «Uma vez em seu local de descanso» | 3 |
-| Bite (2 campos) | «tenha **as condições** × **a condição**»; «em uma **quantidade** × um **valor** igual ao dano» | «…que tenha a condição Agarrado, Incapacitado ou Impedido… em um valor igual ao dano necrótico sofrido… iguais a esse valor» (fase 4, `vampire-spawn`) | 2 |
+| Bite (2 campos) | «tenha **as condições** × **a condição**»; «em uma **quantidade** × um **valor** igual ao dano» | «…que tenha a condição Agarrado, Incapacitado ou Impedido… em uma quantidade igual ao dano necrótico sofrido… iguais a essa quantidade» (fórmula da fase 4, `vampire-spawn` `:3530`; o PT-13 tinha harmonizado em «valor» e o FIX-PT-G alinhou os 2 campos à fase 4 — REV37-03) | 2 |
 | Charm das 3 formas | «**recebedor** voluntário × **destinatário** voluntário» | «destinatário voluntário do Bite do vampiro» | 2 |
 | Stake to the Heart (3 formas) | «enquanto o vampiro tem × enquanto ele tem»; «até a arma ser removida × até que a arma seja removida» | «…enquanto ele tem a condição Incapacitado… até que a arma seja removida» | 2 |
 | Deathless Strike (3 formas) | «metade de seu Deslocamento, e realiza × metade do seu Deslocamento e realiza» | «O vampiro se move até metade do seu Deslocamento e realiza um ataque de Grave Strike.» | 1 |
 | Rend lendário (18 dragões) | 2 outliers «metade de seu Deslocamento, e realiza» (adult-brass, adult-white) | «O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend.» (16 iguais) | 2 |
 | Inscrutable (2 esfinges) | «observar… à distância × remotamente»; «sem a permissão dela × sem sua permissão»; «para determinar × para verificar» | texto único «à distância… sem a permissão dela… para determinar» | 1 |
-| Ice Walk (3 dragões brancos) | «não custa movimento extra a ele × não lhe custa movimento extra» | «não lhe custa movimento extra» | 1 |
+| Ice Walk (3 dragões brancos) | «não custa movimento extra a ele × não lhe custa movimento extra» | «superfícies congeladas … não custa movimento extra a ele» (fórmula da fase 4, `white-dragon-wyrmling` `:3744`; o FIX-PT-G alinhou os 3 campos à fase 4 — REV37-03) | 1 |
 | Diabolical Restoration (4 diabos) | chain-devil «o corpo dele desaparece» | «seu corpo desaparece» (3 iguais) | 1 |
 | Cloaked Flight (2 dragões azuis) | «em si mesmo e pode voar × em si mesmo, e pode voar» | «…em si mesmo, e pode voar…» | 1 |
 | Teleport / Arcane Prowl (2 esfinges) | «pode **se** teleportar…, e realiza × pode teleportar… e realiza» | «A esfinge pode teleportar até 30 pés… e realiza um ataque de Claw.» | 1 |
-| Agarrão (3 campos) | «Impedido até **o agarrão terminar**»; marilith sem vírgula | «…(CD N para escapar), e tem a condição Impedido **até que o agarrão termine**.» (fase 4, `behir`/`roc`/`kraken`) | 3 |
+| Agarrão (3 campos) | «Impedido até **o agarrão terminar**»; marilith sem vírgula | «…(CD N para escapar), e tem a condição Impedido **até que o agarrão termine**.» (fase 4: `couatl`, `roper`, `salamander`; a fórmula tem **10 campos** no overlay, **7** deles no 5c) | 3 |
 | Cloud of Insects (2 dragões negros) | ancient: «para manter Concentração» | «para manter **a** Concentração» (Concentração maiúsculo, fase 4) | 1 |
 | Sleep Breath (3 dragões de latão) | adult: «**gastar** uma ação para acordá-lo»; ancient: «**Esse** efeito termina» | «**Este** efeito termina… **realizar** uma ação para acordá-lo» (fase 4, `brass-dragon-wyrmling`) | 2 |
 | Noxious Miasma (2 dragões verdes) | ancient: «Deslocamento do alvo **é** reduzido à metade» | «**fica** reduzido à metade» (fase 4) | 1 |
 | Slowing Breath (ancient-copper) | «não pode realizar **reações**; **seu** Deslocamento é reduzido… em **seu** turno» | «não pode realizar **Reações**; **o Deslocamento dele fica** reduzido à metade; … no **turno dele**, não ambas» (fase 4, `copper-dragon-wyrmling`) | 1 |
-| Weakening Breath / Paralyzing Breath (dourado/prata) | «não **está** atualmente afetada»; «encerrando o efeito **sobre si** em um sucesso»; «Após 1 minuto, **tem** sucesso»; «condição Paralisado**, e** repete» | «não **esteja** atualmente afetada»; «encerrando o efeito **em si mesmo** em um sucesso»; «Após 1 minuto, **ele tem** sucesso automaticamente»; «condição Paralisado **e** repete» | 10 |
-| Giggling Magic (2 dragões de cobre) | adult: «sempre que **realiza** um teste de habilidade» | «sempre que **faz** um teste de habilidade» (fase 4, `commoner`; 0 «realiza» no overlay) | 1 |
+| Weakening Breath / Paralyzing Breath (dourado/prata) | «não **está** atualmente afetada»; «encerrando o efeito **sobre si** em um sucesso»; «Após 1 minuto, **tem** sucesso»; «condição Paralisado**, e** repete» | «não **esteja** atualmente afetada»; «encerrando o efeito **em si mesmo** em um sucesso»; «Após 1 minuto, **ele tem** sucesso automaticamente»; «condição Paralisado**, e** repete» (fórmula da fase 4, `silver-dragon-wyrmling` `:3320`; o FIX-PT-G alinhou `adult`/`ancient`/`young-silver-dragon` e `sphinx-of-valor` à fase 4 — REV37-03) | 10 |
+| Giggling Magic (2 dragões de cobre) | adult: «sempre que **realiza** um teste de habilidade» | «sempre que **faz** um teste de habilidade» (fase 4, `commoner`; **0** «realiza um teste de habilidade» × **4** «faz um teste de habilidade» no overlay) | 1 |
 | `guardian-naga` `special_abilities[0]` | «a menos que **Dissipar o Mal e o Bem** seja conjurada» | «a menos que **Dispel Evil and Good** seja conjurada» (nv 5 → EN) | 1 |
+
+**Ajustes posteriores do FIX-PT-G (REV37-01…03) nesta tabela:** «Bite» e «Ice Walk» e «Paralisado» passaram à fórmula da fase 4 (linhas acima); `mummy-lord` `actions[1]` «se transforma em pó» → «vira poeira» (fase 4, `mummy` `:2976`); `oni` `actions[3]` «Exceto pelo tamanho» → «Além do tamanho» (fase 4, `night-hag` `bonus_actions[0]` `:2990`); `turns to dust` fica com 2 renderizações por sujeito — «vira poeira» (criaturas: `mummy`, `mummy-lord`) e «se transforma em poeira» (objetos: `night-hag` bolsa, `erinyes` corda). Nome de arma no corpo: fica o `name` EN do bloco de ação (nenhum `nomePt` da fase 3 no corpo). Detalhe em `evidencia\\pos-fase-b\\fixpt-g.md`.
 
 **Depois da 2ª rodada:** 0 grupo de EN idêntico com PT divergente, exceto o caso legítimo `The dragon can breathe air and water.` — 12 dragões «O dragão pode respirar ar e água.» × `dragon-turtle` «A tartaruga-dragão pode respirar ar e água.» (sujeito diferente, tabela de sujeito do guia).

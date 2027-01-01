@@ -7,11 +7,13 @@
 | `node scripts/i18n-lint.mjs` | `invariantes ok: 773/773 entrada(s) — dados/numeros EN<=PT, nomes canonicos EN preservados, 0 termo proibido, snapshot 20cab21f9836… intacto` (exit 0) |
 | `cd app/server && npm test` | **Test Files 35 passed (35) · Tests 323 passed (323)** (9,95 s) |
 | `sha256sum app/server/catalog/srd-5.2.1.json` | `20cab21f9836c747896e312800d794a3cc5c8ac38ec1fb0c1ae72acebbf3af5b` (intocado, 1.966.533 B) |
-| `sha256sum app/server/catalog/pt-BR/catalog.pt-BR.json` | `c15f1534dea86d662ccf42273b23a10cd4483e8c086c5c5d9768497499ff9a88` (= `manifest.pt-BR.json.sha256`, 502.006 B, 773 entradas, 4.861 linhas) |
-| `sha256sum app/server/catalog/pt-BR/glossario.json` | `bfa19347a8e15febe271ce0dcab7c31b674b4c0f98fd7cdbbec7b44959b21776` (47.784 B, 957 linhas, 138 termos = 121 + 17) |
-| `sha256sum app/server/catalog/pt-BR/manifest.pt-BR.json` | `1174ac5bfc5a5ba69b8ed63fa5d2c9e534a41803c1e2171fdd99777423d24b2c` (327 B, LF como no HEAD) |
+| `sha256sum app/server/catalog/pt-BR/catalog.pt-BR.json` | `f232039dae6b975fd2e211e746dedf0eb04c320f2c2e9410076b99944e037ec3` (= `manifest.pt-BR.json.sha256`, 497.145 B, 773 entradas, 4.861 linhas; blob LF — a cópia CRLF do worktree dava 502.006 B / `c15f1534…`, ver REV37-05 abaixo) |
+| `sha256sum app/server/catalog/pt-BR/glossario.json` | `089ccbafcbeb346baad5adad54b2f50e470c9e010a84e0e06bc5343aa07d35a4` (46.827 B, 957 linhas, 138 termos = 121 + 17; blob LF) |
+| `sha256sum app/server/catalog/pt-BR/manifest.pt-BR.json` | `fa6cbea742186163cb94388a136e6c12fd1d51e7126577ff6da32146711970d3` (327 B, LF — manifesto reemitido em `fa1427d`, ver REV37-05 abaixo) |
 | `sha256sum app/server/catalog/pt-BR/nomes-canonicos-EN.json` | `da887e489a7c1de089eb85672aa052a612a6532ca61003ef420436cb5cb97e45` (não alterado neste card) |
 | `git diff --numstat` | `catalog.pt-BR.json` **1042/0** · `glossario.json` **106/3** · `manifest.pt-BR.json` **3/3** · `test/catalog-i18n.test.js` **25/7** · `test/i18n-lint.test.js` **3/3** (+ esta evidência e a pirâmide) |
+
+**Nota REV37-05 (CRLF → LF; FIX-PT-G):** as medidas acima são do **blob LF** (o que vai no commit / roda no CI). No commit `7b54931` o `manifest.pt-BR.json` foi gerado na cópia **CRLF** do worktree Windows (overlay 502.006 B / `c15f1534…`; glossário 47.784 B / `bfa19347…`) e `fa1427d` reemitiu o manifesto com `bytes: 497145` / `sha256: f232039dae6b…` + `.gitattributes` `eol=lf`. Depois o **FIX-PT-G** alterou 19 strings do overlay e o item (12) de `regras.fase5` → sha/bytes atuais em `evidencia\pos-fase-b\fixpt-g.md` (overlay 497.187 B / `ee3b3663…`; glossário 47.760 B / `4b6edd3c…`; manifesto `c8ef01e6ea9d…`).
 
 ## Baseline dos testes (antes/depois dos ajustes)
 

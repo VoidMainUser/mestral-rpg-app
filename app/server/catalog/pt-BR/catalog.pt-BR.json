@@ -1908,7 +1908,7 @@
     "monsters/bandit-captain": {
       "nomePt": "Capitão bandido",
       "campos": {
-        "actions[0].desc": "O bandido realiza dois ataques, usando Cimitarra e Pistola em qualquer combinação.",
+        "actions[0].desc": "O bandido realiza dois ataques, usando Scimitar e Pistol em qualquer combinação.",
         "actions[1].desc": "Jogada de ataque corpo a corpo: +5, alcance 5 pés. Acerto: 6 (1d6 + 3) de dano cortante.",
         "actions[2].desc": "Jogada de ataque à distância: +5, alcance 30/90 pés. Acerto: 8 (1d10 + 3) de dano perfurante.",
         "reactions[0].desc": "Gatilho: O bandido é atingido por uma jogada de ataque corpo a corpo enquanto empunha uma arma. Resposta: O bandido adiciona 2 à sua CA contra esse ataque, possivelmente fazendo o ataque errar."
@@ -2079,7 +2079,7 @@
     "monsters/centaur-trooper": {
       "nomePt": "Centauro soldado",
       "campos": {
-        "actions[0].desc": "O centauro realiza dois ataques, usando Pique ou Arco longo em qualquer combinação.",
+        "actions[0].desc": "O centauro realiza dois ataques, usando Pike ou Longbow em qualquer combinação.",
         "actions[1].desc": "Jogada de ataque corpo a corpo: +6, alcance 10 pés. Acerto: 9 (1d10 + 4) de dano perfurante.",
         "actions[2].desc": "Jogada de ataque à distância: +4, alcance 150/600 pés. Acerto: 6 (1d8 + 2) de dano perfurante.",
         "bonus_actions[0].desc": "O centauro se move até o seu Deslocamento sem provocar Ataques de Oportunidade e pode se mover através dos espaços de criaturas Médias ou menores. Cada criatura cujo espaço o centauro adentra é alvo uma vez do efeito a seguir. Teste de resistência de Força: CD 14. Falha: 7 (1d6 + 4) de dano contundente, e o alvo tem a condição Caído."
@@ -2982,7 +2982,7 @@
       "campos": {
         "special_abilities[0].desc": "Enquanto estiver a até 30 pés de pelo menos duas aliadas bruxas, a bruxa pode conjurar uma das seguintes magias, sem exigir componentes Materiais, usando o tempo de conjuração normal da magia e usando Inteligência como atributo de conjuração (CD de resistência de magia 14): Presságio, Encontrar Familiar, Identificar, Localizar Objeto, Scrying ou Servo Invisível. A bruxa deve concluir um Descanso Longo antes de usar este traço para conjurar essa magia novamente.",
         "special_abilities[1].desc": "A bruxa tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
-        "special_abilities[2].desc": "A bruxa tem uma bolsa de almas. Enquanto segura ou carrega a bolsa, a bruxa pode usar sua ação Nightmare Haunting. A bolsa tem CA 15, PV 20 e Resistência a todo dano. A bolsa se transforma em pó se for reduzida a 0 pontos de vida. Se a bolsa for destruída, quaisquer almas que ela esteja guardando são liberadas. A bruxa pode criar uma nova bolsa após 7 dias.",
+        "special_abilities[2].desc": "A bruxa tem uma bolsa de almas. Enquanto segura ou carrega a bolsa, a bruxa pode usar sua ação Nightmare Haunting. A bolsa tem CA 15, PV 20 e Resistência a todo dano. A bolsa se transforma em poeira se for reduzida a 0 pontos de vida. Se a bolsa for destruída, quaisquer almas que ela esteja guardando são liberadas. A bruxa pode criar uma nova bolsa após 7 dias.",
         "actions[0].desc": "A bruxa realiza dois ataques de Claw.",
         "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 5 pés. Acerto: 13 (2d8 + 4) de dano cortante.",
         "actions[2].desc": "Enquanto estiver no Plano Etéreo, a bruxa conjura Dream, usando o mesmo atributo de conjuração que Spellcasting. Apenas a bruxa pode servir como o mensageiro da magia, e o alvo deve ser uma criatura que a bruxa pode ver no Plano Material. A magia falha e é desperdiçada se o alvo estiver sob o efeito da magia Proteção contra o Bem e o Mal ou dentro de uma magia Círculo Mágico. Se o alvo sofrer dano da magia Dream, o máximo de pontos de vida do alvo diminui em uma quantidade igual a esse dano. Se a magia matar o alvo, a alma dele fica presa na bolsa de almas da bruxa, e o alvo não pode ser ressuscitado até que sua alma seja liberada.",
@@ -3085,7 +3085,7 @@
     "monsters/pirate": {
       "nomePt": "Pirata",
       "campos": {
-        "actions[0].desc": "O pirata realiza dois ataques de Adaga. Ele pode substituir um ataque por um uso de Enthralling Panache.",
+        "actions[0].desc": "O pirata realiza dois ataques de Dagger. Ele pode substituir um ataque por um uso de Enthralling Panache.",
         "actions[1].desc": "Jogada de ataque corpo a corpo ou à distância: +5, alcance 5 pés ou alcance 20/60 pés. Acerto: 5 (1d4 + 3) de dano perfurante.",
         "actions[2].desc": "Teste de resistência de Sabedoria: CD 12, uma criatura que o pirata pode ver a até 30 pés. Falha: O alvo tem a condição Enfeitiçado até o início do próximo turno do pirata."
       }
@@ -3113,7 +3113,7 @@
     "monsters/priest": {
       "nomePt": "Sacerdote",
       "campos": {
-        "actions[0].desc": "O sacerdote realiza dois ataques, usando Maça ou Radiant Flame em qualquer combinação.",
+        "actions[0].desc": "O sacerdote realiza dois ataques, usando Mace ou Radiant Flame em qualquer combinação.",
         "actions[1].desc": "Jogada de ataque corpo a corpo: +5, alcance 5 pés. Acerto: 6 (1d6 + 3) de dano contundente mais 5 (2d4) de dano radiante.",
         "actions[2].desc": "Jogada de ataque à distância: +5, alcance 60 pés. Acerto: 11 (2d10) de dano radiante.",
         "actions[3].desc": "O sacerdote conjura uma das seguintes magias, usando Sabedoria como atributo de conjuração (CD de resistência de magia 13):",
@@ -3949,7 +3949,7 @@
         "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de (A) Paralyzing Breath ou (B) Spellcasting para conjurar Faca de Gelo.",
         "actions[1].desc": "Jogada de ataque corpo a corpo: +13, alcance 10 pés. Acerto: 17 (2d8 + 8) de dano cortante mais 4 (1d8) de dano de frio.",
         "actions[2].desc": "Teste de resistência de Constituição: CD 20, cada criatura em um Cone de 60 pés. Falha: 54 (12d8) de dano de frio. Sucesso: Metade do dano.",
-        "actions[3].desc": "Teste de resistência de Constituição: CD 20, cada criatura em um Cone de 60 pés. Primeira falha: O alvo tem a condição Incapacitado até o final do próximo turno dele, quando repete o teste de resistência. Segunda falha: O alvo tem a condição Paralisado e repete o teste de resistência no final de cada um dos seus turnos, encerrando o efeito em si mesmo em um sucesso. Após 1 minuto, ele tem sucesso automaticamente.",
+        "actions[3].desc": "Teste de resistência de Constituição: CD 20, cada criatura em um Cone de 60 pés. Primeira falha: O alvo tem a condição Incapacitado até o final do próximo turno dele, quando repete o teste de resistência. Segunda falha: O alvo tem a condição Paralisado, e repete o teste de resistência no final de cada um dos seus turnos, encerrando o efeito em si mesmo em um sucesso. Após 1 minuto, ele tem sucesso automaticamente.",
         "actions[4].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 19, +11 para acertar com ataques de magia):",
         "legendary_actions[0].desc": "O dragão usa Spellcasting para conjurar Hold Monster. O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
         "legendary_actions[1].desc": "Teste de resistência de Destreza: CD 19, cada criatura em uma Linha de 60 pés de comprimento e 10 pés de largura. Falha: 14 (4d6) de dano de frio, e o alvo é empurrado até 30 pés em linha reta para longe do dragão. Sucesso: Apenas metade do dano. Falha ou sucesso: O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
@@ -3959,7 +3959,7 @@
     "monsters/adult-white-dragon": {
       "nomePt": "Dragão branco adulto",
       "campos": {
-        "special_abilities[0].desc": "O dragão pode se mover sobre e escalar superfícies geladas sem precisar fazer um teste de habilidade. Além disso, Terreno Difícil composto de gelo ou neve não lhe custa movimento extra.",
+        "special_abilities[0].desc": "O dragão pode se mover sobre e escalar superfícies congeladas sem precisar fazer um teste de habilidade. Além disso, Terreno Difícil composto de gelo ou neve não custa movimento extra a ele.",
         "special_abilities[1].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
         "actions[0].desc": "O dragão realiza três ataques de Rend.",
         "actions[1].desc": "Jogada de ataque corpo a corpo: +11, alcance 10 pés. Acerto: 13 (2d6 + 6) de dano cortante mais 4 (1d8) de dano de frio.",
@@ -4089,7 +4089,7 @@
         "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de (A) Paralyzing Breath ou (B) Spellcasting para conjurar Faca de Gelo (versão de nível 2).",
         "actions[1].desc": "Jogada de ataque corpo a corpo: +17, alcance 15 pés. Acerto: 19 (2d8 + 10) de dano cortante mais 9 (2d8) de dano de frio.",
         "actions[2].desc": "Teste de resistência de Constituição: CD 24, cada criatura em um Cone de 90 pés. Falha: 67 (15d8) de dano de frio. Sucesso: Metade do dano.",
-        "actions[3].desc": "Teste de resistência de Constituição: CD 24, cada criatura em um Cone de 90 pés. Primeira falha: O alvo tem a condição Incapacitado até o final do próximo turno dele, quando repete o teste de resistência. Segunda falha: O alvo tem a condição Paralisado e repete o teste de resistência no final de cada um dos seus turnos, encerrando o efeito em si mesmo em um sucesso. Após 1 minuto, ele tem sucesso automaticamente.",
+        "actions[3].desc": "Teste de resistência de Constituição: CD 24, cada criatura em um Cone de 90 pés. Primeira falha: O alvo tem a condição Incapacitado até o final do próximo turno dele, quando repete o teste de resistência. Segunda falha: O alvo tem a condição Paralisado, e repete o teste de resistência no final de cada um dos seus turnos, encerrando o efeito em si mesmo em um sucesso. Após 1 minuto, ele tem sucesso automaticamente.",
         "actions[4].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 23, +15 para acertar com ataques de magia):",
         "legendary_actions[0].desc": "O dragão usa Spellcasting para conjurar Hold Monster. O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
         "legendary_actions[1].desc": "Teste de resistência de Destreza: CD 23, cada criatura em uma Linha de 60 pés de comprimento e 10 pés de largura. Falha: 14 (4d6) de dano de frio, e o alvo é empurrado até 30 pés em linha reta para longe do dragão. Sucesso: Apenas metade do dano. Falha ou sucesso: O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
@@ -4099,7 +4099,7 @@
     "monsters/ancient-white-dragon": {
       "nomePt": "Dragão branco ancião",
       "campos": {
-        "special_abilities[0].desc": "O dragão pode se mover sobre e escalar superfícies geladas sem precisar fazer um teste de habilidade. Além disso, Terreno Difícil composto de gelo ou neve não lhe custa movimento extra.",
+        "special_abilities[0].desc": "O dragão pode se mover sobre e escalar superfícies congeladas sem precisar fazer um teste de habilidade. Além disso, Terreno Difícil composto de gelo ou neve não custa movimento extra a ele.",
         "special_abilities[1].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
         "actions[0].desc": "O dragão realiza três ataques de Rend.",
         "actions[1].desc": "Jogada de ataque corpo a corpo: +14, alcance 15 pés. Acerto: 17 (2d8 + 8) de dano cortante mais 7 (2d6) de dano de frio.",
@@ -4124,7 +4124,7 @@
       "nomePt": "Assassino",
       "campos": {
         "special_abilities[0].desc": "Se o assassino estiver sujeito a um efeito que permita a ele fazer um teste de resistência de Destreza para sofrer apenas metade do dano, o assassino em vez disso não sofre dano se tiver sucesso no teste de resistência e sofre apenas metade do dano se falhar. Ele não pode usar este traço se tiver a condição Incapacitado.",
-        "actions[0].desc": "O assassino realiza três ataques, usando Espada curta ou Besta leve em qualquer combinação.",
+        "actions[0].desc": "O assassino realiza três ataques, usando Shortsword ou Light Crossbow em qualquer combinação.",
         "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 5 pés. Acerto: 7 (1d6 + 4) de dano perfurante mais 17 (5d6) de dano de veneno, e o alvo tem a condição Envenenado até o início do próximo turno do assassino.",
         "actions[2].desc": "Jogada de ataque à distância: +7, alcance 80/320 pés. Acerto: 8 (1d8 + 4) de dano perfurante mais 21 (6d6) de dano de veneno.",
         "bonus_actions[0].desc": "O assassino realiza a ação de Disparada, a ação de Desengajar ou a ação de Esconder-se."
@@ -4444,7 +4444,7 @@
         "actions[0].desc": "A marilith realiza seis ataques de Pact Blade e usa Constrict.",
         "actions[1].desc": "Jogada de ataque corpo a corpo: +10, alcance 5 pés. Acerto: 10 (1d10 + 5) de dano cortante mais 7 (2d6) de dano necrótico.",
         "actions[2].desc": "Teste de resistência de Força: CD 17, uma criatura Média ou menor que a marilith pode ver a até 5 pés. Falha: 15 (2d10 + 4) de dano contundente. O alvo tem a condição Agarrado (CD 14 para escapar), e tem a condição Impedido até que o agarrão termine.",
-        "reactions[0].desc": "Gatilho: A marilith é atingida por uma jogada de ataque corpo a corpo enquanto empunha uma arma. Resposta: A marilith soma 5 à sua CA contra esse ataque, possivelmente fazendo-o errar.",
+        "reactions[0].desc": "Gatilho: A marilith é atingida por uma jogada de ataque corpo a corpo enquanto empunha uma arma. Resposta: A marilith soma 5 à sua CA contra esse ataque, possivelmente fazendo o ataque errar.",
         "bonus_actions[0].desc": "A marilith teleporta até 120 pés para um espaço desocupado que ela pode ver."
       }
     },
@@ -4464,7 +4464,7 @@
         "special_abilities[1].desc": "A múmia tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
         "special_abilities[2].desc": "Se for destruída, a múmia ganha um novo corpo em 24 horas se seu coração estiver intacto, revivendo com todos os seus pontos de vida. O novo corpo aparece em um espaço desocupado dentro do covil da múmia. O coração é um objeto Minúsculo que tem CA 17, PV 10 e Imunidade a todo dano, exceto fogo.",
         "actions[0].desc": "A múmia realiza um ataque de Rotting Fist ou Channel Negative Energy e usa Dreadful Glare.",
-        "actions[1].desc": "Jogada de ataque corpo a corpo: +9, alcance 5 pés. Acerto: 15 (2d10 + 4) de dano contundente mais 10 (3d6) de dano necrótico. Se o alvo for uma criatura, ela é amaldiçoada. Enquanto amaldiçoado, o alvo não pode recuperar pontos de vida, não ganha nenhum benefício por concluir um Descanso Longo, e seu máximo de pontos de vida diminui em 10 (3d6) a cada 24 horas decorridas. Uma criatura morre e se transforma em pó se for reduzida a 0 pontos de vida por este ataque.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +9, alcance 5 pés. Acerto: 15 (2d10 + 4) de dano contundente mais 10 (3d6) de dano necrótico. Se o alvo for uma criatura, ela é amaldiçoada. Enquanto amaldiçoado, o alvo não pode recuperar pontos de vida, não ganha nenhum benefício por concluir um Descanso Longo, e seu máximo de pontos de vida diminui em 10 (3d6) a cada 24 horas decorridas. Uma criatura morre e vira poeira se for reduzida a 0 pontos de vida por este ataque.",
         "actions[2].desc": "Jogada de ataque à distância: +9, alcance 60 pés. Acerto: 25 (6d6 + 4) de dano necrótico.",
         "actions[3].desc": "Teste de resistência de Sabedoria: CD 17, uma criatura que a múmia pode ver a até 60 pés. Falha: 25 (6d6 + 4) de dano psíquico, e o alvo tem a condição Paralisado até o final do próximo turno da múmia.",
         "actions[4].desc": "A múmia conjura uma das seguintes magias, sem exigir componentes Materiais e usando Sabedoria como atributo de conjuração (CD de resistência de magia 17, +9 para acertar com ataques de magia):",
@@ -4491,7 +4491,7 @@
         "actions[0].desc": "O oni realiza dois ataques de Claw ou de Nightmare Ray. Ele pode substituir um ataque por um uso de Spellcasting.",
         "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 10 pés. Acerto: 10 (1d12 + 4) de dano cortante mais 9 (2d8) de dano necrótico.",
         "actions[2].desc": "Jogada de ataque à distância: +5, alcance 60 pés. Acerto: 9 (2d6 + 2) de dano psíquico, e o alvo tem a condição Amedrontado até o início do próximo turno do oni.",
-        "actions[3].desc": "O oni se transforma em um Humanoide Pequeno ou Médio ou em um Gigante Grande, ou retorna à sua forma verdadeira. Exceto pelo tamanho, suas estatísticas de jogo são as mesmas em cada forma. Qualquer equipamento que ele esteja vestindo ou carregando não é transformado.",
+        "actions[3].desc": "O oni se transforma em um Humanoide Pequeno ou Médio ou em um Gigante Grande, ou retorna à sua forma verdadeira. Além do tamanho, suas estatísticas de jogo são as mesmas em cada forma. Qualquer equipamento que ele esteja vestindo ou carregando não é transformado.",
         "actions[4].desc": "O oni conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 13):",
         "bonus_actions[0].desc": "O oni conjura Invisibilidade em si mesmo, sem exigir componentes de magia e usando o mesmo atributo de conjuração que Spellcasting."
       }
@@ -4574,7 +4574,7 @@
         "special_abilities[2].desc": "Um conjurador que vestir o amuleto do guardião escudo pode fazer com que o guardião escudo armazene uma magia de nível 4 ou inferior. Para isso, o portador deve conjurar a magia no guardião escudo enquanto estiver a até 5 pés dele. A magia não tem efeito, mas fica armazenada dentro do guardião escudo. Qualquer magia armazenada anteriormente se perde quando uma nova magia é armazenada. O guardião escudo pode conjurar a magia armazenada com quaisquer parâmetros definidos pelo conjurador original, sem exigir componentes de magia e usando o atributo de conjuração do conjurador. A magia armazenada se perde então.",
         "actions[0].desc": "O guardião escudo realiza dois ataques de Fist.",
         "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 10 pés. Acerto: 11 (2d6 + 4) de dano contundente mais 7 (2d6) de dano de força.",
-        "reactions[0].desc": "Gatilho: Uma jogada de ataque atinge o portador do amuleto do guardião escudo enquanto o portador está a até 5 pés do guardião escudo. Resposta: O portador ganha um bônus de +5 na CA, inclusive contra o ataque que acionou o gatilho, possivelmente fazendo-o errar, até o início do próximo turno do guardião escudo."
+        "reactions[0].desc": "Gatilho: Uma jogada de ataque atinge o portador do amuleto do guardião escudo enquanto o portador está a até 5 pés do guardião escudo. Resposta: O portador ganha um bônus de +5 na CA, inclusive contra o ataque que acionou o gatilho, possivelmente fazendo o ataque errar, até o início do próximo turno do guardião escudo."
       }
     },
     "monsters/solar": {
@@ -4614,7 +4614,7 @@
         "actions[1].desc": "Jogada de ataque corpo a corpo: +12, alcance 5 pés. Acerto: 20 (4d6 + 6) de dano cortante.",
         "actions[2].desc": "A esfinge emite um rugido mágico. Sempre que ela ruge, o rugido tem um efeito diferente, conforme detalhado a seguir (a sequência é redefinida quando ela realiza um Descanso Longo):",
         "actions[3].desc": "Teste de resistência de Sabedoria: CD 20, cada inimigo em uma Emanação de 500 pés originada da esfinge. Falha: O alvo tem a condição Amedrontado por 1 minuto.",
-        "actions[4].desc": "Teste de resistência de Sabedoria: CD 20, cada inimigo em uma Emanação de 500 pés originada da esfinge. Falha: O alvo tem a condição Paralisado e repete o teste de resistência no final de cada um dos seus turnos, encerrando o efeito em si mesmo em um sucesso. Após 1 minuto, ele tem sucesso automaticamente.",
+        "actions[4].desc": "Teste de resistência de Sabedoria: CD 20, cada inimigo em uma Emanação de 500 pés originada da esfinge. Falha: O alvo tem a condição Paralisado, e repete o teste de resistência no final de cada um dos seus turnos, encerrando o efeito em si mesmo em um sucesso. Após 1 minuto, ele tem sucesso automaticamente.",
         "actions[5].desc": "Teste de resistência de Constituição: CD 20, cada inimigo em uma Emanação de 500 pés originada da esfinge. Falha: 44 (8d10) de dano trovejante, e o alvo tem a condição Caído. Sucesso: Apenas metade do dano.",
         "actions[6].desc": "A esfinge conjura uma das seguintes magias, sem exigir componentes Materiais e usando Sabedoria como atributo de conjuração (CD de resistência de magia 20):",
         "legendary_actions[0].desc": "A esfinge pode teleportar até 30 pés para um espaço desocupado que ela pode ver e realiza um ataque de Claw.",
@@ -4706,7 +4706,7 @@
         "special_abilities[5].desc": "O vampiro sofre 20 de dano de ácido se terminar seu turno em água corrente.",
         "special_abilities[6].desc": "Se uma arma que causa dano perfurante for cravada no coração do vampiro enquanto ele tem a condição Incapacitado em seu local de descanso, o vampiro tem a condição Paralisado até que a arma seja removida.",
         "special_abilities[7].desc": "O vampiro sofre 20 de dano radiante se começar seu turno à luz do sol. Enquanto estiver à luz do sol, ele tem desvantagem em jogadas de ataque e testes de habilidade.",
-        "actions[0].desc": "Teste de resistência de Constituição: CD 17, uma criatura a até 5 pés que seja voluntária ou que tenha a condição Agarrado, Incapacitado ou Impedido. Falha: 6 (1d4 + 4) de dano perfurante mais 13 (3d8) de dano necrótico. O máximo de pontos de vida do alvo diminui em um valor igual ao dano necrótico sofrido, e o vampiro recupera pontos de vida iguais a esse valor. Um Humanoide reduzido a 0 pontos de vida por este dano e depois enterrado se ergue ao pôr do sol seguinte como uma Cria de vampiro sob o controle do vampiro.",
+        "actions[0].desc": "Teste de resistência de Constituição: CD 17, uma criatura a até 5 pés que seja voluntária ou que tenha a condição Agarrado, Incapacitado ou Impedido. Falha: 6 (1d4 + 4) de dano perfurante mais 13 (3d8) de dano necrótico. O máximo de pontos de vida do alvo diminui em uma quantidade igual ao dano necrótico sofrido, e o vampiro recupera pontos de vida iguais a essa quantidade. Um Humanoide reduzido a 0 pontos de vida por este dano e depois enterrado se ergue ao pôr do sol seguinte como uma Cria de vampiro sob o controle do vampiro.",
         "bonus_actions[0].desc": "O vampiro conjura Enfeitiçar Pessoa, sem exigir componentes de magia e usando Carisma como atributo de conjuração (CD de resistência de magia 17), e a duração é de 24 horas. O alvo Enfeitiçado é um destinatário voluntário do Bite do vampiro, cujo dano não encerra a magia. Quando a magia termina, o alvo não sabe que foi Enfeitiçado pelo vampiro.",
         "bonus_actions[1].desc": "Se o vampiro não estiver à luz do sol ou em água corrente, ele se transforma em um morcego Minúsculo (Deslocamento 5 pés, Deslocamento de Voo 30 pés) ou em uma nuvem de névoa Média (Deslocamento 5 pés, Deslocamento de Voo 20 pés [pairando]), ou retorna à sua forma de vampiro. Qualquer coisa que ele esteja vestindo se transforma com ele. Na forma de morcego, o vampiro não pode falar. Suas estatísticas de jogo, exceto pelo seu tamanho e Deslocamento, não mudam. Na forma de névoa, o vampiro não pode realizar ações, falar ou manipular objetos. Ele não tem peso e pode entrar no espaço de um inimigo e parar ali. Se o ar puder passar por um espaço, a névoa também pode, mas ela não pode passar através de líquido. Ele tem Resistência a todo dano, exceto o dano que sofre da luz do sol.",
         "legendary_actions[0].desc": "O vampiro conjura Comando, sem exigir componentes de magia e usando Carisma como atributo de conjuração (CD de resistência de magia 17). O vampiro não pode realizar esta ação novamente até o início do próximo turno dele.",
@@ -4743,7 +4743,7 @@
         "special_abilities[7].desc": "O vampiro sofre 20 de dano radiante se começar seu turno à luz do sol. Enquanto estiver à luz do sol, ele tem desvantagem em jogadas de ataque e testes de habilidade.",
         "actions[0].desc": "O vampiro realiza dois ataques de Grave Strike e usa Bite.",
         "actions[1].desc": "Jogada de ataque corpo a corpo: +9, alcance 5 pés. Acerto: 8 (1d8 + 4) de dano contundente mais 7 (2d6) de dano necrótico. Se o alvo for uma criatura Grande ou menor, ele tem a condição Agarrado (CD 14 para escapar) por uma de duas mãos.",
-        "actions[2].desc": "Teste de resistência de Constituição: CD 17, uma criatura a até 5 pés que seja voluntária ou que tenha a condição Agarrado, Incapacitado ou Impedido. Falha: 6 (1d4 + 4) de dano perfurante mais 13 (3d8) de dano necrótico. O máximo de pontos de vida do alvo diminui em um valor igual ao dano necrótico sofrido, e o vampiro recupera pontos de vida iguais a esse valor. Um Humanoide reduzido a 0 pontos de vida por este dano e depois enterrado se ergue ao pôr do sol seguinte como uma Cria de vampiro sob o controle do vampiro.",
+        "actions[2].desc": "Teste de resistência de Constituição: CD 17, uma criatura a até 5 pés que seja voluntária ou que tenha a condição Agarrado, Incapacitado ou Impedido. Falha: 6 (1d4 + 4) de dano perfurante mais 13 (3d8) de dano necrótico. O máximo de pontos de vida do alvo diminui em uma quantidade igual ao dano necrótico sofrido, e o vampiro recupera pontos de vida iguais a essa quantidade. Um Humanoide reduzido a 0 pontos de vida por este dano e depois enterrado se ergue ao pôr do sol seguinte como uma Cria de vampiro sob o controle do vampiro.",
         "bonus_actions[0].desc": "O vampiro conjura Enfeitiçar Pessoa, sem exigir componentes de magia e usando Carisma como atributo de conjuração (CD de resistência de magia 17), e a duração é de 24 horas. O alvo Enfeitiçado é um destinatário voluntário do Bite do vampiro, cujo dano não encerra a magia. Quando a magia termina, o alvo não sabe que foi Enfeitiçado pelo vampiro.",
         "bonus_actions[1].desc": "Se o vampiro não estiver à luz do sol ou em água corrente, ele se transforma em um morcego Minúsculo (Deslocamento 5 pés, Deslocamento de Voo 30 pés) ou em uma nuvem de névoa Média (Deslocamento 5 pés, Deslocamento de Voo 20 pés [pairando]), ou retorna à sua forma de vampiro. Qualquer coisa que ele esteja vestindo se transforma com ele. Na forma de morcego, o vampiro não pode falar. Suas estatísticas de jogo, exceto pelo seu tamanho e Deslocamento, não mudam. Na forma de névoa, o vampiro não pode realizar ações, falar ou manipular objetos. Ele não tem peso e pode entrar no espaço de um inimigo e parar ali. Se o ar puder passar por um espaço, a névoa também pode, mas ela não pode passar através de líquido. Ele tem Resistência a todo dano, exceto o dano que sofre da luz do sol.",
         "legendary_actions[0].desc": "O vampiro conjura Comando, sem exigir componentes de magia e usando Carisma como atributo de conjuração (CD de resistência de magia 17). O vampiro não pode realizar esta ação novamente até o início do próximo turno dele.",
@@ -4845,13 +4845,13 @@
         "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de Paralyzing Breath.",
         "actions[1].desc": "Jogada de ataque corpo a corpo: +10, alcance 10 pés. Acerto: 15 (2d8 + 6) de dano cortante.",
         "actions[2].desc": "Teste de resistência de Constituição: CD 17, cada criatura em um Cone de 30 pés. Falha: 49 (11d8) de dano de frio. Sucesso: Metade do dano.",
-        "actions[3].desc": "Teste de resistência de Constituição: CD 17, cada criatura em um Cone de 30 pés. Primeira falha: O alvo tem a condição Incapacitado até o final do próximo turno dele, quando repete o teste de resistência. Segunda falha: O alvo tem a condição Paralisado e repete o teste de resistência no final de cada um dos seus turnos, encerrando o efeito em si mesmo em um sucesso. Após 1 minuto, ele tem sucesso automaticamente."
+        "actions[3].desc": "Teste de resistência de Constituição: CD 17, cada criatura em um Cone de 30 pés. Primeira falha: O alvo tem a condição Incapacitado até o final do próximo turno dele, quando repete o teste de resistência. Segunda falha: O alvo tem a condição Paralisado, e repete o teste de resistência no final de cada um dos seus turnos, encerrando o efeito em si mesmo em um sucesso. Após 1 minuto, ele tem sucesso automaticamente."
       }
     },
     "monsters/young-white-dragon": {
       "nomePt": "Dragão branco jovem",
       "campos": {
-        "special_abilities[0].desc": "O dragão pode se mover sobre e escalar superfícies geladas sem precisar fazer um teste de habilidade. Além disso, Terreno Difícil composto de gelo ou neve não lhe custa movimento extra.",
+        "special_abilities[0].desc": "O dragão pode se mover sobre e escalar superfícies congeladas sem precisar fazer um teste de habilidade. Além disso, Terreno Difícil composto de gelo ou neve não custa movimento extra a ele.",
         "actions[0].desc": "O dragão realiza três ataques de Rend.",
         "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 10 pés. Acerto: 9 (2d4 + 4) de dano cortante mais 2 (1d4) de dano de frio.",
         "actions[2].desc": "Teste de resistência de Constituição: CD 15, cada criatura em um Cone de 30 pés. Falha: 40 (9d8) de dano de frio. Sucesso: Metade do dano."

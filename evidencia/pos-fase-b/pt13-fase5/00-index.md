@@ -1,7 +1,7 @@
 # PT-13 · Fase 5c (monstros CR > 5) — índice da pirâmide
 
 - **Escopo:** tradução PT-BR (overlay) dos **90** monstros com `challenge_rating` > 5 de `monsters` (341 no total; 251 com CR ≤ 5 já vinham da fase 4) — **fase 5** da proposta (`app\\docs\\fase-b\\traducao-srd\\proposta.md:59`), **recorte 5c** autorizado em `proposta.md:64` («Fase 5 pode ser quebrada em 5a `magic-items`, 5b `spells` nv 4–9, 5c `monsters` CR > 5, 5d classes/subclasses/espécies/traços»): **90/90** com `campos` (**617** textos de prosa) e **65 `nomePt`** (25 sem nome PT: 24 auto-homônimos + `tarrasque`). Fecha `monsters` **341/341**.
-- **Repo / base:** `C:\\Users\\jonna\\Documents\\mestral-rpg-ui-driven` · snapshot `app\\server\\catalog\\srd-5.2.1.json` sha256 `20cab21f…` (intocado) · overlay sha256 `c15f1534dea8…` (**773 entradas** = 15 condições + 183 magias nv 0–3 + 52 da fase 1b + 182 equipamentos + 251 monstros CR ≤ 5 + 90 monstros CR > 5).
+- **Repo / base:** `C:\\Users\\jonna\\Documents\\mestral-rpg-ui-driven` · snapshot `app\\server\\catalog\\srd-5.2.1.json` sha256 `20cab21f…` (intocado) · overlay sha256 `f232039dae6b…` (497.145 B, blob LF — REV37-05) (**773 entradas** = 15 condições + 183 magias nv 0–3 + 52 da fase 1b + 182 equipamentos + 251 monstros CR ≤ 5 + 90 monstros CR > 5).
 - **Leitor:** revisor (card de revisão independente da fase 5c) e dono do projeto.
 - **Evidência completa (espelho):** `evidencia\\pos-fase-b\\pt13-fase5.md`.
 - **Camadas:** [resumo](01-summary/resumo-docs.md) · [mapa doc↔código](02-analysis/mapa-codigo-doc.md) · dossiês: [90 ids](03-dossiers/ids-fase5c.md) · [validação](03-dossiers/validacao.md) · [amostras e anomalias](03-dossiers/amostras-e-anomalias.md).

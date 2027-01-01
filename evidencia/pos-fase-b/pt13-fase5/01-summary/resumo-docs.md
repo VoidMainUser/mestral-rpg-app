@@ -5,7 +5,7 @@
 **Por que 5c** (e não 5a/5b/5d): a fase 5 da proposta é «Resto» (643 registros) e `proposta.md:64` deixa quebrá-la em 5a–5d; 5c é o menor volume de prosa (≈94 mil chars EN × ≈139 mil de `spells` nv 4–9 × ≈189 mil de `magic-items`) e fecha a categoria que a fase 4 começou.
 
 **Resultado**
-- `catalog.pt-BR.json`: 683 → **773** entradas; 502.006 bytes; sha256 `c15f1534dea8…`; **0 remoção** (`git diff --numstat` 1042/0); `manifest.pt-BR.json` regenerado (`--write`, `entries:773`).
+- `catalog.pt-BR.json`: 683 → **773** entradas; **497.145 bytes** (blob LF; 502.006 era a cópia CRLF do worktree — REV37-05); sha256 `f232039dae6b…`; **0 remoção** (`git diff --numstat` 1042/0); `manifest.pt-BR.json` regenerado (`--write`, `entries:773`; reemitido em LF em `fa1427d`).
 - `glossario.json`: +17 termos medidos na prosa (`termos` 121 → **138**) + `regras.fase5` (`:18`) + `ocorrencias.aplicaSe`/`card` (`:790-792`).
 - Testes: `REAL_ENTRIES` 683 → 773 (`catalog-i18n.test.js:132`), grupo `monsters/` 251 → **341** (`:143`), comportamento da 5c (`:236-256`: adult-red-dragon com `nomePt`; aboleth e tarrasque sem `nomePt`; `magic-items/armor` sem `i18n`); `i18n-lint.test.js` `checked` 773 (`:65`) e CLI `invariantes ok: 773/773` (`:191`).
 - Snapshot/código/UI/scripts intocados; overlay lido em runtime (`catalog.js:443` `applyOverlayEntry`).
