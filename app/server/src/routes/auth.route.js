@@ -20,6 +20,7 @@ import {
   revokeSession,
   setSessionCookie,
   sha256Hex,
+  uaDaRequisicao,
 } from '../auth.js'
 import {
   VERIFY_TTL_MS,
@@ -335,7 +336,10 @@ export default async function authRoutes(app, { ctx }) {
     if (!data) return reply.code(400).send({ error: 'invalid_input' })
     const user = await createFirstUser(db, data)
     if (!user) return reply.code(409).send({ error: 'setup_closed' })
-    const session = createSession(db, user.id, { ttlDays: config.sessionTtlDays })
+    const session = createSession(db, user.id, {
+      ttlDays: config.sessionTtlDays,
+      ua: uaDaRequisicao(request),
+    })
     setSessionCookie(reply, config, session.token)
     return reply.code(201).send({ user: publicUser(db, user.id) })
   })
@@ -376,7 +380,10 @@ export default async function authRoutes(app, { ctx }) {
       )
       return reply.code(403).send({ error: 'email_not_verified' })
     }
-    const session = createSession(db, result.user.id, { ttlDays: config.sessionTtlDays })
+    const session = createSession(db, result.user.id, {
+      ttlDays: config.sessionTtlDays,
+      ua: uaDaRequisicao(request),
+    })
     setSessionCookie(reply, config, session.token)
     safeAudit(logger, { outcome: 'ok', user_id: result.user.id, request_id: request.id }, 'auth.login')
     return { user: publicUser(db, result.user.id) }
@@ -468,7 +475,11 @@ export default async function authRoutes(app, { ctx }) {
             WHERE id = ?`,
         ).run(nowIso, userId)
         revokeAllOpenTokens(db, userId, nowIso)
-        session = createSession(db, userId, { ttlDays: config.sessionTtlDays, now })
+        session = createSession(db, userId, {
+          ttlDays: config.sessionTtlDays,
+          now,
+          ua: uaDaRequisicao(request),
+        })
       }).immediate()
     } catch (error) {
       if (error?.code === 'LINK_INVALID') return reply.code(410).send({ error: 'link_invalid' })
@@ -748,7 +759,11 @@ export default async function authRoutes(app, { ctx }) {
       }
       throw error
     }
-    const session = createSession(db, userId, { ttlDays: config.sessionTtlDays, now })
+    const session = createSession(db, userId, {
+      ttlDays: config.sessionTtlDays,
+      now,
+      ua: uaDaRequisicao(request),
+    })
     setSessionCookie(reply, config, session.token)
     safeAudit(logger, { outcome, user_id: userId, request_id: request.id }, 'auth.google')
     return reply.code(200).send({
@@ -805,7 +820,11 @@ export default async function authRoutes(app, { ctx }) {
           request.user.id,
         )
         revokeAllSessions(db, request.user.id, nowIso)
-        session = createSession(db, request.user.id, { ttlDays: config.sessionTtlDays, now })
+        session = createSession(db, request.user.id, {
+          ttlDays: config.sessionTtlDays,
+          now,
+          ua: uaDaRequisicao(request),
+        })
       }).immediate()
     } catch (error) {
       if (error?.code === 'UNAUTHORIZED') return reply.code(401).send({ error: 'unauthorized' })

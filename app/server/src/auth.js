@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { hashPassword, verifyPassword } from './passwords.js'
 import { pathnameOf } from './write-limit.js'
+import { rotuloDeSessao, sanitizeUserAgent } from './session-label.js'
 
 export const SESSION_COOKIE = 'mestral_sid'
 
@@ -146,15 +147,23 @@ export function revokeAllSessions(db, userId, nowIso = new Date().toISOString())
   ).run(nowIso, userId)
 }
 
-export function createSession(db, userId, { ttlDays = 30, now = new Date() } = {}) {
+// SES4 (DS-01): o UA da requisicao que criou a sessao e guardado truncado em
+// ate 256 chars e sem caracteres de controle; ausente/invalido -> NULL (a
+// linha continua valida e a API responde «Aparelho desconhecido»). O UA
+// bruto nunca sai da API nem vai para log.
+export function uaDaRequisicao(request) {
+  return sanitizeUserAgent(request?.headers?.['user-agent'])
+}
+
+export function createSession(db, userId, { ttlDays = 30, now = new Date(), ua = null } = {}) {
   const id = randomUUID()
   const token = randomBytes(32).toString('base64url')
   const createdAt = now.toISOString()
   const expiresAt = new Date(now.getTime() + ttlDays * 86400000).toISOString()
   db.prepare(
-    `INSERT INTO sessions (id, user_id, token_hash, created_at, expires_at, last_seen_at, revoked_at)
-     VALUES (?, ?, ?, ?, ?, ?, NULL)`,
-  ).run(id, userId, sha256Hex(token), createdAt, expiresAt, createdAt)
+    `INSERT INTO sessions (id, user_id, token_hash, created_at, expires_at, last_seen_at, revoked_at, user_agent)
+     VALUES (?, ?, ?, ?, ?, ?, NULL, ?)`,
+  ).run(id, userId, sha256Hex(token), createdAt, expiresAt, createdAt, sanitizeUserAgent(ua))
   return { token, expiresAt }
 }
 
@@ -183,7 +192,73 @@ export function getSessionUser(db, token, { now = new Date() } = {}) {
   if (!Number.isFinite(lastSeenMs) || !Number.isFinite(nowMs) || nowMs - lastSeenMs >= LAST_SEEN_TOUCH_INTERVAL_MS) {
     db.prepare('UPDATE sessions SET last_seen_at = ? WHERE id = ?').run(nowIso, row.sessionId)
   }
-  return { id: row.id, email: row.email, name: row.name }
+  // SES4: `sessionId` viaja em `request.user` para as rotas marcarem a sessao
+  // atual (`atual:true`) e recusarem `DELETE` dela (409 current_session).
+  // Nunca vai para `publicUser`/respostas.
+  return { id: row.id, email: row.email, name: row.name, sessionId: row.sessionId }
+}
+
+// ------------------------------------------------- sessões ativas (SES4)
+
+// Sessões ATIVAS do próprio usuário (revoked_at IS NULL AND expires_at > now),
+// ordenadas com a atual primeiro e depois por último uso decrescente. O rótulo
+// é derivado do UA gravado na linha (nunca sai o UA bruto). NÃO toca
+// `last_seen_at` (REV26-03: leitura não escreve; histerese de 5 min segue em
+// getSessionUser).
+export function listUserSessions(db, userId, currentSessionId, { now = new Date() } = {}) {
+  const nowIso = (now instanceof Date ? now : new Date(now)).toISOString()
+  const rows = db
+    .prepare(
+      `SELECT id, created_at AS createdAt, last_seen_at AS lastSeenAt, user_agent AS userAgent
+         FROM sessions
+        WHERE user_id = ? AND revoked_at IS NULL AND expires_at > ?
+        ORDER BY (id = ?) DESC, last_seen_at DESC, created_at DESC, id ASC`,
+    )
+    .all(userId, nowIso, currentSessionId ?? '')
+  const sessions = rows.map((row) => ({
+    id: row.id,
+    atual: row.id === currentSessionId,
+    ...rotuloDeSessao(row.userAgent),
+    criadaEm: row.createdAt,
+    ultimoUsoEm: row.lastSeenAt,
+  }))
+  return { sessions, total: sessions.length }
+}
+
+// Revoga UMA sessão do próprio usuário. Devolve:
+//  - 'revoked'   → linha do usuário estava ativa e foi marcada agora (204);
+//  - 'already'   → linha do usuário já estava revogada (204 idempotente);
+//  - 'not_found' → id inexistente OU de outro usuário (mesmo 404, sem oráculo).
+export function revokeUserSession(db, userId, sessionId, nowIso = new Date().toISOString()) {
+  if (typeof sessionId !== 'string' || sessionId === '') return 'not_found'
+  const result = db
+    .prepare(
+      `UPDATE sessions SET revoked_at = ?
+        WHERE id = ? AND user_id = ? AND revoked_at IS NULL`,
+    )
+    .run(nowIso, sessionId, userId)
+  if (result.changes > 0) return 'revoked'
+  const row = db.prepare('SELECT user_id AS userId FROM sessions WHERE id = ?').get(sessionId)
+  if (!row || row.userId !== userId) return 'not_found'
+  return 'already'
+}
+
+// Revoga TODAS as sessões ativas do usuário EXCETO a atual (id != atual).
+// NÃO usa `revokeAllSessions`, que derruba também a sessão que pediu.
+// Devolve o número de linhas efetivamente revogadas.
+export function revokeOtherUserSessions(
+  db,
+  userId,
+  currentSessionId,
+  nowIso = new Date().toISOString(),
+) {
+  const result = db
+    .prepare(
+      `UPDATE sessions SET revoked_at = ?
+        WHERE user_id = ? AND revoked_at IS NULL AND expires_at > ? AND id != ?`,
+    )
+    .run(nowIso, userId, nowIso, currentSessionId ?? '')
+  return result.changes
 }
 
 // S-01/BF: troca de senha autenticada do próprio usuário (senha atual +
@@ -192,7 +267,7 @@ export function getSessionUser(db, token, { now = new Date() } = {}) {
 // a sessão que pediu a troca) e abre uma sessão nova no cookie da resposta.
 export async function changePassword(
   db,
-  { userId, currentPassword, newPassword, sessionTtlDays = 30, now = new Date() },
+  { userId, currentPassword, newPassword, sessionTtlDays = 30, now = new Date(), ua = null },
 ) {
   const row = db
     .prepare('SELECT id, email, name, password_hash AS passwordHash FROM users WHERE id = ?')
@@ -209,7 +284,7 @@ export async function changePassword(
   const apply = db.transaction(() => {
     db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash, userId)
     revokeAllSessions(db, userId, nowIso)
-    token = createSession(db, userId, { ttlDays: sessionTtlDays, now: nowDate })
+    token = createSession(db, userId, { ttlDays: sessionTtlDays, now: nowDate, ua })
   })
   apply.immediate()
   return {

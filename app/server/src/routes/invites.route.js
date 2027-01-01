@@ -16,6 +16,7 @@ import {
   requireAuth,
   setSessionCookie,
   sha256Hex,
+  uaDaRequisicao,
 } from '../auth.js'
 import { requireGm } from '../access.js'
 import { VERIFY_TTL_MS, mintAuthToken } from '../auth-tokens.js'
@@ -535,7 +536,10 @@ export default async function inviteRoutes(app, { ctx }) {
         Promise.resolve(mailer?.send(verifyMail)).catch(() => {})
       })
     }
-    const session = createSession(db, user.id, { ttlDays: config.sessionTtlDays })
+    const session = createSession(db, user.id, {
+      ttlDays: config.sessionTtlDays,
+      ua: uaDaRequisicao(request),
+    })
     setSessionCookie(reply, config, session.token)
     // PU4 (Web Push): aviso "convite aceito" para quem criou o convite — depois
     // do commit, best-effort (o despachante revalida papel/online/prefs e

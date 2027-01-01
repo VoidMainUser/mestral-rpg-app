@@ -1,11 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createTestContext } from './helpers.js'
 
-// 93 rotas HTTP registradas no Fastify (75 pré-auth-v2 + 12 do auth v2, U4
+// 96 rotas HTTP registradas no Fastify (75 pré-auth-v2 + 12 do auth v2, U4
 // contrato-auth.md §2 + 1 do FIX-W1/U7-A1: `GET /api/auth/reset-password/:token/verify`
 // — contrato-auth.md §3.12.1 + 5 do PU4/Web Push: `/api/push/status`,
 // `/api/push/subscriptions`, `/api/push/subscriptions/:id`,
-// `/api/push/subscriptions/revoke-others`, `/api/push/prefs` — contrato-api.md §11).
+// `/api/push/subscriptions/revoke-others`, `/api/push/prefs` — contrato-api.md §11
+// + 3 do SES4/Sessoes ativas: `GET /api/auth/sessions`,
+// `/api/auth/sessions/:id`, `/api/auth/sessions/revoke-others` — contrato-api.md §12).
 // O asset estático `/og/mestral-rpg-1200x630.png` não é rota do Fastify
 // (servido por @fastify/static a partir do build do web, U6).
 // BF/S-01: as 2 rotas de reset delegado saíram e entrou 1 troca autenticada
@@ -124,9 +126,13 @@ const ROUTES = [
   ['DELETE', '/api/push/subscriptions/:id'],
   ['POST', '/api/push/subscriptions/revoke-others'],
   ['PUT', '/api/push/prefs'],
+  // Sessoes ativas (SES4) — 3 rotas novas (contrato-api.md §12)
+  ['GET', '/api/auth/sessions'],
+  ['DELETE', '/api/auth/sessions/:id'],
+  ['POST', '/api/auth/sessions/revoke-others'],
 ]
 
-describe('contrato — 93 rotas HTTP registradas', () => {
+describe('contrato — 96 rotas HTTP registradas', () => {
   let ctx
   beforeAll(async () => {
     ctx = await createTestContext()
@@ -135,13 +141,13 @@ describe('contrato — 93 rotas HTTP registradas', () => {
     await ctx.cleanup()
   })
 
-  it('a lista do contrato tem 93 entradas (75 herdadas + 12 do auth v2 + 1 verify + 5 do PU4)', () => {
-    expect(ROUTES).toHaveLength(93)
+  it('a lista do contrato tem 96 entradas (75 herdadas + 12 do auth v2 + 1 verify + 5 do PU4 + 3 do SES4)', () => {
+    expect(ROUTES).toHaveLength(96)
     const unique = new Set(ROUTES.map(([method, url]) => `${method} ${url}`))
-    expect(unique.size).toBe(93)
+    expect(unique.size).toBe(96)
   })
 
-  it('todas as 93 rotas existem no Fastify registrado', () => {
+  it('todas as 96 rotas existem no Fastify registrado', () => {
     const missing = ROUTES.filter(([method, url]) => !ctx.app.hasRoute({ method, url }))
     expect(missing).toEqual([])
   })

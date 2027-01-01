@@ -48,6 +48,7 @@
 | `POST /api/auth/account/delete` | **5/min por usuário** (bucket próprio) + sensível | `429` |
 | `POST /api/campaigns/:cid/invites`, `POST …/invites/:id/resend` | família sensível (120/min por usuário) + **cooldown 60 s persistido por (campanha, e-mail)** na criação/reenvio + **teto diário**: 20 convites novos/campanha e 50/criador em 24 h móveis (FIX-S/SA3-03) | `429` |
 | `POST …/transfer-gm`, `DELETE …/memberships/me` | família de escrita padrão (300/min por usuário) | `429` |
+| `DELETE /api/auth/sessions/:id`, `POST /api/auth/sessions/revoke-others` (SES4) | **só** o balde geral de escrita (300/min por usuário, 600/min por IP) — **fora** da família sensível; `GET /api/auth/sessions` não é limitado por usuário | `429` |
 
 > Limites por e-mail guardam **apenas** um hash curto do e-mail em memória (ou a própria chave normalizada em processo único) — nunca em log. Instância única (1 Machine, SQLite no volume): bucket em memória morre no restart (aceito; teto por IP cobre a rajada).
 
@@ -59,7 +60,7 @@ O cooldown de 60 s por e-mail é **uniforme** — vale igualmente para e-mail co
 
 ## 2 · Visão dos endpoints
 
-### 2.1 Autenticação e conta (16)
+### 2.1 Autenticação e conta (16 do auth v2 + 3 do card SES4 — A18–A20; contrato normativo em `contrato-api.md` §12)
 
 | # | Método | Caminho | Auth | Situação |
 |---|---|---|---|---|
@@ -80,6 +81,9 @@ O cooldown de 60 s por e-mail é **uniforme** — vale igualmente para e-mail co
 | A15 | POST | `/api/auth/account/delete` | auth + Origin | **NOVA** |
 | A17 | GET | `/api/auth/reset-password/:token/verify` | pública | **NOVA** (emenda FIX-W1/U7-A1 — §3.12.1) |
 | A16 | GET | `/og/mestral-rpg-1200x630.png` | pública | estático (novo asset; §6) |
+| A18 | GET | `/api/auth/sessions` | auth | **NOVA** — card SES4 (`contrato-api.md` §12): sessões ativas do próprio usuário |
+| A19 | DELETE | `/api/auth/sessions/:id` | auth + Origin | **NOVA** — card SES4 (`contrato-api.md` §12): revoga uma sessão do próprio usuário (`204`/`404`/`409 current_session`) |
+| A20 | POST | `/api/auth/sessions/revoke-others` | auth + Origin | **NOVA** — card SES4 (`contrato-api.md` §12): revoga as outras, preserva a atual (`200 { revogadas }`) |
 
 ### 2.2 Convites (7)
 

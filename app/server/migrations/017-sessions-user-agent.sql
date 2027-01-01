@@ -1,0 +1,20 @@
+-- 017-sessions-user-agent.sql — SES4 (sessoes ativas por usuario: lista,
+-- revogar uma, revogar as outras).
+-- 1) Coluna `user_agent` OPCIONAL em `sessions` (TEXT NULL): guarda o
+--    User-Agent da requisicao que criou a sessao, TRUNCADO em ate 256
+--    caracteres e sem caracteres de controle (sanitizacao no servidor). A
+--    unica finalidade e derivar o rotulo curto «navegador · sistema» da tela
+--    «Onde voce esta conectado» (UX 28-sessions / DS-01) — o UA bruto NUNCA
+--    sai na API e NUNCA vai para log. Aditiva: nenhuma linha antiga e
+--    reescrita — sessoes legadas ficam com `user_agent` NULL e continuam
+--    validas (a API responde «Aparelho desconhecido» e elas seguem
+--    revogaveis).
+-- 2) Nenhuma coluna de IP / localizacao (DS-02 / LGPD): o IP nao e coletado
+--    nem armazenado em `sessions`.
+-- 3) `created_at`, `expires_at`, `last_seen_at` e `revoked_at` ja existem
+--    desde 001-init.sql — nada mais e tocado (housekeeping/purgeSessions
+--    seguem com a mesma regra de retencao de 7 dias).
+-- Idempotencia: o runner (db.js) registra esta migracao em
+-- `schema_migrations` e nao reaplica; `ALTER TABLE ADD COLUMN` roda uma
+-- unica vez por banco (como 015-roll-label.sql).
+ALTER TABLE sessions ADD COLUMN user_agent TEXT NULL;

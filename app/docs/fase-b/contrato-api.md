@@ -1,7 +1,7 @@
 # Contrato de API — Fase B (Mestral RPG)
 
 - **Card:** B1 · **Data:** 2026-12-29 · **Base:** `arquitetura.md` + `modelo-dados.md` + protótipo aprovado (`ux\07-prototipo`, 36 rotas + 404) + inventário verificado (`ux\00`).
-- **Contagem:** **75 rotas HTTP** na abertura + `+1` (ADR-0012, `/join` → 76) + **`+12`** do **auth v2 (card U4, §10)** + **`+5`** do **Web Push (card PU4, §11)** = **93 rotas HTTP** hoje em contrato (1 asset estático novo `/og/mestral-rpg-1200x630.png`); **auth v2 detalhado em `auth-v2\contrato-auth.md`** (fonte normativa das rotas de auth/convite/membros/landing). Mais **1 endpoint WS** (`/ws`, frames inalterados; 1 novo **tipo de evento** `death_save`).
+- **Contagem:** **75 rotas HTTP** na abertura + `+1` (ADR-0012, `/join` → 76) + **`+12`** do **auth v2 (card U4, §10)** + **`+5`** do **Web Push (card PU4, §11)** + **`+3`** das **Sessões ativas (card SES4, §12)** = **96 rotas HTTP** hoje em contrato (1 asset estático novo `/og/mestral-rpg-1200x630.png`); **auth v2 detalhado em `auth-v2\contrato-auth.md`** (fonte normativa das rotas de auth/convite/membros/landing). Mais **1 endpoint WS** (`/ws`, frames inalterados; 1 novo **tipo de evento** `death_save`).
 - **Convenção de evidência:** `arquivo:linha` = relativo a `C:\Users\jonna\Documents\mestral-rpg-app\` (original, somente leitura; `[V]` = lido). `[D]` = decisão desta arquitetura. `ux\…` = pacote Fase A (destino).
 - **Sem campo `mode` de vantagem/desvantagem** (ADR-0014): V/D viajam na expressão (`2d20kh1`/`2d20kl1`). **Tema claro não vai ao servidor** (ADR-0009): é do dispositivo.
 - **Status de cada rota herdada:** `reuso` (idêntica) ou `estendida` (mesma rota, resposta/validação ampliada de forma compatível).
@@ -22,7 +22,7 @@
 | Conflito | `ETag: "<updatedAt>"` + `Last-Modified`; `If-Match`/`If-None-Match`/`expectedUpdatedAt`; divergência → `409 { "error": "conflict", "message", "currentVersion", "current" }`; `If-None-Match` igual → `304`. Sem pré-condição: LWW (legado). | `[V]` `concurrency.js:27-116` |
 | Cache HTTP | `/api/*` → `Cache-Control: no-store` (prevalece o header da rota: upload `private, max-age=300`); estáticos: `/assets/<hash>` `immutable`; `index.html`, `/sw.js`, `/manifest.webmanifest` `no-cache`; erros `no-store`. | `[V]` `app.js:93-128`, `ux\00:459` |
 | Limites de corpo | 16 KiB padrão; 64 KiB nas rotas indicadas; 8 MiB no import; 2 MiB no retrato; excesso → `413 payload_too_large`. | `[V]` `config.js:5-6`; `ux\00:105` |
-| Rate limit | Login 5/min (`ip:email`); escritas 600/min por IP, 300/min por usuário, 120/min sensível; import 20/usuário + 40/IP a cada 10 min; troca de senha autenticada na família sensível (120/min por usuário); `/api/health` e `/api/metrics` 120/min por IP (sondas) → `429 too_many_requests` + `Retry-After`. | `[V]` `config.js:55-61`; `write-limit.js:43-99`; `[BF]` S-01/S-05 |
+| Rate limit | Login 5/min (`ip:email`); escritas 600/min por IP, 300/min por usuário, 120/min sensível; import 20/usuário + 40/IP a cada 10 min; troca de senha autenticada na família sensível (120/min por usuário); `/api/health` e `/api/metrics` 120/min por IP (sondas); `DELETE /api/auth/sessions/:id` e `POST /api/auth/sessions/revoke-others` só no balde geral de escrita (§12) → `429 too_many_requests` + `Retry-After`. | `[V]` `config.js:55-61`; `write-limit.js:43-99`; `[BF]` S-01/S-05 |
 | Corpo de escrita em rota pública | Exige `Origin` compatível com `Host` → senão `403 forbidden`. | `[V]` `auth.js:11-23`; `[D]` hook global §7 |
 | Datas | ISO-8601 UTC (`toISOString()`) em timestamps; `date` de sessão `YYYY-MM-DD`. | `[V]` `[D]` |
 | Convite/links | Token em claro só na resposta de criação; banco guarda `sha256`; retry devolve `token: null`. | `[V]` `invites.route.js:53-99` |
@@ -459,6 +459,7 @@ Derivada dos sockets vivos (zero persistência); múltiplos sockets do mesmo usu
 | 409 | `combat_active` | já há combate ativo | abrir o ativo |
 | 409 | `no_characters` / `no_combatants` / `no_linked_combatants` | pré-condição de combate | mensagem + próximo passo |
 | 409 | `conflict` | versão divergente (`expectedUpdatedAt`/`If-Match`) | «Recarregar» (nunca sobrescrever) |
+| 409 | `current_session` | `DELETE /api/auth/sessions/:id` com o id da sessão atual (§12) | a UI não oferece o botão na linha atual; recarregar a lista |
 | 409 | `not_dying` | teste de morte / marcação em ficha que não está em PV 0 `dying` | recarregar ficha/combate |
 | 413 | `payload_too_large` / `export_too_large` | corpo/arquivo/export acima do limite | aviso de tamanho |
 | 429 | `too_many_requests` | limite (login, escrita, import, change-password, health/metrics) | esperar `Retry-After` |
@@ -494,7 +495,7 @@ Derivada dos sockets vivos (zero persistência); múltiplos sockets do mesmo usu
 | `/api/auth/status`, `/setup`, `/login`, `/logout` | ✔ | | | | | |
 | `/api/invites/:token` (GET), `/accept`, **`/join`** (auth) | prévia/aceite | `/join` | | | | |
 | `/api/catalog/search`, `/types`, `/entries/…` | | ✔ | | | | |
-| `/api/auth/me`, `/api/auth/change-password`, `/api/campaigns` (POST/GET), `/api/campaigns/import` | | ✔ | | | | |
+| `/api/auth/me`, `/api/auth/change-password`, `/api/campaigns` (POST/GET), `/api/campaigns/import`, **`/api/auth/sessions`** (GET), **`/api/auth/sessions/:id`** (DELETE), **`/api/auth/sessions/revoke-others`** (POST) — escopo do próprio usuário (§12) | | ✔ | | | | |
 | `GET /api/campaigns/:id`, members, notes list/read, sessions, events, rolls (public), messages, whispers, characters list, sheet GET, combat GET, statblocks list, uploads GET | | | ✔ | | | |
 | `PATCH`, `DELETE /api/characters/:id`, `PUT /sheet`, **`/hp`**, **`/death-save`**, portrait POST/**DELETE** | | | | ✔ | | |
 | `PATCH`/`DELETE` campanha, invites, members, notes, sessions, handout, combat (todas as mutações), export, share de NPC | | | | | ✔ (+ dono do NPC no share) | |
@@ -611,6 +612,60 @@ Checklist do dono (comandos sem valores): `docs\operacao\push-vapid.md`.
 
 ---
 
+## 12 · Sessões ativas (card SES4, 01/01/2027) — listar, revogar uma, revogar as outras
+
+> **UX de origem:** `ux\28-sessions\02-analysis\01-onde-vive-ia-e-mapa-telas.md` §3–§4 e `09-handoff-ses2-ses3-ses4-ses5.md` §3–§4 (revisão **R21-SES1 / REV26-03, REV26-10 e REV26-13** incorporada — ver §12.5). **Migração:** `017-sessions-user-agent.sql`. **Código:** `server\src\session-label.js`, `server\src\routes\sessions-auth.route.js`, `server\src\auth.js` (`createSession`, `getSessionUser`, `listUserSessions`, `revokeUserSession`, `revokeOtherUserSessions`, `uaDaRequisicao`). **Decisões de dados:** DS-01 (`user_agent` ≤ 256, sim) e DS-02 (sem IP, sem localização).
+
+### 12.1 Rotas novas (+3) — todas `requireAuth`, escopo do próprio usuário, `Origin` nas escritas (hook global)
+
+| Método | Caminho | Pedido | Resposta | Erros |
+|---|---|---|---|---|
+| GET | `/api/auth/sessions` | — | `200 { sessions: [{ id, atual, aparelho, navegador, sistema, rotulo, criadaEm, ultimoUsoEm }], total }` | `401 unauthorized`, `5xx` |
+| DELETE | `/api/auth/sessions/:id` | — | `204` (vazio; **idempotente**: já revogada → `204`; expirada do próprio usuário → `204`) | `400 invalid_input` (`:id` não é uuid) · `401` · `404 not_found` (inexistente **ou de outro usuário**) · `409 current_session` · `429` |
+| POST | `/api/auth/sessions/revoke-others` | `{}` — objeto **vazio e estrito** (campo extra → `400`); corpo ausente equivale a `{}` | `200 { revogadas: N }` (`N ≥ 0`) | `400 invalid_input` · `401` · `429` · `5xx` |
+
+- **`sessions`** = linhas do usuário da sessão atual com `revoked_at IS NULL AND expires_at > now`, ordenadas por `(id = sessão atual) DESC, last_seen_at DESC, created_at DESC, id ASC` (a atual sempre primeiro). `total = sessions.length` (nunca `0`: a atual sempre existe).
+- **`atual`**: `id === request.user.sessionId` — exatamente uma linha com `true`. `request.user.sessionId` passou a existir (`getSessionUser` já selecionava `s.id AS sessionId`; agora devolve) e **nunca** vai para resposta (`/api/auth/me` continua `{ id, email, name, hasPassword, hasGoogle }`).
+- **Campos por item (fechado):** `id` (uuid da sessão, opaco), `atual` (boolean), `aparelho` (`'computador' | 'celular' | 'tablet' | 'desconhecido'`), `navegador` (`'Chrome' | 'Edge' | 'Firefox' | 'Safari' | 'Samsung Internet' | 'Opera' | 'Outro' | null`), `sistema` (`'Android' | 'iOS' | 'iPadOS' | 'Windows' | 'macOS' | 'Linux' | null`), `rotulo` (string), `criadaEm` (ISO-8601 de `created_at`), `ultimoUsoEm` (ISO-8601 de `last_seen_at`). **Nunca** `token_hash`, `user_agent` bruto, `ip`, `user_id`, `expires_at`.
+- **`rotulo`:** `'{navegador} · {sistema}'` quando há navegador conhecido e sistema; `'{navegador}'` quando há navegador conhecido e sistema `null`; `'Aparelho desconhecido'` quando o UA é nulo/ausente (sessões anteriores à migração) **ou** o navegador é `Outro` (`'Outro · Windows'` nunca vai para a tela — REV26-10). Tabela de derivação em `session-label.js` (ordem: Edge `Edg/` → Opera `OPR/` → Samsung `SamsungBrowser` → Firefox `Firefox/`/`FxiOS` → Chrome `Chrome/`/`CriOS` → Safari `Safari/` + `Version/` sem `Chrome` → `Outro`; `aparelho`: iPad/Tablet → tablet, iPhone/iPod → celular, Android **com** `Mobile`/`Mobi` → celular, Android **sem** `Mobile`/`Mobi` → tablet, `Mobi` genérico → celular, Windows/Macintosh/X11/Linux → computador; `sistema`: Android → iOS → iPadOS → Windows → macOS → Linux → `null`; iPad com UA `Macintosh` cai em computador/macOS).
+- **`DELETE /api/auth/sessions/:id`:** `:id` fora do formato uuid → `400 invalid_input`; `id === sessionId` atual → `409 { error: 'current_session' }` (o cliente não oferece o botão na linha atual; é defesa contra aba velha) e **nada** é revogado; senão `UPDATE sessions SET revoked_at = now WHERE id = ? AND user_id = ? AND revoked_at IS NULL` → `changes > 0` = `204`. Sem `changes`: linha inexistente **ou** de outro usuário → `404 not_found` (mesmo corpo/status: sem oráculo/IDOR); linha do próprio já revogada → `204`.
+- **`POST /api/auth/sessions/revoke-others`:** `UPDATE sessions SET revoked_at = now WHERE user_id = ? AND revoked_at IS NULL AND expires_at > now AND id != ?` (o `sessionId` atual) → `revogadas = changes`. **Não** usa `revokeAllSessions` (que derruba a atual — segue sendo o caminho de troca/definição de senha e de `reset-password`). Linhas já revogadas/expiradas não contam. Repetir devolve `{ "revogadas": 0 }`.
+- **Efeito imediato:** a sessão revogada deixa de autenticar em **todas** as rotas HTTP (`getSessionUser` exige `revoked_at IS NULL AND expires_at > now` → `401 unauthorized`) e o WS fecha com `4401 session_revoked` no próximo publish. `POST /api/auth/logout` continua revogando **só** a sessão do cookie (as demais seguem válidas — SES-32).
+- **Rate limit:** `DELETE` e `POST` caem no **balde geral de escrita** de `requireAuth` (`checkWrite` — 300/min/usuário, 600/min/IP); `/api/auth/sessions*` **não** entram na `sensitiveFamily` (não é credencial) → `429 too_many_requests` + `Retry-After` (≥ 1 s). `GET` não passa por `checkWrite` (leitura não é limitada por usuário). Não há limitador próprio novo.
+- **`403` não existe nestas rotas** (sem `:campaignId`, sem papel de mesa). `Origin` divergente/ausente em produção → `403 forbidden` pelo hook global (§7).
+- **Sessão revogada/expirada não aparece** na lista. A limpeza das linhas continua no `housekeeping` (`purgeSessions`, 7 dias — `revoked_at`/`expires_at` antigos; nenhuma regra nova de retenção).
+
+### 12.2 Metadados de aparelho: o que é guardado (DS-01/DS-02, LGPD)
+
+| Dado | Guardar? | Onde | Tamanho | Observação |
+|---|---|---|---|---|
+| `user_agent` (truncado) | **sim** (DS-01) | `sessions.user_agent` (TEXT, nullable) | ≤ **256** code points | sanitizado na escrita (`session-label.js: sanitizeUserAgent` — remove C0/DEL/C1, separadores unicode, zero-width e bidi, colapsa espaços, trunca em 256 code points sem partir par surrogate). Finalidade única: derivar `aparelho/navegador/sistema/rotulo`. **Nunca** sai da API, **nunca** vai para log (`safeAudit`/`logger`). |
+| `ip` / localização / modelo exato | **não** (DS-02) | — | — | Nenhuma coluna de IP é criada; o IP não é coletado para `sessions`. |
+
+- **Origens que gravam o UA (as 7 de `createSession`):** `POST /api/auth/setup`, `POST /api/auth/login`, `POST /api/auth/verify-email`, `POST /api/auth/google`, `POST /api/auth/set-password`, `POST /api/invites/:token/accept` e `changePassword` (`POST /api/auth/change-password`). Sem header `User-Agent` (ou vazio/inválido) → grava `NULL`; a linha continua válida e a API responde `aparelho:'desconhecido'`, `navegador:null`, `sistema:null`, `rotulo:'Aparelho desconhecido'` (e a sessão **segue revogável**).
+- **`last_seen_at`:** atualizado com **histerese de 5 min** (`LAST_SEEN_TOUCH_INTERVAL_MS`, em `getSessionUser` — ADR-0011 §1, inalterado). `GET /api/auth/sessions` **não** escreve `last_seen_at` (REV26-03: leitura não escreve; por isso `ultimoUsoEm` é aproximado e a tela traz a nota «O último uso é atualizado a cada 5 minutos.»).
+- **`created_at`/`expires_at`/`revoked_at`:** já existiam desde `001-init.sql` — a migração só acrescenta `user_agent`.
+
+### 12.3 Migração `017-sessions-user-agent.sql`
+
+- `ALTER TABLE sessions ADD COLUMN user_agent TEXT NULL;` — aditiva, sem default, **sem tocar dados antigos** (linhas legadas ficam `NULL`). Número livre depois de `016-push.sql` (PU4 no working tree).
+- Idempotência: o runner (`db.js`) registra a migração em `schema_migrations` e não reaplica (`ALTER TABLE ADD COLUMN` roda uma única vez por banco, como `015-roll-label.sql`).
+- Nenhuma coluna de IP/localização (SES-34/DS-02); nenhum índice novo (a lista usa `idx_sessions_user`); `purgeSessions` e a cascata de exclusão de conta (`users → sessions` ON DELETE CASCADE) inalterados.
+
+### 12.4 Testes
+
+`app\server\test\sessions-label.test.js` (unit — tabela de derivação, UA ausente, ordem de detecção, sanitização/truncamento) e `app\server\test\sessions-auth.test.js` (API — contrato/ordem/privacidade, `total` nunca 0, UA legado, DELETE posse/IDOR/409/idempotência/400/404, revoke-others preserva a atual e conta certo, corpo estrito, 401, 429 + `Retry-After`, `Origin` em produção, UA truncado no login); `test/migrations.test.js` (017 sobre banco até 016 com sessões) e `test/contrato-rotas.test.js` (96 rotas).
+
+### 12.5 Ajustes do R21-SES1 (REV26) incorporados neste contrato
+
+| Revisão | Antes (UX sem este backend) | Agora |
+|---|---|---|
+| REV26-03 | «Último uso **agora mesmo** (< 60 s)» sobre um `last_seen_at` com histerese de 5 min | `ultimoUsoEm` é aproximado: GET não escreve `last_seen_at`; a tela mostra a nota «O último uso é atualizado a cada 5 minutos.» e mantém os buckets de `03` §2 |
+| REV26-10 | Android sem `Mobile`/`Tablet` virava celular; `sistema:'Outro'` compunha «Chrome · Outro»; rótulo só-navegador proibido | Android sem `Mobile`/`Mobi` → `aparelho:'tablet'`; sistema desconhecido → `null` (nunca `'Outro'`); `rotulo` pode ser só `'{navegador}'`; `'Outro · X'` nunca é rótulo (`'Aparelho desconhecido'`); iPad com UA `Macintosh` → computador/macOS |
+| REV26-13 | tabela do `01` omitia `400` no `revoke-others` | `400 invalid_input` no corpo estrito (§12.1), critério SES-40 |
+
+---
+
 ## SOURCES (navegação)
 
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\auth-v2\contrato-auth.md` — contrato normativo do auth v2 (27 entradas, erros, rate limits, deltas).
@@ -623,5 +678,8 @@ Checklist do dono (comandos sem valores): `docs\operacao\push-vapid.md`.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\10-testes-de-morte.md` §3–§4 — regra 5e 2024 e fluxo de UX da morte.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\11-vantagem-desvantagem.md` §3–§4 — V/D via expressão e cancelamento.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\ADR-0012-aceite-convite-conta-existente.md` · `ADR-0013-testes-de-morte-fase-b.md` · `ADR-0014-vantagem-desvantagem-expressao.md` · `ADR-0011-sessao-auth.md` — contexto e alternativas das rotas novas.
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\28-sessions\02-analysis\01-onde-vive-ia-e-mapa-telas.md` §3–§4 · `09-handoff-ses2-ses3-ses4-ses5.md` §3–§4 · `07-decisoes-abertas.md` (DS-01/DS-02/DS-05/DS-07) · `08-privacidade-lgpd-e-nota-adr.md` §2 — UX e dados das sessões ativas (§12).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\23-revisoes\R21-SES1-sessions-ux.md` — REV26-03/10/13 (§12.5).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\pos-fase-b\ses4-sessions-backend.md` — evidência do card SES4 (migração, rotas, testes).
 - `C:\Users\jonna\Documents\mestral-rpg-app\server\src\routes\` (17 arquivos) — `arquivo:linha` de cada rota herdada (coluna Origem).
 - `C:\Users\jonna\Documents\mestral-rpg-app\server\migrations\` — 001–012 (`[V]`) e a nova `013`.

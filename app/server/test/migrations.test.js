@@ -32,13 +32,13 @@ afterEach(() => {
   }
 })
 
-describe('migracoes 001..016', () => {
-  it('aplica todas do zero, registra 016 e passa integrity_check/foreign_key_check', () => {
+describe('migracoes 001..017', () => {
+  it('aplica todas do zero, registra 017 e passa integrity_check/foreign_key_check', () => {
     const db = openDb(tempDbPath())
     try {
       const files = readdirSync(MIGRATIONS_DIR).filter((name) => name.endsWith('.sql')).sort()
-      expect(files.length).toBe(16)
-      expect(files[files.length - 1]).toBe('016-push.sql')
+      expect(files.length).toBe(17)
+      expect(files[files.length - 1]).toBe('017-sessions-user-agent.sql')
       const applied = db
         .prepare('SELECT name FROM schema_migrations ORDER BY name')
         .all()
@@ -143,10 +143,10 @@ describe('migracoes 001..016', () => {
       expect(Number(next.lastInsertRowid)).toBe(4)
       expect(db13.pragma('integrity_check', { simple: true })).toBe('ok')
       const applied = db13.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get()
-      expect(applied.n).toBe(16)
+      expect(applied.n).toBe(17)
       // migrate de novo e no-op
       migrate(db13)
-      expect(db13.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(16)
+      expect(db13.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(17)
     } finally {
       db13.close()
     }
@@ -158,7 +158,7 @@ describe('migracoes 001..016', () => {
     a.close()
     const b = openDb(dbPath)
     try {
-      expect(b.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(16)
+      expect(b.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(17)
       expect(b.pragma('journal_mode', { simple: true }).toLowerCase()).toBe('wal')
       expect(b.pragma('busy_timeout', { simple: true })).toBe(5000)
     } finally {
@@ -240,7 +240,7 @@ describe('migracoes 001..016', () => {
 
     const db = openDb(dbPath)
     try {
-      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(16)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(17)
       expect(db.pragma('integrity_check', { simple: true })).toBe('ok')
       expect(db.pragma('foreign_key_check')).toEqual([])
 
@@ -359,7 +359,7 @@ describe('migracoes 001..016', () => {
 
     const db = openDb(dbPath)
     try {
-      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(16)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(17)
       const col = db.prepare("SELECT name, type, \"notnull\" AS nn FROM pragma_table_info('rolls') WHERE name = 'label'").get()
       expect(col).toEqual({ name: 'label', type: 'TEXT', nn: 0 })
       // dado antigo intacto: label NULL, resto igual
@@ -371,7 +371,7 @@ describe('migracoes 001..016', () => {
       expect(db.prepare('SELECT label FROM rolls WHERE id = ?').get('r1').label).toBe('Furtividade')
       // migrate de novo e no-op (nao reaplica o ALTER)
       migrate(db)
-      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(16)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(17)
       expect(db.pragma('integrity_check', { simple: true })).toBe('ok')
       expect(db.pragma('foreign_key_check')).toEqual([])
     } finally {
@@ -401,7 +401,7 @@ describe('migracoes 001..016', () => {
 
     const db = openDb(dbPath)
     try {
-      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(16)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(17)
       expect(db.pragma('integrity_check', { simple: true })).toBe('ok')
       expect(db.pragma('foreign_key_check')).toEqual([])
       const tables = db
@@ -444,9 +444,65 @@ describe('migracoes 001..016', () => {
 
       // migrate de novo e no-op
       migrate(db)
-      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(16)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(17)
+    } finally {
+      db.close()
+    }
+  })
+
+  it('017 sobre banco ja migrado ate 016 COM SESSOES: adiciona user_agent NULL sem tocar dados, sem coluna de IP; migrate e no-op', () => {
+    const dbPath = tempDbPath()
+    const db16 = new Database(dbPath)
+    db16.pragma('journal_mode = WAL')
+    db16.pragma('foreign_keys = ON')
+    const files = applyMigrationsUntil(db16, 16)
+    expect(files[files.length - 1]).toBe('016-push.sql')
+    const now = '2026-12-31T12:00:00.000Z'
+    db16
+      .prepare("INSERT INTO users (id, email, name, password_hash, created_at) VALUES ('u1','a@b.c','A','h',?)")
+      .run(now)
+    db16
+      .prepare(
+        `INSERT INTO sessions (id, user_id, token_hash, created_at, expires_at, last_seen_at)
+         VALUES ('sess1', 'u1', 'th-1', ?, '2099-01-01T00:00:00.000Z', ?)`,
+      )
+      .run(now, now)
+    // antes da 017 a coluna nao existe e nao ha coluna de IP (DS-02)
+    expect(
+      db16.prepare("SELECT COUNT(*) AS n FROM pragma_table_info('sessions') WHERE name = 'user_agent'").get().n,
+    ).toBe(0)
+    db16.close()
+
+    const db = openDb(dbPath)
+    try {
+      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(17)
+      expect(db.pragma('integrity_check', { simple: true })).toBe('ok')
+      expect(db.pragma('foreign_key_check')).toEqual([])
+      const col = db
+        .prepare("SELECT name, type, \"notnull\" AS nn FROM pragma_table_info('sessions') WHERE name = 'user_agent'")
+        .get()
+      expect(col).toEqual({ name: 'user_agent', type: 'TEXT', nn: 0 })
+      // nenhuma coluna de IP/localizacao foi criada em sessions (SES-34/DS-02)
+      const cols = db.prepare("SELECT name FROM pragma_table_info('sessions')").all().map((row) => row.name)
+      expect(cols).toEqual(['id', 'user_id', 'token_hash', 'created_at', 'expires_at', 'last_seen_at', 'revoked_at', 'user_agent'])
+      expect(cols.some((name) => /ip|address|location|city/i.test(name))).toBe(false)
+      // dado antigo intacto: user_agent NULL, resto igual
+      const row = db
+        .prepare('SELECT id, user_id AS u, token_hash AS th, last_seen_at AS ls, user_agent AS ua FROM sessions WHERE id = ?')
+        .get('sess1')
+      expect(row).toEqual({ id: 'sess1', u: 'u1', th: 'th-1', ls: now, ua: null })
+      // sessao nova aceita UA e NULL
+      db.prepare(
+        `INSERT INTO sessions (id, user_id, token_hash, created_at, expires_at, last_seen_at, user_agent)
+         VALUES ('sess2', 'u1', 'th-2', ?, '2099-01-01T00:00:00.000Z', ?, 'Mozilla/5.0 (Android 14) Chrome/120.0 Mobile Safari/537.36')`,
+      ).run(now, now)
+      expect(db.prepare('SELECT user_agent AS ua FROM sessions WHERE id = ?').get('sess2').ua).toContain('Chrome/120')
+      // migrate de novo e no-op (nao reaplica o ALTER)
+      migrate(db)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(17)
     } finally {
       db.close()
     }
   })
 })
+
