@@ -32,13 +32,13 @@ afterEach(() => {
   }
 })
 
-describe('migracoes 001..014', () => {
-  it('aplica todas do zero, registra 014 e passa integrity_check/foreign_key_check', () => {
+describe('migracoes 001..015', () => {
+  it('aplica todas do zero, registra 015 e passa integrity_check/foreign_key_check', () => {
     const db = openDb(tempDbPath())
     try {
       const files = readdirSync(MIGRATIONS_DIR).filter((name) => name.endsWith('.sql')).sort()
-      expect(files.length).toBe(14)
-      expect(files[files.length - 1]).toBe('014-auth-v2.sql')
+      expect(files.length).toBe(15)
+      expect(files[files.length - 1]).toBe('015-roll-label.sql')
       const applied = db
         .prepare('SELECT name FROM schema_migrations ORDER BY name')
         .all()
@@ -143,10 +143,10 @@ describe('migracoes 001..014', () => {
       expect(Number(next.lastInsertRowid)).toBe(4)
       expect(db13.pragma('integrity_check', { simple: true })).toBe('ok')
       const applied = db13.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get()
-      expect(applied.n).toBe(14)
+      expect(applied.n).toBe(15)
       // migrate de novo e no-op
       migrate(db13)
-      expect(db13.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(14)
+      expect(db13.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(15)
     } finally {
       db13.close()
     }
@@ -158,7 +158,7 @@ describe('migracoes 001..014', () => {
     a.close()
     const b = openDb(dbPath)
     try {
-      expect(b.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(14)
+      expect(b.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(15)
       expect(b.pragma('journal_mode', { simple: true }).toLowerCase()).toBe('wal')
       expect(b.pragma('busy_timeout', { simple: true })).toBe(5000)
     } finally {
@@ -240,7 +240,7 @@ describe('migracoes 001..014', () => {
 
     const db = openDb(dbPath)
     try {
-      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(14)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(15)
       expect(db.pragma('integrity_check', { simple: true })).toBe('ok')
       expect(db.pragma('foreign_key_check')).toEqual([])
 
@@ -321,6 +321,58 @@ describe('migracoes 001..014', () => {
       expect(db.prepare("SELECT COUNT(*) AS n FROM campaign_sessions WHERE created_by IS NULL").get().n).toBe(1)
       expect(db.prepare("SELECT COUNT(*) AS n FROM combat_sessions WHERE created_by IS NULL").get().n).toBe(1)
       expect(db.prepare("SELECT COUNT(*) AS n FROM messages WHERE user_id IS NULL").get().n).toBe(0)
+      expect(db.pragma('foreign_key_check')).toEqual([])
+    } finally {
+      db.close()
+    }
+  })
+
+  it('015 sobre banco ja migrado ate 014 COM ROLAGENS: adiciona rolls.label NULL sem tocar dados; antiga segue valida; migrate e no-op', () => {
+    const dbPath = tempDbPath()
+    const db14 = new Database(dbPath)
+    db14.pragma('journal_mode = WAL')
+    db14.pragma('foreign_keys = ON')
+    const files = applyMigrationsUntil(db14, 14)
+    expect(files[files.length - 1]).toBe('014-auth-v2.sql')
+    const now = '2026-12-01T12:00:00.000Z'
+    db14
+      .prepare("INSERT INTO users (id, email, name, password_hash, created_at) VALUES ('u1','a@b.c','A','h',?)")
+      .run(now)
+    db14
+      .prepare("INSERT INTO campaigns (id, name, system, status, created_at, updated_at) VALUES ('c1','Mesa','dnd5e-2024','active',?,?)")
+      .run(now, now)
+    const ev = db14
+      .prepare(
+        `INSERT INTO events (campaign_id, type, visibility, actor_user_id, payload_json, created_at)
+         VALUES ('c1', 'roll', 'public', 'u1', '{"rollId":"r1","expression":"1d20"}', ?)`,
+      )
+      .run(now)
+    db14
+      .prepare(
+        `INSERT INTO rolls (id, campaign_id, user_id, expression, result_json, visibility, event_id, created_at)
+         VALUES ('r1', 'c1', 'u1', '1d20', '{"total":10}', 'public', ?, ?)`,
+      )
+      .run(Number(ev.lastInsertRowid), now)
+    // antes da 015 a coluna nao existe
+    expect(db14.prepare("SELECT COUNT(*) AS n FROM pragma_table_info('rolls') WHERE name = 'label'").get().n).toBe(0)
+    db14.close()
+
+    const db = openDb(dbPath)
+    try {
+      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(15)
+      const col = db.prepare("SELECT name, type, \"notnull\" AS nn FROM pragma_table_info('rolls') WHERE name = 'label'").get()
+      expect(col).toEqual({ name: 'label', type: 'TEXT', nn: 0 })
+      // dado antigo intacto: label NULL, resto igual
+      const row = db.prepare('SELECT id, expression, result_json AS rj, label FROM rolls WHERE id = ?').get('r1')
+      expect(row).toEqual({ id: 'r1', expression: '1d20', rj: '{"total":10}', label: null })
+      expect(db.prepare('SELECT COUNT(*) AS n FROM events').get().n).toBe(1)
+      // coluna aceita texto e NULL (rolagem nova com/sem rotulo)
+      db.prepare("UPDATE rolls SET label = 'Furtividade' WHERE id = 'r1'").run()
+      expect(db.prepare('SELECT label FROM rolls WHERE id = ?').get('r1').label).toBe('Furtividade')
+      // migrate de novo e no-op (nao reaplica o ALTER)
+      migrate(db)
+      expect(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n).toBe(15)
+      expect(db.pragma('integrity_check', { simple: true })).toBe('ok')
       expect(db.pragma('foreign_key_check')).toEqual([])
     } finally {
       db.close()

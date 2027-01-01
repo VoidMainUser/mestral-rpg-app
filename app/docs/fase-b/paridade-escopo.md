@@ -57,7 +57,7 @@
 | V/D como expressão (`kh/kl`) | **Incluir** como está (ADR-0014) | nenhuma mudança de servidor; cliente compõe (linha 7) |
 | Tema claro do dispositivo | **Ratificado** (ADR-0009) | nenhum dado/rota no servidor (linha 18) |
 | Retrato (A11/R-03) | **Incluído** no pacote aprovado | `DELETE /portrait` (linha 16) |
-| Rótulo da rolagem viajar para todos | **Adiado** | Fora da Fase B (não prometido nas telas); `POST /rolls` continua sem `label` |
+| Rótulo da rolagem viajar para todos | **Implementado (RL1, 31/12/2026)** | Aditivo, fora do escopo original da Fase B: `POST /rolls` aceita `label` opcional → `rolls.label` (migração `015-roll-label.sql`) + `payload.label` no evento `roll` (contrato §2.8; evidência `evidencia\pos-fase-bl1-roll-label.md`). Cosmético: não afeta o ADR-0014. |
 | PV de combatente avulso | **Adiado** | Avulso sem PV (AC-084 retificado) |
 | Sair da campanha pelo jogador | **Adiado** | Fora |
 | Reset (redefinição da própria senha pelo GM / fluxo autenticado) | **Adiado** | Fora (só o código do GM existente) |

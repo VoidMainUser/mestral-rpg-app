@@ -91,7 +91,7 @@ Os artefatos da Fase A estão publicados no GitHub Pages (branch `main`, pasta r
 
 | Caminho | O que contém |
 |---|---|
-| `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server` | Servidor de produção — Fastify 5 + SQLite WAL, migrações 001–014, **88 rotas HTTP** + `/ws`, catálogo SRD (snapshot EN + overlay `pt-BR`), testes (32 arquivos · 229) |
+| `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server` | Servidor de produção — Fastify 5 + SQLite WAL, migrações 001–015, **88 rotas HTTP** + `/ws`, catálogo SRD (snapshot EN + overlay `pt-BR`), testes (32 arquivos · 235) |
 | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\web` | Interface de produção — React 19 + Vite 8 + PWA sem biblioteca, **50 rotas + 404** (`app/web/src/router.js`), tema claro (global no topo), ícones do topo, splash, offline/outbox, i18n do catálogo, testes (22 arquivos · 223) e `dist\` |
 | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs` | Documentação da Fase B (`fase-b\`: arquitetura, contrato de API, modelo de dados, plano, paridade, segurança, implementação servidor/web, deploy; `auth-v2\`: arquitetura/contrato/modelo/implementação/segurança do auth v2; `traducao-srd\`: proposta e revisões da tradução) |
 | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\` | Fase A — inventário, pesquisa, jornadas, arquitetura de informação, wireframes, design system, mockups, protótipo, critérios de aceite, revisão crítica, morte, V/D, splash |
@@ -243,7 +243,7 @@ python3 -m http.server 8106 --directory C:/Users/jonna/Documents/mestral-rpg-ui-
 | Dado 3D | rolagem é 2D determinística no servidor (ADR-0015 do original); o 3D era decorativo e foi removido. |
 | Push notifications (Web Push) | exige VAPID/serviço de push e consentimento; sem isso o feed/WS + badge já avisam quem está no app. |
 | Multissistema (além de D&D 5e 2024) | dobra catálogo, ficha, regras e QA; o ADR-0014 do original mantém a costura `rulesets/` para o futuro. |
-| Rótulo da rolagem («Furtividade») viajar para todos no evento | o evento `roll` não carrega `label`; exigiria campo novo (e migração) para um ganho cosmético no feed. |
+| Rótulo da rolagem («Furtividade») viajar para todos no evento | ~~o evento `roll` não carrega `label`; exigiria campo novo (e migração) para um ganho cosmético no feed.~~ **Implementado no RL1 (31/12/2026):** `POST …/rolls` aceita `label` opcional (≤ 60, sanitizado) → `rolls.label` (migração `015-roll-label.sql`) + `payload.label` no evento `roll`; contrato em `app\docs\fase-b\contrato-api.md` §2.8 e evidência em `evidencia\pos-fase-b\rl1-roll-label.md`. |
 | PV próprio para combatente avulso | o modelo não guarda PV em `combatants` (corte 7); o desenho manda vincular a uma ficha. |
 | Crônica montada no servidor | hoje é a tela lendo sessões + notas vinculadas; uma rota própria exigiria modelar texto/filtros. |
 | Tema claro por usuário no servidor | o tema é preferência do dispositivo (ADR-0009); sincronizar exigiria rota e migração para um gosto local. |

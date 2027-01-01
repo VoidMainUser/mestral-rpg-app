@@ -9,7 +9,7 @@ describe('S-05/BF: health/metrics com cache e limite por IP', () => {
     try {
       const first = await ctx.app.inject({ method: 'GET', url: '/api/health' })
       expect(first.statusCode).toBe(200)
-      expect(first.json().schemaVersion).toBe('014-auth-v2.sql')
+      expect(first.json().schemaVersion).toBe('015-roll-label.sql')
 
       // muda o banco: o cache de 60s mantém o valor antigo (prova o cache)
       ctx.db
@@ -17,7 +17,7 @@ describe('S-05/BF: health/metrics com cache e limite por IP', () => {
         .run(new Date().toISOString())
       const second = await ctx.app.inject({ method: 'GET', url: '/api/health' })
       expect(second.statusCode).toBe(200)
-      expect(second.json().schemaVersion).toBe('014-auth-v2.sql')
+      expect(second.json().schemaVersion).toBe('015-roll-label.sql')
 
       const third = await ctx.app.inject({ method: 'GET', url: '/api/health' })
       expect(third.statusCode).toBe(200)
@@ -46,7 +46,7 @@ describe('S-05/BF: health/metrics com cache e limite por IP', () => {
     const ctx = await createTestContext({ env: { HEALTH_CACHE_MS: '0' } })
     try {
       const first = await ctx.app.inject({ method: 'GET', url: '/api/health' })
-      expect(first.json().schemaVersion).toBe('014-auth-v2.sql')
+      expect(first.json().schemaVersion).toBe('015-roll-label.sql')
       ctx.db
         .prepare("INSERT INTO schema_migrations (name, applied_at) VALUES ('999-sem-cache.sql', ?)")
         .run(new Date().toISOString())

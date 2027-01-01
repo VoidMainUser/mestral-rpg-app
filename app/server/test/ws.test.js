@@ -179,6 +179,20 @@ describe('WebSocket /ws — auth, origem, presenca, audiencia e retomada', () =>
     const privId = privRoll.json().event.id
     await waitFrame(gmC, (f) => f.type === 'event' && f.event.id === privId)
 
+    // RL1: o rotulo da rolagem viaja no payload do evento `roll` (WS) para todos
+    rngQueue.push(17)
+    const labeledRoll = await post(`/api/campaigns/${campaignId}/rolls`, p1Tok, {
+      expression: '1d20',
+      label: '  Furtividade \r\n',
+    })
+    expect(labeledRoll.statusCode).toBe(201)
+    const labeledId = labeledRoll.json().event.id
+    for (const client of [gmC, p1C, p2C]) {
+      const frame = await waitFrame(client, (f) => f.type === 'event' && f.event.id === labeledId)
+      expect(frame.event.type).toBe('roll')
+      expect(frame.event.payload.label).toBe('Furtividade')
+    }
+
     // death_save publico via rota: personagem em 0 PV
     const charId = seedCharacter(ctx.db, {
       campaignId,

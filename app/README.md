@@ -36,7 +36,7 @@ npm run dev:web   # Vite na :5173 (app/web/package.json:10) com proxy /api e /ws
 
 O proxy de dev está em `app/web/vite.config.js:6-12` (`/api` → `http://localhost:3000`, `/ws` → `ws://localhost:3000` com `ws:true`; porta 5173). O servidor (`server/src/server.js`) sobe na porta `PORT` (padrão 3000) e serve `app/web/dist` quando existe (`STATIC_DIR`, `server/src/config.js:36`).
 
-Base descartável: aponte `DATA_DIR` para um diretório temporário — o banco nasce em `<DATA_DIR>/mestral.db`, migrações 001–014 aplicadas no boot (`server/src/db.js:18-71`).
+Base descartável: aponte `DATA_DIR` para um diretório temporário — o banco nasce em `<DATA_DIR>/mestral.db`, migrações 001–015 aplicadas no boot (`server/src/db.js:18-71`).
 
 ## Variáveis de ambiente (servidor)
 

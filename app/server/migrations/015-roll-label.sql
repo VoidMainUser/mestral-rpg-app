@@ -1,0 +1,12 @@
+-- 015-roll-label.sql — RL1 (proposta futura do README: "Rotulo da rolagem
+-- ("Furtividade") viajar para todos no evento roll").
+-- 1) Coluna `label` OPCIONAL em `rolls` (TEXT NULL): o rotulo e cosmetico do
+--    feed e NAO afeta o resultado/ADR-0014 (os dois d20 e `kept` continuam
+--    iguais). Aditiva: nenhuma linha antiga e reescrita — rolagens legadas
+--    ficam com `label` NULL e continuam validas (DTO/evento sem a chave).
+-- 2) Nada mais e tocado: `events` segue JSON (`payload_json` ganha `label`
+--    quando presente, como ja acontece com `dc`).
+-- Idempotencia: o runner (db.js) registra esta migracao em
+-- `schema_migrations` e nao reaplica; `ALTER TABLE ADD COLUMN` roda uma
+-- unica vez por banco.
+ALTER TABLE rolls ADD COLUMN label TEXT NULL;

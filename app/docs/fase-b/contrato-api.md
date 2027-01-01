@@ -13,7 +13,7 @@
 | Item | Contrato | Evidência |
 |---|---|---|
 | Base | Mesma origem do app; prefixo `/api`. Sem CORS: nenhum header `Access-Control-Allow-*` é emitido; `Origin` divergente em escrita → `403 forbidden`. | `[V]` `auth.js:11-23`, `app.js:269-299`; `[D]` hook global (§7) |
-| Formato | JSON UTF-8; corpo de escrita `application/json` (exceto `POST …/portrait`, multipart). Validação **estrita** com Zod 4: `.strict()` — chave extra → `400 invalid_input` (rolls: chave extra → 400, `rolls.route.js:12-22`). | `[V]` `rolls.route.js:12-22`, `ux\00:105` |
+| Formato | JSON UTF-8; corpo de escrita `application/json` (exceto `POST …/portrait`, multipart). Validação **estrita** com Zod 4: `.strict()` — chave extra → `400 invalid_input` (rolls: chave extra → 400, `rolls.route.js:28-41`). | `[V]` `rolls.route.js:28-41`, `ux\00:105` |
 | Sessão | Cookie `mestral_sid` (HttpOnly, SameSite=Lax, Secure em produção, `Path=/`, Max-Age 30 d). Sem sessão → `401 { "error": "unauthorized" }`. | `[V]` `auth.js:137-173` |
 | Autorização | `membro` (`requireMember`) · `GM` (`requireGm`) · `dono ou GM` (`canManageCharacter`) · `GM da campanha + dono do NPC`. Não-membro em rota de campanha → `404 { "error": "campaign_not_found" }` (não revela existência); papel insuficiente → `403 { "error": "forbidden" }`. | `[V]` `access.js:27-73` |
 | Papéis | `gm` \| `player` (fixos). Convite é sempre `player`. | `[V]` `access.js:27`, `001-init.sql:43` |
@@ -115,12 +115,14 @@ Schema da ficha: `sheet-schema.js:329-348` (`schemaVersion:1`); derivados `deriv
 
 | Método | Caminho | Auth | Pedido | Resposta | Erros | Origem |
 |---|---|---|---|---|---|---|
-| POST | `/api/campaigns/:campaignId/rolls` | membro (`visibility:'gm'` só GM → `403`) | `z.object({ expression: z.string().min(1).max(200), dc: z.number().int().min(0).max(100).nullable().optional(), visibility: z.enum(['public','gm']).optional(), requestId? }).strict()` | `201 { roll, event }`; retry `200 { roll, event }` | `400 invalid_notation`, `400 invalid_input`, `403 forbidden`, `429` | `rolls.route.js:12-22`, `:69-157` |
+| POST | `/api/campaigns/:campaignId/rolls` | membro (`visibility:'gm'` só GM → `403`) | `z.object({ expression: z.string().min(1).max(200), dc: z.number().int().min(0).max(100).nullable().optional(), label?: string (strip `[\r\n\t\0]`, trim, ≤60; vazio → `null`).nullish(), visibility: z.enum(['public','gm']).optional(), requestId? }).strict()` | `201 { roll, event }`; retry `200 { roll, event }` | `400 invalid_notation`, `400 invalid_input`, `403 forbidden`, `429` | `rolls.route.js:28-41`, `:90-186` |
 
-- **Sem campo `mode`/`advantage`/`disadvantage`** (`rolls.route.js:12-22`; `ux\00:176`). **Vantagem = `2d20kh1`; desvantagem = `2d20kl1`; cancelamento V+D = `1d20`** (ADR-0014 / ADR-0008). O resultado traz `groups[].dice[{ sides, value, kept }]` (`dice.js:132-168`) → o cliente rotula «descartado» e o selo Vantagem/Desvantagem.
-- `dc` não tem coluna: mora no `payload_json` do evento `roll` (`rolls.route.js:113-115`; `ux\00:393`). **Veredito é do cliente** (`total × dc`); o servidor não decide acerto/erro.
+- **Sem campo `mode`/`advantage`/`disadvantage`** (`rolls.route.js:28-41`; `ux\00:176`). **Vantagem = `2d20kh1`; desvantagem = `2d20kl1`; cancelamento V+D = `1d20`** (ADR-0014 / ADR-0008). O resultado traz `groups[].dice[{ sides, value, kept }]` (`dice.js:132-168`) → o cliente rotula «descartado» e o selo Vantagem/Desvantagem.
+- `dc` não tem coluna: mora no `payload_json` do evento `roll` (`rolls.route.js:138-139`; `ux\00:393`). **Veredito é do cliente** (`total × dc`); o servidor não decide acerto/erro.
+- **`label` (RL1 — aditivo, migração `015-roll-label.sql`):** rótulo **opcional** da rolagem (ex.: `«Furtividade»`), **cosmético** — não participa do resultado/ADR-0014 (dois d20 e `kept` iguais). Regras (`rolls.route.js:9-25`, `:36`): string; remove `[\r\n\t\0]`; `trim`; vazio → `null`; após sanitizar > 60 chars → `400 invalid_input`; não-string → `400 invalid_input`. **Nunca obrigatório:** ausente, `null` ou vazio = rolagem de hoje (sem a chave `label` em DTO/payload). Coluna `rolls.label TEXT NULL` (migração 015, aditiva; rolagens antigas ficam `NULL` e seguem lendo sem a chave). Persistido em `rolls.label` e no `payload_json` do evento `roll`; o retry idempotente devolve o `label` persistido.
 - `visibility:'gm'` → evento visível só ao GM (HTTP e WS).
-- **Evento `roll`** payload: `{ rollId, expression, result, visibility, dc? }` (`rolls.route.js:96-138`).
+- **Evento `roll`** payload: `{ rollId, expression, result, visibility, dc?, label? }` (`rolls.route.js:138-142`). `label` presente **só quando fornecida** (mesma convenção do `dc`).
+- **DTO `roll`** (resposta HTTP): `{ id, campaignId, userId, expression, result, dc?, label?, visibility, eventId, createdAt }` (`rolls.route.js:50-78`, `:171-185`) — `dc`/`label` omitidos quando ausentes.
 
 ### 2.9 Mesa: feed, mensagens, sussurros (3) — `events.route.js`
 
@@ -405,7 +407,8 @@ Nenhuma rota, nenhum campo, nenhum dado no servidor. `localStorage.mestral.tema`
 ### 5.4 Feed cronológico único e retomada por sequência
 
 - `event.id` = `AUTOINCREMENT` global de `events`; o cliente guarda `lastSeq` e, ao (re)conectar, chama `GET /api/campaigns/:id/events?after=<lastSeq>` (modo histórico: `id > after`; `lastSeq` = último id visível, ou o `after` se vazio). Abertura inicial: `GET …?tail=1&limit=100` (últimos 100 visíveis em ordem cronológica + `lastSeq` + `hasMore`; «Carregar eventos anteriores» usa `after`/`limit`).
-- Publicação WS **somente após o commit** (`events.route.js:145-146`; `combat.route.js:232`; `rolls.route.js:139-140`).
+- Publicação WS **somente após o commit** (`events.route.js:145-146`; `combat.route.js:232`; `rolls.route.js:169-170`).
+- **Payload do `roll` no WS (RL1):** o frame `event` leva o MESMO DTO do HTTP (§2.8) — `payload.label?` (aditivo, migração `015-roll-label.sql`) chega a todos no `visibility:'public'` e só ao GM no `visibility:'gm'`; sem `label`, o payload é **idêntico** ao anterior (a chave não aparece). Nenhum frame novo. Teste: `ws.test.js` («RL1: o rotulo da rolagem viaja no payload do evento roll (WS) para todos»).
 - Dedupe no cliente por `event.id` e por `requestId` (fila offline); `Lookup` idempotente devolve o evento original.
 - **Risco aceito (SEC B-05):** `id`/`lastSeq` são globais crescentes; um membro pode inferir existência/timing de eventos invisíveis (nunca conteúdo/participantes) — `events.js:94-104`.
 

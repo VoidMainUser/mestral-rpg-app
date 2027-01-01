@@ -6,10 +6,25 @@ import { appendEvent, getEventById } from '../events.js'
 import { DiceError, rollExpression } from '../dice.js'
 import { resolveRequestId } from '../request-id.js'
 
+// RL1: rótulo opcional da rolagem (`label`) — cosmético no feed (ex.:
+// «Furtividade · 17»), NÃO participa do resultado/ADR-0014. Regras: string
+// (não-string → 400 `invalid_input`); remove `[\r\n\t\0]` (nunca quebra
+// linha/cartão no feed); `trim`; vazio → `null` (sem chave no payload/DTO,
+// igual a hoje); após sanitizar, > 60 chars → 400 `invalid_input`. Ausente
+// ou `null` é retrocompatível (mesma resposta de antes).
+export const ROLL_LABEL_MAX = 60
+const rollLabelSchema = z
+  .string()
+  .transform((raw) => raw.replace(/[\r\n\t\u0000]/g, '').trim())
+  .refine((value) => value.length <= ROLL_LABEL_MAX)
+  .transform((value) => (value === '' ? null : value))
+  .nullish()
+
 // AR-19/SEC B-01: corpo ESTRITO — chave extra é 400 `invalid_input`,
 // como nos schemas novos (handout/fromSheets/condições). Antes, campo
 // extra era descartado em silêncio e a rolagem seguia 201 (divergia do
-// contrato "rejeição de extras"). O cliente oficial só manda as 4 chaves.
+// contrato "rejeição de extras"). O cliente oficial manda as 4 chaves de
+// sempre + `label` opcional (RL1).
 const rollSchema = z.strictObject({
   expression: z.string().min(1).max(200),
   // B1 (Fase B): CD opcional — inteiro em faixa de mesa (0–100). Ausente ou
@@ -18,14 +33,15 @@ const rollSchema = z.strictObject({
   // evento. `z.coerce` não é usado: string/decimal/fora de faixa é
   // `invalid_input` (400), nunca coerção silenciosa.
   dc: z.number().int().min(0).max(100).nullish(),
+  label: rollLabelSchema,
   visibility: z.enum(['public', 'gm']).optional(),
   requestId: z.string().min(1).max(64).optional(),
 })
 
 const ROLL_SELECT = `
   SELECT r.id, r.campaign_id AS campaignId, r.user_id AS userId, r.expression,
-         r.result_json AS resultJson, r.visibility, r.request_id AS requestId,
-         r.event_id AS eventId, r.created_at AS createdAt,
+         r.result_json AS resultJson, r.visibility, r.label AS label,
+         r.request_id AS requestId, r.event_id AS eventId, r.created_at AS createdAt,
          e.payload_json AS eventPayloadJson
   FROM rolls r
   LEFT JOIN events e ON e.id = r.event_id
@@ -51,6 +67,10 @@ function toRollDto(row) {
     expression: row.expression,
     result: JSON.parse(row.resultJson),
     ...(dc !== undefined ? { dc } : {}),
+    // RL1: rótulo é coluna (`015-roll-label.sql`); rolagem legada (label
+    // NULL) e rolagem sem rótulo seguem SEM a chave — DTO idêntico ao de
+    // antes. O retry idempotente devolve o rótulo persistido.
+    ...(row.label != null ? { label: row.label } : {}),
     visibility: row.visibility,
     eventId: row.eventId === null ? null : Number(row.eventId),
     createdAt: row.createdAt,
@@ -82,6 +102,7 @@ export default async function rollRoutes(app, { ctx }) {
       // Fase B (contrato §1): requestId no corpo OU no header x-request-id.
       const requestId = resolveRequestId(request)
       const dc = parsed.data.dc ?? null
+      const label = parsed.data.label ?? null
 
       if (visibility === 'gm' && membership.role !== 'gm') {
         return reply.code(403).send({ error: 'forbidden' })
@@ -112,8 +133,13 @@ export default async function rollRoutes(app, { ctx }) {
         // B1: o `dc` mora só no payload do evento (persistência/WS/Timeline);
         // sem `dc`, a chave é omitida — evento antigo-equivalente, e a tabela
         // `rolls` (result_json/expression) não muda: zero migração.
+        // RL1: já o `label` tem coluna própria (migração 015) — vai no payload
+        // (fonte do feed/WS) E em `rolls.label` (DTO/idempotência).
         const payload = { rollId, expression: result.expression, result, visibility }
         if (dc !== null) payload.dc = dc
+        // RL1: `label` só entra no payload quando presente (= dc); evento sem
+        // rótulo continua com as MESMAS chaves de antes.
+        if (label !== null) payload.label = label
         const event = appendEvent(db, {
           campaignId,
           type: 'roll',
@@ -123,8 +149,8 @@ export default async function rollRoutes(app, { ctx }) {
           now,
         })
         db.prepare(
-          `INSERT INTO rolls (id, campaign_id, user_id, expression, result_json, visibility, request_id, event_id, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO rolls (id, campaign_id, user_id, expression, result_json, visibility, request_id, event_id, created_at, label)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         ).run(
           rollId,
           campaignId,
@@ -135,6 +161,7 @@ export default async function rollRoutes(app, { ctx }) {
           requestId,
           event.id,
           createdAt,
+          label,
         )
         return event
       })
@@ -149,6 +176,7 @@ export default async function rollRoutes(app, { ctx }) {
           expression: result.expression,
           result,
           ...(dc !== null ? { dc } : {}),
+          ...(label !== null ? { label } : {}),
           visibility,
           eventId: event.id,
           createdAt,

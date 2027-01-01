@@ -11,6 +11,7 @@ import {
 describe('rolagem com autoridade do servidor', () => {
   let ctx
   let gmTok, p1Tok
+  let p1Id
   let campaignId
   const rngQueue = []
 
@@ -23,6 +24,7 @@ describe('rolagem com autoridade do servidor', () => {
     })
     const gm = seedUser(ctx.db, { name: 'GM' })
     const p1 = seedUser(ctx.db, { name: 'P1' })
+    p1Id = p1.id
     gmTok = sessionFor(ctx.db, gm.id).token
     p1Tok = sessionFor(ctx.db, p1.id).token
     campaignId = seedCampaign(ctx.db, { gmId: gm.id, players: [p1] })
@@ -154,5 +156,129 @@ describe('rolagem com autoridade do servidor', () => {
     })
     expect(res.statusCode).toBe(401)
     expect(res.json().error).toBe('unauthorized')
+  })
+
+  // ---- RL1: rotulo opcional da rolagem (`label`, migracao 015) ----
+
+  it('RL1: com label o evento e o DTO carregam o rotulo; resultado (d20/kept/total/dc) nao muda', async () => {
+    rngQueue.push(5, 18)
+    const res = await roll(p1Tok, { expression: '2d20kh1', dc: 12, label: 'Furtividade' })
+    expect(res.statusCode).toBe(201)
+    const { roll: dto, event } = res.json()
+    // ADR-0014 intacto: dois d20, kept marca o mantido, total e dc iguais
+    expect(dto.result.groups[0].dice.map((d) => d.value)).toEqual([5, 18])
+    expect(dto.result.groups[0].dice.map((d) => d.kept)).toEqual([false, true])
+    expect(dto.result.total).toBe(18)
+    expect(dto.dc).toBe(12)
+    expect(event.payload.dc).toBe(12)
+    // rotulo
+    expect(dto.label).toBe('Furtividade')
+    expect(event.payload.label).toBe('Furtividade')
+    expect(event.payload.rollId).toBe(dto.id)
+    // coluna persistida
+    const row = ctx.db.prepare('SELECT label FROM rolls WHERE id = ?').get(dto.id)
+    expect(row.label).toBe('Furtividade')
+    // feed (GET /events) entrega o mesmo payload com label
+    const feed = await ctx.app.inject({
+      method: 'GET',
+      url: `/api/campaigns/${campaignId}/events?after=${event.id - 1}&limit=50`,
+      headers: authHeaders(p1Tok),
+    })
+    expect(feed.statusCode).toBe(200)
+    const feedEvent = feed.json().events.find((e) => e.id === event.id)
+    expect(feedEvent.payload.label).toBe('Furtividade')
+  })
+
+  it('RL1: sem label (ausente ou null) -> DTO/evento iguais a hoje, sem a chave label', async () => {
+    for (const body of [{ expression: '1d20' }, { expression: '1d20', label: null }, { expression: '1d20', label: '' }, { expression: '1d20', label: '   ' }]) {
+      rngQueue.push(8)
+      const res = await roll(p1Tok, body)
+      expect(res.statusCode).toBe(201)
+      const { roll: dto, event } = res.json()
+      expect(dto).not.toHaveProperty('label')
+      expect(event.payload).not.toHaveProperty('label')
+      expect(event.payload).not.toHaveProperty('dc')
+      expect(ctx.db.prepare('SELECT label FROM rolls WHERE id = ?').get(dto.id).label).toBeNull()
+    }
+  })
+
+  it('RL1: label sofre strip de CR/LF/TAB/NUL e trim; > 60 apos sanitizar -> 400; nao-string -> 400', async () => {
+    rngQueue.push(14)
+    const messy = await roll(p1Tok, { expression: '1d20', label: '\t Furti\r\nvidade\0  ' })
+    expect(messy.statusCode).toBe(201)
+    expect(messy.json().event.payload.label).toBe('Furtividade')
+    expect(messy.json().roll.label).toBe('Furtividade')
+
+    // 60 chars exatos = valido (limite inclusivo)
+    rngQueue.push(4)
+    const sixty = await roll(p1Tok, { expression: '1d20', label: 'a'.repeat(60) })
+    expect(sixty.statusCode).toBe(201)
+    expect(sixty.json().event.payload.label).toBe('a'.repeat(60))
+
+    // 61 chars -> 400 invalid_input (nao cria evento)
+    const before = ctx.db
+      .prepare("SELECT COUNT(*) AS n FROM events WHERE campaign_id = ? AND type = 'roll'")
+      .get(campaignId).n
+    const tooLong = await roll(p1Tok, { expression: '1d20', label: 'a'.repeat(61) })
+    expect(tooLong.statusCode).toBe(400)
+    expect(tooLong.json().error).toBe('invalid_input')
+
+    const notString = await roll(p1Tok, { expression: '1d20', label: 123 })
+    expect(notString.statusCode).toBe(400)
+    expect(notString.json().error).toBe('invalid_input')
+    const obj = await roll(p1Tok, { expression: '1d20', label: { text: 'x' } })
+    expect(obj.statusCode).toBe(400)
+
+    const after = ctx.db
+      .prepare("SELECT COUNT(*) AS n FROM events WHERE campaign_id = ? AND type = 'roll'")
+      .get(campaignId).n
+    expect(after).toBe(before)
+  })
+
+  it('RL1: retry idempotente devolve o label persistido (nao depende do corpo do retry)', async () => {
+    rngQueue.push(16)
+    const first = await roll(p1Tok, { expression: '1d20', label: 'Percepcao', requestId: 'rl1-idem-1' })
+    expect(first.statusCode).toBe(201)
+    const retry = await roll(p1Tok, { expression: '1d20', requestId: 'rl1-idem-1' })
+    expect(retry.statusCode).toBe(200)
+    expect(retry.json().roll.id).toBe(first.json().roll.id)
+    expect(retry.json().roll.label).toBe('Percepcao')
+    expect(retry.json().event.payload.label).toBe('Percepcao')
+  })
+
+  it('RL1: rolagem antiga (linha em rolls com label NULL, evento sem label) continua lendo sem label', async () => {
+    const now = new Date().toISOString()
+    const legacyEvent = ctx.db
+      .prepare(
+        `INSERT INTO events (campaign_id, type, visibility, actor_user_id, payload_json, created_at)
+         VALUES (?, 'roll', 'public', ?, ?, ?)`,
+      )
+      .run(campaignId, p1Id, JSON.stringify({ rollId: 'legado-1', expression: '1d20', result: { total: 3 }, visibility: 'public' }), now)
+    const legacyEventId = Number(legacyEvent.lastInsertRowid)
+    ctx.db
+      .prepare(
+        `INSERT INTO rolls (id, campaign_id, user_id, expression, result_json, visibility, request_id, event_id, created_at)
+         VALUES ('legado-1', ?, ?, '1d20', '{"total":3}', 'public', 'rl1-legado-1', ?, ?)`,
+      )
+      .run(campaignId, p1Id, legacyEventId, now)
+
+    // idempotencia: a linha legada e devolvida como 200, sem a chave label
+    const retry = await roll(p1Tok, { expression: '1d20', requestId: 'rl1-legado-1' })
+    expect(retry.statusCode).toBe(200)
+    expect(retry.json().roll.id).toBe('legado-1')
+    expect(retry.json().roll).not.toHaveProperty('label')
+    expect(retry.json().roll.result.total).toBe(3)
+    expect(retry.json().event.payload).not.toHaveProperty('label')
+
+    // feed continua lendo o evento legado sem label
+    const feed = await ctx.app.inject({
+      method: 'GET',
+      url: `/api/campaigns/${campaignId}/events?limit=200&tail=1`,
+      headers: authHeaders(p1Tok),
+    })
+    expect(feed.statusCode).toBe(200)
+    const found = feed.json().events.find((e) => e.id === legacyEventId)
+    expect(found.type).toBe('roll')
+    expect(found.payload).not.toHaveProperty('label')
   })
 })

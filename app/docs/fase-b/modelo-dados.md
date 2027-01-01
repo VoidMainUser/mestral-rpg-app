@@ -57,7 +57,7 @@ erDiagram
 | `characters` | `id TEXT PK`, `campaign_id … CASCADE`, `owner_user_id … CASCADE`, `name TEXT NOT NULL`, `portrait_upload_id TEXT REFERENCES uploads(id) ON DELETE SET NULL`, `created_at`, `updated_at` | índice `idx_characters_campaign`; `request_id` + único parcial (010); `sheet_json` (002) |
 | `uploads` | `id TEXT PK`, `campaign_id … CASCADE`, `character_id TEXT REFERENCES characters(id) ON DELETE SET NULL`, `filename TEXT NOT NULL`, `mime TEXT NOT NULL`, `size INTEGER NOT NULL`, `sha256 TEXT NOT NULL`, `storage_path TEXT NOT NULL`, `created_by … CASCADE`, `created_at TEXT NOT NULL` | índice `idx_uploads_character` |
 | `events` | `id INTEGER PRIMARY KEY AUTOINCREMENT`, `campaign_id … CASCADE`, `type TEXT NOT NULL CHECK(…)`, `visibility TEXT NOT NULL DEFAULT 'public' CHECK(…)`, `actor_user_id TEXT REFERENCES users(id)`, `payload_json TEXT NOT NULL`, `created_at TEXT NOT NULL` | ver estado final em §2.7/§4 |
-| `rolls` | `id TEXT PK`, `campaign_id … CASCADE`, `user_id … NOT NULL`, `expression TEXT NOT NULL`, `result_json TEXT NOT NULL`, `visibility TEXT NOT NULL CHECK (visibility IN ('public','gm'))`, `request_id TEXT`, `event_id INTEGER REFERENCES events(id) ON DELETE SET NULL`, `created_at TEXT NOT NULL` | único parcial `idx_rolls_request(campaign_id, user_id, request_id) WHERE request_id IS NOT NULL` |
+| `rolls` | `id TEXT PK`, `campaign_id … CASCADE`, `user_id … NOT NULL`, `expression TEXT NOT NULL`, `result_json TEXT NOT NULL`, `visibility TEXT NOT NULL CHECK (visibility IN ('public','gm'))`, `request_id TEXT`, `event_id INTEGER REFERENCES events(id) ON DELETE SET NULL`, `created_at TEXT NOT NULL` — **+ `label TEXT NULL`** (migração `015-roll-label.sql`, RL1) | único parcial `idx_rolls_request(campaign_id, user_id, request_id) WHERE request_id IS NOT NULL` |
 | `messages` (legado) | `id TEXT PK`, `campaign_id … CASCADE`, `user_id … NOT NULL`, `body TEXT NOT NULL`, `event_id INTEGER REFERENCES events(id) ON DELETE SET NULL`, `created_at TEXT NOT NULL` | índice `idx_messages_campaign`; `request_id` (010); **sem leitor/escritor ativo** |
 
 ### 2.2 `002-character-sheet.sql`
@@ -258,6 +258,8 @@ Notas de implementação:
 - [ ] `PRAGMA integrity_check` = `ok`; `schema_migrations` registra 013.
 
 > **Nota do card U4 (auth v2, 30/12/2026):** a **migração 014** (`014-auth-v2.sql`) é definida em **`auth-v2\modelo-auth.md` §3** — não neste doc. Ela reconstrói `users` (`password_hash` nullable, `email_verified_at`), cria `user_identities` e `auth_tokens`, reconstrói `events`/`rolls`/`messages`/`notes`/`campaign_sessions`/`combat_sessions` (FKs da exclusão de conta) e `invites` (convite por e-mail). `password_resets` (012) continua legada. Este documento descreve o estado **até a 013**; o estado após a 014 está em `auth-v2\modelo-auth.md` §2 e §5.
+
+> **Nota do card RL1 (rótulo da rolagem, 31/12/2026):** a **migração 015** (`app\server\migrations\015-roll-label.sql`) é só `ALTER TABLE rolls ADD COLUMN label TEXT NULL;` — aditiva, sem reconstrução nem backfill (rolagens antigas ficam `NULL`). O evento `roll` leva `label` no `payload_json` quando presente (como o `dc`). Contrato em `contrato-api.md` §2.8; evidência em `evidencia\pos-fase-b\rl1-roll-label.md`.
 
 ---
 
