@@ -1,0 +1,225 @@
+/* =====================================================================
+   PU2 · Notificações push — delta visual sobre «Vela e tinta»
+   (ds.css + app.css + auth.css, tokens de ux\05 — sem hex novo).
+
+   Componentes novos:
+     C71  .ms-switch .............. interruptor (trilho + polegar), 48×48 de alvo
+     C72  .push-tipo .............. linha de tipo de aviso (switch + rótulo + descrição)
+     C73  .push-banner ............ banner de permissão contextual (NP-02)
+     C74  .push-desbloq__painel ... painel «Como desbloquear» (aria-expanded)
+     C75  .push-faixa ............. faixa de reativação (NP-05) sobre .ms-banner
+     C76  .push-info .............. estado informativo discreto (E/F/G)
+     C77  .push-bloco ............. bloco «Notificações» em Sua conta (NP-01)
+     C78  .push-outros ............ linha «outros aparelhos» + [Desativar nos outros]
+   Ver 02-analysis\01-componentes-push.md (anatomia) e 03-tokens-push.md.
+   ===================================================================== */
+
+:root{
+  /* geometria do interruptor (C71) — 52×30 de trilho, polegar 22, alvo 48 */
+  --push-trilho-largura: 52px;
+  --push-trilho-altura: 30px;
+  --push-polegar-tam: 22px;
+  --push-alvo: 48px;
+  /* cores por estado — todas derivadas dos tokens de ux\05 (2 temas automáticos) */
+  --push-trilho-on: var(--cor-primaria);
+  --push-trilho-off: var(--cor-superficie-2);
+  --push-trilho-borda: var(--cor-linha-forte);
+  --push-polegar-on: var(--cor-texto-sobre-primaria);
+  --push-polegar-off: var(--cor-texto-2);
+  --push-polegar-desab: var(--cor-texto-desabilitado);
+}
+
+/* =====================================================================
+   C71 · INTERRUPTOR (role="switch") — trilho 52×30, polegar 22, alvo 48
+   O estado NUNCA depende só de cor: posição do polegar + aria-checked +
+   linha de estado em texto (role="status"). Contraste medido nos 2 temas
+   inclusive no estado desligado (borda 2 px --cor-linha-forte).
+   ===================================================================== */
+.ms-switch{
+  position: relative; display: inline-block; flex: none;
+  width: var(--push-trilho-largura); height: var(--push-trilho-altura);
+  border: 2px solid var(--push-trilho-borda); border-radius: var(--raio-pilula);
+  background: var(--push-trilho-off);
+  transition: background-color var(--dur-rapida) var(--ease-padrao), border-color var(--dur-rapida) var(--ease-padrao);
+}
+.ms-switch__polegar{
+  position: absolute; top: 50%; left: 2px;
+  width: var(--push-polegar-tam); height: var(--push-polegar-tam);
+  border-radius: var(--raio-pilula); background: var(--push-polegar-off);
+  transform: translateY(-50%);
+  transition: left var(--dur-rapida) var(--ease-padrao), background-color var(--dur-rapida) var(--ease-padrao);
+}
+[role="switch"][aria-checked="true"] .ms-switch{ background: var(--push-trilho-on); border-color: var(--push-trilho-on); }
+[role="switch"][aria-checked="true"] .ms-switch__polegar{ left: calc(100% - var(--push-polegar-tam) - 2px); background: var(--push-polegar-on); }
+/* desabilitado: trilho tracejado + polegar apagado; a posição (aria-checked) continua dizendo ligado/desligado */
+[role="switch"]:disabled .ms-switch, [role="switch"][aria-disabled="true"] .ms-switch{
+  border-style: dashed; border-color: var(--push-trilho-borda); background: var(--push-trilho-off);
+}
+[role="switch"]:disabled .ms-switch__polegar, [role="switch"][aria-disabled="true"] .ms-switch__polegar{ background: var(--push-polegar-desab); }
+
+/* linha clicável que contém o interruptor (C71/C72): alvo ≥ 48 de altura, linha inteira clicável */
+.push-switch, .push-tipo__btn{
+  display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3);
+  width: 100%; min-height: var(--push-alvo); margin: 0; padding: var(--esp-2);
+  border: 0; border-radius: var(--raio-md); background: transparent; color: var(--cor-texto);
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-forte); line-height: 1.35;
+  text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-rapida) var(--ease-padrao);
+}
+.push-switch__rotulo, .push-tipo__rotulo{ flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.push-switch:hover:not(:disabled), .push-tipo__btn:hover:not(:disabled),
+.push-switch.is-hover, .push-tipo__btn.is-hover{ background: var(--cor-superficie-2); }
+.push-switch:active:not(:disabled), .push-tipo__btn:active:not(:disabled),
+.push-switch.is-pressionado, .push-tipo__btn.is-pressionado{ background: var(--cor-superficie-3); }
+.push-switch:disabled, .push-tipo__btn:disabled,
+.push-switch[aria-disabled="true"], .push-tipo__btn[aria-disabled="true"]{ cursor: not-allowed; }
+.push-switch:disabled:hover, .push-tipo__btn:disabled:hover{ background: transparent; }
+.push-switch.is-foco, .push-tipo__btn.is-foco{ outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+/* no pressionado o fundo da linha sobe para --cor-superficie-3; a borda do trilho sobe junto
+   (--cor-texto-2) para manter o 3:1 do estado desligado (medido: 6,87 escuro / 7,60 claro) */
+.push-switch:active:not(:disabled) .ms-switch, .push-tipo__btn:active:not(:disabled) .ms-switch,
+.push-switch.is-pressionado .ms-switch, .push-tipo__btn.is-pressionado .ms-switch{ border-color: var(--cor-texto-2); }
+
+/* =====================================================================
+   C77 · BLOCO «NOTIFICAÇÕES» (NP-01) — composição sobre .conta-sec
+   Ordem: título → apoio → interruptor-mestre (A: botão / B–D: linha) →
+   linha de estado → «O que você recebe» (C72 ×3) → outros aparelhos (C78)
+   → nota de privacidade. 1 coluna em 360 e 1280.
+   ===================================================================== */
+.push-bloco{ gap: var(--esp-3); }
+.push-apoio{ margin: 0; }
+.push-mestre{ display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0; }
+.push-este{
+  margin: 0; padding-inline: var(--esp-2);
+  font-size: var(--t-sm); color: var(--cor-texto-2); line-height: 1.45; overflow-wrap: anywhere;
+}
+.push-alerta{ min-width: 0; }
+.push-alerta .push-este{ padding-inline: 0; }
+
+/* C72 · grupo «O que você recebe» */
+.push-tipos{ display: flex; flex-direction: column; gap: var(--esp-3); min-width: 0; }
+.push-tipos__titulo{ margin: 0; font-size: var(--t-md); font-weight: var(--peso-forte); line-height: 1.3; color: var(--cor-texto); }
+.push-tipos__legenda{ margin: 0; padding-inline: var(--esp-2); font-size: var(--t-sm); color: var(--cor-texto-2); line-height: 1.45; }
+.push-tipo{ display: flex; flex-direction: column; gap: var(--esp-1); min-width: 0; }
+.push-tipo__desc{
+  margin: 0; padding-inline: var(--esp-2);
+  font-size: var(--t-sm); color: var(--cor-texto-2); line-height: 1.45; overflow-wrap: anywhere;
+}
+.push-tipos__nota{ margin: 0; padding-inline: var(--esp-2); font-size: var(--t-sm); color: var(--cor-texto-3); line-height: 1.45; overflow-wrap: anywhere; }
+
+/* C78 · linha «outros aparelhos» + [Desativar nos outros aparelhos] */
+.push-outros{ display: flex; flex-direction: column; align-items: flex-start; gap: var(--esp-2); min-width: 0; }
+.push-outros__texto{ margin: 0; }
+.push-outros__btn{ width: 100%; white-space: normal; }
+
+/* nota de rodapé do bloco (privacidade) */
+.push-nota{ margin: 0; overflow-wrap: anywhere; }
+
+/* C77 · região ÚNICA de feedback transitório do bloco (REV24-08): role="status"
+   aria-live="polite" aria-atomic="true", sempre no DOM; em repouso fica vazia (altura 0).
+   A linha de estado persistente (.push-este) NÃO é live — é o alvo do aria-describedby. */
+.push-feedback{
+  margin: 0; min-width: 0; font-size: var(--t-sm); font-weight: var(--peso-medio);
+  color: var(--cor-texto); line-height: 1.45; overflow-wrap: anywhere;
+}
+.push-feedback:not(:empty){
+  padding: var(--esp-2) var(--esp-3);
+  border-left: 3px solid var(--cor-sucesso); border-radius: var(--raio-xs); background: var(--cor-sucesso-fundo);
+}
+
+/* estados H (carregando) e I (erro/offline) */
+.push-carregando{ margin: 0; padding-inline: var(--esp-2); }
+.push-esqueleto{ display: flex; flex-direction: column; gap: var(--esp-2); padding-inline: var(--esp-2); }
+
+/* =====================================================================
+   C74 · PAINEL «COMO DESBLOQUEAR» — expande no lugar (sem modal)
+   Botão [Como desbloquear] com aria-expanded + aria-controls; painel
+   hidden quando recolhido; tom informativo (--cor-aviso na barra).
+   ===================================================================== */
+.push-desbloq__painel{
+  display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0;
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--cor-linha); border-left: 4px solid var(--cor-aviso);
+  border-radius: var(--raio-md); background: var(--cor-superficie-2); color: var(--cor-texto);
+}
+.push-desbloq__painel[hidden]{ display: none; }
+.push-desbloq__painel .ap-p{ overflow-wrap: anywhere; }
+.push-desbloq__acoes{ display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.push-desbloq__btn svg{ width: 18px; height: 18px; }
+.push-desbloq__btn .push-seta{ display: inline-flex; flex: none; }
+/* glifo do botão «Como desbloquear»: seta para baixo que vira cima quando expandido (sem animação) */
+.push-desbloq__btn .push-seta{ transition: none; }
+.push-desbloq__btn[aria-expanded="true"] .push-seta{ transform: rotate(180deg); }
+
+/* =====================================================================
+   C73 · BANNER DE PERMISSÃO CONTEXTUAL (NP-02) — no fluxo, nunca modal
+   Título (pergunta) + 1 frase + [Ativar avisos] (48) + [Agora não] (44).
+   360: botões empilham, largura do conteúdo. ≥768: lado a lado, à direita.
+   Tom: superfície elevada + barra âmbar (--cor-primaria). Sem ícone de erro.
+   ===================================================================== */
+.push-banner{
+  display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0;
+  padding: var(--esp-4);
+  border: 1px solid var(--cor-linha); border-left: 4px solid var(--cor-primaria);
+  border-radius: var(--raio-lg); background: var(--cor-superficie-2); color: var(--cor-texto);
+}
+.push-banner__corpo{ display: flex; flex-direction: column; gap: var(--esp-1); min-width: 0; }
+.push-banner__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-lg); font-weight: var(--peso-maximo);
+  line-height: var(--lh-titulo); color: var(--cor-texto); overflow-wrap: anywhere;
+}
+.push-banner__texto{ margin: 0; font-size: var(--t-md); line-height: var(--lh-corpo); color: var(--cor-texto-2); overflow-wrap: anywhere; }
+.push-banner__acoes{ display: flex; flex-direction: column; gap: var(--esp-2); margin-top: var(--esp-1); }
+.push-banner__acoes .ms-btn{ width: 100%; white-space: normal; }
+/* estado bloqueado inline (o banner vira o aviso + [Como desbloquear] + [Entendi]) */
+.push-banner--bloqueado{ border-left-color: var(--cor-aviso); }
+.push-banner--bloqueado .push-banner__titulo{ font-family: var(--fonte-ui); font-size: var(--t-md); }
+.push-banner--bloqueado .push-desbloq__painel{ background: var(--cor-superficie-1); }
+/* erro de rede abaixo do banner */
+.push-banner-erro{ margin: 0; }
+
+/* =====================================================================
+   C75 · FAIXA DE REATIVAÇÃO (NP-05) — sobre .ms-banner (.app-banners)
+   role="status" (não interrompe); [Reativar] 44 + [×] 44×44.
+   ===================================================================== */
+.app-banner.push-faixa{ align-items: center; }
+.push-faixa .ms-banner__corpo{ flex: 1 1 180px; min-width: 0; font-size: var(--t-md); font-weight: var(--peso-medio); overflow-wrap: anywhere; }
+.push-faixa .ms-banner__acoes{ display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2); margin-left: auto; }
+.push-faixa__reativar{ white-space: nowrap; }
+/* variante bloqueada (REV24-10): [Como desbloquear] + painel ocupam a linha inteira embaixo do corpo */
+.push-faixa--bloqueada .push-desbloq__btn{ white-space: nowrap; }
+.push-faixa--bloqueada .push-desbloq__painel{ flex: 1 1 100%; background: var(--cor-superficie-1); }
+.push-faixa__fechar svg{ width: 20px; height: 20px; color: var(--cor-texto-2); }
+
+/* =====================================================================
+   C76 · ESTADO INFORMATIVO DISCRETO (E / F / G) — sem tom de erro
+   Superfície + barra neutra (--cor-linha-forte). Nenhum ícone vermelho.
+   ===================================================================== */
+.push-info{
+  display: flex; flex-direction: column; gap: var(--esp-1); margin: 0; min-width: 0;
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--cor-linha); border-left: 4px solid var(--cor-linha-forte);
+  border-radius: var(--raio-md); background: var(--cor-superficie-2);
+  color: var(--cor-texto-2); font-size: var(--t-md); line-height: var(--lh-corpo); overflow-wrap: anywhere;
+}
+.push-info__titulo{
+  margin: 0; font-family: var(--fonte-titulo); font-size: var(--t-md); font-weight: var(--peso-maximo);
+  line-height: var(--lh-titulo); color: var(--cor-texto); overflow-wrap: anywhere;
+}
+.push-info .ap-p{ color: var(--cor-texto-2); }
+
+/* =====================================================================
+   1280 (≥ 768 px): ações lado a lado; botões deixam de ser bloco
+   ===================================================================== */
+@media (min-width: 768px){
+  .push-outros__btn{ width: auto; }
+  .push-banner__acoes{ flex-direction: row; justify-content: flex-end; align-items: center; }
+  .push-banner__acoes .ms-btn{ width: auto; }
+}
+
+/* =====================================================================
+   prefers-reduced-motion: interruptor e abertura sem animação
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce){
+  .ms-switch, .ms-switch__polegar, .push-switch, .push-tipo__btn, .push-banner{ transition: none; }
+}

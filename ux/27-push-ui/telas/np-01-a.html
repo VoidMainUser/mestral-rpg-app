@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="">
+<title>Sua conta · Mestral RPG</title>
+<link rel="stylesheet" href="../css/push-ui.css">
+<script>
+(function(){try{
+  var q = new URLSearchParams(location.search).get('tema');
+  var t = q || localStorage.getItem('mestral.tema');
+  if (t === 'claro') document.documentElement.setAttribute('data-tema', 'claro');
+  if (q) localStorage.setItem('mestral.tema', t === 'claro' ? 'claro' : 'escuro');
+}catch(e){}})();
+</script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden">
+<symbol id="i-engrenagem" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M10.1 4.64 L10.41 1.97 A10.15 10.15 0 0 1 13.59 1.97 L13.9 4.64 A7.6 7.6 0 0 1 15.86 5.45 L17.97 3.79 A10.15 10.15 0 0 1 20.21 6.03 L18.55 8.14 A7.6 7.6 0 0 1 19.36 10.1 L22.03 10.41 A10.15 10.15 0 0 1 22.03 13.59 L19.36 13.9 A7.6 7.6 0 0 1 18.55 15.86 L20.21 17.97 A10.15 10.15 0 0 1 17.97 20.21 L15.86 18.55 A7.6 7.6 0 0 1 13.9 19.36 L13.59 22.03 A10.15 10.15 0 0 1 10.41 22.03 L10.1 19.36 A7.6 7.6 0 0 1 8.14 18.55 L6.03 20.21 A10.15 10.15 0 0 1 3.79 17.97 L5.45 15.86 A7.6 7.6 0 0 1 4.64 13.9 L1.97 13.59 A10.15 10.15 0 0 1 1.97 10.41 L4.64 10.1 A7.6 7.6 0 0 1 5.45 8.14 L3.79 6.03 A10.15 10.15 0 0 1 6.03 3.79 L8.14 5.45 A7.6 7.6 0 0 1 10.1 4.64 Z M9.15 12 a2.85 2.85 0 1 0 5.7 0 a2.85 2.85 0 1 0 -5.7 0 Z"/></symbol>
+<symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path stroke-width="2" d="M12 2.4v2.5M12 19.1v2.5M2.4 12h2.5M19.1 12h2.5M5.2 5.2l1.8 1.8M17 17l1.8 1.8M18.8 5.2L17 7M7 17l-1.8 1.8"/></symbol>
+<symbol id="i-lua" viewBox="0 0 24 24"><path d="M20.4 14.8A8.4 8.4 0 1 1 9.2 3.6 6.9 6.9 0 0 0 20.4 14.8Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-ajuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4" stroke-width="1.6"/><path d="M8.7 9.3a3.35 3.35 0 1 1 4.75 3c-.95.4-1.5 1.1-1.5 2.1v.45"/><circle cx="12" cy="17.35" r="1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-seta-esquerda" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-dado" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 2.8v4.4M20 7.4l-4 2.4M20 16.6l-4-2.2M12 21.2v-4.4M4 16.6l4-2.2M4 7.4l4 2.2"/></symbol>
+<symbol id="i-mesa" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+<symbol id="i-ficha" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+<symbol id="i-combate" viewBox="0 0 24 24"><path d="M5 19l9-9M14 5l5 5M11 7l6 6M5 5l4 4M4 20l4-4"/></symbol>
+<symbol id="i-caderno" viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 3v18M12 8h4M12 12h4"/></symbol>
+<symbol id="i-biblioteca" viewBox="0 0 24 24"><path d="M4 5h6v15H4zM10 4h6v16h-6z"/><path d="M16 6l4 1-3 14-4-1z"/></symbol>
+<symbol id="i-grupo" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.1a3.2 3.2 0 0 1 0 5.8M17.5 14.4c2 .8 3.5 2.8 3.5 5.6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+<symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+<symbol id="i-seta-baixo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-seta-direita" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.6 7.2l8.4 6 8.4-6"/></symbol>
+<symbol id="i-sair" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10"/></symbol>
+</svg>
+
+<div class="ms-auth" data-tela="NP-01"><a class="ms-skip-link" href="#conteudo">Pular para o conteúdo</a><header class="ms-auth-topo"><a class="ms-auth-topo__marca" href="/" aria-label="Mestral — início"><svg class="ms-auth-topo__simbolo" width="24" height="24" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg><span class="ms-auth-topo__nome">Mestral</span></a><button type="button" class="ms-topo-btn ms-topo-btn--tema pub-tema" data-btn-tema aria-label="Mudar para o tema claro" title="Tema escuro — toque para claro"><svg class="ms-icone" width="24" height="24" aria-hidden="true" focusable="false"><use href="#i-lua"/></svg></button></header><main class="ms-auth__principal" id="conteudo" tabindex="-1"><div class="ms-auth__cartao ms-auth__cartao--largo"><span class="ms-auth__marca" aria-hidden="true"><svg class="ms-auth__marca-simbolo" width="32" height="32" viewBox="0 0 24 24" focusable="false"><use href="#i-dado"/></svg><span class="ms-auth__marca-nome">Mestral</span></span><a class="voltar-link" href="/campanhas"><svg class="ms-icone" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-seta-esquerda"/></svg>Minhas campanhas</a><div class="ms-auth__cabeca"><p class="ms-auth__kicker">Sua conta</p><h1 class="ms-auth__titulo" tabindex="-1">Sua conta</h1></div><div class="conta-id"><span class="ms-avatar ms-participante--5 ms-avatar--56" aria-hidden="true">L</span><b class="conta-id__nome">Léo Andrade</b></div><section class="conta-sec"><h2 class="conta-sec__titulo">Seu e-mail</h2><p class="conta-sec__valor" data-readonly="true">leo.andrade@exemplo.com.br</p><p class="ap-note">Ainda não dá para trocar o e-mail aqui.</p></section><section class="conta-sec"><h2 class="conta-sec__titulo">Como você entra</h2><p class="ap-p">Você entra com e-mail e senha e com o Google.</p></section><section class="conta-sec"><h2 class="conta-sec__titulo">Senha</h2><p class="ap-p">Para trocar a sua senha, confirme a atual e escolha a nova.</p><div class="conta-acoes"><a class="ms-btn ms-btn--secundario ms-btn--48" href="/trocar-senha">Trocar senha</a></div></section><section class="conta-sec push-bloco" id="conta-notificacoes" aria-labelledby="conta-notif-t" data-variante="A"><h2 class="conta-sec__titulo" id="conta-notif-t">Notificações</h2><p class="ap-p push-apoio">Avisamos neste aparelho quando for sua vez no combate, quando o mestre marcar sessão e quando alguém aceitar o seu convite.</p><div class="push-mestre"><button type="button" class="push-switch" id="conta-notif-mestre" aria-describedby="conta-notif-estado" role="switch" aria-checked="false"><span class="push-switch__rotulo">Receber notificações neste aparelho</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button><p class="push-este" id="conta-notif-estado">Avisos desligados neste aparelho.</p></div><div class="push-tipos" role="group" aria-labelledby="conta-notif-tipos" aria-describedby="conta-notif-legenda"><h3 class="push-tipos__titulo" id="conta-notif-tipos">O que você recebe</h3><p class="push-tipos__legenda" id="conta-notif-legenda">Vale para todos os aparelhos.</p><div class="push-tipo"><button type="button" class="push-tipo__btn" role="switch" aria-checked="true" aria-describedby="conta-notif-vez-d" disabled><span class="push-tipo__rotulo">«É sua vez» no combate</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button><p class="push-tipo__desc" id="conta-notif-vez-d">Quando o turno chegar ao seu personagem, se você não estiver com a mesa aberta.</p></div><div class="push-tipo"><button type="button" class="push-tipo__btn" role="switch" aria-checked="true" aria-describedby="conta-notif-sessao-d" disabled><span class="push-tipo__rotulo">Sessão marcada pelo mestre</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button><p class="push-tipo__desc" id="conta-notif-sessao-d">Quando o mestre marcar ou mudar uma sessão da mesa.</p></div><div class="push-tipo"><button type="button" class="push-tipo__btn" role="switch" aria-checked="true" aria-describedby="conta-notif-convite-d" disabled><span class="push-tipo__rotulo">Convite aceito</span><span class="ms-switch" aria-hidden="true"><span class="ms-switch__polegar"></span></span></button><p class="push-tipo__desc" id="conta-notif-convite-d">Quando alguém que você convidou entrar na mesa.</p></div><p class="push-tipos__nota">Ative as notificações em um aparelho para escolher.</p></div><p class="push-feedback" id="conta-notif-feedback" role="status" aria-live="polite" aria-atomic="true"></p><p class="ap-note push-nota">Os avisos usam o serviço de notificações do seu navegador. Você pode desligar a qualquer momento — sem afetar a sua conta nem a mesa. Detalhes na <a href="/privacidade">Política de Privacidade</a></p></section><section class="conta-sec"><h2 class="conta-sec__titulo">Sair</h2><p class="ap-p">Você sai neste aparelho. O que estava guardado para ler offline é apagado.</p><div class="conta-acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48"><svg class="ms-icone" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-sair"/></svg>Sair</button></div></section><section class="conta-perigo" aria-labelledby="conta-perigo-t"><h2 class="conta-perigo__titulo" id="conta-perigo-t"><svg class="ms-icone" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-alerta"/></svg>Excluir minha conta</h2><p class="ap-p">Apaga sua conta, seus personagens e o que você escreveu nas mesas. <b>Não tem volta.</b></p><p class="ap-note">Antes de confirmar, mostramos exatamente o que é apagado e o que fica.</p></section><p class="ap-note conta-rodape">Privacidade: <a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Serviço</a></p></div></main></div>
+<p class="sr" id="tema-anuncio" role="status" aria-live="polite"></p>
+<script>
+(function(){
+  var btn = document.querySelector('[data-btn-tema]');
+  var anuncio = document.getElementById('tema-anuncio');
+  function claro(){ return document.documentElement.getAttribute('data-tema') === 'claro'; }
+  function pintar(anunciar){
+    if (btn){
+      btn.innerHTML = '<svg class="ms-icone" width="24" height="24" aria-hidden="true" focusable="false"><use href="#' + (claro() ? 'i-sol' : 'i-lua') + '"/></svg>';
+      btn.setAttribute('aria-label', claro() ? 'Mudar para o tema escuro' : 'Mudar para o tema claro');
+      btn.setAttribute('title', claro() ? 'Tema claro — toque para escuro' : 'Tema escuro — toque para claro');
+    }
+    if (anunciar && anuncio) anuncio.textContent = claro() ? 'Tema claro ativado — vale só neste aparelho.' : 'Tema escuro ativado (padrão) — vale só neste aparelho.';
+  }
+  function trocar(novo){
+    if (novo === 'claro') document.documentElement.setAttribute('data-tema', 'claro');
+    else document.documentElement.removeAttribute('data-tema');
+    try { localStorage.setItem('mestral.tema', novo); } catch (e) {}
+  }
+  if (btn) btn.addEventListener('click', function(){ trocar(claro() ? 'escuro' : 'claro'); pintar(true); });
+  pintar(false);
+
+  /* C74 · [Como desbloquear] alterna aria-expanded + painel (sem modal; Esc recolhe) */
+  function alternar(b, abrir){
+    var p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p) return;
+    b.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    p.hidden = !abrir;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-desbloq]'), function(b){
+    b.addEventListener('click', function(){ alternar(b, b.getAttribute('aria-expanded') !== 'true'); });
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape') return;
+    var b = document.querySelector('[data-desbloq][aria-expanded="true"]');
+    if (!b) return;
+    alternar(b, false); b.focus();
+  });
+
+  var h1 = document.querySelector('h1');
+  if (h1 && location.hash !== '#conteudo') { try { h1.focus({ preventScroll: true }); } catch (e) {} }
+})();
+</script>
+</body>
+</html>
