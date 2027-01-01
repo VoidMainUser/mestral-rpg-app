@@ -11,6 +11,8 @@
 | `TX-01` | `h2` do bloco | «Onde você está conectado» |
 | `TX-02` | frases de apoio (1–2 linhas, `ap-p`) | «Estes são os aparelhos que entram na sua conta agora. Se você não reconhece um deles, saia dele e troque a sua senha.» |
 | `TX-03` | nota do rodapé do bloco (`ap-note`) | «O aparelho onde você está agora só sai pelo botão **Sair**, logo abaixo.» |
+| `TX-03b` | frase do vazio C (`ap-p`) | «Você só está conectado neste aparelho.» |
+| `TX-03c` | nota do bloco (`ap-note`, junto de `TX-03`) | «O último uso é atualizado a cada 5 minutos.» |
 
 > **Por que `TX-02` inclui «troque a sua senha»:** é conselho de segurança padrão quando há aparelho estranho — e o app já tem «Trocar senha» no bloco de cima. Não é botão dentro do bloco (a ação fica onde já mora).
 
@@ -32,6 +34,7 @@ Ordem na linha (visual de cima para baixo em 360; em 1280 rótulo + metadados à
 - `ultimoUsoEm` (do mais recente ao mais antigo): «agora mesmo» (< 60 s) → «há {N} min» (< 60 min) → «há 1 h» / «há {N} h» (< 24 h) → «ontem, {HH:MM}» (dia anterior no fuso local) → «{dd/mm/aaaa}, {HH:MM}» (qualquer outro). O `<title>` do `<time>` traz `{dd/mm/aaaa} às {HH:MM}`. Diferença negativa (relógio adiantado) → «agora mesmo». Sem ponto final.
 - `criadaEm`: «hoje» (mesmo dia local) · «ontem» · «{dd/mm/aaaa}» (o ano é sempre exibido — a sessão dura 30 dias e pode cruzar a virada). Forma nas linhas: «Entrou em 29/12/2026» · «Entrou hoje».
 - Sempre `<time dateTime="{ISO da API}">`. Fuso do aparelho, nunca UTC na tela.
+- **Histerese de 5 min (REV26-03):** `ultimoUsoEm` = `sessions.last_seen_at`, que só é gravado quando ≥ 5 min desde o último toque (`auth.js:165,183-185`; `ADR-0011:19`). O «Último uso» é portanto **aproximado** (pode estar até ~5 min defasado; o próprio aparelho atual pode mostrar «há 4 min» em vez de «agora mesmo»). O bloco mostra sempre a nota `TX-03c` — «O último uso é atualizado a cada 5 minutos.» (`ap-note`, junto de `TX-03`) — e os buckets acima não mudam. **Não** atualizar `last_seen_at` no `GET`.
 
 ## 3 · Botão de ação em massa (só com ≥ 1 outro aparelho)
 
@@ -39,7 +42,7 @@ Ordem na linha (visual de cima para baixo em 360; em 1280 rótulo + metadados à
 |---|---|
 | Normal, 1 outro | «Sair dos outros aparelhos» |
 | Normal, 2+ outros | «Sair dos outros aparelhos ({N})» — ex.: «Sair dos outros aparelhos (2)» |
-| Ocupado | «Saindo…» (`disabled`, `aria-busy="true"`) |
+| Ocupado | «Saindo…» (`aria-disabled="true"` + guarda no clique, `aria-busy="true"`; focável, o foco permanece nele) |
 | Com contagem de 429 | «Sair dos outros aparelhos» + texto de espera (§6) |
 
 `aria-label` quando houver contagem: o próprio texto já a contém (não duplicar).
@@ -50,12 +53,12 @@ Ordem na linha (visual de cima para baixo em 360; em 1280 rótulo + metadados à
 |---|---|
 | **A · carregando** | `role="status" aria-busy="true" aria-label="Carregando onde você está conectado"` + texto visível «Carregando onde você está conectado…» (o esqueleto tem 2 linhas) |
 | **B · lista** | «Este aparelho» · linhas · botão `TX-05`/`TX-06` · `TX-03` |
-| **C · só este** | Linha da atual + «Você só está conectado neste aparelho.» (substitui o botão em massa; `TX-03` continua) |
+| **C · só este** | Linha da atual + `TX-03b` «Você só está conectado neste aparelho.» (substitui o botão em massa; `TX-03` e `TX-03c` continuam) |
 | **D · erro de carga (offline)** | Título: «Sem conexão» · Texto: «Ver os aparelhos conectados precisa de conexão. Nada mudou.» · Botão: «Tentar de novo» |
 | **D · erro de carga (5xx)** | Título: «Não consegui ver seus aparelhos» · Texto: «Nada mudou. Tente de novo em instantes.» · Botão: «Tentar de novo» |
-| **E · revogando (linha)** | botão da linha: «Saindo…» (`aria-busy="true"`); demais ações do bloco ficam habilitadas? **Não** — durante a chamada, desabilitar só o botão daquela linha; o botão em massa fica habilitado (ações independentes) |
-| **E · revogando (em massa)** | botão do grupo SS-02: «Saindo…»; [Cancelar] desabilitado |
-| **F · 429** | «Muitas tentativas. Aguarde {N} s e tente de novo.» (N = `Retry-After`; singular: «Aguarde 1 s») |
+| **E · revogando (linha)** | botão da linha: «Saindo…» (`aria-busy="true"`, `aria-disabled="true"` + guarda no clique — **não** `disabled` nativo, para o foco permanecer no botão); demais ações do bloco **ficam habilitadas** — durante a chamada, só o botão daquela linha fica ocupado; o botão em massa segue habilitado (ações independentes) |
+| **E · revogando (em massa)** | botão do grupo SS-02: «Saindo…» (`aria-disabled="true"` + guarda no clique, `aria-busy="true"`); [Cancelar] também com `aria-disabled="true"` + guarda no clique (os dois seguem focáveis; o foco permanece no botão acionado) |
+| **F · 429** | «Muitas tentativas. Aguarde {N} s e tente de novo.» (N = `Retry-After`; singular: «Aguarde 1 s») — anunciado **uma vez** na região viva com o N inicial; a contagem visível desce 1×/s num elemento **não-live** (`aria-hidden="true"` no número que muda; ver §6) |
 | **H · já não estava** | «Esse aparelho já não estava conectado. A lista foi atualizada.» |
 
 ## 5 · Confirmação inline SS-02 — «Sair dos outros aparelhos»
@@ -86,8 +89,10 @@ Ordem na linha (visual de cima para baixo em 360; em 1280 rótulo + metadados à
 | `DELETE` 5xx | `role="alert"` | «Não consegui desconectar o aparelho» | «Nada mudou. Tente de novo.» | «Tentar de novo» |
 | `POST revoke-others` 5xx | `role="alert"` | «Não consegui desconectar os aparelhos» | «Nada mudou — eles continuam conectados. Tente de novo.» | «Tentar de novo» |
 | `409 current_session` | `role="alert"` | «Esse é o aparelho onde você está» | «Para sair aqui, use Sair.» | (nenhuma; refaz o `GET`) |
-| `429` | `role="status"` | — | «Muitas tentativas. Aguarde {N} s e tente de novo.» | ação reabilita ao fim da contagem |
+| `429` | `role="status"` — **1×** (N inicial) | — | «Muitas tentativas. Aguarde {N} s e tente de novo.» | ação (`aria-disabled="true"` + guarda) reabilita ao fim da contagem; a contagem visível fica **fora** da região viva |
 | `401` | — | — | (fluxo global de M1 — `ADR-0022` §6; nenhuma copy nova) | — |
+
+> **429 sem reanúncio:** o texto completo vai **uma vez** para a região viva (`role="status"`) com o número inicial do `Retry-After`; a contagem que desce 1×/s aparece ao lado da ação num elemento **não-live** (`aria-live="off"` ou número com `aria-hidden="true"` e o texto fixo «Aguarde … s» ao lado) — o leitor de tela ouve uma vez, não a cada segundo.
 
 ## 7 · Anúncios `aria-live` (região `role="status"` da seção, uma só por bloco)
 
@@ -98,7 +103,8 @@ Ordem na linha (visual de cima para baixo em 360; em 1280 rótulo + metadados à
 | Saiu dos outros, N = 1 | «Você saiu do outro aparelho. Esse aparelho vai precisar entrar de novo.» |
 | Saiu dos outros, N ≥ 2 | «Você saiu dos {N} outros aparelhos. Eles vão precisar entrar de novo.» |
 | N = 0 | «Não havia outros aparelhos conectados.» |
-| 429 | «Muitas tentativas. Aguarde {N} s e tente de novo.» |
+| 429 (**uma vez**, com o N inicial) | «Muitas tentativas. Aguarde {N} s e tente de novo.» |
+| Atualização da contagem do 429 | **não** entra na região viva (elemento não-live, `aria-hidden="true"` no número que muda) |
 | Lista recarregada após voltar o foco (se mudou) | «A lista foi atualizada: {N} aparelho(s) conectado(s).» (só se `total` mudou desde a última leitura) |
 
 - A região viva fica no DOM desde a variante A; é **limpa** ao começar nova ação e preenchida no fim; nunca contém a lista.
@@ -115,7 +121,8 @@ Ordem na linha (visual de cima para baixo em 360; em 1280 rótulo + metadados à
 | Botão em massa | texto visível; `aria-describedby` apontando para a região viva quando houver contagem? **Não** — para não ler em dobro; apenas o texto |
 | Esqueleto | `role="status" aria-busy="true" aria-label="Carregando onde você está conectado"` |
 | Grupo SS-02 | `role="group" aria-label="Confirmar saída dos outros aparelhos"` e `aria-describedby` para o corpo |
-| Alertas | `AlertaAuth` (`role="alert"`) sem `autoFocus` (o foco vai para o botão «Tentar de novo» quando o alerta é erro de carga; ver `04` §3) |
+| Alertas | `AlertaAuth` (`role="alert"`) com **`foco={false}`** (padrão das chamadas de `/conta` — `Conta.jsx:115,422`; `AlertaAuth` tem `foco=true` por padrão e não tem `autoFocus`); o foco vai para o botão «Tentar de novo» quando o alerta é erro de carga/revogação (ver `04` §4) |
+| Botão ocupado | `aria-disabled="true"` + `aria-busy="true"` + guarda no `onClick` — **não** `disabled` nativo (com `disabled` o foco cai no `body`); o botão continua no Tab |
 | Região viva | `<div class="ms-sr" role="status" aria-live="polite" aria-atomic="true"></div>` (vazia na carga) |
 
 ## 9 · O que **não** deve ser dito (anti-copy)

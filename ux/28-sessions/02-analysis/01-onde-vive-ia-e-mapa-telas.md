@@ -42,10 +42,10 @@ O servidor deriva o rótulo do `user-agent` da sessão **uma vez** (no momento d
 
 | Campo | Valores possíveis | Como decide (UA, case-insensitive) | Fallback |
 |---|---|---|---|
-| `aparelho` | `'computador'` \| `'celular'` \| `'tablet'` \| `'desconhecido'` | `iPad` ou `Tablet` → tablet; `Mobi`/`iPhone`/`Android` (sem Tablet)→ celular; `Windows`/`Macintosh`/`X11`/`Linux` → computador | `desconhecido` |
+| `aparelho` | `'computador'` \| `'celular'` \| `'tablet'` \| `'desconhecido'` | `iPad` ou `Tablet` → tablet; `iPhone`/`iPod` **ou** `Android` **com** `Mobile`/`Mobi` → celular; `Android` sem `Mobile`/`Mobi` → tablet; `Windows`/`Macintosh`/`X11`/`Linux` → computador. **Nota:** iPad com UA de desktop (`Macintosh`) cai em computador/macOS | `desconhecido` |
 | `navegador` | `'Chrome'` \| `'Edge'` \| `'Firefox'` \| `'Safari'` \| `'Samsung Internet'` \| `'Opera'` \| `'Outro'` | Ordem: Edge (`Edg/`) → Opera (`OPR/`) → Samsung (`SamsungBrowser`) → Firefox (`Firefox/`/`FxiOS`) → Chrome (`Chrome/`/`CriOS`, sem Edge/Opera/Samsung) → Safari (`Safari/` com `Version/` e sem `Chrome`) | `Outro` |
-| `sistema` | `'Android'` \| `'iOS'` \| `'iPadOS'` \| `'Windows'` \| `'macOS'` \| `'Linux'` \| `'Outro'` | Android primeiro; iPhone → iOS; iPad → iPadOS; Windows; Macintosh → macOS; Linux | `Outro` |
-| `rotulo` | string pronta | `navegador + (sistema ? ' · ' + sistema : '')` quando houver navegador; senão «Aparelho desconhecido» | «Aparelho desconhecido» |
+| `sistema` | `'Android'` \| `'iOS'` \| `'iPadOS'` \| `'Windows'` \| `'macOS'` \| `'Linux'` | Android primeiro; iPhone/iPod → iOS; iPad → iPadOS; Windows; Macintosh → macOS; Linux | `null` (desconhecido **não** vira «Outro») |
+| `rotulo` | string pronta | `navegador + (sistema ? ' · ' + sistema : '')` quando houver navegador; senão «Aparelho desconhecido». Sistema `null` → só «{navegador}» (nunca «Chrome · Outro») | «Aparelho desconhecido» |
 
 - **Navegador não é confidencial**: o rótulo é apresentado como «Chrome · Android», nunca o UA completo. O UA bruto **não sai da API**.
 - **Sessões antigas (UA nulo)** → `aparelho:'desconhecido'`, `navegador:null`, `sistema:null`, `rotulo:'Aparelho desconhecido'`; linha mostra «Aparelho desconhecido · não sabemos qual» e **continua revogável**.
@@ -57,7 +57,7 @@ O servidor deriva o rótulo do `user-agent` da sessão **uma vez** (no momento d
 |---|---|---|---|---|
 | `GET /api/auth/sessions` | `requireAuth` | — | `200 { sessions:[{ id, atual, aparelho, navegador, sistema, rotulo, criadaEm, ultimoUsoEm }], total }` | `401 unauthorized`, `5xx` |
 | `DELETE /api/auth/sessions/:id` | `requireAuth` + `Origin` | — | `204` (idempotente: já revogada/expirada → `204`) | `400 invalid_input` · `401` · `404 not_found` (id inexistente **ou de outro usuário**) · `409 current_session` · `429` |
-| `POST /api/auth/sessions/revoke-others` | `requireAuth` + `Origin` | `{}` (vazio, estrito) | `200 { revogadas: N }` | `401` · `429` · `5xx` |
+| `POST /api/auth/sessions/revoke-others` | `requireAuth` + `Origin` | `{}` (vazio, estrito) | `200 { revogadas: N }` | `400 invalid_input` · `401` · `429` · `5xx` |
 
 - `GET` lista **só** as sessões do usuário da sessão atual: `revoked_at IS NULL AND expires_at > now`, `ORDER BY (id = atual) DESC, last_seen_at DESC`.
 - `id` é o `sessions.id` (uuid) — opaco; **nunca** `token_hash`.

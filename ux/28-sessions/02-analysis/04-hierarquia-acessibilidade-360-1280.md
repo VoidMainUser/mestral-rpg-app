@@ -37,7 +37,7 @@
 │                                      │
 │ Chrome · Android     [Este aparelho] │  linha atual (selo à direita ou abaixo)
 │ Último uso agora mesmo · Entrou hoje │  13/18 ap-note
-│ Para sair aqui, use Sair abaixo.     │  TX-03/linha
+│ Para sair aqui, use Sair logo abaixo.│  TX-03/linha
 │ ──────────────────────────────────── │  divisória 1 px
 │ Chrome · Windows                     │  linha de outro aparelho
 │ Último uso há 12 min ·               │
@@ -93,7 +93,7 @@
 │                          │                                      ││
 │                          │ Chrome · Android  [Este aparelho]     ││
 │                          │ Último uso agora mesmo · Entrou hoje  ││
-│                          │ Para sair aqui, use Sair abaixo.      ││
+│                          │ Para sair aqui, use Sair logo abaixo. ││
 │                          │ ─────────────────────────────────────││
 │                          │ Chrome · Windows    [ Sair deste aparelho ] ││
 │                          │ Último uso há 12 min · Entrou em 29/12││
@@ -119,18 +119,19 @@
 | Abrir `/conta` | `h1` «Sua conta» (`tabIndex=-1`) | inalterado (MC-06) |
 | Tab até o bloco | primeiro botão **[Sair deste aparelho]** da 1ª linha que **não** é a atual → … → demais linhas → **[Sair dos outros aparelhos]** | a ordem de DOM = ordem visual: linhas primeiro, ação em massa depois. A linha atual não gera parada de Tab (não tem controle); o selo é texto. |
 | Um botão por linha | `Enter`/`Espaço` disparam | botão nativo (não `div` clicável) |
-| Clique em **[Sair deste aparelho]** (F-03) | — | durante: foco **permanece** no botão («Saindo…», `disabled`); ao remover a linha: foco vai para o botão da **próxima** linha de outro aparelho; se não houver mais: para o `h2` do bloco (`tabIndex=-1`); **nunca** `document.body` |
+| Clique em **[Sair deste aparelho]** (F-03) | — | durante: botão vira «Saindo…» com `aria-disabled="true"` + guarda no clique (**não** `disabled` nativo) e `aria-busy="true"`; o foco **permanece** nele (o botão segue no Tab); ao remover a linha: foco vai para o botão da **próxima** linha de outro aparelho; se não houver mais: para o `h2` do bloco (`tabIndex=-1`); **nunca** `document.body` |
 | Abrir SS-02 | **[Cancelar]** (`autoFocus`) | como `Conta.jsx:124` |
 | `Esc` em SS-02 | **[Sair dos outros aparelhos]** (gatilho) | fecha o grupo, nada é enviado |
 | Confirmar SS-02 (sucesso) | `h2` do bloco | o gatilho e o grupo somem (lista vira C) |
 | Erro inline (F-06) | **[Tentar de novo]** do alerta | o alerta tem `role="alert"` e recebe foco pelo botão; o texto é lido antes |
 | Erro de carga (F-08) | **[Tentar de novo]** | idem |
-| 429 (F-07) | permanece no botão (que fica `disabled` até zerar) | ao reabilitar, foco continua nele |
+| 429 (F-07) | permanece no botão (que fica `aria-disabled="true"` + guarda no clique até zerar — **não** `disabled`) | ao reabilitar, foco continua nele; o anúncio na região viva é 1× (N inicial) e a contagem visível fica fora dela |
 | Voltar o foco à janela (F-10) | não rouba foco | `visibilitychange` só refaz `GET /api/auth/me`/`GET sessions` em silêncio; se 401, fluxo global navega |
 
 - **Anel de foco:** 2 px visível nos 2 temas (do DS); `:focus-visible` em todo botão e no `h2` quando focado por script (`outline` perceptível mesmo no `h2`).
 - **Sem hover-only:** todo botão e todo texto de estado aparecem sem hover; nenhuma informação escondida em `title`/tooltip (o `title` de `<time>` é redundante, não essencial).
 - **Alvos ≥ 44:** botões de linha e em massa ≥ 48 de altura (`.ms-btn--48`); `[Cancelar]`/confirmar do grupo ≥ 48; espaçamento vertical entre alvo da linha e divisória ≥ 8; nenhum alvo é a linha inteira.
+- **Botão ocupado (decisão REV26-02):** `aria-disabled="true"` + guarda no `onClick`, **nunca** `disabled` nativo — a sonda em Chromium mostrou que `disabled` joga `document.activeElement` para `BODY` (~300 ms); com `aria-disabled` o botão fica no Tab, o foco **permanece** nele e o leitor ouve o estado. Vale para o botão da linha, o botão em massa, [Cancelar] de SS-02 e a ação em espera de 429.
 
 ## 5 · `aria` e regiões
 
@@ -146,7 +147,7 @@
 ## 6 · Dois temas («Vela e tinta») — o que medir (não escolher cor aqui)
 
 - Tokens dos 2 temas (`escuro` padrão, `claro` opcional, troca sem flash; `ux\05`/ADR-0009). **Nenhum hex novo.**
-- Contraste a provar (SES2/SES5, MED-CONTRASTE): texto de linha e `ap-note` ≥ 4,5:1; selo «Este aparelho» ≥ 4,5:1 no texto e ≥ 3:1 na borda/fundo contra a linha; botões secundários (texto e borda) ≥ 4,5:1 / 3:1; anel de foco ≥ 3:1 contra o fundo adjacente; estado `disabled` («Saindo…») legível (≥ 3:1) e distinguível de habilitado sem depender só de cor (texto muda para «Saindo…» + `aria-busy`).
+- Contraste a provar (SES2/SES5, MED-CONTRASTE): texto de linha e `ap-note` ≥ 4,5:1; selo «Este aparelho» ≥ 4,5:1 no texto e ≥ 3:1 na borda/fundo contra a linha; botões secundários (texto e borda) ≥ 4,5:1 / 3:1; anel de foco ≥ 3:1 contra o fundo adjacente; estado ocupado (`aria-disabled="true"` + texto «Saindo…»; mesma aparência visual de desabilitado) legível (≥ 3:1) e distinguível de habilitado sem depender só de cor (texto muda para «Saindo…» + `aria-busy`).
 - A linha atual **não** pode ser marcada só por cor de fundo: o selo textual «Este aparelho» é a marca (a cor é reforço opcional do SES2).
 - A divisória entre linhas tem contraste ≥ 3:1 contra o fundo ou é redundante com o espaçamento (não é o único separador).
 
@@ -155,7 +156,7 @@
 - **Sem animação por padrão** na remoção da linha: a linha some no mesmo frame em que a lista nova é pintada (sem colapso/altura animada). No máximo um `fade` de 100–120 ms no novo botão em massa; com `prefers-reduced-motion: reduce`, **zero** transição (nem fade, nem `transition` de altura).
 - Nada de *spinner*: carregando = esqueleto; ação em massa = texto «Saindo…» + `aria-busy` (sem giro obrigatório).
 - Sem *scroll animado*, sem *toast* que desliza (os anúncios são na região viva e o resultado fica inline).
-- A contagem regressiva do 429 atualiza o texto 1×/s sem animação.
+- A contagem regressiva do 429 atualiza 1×/s sem animação **num elemento não-live** (`aria-live="off"` / número com `aria-hidden="true"`); a região viva recebe a frase completa **uma vez** com o N inicial (`03` §6).
 
 ## 8 · Casos de borda visuais (resolver no desenho)
 
