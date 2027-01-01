@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Icon, Link, Selo, Spinner, corDe } from './ui.jsx'
-import { navegar } from '../router.js'
+import { navegar, rotaAtualPath } from '../router.js'
 import { useCampanha } from '../context/CampaignContext.jsx'
 import { apontamentoDispensado, dispensarApontamento, APONTAMENTOS } from '../help.js'
 import { lerEstadoPWA, assinarPWA, aplicarAtualizacao } from '../pwa.js'
-import { temaAtual, definirTema } from '../theme.js'
+import { temaAtual, definirTema, assinarTema } from '../theme.js'
 
 export function usePWA() {
   const [st, setSt] = useState(lerEstadoPWA())
@@ -12,20 +12,52 @@ export function usePWA() {
   return st
 }
 
-/* BETA-J5-04: a Aparência (Escuro | Claro) vale também sem sessão — botão no cabeçalho público. */
-export function BotaoTema() {
+/* IB4/TO-14: o tema é lido da assinatura única de theme.js — botão do topo e
+   segmented da Ajuda refletem a mesma troca no mesmo instante. */
+export function useTema() {
   const [tema, setTema] = useState(() => temaAtual())
+  useEffect(() => assinarTema(setTema), [])
+  return tema
+}
+
+/* TO-15: região viva única por shell com o botão — anuncia uma vez por troca,
+   nada no carregamento. */
+export function AnuncioTema() {
+  const [msg, setMsg] = useState('')
+  const anterior = useRef(null)
+  useEffect(() => assinarTema((t) => {
+    if (anterior.current === null) { anterior.current = t; return }
+    if (anterior.current === t) return
+    anterior.current = t
+    const texto = t === 'claro'
+      ? 'Tema claro ativado — vale só neste aparelho.'
+      : 'Tema escuro ativado (padrão) — vale só neste aparelho.'
+    // limpa e reescreve o mesmo nó para a mesma frase ser anunciada de novo
+    setMsg('')
+    setTimeout(() => setMsg(texto), 20)
+  }), [])
+  return <span className="ms-sr" aria-live="polite" aria-atomic="true" data-anuncio-tema>{msg}</span>
+}
+
+/* C66 (ux\25): botão de topo só-ícone — 44×44, glifo 24, ícone = tema atual,
+   nome = ação, sem aria-pressed; o mesmo componente em todos os shells. */
+export function BotaoTema() {
+  const tema = useTema()
   const claro = tema === 'claro'
   return (
-    <button
-      type="button"
-      className="ms-btn ms-btn--terciario ms-btn--icone pub-tema"
-      onClick={() => setTema(definirTema(claro ? 'escuro' : 'claro'))}
-      aria-label={claro ? 'Mudar para o tema escuro' : 'Mudar para o tema claro'}
-      title={claro ? 'Tema claro — toque para escuro' : 'Tema escuro — toque para claro'}
-    >
-      <Icon n={claro ? 'sol' : 'lua'} s={20} />
-    </button>
+    <>
+      <button
+        type="button"
+        className="ms-topo-btn ms-topo-btn--tema pub-tema"
+        data-btn-tema
+        onClick={() => definirTema(claro ? 'escuro' : 'claro')}
+        aria-label={claro ? 'Mudar para o tema escuro' : 'Mudar para o tema claro'}
+        title={claro ? 'Tema claro — toque para escuro' : 'Tema escuro — toque para claro'}
+      >
+        <Icon n={claro ? 'sol' : 'lua'} s={24} />
+      </button>
+      <AnuncioTema />
+    </>
   )
 }
 
@@ -186,8 +218,13 @@ function Banners() {
 export function CampaignShell({ aba, children, rodape, classeCorpo, classeCol }) {
   const camp = useCampanha()
   const c = camp.campanha
-  const gm = camp.gm
-  const papel = gm ? 'Mestre' : 'Jogador'
+  /* DT-07/TO-11: papel só quando conhecido — nunca «Jogador» para o mestre no carregamento/erro. */
+  const papel = camp.papel === 'gm' ? 'Mestre' : camp.papel === 'player' ? 'Jogador' : ''
+  /* TO-09: destino atual derivado do pathname (nunca da prop `aba`: a Ajuda recebe
+     origem='campanha' e marcaria o ⚙ por engano). */
+  const path = rotaAtualPath().split('?')[0]
+  const naAjuda = /\/ajuda\/?$/.test(path)
+  const nasConfig = /\/c\/[^/]+\/campanha(\/(convites|ajustes))?\/?$/.test(path)
   return (
     <div className="app" data-shell="1">
       <a className="ms-skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -197,14 +234,27 @@ export function CampaignShell({ aba, children, rodape, classeCorpo, classeCol })
         </Link>
         <div className="app-cab__t">
           <b>{c ? c.name : 'Campanha'}</b>
-          <small>{papel}</small>
+          {papel ? <small>{papel}</small> : null}
         </div>
-        <Link className="ms-btn ms-btn--secundario ms-btn--icone" to={'/c/' + camp.cid + '/ajuda'} aria-label="Ajuda">
-          <Icon n="ajuda" s={20} />
-        </Link>
-        <Link className="ms-btn ms-btn--secundario ms-btn--icone" to={'/c/' + camp.cid + '/campanha'} aria-label="Campanha">
-          <Icon n="engrenagem" s={20} />
-        </Link>
+        <div className="app-cab__acoes">
+          <BotaoTema />
+          <Link
+            className="ms-topo-btn"
+            to={'/c/' + camp.cid + '/ajuda'}
+            aria-label="Ajuda"
+            aria-current={naAjuda ? 'page' : undefined}
+          >
+            <Icon n="ajuda" s={24} />
+          </Link>
+          <Link
+            className="ms-topo-btn"
+            to={'/c/' + camp.cid + '/campanha'}
+            aria-label="Configurações da campanha"
+            aria-current={nasConfig ? 'page' : undefined}
+          >
+            <Icon n="engrenagem" s={24} />
+          </Link>
+        </div>
       </header>
       <AbasDesktop ativa={aba} />
       <div className="app-banners" id="banners">
@@ -236,9 +286,9 @@ export function Apontamento({ aba }) {
   )
 }
 
-export function VoltarLink({ to, children }) {
+export function VoltarLink({ to, children, ariaLabel, className }) {
   return (
-    <Link className="voltar-link" to={to}>
+    <Link className={'voltar-link' + (className ? ' ' + className : '')} to={to} aria-label={ariaLabel}>
       <Icon n="seta-esquerda" s={18} />{children}
     </Link>
   )

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { CampaignShell, VoltarLink, ABAS, usePWA } from '../components/Shells.jsx'
+import { CampaignShell, VoltarLink, ABAS, usePWA, useTema } from '../components/Shells.jsx'
 import { Icon, useToast } from '../components/ui.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useCampanha, lerProximoDispensado, religarProximo } from '../context/CampaignContext.jsx'
 import { navegar } from '../router.js'
-import { temaAtual, definirTema } from '../theme.js'
+import { definirTema } from '../theme.js'
 import { GLOSSARIO, apontamentoDispensado, religarApontamento } from '../help.js'
 import { instalarApp, religarInstalacao, instrucoesInstalacao } from '../pwa.js'
 import { Link } from '../components/ui.jsx'
@@ -14,19 +14,24 @@ export function Ajuda() {
   const auth = useAuth()
   const toast = useToast()
   const pwa = usePWA()
-  const [tema, setTema] = useState(() => temaAtual())
+  /* TO-14: mesmo estado compartilhado do botão do topo (theme.js). */
+  const tema = useTema()
   const origem = (() => {
     try { return sessionStorage.getItem('mestral.ajuda.origem') || 'mesa' } catch { return 'mesa' }
   })()
-  const nomeOrigem = (ABAS.find((a) => a.id === origem) || { nome: 'Mesa' }).nome
+  /* TO-19/REV16-01: «campanha» (as configurações) normaliza a origem — texto
+     «Mesa» E destino /c/:id/mesa (não /c/:id/campanha). */
+  const daCampanha = origem === 'campanha'
+  const nomeOrigem = daCampanha ? 'Mesa' : (ABAS.find((a) => a.id === origem) || { nome: 'Mesa' }).nome
+  const destinoOrigem = '/c/' + camp.cid + (daCampanha ? '/mesa' : '/' + origem)
+  const ariaOrigem = daCampanha ? 'Voltar para a Mesa' : 'Voltar para ' + nomeOrigem
   const [apontDisp, setApontDisp] = useState(() => apontamentoDispensado(camp.uid, origem))
   const [proximoDisp, setProximoDisp] = useState(() => lerProximoDispensado(camp.uid, camp.cid))
   useEffect(() => { setApontDisp(apontamentoDispensado(camp.uid, origem)) }, [camp.uid, origem])
 
   function trocar(novo) {
-    const t = definirTema(novo)
-    setTema(t)
-    toast(t === 'claro' ? 'Claro selecionado — vale só neste aparelho.' : 'Escuro selecionado (padrão) — vale só neste aparelho.', { tipo: 'info' })
+    definirTema(novo)
+    toast(novo === 'claro' ? 'Claro selecionado — vale só neste aparelho.' : 'Escuro selecionado (padrão) — vale só neste aparelho.', { tipo: 'info' })
   }
 
   const [saindo, setSaindo] = useState(false)
@@ -45,7 +50,7 @@ export function Ajuda() {
 
   return (
     <CampaignShell aba={origem}>
-      <VoltarLink to={'/c/' + camp.cid + '/' + origem}>{nomeOrigem}</VoltarLink>
+      <VoltarLink to={destinoOrigem} ariaLabel={ariaOrigem}>{nomeOrigem}</VoltarLink>
       <p className="ap-kicker">Ajuda · {camp.gm ? 'mestre' : 'jogador'}</p>
       <h1 className="ap-h1" tabIndex={-1}>Ajuda</h1>
       <p className="ap-meta">Este dispositivo · Como usar · Rever apontamentos · Glossário de mesa · Licença e créditos</p>

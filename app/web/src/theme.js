@@ -20,11 +20,29 @@ export function aplicarTema(t) {
   } catch { /* ignora */ }
 }
 
+/* IB4/TO-14: uma só fonte de verdade para os dois controles do tema (botão do
+   topo em todos os shells + segmented «Aparência» da Ajuda). Quem quer ler o
+   tema se inscreve aqui; quem troca chama definirTema — todos atualizam juntos. */
+const assinantes = new Set()
+
+export function assinarTema(fn) {
+  assinantes.add(fn)
+  try { fn(temaAtual()) } catch { /* assinante com falha não derruba os demais */ }
+  return () => { assinantes.delete(fn) }
+}
+
+function notificar(valor) {
+  for (const fn of assinantes) {
+    try { fn(valor) } catch { /* ignora */ }
+  }
+}
+
 export function definirTema(t) {
   const valor = t === 'claro' ? 'claro' : 'escuro'
   try { localStorage.setItem(TEMA_KEY, valor) } catch { /* ignora */ }
   document.documentElement.classList.add('tema-trocando')
   aplicarTema(valor)
+  notificar(valor)
   setTimeout(() => document.documentElement.classList.remove('tema-trocando'), 320)
   return valor
 }

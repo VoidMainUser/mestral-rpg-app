@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CampaignShell } from '../components/Shells.jsx'
+import { CampaignShell, VoltarLink } from '../components/Shells.jsx'
 import { Avatar, BlocoErro, Campo, Dialogo, EsqueletoLinhas, Icon, Selo, SubAbas, Vazio, corDe, useRecurso, useToast } from '../components/ui.jsx'
 import { AlertaAuth, StatusBanner, CampoTexto, BotaoEnviar } from '../components/auth.jsx'
 import { useCampanha } from '../context/CampaignContext.jsx'
@@ -31,6 +31,16 @@ function relogio(seg) {
   return m + ':' + String(s % 60).padStart(2, '0')
 }
 function emailValido(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || '').trim()) }
+
+/* C69 (ux\25): «< Mesa» — primeiro item do conteúdo das configurações (Membros,
+   Convites, Ajustes), acima das sub-abas (mestre) e do kicker (jogador). Não é
+   sticky; volta para a mesa da campanha aberta. */
+function MesaVoltar() {
+  const camp = useCampanha()
+  return (
+    <VoltarLink className="voltar-mesa" to={'/c/' + camp.cid + '/mesa'} ariaLabel="Voltar para a Mesa">Mesa</VoltarLink>
+  )
+}
 
 function SubCampanha({ ativo }) {
   const camp = useCampanha()
@@ -206,10 +216,11 @@ export function Membros() {
     } finally { setOcupado(false) }
   }
 
-  if (camp.carregando && !c) return <CampaignShell aba="campanha"><SubCampanha ativo="membros" /><h1 className="ap-h1">Campanha · Membros</h1><EsqueletoLinhas n={5} rotulo="Carregando os membros" /></CampaignShell>
+  if (camp.carregando && !c) return <CampaignShell aba="campanha"><MesaVoltar /><SubCampanha ativo="membros" /><h1 className="ap-h1">Campanha · Membros</h1><EsqueletoLinhas n={5} rotulo="Carregando os membros" /></CampaignShell>
   if (camp.erro && !c) {
     return (
       <CampaignShell aba="campanha">
+        <MesaVoltar />
         <SubCampanha ativo="membros" />
         <p className="ap-kicker">Campanha · Membros</p>
         <h1 className="ap-h1" tabIndex={-1}>Membros</h1>
@@ -223,6 +234,7 @@ export function Membros() {
 
   return (
     <CampaignShell aba="campanha">
+      <MesaVoltar />
       {gm ? <SubCampanha ativo="membros" /> : null}
       <div className="cab-tela">
         <div>
@@ -534,10 +546,11 @@ export function Convites() {
     return Math.max(0, Math.ceil((alvo - agora) / 1000))
   }
 
-  if (camp.carregando && !camp.campanha) return <CampaignShell aba="campanha"><SubCampanha ativo="convites" /><h1 className="ap-h1">Convites</h1><EsqueletoLinhas n={4} rotulo="Carregando os convites" /></CampaignShell>
+  if (camp.carregando && !camp.campanha) return <CampaignShell aba="campanha"><MesaVoltar /><SubCampanha ativo="convites" /><h1 className="ap-h1">Convites</h1><EsqueletoLinhas n={4} rotulo="Carregando os convites" /></CampaignShell>
 
   return (
     <CampaignShell aba="campanha">
+      <MesaVoltar />
       <SubCampanha ativo="convites" />
       <div className="cab-tela">
         <div>
@@ -683,6 +696,7 @@ export function Ajustes() {
   if (!camp.onlineParaEscrita) {
     return (
       <CampaignShell aba="campanha">
+        <MesaVoltar />
         <SubCampanha ativo="ajustes" />
         <p className="ap-kicker">Campanha · só mestre</p>
         <h1 className="ap-h1" tabIndex={-1}>Ajustes</h1>
@@ -690,7 +704,7 @@ export function Ajustes() {
       </CampaignShell>
     )
   }
-  if (!c) return <CampaignShell aba="campanha"><SubCampanha ativo="ajustes" /><h1 className="ap-h1">Campanha · Ajustes</h1><EsqueletoLinhas n={5} rotulo="Carregando os ajustes" /></CampaignShell>
+  if (!c) return <CampaignShell aba="campanha"><MesaVoltar /><SubCampanha ativo="ajustes" /><h1 className="ap-h1">Campanha · Ajustes</h1><EsqueletoLinhas n={5} rotulo="Carregando os ajustes" /></CampaignShell>
 
   async function renomear(ev) {
     ev.preventDefault()
@@ -738,6 +752,7 @@ export function Ajustes() {
 
   return (
     <CampaignShell aba="campanha">
+      <MesaVoltar />
       <SubCampanha ativo="ajustes" />
       <p className="ap-kicker">Campanha · só mestre</p>
       <h1 className="ap-h1" tabIndex={-1}>Ajustes</h1>
@@ -766,7 +781,7 @@ export function Ajustes() {
         <p className="ap-p">Apaga a campanha inteira — fichas, notas, sessões, combates, convites e NPCs compartilhados. <b>Não tem volta</b> e não vai para o backup automático.</p>
         <button type="button" className="ms-btn ms-btn--destrutivo ms-btn--48" onClick={() => { setConfirmacao(''); setDlgExcluir(true) }}><Icon n="lixo" s={18} />Excluir campanha</button>
       </section>
-      <p className="ap-nota">Tema não é ajuste de campanha: a aparência (Escuro | Claro) é do dispositivo e vive em <Link to={'/c/' + camp.cid + '/ajuda'}>Ajuda → Este dispositivo</Link>.</p>
+      <p className="ap-nota">Tema não é ajuste de campanha: a aparência (Escuro | Claro) é do dispositivo e vive em <Link to={'/c/' + camp.cid + '/ajuda'}>Ajuda → Este dispositivo</Link> ou no botão de tema do topo.</p>
 
       <Dialogo aberto={dlgExcluir} titulo="Excluir a campanha?" onFechar={() => setDlgExcluir(false)} folha>
         <p className="ms-dialogo__texto">Isso apaga <b>{c.name}</b> — fichas, notas, sessões, combates, convites e NPCs compartilhados.</p>
