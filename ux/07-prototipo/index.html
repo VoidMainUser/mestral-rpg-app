@@ -2755,6 +2755,206 @@ dialog.ms-dialogo--conta{ max-height: calc(100dvh - 24px); overflow-y: auto; }
   .ms-conta--ampla .ms-perigo{ margin-top: 0; padding-top: var(--esp-4); gap: var(--esp-2); }
 }
 
+/* =====================================================================
+   SESSÕES / APARELHOS EM «SUA CONTA» (SES2/SES3 · C79–C88)
+   delta de ux\29-sessions-ui\css\extensoes-sessoes.css; tokens no :root; .ses-demo fora.
+   ===================================================================== */
+:root{
+  --ses-divisoria: var(--cor-linha-forte);
+  --ses-selo-fundo: var(--cor-primaria);
+  --ses-selo-borda: var(--cor-primaria);
+  --ses-selo-texto: var(--cor-texto-sobre-primaria);
+  --ses-alvo: 48px;
+  --ses-esqueleto-linha: 134px;
+  --ses-esqueleto-linha-1280: 107px;
+  --ses-confirmar-fundo: var(--cor-superficie-2);
+  --ses-confirmar-borda: var(--cor-linha-forte);
+}
+@media (min-width: 768px){
+  :root{ --ses-esqueleto-linha: var(--ses-esqueleto-linha-1280); }
+}
+/* =====================================================================
+   SES2 · Sessões / aparelhos em «Sua conta» — delta visual sobre «Vela e tinta»
+   (ds.css + app.css + auth.css; tokens de ux\05 — NENHUM hex novo).
+
+   Componentes novos (continuação de C78 do PU2):
+     C79  .ses-bloco ................ bloco «Onde você está conectado» (sobre .conta-sec)
+     C80  .ses-lista ................ lista de aparelhos com separadores (ul/li)
+     C81  .ses-linha ................ linha de sessão (atual · outro · saindo)
+     C82  .ses-selo ................. selo «Este aparelho» (sobre .ms-selo)
+     C83  .ses-acao ................. botão «Sair deste aparelho» (sobre .ms-btn--secundario --48)
+     C84  .ses-em-massa ............. ação em massa + vazio (C) + notas TX-03 e TX-03c
+     C85  .ses-confirmar ............ confirmação inline SS-02 (sobre .ms-confirmar, sem destrutivo)
+     C86  .ses-esqueleto ............ estado A · carregando (esqueleto de 2 linhas)
+     C87  .ses-erro ................. estado D · erro de carga (sobre AlertaAuth/.ms-alerta)
+     C88  .ses-espera ............... estado F · 429 «Aguarde N s» (SEM role/aria-live; o anúncio é da região viva única .ms-sr[role="status"][aria-live="polite"])
+   Só amostra: .ses-demo (faixa tracejada que mostra, no print, o texto da região viva).
+
+   Copy: ux\28-sessions\02-analysis\03-copy-pt-br.md (literal; não reescrever).
+   Estrutura/aria: ux\28-sessions\02-analysis\04-hierarquia-acessibilidade-360-1280.md.
+   Catálogo e medidas: 02-analysis\01-componentes-sessoes.md · 04-contraste-alvos-medicoes.md.
+   ===================================================================== */
+
+/* =====================================================================
+   C79 · BLOCO «ONDE VOCÊ ESTÁ CONECTADO» (SS-01)
+   Composição sobre .conta-sec (mesma borda superior, mesmo h2 .conta-sec__titulo).
+   Ordem: h2 → apoio (TX-02) → lista (C80) → ação em massa (C84) → nota (TX-03)
+   → região viva (ms-sr, role="status"). 1 coluna em 360 e 1280.
+   ===================================================================== */
+.ses-bloco{ gap: var(--esp-3); }
+.ms-conta-sec.ses-bloco{ display: flex; flex-direction: column; gap: var(--esp-3); padding-top: var(--esp-4); border-top: 1px solid var(--cor-linha); min-width: 0; }
+.ses-bloco__titulo:focus{ outline: 2px solid var(--cor-foco); outline-offset: 2px; border-radius: var(--raio-xs); }
+.ses-apoio{ margin: 0; overflow-wrap: anywhere; }
+
+/* =====================================================================
+   C80 · LISTA DE APARELHOS — <ul aria-label="Aparelhos conectados"> + <li> por sessão.
+   Separador: 1 px --ses-divisoria entre linhas; nunca só cor para «este aparelho».
+   ===================================================================== */
+.ses-lista{
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; min-width: 0;
+}
+.ses-lista > li{ min-width: 0; }
+
+/* =====================================================================
+   C81 · LINHA DE SESSÃO — rótulo + metadados (+ nota, se atual) + ação (se outro)
+   360: empilhada, botão de largura total. ≥768: 2 colunas (info · botão à direita,
+   alinhado ao topo, min-height 56). Estado da linha: atual (selo, sem botão) ·
+   outro (botão) · saindo (botão aria-disabled="true" + aria-busy, nunca disabled). Nunca hover-only.
+   ===================================================================== */
+.ses-linha{
+  display: flex; flex-direction: column; gap: var(--esp-3);
+  padding: var(--esp-4) 0; min-width: 0;
+}
+.ses-linha + .ses-linha{ border-top: 1px solid var(--ses-divisoria); }
+.ses-linha__info{ display: flex; flex-direction: column; gap: var(--esp-1); min-width: 0; }
+.ses-linha__topo{ display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2); min-width: 0; }
+.ses-linha__rotulo{
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-forte);
+  line-height: 1.3; color: var(--cor-texto); overflow-wrap: anywhere; min-width: 0;
+}
+.ses-linha__meta{
+  margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2);
+  overflow-wrap: anywhere;
+}
+.ses-linha__meta time{ font-variant-numeric: tabular-nums; }
+.ses-linha__nota{ margin: 0; overflow-wrap: anywhere; }
+.ses-linha__acao{ display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0; }
+
+/* C83 · ação por linha e C84 · ação em massa — mesmo .ms-btn--secundario ms-btn--48;
+   secundário e NUNCA destrutivo (nada é apagado: só encerra sessão). */
+.ses-acao,
+.ses-em-massa__btn{ white-space: normal; }
+.ses-acao{ width: 100%; }
+/* ocupado/aguardando = aria-disabled="true" + aria-busy="true" (NUNCA o atributo disabled:
+   em Chromium, disabled tira o foco do botão — REV26-02). O visual é o do DS
+   (.ms-btn[aria-disabled="true"]: fundo --cor-superficie-2, borda tracejada, texto desabilitado). */
+.ms-btn[aria-busy="true"]{ cursor: progress; }
+
+/* =====================================================================
+   C82 · SELO «Este aparelho» — sobre .ms-selo (pílula 24 de altura).
+   Pílula âmbar cheia (fundo --cor-primaria, texto --cor-texto-sobre-primaria):
+   texto + ponto (forma) + contraste ≥ 3:1 do fundo contra a linha; nunca só cor.
+   O leitor de tela ouve «Este aparelho (onde você está agora)» (ms-sr dentro do selo).
+   ===================================================================== */
+.ses-selo{
+  flex: none; gap: 5px;
+  border: 1px solid var(--ses-selo-borda);
+  background: var(--ses-selo-fundo); color: var(--ses-selo-texto);
+}
+.ses-selo__ponto{
+  width: 6px; height: 6px; flex: none;
+  border-radius: var(--raio-pilula); background: currentColor;
+}
+
+/* =====================================================================
+   C84 · AÇÃO EM MASSA + VAZIO (C) + NOTAS TX-03 / TX-03c
+   360: botão 100%. ≥768: botão à direita (largura do conteúdo), notas à esquerda.
+   Vazio (só este aparelho): frase no lugar do botão, sem botão.
+   As duas notas (TX-03 e TX-03c — «O último uso é atualizado a cada 5 minutos.»)
+   ficam juntas em .ses-notas, logo abaixo do botão/grupo.
+   ===================================================================== */
+.ses-em-massa{ display: flex; flex-direction: column; gap: var(--esp-3); min-width: 0; }
+.ses-em-massa .ms-btn{ width: 100%; }
+.ses-vazio{ margin: 0; overflow-wrap: anywhere; }
+.ses-notas{ display: flex; flex-direction: column; gap: var(--esp-1); min-width: 0; }
+.ses-em-massa__nota{ margin: 0; overflow-wrap: anywhere; }
+
+/* =====================================================================
+   C86 · ESTADO A · CARREGANDO — esqueleto de 2 linhas
+   role="status" aria-busy="true" aria-label="Carregando onde você está conectado"
+   + texto visível (03 §4). Sem spinner. Altura calibrada para A ≈ B (1 outro).
+   ===================================================================== */
+.ses-esqueleto{ display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0; }
+.ses-esqueleto__texto{ margin: 0; }
+.ses-esqueleto__linhas{ display: flex; flex-direction: column; }
+.ses-esqueleto__linha{
+  display: flex; flex-direction: column; gap: var(--esp-2);
+  min-height: var(--ses-esqueleto-linha); padding: var(--esp-3) 0;
+}
+.ses-esqueleto__linha + .ses-esqueleto__linha{ border-top: 1px solid var(--ses-divisoria); }
+
+/* =====================================================================
+   C87 · ESTADO D · ERRO DE CARGA — AlertaAuth inline (ms-alerta) dentro do bloco.
+   Um alerta por vez (role="alert"); [Tentar de novo] recebe foco; resto de /conta segue.
+   ===================================================================== */
+.ses-erro{ min-width: 0; }
+.ses-erro .ms-alerta__titulo{ overflow-wrap: anywhere; }
+.ses-erro .ms-alerta__texto{ overflow-wrap: anywhere; }
+.ses-erro .ms-alerta__acao .ms-btn{ white-space: normal; }
+
+/* =====================================================================
+   C88 · ESTADO F · 429 «Muitas tentativas. Aguarde N s e tente de novo.»
+   Tom de aviso (não é erro do usuário); SEM role/aria-live (a contagem muda 1×/s — o anúncio
+   sai uma vez pela região viva única do bloco, .ms-sr[role="status"][aria-live="polite"]);
+   ícone info em --cor-aviso (nunca o «alerta» vermelho).
+   ===================================================================== */
+.ses-espera{ min-width: 0; }
+.ses-espera > .ms-icone{ width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--cor-aviso); }
+.ses-espera .ms-alerta__texto{ overflow-wrap: anywhere; }
+
+/* região viva: ms-sr (fora da tela). O texto é o de 03 §7; nunca contém lista/botões. */
+
+/* =====================================================================
+   SS-02 · C85 · CONFIRMAÇÃO INLINE — sobre .ms-confirmar (sem <dialog>, sem aria-modal)
+   Ocupa o lugar do botão em massa. DOIS botões .ms-btn--secundario ms-btn--48
+   (não destrutivo — SES1 03 §5). foco inicial em [Cancelar] (autoFocus).
+   ===================================================================== */
+.ses-confirmar{
+  gap: var(--esp-2);
+  background: var(--ses-confirmar-fundo);
+  border: 1px solid var(--ses-confirmar-borda);
+}
+.ses-confirmar__titulo{
+  margin: 0; font-size: var(--t-md); font-weight: var(--peso-forte);
+  line-height: 1.35; color: var(--cor-texto); overflow-wrap: anywhere;
+}
+.ses-confirmar .ap-p{ overflow-wrap: anywhere; }
+.ses-confirmar__nota{ margin: 0; overflow-wrap: anywhere; }
+.ses-confirmar .ms-confirmar__acoes .ms-btn{ white-space: normal; }
+
+/* =====================================================================
+   1280 (≥ 768 px): linha em 2 colunas; botão da linha e da massa à direita
+   ===================================================================== */
+@media (min-width: 768px){
+  .ses-linha{
+    flex-direction: row; align-items: flex-start; justify-content: space-between;
+    gap: var(--esp-5); min-height: 56px;
+  }
+  .ses-linha__info{ flex: 1 1 auto; }
+  .ses-linha__acao{ flex: 0 0 auto; align-items: flex-end; }
+  .ses-acao{ width: auto; }
+  .ses-em-massa .ms-btn{ width: auto; align-self: flex-end; }
+}
+
+/* =====================================================================
+   prefers-reduced-motion: nada anima (linha some sem colapso; sem fade obrigatório)
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce){
+  .ses-linha, .ses-linha__acao, .ses-em-massa, .ses-esqueleto{ transition: none; animation: none; }
+}
+
+
 </style>
 </head>
 <body>
@@ -3205,9 +3405,19 @@ var UI = {          // estado efêmero da interface (não persiste)
   convitesLista: 'ok',     // ok | carregando | refetch-erro (refetch falho não apaga a lista)
   conviteAviso: null,      // { tipo, titulo, texto } — aviso do convite (GM e jogador)
   lnConviteAberto: false,  // H3 · painel «Tenho um convite» (L-03)
-  lnConviteFoco: null      // H3 · 'campo' | 'botao' — foco depois de re-renderizar
+  lnConviteFoco: null,     // H3 · 'campo' | 'botao' — foco depois de re-renderizar
+  /* sessões / aparelhos em Sua conta (SES2/SES3) — estado efêmero */
+  sesCarga: 'ok',          // ok | carregando | offline | 5xx (estado da lista, GET /api/auth/sessions)
+  sesErroAcao: '',         // '' | 429 | 5xx | 409 — erro simulado da PRÓXIMA revogação
+  sesSaindoId: '',         // id da linha com «Saindo…» (aria-disabled + aria-busy)
+  sesRevogandoOutros: false,
+  sesConfirmar: false,     // SS-02 aberto (substitui o botão em massa)
+  sesAlerta: null,         // { tipo, titulo, texto, retry } — erro inline do bloco
+  sesEspera: 0,            // segundos restantes do 429 (contagem NÃO-live)
+  sesAnuncio: ''           // texto da região viva única (.ms-sr role=status)
 };
 
+var SES_TIMER = null;
 function agoraISO() { return new Date().toISOString(); }
 function agoraMaisHoras(h) { return new Date(Date.now() + h * 3600 * 1000).toISOString(); }
 function agoraMenosHoras(h) { return new Date(Date.now() - h * 3600 * 1000).toISOString(); }
@@ -3368,6 +3578,8 @@ function reiniciarDemo() {
   S.db = construirDemo();
   salvar();
   UI.demoEstado = 'normal'; UI.feedMostrar = 12; UI.novaVersao = false; UI.tema = S.db.tema;
+  UI.sesCarga = 'ok'; UI.sesErroAcao = ''; UI.sesSaindoId = ''; UI.sesRevogandoOutros = false; UI.sesConfirmar = false; UI.sesAlerta = null; UI.sesEspera = 0; UI.sesAnuncio = '';
+  if (SES_TIMER) { clearInterval(SES_TIMER); SES_TIMER = null; }
   aplicarTema();
 }
 function reiniciarPrimeiroUso() {
@@ -3381,7 +3593,7 @@ function construirPrimeiroUso() {
   return {
     versao: 1, tema: localStorage.getItem(LS_TEMA) === 'claro' ? 'claro' : 'escuro',
     setupFeito: false, usuarios: [], campanhas: [], ativaId: null, usuario: null,
-    demoRede: 'online', instalacao: 'oferta', importados: [], fila: [], demoPapel: 'gm'
+    demoRede: 'online', instalacao: 'oferta', importados: [], fila: [], demoPapel: 'gm', sessoes: []
   };
 }
 
@@ -3559,7 +3771,7 @@ function construirDemo() {
     versao: 1, tema: localStorage.getItem(LS_TEMA) === 'claro' ? 'claro' : 'escuro',
     setupFeito: true, usuarios: usuarios, campanhas: [campanha, arquivada], ativaId: 'cr', usuario: 'u-gm',
     demoRede: 'online', instalacao: 'oferta', importados: [], fila: [], demoPapel: 'gm', aceiteConvite: null,
-    convitePerfil: 'pendente', conviteErro: ''
+    convitePerfil: 'pendente', conviteErro: '', sessoes: sessoesDemo()
   };
 }
 
@@ -4319,7 +4531,8 @@ var ROTEIRO = [
   { n: 17, t: 'Conta sem campanha: «Tenho um convite» (link colado → prévia)', d: 'Conta nova sem nenhuma mesa. Em `/campanhas`: [Tenho um convite] → painel inline (sem modal) com «Cole o link do convite»; cole `/convite/convite-pendente` (ou `https://mestral-rpg.com.br/convite/convite-pendente`) → [Abrir convite] → prévia IV-03; link inválido mostra erro inline e não navega; Esc fecha e devolve o foco ao botão.', acao: 'rot-convite-colado' },
   { n: 18, t: 'Sua conta: Ajuda → Sua conta → Sair / Excluir (M1/M2)', d: 'Na Mesa → ? Ajuda → bloco «Sua conta» → [Sua conta] → #/conta (CM-01): e-mail somente leitura, «Como você entra», Senha, Sair e o bloco final «Excluir minha conta» (segue o fluxo de E1/E2). [Sair] com fila pede confirmação inline (foco em [Cancelar], Esc devolve o foco); sem fila sai para #/entrar?motivo=saiu. Em «Demo · Sua conta e Membros (M2)»: perfil «Só Google» mostra [Definir senha] → #/conta/definir-senha; «Fila: 2 itens»; e-mail/erro de saída.', acao: 'rot-conta-m2' },
   { n: 19, t: 'Membros: remover, transferir mestre e sair (M1/M2)', d: 'Campanha → Membros (⚙): remover jogador (confirmação inline na linha, foco em [Cancelar], Esc), transferir mestre (com «Sair da mesa depois de transferir»; sem marcar, você vira jogador e a tela vira CM-04) e mestre único (sem [Sair] + [Abrir Ajustes]). Troque para Jogador (Rafa): ⚙ abre Membros somente leitura e o bloco final é «Sair da campanha». Erros no Demo (404/403/409/429/5xx/offline).', acao: 'rot-membros' },
-  { n: 20, t: 'Sessão expirada: aviso em /entrar?motivo=sessao (CM-05)', d: 'O aviso único «Sua sessão expirou.» (role=status) abaixo do h1, com linhas de voltar e de 2 itens perdidos; o motivo some da URL depois de anunciar (F5 não repete) e o login volta para a rota de origem. Offline, 5xx, 403, 404, 429 e senha errada não disparam o aviso.', acao: 'rot-sessao' }
+  { n: 20, t: 'Sessão expirada: aviso em /entrar?motivo=sessao (CM-05)', d: 'O aviso único «Sua sessão expirou.» (role=status) abaixo do h1, com linhas de voltar e de 2 itens perdidos; o motivo some da URL depois de anunciar (F5 não repete) e o login volta para a rota de origem. Offline, 5xx, 403, 404, 429 e senha errada não disparam o aviso.', acao: 'rot-sessao' },
+  { n: 21, t: 'Sessões ativas em Sua conta: sair deste aparelho e dos outros (SES2/SES3)', d: 'Em #/conta, bloco «Onde você está conectado» entre «Senha» e «Sair»: a linha atual tem «Este aparelho» e a nota «Para sair aqui, use Sair logo abaixo.»; cada outro aparelho tem [Sair deste aparelho] (secundário 48). Toque em um: a linha some, a região viva (role=status) anuncia «Você saiu de …» e o foco vai ao próximo botão (ou ao h2). [Sair dos outros aparelhos (2)] abre a confirmação inline SS-02 ([Cancelar] focado, Esc devolve o foco); confirmar deixa «Você só está conectado neste aparelho.» + anúncio. Em «Demo → Sessões / aparelhos»: carregando (A), erro de carga offline/5xx (D), 6 aparelhos (I) e erro simulado da revogação (429 com contagem não-live, 5xx, 409).', acao: 'rot-sessoes' }
 ,
   { n: 21, t: 'Notificações push: negar → estado e caminho; ativar → preferências; alternar toggles', d: 'Em Sua conta → Notificações (ou no Demo → Notificações push): com «prompt: negar», toque em [Ativar avisos] no banner de Combate (PM-2) → o banner vira o estado bloqueado inline (role=alert) com [Como desbloquear] e [Entendi]; «Já desbloqueei, verificar» relê a permissão. Com «prompt: permitir», ativar leva o bloco a B e grava só o tipo do momento. Em B, alterne os 3 tipos (feedback ««É sua vez» ligado.») e use [Desativar nos outros aparelhos]. O bloco vive entre «Senha» e «Sair», sem becos: todos os controles têm ação.', acao: 'rot-push' },
 ];
@@ -4397,6 +4610,23 @@ function abrirDemoDialog() {
         membErroBtn('', 'Sem erro') + membErroBtn('404', '404 · pessoa já saiu') + membErroBtn('403', '403 · só o mestre') + membErroBtn('409', '409 · agora é mestre') + membErroBtn('429', '429 · muitas tentativas') + membErroBtn('5xx', '5xx · não respondeu') +
       '</div>' +
       '<p class="dp-nota">Vale para a próxima confirmação de remover, transferir ou sair em <b>Campanha → Membros</b> (uma vez). «409» em sair simula ter virado mestre por fora: a tela relê e vira a visão do mestre.</p></section>' +
+    '<section class="demo-sec"><h3 class="ap-h3">Sessões / aparelhos em Sua conta (SES2/SES3)</h3>' +
+      '<div class="demo-chips" role="group" aria-label="Abrir Sua conta com o estado do bloco de sessões">' +
+        '<button type="button" class="ms-chip" data-act="ses-demo-reset">' + ic('atualizar', 16) + 'Lista normal (atual + 2 outros)</button>' +
+        '<button type="button" class="ms-chip" data-act="ses-demo-carga" data-v="carregando">' + ic('info', 16) + 'Carregando (A)</button>' +
+        '<button type="button" class="ms-chip" data-act="ses-demo-carga" data-v="offline">' + ic('info', 16) + 'Erro de carga · offline (D)</button>' +
+        '<button type="button" class="ms-chip" data-act="ses-demo-carga" data-v="5xx">' + ic('info', 16) + 'Erro de carga · 5xx (D)</button>' +
+        '<button type="button" class="ms-chip" data-act="ses-demo-so">' + ic('info', 16) + 'Só este aparelho (C)</button>' +
+        '<button type="button" class="ms-chip" data-act="ses-demo-add">' + ic('grupo', 16) + '6 aparelhos (borda I)</button>' +
+      '</div>' +
+      '<p class="dp-nota">Bloco <b>«Onde você está conectado»</b> entre «Senha» e «Sair» em <code>#/conta</code>: [Sair deste aparelho] revoga a linha (some, o <code>role=status</code> anuncia e o foco vai ao próximo botão ou ao <code>h2</code>); [Sair dos outros aparelhos (N)] abre a confirmação inline SS-02 ([Cancelar] focado, Esc devolve o foco) e, ao confirmar, a lista vira «Você só está conectado neste aparelho.» + anúncio. <b>Nunca <code>disabled</code>:</b> ocupado = <code>aria-disabled</code> + <code>aria-busy</code>.</p>' +
+      '<div class="demo-chips" role="group" aria-label="Erro simulado na próxima revogação">' +
+        '<button type="button" class="ms-chip" data-act="ses-demo-erro" data-v="">' + ic('check', 16) + 'Sem erro</button>' +
+        '<button type="button" class="ms-chip" data-act="ses-demo-erro" data-v="429">' + ic('info', 16) + '429 · muitas tentativas</button>' +
+        '<button type="button" class="ms-chip" data-act="ses-demo-erro" data-v="5xx">' + ic('info', 16) + '5xx · não desconectou</button>' +
+        '<button type="button" class="ms-chip" data-act="ses-demo-erro" data-v="409">' + ic('info', 16) + '409 · é o aparelho atual</button>' +
+      '</div>' +
+      '<p class="dp-nota">Vale para a <b>próxima</b> revogação (linha ou em massa). Offline vem do chip «Rede». O <b>429</b> mostra «Muitas tentativas. Aguarde 27 s e tente de novo.»: o anúncio sai <b>uma vez</b> pela região viva e a contagem desce num elemento <b>não-live</b>.</p></section>' +
     '<section class="demo-sec"><h3 class="ap-h3">Sessão expirada (M2 · CM-05)</h3>' +
       '<div class="demo-chips" role="group" aria-label="Abrir sessão expirada">' +
         '<button type="button" class="ms-chip" data-act="sim-sessao">' + ic('info', 16) + 'Abrir /entrar?motivo=sessao (voltar + 2 perdidos)</button>' +
@@ -7773,6 +8003,167 @@ function contaTopoAuth() {
 function contaMarcaHTML() {
   return '<span class="ms-auth__marca"><svg class="ms-auth__marca-simbolo" aria-hidden="true" focusable="false"><use href="#i-dado"></use></svg><span class="ms-auth__marca-nome">Mestral</span></span>';
 }
+
+/* ---------------------------------------------------------------- SES2/SES3 · sessões / aparelhos em Sua conta (#/conta) */
+function sessoesDemo() {
+  var A = Date.now();
+  var iso = function (ms) { return new Date(ms).toISOString(); };
+  return [
+    { id: 'ses-atual', rotulo: 'Chrome · Android', ultimoUsoEm: iso(A - 20 * 1000), entrouEm: iso(A - 3 * 3600 * 1000), atual: true },
+    { id: 'ses-win', rotulo: 'Chrome · Windows', ultimoUsoEm: iso(A - 12 * 60 * 1000), entrouEm: iso(A - 3 * 86400 * 1000) },
+    { id: 'ses-iph', rotulo: 'Safari · iPhone', ultimoUsoEm: iso(A - 14 * 3600 * 1000), entrouEm: iso(A - 4 * 86400 * 1000) }
+  ];
+}
+function sessoesDe() {
+  if (!Array.isArray(S.db.sessoes)) { S.db.sessoes = sessoesDemo(); salvar(); }
+  return S.db.sessoes;
+}
+function sesHoraHM(d) { return dois(d.getHours()) + ':' + dois(d.getMinutes()); }
+function sesDataBR(d) { return dois(d.getDate()) + '/' + dois(d.getMonth() + 1) + '/' + d.getFullYear(); }
+function sesRotuloUso(iso) {
+  var d = new Date(iso); var diff = Date.now() - d.getTime();
+  if (!(diff > 60000)) return 'agora mesmo';
+  if (diff < 3600000) return 'há ' + Math.floor(diff / 60000) + ' min';
+  if (diff < 86400000) { var h = Math.floor(diff / 3600000); return h <= 1 ? 'há 1 h' : 'há ' + h + ' h'; }
+  var agora = new Date();
+  var ontem = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - 1);
+  if (d.getFullYear() === ontem.getFullYear() && d.getMonth() === ontem.getMonth() && d.getDate() === ontem.getDate()) return 'ontem, ' + sesHoraHM(d);
+  return sesDataBR(d) + ', ' + sesHoraHM(d);
+}
+function sesRotuloEntrou(iso) {
+  var d = new Date(iso); var agora = new Date();
+  var ontem = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - 1);
+  if (d.toDateString() === agora.toDateString()) return 'hoje';
+  if (d.toDateString() === ontem.toDateString()) return 'ontem';
+  return sesDataBR(d);
+}
+function sesTimeHTML(iso, rotulo) {
+  return '<time datetime="' + esc(iso) + '" title="' + sesDataBR(new Date(iso)) + ' às ' + sesHoraHM(new Date(iso)) + '">' + esc(rotulo) + '</time>';
+}
+function sesOutros() { return sessoesDe().filter(function (x) { return !x.atual; }); }
+function sesOcupado() { return !!UI.sesSaindoId || UI.sesRevogandoOutros; }
+function sesVariante() {
+  if (UI.sesCarga !== 'ok') return 'DA';
+  if (!sesOutros().length) return 'C';
+  if (UI.sesEspera > 0) return 'F';
+  if (UI.sesConfirmar) return 'S2';
+  return 'B';
+}
+function sesAlertaHTML() {
+  var a = UI.sesAlerta; if (!a) return '';
+  var aviso = a.tipo === 'aviso';
+  return '<div class="ms-alerta' + (aviso ? ' ms-alerta--aviso' : '') + ' ms-alerta--auth ses-erro" role="alert" tabindex="-1">' + ic('alerta', 20) +
+    '<div class="ms-alerta__corpo"><p class="ms-alerta__titulo">' + esc(a.titulo) + '</p><p class="ms-alerta__texto">' + esc(a.texto) + '</p>' +
+    (a.retry ? '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="ses-retentar">Tentar de novo</button></div>' : '') +
+    '</div></div>';
+}
+function sesEsperaHTML() {
+  if (!(UI.sesEspera > 0)) return '';
+  return '<div class="ms-alerta ms-alerta--aviso ses-espera" id="ses-espera">' + ic('info', 20) +
+    '<div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico" id="ses-espera-txt">Muitas tentativas. Aguarde ' + UI.sesEspera + ' s e tente de novo.</p></div></div>';
+}
+function sesListaHTML() {
+  var lista = sessoesDe();
+  var atual = null, outros = [];
+  lista.forEach(function (x) { if (x.atual) atual = x; else outros.push(x); });
+  var li = '';
+  if (atual) {
+    li += '<li class="ses-linha ses-linha--atual"><div class="ses-linha__info"><div class="ses-linha__topo">' +
+      '<span class="ses-linha__rotulo">' + esc(atual.rotulo) + '</span>' +
+      '<span class="ms-selo ses-selo"><span class="ses-selo__ponto" aria-hidden="true"></span>Este aparelho<span class="ms-sr"> (onde você está agora)</span></span></div>' +
+      '<p class="ses-linha__meta">Último uso ' + sesTimeHTML(atual.ultimoUsoEm, sesRotuloUso(atual.ultimoUsoEm)) + ' · Entrou ' +
+        (sesRotuloEntrou(atual.entrouEm) === 'hoje' ? sesTimeHTML(atual.entrouEm, 'hoje') : 'em ' + sesTimeHTML(atual.entrouEm, sesRotuloEntrou(atual.entrouEm))) + '</p>' +
+      '<p class="ap-note ses-linha__nota">Para sair aqui, use <b>Sair</b> logo abaixo.</p></div></li>';
+  }
+  outros.forEach(function (x) {
+    var saindo = UI.sesSaindoId === x.id;
+    li += '<li class="ses-linha' + (saindo ? ' ses-linha--saindo' : '') + '"><div class="ses-linha__info"><div class="ses-linha__topo"><span class="ses-linha__rotulo">' + esc(x.rotulo) + '</span></div>' +
+      '<p class="ses-linha__meta">Último uso ' + sesTimeHTML(x.ultimoUsoEm, sesRotuloUso(x.ultimoUsoEm)) + ' · Entrou em ' + sesTimeHTML(x.entrouEm, sesRotuloEntrou(x.entrouEm)) + '</p></div>' +
+      '<div class="ses-linha__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-acao" data-act="ses-sair" data-id="' + esc(x.id) + '" aria-label="Sair deste aparelho — ' + esc(x.rotulo) + '"' +
+      (saindo ? ' aria-disabled="true" aria-busy="true"' : '') + '>' + (saindo ? 'Saindo…' : 'Sair deste aparelho') + '</button></div></li>';
+  });
+  var html = '<ul class="ses-lista" aria-label="Aparelhos conectados">' + li + '</ul>';
+  var nota = '<div class="ses-notas"><p class="ap-note ses-em-massa__nota">O aparelho onde você está agora só sai pelo botão <b>Sair</b>, logo abaixo.</p>' +
+             '<p class="ap-note ses-em-massa__nota ses-em-massa__nota-uso">O último uso é atualizado a cada 5 minutos.</p></div>';
+  var n = outros.length;
+  var ocupado = sesOcupado();
+  var espera = UI.sesEspera > 0;
+  if (n === 0) {
+    return html + '<div class="ses-em-massa"><p class="ap-p ses-vazio">Você só está conectado neste aparelho.</p>' + nota + '</div>';
+  }
+  html += sesAlertaHTML() + sesEsperaHTML();
+  if (UI.sesConfirmar) {
+    var bloq = ocupado || espera;
+    html += '<div class="ms-confirmar ses-confirmar" role="group" aria-label="Confirmar saída dos outros aparelhos" aria-describedby="ses-conf-corpo" data-variante="SS-02">' +
+      '<p class="ses-confirmar__titulo">Sair dos outros aparelhos?</p>' +
+      '<p class="ap-p" id="ses-conf-corpo">' + (n === 1
+        ? 'Você continua conectado neste aparelho. O outro aparelho (' + esc(outros[0].rotulo) + ') vai precisar entrar de novo.'
+        : 'Você continua conectado neste aparelho. Os ' + n + ' outros aparelhos vão precisar entrar de novo.') + '</p>' +
+      (n >= 2 ? '<p class="ap-note ses-confirmar__nota">Se algum deles tiver coisa ainda não enviada na mesa, isso se perde.</p>' : '') +
+      '<div class="ms-confirmar__acoes">' +
+        '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="ses-cancelar"' + (bloq ? ' aria-disabled="true" aria-busy="true"' : '') + '>Cancelar</button>' +
+        '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="ses-sair-outros"' + (bloq ? ' aria-disabled="true" aria-busy="true"' : '') + '>' +
+          (UI.sesRevogandoOutros ? 'Saindo…' : (n === 1 ? 'Sair do aparelho' : 'Sair dos outros aparelhos (' + n + ')')) + '</button>' +
+      '</div></div>' + nota;
+    return html;
+  }
+  html += '<div class="ses-em-massa">' +
+    '<button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-em-massa__btn" data-act="ses-confirmar"' + ((ocupado || espera) ? ' aria-disabled="true" aria-busy="true"' : '') + '>' +
+    (UI.sesRevogandoOutros ? 'Saindo…' : (espera ? 'Sair dos outros aparelhos' : (n === 1 ? 'Sair dos outros aparelhos' : 'Sair dos outros aparelhos (' + n + ')'))) + '</button>' + nota + '</div>';
+  return html;
+}
+function sesBlocoContaHTML() {
+  var corpo;
+  if (UI.sesCarga === 'carregando') {
+    corpo = '<div class="ses-esqueleto" role="status" aria-busy="true" aria-label="Carregando onde você está conectado">' +
+      '<p class="ap-p ses-esqueleto__texto">Carregando onde você está conectado…</p>' +
+      '<div class="ses-esqueleto__linhas" aria-hidden="true">' +
+        '<div class="ses-esqueleto__linha"><span class="ms-esqueleto ms-esqueleto--titulo"></span><span class="ms-esqueleto ms-esqueleto--texto"></span></div>' +
+        '<div class="ses-esqueleto__linha"><span class="ms-esqueleto ms-esqueleto--titulo"></span><span class="ms-esqueleto ms-esqueleto--texto"></span><span class="ms-esqueleto ms-esqueleto--botao"></span></div>' +
+      '</div></div>';
+  } else if (UI.sesCarga === 'offline' || UI.sesCarga === '5xx') {
+    var off = UI.sesCarga === 'offline';
+    corpo = '<div class="ms-alerta' + (off ? ' ms-alerta--aviso' : '') + ' ms-alerta--auth ses-erro" role="alert" tabindex="-1">' + ic('alerta', 20) +
+      '<div class="ms-alerta__corpo"><p class="ms-alerta__titulo">' + (off ? 'Sem conexão' : 'Não consegui ver seus aparelhos') + '</p>' +
+      '<p class="ms-alerta__texto">' + (off ? 'Ver os aparelhos conectados precisa de conexão. Nada mudou.' : 'Nada mudou. Tente de novo em instantes.') + '</p>' +
+      '<div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-act="ses-tentar">Tentar de novo</button></div></div></div>';
+  } else {
+    corpo = sesListaHTML();
+  }
+  return '<section class="ms-conta-sec ses-bloco" id="conta-sessoes" aria-labelledby="conta-sessoes-t" data-variante="' + sesVariante() + '">' +
+    '<h2 class="ms-conta-sec__titulo ses-bloco__titulo" id="conta-sessoes-t" tabindex="-1">Onde você está conectado</h2>' +
+    '<p class="ap-p ses-apoio">Estes são os aparelhos que entram na sua conta agora. Se você não reconhece um deles, saia dele e troque a sua senha.</p>' +
+    corpo +
+    '<div class="ms-sr" role="status" aria-live="polite" aria-atomic="true" id="ses-anuncio">' + esc(UI.sesAnuncio || '') + '</div></section>';
+}
+function sesPublicarAnuncio(txt) {
+  /* a região viva nasce vazia no render (render substitui #app); o texto entra depois, no nó real */
+  setTimeout(function () {
+    var el = document.getElementById('ses-anuncio');
+    if (el) el.textContent = txt; else UI.sesAnuncio = txt;
+  }, 30);
+}
+function sesIniciarEspera(seg, retry) {
+  UI.sesAlerta = null;
+  UI.sesEspera = seg;
+  UI.sesAnuncio = '';
+  render();   /* região viva nasce vazia… */
+  sesPublicarAnuncio('Muitas tentativas. Aguarde ' + seg + ' s e tente de novo.');   /* …e o anúncio sai UMA vez; a contagem abaixo é não-live */
+  if (SES_TIMER) clearInterval(SES_TIMER);
+  SES_TIMER = setInterval(function () {
+    UI.sesEspera = UI.sesEspera - 1;
+    if (UI.sesEspera <= 0) {
+      UI.sesEspera = 0;
+      clearInterval(SES_TIMER); SES_TIMER = null;
+      var ativo = document.activeElement && document.activeElement.getAttribute ? document.activeElement.getAttribute('data-act') : null;
+      if (ativo) UI.focoAposRender = '[data-act="' + ativo + '"]';
+      render();
+      return;
+    }
+    var el = document.getElementById('ses-espera-txt');
+    if (el) el.textContent = 'Muitas tentativas. Aguarde ' + UI.sesEspera + ' s e tente de novo.';
+  }, 1000);
+}
 function viewConta() {
   var u = usuarioAtual();
   if (!u) return { html: pubShell('<h1 class="ap-h1">Sua conta</h1>'), titulo: 'Sua conta', chaveTela: 'conta' };
@@ -7836,6 +8227,7 @@ function viewConta() {
         '<section class="ms-conta-sec" aria-labelledby="t-entra"><h2 class="ms-conta-sec__titulo" id="t-entra">Como você entra</h2><p class="ms-conta-sec__texto">' + entra + '</p></section>' +
         '<section class="ms-conta-sec" aria-labelledby="t-senha"><h2 class="ms-conta-sec__titulo" id="t-senha">Senha</h2>' + senhaBloco + '</section>' +
         pushBlocoConta() +
+        sesBlocoContaHTML() +
         '<section class="ms-conta-sec" aria-labelledby="t-sair"><h2 class="ms-conta-sec__titulo" id="t-sair">Sair</h2>' + sairBloco + '</section>' +
       '</div>' +
     '</div>' +
@@ -9710,6 +10102,136 @@ H['remover-share'] = function (el) {
   toast('Removido da mesa. O NPC continua na sua biblioteca.', { tipo: 'info' });
 };
 
+/* ------------------------------------------------------------- Sessões / aparelhos em Sua conta (SES2/SES3 · C79–C88) */
+H['ses-confirmar'] = function () {
+  if (sesOcupado() || UI.sesEspera > 0) return;
+  UI.sesAlerta = null; UI.sesAnuncio = '';
+  UI.sesConfirmar = true;
+  UI.focoAposRender = '[data-act="ses-cancelar"]';
+  render();
+};
+H['ses-cancelar'] = function () {
+  if (UI.sesRevogandoOutros) return;
+  UI.sesConfirmar = false; UI.sesAlerta = null;
+  UI.focoAposRender = '[data-act="ses-confirmar"]';
+  render();
+};
+H['ses-sair'] = function (el) {
+  var id = el && el.dataset ? el.dataset.id : '';
+  if (sesOcupado()) return;
+  var s = sessoesDe().filter(function (x) { return x.id === id; })[0];
+  if (!s || s.atual) return;
+  UI.sesAnuncio = ''; UI.sesAlerta = null;
+  if (!online()) {
+    UI.sesAlerta = { tipo: 'aviso', titulo: 'Sem conexão', texto: 'Nada mudou — os aparelhos continuam conectados.', retry: { tipo: 'linha', id: id } };
+    UI.focoAposRender = '#conta-sessoes .ms-alerta'; render(); return;
+  }
+  var erro = UI.sesErroAcao || '';
+  if (erro === '409') { UI.sesErroAcao = ''; UI.sesAlerta = { titulo: 'Esse é o aparelho onde você está', texto: 'Para sair aqui, use Sair.' }; UI.focoAposRender = '#conta-sessoes .ms-alerta'; render(); return; }
+  if (erro === '5xx') { UI.sesErroAcao = ''; UI.sesAlerta = { titulo: 'Não consegui desconectar o aparelho', texto: 'Nada mudou. Tente de novo.', retry: { tipo: 'linha', id: id } }; UI.focoAposRender = '#conta-sessoes .ms-alerta'; render(); return; }
+  if (erro === '429') { UI.sesErroAcao = ''; sesIniciarEspera(27, { tipo: 'linha', id: id }); return; }
+  /* 204 (ou 404 = já não estava): a linha some, a região viva anuncia e o foco vai ao próximo botão (ou ao h2) */
+  var restantes = sessoesDe().filter(function (x) { return x.id !== id; });
+  S.db.sessoes = restantes; salvar();
+  var texto = s.rotulo ? ('Você saiu de ' + s.rotulo + '. Esse aparelho vai precisar entrar de novo.')
+    : 'Você saiu do aparelho que não sabemos qual. Ele vai precisar entrar de novo.';
+  var prox = restantes.filter(function (x) { return !x.atual; })[0];
+  UI.focoAposRender = prox ? '[data-act="ses-sair"][data-id="' + prox.id + '"]' : '#conta-sessoes-t';
+  UI.sesAnuncio = '';
+  render();
+  sesPublicarAnuncio(texto);
+};
+H['ses-sair-outros'] = function () {
+  if (UI.sesRevogandoOutros || UI.sesEspera > 0) return;
+  if (!online()) {
+    UI.sesAlerta = { tipo: 'aviso', titulo: 'Sem conexão', texto: 'Nada mudou — os aparelhos continuam conectados.', retry: { tipo: 'outros' } };
+    UI.focoAposRender = '#conta-sessoes .ms-alerta'; render(); return;
+  }
+  var erro = UI.sesErroAcao || '';
+  if (erro === '5xx') { UI.sesErroAcao = ''; UI.sesAlerta = { titulo: 'Não consegui desconectar os aparelhos', texto: 'Nada mudou — eles continuam conectados. Tente de novo.', retry: { tipo: 'outros' } }; UI.focoAposRender = '#conta-sessoes .ms-alerta'; render(); return; }
+  if (erro === '429') { UI.sesErroAcao = ''; sesIniciarEspera(27, { tipo: 'outros' }); return; }
+  var antes = sesOutros().length;
+  S.db.sessoes = sessoesDe().filter(function (x) { return x.atual; }); salvar();
+  UI.sesConfirmar = false; UI.sesAlerta = null;
+  var texto = antes === 0 ? 'Não havia outros aparelhos conectados.'
+    : (antes === 1 ? 'Você saiu do outro aparelho. Esse aparelho vai precisar entrar de novo.'
+      : 'Você saiu dos ' + antes + ' outros aparelhos. Eles vão precisar entrar de novo.');
+  UI.focoAposRender = '#conta-sessoes-t';
+  UI.sesAnuncio = '';
+  render();
+  sesPublicarAnuncio(texto);
+};
+H['ses-retentar'] = function () {
+  var r = UI.sesAlerta && UI.sesAlerta.retry;
+  if (!r) return;
+  UI.sesAlerta = null;
+  if (r.tipo === 'linha') { H['ses-sair']({ dataset: { id: r.id } }); return; }
+  H['ses-sair-outros']();
+};
+H['ses-tentar'] = function () {
+  UI.sesCarga = 'carregando'; UI.sesAlerta = null;
+  render();
+  setTimeout(function () {
+    if (UI.sesCarga === 'carregando') { UI.sesCarga = 'ok'; if (parseRota().tela === 'conta') render(); }
+  }, 700);
+};
+/* Demo: simular carga, erro da próxima revogação, 6 aparelhos e restaurar */
+H['ses-demo-carga'] = function (el) {
+  fecharTodosDialogos(); garantirCampanhaDemo();
+  S.db.usuario = 'u-gm'; S.db.demoPapel = 'gm'; S.db.ativaId = 'cr';
+  S.db.demoRede = 'online';
+  UI.sesCarga = el.dataset.v || 'ok'; UI.sesAlerta = null; UI.sesAnuncio = ''; UI.sesConfirmar = false; UI.sesErroAcao = '';
+  salvar(); navegarPara('#/conta');
+  if (UI.sesCarga === 'carregando') setTimeout(function () {
+    if (UI.sesCarga === 'carregando') { UI.sesCarga = 'ok'; if (parseRota().tela === 'conta') render(); }
+  }, 1200);
+};
+H['ses-demo-erro'] = function (el) {
+  UI.sesErroAcao = el.dataset.v || '';
+  fecharTodosDialogos();
+  if (parseRota().tela === 'conta') render(); else navegarPara('#/conta');
+};
+H['ses-demo-so'] = function () {
+  fecharTodosDialogos(); garantirCampanhaDemo();
+  S.db.usuario = 'u-gm'; S.db.demoPapel = 'gm'; S.db.ativaId = 'cr'; S.db.demoRede = 'online';
+  var l = sessoesDe();
+  if (!l.some(function (x) { return x.atual; })) { l = sessoesDemo(); }
+  S.db.sessoes = l.filter(function (x) { return x.atual; });
+  salvar();
+  UI.sesCarga = 'ok'; UI.sesAlerta = null; UI.sesConfirmar = false; UI.sesAnuncio = ''; UI.sesErroAcao = '';
+  navegarPara('#/conta');
+};
+H['ses-demo-add'] = function () {
+  fecharTodosDialogos();
+  var A = Date.now();
+  var iso = function (ms) { return new Date(ms).toISOString(); };
+  var atual = sessoesDe().filter(function (x) { return x.atual; })[0] || sessoesDemo()[0];
+  S.db.sessoes = [atual,
+    { id: 'ses-s1', rotulo: 'Aparelho desconhecido', ultimoUsoEm: iso(A - 27 * 3600 * 1000), entrouEm: iso(A - 10 * 86400 * 1000) },
+    { id: 'ses-s2', rotulo: 'Chrome · Linux', ultimoUsoEm: iso(A - 2 * 86400 * 1000), entrouEm: iso(A - 9 * 86400 * 1000) },
+    { id: 'ses-s3', rotulo: 'Firefox · Windows', ultimoUsoEm: iso(A - 3 * 86400 * 1000), entrouEm: iso(A - 8 * 86400 * 1000) },
+    { id: 'ses-s4', rotulo: 'Edge · Windows', ultimoUsoEm: iso(A - 5 * 86400 * 1000), entrouEm: iso(A - 6 * 86400 * 1000) },
+    { id: 'ses-s5', rotulo: 'Chrome · Android', ultimoUsoEm: iso(A - 6 * 86400 * 1000), entrouEm: iso(A - 5 * 86400 * 1000) }
+  ];
+  salvar();
+  if (parseRota().tela === 'conta') render(); else navegarPara('#/conta');
+};
+H['ses-demo-reset'] = function () {
+  fecharTodosDialogos();
+  S.db.sessoes = sessoesDemo(); salvar();
+  UI.sesCarga = 'ok'; UI.sesErroAcao = ''; UI.sesConfirmar = false; UI.sesAlerta = null; UI.sesAnuncio = ''; UI.sesEspera = 0;
+  if (SES_TIMER) { clearInterval(SES_TIMER); SES_TIMER = null; }
+  if (parseRota().tela === 'conta') render(); else navegarPara('#/conta');
+};
+H['rot-sessoes'] = function () {
+  fecharTodosDialogos(); garantirCampanhaDemo();
+  S.db.usuario = 'u-gm'; S.db.demoPapel = 'gm'; S.db.ativaId = 'cr'; S.db.demoRede = 'online';
+  S.db.sessoes = sessoesDemo(); salvar();
+  UI.sesCarga = 'ok'; UI.sesErroAcao = ''; UI.sesConfirmar = false; UI.sesAlerta = null; UI.sesAnuncio = ''; UI.sesEspera = 0;
+  if (SES_TIMER) { clearInterval(SES_TIMER); SES_TIMER = null; }
+  navegarPara('#/conta');
+};
+
 /* ------------------------------------------------------------- Campanha: membros, convites, ajustes */
 /* ------------------------------------------------------------- Sua conta (M2 · CM-01/CM-02) */
 function contaSairAgora() {
@@ -10524,7 +11046,8 @@ var SPLASH = (function () {
     if (dlg && ev.target === dlg) { destruirDialogo(dlg); return; }
     var el = ev.target.closest ? ev.target.closest('[data-act]') : null;
     if (!el) return;
-    if (el.disabled || el.getAttribute('aria-disabled') === 'true' && el.dataset.act !== 'exportar-baixar' && el.dataset.act !== 'demo-normal') {
+    var actSes = String(el.dataset.act || '').indexOf('ses-') === 0;
+    if (el.disabled || (el.getAttribute('aria-disabled') === 'true' && !actSes && el.dataset.act !== 'exportar-baixar' && el.dataset.act !== 'demo-normal')) {
       /* botões marcados como indisponíveis por falta de conexão: dão a razão em vez de sumir */
       if (el.getAttribute('aria-disabled') === 'true') {
         ev.preventDefault();
@@ -10606,6 +11129,7 @@ var SPLASH = (function () {
   /* ---------- M2 · Esc fecha a confirmação inline de membro/sair (C62) e devolve o foco ---------- */
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+    if (parseRota().tela === 'conta' && UI.sesConfirmar && !UI.sesRevogandoOutros) { ev.preventDefault(); H['ses-cancelar'](); return; }
     if (parseRota().tela === 'conta' && UI.contaSairConfirm) { ev.preventDefault(); H['conta-sair-cancelar'](); return; }
     if (parseRota().tela === 'campanha' && UI.membConfirm && UI.membConfirm.tipo) {
       ev.preventDefault();

@@ -483,7 +483,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
       <p><b>Convite</b> (6 telas, IV-01…IV-06) — o convite <b>por e-mail</b> substitui o antigo «link para copiar»: <b>IV-01</b> Convites do GM (<code>/c/:id/campanha/convites</code>: formulário «Convidar por e-mail», estado «Convite enviado» uniforme e lista), <b>IV-02</b> linha e ações (não saiu · cooldown · confirmação inline de revogar · Aceito/Revogado/Expirado/legado), <b>IV-03</b> prévia deslogada (<code>/convite/:token</code>: Para mascarado + quem convidou), <b>IV-04</b> aceite (<code>/convite/:token/aceitar</code>: Google primeiro + 409), <b>IV-05</b> convite com sessão (mesmo e-mail · outro e-mail · já membro) e <b>IV-06</b> «Este convite não vale mais» (404 único) + link incompleto. <b>Deltas:</b> o cartão «Próximo passo» de <b>M2</b> abre no passo 1 «Convide seus jogadores» com [Convidar jogadores] → Convites; o vazio de <b>CM-03</b> (Membros) diz «Convide seus jogadores pelo e-mail para a mesa.»; <b>E9</b> ganha «Para» mascarado e o novo texto de inválido; <b>G2</b> é ponteiro para <b>IV-01</b>/<b>IV-02</b> (mesma rota, um desenho só).</p>
       <p><b>Landing e entrada</b> (7 telas, H1/H2/H3) — a porta pública de <code>/</code>: <b>LN-01</b> landing (herói com os 2 CTAs, 4 blocos, fecho e rodapé; <b>sem</b> prova ilustrativa — LA-10), <b>LN-02</b> boot · offline · erro de boot, <b>LN-03</b> <code>/campanhas</code> vazia pós-cadastro (dois caminhos: criar a 1ª campanha ou ter um convite), <b>LN-04</b> «Tenho um convite» aberto/erro (painel inline, sem modal), <b>LN-05</b> só-jogadora, <b>LN-06</b> mista (papel por cartão) e <b>LN-07</b> rotas aposentadas <code>/setup</code> · <code>/primeiro-acesso</code> e <code>/</code> logado (redirects sem tela). A landing <b>não</b> redireciona para login/setup; a primeira conta nasce em <code>/criar-conta</code> e só vira mestre ao criar uma campanha.</p>
       <p><b>Conta</b> — a exclusão da própria conta em <b>página</b> (nunca diálogo/modal, ED-26): <b>E19</b> Sua conta (ponteiro para <b>CM-01</b>), <b>E20</b> estados da conta (ponteiro para <b>CM-01E</b>), <b>E21</b> Excluir minha conta (<code>/conta/excluir</code>), <b>E22</b> estados de confirmação, <b>E23</b> perfis de conta e de mesas e <b>E24</b> Conta excluída (<code>/conta/excluida</code>) — com 2 deltas: o cartão da conta de <b>E14</b> ganha [Sua conta] antes de [Sair] e o bloco «Sua conta» de <b>A1</b> ganha [Sua conta] → <code>/conta</code> (nenhuma exclusão em <code>/campanhas</code> nem na Ajuda; 5 abas, sem 6ª).</p>
-            <p><b>Conta e membros</b> (8 telas, M1 <code>ux/21-conta-membros</code> → M2 <code>ux/22-conta-membros-ui</code>) — a conta e a mesa: <b>CM-01</b> Sua conta (<code>/conta</code>: 360 coluna única, 1280 em 2 colunas no cartão 980; e-mail como <b>texto</b> somente leitura; perigo «Excluir minha conta» por último), <b>CM-01E</b> estados (só-Google com [Definir senha] · sair com fila · carregando · erro · offline), <b>CM-02</b> Definir senha (<code>/conta/definir-senha</code>), <b>CM-03</b> Membros — mestre (sub-abas só mestre, [Ir para Convites], «Sair da mesa» sem botão), <b>CM-03T</b> confirmações inline e transferir (sem modal, Esc devolve o foco), <b>CM-03U</b> mestre único (vazio + aviso de GM único), <b>CM-04</b> Membros — jogador (somente leitura + «Sair da campanha») e <b>CM-05</b> Entrar — sessão expirada (<code>/entrar?motivo=sessao</code>, faixa <code>role=status</code>). Critérios MC-01…MC-58 (AC-253…AC-310).</p>
+            <p><b>Conta e membros</b> (10 telas, M1 <code>ux/21-conta-membros</code> → M2 <code>ux/22-conta-membros-ui</code> → SES2 <code>ux/29-sessions-ui</code>) — a conta e a mesa: <b>CM-01</b> Sua conta (<code>/conta</code>: 360 coluna única, 1280 em 2 colunas no cartão 980; e-mail como <b>texto</b> somente leitura; perigo «Excluir minha conta» por último), <b>CM-01E</b> estados (só-Google com [Definir senha] · sair com fila · carregando · erro · offline), <b>CM-02</b> Definir senha (<code>/conta/definir-senha</code>), <b>CM-03</b> Membros — mestre (sub-abas só mestre, [Ir para Convites], «Sair da mesa» sem botão), <b>CM-03T</b> confirmações inline e transferir (sem modal, Esc devolve o foco), <b>CM-03U</b> mestre único (vazio + aviso de GM único), <b>CM-04</b> Membros — jogador (somente leitura + «Sair da campanha») e <b>CM-05</b> Entrar — sessão expirada (<code>/entrar?motivo=sessao</code>, faixa <code>role=status</code>). Critérios MC-01…MC-58 (AC-253…AC-310). <b>Sessões / aparelhos (SES2/SES3)</b>: <b>SS-01</b> os estados do bloco «Onde você está conectado» em CM-01 (A carregando · B lista · C só este · D erro/offline · E saindo/removida · F 429 · H já não estava · I borda) e <b>SS-02</b> a confirmação inline «Sair dos outros aparelhos?» (A 1 outro · B 2+ · C ocupando · D erro com o grupo aberto) — <b>sem tela nova de <code>/conta</code></b>: o bloco vive em CM-01, entre «Senha» e «Sair». Critérios SES-01…SES-48 (AC-344…AC-391).</p>
       <p>As peças repetidas estão em <a href="#padroes">Padrões</a>: os 8 cartões do feed, compositor, ajuda de primeiro uso, banners e medidas. As escolhas de desenho desta folha e o que ficou de fora estão em <a href="#decisoes">Decisões A4</a>.</p>
     </div>
   </div>
@@ -892,7 +892,7 @@ html[data-wf-tema="claro"] .viewbar{background:rgba(255,255,255,.97)}
       <tr><td>PWA: instalar, ler offline, nova versão</td><td>M8 · M9 · P4</td></tr>
       <tr><td>Abas (claras no desktop, polegar no celular) e sub-abas</td><td>M1–M3 (barra) · K1/K4 · B1/B4/B5 · P5</td></tr>
       <tr><td>Campanha (⚙): membros (para todos — CM-03/CM-04), convites e ajustes (só mestre)</td><td>CM-03 · CM-03T · CM-03U · CM-04 · G1 (ponteiro → CM-03) · G2 (ponteiro → IV-01) · G3</td></tr>
-      <tr><td>Conta e membros (M1/M2): sua conta fora do shell, definir senha, membros mestre/jogador com confirmações inline, sessão expirada e meta/OG da landing</td><td>CM-01 · CM-01E · CM-02 · CM-03 · CM-03T · CM-03U · CM-04 · CM-05 (MC-01…MC-58 · AC-253…AC-310)</td></tr>
+      <tr><td>Conta e membros (M1/M2 · SES2/SES3): sua conta fora do shell, definir senha, membros mestre/jogador com confirmações inline, sessão expirada, meta/OG da landing e o bloco «Onde você está conectado» (sessões / aparelhos) com os seus estados e a confirmação inline</td><td>CM-01 · CM-01E · CM-02 · CM-03 · CM-03T · CM-03U · CM-04 · CM-05 · SS-01 · SS-02 (MC-01…MC-58 · AC-253…AC-310 · SES-01…SES-48 · AC-344…AC-391)</td></tr>
       <tr><td>Barra de topo (IB1/IB2): 3 botões (tema → ? Ajuda → ⚙ Configurações), tema global em todo cabeçalho, «&lt; Mesa» nas configurações, rolagem (página scroller)</td><td>M1 · M2 · M3 · F1 · C1 · B1 · K1 · G3 · IV-01 · A1 · CM-01 · CM-03 · CM-04 · CM-05 · E14 · LN-01 (TO-01…TO-33 · AC-311…AC-343)</td></tr>
       <tr><td>Celular 360×800 cidadão de primeira classe (alvos, teclado, área segura, uma mão)</td><td>todos os quadros <code>--m</code> · P6</td></tr>
       <tr><td>Acessibilidade desde o wireframe (foco, ordem, aria, contraste, sem hover)</td><td>anotações de cada tela · P6 · notas «360×800 · alvos · acessibilidade»</td></tr>
@@ -5145,12 +5145,23 @@ const cmAcoes = (v, d) =>
     : '<div class="col g6" style="margin-top:6px"><span class="b b--s b--48" style="align-self:flex-start">Transferir mestre</span><span class="b b--s b--48" style="align-self:flex-start;border-width:2px;border-color:#1b1b1b;font-weight:700">Remover</span></div>') +
   '<span class="t12 mut2" style="display:block;margin-top:4px">' + d + '</span>';
 
+/* ---------- SES2 · linha de sessão lo-fi (bloco «Onde você está conectado») ---------- */
+const wfSesLinha = (rotulo, meta, o) => {
+  o = o || {};
+  const selo = o.atual ? ' <span class="pin" aria-hidden="true">●</span><b class="t11">Este aparelho</b>' : '';
+  const nota = o.atual ? '<div class="t12 mut2">Para sair aqui, use <b>Sair</b> logo abaixo.</div>' : '';
+  const acao = o.atual ? '' : '<span class="b b--s b--48" style="align-self:flex-start">' + (o.saindo ? 'Saindo…' : 'Sair deste aparelho') + '</span>';
+  return '<div class="card" style="gap:4px;padding:10px 0;border-left:0;border-right:0;border-radius:0">' +
+    '<div class="r" style="gap:8px;flex-wrap:wrap"><b class="t15">' + rotulo + '</b>' + selo + '</div>' +
+    '<div class="t12 mut">' + meta + '</div>' + nota + acao + '</div>';
+};
+
 /* ---------- CM-01 · Sua conta ---------- */
 S({
   id: 'cm01', n: 'CM-01', g: 'Conta e membros', k: 'tela', mode: 'auth', wide: 2, more: true,
   t: 'Sua conta — identidade, como você entra, senha, sair e excluir', c: 'Sua conta',
   r: '/conta', w: 'Autenticado (Mestre ou Jogador)',
-  why: 'Casa da conta, <b>fora do shell</b> (sem barra de abas): identidade, «Seu e-mail» como <b>texto mono somente leitura</b> (nunca campo), «Como você entra», bloco «Senha», bloco «Sair» e — só no <b>fim</b> — o perigo «Excluir minha conta». No <b>360</b> tudo empilha em coluna única; no <b>1280</b> o cartão de 980 px ganha 2 colunas (<b>col. 1</b>: kicker, h1, avatar, «Seu e-mail»; <b>col. 2</b>: «Como você entra» + «Senha» + «Sair»), e o perigo continua abaixo da grade — <b>nunca na 1ª dobra em 360 e nunca na coluna 1 em 1280</b> (MC-03). O foco inicial é o <code>h1</code>, nunca um campo nem o perigo.',
+  why: 'Casa da conta, <b>fora do shell</b> (sem barra de abas): identidade, «Seu e-mail» como <b>texto mono somente leitura</b> (nunca campo), «Como você entra», bloco «Senha», bloco «Sair» e — só no <b>fim</b> — o perigo «Excluir minha conta». No <b>360</b> tudo empilha em coluna única; no <b>1280</b> o cartão de 980 px ganha 2 colunas (<b>col. 1</b>: kicker, h1, avatar, «Seu e-mail»; <b>col. 2</b>: «Como você entra» + «Senha» + «Sair»), e o perigo continua abaixo da grade — <b>nunca na 1ª dobra em 360 e nunca na coluna 1 em 1280</b> (MC-03). O foco inicial é o <code>h1</code>, nunca um campo nem o perigo. <b>Bloco «Onde você está conectado»</b> (SES2/SES3) na col. 2 (e abaixo de «Senha» no 360), <b>entre «Senha» e «Sair»</b> (ou entre «Notificações» e «Sair» quando o PU1 estiver no código): lista de aparelhos, «Este aparelho», [Sair deste aparelho] por linha e [Sair dos outros aparelhos (N)] — o desenho dos estados é <a href="#ss01">SS-01</a> e a confirmação é <a href="#ss02">SS-02</a>.',
   body: (v) => {
     const col1 =
       '<div><p class="up">Sua conta</p>' +
@@ -5165,6 +5176,16 @@ S({
       '<div class="sec" style="margin-top:6px">' + wfH2c('Senha') +
       '<p class="t14 mut">Para trocar a sua senha, confirme a atual e escolha a nova.</p>' +
       '<span class="b b--s b--48" style="align-self:flex-start">Trocar senha</span></div>' +
+      '<div class="sec" style="margin-top:6px" id="cm01-sessoes">' + wfH2c('Onde você está conectado') +
+      '<p class="t14 mut">Estes são os aparelhos que entram na sua conta agora. Se você não reconhece um deles, saia dele e troque a sua senha.</p>' +
+      '<div class="col g6">' +
+        wfSesLinha('Chrome · Android', 'agora mesmo · Entrou hoje', { atual: true }) +
+        wfSesLinha('Chrome · Windows', 'há 12 min · Entrou em 29/12/2026') +
+        wfSesLinha('Safari · iPhone', 'ontem, 21:04 · Entrou em 28/12/2026') +
+      '</div>' +
+      '<span class="b b--s b--48" style="align-self:flex-start">Sair dos outros aparelhos (2)</span>' +
+      '<p class="t12 mut">O aparelho onde você está agora só sai pelo botão <b>Sair</b>, logo abaixo.</p>' +
+      '<p class="t12 mut">O último uso é atualizado a cada 5 minutos.</p></div>' +
       '<div class="sec" style="margin-top:6px">' + wfH2c('Sair') +
       '<p class="t14 mut">Você sai neste aparelho. O que estava guardado para ler offline é apagado.</p>' +
       '<span class="b b--s b--48" style="align-self:flex-start">Sair</span></div>';
@@ -5180,6 +5201,7 @@ S({
     '<b>Hierarquia do perigo</b> (MC-03): [Excluir minha conta] é o <b>último bloco</b> antes do rodapé legal (Privacidade · Termos), destrutivo 48 (nunca primário, nunca foco inicial); ele <b>nunca aparece na 1ª dobra em 360</b> ([Sair] já começa depois de ~y 760) <b>nem na coluna 1 em 1280</b>. Na abertura só há um destrutivo — a confirmação de [Sair] com fila (CM-01E) é o segundo permitido.',
     '<b>1280: cartão de 980 px em 2 colunas</b> (.9fr identidade/e-mail · 1.1fr entrar/senha/sair) e o perigo ocupa a grade inteira abaixo; no 360 a mesma ordem vira uma coluna (DOM = visual nos dois).',
     '[Sair] sem fila sai quando o servidor confirma (MC-10); com fila abre a confirmação inline de CM-01E. [Trocar senha] → <code>/trocar-senha</code> (MC-13). Saída de <code>/campanhas</code>: cartão da conta → [Sua conta] antes de [Sair]; e do <b>?</b> (Ajuda → Conta) — 2 toques, sem 6ª aba.',
+    '<b>Sessões / aparelhos</b> (SES2/SES3): o bloco «Onde você está conectado» vive <b>entre «Senha» e «Sair»</b> (entre «Notificações» e «Sair» com o PU1) — <b>sem rota, aba ou modal novos</b>; a linha atual tem o selo «Este aparelho» + a nota «Para sair aqui, use <b>Sair</b> logo abaixo.» e <b>não</b> tem botão; cada outra linha tem [Sair deste aparelho] (secundário 48); abaixo, [Sair dos outros aparelhos (N)] (sem contagem com 1 outro) e a nota «O aparelho onde você está agora só sai pelo botão <b>Sair</b>, logo abaixo.». Estados em <a href="#ss01">SS-01</a>; confirmação inline em <a href="#ss02">SS-02</a>; aparelho derrubado cai em CM-05 (SS-03).',
     'Sem sessão → <code>/entrar?voltar=%2Fconta</code> (sem motivo). «Privacidade» → /privacidade; «Termos» → /termos.'
   ],
   second: 'A exclusão completa é E21 (/conta/excluir); os estados desta tela em CM-01E; as entradas são E14 (/campanhas, cartão da conta) e A1 (Ajuda → Conta).',
@@ -5523,6 +5545,136 @@ S({
   mob: [A.alvoSemAbas, A.campo, A.foco, '360: h1 + aviso + [Continuar com o Google] na 1ª dobra (~96/318 px); os campos seguem abaixo sem overflow.', 'Os links de saída empilham em 360 (44 cada) e seguem depois do submit; nada depende de hover.'],
   next: [['e2', 'E2 · Entrar (AV-01)'], ['e12', 'E12 · Entrar — estados'], ['cm01', 'CM-01 · Sua conta']]
 });
+
+/* ---------- SS-01 · Sessões / aparelhos — estados (SES2/SES3) ---------- */
+S({
+  id: 'ss01', n: 'SS-01', g: 'Conta e membros', k: 'estado', mode: 'auth', wide: 2, more: true,
+  t: 'Sessões / aparelhos — estados do bloco «Onde você está conectado»', c: 'Sessões / aparelhos · estados',
+  r: '/conta → bloco «Onde você está conectado» (A carregando · B lista · C só este · D erro · E saindo/removida · F 429 · H já não estava · I borda)', w: 'Autenticado (Mestre ou Jogador)',
+  why: 'Os estados do bloco <b>«Onde você está conectado»</b> que mora em <a href="#cm01">CM-01</a>, <b>entre «Senha» e «Sair»</b> (entre «Notificações» e «Sair» com o PU1) — <b>sem rota, aba ou modal novos</b>: o h2 é <code>h2 «Onde você está conectado»</code> (TX-01), o apoio é TX-02 e a ordem é <b>h2 → apoio → lista → ação em massa → nota TX-03 → região viva</b> (<code>.ms-sr</code> <code>role=status</code>, vazia na carga). Os estados usam o mesmo padrão de CM-01E (quadros/notas dentro da tela): <b>A</b> carregando (esqueleto de 2 linhas + «Carregando onde você está conectado…»), <b>B</b> lista (atual + 2 outros e «Sair dos outros aparelhos (2)»; 1 outro fica <b>sem</b> contagem), <b>C</b> só este aparelho («Você só está conectado neste aparelho.» no lugar do botão), <b>D</b> erro de carga (offline · 5xx + [Tentar de novo]), <b>E</b> saindo/removida («Saindo…» com <code>aria-disabled</code>+<code>aria-busy</code>, nunca <code>disabled</code>; depois, anúncio na região viva), <b>F</b> 429 («Muitas tentativas. Aguarde 27 s e tente de novo.» — contagem <b>não-live</b>, anúncio 1×), <b>H</b> aparelho que já não estava conectado e <b>I</b> borda (6 aparelhos, rótulo longo e «Aparelho desconhecido»).',
+  body: () =>
+    '<p class="up">Sua conta · sessões / aparelhos</p>' +
+    '<h1 class="t22">Os estados de «Onde você está conectado»</h1>' +
+    '<div class="card soft"><div class="t11 mut2 b7">A · CARREGANDO — ESQUELETO DE 2 LINHAS</div>' +
+      wfH2c('Onde você está conectado') +
+      '<div class="note" role="status" aria-busy="true"><b class="t14">Carregando onde você está conectado…</b>' +
+        '<div class="col g6" style="margin-top:6px">' + cmSkel('linha 1 · atual') + cmSkel('linha 2 · outro') + '</div></div>' +
+      '<div class="t12 mut2">role=status + aria-busy + aria-label «Carregando onde você está conectado» · sem spinner e sem botão · altura ≈ B com 1 outro (salto 1 px) · região viva presente e vazia</div></div>' +
+    '<div class="card card--wash" style="border-color:#1b1b1b;gap:6px"><div class="t11 mut2 b7">B · LISTA — ATUAL + 2 OUTROS (1 OUTRO: SEM CONTAGEM)</div>' +
+      wfH2c('Onde você está conectado') +
+      '<p class="t14 mut">Estes são os aparelhos que entram na sua conta agora. Se você não reconhece um deles, saia dele e troque a sua senha.</p>' +
+      wfSesLinha('Chrome · Android', 'Último uso agora mesmo · Entrou hoje', { atual: true }) +
+      wfSesLinha('Chrome · Windows', 'Último uso há 12 min · Entrou em 29/12/2026') +
+      wfSesLinha('Safari · iPhone', 'Último uso ontem, 21:04 · Entrou em 28/12/2026') +
+      '<span class="b b--s b--48" style="align-self:flex-start">Sair dos outros aparelhos (2)</span>' +
+      '<p class="t12 mut">O aparelho onde você está agora só sai pelo botão <b>Sair</b>, logo abaixo.</p>' +
+      '<p class="t12 mut">O último uso é atualizado a cada 5 minutos.</p>' +
+      '<div class="t12 mut2">selo «Este aparelho» = palavra + ponto (nunca só cor) · botão da linha: <code>aria-label="Sair deste aparelho — {rótulo}"</code>, secundário 48 · o aparelho atual NÃO é escondido · 1 outro → «Sair dos outros aparelhos» sem número</div></div>' +
+    '<div class="card card--wash" style="border-color:#1b1b1b;gap:6px"><div class="t11 mut2 b7">C · SÓ ESTE APARELHO (VAZIO) — A FRASE NO LUGAR DO BOTÃO</div>' +
+      wfH2c('Onde você está conectado') +
+      wfSesLinha('Chrome · Android', 'Último uso agora mesmo · Entrou hoje', { atual: true }) +
+      '<p class="t14">Você só está conectado neste aparelho.</p>' +
+      '<p class="t12 mut">O aparelho onde você está agora só sai pelo botão <b>Sair</b>, logo abaixo.</p>' +
+      '<p class="t12 mut">O último uso é atualizado a cada 5 minutos.</p>' +
+      '<div class="t12 mut2">vazio C: sem botão em massa · a nota TX-03 continua · a linha atual tampouco tem botão (saída = [Sair] de CM-01)</div></div>' +
+    '<div class="card card--wash" style="border-color:#1b1b1b;gap:6px"><div class="t11 mut2 b7">E · REVOGANDO UMA LINHA («Saindo…») E RESULTADO</div>' +
+      wfSesLinha('Chrome · Android', 'Último uso agora mesmo · Entrou hoje', { atual: true }) +
+      wfSesLinha('Safari · iPhone', 'Último uso ontem, 21:04 · Entrou em 28/12/2026', { saindo: true }) +
+      '<p class="t12 mut2">botão ocupado = «Saindo…» com <code>aria-disabled="true"</code> + <code>aria-busy="true"</code> — <b>nunca</b> <code>disabled</code> (o foco fica no botão) · a linha some no mesmo frame; o foco vai ao botão da próxima linha de outro aparelho, ou ao <code>h2</code> se não houver · a região viva anuncia «Você saiu de Safari · iPhone. Esse aparelho vai precisar entrar de novo.»</p></div>' +
+    '<div class="card card--wash" style="border-color:#1b1b1b;gap:6px"><div class="t11 mut2 b7">F · 429 — «AGUARDE N S» (CONTAGEM NÃO-LIVE, ANÚNCIO 1×)</div>' +
+      wfSesLinha('Chrome · Android', 'Último uso agora mesmo · Entrou hoje', { atual: true }) +
+      wfAlertaUnico('ⓘ Muitas tentativas. Aguarde 27 s e tente de novo.', '<div class="t12 mut2" style="margin-top:4px">tom de aviso (info, nunca o alerta vermelho) · <b>sem role/aria-live</b> — o texto muda 1×/s · o anúncio sai <b>uma vez</b> pela região viva · botão em massa <code>aria-disabled</code> e sem contagem</div>') +
+      '<span class="b b--s b--48" style="align-self:flex-start">Sair dos outros aparelhos</span></div>' +
+    '<div class="card card--wash" style="border-color:#1b1b1b;gap:6px"><div class="t11 mut2 b7">H · LISTA DESATUALIZADA — O APARELHO JÁ NÃO ESTAVA CONECTADO</div>' +
+      wfSesLinha('Chrome · Android', 'Último uso agora mesmo · Entrou hoje', { atual: true }) +
+      '<p class="t12 mut2">404 no <code>DELETE</code> = sucesso (F-04): a linha some, a lista recarrega e a região viva anuncia «Esse aparelho já não estava conectado. A lista foi atualizada.» — sem alerta de erro.</p></div>' +
+    wfAlerta('Não consegui ver seus aparelhos', 'Nada mudou. Tente de novo em instantes.', '<div class="r" style="margin-top:6px;flex-wrap:wrap"><span class="b b--s b--48">Tentar de novo</span></div><div class="t12 mut2" style="margin-top:4px">D · 5xx · um alerta por vez dentro do bloco (role=alert, tabindex=-1, foco={false}) · o resto de /conta segue normal</div>') +
+    wfAlertaUnico('Sem conexão — Ver os aparelhos conectados precisa de conexão. Nada mudou.', '<div class="r" style="margin-top:6px;flex-wrap:wrap"><span class="b b--s b--48">Tentar de novo</span></div><div class="t12 mut2" style="margin-top:4px">D · offline (erro.status === 0) · tom de aviso · [Tentar de novo] repete a mesma chamada</div>') +
+    '<div class="card card--wash" style="border-color:#1b1b1b;gap:6px"><div class="t11 mut2 b7">I · BORDA — 6 APARELHOS, RÓTULO LONGO, «APARELHO DESCONHECIDO»</div>' +
+      wfSesLinha('Samsung Internet · Android — aparelho com nome muito longo que quebra em duas linhas', 'Último uso agora mesmo · Entrou em 18/12/2026', { atual: true }) +
+      wfSesLinha('Aparelho desconhecido', 'Último uso 27/12/2026, 09:30 · Entrou em 18/12/2026') +
+      wfSesLinha('Chrome · Android', 'Último uso 29/12/2026, 14:10 · Entrou em 27/12/2026') +
+      '<span class="b b--s b--48" style="align-self:flex-start">Sair dos outros aparelhos (5)</span>' +
+      '<div class="t12 mut2">rótulo longo quebra com overflow-wrap:anywhere e o selo desce (flex-wrap) — sem rolagem horizontal · rótulo repetido é permitido (cada linha tem a sua ação) · sem scroll interno: a lista cresce e rola com a página</div></div>',
+  five: ['«Sua conta · sessões / aparelhos»', 'A carregando · B lista (2 outros) · C vazio · D erro/offline · E saindo · F 429 · H 404 · I borda', 'cada estado tem a sua saída nomeada: [Sair deste aparelho] · [Sair dos outros aparelhos (N)] · [Tentar de novo] · o atual sai por [Sair] em CM-01'],
+  focus: ['A/C: nada focável no bloco (sem parada de Tab) — foco inicial no h1 «Sua conta»', 'B: [Sair deste aparelho — Chrome · Windows] → [Sair deste aparelho — Safari · iPhone] → [Sair dos outros aparelhos (2)] (DOM = visual)', 'D: [Tentar de novo] (o alerta tem tabindex=-1 e não recebe foco inicial)', 'após remover a última linha de outro aparelho: foco no h2 «Onde você está conectado» (tabindex=-1, anel próprio)'],
+  beh: [
+    '<b>Onde vive</b> (SES1/SES2): um bloco <code>&lt;section&gt;</code> em /conta entre «Senha» e «Sair» (entre «Notificações» e «Sair» com o PU1) — sem rota, aba ou modal; a linha atual <b>não</b> tem botão (sai por [Sair], logo abaixo) e <b>não</b> é escondida.',
+    '<b>Lista</b> (F-01/F-02): <code>GET /api/auth/sessions</code> → 200 com <code>sessions</code> e <code>total</code>; a linha atual traz «Este aparelho» (selo) + «Para sair aqui, use <b>Sair</b> logo abaixo.»; cada outra linha traz [Sair deste aparelho] (secundário 48, <code>aria-label</code> com o rótulo). Rótulo = «navegador · sistema» ou «Aparelho desconhecido», sempre texto do servidor.',
+    '<b>Sair de um aparelho</b> (F-03/F-04): <code>DELETE /api/auth/sessions/:id</code> → 204 (ou 404 = sucesso, H): a linha some, a região viva anuncia «Você saiu de {rótulo}. Esse aparelho vai precisar entrar de novo.» e um GET silencioso atualiza a lista; 409 <code>current_session</code> → alerta «Esse é o aparelho onde você está» / «Para sair aqui, use Sair.» (e a lista recarrega); offline/5xx → alerta «Não consegui desconectar o aparelho» / «Nada mudou. Tente de novo.» e [Tentar de novo] repete a <b>mesma</b> chamada; 429 → F.',
+    '<b>Sair dos outros aparelhos</b> (F-05…F-09): o botão em massa abre a confirmação inline <a href="#ss02">SS-02</a> (nunca modal) com [Cancelar] focado e Esc devolvendo o foco ao gatilho; confirmar → <code>POST /api/auth/sessions/revoke-others</code> → a lista vira C, a região viva anuncia e o foco vai ao <code>h2</code>.',
+    '<b>Ocupado = aria-disabled + aria-busy</b> (REV26-02): nenhum botão do bloco usa o atributo <code>disabled</code> — o foco permanece no botão; guarda no clique. O 429 é aviso (não-live) e o anúncio sai 1× (REV26-11).',
+    '<b>Datas</b> (SES-46): um só regime — «agora mesmo», «há 12 min», «ontem, 21:04», «{dd/mm/aaaa}, {HH:MM}», «{dd/mm/aaaa}» — em <code>&lt;time datetime title&gt;</code>, com o rótulo pronto do servidor (histerese de 5 min no último uso).',
+    '<b>Aparelho derrubado</b> (SS-03 = reuso de CM-05): 401/4401 → <code>/entrar?motivo=sessao&amp;voltar=%2Fconta</code>, sem toast duplicado; o aparelho que caiu na outra aba vê CM-05 ao voltar o foco.'
+  ],
+  second: 'O bloco vive em CM-01 (Sua conta); a confirmação inline é SS-02; o aparelho derrubado cai em CM-05 (SS-03 = reuso); a tela de registro é CM-03 (Membros) — esta tela é a do bloco, não uma rota nova.',
+  marks: [
+    ['1', '<b>Atual</b>: selo «Este aparelho» (palavra + ponto), sem botão, com a nota «Para sair aqui, use <b>Sair</b> logo abaixo.» — nunca é escondido'],
+    ['2', 'Cada <b>outro</b> aparelho: [Sair deste aparelho] (secundário 48, <code>aria-label</code> com o rótulo); [Sair dos outros aparelhos (N)] (sem número com 1 outro; some no vazio C)'],
+    ['3', '<b>Região viva única</b> (<code>.ms-sr</code> <code>role=status</code>) no fim do bloco: anuncia a remoção, o «já não estava conectado» e o 429 — 1× por ação']
+  ],
+  st: [
+    'C — só este aparelho: a frase «Você só está conectado neste aparelho.» no lugar do botão em massa; TX-03 continua.',
+    'A — esqueleto de 2 linhas + role=status «Carregando onde você está conectado…» + aria-busy; região viva presente e vazia.',
+    'D — offline: «Sem conexão» / «Ver os aparelhos conectados precisa de conexão. Nada mudou.» + [Tentar de novo]; 5xx: «Não consegui ver seus aparelhos» / «Nada mudou. Tente de novo em instantes.» + [Tentar de novo]; 429 → F.',
+    'D (offline) — o mesmo alerta de aviso; [Tentar de novo] repete a carga; nada é chutado nem guardado.'
+  ],
+  mob: [A.alvoSemAbas, A.foco, '360: 1 coluna — rótulo (+ selo) → metadados → (nota) → botão 100%; 1280: info à esquerda · botão à direita (min-height 56).', 'Botões de 48; último botão de linha → ação em massa com 28 px; rótulo de 80 caracteres quebra sem overflow; nada depende de hover.', A.semcor],
+  next: [['cm01', 'CM-01 · Sua conta'], ['ss02', 'SS-02 · Sair dos outros aparelhos?'], ['cm05', 'CM-05 · Entrar — sessão expirada'], ['cm01e', 'CM-01E · Sua conta — estados']]
+});
+
+/* ---------- SS-02 · Sair dos outros aparelhos — confirmação inline (SES2/SES3) ---------- */
+S({
+  id: 'ss02', n: 'SS-02', g: 'Conta e membros', k: 'estado', mode: 'auth', wide: 2, more: true,
+  t: 'Sair dos outros aparelhos? — confirmação inline', c: 'Sessões · confirmação inline',
+  r: '/conta → «Sair dos outros aparelhos?» (confirmação inline no lugar do botão em massa)', w: 'Autenticado (Mestre ou Jogador)',
+  why: 'A confirmação de <b>sair dos outros aparelhos</b>: um grupo <code>role="group"</code> <b>no lugar do botão em massa</b> (o gatilho some), <b>sem <code>&lt;dialog&gt;</code>, sem <code>aria-modal</code></b>. <b>Dois botões <code>.ms-btn--secundario.ms-btn--48</code></b> — confirmar <b>não é destrutivo</b> (nada é apagado: só encerra sessões). Ordem: [Cancelar] primeiro, com <code>autofocus</code>; [Sair do aparelho] (1 outro) ou [Sair dos outros aparelhos (2)] (2+); <code>Esc</code> fecha e devolve o foco ao gatilho. Em 360 os dois botões empilham; em 1280 ficam lado a lado. O grupo continua aberto quando a rede/5xx falha (D): o alerta aparece <b>acima</b> do grupo e [Cancelar] segue disponível.',
+  body: () =>
+    '<p class="up">Sua conta · sessões / aparelhos</p>' +
+    '<h1 class="t22">«Sair dos outros aparelhos?»</h1>' +
+    '<div class="card card--wash" style="border-color:#1b1b1b;gap:6px"><div class="t11 mut2 b7">A · 1 OUTRO APARELHO — «SAIR DO APARELHO»</div>' +
+      '<div class="note" role="group" aria-label="Confirmar saída dos outros aparelhos" style="border-style:solid;border-color:#1b1b1b"><b class="t15">Sair dos outros aparelhos?</b>' +
+      '<p class="t14" style="margin:2px 0">Você continua conectado neste aparelho. O outro aparelho (Chrome · Windows) vai precisar entrar de novo.</p>' +
+      '<p class="t12 mut">Se algum deles tiver coisa ainda não enviada na mesa, isso se perde.</p>' +
+      '<div class="r" style="gap:8px;flex-wrap:wrap;margin-top:4px"><span class="b b--s b--48">Cancelar</span><span class="b b--s b--48">Sair do aparelho</span></div></div>' +
+      '<div class="t12 mut2">role=group «Confirmar saída dos outros aparelhos» (aria-describedby no corpo) · foco inicial em [Cancelar] (autofocus) · confirmar NÃO é destrutivo · Esc fecha e devolve o foco ao gatilho</div></div>' +
+    '<div class="card card--wash" style="border-color:#1b1b1b;gap:6px"><div class="t11 mut2 b7">B · 2+ OUTROS — «SAIR DOS OUTROS APARELHOS (2)»</div>' +
+      '<div class="note" role="group" aria-label="Confirmar saída dos outros aparelhos" style="border-style:solid;border-color:#1b1b1b"><b class="t15">Sair dos outros aparelhos?</b>' +
+      '<p class="t14" style="margin:2px 0">Você continua conectado neste aparelho. Os 2 outros aparelhos vão precisar entrar de novo.</p>' +
+      '<p class="t12 mut">Se algum deles tiver coisa ainda não enviada na mesa, isso se perde.</p>' +
+      '<div class="r" style="gap:8px;flex-wrap:wrap;margin-top:4px"><span class="b b--s b--48">Cancelar</span><span class="b b--s b--48">Sair dos outros aparelhos (2)</span></div></div>' +
+      '<div class="t12 mut2">1 outro usa o singular «O outro aparelho (…)» e «Sair do aparelho»; 2+ usa «Os N outros aparelhos» e «Sair dos outros aparelhos (N)» · 360 empilha os 2 botões (302×48) · 1280 lado a lado (262×48)</div></div>' +
+    '<div class="card card--wash" style="border-color:#1b1b1b;gap:6px"><div class="t11 mut2 b7">C · CONFIRMANDO — «SAINDO…»</div>' +
+      '<div class="note" role="group" aria-label="Confirmar saída dos outros aparelhos" style="border-style:solid;border-color:#1b1b1b"><b class="t15">Sair dos outros aparelhos?</b>' +
+      '<div class="r" style="gap:8px;flex-wrap:wrap;margin-top:4px"><span class="b b--s b--48" aria-disabled="true" aria-busy="true">Cancelar</span><span class="b b--s b--48" aria-disabled="true" aria-busy="true">Saindo…</span></div></div>' +
+      '<div class="t12 mut2">os dois botões com aria-disabled + aria-busy (nunca disabled) · guarda no clique · a região viva anuncia ao terminar</div></div>' +
+    wfAlerta('Não consegui desconectar os aparelhos', 'Nada mudou — eles continuam conectados. Tente de novo.', '<div class="t12 mut2" style="margin-top:4px">D · 5xx · o alerta fica ACIMA do grupo e o grupo continua aberto para retentar · [Cancelar] segue disponível</div>') +
+    wfAlertaUnico('Sem conexão — Nada mudou — os aparelhos continuam conectados.', '<div class="t12 mut2" style="margin-top:4px">D · offline · mesmo lugar (acima do grupo), grupo aberto; a fila e a sessão atual não mudam</div>'),
+  five: ['«Sua conta · sessões / aparelhos»', 'A 1 outro · B 2+ outros · C ocupado · D erro (grupo aberto)', '[Cancelar] (foco inicial) · [Sair do aparelho] / [Sair dos outros aparelhos (N)] — confirmar não é destrutivo'],
+  focus: ['foco inicial em [Cancelar] (autofocus); Tab → [Sair …]', 'Esc fecha e devolve o foco ao gatilho «Sair dos outros aparelhos (N)»', 'C: os dois botões com aria-disabled/aria-busy — o foco permanece', 'D: o alerta (role=alert) fica acima do grupo; [Cancelar] continua focável'],
+  beh: [
+    '<b>Abrir</b> (F-05): toque em [Sair dos outros aparelhos (N)] substitui o botão pelo grupo inline — <b>sem modal, sem <code>&lt;dialog&gt;</code>, sem <code>aria-modal</code></b>; o resto da tela continua utilizável.',
+    '<b>Botões</b> (F-06): [Cancelar] e [Sair do aparelho] / [Sair dos outros aparelhos (N)] — os dois <code>.ms-btn--secundario.ms-btn--48</code>; cancelar é o primeiro no DOM e recebe o foco; confirmar não usa a cor destrutiva.',
+    '<b>Confirmar</b> (F-07): <code>POST /api/auth/sessions/revoke-others</code> → 200 <code>{revogadas: N}</code> → a lista vira C («Você só está conectado neste aparelho.»), o anúncio de <code>ux\\28\\03</code> §7 toca na região viva e o foco vai ao <code>h2</code> «Onde você está conectado»; N = 0 → «Não havia outros aparelhos conectados.».',
+    '<b>Erro</b> (F-08): 429 → «Muitas tentativas. Aguarde N s e tente de novo.» (contagem não-live, anúncio 1×); offline → «Sem conexão» / «Nada mudou — os aparelhos continuam conectados.»; 5xx → «Não consegui desconectar os aparelhos» / «Nada mudou — eles continuam conectados. Tente de novo.» — o alerta fica <b>acima</b> do grupo, que <b>continua aberto</b> para retentar.',
+    '<b>Cancelar/Esc</b> (F-09): fecha o grupo sem chamada e devolve o foco ao gatilho; o botão em massa volta com a contagem.'
+  ],
+  second: 'O bloco e a lista são SS-01 (em CM-01); o aparelho derrubado cai em CM-05 (SS-03 = reuso); o «Sair» da conta é de CM-01.',
+  marks: [
+    ['1', 'Confirmação <b>inline</b> (<code>role=group</code>) no lugar do botão — nunca <code>&lt;dialog&gt;</code>/<code>aria-modal</code>; o gatilho some'],
+    ['2', '[Cancelar] primeiro e com foco; [Sair do aparelho] / [Sair dos outros aparelhos (N)] é <b>secundário</b> — nada é apagado'],
+    ['3', 'no erro (D) o alerta fica <b>acima</b> do grupo, que continua aberto; <code>Esc</code> devolve o foco ao gatilho']
+  ],
+  st: [
+    'n/a — o grupo só existe com 1+ outro aparelho (C usa SS-01 C, sem botão em massa).',
+    'C — «Saindo…» com aria-disabled + aria-busy nos dois botões; a região viva anuncia no fim.',
+    'D — 5xx «Não consegui desconectar os aparelhos» / «Nada mudou — eles continuam conectados. Tente de novo.»; 429 na contagem não-live.',
+    'D (offline) — «Sem conexão» / «Nada mudou — os aparelhos continuam conectados.»; grupo aberto.'
+  ],
+  mob: [A.alvoSemAbas, A.foco, '360: os 2 botões empilham (302×48 cada); 1280: lado a lado (262×48 cada, flex: 1 1 160px); [Cancelar] sempre antes no DOM.', 'Alvos 48 com 8 px de respiro; nada depende de hover; o grupo cabe na largura do cartão de 600 px sem rolagem.', A.semcor],
+  next: [['ss01', 'SS-01 · Sessões / aparelhos — estados'], ['cm01', 'CM-01 · Sua conta'], ['cm05', 'CM-05 · Entrar — sessão expirada']]
+});
+
 
 
 /* ================= PU3 · PUSH — 6 telas (NP-01, NP-02, NP-05) ================= */

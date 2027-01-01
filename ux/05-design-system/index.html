@@ -189,6 +189,18 @@
   --icone-topo: 24px;            /* glifo dentro do alvo de 44 px (C66) */
   --esp-topo: 8px;               /* respiro entre os botões de topo (C67) */
   --faixa-subabas-visivel: 45px; /* altura visível da faixa sticky das sub-abas (360 e 1280) — MEDIDA no IB2 */
+  /* ---------- SESSÕES / APARELHOS EM «SUA CONTA» (SES2 · C79–C88) — 8 tokens novos
+     (9 declarações no :root: --ses-esqueleto-linha-1280 é o valor >= 768 do mesmo token).
+     Nenhum hex novo: todos são apelidos de tokens existentes e trocam sozinhos no claro. ---------- */
+  --ses-divisoria: var(--cor-linha-forte);      /* divisória de 1 px entre linhas (C80/C86) — >= 3:1 nos 2 temas */
+  --ses-selo-fundo: var(--cor-primaria);        /* selo «Este aparelho» — pílula âmbar cheia (C82) */
+  --ses-selo-borda: var(--cor-primaria);        /* borda 1 px do selo (C82) */
+  --ses-selo-texto: var(--cor-texto-sobre-primaria); /* texto do selo: 9,72 / 6,41 */
+  --ses-alvo: 48px;                             /* altura mínima dos botões do bloco (C83/C84) */
+  --ses-esqueleto-linha: 134px;                 /* altura da linha do esqueleto em 360 (C86) */
+  --ses-esqueleto-linha-1280: 107px;            /* valor >= 768 do mesmo token (C86) */
+  --ses-confirmar-fundo: var(--cor-superficie-2); /* superfície do grupo SS-02 (C85) */
+  --ses-confirmar-borda: var(--cor-linha-forte);  /* borda 1 px do grupo SS-02 (C85) */
 
   /* ---------- NOTIFICAÇÕES PUSH (PU2 · C71–C78) — 10 tokens, nenhum hex novo ---------- */
   --push-trilho-largura: 52px;                /* trilho do interruptor (C71) */
@@ -2380,6 +2392,207 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
   .ms-conta--ampla .ms-perigo{ margin-top: 0; padding-top: var(--esp-4); gap: var(--esp-2); }
 }
 
+/* =====================================================================
+   SESSÕES / APARELHOS EM «SUA CONTA» — delta do SES2 (C79–C88)
+   Copiado de ux\29-sessions-ui\css\extensoes-sessoes.css (tokens já no :root; .ses-demo
+   é só das amostras e ficou de fora). Nenhum hex novo.
+   ===================================================================== */
+/* =====================================================================
+   SES2 · Sessões / aparelhos em «Sua conta» — delta visual sobre «Vela e tinta»
+   (ds.css + app.css + auth.css; tokens de ux\05 — NENHUM hex novo).
+
+   Componentes novos (continuação de C78 do PU2):
+     C79  .ses-bloco ................ bloco «Onde você está conectado» (sobre .conta-sec)
+     C80  .ses-lista ................ lista de aparelhos com separadores (ul/li)
+     C81  .ses-linha ................ linha de sessão (atual · outro · saindo)
+     C82  .ses-selo ................. selo «Este aparelho» (sobre .ms-selo)
+     C83  .ses-acao ................. botão «Sair deste aparelho» (sobre .ms-btn--secundario --48)
+     C84  .ses-em-massa ............. ação em massa + vazio (C) + nota TX-03
+     C85  .ses-confirmar ............ confirmação inline SS-02 (sobre .ms-confirmar, sem destrutivo)
+     C86  .ses-esqueleto ............ estado A · carregando (esqueleto de 2 linhas)
+     C87  .ses-erro ................. estado D · erro de carga (sobre AlertaAuth/.ms-alerta)
+     C88  .ses-espera ............... estado F · 429 «Aguarde N s» (role="status") + .ses-vivo (região viva)
+   Só amostra: .ses-demo (faixa tracejada que mostra, no print, o texto da região viva).
+
+   Copy: ux\28-sessions\02-analysis\03-copy-pt-br.md (literal; não reescrever).
+   Estrutura/aria: ux\28-sessions\02-analysis\04-hierarquia-acessibilidade-360-1280.md.
+   Catálogo e medidas: 02-analysis\01-componentes-sessoes.md · 04-contraste-alvos-medidos.md.
+   ===================================================================== */
+
+/* alias tokens redeclarados no escopo claro: no CSS o var() de um token declarado em :root
+   resolve no elemento que o declara; num frame [data-tema="claro"] fora do <html>, os
+   apelidos precisam ser redeclarados para seguir a paleta clara (SES3). */
+[data-tema="claro"]{
+  --ses-divisoria: var(--cor-linha-forte);
+  --ses-selo-fundo: var(--cor-primaria);
+  --ses-selo-borda: var(--cor-primaria);
+  --ses-selo-texto: var(--cor-texto-sobre-primaria);
+  --ses-confirmar-fundo: var(--cor-superficie-2);
+  --ses-confirmar-borda: var(--cor-linha-forte);
+}
+
+/* =====================================================================
+   C79 · BLOCO «ONDE VOCÊ ESTÁ CONECTADO» (SS-01)
+   Composição sobre .conta-sec (mesma borda superior, mesmo h2 .conta-sec__titulo).
+   Ordem: h2 → apoio (TX-02) → lista (C80) → ação em massa (C84) → nota (TX-03)
+   → região viva (ms-sr, role="status"). 1 coluna em 360 e 1280.
+   ===================================================================== */
+.ses-bloco{ gap: var(--esp-3); }
+/* no DS e nos mockups a seção de conta é .ms-conta-sec; nas amostras (auth.css) é .conta-sec */
+.ms-conta-sec.ses-bloco{ display: flex; flex-direction: column; gap: var(--esp-3); padding-top: var(--esp-4); border-top: 1px solid var(--cor-linha); min-width: 0; }
+.ms-conta-sec.ses-bloco > .ses-lista{ margin: 0; }
+.ses-bloco__titulo:focus{ outline: 2px solid var(--cor-foco); outline-offset: 2px; border-radius: var(--raio-xs); }
+.ses-apoio{ margin: 0; overflow-wrap: anywhere; }
+
+/* =====================================================================
+   C80 · LISTA DE APARELHOS — <ul aria-label="Aparelhos conectados"> + <li> por sessão.
+   Separador: 1 px --ses-divisoria entre linhas; nunca só cor para «este aparelho».
+   ===================================================================== */
+.ses-lista{
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; min-width: 0;
+}
+.ses-lista > li{ min-width: 0; }
+
+/* =====================================================================
+   C81 · LINHA DE SESSÃO — rótulo + metadados (+ nota, se atual) + ação (se outro)
+   360: empilhada, botão de largura total. ≥768: 2 colunas (info · botão à direita,
+   alinhado ao topo, min-height 56). Estado da linha: atual (selo, sem botão) ·
+   outro (botão) · saindo (botão disabled + aria-busy). Nunca hover-only.
+   ===================================================================== */
+.ses-linha{
+  display: flex; flex-direction: column; gap: var(--esp-3);
+  padding: var(--esp-4) 0; min-width: 0;
+}
+.ses-linha + .ses-linha{ border-top: 1px solid var(--ses-divisoria); }
+.ses-linha__info{ display: flex; flex-direction: column; gap: var(--esp-1); min-width: 0; }
+.ses-linha__topo{ display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2); min-width: 0; }
+.ses-linha__rotulo{
+  font-family: var(--fonte-ui); font-size: var(--t-md); font-weight: var(--peso-forte);
+  line-height: 1.3; color: var(--cor-texto); overflow-wrap: anywhere; min-width: 0;
+}
+.ses-linha__meta{
+  margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--cor-texto-2);
+  overflow-wrap: anywhere;
+}
+.ses-linha__meta time{ font-variant-numeric: tabular-nums; }
+.ses-linha__nota{ margin: 0; overflow-wrap: anywhere; }
+.ses-linha__acao{ display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0; }
+
+/* C83 · ação por linha e C84 · ação em massa — mesmo .ms-btn--secundario ms-btn--48;
+   secundário e NUNCA destrutivo (nada é apagado: só encerra sessão). */
+.ses-acao,
+.ses-em-massa__btn{ white-space: normal; }
+.ses-acao{ width: 100%; }
+/* ocupado/aguardando = aria-disabled="true" + aria-busy="true" (NUNCA o atributo disabled:
+   em Chromium, disabled tira o foco do botão — REV26-02). O visual é o do DS
+   (.ms-btn[aria-disabled="true"]: fundo --cor-superficie-2, borda tracejada, texto desabilitado). */
+.ms-btn[aria-busy="true"]{ cursor: progress; }
+
+/* =====================================================================
+   C82 · SELO «Este aparelho» — sobre .ms-selo (pílula 24 de altura).
+   Pílula âmbar cheia (fundo --cor-primaria, texto --cor-texto-sobre-primaria):
+   texto + ponto (forma) + contraste ≥ 3:1 do fundo contra a linha; nunca só cor.
+   O leitor de tela ouve «Este aparelho (onde você está agora)» (ms-sr dentro do selo).
+   ===================================================================== */
+.ses-selo{
+  flex: none; gap: 5px;
+  border: 1px solid var(--ses-selo-borda);
+  background: var(--ses-selo-fundo); color: var(--ses-selo-texto);
+}
+.ses-selo__ponto{
+  width: 6px; height: 6px; flex: none;
+  border-radius: var(--raio-pilula); background: currentColor;
+}
+
+/* =====================================================================
+   C84 · AÇÃO EM MASSA + VAZIO (C) + NOTA TX-03
+   360: botão 100%. ≥768: botão à direita (largura do conteúdo), nota à esquerda.
+   Vazio (só este aparelho): frase no lugar do botão, sem botão.
+   ===================================================================== */
+.ses-em-massa{ display: flex; flex-direction: column; gap: var(--esp-3); min-width: 0; }
+.ses-em-massa .ms-btn{ width: 100%; }
+.ses-vazio{ margin: 0; overflow-wrap: anywhere; }
+.ses-notas{ display: flex; flex-direction: column; gap: var(--esp-1); min-width: 0; }
+.ses-em-massa__nota{ margin: 0; overflow-wrap: anywhere; }
+
+/* =====================================================================
+   C86 · ESTADO A · CARREGANDO — esqueleto de 2 linhas
+   role="status" aria-busy="true" aria-label="Carregando onde você está conectado"
+   + texto visível (03 §4). Sem spinner. Altura calibrada para A ≈ B (1 outro).
+   ===================================================================== */
+.ses-esqueleto{ display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0; }
+.ses-esqueleto__texto{ margin: 0; }
+.ses-esqueleto__linhas{ display: flex; flex-direction: column; }
+.ses-esqueleto__linha{
+  display: flex; flex-direction: column; gap: var(--esp-2);
+  min-height: var(--ses-esqueleto-linha); padding: var(--esp-3) 0;
+}
+.ses-esqueleto__linha + .ses-esqueleto__linha{ border-top: 1px solid var(--ses-divisoria); }
+
+/* =====================================================================
+   C87 · ESTADO D · ERRO DE CARGA — AlertaAuth inline (ms-alerta) dentro do bloco.
+   Um alerta por vez (role="alert"); [Tentar de novo] recebe foco; resto de /conta segue.
+   ===================================================================== */
+.ses-erro{ min-width: 0; }
+.ses-erro .ms-alerta__titulo{ overflow-wrap: anywhere; }
+.ses-erro .ms-alerta__texto{ overflow-wrap: anywhere; }
+.ses-erro .ms-alerta__acao .ms-btn{ white-space: normal; }
+
+/* =====================================================================
+   C88 · ESTADO F · 429 «Muitas tentativas. Aguarde N s e tente de novo.»
+   Tom de aviso (não é erro do usuário); role="status" (não interrompe);
+   ícone info em --cor-aviso (nunca o «alerta» vermelho).
+   ===================================================================== */
+.ses-espera{ min-width: 0; }
+.ses-espera > .ms-icone{ width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--cor-aviso); }
+.ses-espera .ms-alerta__texto{ overflow-wrap: anywhere; }
+
+/* região viva: ms-sr (fora da tela). O texto é o de 03 §7; nunca contém lista/botões. */
+
+/* =====================================================================
+   SS-02 · C85 · CONFIRMAÇÃO INLINE — sobre .ms-confirmar (sem <dialog>, sem aria-modal)
+   Ocupa o lugar do botão em massa. DOIS botões .ms-btn--secundario ms-btn--48
+   (não destrutivo — SES1 03 §5). foco inicial em [Cancelar] (autoFocus).
+   ===================================================================== */
+.ses-confirmar{
+  gap: var(--esp-2);
+  background: var(--ses-confirmar-fundo);
+  border: 1px solid var(--ses-confirmar-borda);
+}
+.ses-confirmar__titulo{
+  margin: 0; font-size: var(--t-md); font-weight: var(--peso-forte);
+  line-height: 1.35; color: var(--cor-texto); overflow-wrap: anywhere;
+}
+.ses-confirmar .ap-p{ overflow-wrap: anywhere; }
+.ses-confirmar__nota{ margin: 0; overflow-wrap: anywhere; }
+.ses-confirmar .ms-confirmar__acoes .ms-btn{ white-space: normal; }
+
+/* =====================================================================
+   1280 (≥ 768 px): linha em 2 colunas; botão da linha e da massa à direita
+   ===================================================================== */
+@media (min-width: 768px){
+  .ses-linha{
+    flex-direction: row; align-items: flex-start; justify-content: space-between;
+    gap: var(--esp-5); min-height: 56px;
+  }
+  .ses-linha__info{ flex: 1 1 auto; }
+  .ses-linha__acao{ flex: 0 0 auto; align-items: flex-end; }
+  .ses-acao{ width: auto; }
+  .ses-em-massa .ms-btn{ width: auto; align-self: flex-end; }
+}
+
+/* =====================================================================
+   prefers-reduced-motion: nada anima (linha some sem colapso; sem fade obrigatório)
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce){
+  .ses-linha, .ses-linha__acao, .ses-em-massa, .ses-esqueleto{ transition: none; animation: none; }
+}
+
+@media (min-width: 768px){
+  :root{ --ses-esqueleto-linha: var(--ses-esqueleto-linha-1280); }
+}
+
 
 /* ===== PU2 · NOTIFICAÇÕES PUSH — delta entregue em ux/27-push-ui/css/extensoes-push.css ===== */
 /* =====================================================================
@@ -2416,11 +2629,8 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 /* =====================================================================
    C71 · INTERRUPTOR (role="switch") — trilho 52×30, polegar 22, alvo 48
    O estado NUNCA depende só de cor: posição do polegar + aria-checked +
-   linha de estado persistente em texto (.push-este, NÃO-live — a única
-   região role="status" do bloco é o feedback transitório #conta-notif-feedback).
-   Contraste medido nos 2 temas inclusive no estado desligado (borda 2 px
-   --cor-linha-forte). Em A/D (tipos disabled) o polegar fica à esquerda
-   (aria-checked="false"): desabilitado = desligado (REV29-01).
+   linha de estado em texto (role="status"). Contraste medido nos 2 temas
+   inclusive no estado desligado (borda 2 px --cor-linha-forte).
    ===================================================================== */
 .ms-switch{
   position: relative; display: inline-block; flex: none;
@@ -2469,9 +2679,8 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 
 /* =====================================================================
    C77 · BLOCO «NOTIFICAÇÕES» (NP-01) — composição sobre .conta-sec
-   Ordem: título → apoio → interruptor-mestre (a MESMA linha role="switch" em
-   A–D; disabled só em D) → linha de estado → «O que você recebe» (C72 ×3)
-   → alerta de erro (B com prefs: null, PU-23) → outros aparelhos (C78)
+   Ordem: título → apoio → interruptor-mestre (A: botão / B–D: linha) →
+   linha de estado → «O que você recebe» (C72 ×3) → outros aparelhos (C78)
    → nota de privacidade. 1 coluna em 360 e 1280.
    ===================================================================== */
 .push-bloco{ gap: var(--esp-3); }
@@ -2647,7 +2856,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 <header class="ds-topo" id="topo">
   <p class="ds-kicker">Mestral RPG · Reconstrução UI-driven · Fase A (UX) · Card A5</p>
   <h1>Direção visual <em>«Vela e tinta»</em> — design system</h1>
-  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. <b>O escuro é o padrão</b>; o <b>tema claro</b> («papel ao sol») é opção do dispositivo e usa <b>os mesmos tokens</b>, sobrescritos em <code>[data-tema="claro"]</code> — ADR-0009. Aqui estão os <b><span data-total-tokens>134</span> tokens</b>, os <b><span data-total-componentes>77</span> componentes com todos os estados</b>, o <b>contraste AA medido nos dois temas</b>, os <b>alvos ≥ 44 px</b>, os <b>9 componentes do Auth v2</b> (C24–C32: cartão de auth, botão Google, campo de senha com revelar, requisitos, alerta, banner de status, botão-link, «enviando» e divisor) os <b>9 da exclusão de conta</b> (C33–C41: moldura de conta, zona de perigo, consequências, cartão de mesa, linha «Falta», confirmar, diálogo fora do fluxo, tela final e deltas) e os <b>9 do convite por e-mail</b> (C42–C50: moldura da aba Convites, formulário de convidar, «Convite enviado» uniforme, seção/lista, linha com status, confirmação inline de revogar, cartão de dados da prévia, aviso de sessão e tela «não vale mais»), os <b>7 da landing</b> (C51 tela/cabeçalho, C52 herói com os CTAs 48, C54 blocos de valor, C55 fecho, C56 rodapé, C57 faixa de estado e C58 boot — C53 seção/prova retirado, LA-10) os <b>7 de Sua conta e membros</b> (C59 seção «Sua conta» com e-mail somente leitura, C60 selo de papel «Mestre/Jogador», C61 linha de membro, C62 confirmação inline de membro + checkbox, C63 bloco «Sair da mesa/campanha», C64 aviso de sessão expirada e C65 cartão OG 1200×630) que o frontend e os mockups (A6) vão consumir.</p>
+  <p class="ds-lead">A mesa de D&amp;D 5e 2024 em pt-BR desenhada como <b>um caderno aberto à luz de vela</b>: tinta quente escura, texto em pergaminho, <b>âmbar de chama</b> como única cor de ação, <b>serifa de livro</b> nos títulos, sans do sistema na interface e <b>monoespaçada nos dados</b>. <b>O escuro é o padrão</b>; o <b>tema claro</b> («papel ao sol») é opção do dispositivo e usa <b>os mesmos tokens</b>, sobrescritos em <code>[data-tema="claro"]</code> — ADR-0009. Aqui estão os <b><span data-total-tokens>143</span> tokens</b>, os <b><span data-total-componentes>87</span> componentes com todos os estados</b>, o <b>contraste AA medido nos dois temas</b>, os <b>alvos ≥ 44 px</b>, os <b>9 componentes do Auth v2</b> (C24–C32: cartão de auth, botão Google, campo de senha com revelar, requisitos, alerta, banner de status, botão-link, «enviando» e divisor) os <b>9 da exclusão de conta</b> (C33–C41: moldura de conta, zona de perigo, consequências, cartão de mesa, linha «Falta», confirmar, diálogo fora do fluxo, tela final e deltas) e os <b>9 do convite por e-mail</b> (C42–C50: moldura da aba Convites, formulário de convidar, «Convite enviado» uniforme, seção/lista, linha com status, confirmação inline de revogar, cartão de dados da prévia, aviso de sessão e tela «não vale mais»), os <b>7 da landing</b> (C51 tela/cabeçalho, C52 herói com os CTAs 48, C54 blocos de valor, C55 fecho, C56 rodapé, C57 faixa de estado e C58 boot — C53 seção/prova retirado, LA-10) os <b>7 de Sua conta e membros</b> (C59 seção «Sua conta» com e-mail somente leitura, C60 selo de papel «Mestre/Jogador», C61 linha de membro, C62 confirmação inline de membro + checkbox, C63 bloco «Sair da mesa/campanha», C64 aviso de sessão expirada e C65 cartão OG 1200×630) e os <b>10 de sessões / aparelhos em Sua conta</b> (C79 bloco «Onde você está conectado», C80 lista, C81 linha de sessão, C82 selo «Este aparelho», C83 [Sair deste aparelho], C84 ação em massa + vazio C + nota, C85 confirmação SS-02, C86 esqueleto, C87 erro de carga e C88 429 + região viva) que o frontend e os mockups (A6) vão consumir.</p>
 
   <div class="ds-nota">
     <div>
@@ -2662,7 +2871,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
         <li><a href="#direcao">Direção</a> — a amostra 360×800 da Mesa e a paleta.</li>
         <li><a href="#contraste">Contraste AA</a> — razões <b>medidas no navegador</b>.</li>
         <li><a href="#alvos">Alvos</a> — medidas reais dos componentes (≥ 44 px).</li>
-        <li><a href="#componentes">Componentes</a> — 69 fichas com estados + anatomia (C22 = controle de tema; C23 = marca e splash; C24–C32 = Auth v2; C33–C41 = exclusão de conta; C42–C50 = convite por e-mail; C51–C58 = landing, com C53 retirado — LA-10; C59–C65 = Sua conta e membros — M2; C66–C70 = barra de topo, ícones do topo e «&lt; Mesa» — IB2/IB3).</li>
+        <li><a href="#componentes">Componentes</a> — 79 fichas com estados + anatomia (C22 = controle de tema; C23 = marca e splash; C24–C32 = Auth v2; C33–C41 = exclusão de conta; C42–C50 = convite por e-mail; C51–C58 = landing, com C53 retirado — LA-10; C59–C65 = Sua conta e membros — M2; C66–C70 = barra de topo, ícones do topo e «&lt; Mesa» — IB2/IB3).</li>
         <li><a href="#tema-claro">Tema claro</a> — tokens em 2.11, contraste nos dois temas em 3 e o C22/C23 em 5.</li>
       </ul>
     </div>
@@ -2671,7 +2880,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
       <p>Vem de <code>ux/03-arquitetura-informacao.md</code> (abas, ajuda, estados), <code>ux/04-wireframes</code> (P1–P7) e ADR-0001..0005. Folha em branco: nada da interface original foi olhado. Fase A: sem código de produção. A direção está em <code>decisoes/ADR-0006-direcao-visual.md</code> e o tema claro em <code>decisoes/ADR-0009-tema-claro.md</code>.</p>
     </div>
   </div>
-  <p class="ds-base">Data: 2026-12-29 (atualizado 2026-12-31 com a exclusão de conta, o convite por e-mail, a landing, Sua conta e membros e a barra de topo) · <span data-total-tokens>134</span> tokens (escuro = <code>:root</code>; claro = sobrescrita de 49 em <code>[data-tema="claro"]</code>) · <span data-total-componentes>77</span> componentes · seções: Direção · Tokens · Contraste AA · Alvos · Componentes · Como consumir · Verificação. · <b>Tema desta página:</b> use o alternador na barra fixa (padrão = escuro).</p>
+  <p class="ds-base">Data: 2026-12-29 (atualizado 2027-01-01 com a exclusão de conta, o convite por e-mail, a landing, Sua conta e membros, a barra de topo e as sessões / aparelhos) · <span data-total-tokens>143</span> tokens (escuro = <code>:root</code>; claro = sobrescrita de 49 em <code>[data-tema="claro"]</code>) · <span data-total-componentes>87</span> componentes · seções: Direção · Tokens · Contraste AA · Alvos · Componentes · Como consumir · Verificação. · <b>Tema desta página:</b> use o alternador na barra fixa (padrão = escuro).</p>
 </header>
 
 <nav class="ds-nav" aria-label="Índice do design system">
@@ -2827,8 +3036,8 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 <!-- ============================================================ 2 · TOKENS -->
 <section id="tokens" class="ds-secao" aria-labelledby="tokens-t">
   <h2 id="tokens-t">2 · Tokens — valores nomeados em CSS custom properties</h2>
-  <p class="ds-p">Todos os valores vivem no <code>:root</code> deste arquivo (<b><span data-total-tokens>134</span> tokens</b>, contados pelo próprio JS). Componentes e mockups consomem <b>só tokens</b> — nenhum hex solto fora do <code>:root</code> (nem no tema claro). Nomes em pt-BR; <code>--esp-*</code> multiplica 4 px; <code>--t-*</code> é a escala tipográfica.</p>
-  <p class="ds-p"><b>Dois temas, os mesmos nomes:</b> o <code>:root</code> é o <b>escuro (padrão)</b>; <code>html[data-tema="claro"]</code> sobrescreve <b>49 dos 124 tokens</b> (cor e sombra — tipografia, espaço, raio, movimento, medidas e camadas são iguais nos dois). As tabelas 2.1–2.5 mostram os valores do <b>escuro</b>; a <a href="#tema-claro">2.11</a> lista a sobrescrita do <b>claro</b> lado a lado. Nenhum componente é duplicado — todo <code>.ms-*</code> lê os mesmos nomes.</p>
+  <p class="ds-p">Todos os valores vivem no <code>:root</code> deste arquivo (<b><span data-total-tokens>143</span> tokens</b>, contados pelo próprio JS). Componentes e mockups consomem <b>só tokens</b> — nenhum hex solto fora do <code>:root</code> (nem no tema claro). Nomes em pt-BR; <code>--esp-*</code> multiplica 4 px; <code>--t-*</code> é a escala tipográfica.</p>
+  <p class="ds-p"><b>Dois temas, os mesmos nomes:</b> o <code>:root</code> é o <b>escuro (padrão)</b>; <code>html[data-tema="claro"]</code> sobrescreve <b>49 dos 143 tokens</b> (cor e sombra — tipografia, espaço, raio, movimento, medidas e camadas são iguais nos dois). As tabelas 2.1–2.5 mostram os valores do <b>escuro</b>; a <a href="#tema-claro">2.11</a> lista a sobrescrita do <b>claro</b> lado a lado. Nenhum componente é duplicado — todo <code>.ms-*</code> lê os mesmos nomes.</p>
 
   <h3 class="ds-sub">2.1 · Cor — superfícies e estrutura</h3>
   <div class="ds-tabela-rolagem">
@@ -3043,11 +3252,11 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
   </div>
   <p class="ds-p" style="font-size:var(--t-sm)">Ponto de virada mobile → desktop: <b>768 px</b> (o menor tablet em retrato). É uma <i>media query</i> fixa — CSS não aceita custom property em <code>@media</code> —, não um token.</p>
 
-  <h3 class="ds-sub" id="tema-claro">2.11 · Tema claro — sobrescrita dos mesmos tokens (49 de 124)</h3>
+  <h3 class="ds-sub" id="tema-claro">2.11 · Tema claro — sobrescrita dos mesmos tokens (49 de 143)</h3>
   <p class="ds-p">O tema claro não é um segundo design: é o bloco <code>html[data-tema="claro"]{ … }</code> no topo deste arquivo, com os <b>mesmos nomes</b> do <code>:root</code> (escuro = padrão). Muda só cor e sombra: <b>papel quente</b> no lugar da tinta (fundo <code>#ece3d0</code> → cartão <code>#faf5e9</code> → campo <code>#fffcf4</code> → pressionado <code>#e4d9c1</code>), tinta escura no lugar do pergaminho, <b>âmbar fundo</b> <code>#82540a</code> (o âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel: só 1,73:1) com texto <code>#fffdf7</code>, luar profundo <code>#1f5f99</code> no foco, trio semântico em tons escuros sobre fundos tingidos claros e os 6 participantes em tons profundos. Hover/pressionado do primário escurecem (em vez de clarear) e o destrutivo é o mesmo lacre <code>#b23a31</code>. Aplicação: <code>data-tema="claro"</code> no <code>&lt;html&gt;</code>, antes do paint, só por escolha do dispositivo (C22, ADR-0009).</p>
   <div class="ds-tabela-rolagem">
     <table class="ds-tabela">
-      <caption>Tokens sobrescritos em <code>html[data-tema="claro"]</code> — 49 de 124 (os outros 75 são iguais nos dois temas)</caption>
+      <caption>Tokens sobrescritos em <code>html[data-tema="claro"]</code> — 49 de 143 (os outros 75 são iguais nos dois temas)</caption>
       <thead><tr><th>Token</th><th>Escuro (<code>:root</code>, padrão)</th><th>Claro (<code>[data-tema="claro"]</code>)</th><th>Uso</th></tr></thead>
       <tbody>
         <tr><td class="ds-token">--cor-fundo</td><td class="num">#12100d</td><td class="num">#ece3d0</td><td class="mut">Fundo do app</td></tr>
@@ -3178,7 +3387,7 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
   </div>
 
   <h3 class="ds-sub">2.17 · Tokens locais do cartão OG — escopo <code>.ms-og</code> (5, fora do tema)</h3>
-  <p class="ds-p">O cartão OG 1200×630 (C65) define <b>5 tokens no escopo <code>.ms-og</code></b> — o único bloco de cor do cartão. Eles <b>não</b> entram no <code>:root</code> (não contam nos 124) nem têm sobrescrita no claro: a peça é escura por contrato (M1 §8) e não segue o tema do app.</p>
+  <p class="ds-p">O cartão OG 1200×630 (C65) define <b>5 tokens no escopo <code>.ms-og</code></b> — o único bloco de cor do cartão. Eles <b>não</b> entram no <code>:root</code> (não contam nos 143) nem têm sobrescrita no claro: a peça é escura por contrato (M1 §8) e não segue o tema do app.</p>
   <div class="ds-tabela-rolagem">
     <table class="ds-tabela">
       <caption>Tokens do escopo <code>.ms-og</code> (5) — fora do tema do app; não entram no <code>:root</code></caption>
@@ -3194,10 +3403,10 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
   </div>
 
   <h3 class="ds-sub" id="tokens-topo">2.18 · Tokens da barra de topo — 3 novos (C66–C70, IB2/IB3)</h3>
-  <p class="ds-p">A barra de topo (IB1 <code>ux\24-barra-topo-icones</code> + IB2 <code>ux\25-barra-topo-icones-ui</code>) acrescentou <b>3 tokens</b> — todos <b>medidas em px, iguais nos dois temas</b> (nenhuma cor nova): <code>--icone-topo: 24px</code> (glifo dentro do alvo de 44), <code>--esp-topo: 8px</code> (respiro entre os 3 botões) e <code>--faixa-subabas-visivel: 45px</code> (altura visível da faixa sticky das sub-abas, medida em 360 e 1280, que com <code>--esp-2</code> dá o <code>scroll-margin-top</code> de <b>53 px</b> no <code>h1</code>/kicker). Os <b>121 tokens anteriores</b> foram herdados sem mudança; os 3 novos não têm sobrescrita no claro (contagem viva: <b>124</b> no <code>:root</code>). A cor do cabeçalho continua <code>--cor-superficie-1</code> — não foi criado <code>--cor-topo-*</code>.</p>
+  <p class="ds-p">A barra de topo (IB1 <code>ux\24-barra-topo-icones</code> + IB2 <code>ux\25-barra-topo-icones-ui</code>) acrescentou <b>3 tokens</b> — todos <b>medidas em px, iguais nos dois temas</b> (nenhuma cor nova): <code>--icone-topo: 24px</code> (glifo dentro do alvo de 44), <code>--esp-topo: 8px</code> (respiro entre os 3 botões) e <code>--faixa-subabas-visivel: 45px</code> (altura visível da faixa sticky das sub-abas, medida em 360 e 1280, que com <code>--esp-2</code> dá o <code>scroll-margin-top</code> de <b>53 px</b> no <code>h1</code>/kicker). Os <b>124 tokens anteriores</b> foram herdados sem mudança; os 3 novos não têm sobrescrita no claro (contagem viva depois do SES2/SES3: <b>143</b> no <code>:root</code>). A cor do cabeçalho continua <code>--cor-superficie-1</code> — não foi criado <code>--cor-topo-*</code>.</p>
   <div class="ds-tabela-rolagem">
     <table class="ds-tabela">
-      <caption>Tokens novos (3) — iguais nos dois temas; os 121 anteriores continuam idênticos</caption>
+      <caption>Tokens novos (3) — iguais nos dois temas; os 124 anteriores continuam idênticos</caption>
       <thead><tr><th>Token</th><th>Escuro (<code>:root</code>)</th><th>Claro (<code>[data-tema="claro"]</code>)</th><th>Uso</th></tr></thead>
       <tbody>
         <tr><td><span class="ds-token">--icone-topo</span></td><td class="num">24px</td><td class="num">24px</td><td class="mut">C66/C67/C70 · glifo dentro do alvo de 44 px (1 unidade do <code>viewBox</code> = 1 px; a engrenagem mantém dentes e furo)</td></tr>
@@ -3206,20 +3415,6 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
       </tbody>
     </table>
   </div>
-
-  <h2 id="contraste-t">3 · Contraste AA — medido, não estimado</h2>
-  <p class="ds-p"><b>Como foi medido:</b> cada linha tem uma amostra renderizada com as duas cores reais (<code>color</code> e <code>background-color</code> computados pelo navegador). O JS desta página lê <code>getComputedStyle</code> dessa amostra, aplica a fórmula de luminância relativa da WCAG 2.x (sRGB) e escreve a razão e o veredito na tabela ao abrir. Os valores abaixo já foram conferidos numa medição real (Chrome headless 158, 1440×1000) e são recalculados a cada carregamento. Limites: <b>4,5:1 para texto</b> (3:1 para texto grande ≥ 24 px ou ≥ 19 px negrito) e <b>3:1 para componentes e estados de UI</b> (borda de campo, anel de foco, borda de alerta, indicador de aba).</p>
-  <div class="ds-resumo" aria-label="Resumo da medição de contraste">
-    <div><span>Escuro · menor razão de texto (AA)</span><b id="resumo-min-texto-escuro">4,68</b></div>
-    <div><span>Escuro · menor razão de UI</span><b id="resumo-min-ui-escuro">3,17</b></div>
-    <div><span>Escuro · pares medidos</span><b id="resumo-total-pares-escuro">90</b></div>
-    <div><span>Escuro · falhas</span><b id="resumo-falhas-escuro">0</b></div>
-    <div><span>Claro · menor razão de texto (AA)</span><b id="resumo-min-texto-claro">4,88</b></div>
-    <div><span>Claro · menor razão de UI</span><b id="resumo-min-ui-claro">3,27</b></div>
-    <div><span>Claro · pares medidos</span><b id="resumo-total-pares-claro">90</b></div>
-    <div><span>Claro · falhas</span><b id="resumo-falhas-claro">0</b></div>
-  </div>
-  <p class="ds-p" style="font-size:var(--t-sm)">O JS mede a tabela <b>duas vezes</b> no carregamento: com a página no escuro e com <code>data-tema="claro"</code> (e devolve o tema escolhido pelo usuário em seguida). No <b>escuro</b>, o menor par de texto é <b>texto terciário sobre S3</b> (4,68:1) e o menor de UI é a <b>borda da caixa de consequência sobre fundo de erro</b> e a <b>borda do selo de sucesso sobre fundo de sucesso</b> (3,17:1). No <b>claro</b>, o menor par de texto é o <b>[Revogar] contorno em hover sobre fundo de erro</b> (4,88:1 — <code>--cor-destrutivo-borda</code> sobre <code>--cor-erro-fundo</code>) e o menor de UI continua o <b>divisor forte sobre fundo</b> (3,27:1); o texto desabilitado continua isento (3,35:1 sobre S2 e 2,70:1 sobre o fundo do select travado). Os dois temas têm <b>102 pares, 0 falhas</b>: os 77 anteriores + 11 de Sua conta e membros (M2, C59–C65) + 2 da barra de topo (IB2/IB3, C66: borda do botão em hover sobre S2 — 3,23 / 4,07 — e destino atual em hover sobre primária suave — 9,61 / 5,46); os pares de texto/ícone/foco do topo (8,85 / 9,77 · 13,01 / 17,14 · 6,97 / 5,33 · 9,32 / 5,99 · 11,05 / 6,12 · 11,99 / 5,22 · 9,60 / 8,34) já estavam nas linhas acima e não foram duplicados — 4 de texto ([Remover da mesa] cheio 5,93/5,93; [Remover] contorno sobre cartão 6,68/5,45; confirmação destrutiva sobre fundo de erro 14,03/14,45; transferir sobre S2 13,01/17,14) e 7 de UI ([Sair da campanha] sobre fundo 7,25/4,65; selo Mestre texto 6,97/5,33 e borda isenta; selo Jogador 8,85/9,77; sessão título 10,21/6,25 e corpo 13,31/14,91; checkbox marca 9,32/5,99), todos ≥ o limite nos dois temas. Os pares que Sua conta e membros reusa — <code>--cor-borda-campo</code>/S1 (borda da marca do checkbox e [Cancelar]), <code>--cor-destrutivo-borda</code>/S1 no limite de UI (borda do [Remover]), <code>--cor-erro</code>/erro-fundo, <code>--cor-texto</code>/erro-fundo, <code>--cor-aviso</code>/aviso-fundo, <code>--cor-info</code>/info-fundo, <code>--cor-sucesso</code>/sucesso-fundo, <code>--cor-texto</code>/primária-suave e o trio do botão destrutivo — já estavam nas linhas acima e não foram duplicados; e, com o M2, o menor texto do claro passa a ser o <b>[Sair da campanha] contorno sobre fundo (4,65:1)</b>, acima do [Revogar] em hover (4,88:1).</p>
 
   
   <h3 class="ds-sub" id="tokens-push">2.19 · Tokens das notificações push — 10 novos (C71–C78, PU2)</h3>
@@ -3242,7 +3437,41 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
     </table>
   </div>
   <p class="ds-p" style="font-size:var(--t-sm)"><b>Estados do interruptor (C71):</b> ligado (<code>aria-checked="true"</code> + polegar à direita + trilho <code>--push-trilho-on</code>) · desligado (<code>aria-checked="false"</code> + polegar à esquerda) · desabilitado (trilho tracejado + polegar <code>--push-polegar-desab</code>) · foco (<code>outline 2px --cor-foco</code>) · hover/pressionado (fundo da linha <code>--cor-superficie-2</code>/<code>3</code>). <b>Nunca só por cor:</b> a linha de estado em texto (C77, <code>.push-este</code>, não-live) acompanha o interruptor.</p>
-<h3 class="ds-sub">3.1 · Texto (limite 4,5:1)</h3>
+<h3 class="ds-sub" id="tokens-sessoes">2.20 · Tokens das sessões / aparelhos — 8 novos (C79–C88, SES2)</h3>
+  <p class="ds-p">O bloco «Onde você está conectado» em <code>/conta</code> (SES2, <code>ux\29-sessions-ui\css\extensoes-sessoes.css</code>) acrescentou <b>8 tokens</b> — <b>nenhum hex novo</b>: todos são <b>apelidos semânticos</b> de tokens existentes e trocam sozinhos nos dois temas. São <b>9 declarações</b> no <code>:root</code> porque <code>--ses-esqueleto-linha-1280</code> é o valor <code>≥ 768</code> do mesmo token <code>--ses-esqueleto-linha</code> (134 px em 360 · 107 px em 1280 — calibrado para A ≈ B: salto de <b>1 px</b> medido no SES2). Contagem viva: <b>143</b> tokens no <code>:root</code> (124 anteriores + 10 das notificações push, §2.19 + 9 declarações deste §2.20).</p>
+  <div class="ds-tabela-rolagem">
+    <table class="ds-tabela">
+      <caption>Tokens novos (8) — sem hex novo; iguais nos nomes, trocam pelo token de origem</caption>
+      <thead><tr><th>Token</th><th>Valor</th><th>Claro</th><th>Uso</th></tr></thead>
+      <tbody>
+        <tr><td><span class="ds-token">--ses-divisoria</span></td><td class="num">var(--cor-linha-forte)</td><td class="mut">idem (alias)</td><td class="mut">C80/C86 · divisória de 1 px entre linhas (≥ 3:1 nos 2 temas: 3,57 / 3,84 no cartão · 3,88 / 3,27 no fundo); não é o único separador — 16 px de respiro + rótulo em peso forte</td></tr>
+        <tr><td><span class="ds-token">--ses-selo-fundo</span></td><td class="num">var(--cor-primaria)</td><td class="mut">idem</td><td class="mut">C82 · fundo do selo «Este aparelho» (pílula âmbar cheia) — 9,32 / 5,99 contra o cartão; 10,10 / 5,11 contra o fundo</td></tr>
+        <tr><td><span class="ds-token">--ses-selo-borda</span></td><td class="num">var(--cor-primaria)</td><td class="mut">idem</td><td class="mut">C82 · borda 1 px do selo (mesma cor do fundo → contorno limpo)</td></tr>
+        <tr><td><span class="ds-token">--ses-selo-texto</span></td><td class="num">var(--cor-texto-sobre-primaria)</td><td class="mut">idem</td><td class="mut">C82 · texto do selo: 9,72 / 6,41 (<code>--cor-texto-sobre-primaria</code> sobre <code>--cor-primaria</code>)</td></tr>
+        <tr><td><span class="ds-token">--ses-alvo</span></td><td class="num">48px</td><td class="num">48px</td><td class="mut">C83/C84 · registro da altura mínima dos botões do bloco (o <code>min-height: 48px</code> vem de <code>.ms-btn--48</code>)</td></tr>
+        <tr><td><span class="ds-token">--ses-esqueleto-linha</span></td><td class="num">134px</td><td class="num">134px (107px ≥ 768)</td><td class="mut">C86 · altura de cada linha do esqueleto (A) — calibrada para A ≈ B com 1 outro: salto 1 px nos dois viewports</td></tr>
+        <tr><td><span class="ds-token">--ses-confirmar-fundo</span></td><td class="num">var(--cor-superficie-2)</td><td class="mut">idem</td><td class="mut">C85 · superfície do grupo SS-02 (mesma de <code>.ms-confirmar</code>)</td></tr>
+        <tr><td><span class="ds-token">--ses-confirmar-borda</span></td><td class="num">var(--cor-linha-forte)</td><td class="mut">idem</td><td class="mut">C85 · borda 1 px do grupo SS-02 (3,57 / 3,84 contra o cartão)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="ds-p" style="font-size:var(--t-sm)">O 9º nome (<code>--ses-esqueleto-linha-1280: 107px</code>) vive no mesmo <code>:root</code> e é lido pelo <code>@media (min-width: 768px)</code> do delta — é o valor de 1280 do token <code>--ses-esqueleto-linha</code>, não um token de cor nem de tema.</p>
+
+  <h2 id="contraste-t">3 · Contraste AA — medido, não estimado</h2>
+  <p class="ds-p"><b>Como foi medido:</b> cada linha tem uma amostra renderizada com as duas cores reais (<code>color</code> e <code>background-color</code> computados pelo navegador). O JS desta página lê <code>getComputedStyle</code> dessa amostra, aplica a fórmula de luminância relativa da WCAG 2.x (sRGB) e escreve a razão e o veredito na tabela ao abrir. Os valores abaixo já foram conferidos numa medição real (Chrome headless 158, 1440×1000) e são recalculados a cada carregamento. Limites: <b>4,5:1 para texto</b> (3:1 para texto grande ≥ 24 px ou ≥ 19 px negrito) e <b>3:1 para componentes e estados de UI</b> (borda de campo, anel de foco, borda de alerta, indicador de aba).</p>
+  <div class="ds-resumo" aria-label="Resumo da medição de contraste">
+    <div><span>Escuro · menor razão de texto (AA)</span><b id="resumo-min-texto-escuro">4,68</b></div>
+    <div><span>Escuro · menor razão de UI</span><b id="resumo-min-ui-escuro">3,17</b></div>
+    <div><span>Escuro · pares medidos</span><b id="resumo-total-pares-escuro">107</b></div>
+    <div><span>Escuro · falhas</span><b id="resumo-falhas-escuro">0</b></div>
+    <div><span>Claro · menor razão de texto (AA)</span><b id="resumo-min-texto-claro">4,88</b></div>
+    <div><span>Claro · menor razão de UI</span><b id="resumo-min-ui-claro">3,27</b></div>
+    <div><span>Claro · pares medidos</span><b id="resumo-total-pares-claro">107</b></div>
+    <div><span>Claro · falhas</span><b id="resumo-falhas-claro">0</b></div>
+  </div>
+  <p class="ds-p" style="font-size:var(--t-sm)">O JS mede a tabela <b>duas vezes</b> no carregamento: com a página no escuro e com <code>data-tema="claro"</code> (e devolve o tema escolhido pelo usuário em seguida). No <b>escuro</b>, o menor par de texto é <b>texto terciário sobre S3</b> (4,68:1) e o menor de UI é a <b>borda da caixa de consequência sobre fundo de erro</b> e a <b>borda do selo de sucesso sobre fundo de sucesso</b> (3,17:1). No <b>claro</b>, o menor par de texto é o <b>[Revogar] contorno em hover sobre fundo de erro</b> (4,88:1 — <code>--cor-destrutivo-borda</code> sobre <code>--cor-erro-fundo</code>) e o menor de UI continua o <b>divisor forte sobre fundo</b> (3,27:1); o texto desabilitado continua isento (3,35:1 sobre S2 e 2,70:1 sobre o fundo do select travado). Os dois temas têm <b>107 pares, 0 falhas</b>: os 77 anteriores + 11 de Sua conta e membros (M2, C59–C65) + 2 da barra de topo (IB2/IB3, C66: borda do botão em hover sobre S2 — 3,23 / 4,07 — e destino atual em hover sobre primária suave — 9,61 / 5,46) + 12 das notificações push (PU2/PU3, C71–C78 — 0 falhas) + <b>5 das sessões / aparelhos (SES2/SES3, C79–C88)</b>: selo «Este aparelho» texto 9,72 / 6,41, fundo × cartão 9,32 / 5,99 e × fundo 10,10 / 5,11, borda do grupo SS-02 × cartão 3,57 / 3,84 e fundo do SS-02 × cartão (isento) 1,11 / 1,06 — os outros pares do bloco (rótulo, metadados, nota, botão secundário, ocupado, foco, 429 e alertas) já estavam nas linhas acima e não foram duplicados; os pares de texto/ícone/foco do topo (8,85 / 9,77 · 13,01 / 17,14 · 6,97 / 5,33 · 9,32 / 5,99 · 11,05 / 6,12 · 11,99 / 5,22 · 9,60 / 8,34) já estavam nas linhas acima e não foram duplicados — 4 de texto ([Remover da mesa] cheio 5,93/5,93; [Remover] contorno sobre cartão 6,68/5,45; confirmação destrutiva sobre fundo de erro 14,03/14,45; transferir sobre S2 13,01/17,14) e 7 de UI ([Sair da campanha] sobre fundo 7,25/4,65; selo Mestre texto 6,97/5,33 e borda isenta; selo Jogador 8,85/9,77; sessão título 10,21/6,25 e corpo 13,31/14,91; checkbox marca 9,32/5,99), todos ≥ o limite nos dois temas. Os pares que Sua conta e membros reusa — <code>--cor-borda-campo</code>/S1 (borda da marca do checkbox e [Cancelar]), <code>--cor-destrutivo-borda</code>/S1 no limite de UI (borda do [Remover]), <code>--cor-erro</code>/erro-fundo, <code>--cor-texto</code>/erro-fundo, <code>--cor-aviso</code>/aviso-fundo, <code>--cor-info</code>/info-fundo, <code>--cor-sucesso</code>/sucesso-fundo, <code>--cor-texto</code>/primária-suave e o trio do botão destrutivo — já estavam nas linhas acima e não foram duplicados; e, com o M2, o menor texto do claro passa a ser o <b>[Sair da campanha] contorno sobre fundo (4,65:1)</b>, acima do [Revogar] em hover (4,88:1).</p>
+
+  <h3 class="ds-sub">3.1 · Texto (limite 4,5:1)</h3>
   <div class="ds-tabela-rolagem">
     <table class="ds-tabela">
       <thead><tr><th>Par (amostra real)</th><th class="ds-col-token">Tokens</th><th>Escuro · razão</th><th>Escuro · veredito</th><th>Claro · razão</th><th>Claro · veredito</th></tr></thead>
@@ -3346,6 +3575,11 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
         <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-primaria);background:var(--cor-superficie-1)">Aa</span>Marca marcada do checkbox de transferência sobre cartão (S1) (C62)</td><td class="ds-col-token"><code>--cor-primaria</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">9,32</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓ (AAA)</span></td><td class="num" data-razao="claro">5,99</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
         <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-linha-forte);background:var(--cor-superficie-2)">Aa</span>Borda do botão de topo em hover sobre S2 (C66)</td><td class="ds-col-token"><code>--cor-linha-forte</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">3,23</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">4,07</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
         <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--cor-primaria-hover);background:var(--cor-primaria-suave)">Aa</span>Destino atual em hover: ícone e borda sobre primária suave (C66)</td><td class="ds-col-token"><code>--cor-primaria-hover</code> / <code>--cor-primaria-suave</code></td><td class="num" data-razao="escuro">9,61</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">5,46</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--ses-selo-texto);background:var(--ses-selo-fundo)">Aa</span>Selo «Este aparelho»: texto sobre a pílula âmbar (C82)</td><td class="ds-col-token"><code>--ses-selo-texto</code> / <code>--ses-selo-fundo</code></td><td class="num" data-razao="escuro">9,72</td><td><span class="ds-veredito ok" data-veredito="escuro">AA ✓ (AAA)</span></td><td class="num" data-razao="claro">6,41</td><td><span class="ds-veredito ok" data-veredito="claro">AA ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--ses-selo-fundo);background:var(--cor-superficie-1)">Aa</span>Selo «Este aparelho»: fundo/borda sobre cartão (S1) (C82)</td><td class="ds-col-token"><code>--ses-selo-fundo</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">9,32</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓ (AAA)</span></td><td class="num" data-razao="claro">5,99</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--ses-selo-fundo);background:var(--cor-fundo)">Aa</span>Selo «Este aparelho»: fundo/borda sobre fundo — 360 (C82)</td><td class="ds-col-token"><code>--ses-selo-fundo</code> / <code>--cor-fundo</code></td><td class="num" data-razao="escuro">10,10</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓ (AAA)</span></td><td class="num" data-razao="claro">5,11</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="3"><td><span class="ds-amostra" style="color:var(--ses-confirmar-borda);background:var(--cor-superficie-1)">Aa</span>SS-02: borda do grupo sobre cartão (S1) (C85)</td><td class="ds-col-token"><code>--ses-confirmar-borda</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">3,57</td><td><span class="ds-veredito ok" data-veredito="escuro">UI ✓</span></td><td class="num" data-razao="claro">3,84</td><td><span class="ds-veredito ok" data-veredito="claro">UI ✓</span></td></tr>
+        <tr data-contraste data-min="1" data-isento><td><span class="ds-amostra" style="color:var(--ses-confirmar-fundo);background:var(--cor-superficie-1)">Aa</span>SS-02: fundo sobre cartão (S1) — isento: a separação vem da borda acima (C85)</td><td class="ds-col-token"><code>--ses-confirmar-fundo</code> / <code>--cor-superficie-1</code></td><td class="num" data-razao="escuro">1,11</td><td><span class="ds-veredito isento" data-veredito="escuro">isento</span></td><td class="num" data-razao="claro">1,06</td><td><span class="ds-veredito isento" data-veredito="claro">isento</span></td></tr>
         <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto);background:var(--cor-superficie-2)">Aa</span>Rótulo do interruptor e do tipo de aviso sobre cartão (C71/C72)</td><td class="ds-col-token"><code>--cor-texto</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">—</td><td><span class="ds-veredito" data-veredito="escuro">—</span></td><td class="num" data-razao="claro">—</td><td><span class="ds-veredito" data-veredito="claro">—</span></td></tr>
         <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-2);background:var(--cor-superficie-2)">Aa</span>Apoio e descrição do tipo de aviso sobre cartão (C77/C72)</td><td class="ds-col-token"><code>--cor-texto-2</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">—</td><td><span class="ds-veredito" data-veredito="escuro">—</span></td><td class="num" data-razao="claro">—</td><td><span class="ds-veredito" data-veredito="claro">—</span></td></tr>
         <tr data-contraste data-min="4.5"><td><span class="ds-amostra" style="color:var(--cor-texto-3);background:var(--cor-superficie-2)">Aa</span>Nota e legenda dos tipos de aviso sobre cartão (C72/C77)</td><td class="ds-col-token"><code>--cor-texto-3</code> / <code>--cor-superficie-2</code></td><td class="num" data-razao="escuro">—</td><td><span class="ds-veredito" data-veredito="escuro">—</span></td><td class="num" data-razao="claro">—</td><td><span class="ds-veredito" data-veredito="claro">—</span></td></tr>
@@ -3367,13 +3601,13 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 <!-- ============================================================ 4 · ALVOS -->
 <section id="alvos" class="ds-secao" aria-labelledby="alvos-t">
   <h2 id="alvos-t">4 · Alvos ≥ 44 × 44 px — medidos nos componentes reais</h2>
-  <p class="ds-p"><b>Como foi medido:</b> o JS localiza o exemplo vivo de cada componente nesta página (<code>[data-medir]</code>), lê <code>getBoundingClientRect()</code> e escreve largura × altura e o lado menor na tabela. O mínimo é <code>--alvo-min: 44px</code>; no celular, ações primárias, campos e abas usam 48–56 px. Alvos vizinhos ficam a ≥ 8 px (<code>--esp-2</code>). A medição é feita <b>nos dois temas</b> (escuro e claro): os tamanhos não mudam com a paleta e as duas colunas do resumo registram o mesmo mínimo. Medido em 1440×1000; no celular (360) o dock continua com 5 × 72 px e o resto não encolhe abaixo de 44. Desde a barra de topo (IB2/IB3, C66–C70) a tabela tem <b>74 componentes</b>: os 59 anteriores + 5 do topo (← Campanhas 44×44, tema 44×44, Ajuda 44×44, ⚙ Configurações 44×44 e «&lt; Mesa» 69×44). Antes, com Sua conta e membros (M2, C59–C65), eram <b>59</b>: os 48 anteriores + 11 do M2 (C59 [Trocar senha] e [Sair]; C61 [Transferir mestre] e [Remover]; C62 [Cancelar] (remover) 44, [Remover da mesa] 48, checkbox «Sair depois» (rótulo inteiro ≥ 52), [Cancelar] (transferir) 44 e [Transferir mestre] 48; C63 [Sair da campanha] 48 e [Abrir Ajustes] 48).</p>
+  <p class="ds-p"><b>Como foi medido:</b> o JS localiza o exemplo vivo de cada componente nesta página (<code>[data-medir]</code>), lê <code>getBoundingClientRect()</code> e escreve largura × altura e o lado menor na tabela. O mínimo é <code>--alvo-min: 44px</code>; no celular, ações primárias, campos e abas usam 48–56 px. Alvos vizinhos ficam a ≥ 8 px (<code>--esp-2</code>). A medição é feita <b>nos dois temas</b> (escuro e claro): os tamanhos não mudam com a paleta e as duas colunas do resumo registram o mesmo mínimo. Medido em 1440×1000; no celular (360) o dock continua com 5 × 72 px e o resto não encolhe abaixo de 44. Desde a barra de topo (IB2/IB3, C66–C70) a tabela tem <b>64 componentes</b>: os 59 anteriores + 5 do topo (← Campanhas 44×44, tema 44×44, Ajuda 44×44, ⚙ Configurações 44×44 e «&lt; Mesa» 69×44). Antes, com Sua conta e membros (M2, C59–C65), eram <b>59</b>: os 48 anteriores + 11 do M2 (C59 [Trocar senha] e [Sair]; C61 [Transferir mestre] e [Remover]; C62 [Cancelar] (remover) 44, [Remover da mesa] 48, checkbox «Sair depois» (rótulo inteiro ≥ 52), [Cancelar] (transferir) 44 e [Transferir mestre] 48; C63 [Sair da campanha] 48 e [Abrir Ajustes] 48).</p>
   <div class="ds-resumo" aria-label="Resumo da medição de alvos">
     <div><span>Escuro · menor lado</span><b id="resumo-alvo-min-escuro">44</b></div>
-    <div><span>Escuro · medidos</span><b id="resumo-alvo-total-escuro">64</b></div>
+    <div><span>Escuro · medidos</span><b id="resumo-alvo-total-escuro">79</b></div>
     <div><span>Escuro · abaixo de 44 px</span><b id="resumo-alvo-falhas-escuro">0</b></div>
     <div><span>Claro · menor lado</span><b id="resumo-alvo-min-claro">44</b></div>
-    <div><span>Claro · medidos</span><b id="resumo-alvo-total-claro">64</b></div>
+    <div><span>Claro · medidos</span><b id="resumo-alvo-total-claro">79</b></div>
     <div><span>Claro · abaixo de 44 px</span><b id="resumo-alvo-falhas-claro">0</b></div>
   </div>
   <div class="ds-tabela-rolagem">
@@ -3444,6 +3678,11 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
         <tr data-alvo-linha="topo-ajuda"><td>Botão de topo — Ajuda (44×44)</td><td class="mut">C66/C67 · «?» → /c/:id/ajuda</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
         <tr data-alvo-linha="topo-config"><td>Botão de topo — Configurações (44×44)</td><td class="mut">C66/C67 · engrenagem → /c/:id/campanha (destino atual)</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
         <tr data-alvo-linha="topo-mesa-voltar"><td>«&lt; Mesa» (C69 · .voltar-link, 69×44)</td><td class="mut">C69 · primeiro item do &lt;main&gt; nas configurações</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="ses-acao"><td>«Sair deste aparelho» — botão por linha (48)</td><td class="mut">C83 · linha de outro aparelho; 100% em 360, à direita em 1280</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="ses-em-massa"><td>«Sair dos outros aparelhos (N)» — ação em massa (48)</td><td class="mut">C84 · secundário não destrutivo; sem contar com 1 outro</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="ses-conf-cancelar"><td>«Cancelar» da confirmação SS-02 (48)</td><td class="mut">C85 · foco inicial (<code>autofocus</code>), antes do confirmar no DOM</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="ses-conf-confirmar"><td>«Sair dos outros aparelhos (2)» / «Sair do aparelho» (48)</td><td class="mut">C85 · secundário — confirmar não é destrutivo (nada é apagado)</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
+        <tr data-alvo-linha="ses-tentar"><td>«Tentar de novo» do erro de carga (48)</td><td class="mut">C87 · AlertaAuth inline (<code>foco={false}</code>) — único controle do bloco no erro</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
         <tr data-alvo-linha="c71-switch"><td>Interruptor da linha inteira (switch)</td><td class="mut">C71 · «Receber notificações neste aparelho»</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
         <tr data-alvo-linha="c72-tipo"><td>Linha de tipo de aviso (switch)</td><td class="mut">C72 · «Convites aceitos»</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
         <tr data-alvo-linha="c73-primario"><td>Banner · «Ativar avisos» (48)</td><td class="mut">C73 · primário do banner contextual</td><td class="num" data-medida>—</td><td class="num" data-lado>—</td><td class="num">44</td><td><span class="ds-veredito ok" data-alvo-veredito>—</span></td></tr>
@@ -3462,10 +3701,10 @@ html[data-tema="claro"] .ms-selecao, [data-tema="claro"] .ms-selecao{
 
 <!-- ============================================================ 5 · COMPONENTES -->
 <section id="componentes" class="ds-secao" aria-labelledby="componentes-t">
-  <h2 id="componentes-t">5 · Componentes — <span data-total-componentes>77</span> fichas com todos os estados</h2>
+  <h2 id="componentes-t">5 · Componentes — <span data-total-componentes>87</span> fichas com todos os estados</h2>
   <p class="ds-p">Cada ficha traz três coisas: <b>palco de estados</b> (normal · hover · focus-visible · pressionado · desabilitado · carregando · erro · vazio — os que existem para aquele componente), <b>exemplo vivo</b> para testar com mouse e teclado, e <b>anatomia</b> (estrutura, <code>aria</code>, foco, teclado e consumo). O palco usa <code>--cor-fundo</code>, o mesmo fundo do app.</p>
   <p class="ds-p" style="font-size:var(--t-sm)"><b>Convenção de estado:</b> <code>.is-hover</code>, <code>.is-foco</code>, <code>.is-pressionado</code>, <code>.is-desabilitado</code>, <code>.is-carregando</code>, <code>.is-ativa</code> existem <b>só para congelar o estado neste documento</b> — a regra CSS é a mesma dos pseudo-estados reais (<code>:hover</code>, <code>:focus-visible</code>, <code>:active</code>). Em produção o estado vem de pseudo-classe + <code>disabled</code>/<code>aria-*</code>. Nada depende de hover: todo controle abre por clique, toque, Enter ou Espaço.</p>
-  <p class="ds-p" style="font-size:var(--t-sm)">As fichas <b>C59–C65</b> (Sua conta e membros — M2) seguem a mesma convenção: palcos nos <b>dois temas</b> (escuro/claro, 360 e ≥ 720) e anatomia com estrutura, <code>aria</code>/teclado, tokens/contraste e consumo. Os 5 tokens <code>--og-*</code> do cartão OG (C65) ficam <b>só no escopo <code>.ms-og</code></b> — não entram no <code>:root</code> (ver 2.17 e a anatomia do C65).</p>
+  <p class="ds-p" style="font-size:var(--t-sm)">As fichas <b>C59–C65</b> (Sua conta e membros — M2) e <b>C79–C88</b> (sessões / aparelhos — SES2/SES3) seguem a mesma convenção: palcos com os estados, anatomia com estrutura, <code>aria</code>/teclado, tokens/contraste e consumo (o tema claro é o do alternador da página, aplicado aos mesmos tokens). Os 5 tokens <code>--og-*</code> do cartão OG (C65) ficam <b>só no escopo <code>.ms-og</code></b> — não entram no <code>:root</code> (ver 2.17 e a anatomia do C65).</p>
 
 <!-- C1 ------------------------------------------------------------------ -->
 <article class="ds-comp" id="c1" aria-labelledby="c1-t">
@@ -8453,7 +8692,7 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
         <li>Não é focável, não é controle: o cartão é a própria imagem; o <code>&lt;img&gt;</code> expande com <code>alt</code> idêntico.</li>
       </ul></div>
       <div><h4>Tokens e contraste</h4><ul>
-        <li><b>Escopo <code>.ms-og</code> (não entra no tema do app):</b> <code>--og-fundo #12100d</code>, <code>--og-halo #2a2116</code>, <code>--og-linha #3d362c</code>, <code>--og-tinta #f3e9d4</code>, <code>--og-primaria #f0b24a</code>. São <b>5 tokens locais</b> da peça única escura — <b>não</b> entram no <code>:root</code> (não contam nos 124) e <b>não</b> têm sobrescrita no claro: o cartão é uma peça de compartilhamento, não uma tela do app.</li>
+        <li><b>Escopo <code>.ms-og</code> (não entra no tema do app):</b> <code>--og-fundo #12100d</code>, <code>--og-halo #2a2116</code>, <code>--og-linha #3d362c</code>, <code>--og-tinta #f3e9d4</code>, <code>--og-primaria #f0b24a</code>. São <b>5 tokens locais</b> da peça única escura — <b>não</b> entram no <code>:root</code> (não contam nos 143) e <b>não</b> têm sobrescrita no claro: o cartão é uma peça de compartilhamento, não uma tela do app.</li>
         <li>Contraste [V]: wordmark sobre <code>--og-fundo</code> <b>15,75:1</b>; símbolo sobre <code>--og-fundo</code> <b>10,10:1</b>; a moldura é decorativa (isenta).</li>
         <li>Contrato do arquivo [V]: 1200×630 · 179,1 KB · PNG RGB opaco (sem alfa) · lockup 288..912 × 163..467 · margem 163 px · dentro dos 90% e do recorte 1:1 central · cap height 67 px (16,8 px na prévia 300×157).</li>
       </ul></div>
@@ -9264,7 +9503,7 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
     <summary>Anatomia e consumo — C77 · Bloco «Notificações»</summary>
     <div class="ds-anatomia__corpo">
       <div><h4>Estrutura</h4><pre><code>&lt;section class="ms-conta-sec push-bloco" id="conta-notificacoes" aria-labelledby="conta-notif-t" data-variante="A"&gt;
-  &lt;h2 class="ms-conta-sec__titulo" id="conta-notif-t"&gt;Notificações&lt;/h2&gt;
+  &lt;h2 class="conta-sec__titulo" id="conta-notif-t"&gt;Notificações&lt;/h2&gt;
   &lt;p class="ap-p push-apoio"&gt;Avisamos neste aparelho quando for sua vez no combate, quando o mestre marcar sessão e quando alguém aceitar o seu convite.&lt;/p&gt;
   &lt;div class="push-mestre"&gt;
     &lt;button class="push-switch" role="switch" aria-checked="false" aria-describedby="conta-notif-estado"&gt;…&lt;/button&gt;
@@ -9345,6 +9584,320 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
   </details>
 </article>
 
+
+<!-- C79 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c79" aria-labelledby="c79-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C79</p>
+    <h3 id="c79-t">Bloco «Onde você está conectado» — a seção de sessões em Sua conta</h3>
+    <p class="ds-comp__desc">A <code>&lt;section class="ms-conta-sec ses-bloco" id="conta-sessoes" aria-labelledby="conta-sessoes-t"&gt;</code> entra em <code>/conta</code> (CM-01), <b>entre «Notificações» (PU1) e «Sair»</b> (ou entre «Senha» e «Sair» se o PU1 não estiver no código), sem rota, aba ou modal novos. Ordem: <code>h2</code> (TX-01) → apoio (TX-02) → lista (C80) → ação em massa (C84) → nota TX-03 → <b>região viva</b> (<code>.ms-sr</code> <code>role="status"</code>) no fim, presente desde o estado A (vazia). <b>1 coluna</b> em 360 e 1280; o <code>h2</code> tem <code>tabindex="-1"</code> e anel próprio para receber o foco quando a última linha some.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C79 · Bloco «Onde você está conectado» — a seção de sessões em Sua conta">
+    <div class="ds-estado"><span class="ds-estado__rotulo">Variante B · 2 outros aparelhos — bloco completo (360 e 1280)</span>
+      <div style="width:100%;max-width:600px"><section class="ms-conta-sec ses-bloco" id="ses-b-demo" aria-labelledby="ses-b-demo-t" data-variante="B"><h2 class="ms-conta-sec__titulo ses-bloco__titulo" id="ses-b-demo-t" tabindex="-1">Onde você está conectado</h2><p class="ap-p ses-apoio">Estes são os aparelhos que entram na sua conta agora. Se você não reconhece um deles, saia dele e troque a sua senha.</p><ul class="ses-lista" aria-label="Aparelhos conectados"><li class="ses-linha ses-linha--atual"><div class="ses-linha__info"><div class="ses-linha__topo"><span class="ses-linha__rotulo">Chrome · Android</span><span class="ms-selo ses-selo"><span class="ses-selo__ponto" aria-hidden="true"></span>Este aparelho<span class="ms-sr"> (onde você está agora)</span></span></div><p class="ses-linha__meta">Último uso <time datetime="2027-01-01T10:47:30-03:00" title="01/01/2027 às 10:47">agora mesmo</time> · Entrou <time datetime="2027-01-01T09:12:00-03:00" title="01/01/2027 às 09:12">hoje</time></p><p class="ap-note ses-linha__nota">Para sair aqui, use <b>Sair</b> logo abaixo.</p></div></li><li class="ses-linha"><div class="ses-linha__info"><div class="ses-linha__topo"><span class="ses-linha__rotulo">Chrome · Windows</span></div><p class="ses-linha__meta">Último uso <time datetime="2027-01-01T10:36:00-03:00" title="01/01/2027 às 10:36">há 12 min</time> · Entrou em <time datetime="2026-12-29T15:02:00-03:00" title="29/12/2026 às 15:02">29/12/2026</time></p></div><div class="ses-linha__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-acao" aria-label="Sair deste aparelho — Chrome · Windows" data-medir="ses-acao">Sair deste aparelho</button></div></li><li class="ses-linha"><div class="ses-linha__info"><div class="ses-linha__topo"><span class="ses-linha__rotulo">Safari · iPhone</span></div><p class="ses-linha__meta">Último uso <time datetime="2026-12-31T21:04:00-03:00" title="31/12/2026 às 21:04">ontem, 21:04</time> · Entrou em <time datetime="2026-12-28T18:30:00-03:00" title="28/12/2026 às 18:30">28/12/2026</time></p></div><div class="ses-linha__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-acao" aria-label="Sair deste aparelho — Safari · iPhone">Sair deste aparelho</button></div></li></ul><div class="ses-em-massa"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-em-massa__btn" data-medir="ses-em-massa">Sair dos outros aparelhos (2)</button><div class="ses-notas"><p class="ap-note ses-em-massa__nota">O aparelho onde você está agora só sai pelo botão <b>Sair</b>, logo abaixo.</p><p class="ap-note ses-em-massa__nota ses-em-massa__nota-uso">O último uso é atualizado a cada 5 minutos.</p></div></div><div class="ms-sr" role="status" aria-live="polite" aria-atomic="true"></div></section></div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C79 · Bloco «Onde você está conectado» — a seção de sessões em Sua conta</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;section class="ms-conta-sec ses-bloco" id="conta-sessoes" aria-labelledby="conta-sessoes-t" data-variante="B"&gt;
+  &lt;h2 class="ms-conta-sec__titulo ses-bloco__titulo" id="conta-sessoes-t" tabindex="-1"&gt;Onde você está conectado&lt;/h2&gt;
+  &lt;p class="ap-p ses-apoio"&gt;Estes são os aparelhos que entram na sua conta agora. …&lt;/p&gt;
+  &lt;ul class="ses-lista" aria-label="Aparelhos conectados"&gt;…C80/C81…&lt;/ul&gt;
+  &lt;div class="ses-em-massa"&gt;…C84…&lt;/div&gt;
+  &lt;div class="ms-sr" role="status" aria-live="polite" aria-atomic="true"&gt;&lt;/div&gt;
+&lt;/section&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul><li>Uma só <b>região viva</b> (<code>.ms-sr</code> <code>role="status" aria-live="polite" aria-atomic="true"</code>) no fim do <code>&lt;section&gt;</code>; fica vazia na carga e <b>nunca contém lista nem botões</b>.</li><li>O <code>h2</code> tem <code>tabindex="-1"</code>; <code>.ses-bloco__titulo:focus</code> desenha anel 2 px <code>--cor-foco</code> (foco programático após remover a última linha).</li><li>Ordem de Tab = DOM: botões das linhas → ação em massa; a linha atual não gera parada.</li></ul></div>
+      <div><h4>Medidas [V] (SES2)</h4><ul><li>O <code>h2</code> «Onde você está conectado» (TX-01) + apoio TX-02 de <code>ux\28\03</code>, texto literal.</li><li>Bloco em B (2 outros): 1 coluna nos dois viewports; em 1280 a largura é a da coluna de conteúdo do cartão (600 px).</li><li>Estado A ≈ B (1 outro): salto de <b>1 px</b> (458 → 459 em 360; 369 → 368 em 1280).</li></ul></div>
+      <div><h4>Consumo</h4><ul><li>Classes: <code>.ses-bloco</code>, <code>.ses-bloco__titulo</code>, <code>.ses-apoio</code> + reuso <code>.ms-conta-sec</code>, <code>.ap-p</code>, <code>.ap-note</code>, <code>.ms-sr</code>.</li><li>CSS: <code>ux\29-sessions-ui\css\extensoes-sessoes.css</code> (C79) — nenhum hex novo; tokens <code>--ses-*</code> (§2.19).</li><li>Fora do bloco: nada muda em «Sair», «Excluir minha conta» nem no resto de CM-01.</li></ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C80 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c80" aria-labelledby="c80-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C80</p>
+    <h3 id="c80-t">Lista de aparelhos — &lt;ul&gt; com divisórias de 1 px</h3>
+    <p class="ds-comp__desc">Lista semântica <code>&lt;ul class="ses-lista" aria-label="Aparelhos conectados"&gt;</code> com um <code>&lt;li class="ses-linha"&gt;</code> por sessão (C81). A separação entre linhas é <b>1 px <code>--ses-divisoria</code></b> (<code>--cor-linha-forte</code>, ≥ 3:1 nos 2 temas) <b>+ 16 px de respiro + rótulo em peso forte</b> — a cor nunca é o único separador. Sem scroll interno: com N outros a lista cresce e rola com a página.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C80 · Lista de aparelhos — &lt;ul&gt; com divisórias de 1 px">
+    <div class="ds-estado"><span class="ds-estado__rotulo">2 linhas — atual + 1 outro (a divisória fica entre as linhas)</span>
+      <div style="width:100%;max-width:600px"><ul class="ses-lista" aria-label="Aparelhos conectados"><li class="ses-linha ses-linha--atual"><div class="ses-linha__info"><div class="ses-linha__topo"><span class="ses-linha__rotulo">Chrome · Android</span><span class="ms-selo ses-selo"><span class="ses-selo__ponto" aria-hidden="true"></span>Este aparelho<span class="ms-sr"> (onde você está agora)</span></span></div><p class="ses-linha__meta">Último uso <time datetime="2027-01-01T10:47:30-03:00" title="01/01/2027 às 10:47">agora mesmo</time> · Entrou <time datetime="2027-01-01T09:12:00-03:00" title="01/01/2027 às 09:12">hoje</time></p><p class="ap-note ses-linha__nota">Para sair aqui, use <b>Sair</b> logo abaixo.</p></div></li><li class="ses-linha"><div class="ses-linha__info"><div class="ses-linha__topo"><span class="ses-linha__rotulo">Chrome · Windows</span></div><p class="ses-linha__meta">Último uso <time datetime="2027-01-01T10:36:00-03:00" title="01/01/2027 às 10:36">há 12 min</time> · Entrou em <time datetime="2026-12-29T15:02:00-03:00" title="29/12/2026 às 15:02">29/12/2026</time></p></div><div class="ses-linha__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-acao" aria-label="Sair deste aparelho — Chrome · Windows">Sair deste aparelho</button></div></li></ul></div>
+    </div>    <div class="ds-estado"><span class="ds-estado__rotulo">3 linhas — atual + 2 outros</span>
+      <div style="width:100%;max-width:600px"><ul class="ses-lista" aria-label="Aparelhos conectados"><li class="ses-linha ses-linha--atual"><div class="ses-linha__info"><div class="ses-linha__topo"><span class="ses-linha__rotulo">Chrome · Android</span><span class="ms-selo ses-selo"><span class="ses-selo__ponto" aria-hidden="true"></span>Este aparelho<span class="ms-sr"> (onde você está agora)</span></span></div><p class="ses-linha__meta">Último uso <time datetime="2027-01-01T10:47:30-03:00" title="01/01/2027 às 10:47">agora mesmo</time> · Entrou <time datetime="2027-01-01T09:12:00-03:00" title="01/01/2027 às 09:12">hoje</time></p><p class="ap-note ses-linha__nota">Para sair aqui, use <b>Sair</b> logo abaixo.</p></div></li><li class="ses-linha"><div class="ses-linha__info"><div class="ses-linha__topo"><span class="ses-linha__rotulo">Chrome · Windows</span></div><p class="ses-linha__meta">Último uso <time datetime="2027-01-01T10:36:00-03:00" title="01/01/2027 às 10:36">há 12 min</time> · Entrou em <time datetime="2026-12-29T15:02:00-03:00" title="29/12/2026 às 15:02">29/12/2026</time></p></div><div class="ses-linha__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-acao" aria-label="Sair deste aparelho — Chrome · Windows">Sair deste aparelho</button></div></li><li class="ses-linha"><div class="ses-linha__info"><div class="ses-linha__topo"><span class="ses-linha__rotulo">Safari · iPhone</span></div><p class="ses-linha__meta">Último uso <time datetime="2026-12-31T21:04:00-03:00" title="31/12/2026 às 21:04">ontem, 21:04</time> · Entrou em <time datetime="2026-12-28T18:30:00-03:00" title="28/12/2026 às 18:30">28/12/2026</time></p></div><div class="ses-linha__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-acao" aria-label="Sair deste aparelho — Safari · iPhone">Sair deste aparelho</button></div></li></ul></div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C80 · Lista de aparelhos — &lt;ul&gt; com divisórias de 1 px</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;ul class="ses-lista" aria-label="Aparelhos conectados"&gt;
+  &lt;li class="ses-linha ses-linha--atual"&gt;…&lt;/li&gt;
+  &lt;li class="ses-linha"&gt;…&lt;/li&gt;
+&lt;/ul&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul><li>Lista nativa: o leitor anuncia «Aparelhos conectados, lista, N itens».</li><li>Cada linha é um <code>&lt;li&gt;</code> — sem <code>role</code> artificial, sem grade decorativa.</li></ul></div>
+      <div><h4>Medidas [V] (SES2)</h4><ul><li>Divisória <code>--ses-divisoria</code> × cartão S1: <b>3,57</b> (escuro) / <b>3,84</b> (claro); × fundo 360: <b>3,88</b> / <b>3,27</b>.</li><li>Respiro de 16 px (<code>--esp-4</code>) acima e abaixo de cada linha.</li></ul></div>
+      <div><h4>Consumo</h4><ul><li>Classes: <code>.ses-lista</code>, <code>.ses-lista &gt; li</code>; token <code>--ses-divisoria</code>.</li><li>Sem <code>role="table"</code>, sem cabeçalho de coluna — a lista é uma lista.</li></ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C81 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c81" aria-labelledby="c81-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C81</p>
+    <h3 id="c81-t">Linha de sessão — atual · outro · saindo</h3>
+    <p class="ds-comp__desc">Cada aparelho é uma linha <code>.ses-linha</code> com <b>rótulo</b> (<code>--t-md</code> peso forte, <code>overflow-wrap: anywhere</code>) + <b>selo</b> (C82, só na atual) + <b>metadados</b> (último uso · entrou em, <code>--t-sm</code> <code>--cor-texto-2</code>, <code>&lt;time datetime title&gt;</code>) + <b>nota</b> da atual («Para sair aqui, use <b>Sair</b> logo abaixo.») + <b>ação</b> (C83, só nas outras). Em <b>360</b> empilha e o botão é 100%; em <b>1280</b> vira 2 colunas (info à esquerda, botão à direita, <code>min-height: 56</code>). Três estados: <b>atual</b> (selo, sem botão) · <b>outro</b> (botão) · <b>saindo</b> (botão «Saindo…» com <code>aria-disabled="true"</code> + <code>aria-busy="true"</code>, nunca <code>disabled</code>).</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C81 · Linha de sessão — atual · outro · saindo">
+    <div class="ds-estado"><span class="ds-estado__rotulo">Atual · outro · saindo (a linha do Safari está revogando)</span>
+      <div style="width:100%;max-width:600px"><ul class="ses-lista" aria-label="Aparelhos conectados"><li class="ses-linha ses-linha--atual"><div class="ses-linha__info"><div class="ses-linha__topo"><span class="ses-linha__rotulo">Chrome · Android</span><span class="ms-selo ses-selo"><span class="ses-selo__ponto" aria-hidden="true"></span>Este aparelho<span class="ms-sr"> (onde você está agora)</span></span></div><p class="ses-linha__meta">Último uso <time datetime="2027-01-01T10:47:30-03:00" title="01/01/2027 às 10:47">agora mesmo</time> · Entrou <time datetime="2027-01-01T09:12:00-03:00" title="01/01/2027 às 09:12">hoje</time></p><p class="ap-note ses-linha__nota">Para sair aqui, use <b>Sair</b> logo abaixo.</p></div></li><li class="ses-linha"><div class="ses-linha__info"><div class="ses-linha__topo"><span class="ses-linha__rotulo">Chrome · Windows</span></div><p class="ses-linha__meta">Último uso <time datetime="2027-01-01T10:36:00-03:00" title="01/01/2027 às 10:36">há 12 min</time> · Entrou em <time datetime="2026-12-29T15:02:00-03:00" title="29/12/2026 às 15:02">29/12/2026</time></p></div><div class="ses-linha__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-acao" aria-label="Sair deste aparelho — Chrome · Windows">Sair deste aparelho</button></div></li><li class="ses-linha ses-linha--saindo"><div class="ses-linha__info"><div class="ses-linha__topo"><span class="ses-linha__rotulo">Safari · iPhone</span></div><p class="ses-linha__meta">Último uso <time datetime="2026-12-31T21:04:00-03:00" title="31/12/2026 às 21:04">ontem, 21:04</time> · Entrou em <time datetime="2026-12-28T18:30:00-03:00" title="28/12/2026 às 18:30">28/12/2026</time></p></div><div class="ses-linha__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-acao" aria-label="Sair deste aparelho — Safari · iPhone" aria-disabled="true" aria-busy="true">Saindo…</button></div></li></ul></div>
+    </div>    <div class="ds-estado"><span class="ds-estado__rotulo">Borda — rótulo longo e «Aparelho desconhecido» (quebra sem overflow)</span>
+      <div style="width:100%;max-width:600px"><ul class="ses-lista" aria-label="Aparelhos conectados"><li class="ses-linha ses-linha--atual"><div class="ses-linha__info"><div class="ses-linha__topo"><span class="ses-linha__rotulo">Samsung Internet · Android — aparelho com nome muito longo que quebra em duas linhas sem estourar a coluna</span><span class="ms-selo ses-selo"><span class="ses-selo__ponto" aria-hidden="true"></span>Este aparelho<span class="ms-sr"> (onde você está agora)</span></span></div><p class="ses-linha__meta">Último uso <time datetime="2027-01-01T10:47:30-03:00" title="01/01/2027 às 10:47">agora mesmo</time> · Entrou <time datetime="2026-12-18T09:30:00-03:00" title="18/12/2026 às 09:30">18/12/2026</time></p><p class="ap-note ses-linha__nota">Para sair aqui, use <b>Sair</b> logo abaixo.</p></div></li><li class="ses-linha"><div class="ses-linha__info"><div class="ses-linha__topo"><span class="ses-linha__rotulo">Aparelho desconhecido</span></div><p class="ses-linha__meta">Último uso <time datetime="2026-12-27T09:30:00-03:00" title="27/12/2026 às 09:30">27/12/2026, 09:30</time> · Entrou em <time datetime="2026-12-18T09:30:00-03:00" title="18/12/2026 às 09:30">18/12/2026</time></p></div><div class="ses-linha__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-acao" aria-label="Sair deste aparelho — Aparelho desconhecido">Sair deste aparelho</button></div></li></ul></div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C81 · Linha de sessão — atual · outro · saindo</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;li class="ses-linha ses-linha--atual"&gt;
+  &lt;div class="ses-linha__info"&gt;
+    &lt;div class="ses-linha__topo"&gt;&lt;span class="ses-linha__rotulo"&gt;Chrome · Android&lt;/span&gt;…C82…&lt;/div&gt;
+    &lt;p class="ses-linha__meta"&gt;Último uso &lt;time datetime="…" title="…"&gt;agora mesmo&lt;/time&gt; · Entrou &lt;time …&gt;hoje&lt;/time&gt;&lt;/p&gt;
+    &lt;p class="ap-note ses-linha__nota"&gt;Para sair aqui, use &lt;b&gt;Sair&lt;/b&gt; logo abaixo.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/li&gt;
+&lt;li class="ses-linha"&gt;
+  &lt;div class="ses-linha__info"&gt;…rótulo + metadados…&lt;/div&gt;
+  &lt;div class="ses-linha__acao"&gt;…C83…&lt;/div&gt;
+&lt;/li&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul><li><b>Nunca só cor</b>: o estado atual tem palavra («Este aparelho») + ponto (C82) e não muda o fundo da linha.</li><li><code>&lt;time datetime title&gt;</code>: o <code>datetime</code> é ISO com fuso; o texto visível é o rótulo pronto do servidor. A linha atual não tem controle (sem parada de Tab).</li><li>Ocupado = <code>aria-disabled="true"</code> + <code>aria-busy="true"</code> + guarda no clique; <code>disabled</code> nativo <b>não</b> é usado (em Chromium o foco pula para o <code>body</code>).</li></ul></div>
+      <div><h4>Medidas [V] (SES2)</h4><ul><li>360: coluna (info 328 → botão 328) · 1280: info 363 + ação 175, lado a lado; linha de 1280 com 81 px de altura, <code>min-height: 56</code>.</li><li>Rótulo <code>--cor-texto</code> × cartão 14,41 / 16,15 · × fundo 15,63 / 13,78 · metadados <code>--cor-texto-2</code> × cartão 8,85 / 9,77 · × fundo 9,60 / 8,34 · nota <code>--cor-texto-3</code> × cartão 6,02 / 6,61 · × fundo 6,53 / 5,64.</li><li>Linha de 2ª posição: respiro 16 + divisória de 1 px; espaçamento do último botão até a ação em massa = 28 px.</li></ul></div>
+      <div><h4>Consumo</h4><ul><li>Classes: <code>.ses-linha</code>, <code>--atual</code>, <code>--saindo</code>, <code>__info</code>, <code>__topo</code>, <code>__rotulo</code>, <code>__meta</code>, <code>__nota</code>, <code>__acao</code>.</li><li>O rótulo do aparelho é sempre <b>texto</b> do servidor (nunca re-derivado no cliente).</li></ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C82 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c82" aria-labelledby="c82-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C82</p>
+    <h3 id="c82-t">Selo «Este aparelho» — pílula âmbar cheia com ponto</h3>
+    <p class="ds-comp__desc">Marca a linha da sessão atual: <code>&lt;span class="ms-selo ses-selo"&gt;</code> — <b>pílula cheia</b> em <code>--ses-selo-fundo</code> (<code>--cor-primaria</code>) com texto <code>--ses-selo-texto</code> (<code>--cor-texto-sobre-primaria</code>), borda de 1 px igual ao fundo, ponto de 6 px decorativo e <b>a palavra «Este aparelho»</b> + <code>.ms-sr</code> « (onde você está agora)». O selo é <b>forma + texto</b> — a cor é reforço; a linha não ganha fundo diferente (o âmbar suave a 1,34 / 1,12 de fundo contra o cartão foi reprovado no SES1 e descartado).</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C82 · Selo «Este aparelho» — pílula âmbar cheia com ponto">
+    <div class="ds-estado"><span class="ds-estado__rotulo">Em linha atual (360 e 1280) — 105×24</span>
+      <div style="width:100%;max-width:600px"><ul class="ses-lista" aria-label="Aparelhos conectados"><li class="ses-linha ses-linha--atual"><div class="ses-linha__info"><div class="ses-linha__topo"><span class="ses-linha__rotulo">Chrome · Android</span><span class="ms-selo ses-selo"><span class="ses-selo__ponto" aria-hidden="true"></span>Este aparelho<span class="ms-sr"> (onde você está agora)</span></span></div><p class="ses-linha__meta">Último uso <time datetime="2027-01-01T10:47:30-03:00" title="01/01/2027 às 10:47">agora mesmo</time> · Entrou <time datetime="2027-01-01T09:12:00-03:00" title="01/01/2027 às 09:12">hoje</time></p><p class="ap-note ses-linha__nota">Para sair aqui, use <b>Sair</b> logo abaixo.</p></div></li></ul></div>
+    </div>    <div class="ds-estado"><span class="ds-estado__rotulo">Rótulo longo — o selo desce para a linha de baixo (flex-wrap)</span>
+      <div style="width:100%;max-width:600px"><ul class="ses-lista" aria-label="Aparelhos conectados"><li class="ses-linha ses-linha--atual"><div class="ses-linha__info"><div class="ses-linha__topo"><span class="ses-linha__rotulo">Samsung Internet · Android — aparelho com nome muito longo que quebra em duas linhas</span><span class="ms-selo ses-selo"><span class="ses-selo__ponto" aria-hidden="true"></span>Este aparelho<span class="ms-sr"> (onde você está agora)</span></span></div><p class="ses-linha__meta">Último uso agora mesmo</p><p class="ap-note ses-linha__nota">Para sair aqui, use <b>Sair</b> logo abaixo.</p></div></li></ul></div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C82 · Selo «Este aparelho» — pílula âmbar cheia com ponto</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;span class="ms-selo ses-selo"&gt;
+  &lt;span class="ses-selo__ponto" aria-hidden="true"&gt;&lt;/span&gt;Este aparelho
+  &lt;span class="ms-sr"&gt; (onde você está agora)&lt;/span&gt;
+&lt;/span&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul><li>O leitor de tela ouve «Este aparelho (onde você está agora)» — a palavra é o rótulo, o ponto é decorativo (<code>aria-hidden</code>).</li><li>Nunca é o único indicador: vem junto do rótulo do aparelho na mesma linha (<code>.ses-linha__topo</code>, <code>flex-wrap</code>).</li></ul></div>
+      <div><h4>Medidas [V] (SES2)</h4><ul><li>Selo: 105×24 px; ponto 6×6 px.</li><li>Texto × fundo: <b>9,72</b> / <b>6,41</b> · fundo/borda × cartão: <b>9,32</b> / <b>5,99</b> · fundo/borda × fundo (360): <b>10,10</b> / <b>5,11</b>.</li></ul></div>
+      <div><h4>Consumo</h4><ul><li>Classes: <code>.ses-selo</code> (sobre <code>.ms-selo</code>), <code>.ses-selo__ponto</code>, <code>.ms-sr</code>.</li><li>Tokens: <code>--ses-selo-fundo</code>, <code>--ses-selo-borda</code>, <code>--ses-selo-texto</code> (§2.19).</li></ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C83 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c83" aria-labelledby="c83-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C83</p>
+    <h3 id="c83-t">Botão «Sair deste aparelho» — secundário 48, por linha</h3>
+    <p class="ds-comp__desc">A ação de cada linha de <b>outro</b> aparelho: <code>.ms-btn.ms-btn--secundario.ms-btn--48.ses-acao</code> com <code>aria-label="Sair deste aparelho — {rótulo}"</code> (o nome acessível diz qual aparelho). <b>Secundário e nunca destrutivo</b> — não apaga dados, só encerra a sessão. Em 360 ocupa 100% da largura; em 1280 fecha na borda do conteúdo (175×48). Cinco estados: normal · hover · pressionado · foco · ocupado («Saindo…», <code>aria-disabled="true"</code> + <code>aria-busy="true"</code>).</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C83 · Botão «Sair deste aparelho» — secundário 48, por linha">
+    <div class="ds-estado"><span class="ds-estado__rotulo">Normal</span>
+      <div style="width:100%;max-width:328px"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-acao" aria-label="Sair deste aparelho — Chrome · Windows">Sair deste aparelho</button></div>
+    </div>    <div class="ds-estado"><span class="ds-estado__rotulo">Hover (.is-hover)</span>
+      <div style="width:100%;max-width:328px"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-acao is-hover" aria-label="Sair deste aparelho — Chrome · Windows">Sair deste aparelho</button></div>
+    </div>    <div class="ds-estado"><span class="ds-estado__rotulo">Pressionado (.is-pressionado)</span>
+      <div style="width:100%;max-width:328px"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-acao is-pressionado" aria-label="Sair deste aparelho — Chrome · Windows">Sair deste aparelho</button></div>
+    </div>    <div class="ds-estado"><span class="ds-estado__rotulo">Foco (.is-foco)</span>
+      <div style="width:100%;max-width:328px"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-acao is-foco" aria-label="Sair deste aparelho — Chrome · Windows">Sair deste aparelho</button></div>
+    </div>    <div class="ds-estado"><span class="ds-estado__rotulo">Ocupado — «Saindo…» (aria-disabled + aria-busy; NUNCA disabled)</span>
+      <div style="width:100%;max-width:328px"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-acao" aria-label="Sair deste aparelho — Chrome · Windows" aria-disabled="true" aria-busy="true">Saindo…</button></div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C83 · Botão «Sair deste aparelho» — secundário 48, por linha</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-acao"
+        aria-label="Sair deste aparelho — Chrome · Windows"&gt;Sair deste aparelho&lt;/button&gt;
+&lt;!-- ocupado: --&gt;
+&lt;button … aria-disabled="true" aria-busy="true"&gt;Saindo…&lt;/button&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul><li>Nome acessível = «Sair deste aparelho — {rótulo}» (o texto visível é só parte do nome).</li><li>Ocupado mantém o foco no botão: <code>aria-disabled="true"</code> + <code>aria-busy="true"</code> + guarda no <code>onClick</code>; <code>disabled</code> nativo é proibido no bloco.</li><li>Foco: anel global 2 px <code>--cor-foco</code>, offset 2.</li></ul></div>
+      <div><h4>Medidas [V] (SES2)</h4><ul><li>Alvo: 48 de altura (328×48 em 360 · 175×48 em 1280) — <code>data-medir="ses-acao"</code> = 48 (mínimo medido do DS ≥ 44).</li><li>Repouso: texto <code>--cor-texto</code> × cartão 14,41 / 16,15 · borda <code>--cor-borda-campo</code> × cartão 4,24 / 5,13 · × fundo 4,60 / 4,38 · hover: <code>--cor-superficie-2</code> · foco × cartão 11,05 / 6,12.</li><li>Ocupado (isento): texto <code>--cor-texto-desabilitado</code> × <code>--cor-superficie-2</code> 4,07 / 3,35 · borda <code>--cor-linha-forte</code> × S2 3,23 / 4,07.</li></ul></div>
+      <div><h4>Consumo</h4><ul><li>Classes: <code>.ses-acao</code> + <code>.ms-btn</code>, <code>.ms-btn--secundario</code>, <code>.ms-btn--48</code>; <code>.ms-btn[aria-busy="true"]{ cursor: progress }</code>.</li><li>Sem spinner: o texto «Saindo…» diz o estado.</li></ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C84 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c84" aria-labelledby="c84-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C84</p>
+    <h3 id="c84-t">Ação em massa, vazio (C) e nota TX-03</h3>
+    <p class="ds-comp__desc">O rodapé do bloco: <b>ação em massa</b> — <code>.ms-btn.ms-btn--secundario.ms-btn--48.ses-em-massa__btn</code> — com «Sair dos outros aparelhos» (1 outro, sem contagem) ou «Sair dos outros aparelhos (N)» (2+), <b>à direita</b> em 1280 e 100% em 360; <b>a nota TX-03</b> («O aparelho onde você está agora só sai pelo botão <b>Sair</b>, logo abaixo.») sempre presente; e o <b>vazio C</b> — quando só existe a sessão atual, o botão <b>dá lugar</b> à frase «Você só está conectado neste aparelho.» (<code>.ses-vazio</code>), sem botão. No 429 o botão fica <code>aria-disabled="true"</code> e <b>sem contagem</b>.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C84 · Ação em massa, vazio (C) e nota TX-03">
+    <div class="ds-estado"><span class="ds-estado__rotulo">1 outro aparelho — «Sair dos outros aparelhos» (sem contagem)</span>
+      <div style="width:100%;max-width:600px"><div class="ses-em-massa"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-em-massa__btn">Sair dos outros aparelhos</button><div class="ses-notas"><p class="ap-note ses-em-massa__nota">O aparelho onde você está agora só sai pelo botão <b>Sair</b>, logo abaixo.</p><p class="ap-note ses-em-massa__nota ses-em-massa__nota-uso">O último uso é atualizado a cada 5 minutos.</p></div></div></div>
+    </div>    <div class="ds-estado"><span class="ds-estado__rotulo">2+ outros — «Sair dos outros aparelhos (2)»</span>
+      <div style="width:100%;max-width:600px"><div class="ses-em-massa"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-em-massa__btn">Sair dos outros aparelhos (2)</button><div class="ses-notas"><p class="ap-note ses-em-massa__nota">O aparelho onde você está agora só sai pelo botão <b>Sair</b>, logo abaixo.</p><p class="ap-note ses-em-massa__nota ses-em-massa__nota-uso">O último uso é atualizado a cada 5 minutos.</p></div></div></div>
+    </div>    <div class="ds-estado"><span class="ds-estado__rotulo">Vazio (C) — só este aparelho: a frase no lugar do botão</span>
+      <div style="width:100%;max-width:600px"><div class="ses-em-massa"><p class="ap-p ses-vazio">Você só está conectado neste aparelho.</p><div class="ses-notas"><p class="ap-note ses-em-massa__nota">O aparelho onde você está agora só sai pelo botão <b>Sair</b>, logo abaixo.</p><p class="ap-note ses-em-massa__nota ses-em-massa__nota-uso">O último uso é atualizado a cada 5 minutos.</p></div></div></div>
+    </div>    <div class="ds-estado"><span class="ds-estado__rotulo">429 — botão aria-disabled sem contagem</span>
+      <div style="width:100%;max-width:600px"><div class="ses-em-massa"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-em-massa__btn" aria-disabled="true" aria-busy="true">Sair dos outros aparelhos</button><div class="ses-notas"><p class="ap-note ses-em-massa__nota">O aparelho onde você está agora só sai pelo botão <b>Sair</b>, logo abaixo.</p><p class="ap-note ses-em-massa__nota ses-em-massa__nota-uso">O último uso é atualizado a cada 5 minutos.</p></div></div></div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C84 · Ação em massa, vazio (C) e nota TX-03</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ses-em-massa"&gt;
+  &lt;button type="button" class="ms-btn ms-btn--secundario ms-btn--48 ses-em-massa__btn"&gt;Sair dos outros aparelhos (2)&lt;/button&gt;
+  &lt;p class="ap-note ses-em-massa__nota"&gt;O aparelho onde você está agora só sai pelo botão &lt;b&gt;Sair&lt;/b&gt;, logo abaixo.&lt;/p&gt;
+&lt;/div&gt;
+&lt;!-- vazio C: --&gt;
+&lt;p class="ap-p ses-vazio"&gt;Você só está conectado neste aparelho.&lt;/p&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul><li>A contagem sai do plural do português: 1 → sem número; 2+ → «(N)» no texto do botão.</li><li>No 429 o botão perde a contagem e fica <code>aria-disabled="true"</code> (sem <code>disabled</code>).</li><li>O botão em massa é <b>secundário</b> — a confirmação SS-02 (C85) é que abre os dois botões.</li></ul></div>
+      <div><h4>Medidas [V] (SES2)</h4><ul><li>360: botão 100% · 1280: botão à direita (241×48 com 2 outros · 218×48 com 1 outro).</li><li>Alvo 48 (<code>data-medir="ses-em-massa"</code>); texto/borda/estados os mesmos de C83.</li><li>Respiro da última linha até o botão: 28 px; nota TX-03 em <code>--cor-texto-3</code> (6,02 / 6,61 no cartão).</li></ul></div>
+      <div><h4>Consumo</h4><ul><li>Classes: <code>.ses-em-massa</code>, <code>.ses-em-massa__btn</code>, <code>.ses-em-massa__nota</code>, <code>.ses-vazio</code>.</li><li>A nota TX-03 é a mesma do bloco em B e C — o aparelho atual só sai por «Sair».</li></ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C85 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c85" aria-labelledby="c85-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C85</p>
+    <h3 id="c85-t">Confirmação inline SS-02 — «Sair dos outros aparelhos?» (sem &lt;dialog&gt;)</h3>
+    <p class="ds-comp__desc">A confirmação de <b>sair dos outros aparelhos</b>: grupo <code>role="group"</code> <b>no lugar do botão em massa</b> (o gatilho some), sobre <code>.ms-confirmar</code> (superfície <code>--ses-confirmar-fundo</code>, borda <code>--ses-confirmar-borda</code>). <b>Dois botões <code>.ms-btn--secundario.ms-btn--48</code></b> — confirmar <b>não é destrutivo</b> (nada é apagado). Ordem: [Cancelar] primeiro, com <code>autofocus</code>; [Sair do aparelho] (1 outro) ou [Sair dos outros aparelhos (2)] (2+). <b>Sem <code>&lt;dialog&gt;</code>, sem <code>aria-modal</code>, sem <code>role="dialog"</code></b>; <code>Esc</code> fecha e devolve o foco ao gatilho. Em 360 os botões empilham; em 1280 ficam lado a lado (<code>flex: 1 1 160px</code>).</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C85 · Confirmação inline SS-02 — «Sair dos outros aparelhos?» (sem &lt;dialog&gt;)">
+    <div class="ds-estado"><span class="ds-estado__rotulo">A · 1 outro aparelho — «Sair do aparelho»</span>
+      <div style="width:100%;max-width:600px"><div class="ms-confirmar ses-confirmar" role="group" aria-label="Confirmar saída dos outros aparelhos" aria-describedby="ses-conf-a-corpo"><p class="ses-confirmar__titulo" id="ses-conf-a-t">Sair dos outros aparelhos?</p><p class="ap-p" id="ses-conf-a-corpo">Você continua conectado neste aparelho. O outro aparelho (Chrome · Windows) vai precisar entrar de novo.</p><p class="ap-note ses-confirmar__nota">Se algum deles tiver coisa ainda não enviada na mesa, isso se perde.</p><div class="ms-confirmar__acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-medir="ses-conf-cancelar">Cancelar</button><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-medir="ses-conf-confirmar">Sair do aparelho</button></div></div></div>
+    </div>    <div class="ds-estado"><span class="ds-estado__rotulo">B · 2+ outros — «Sair dos outros aparelhos (2)»</span>
+      <div style="width:100%;max-width:600px"><div class="ms-confirmar ses-confirmar" role="group" aria-label="Confirmar saída dos outros aparelhos" aria-describedby="ses-conf-b-corpo"><p class="ses-confirmar__titulo" id="ses-conf-b-t">Sair dos outros aparelhos?</p><p class="ap-p" id="ses-conf-b-corpo">Você continua conectado neste aparelho. Os 2 outros aparelhos vão precisar entrar de novo.</p><p class="ap-note ses-confirmar__nota">Se algum deles tiver coisa ainda não enviada na mesa, isso se perde.</p><div class="ms-confirmar__acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48">Cancelar</button><button type="button" class="ms-btn ms-btn--secundario ms-btn--48">Sair dos outros aparelhos (2)</button></div></div></div>
+    </div>    <div class="ds-estado"><span class="ds-estado__rotulo">C · ocupado — confirmar «Saindo…» + [Cancelar] (aria-disabled + aria-busy)</span>
+      <div style="width:100%;max-width:600px"><div class="ms-confirmar ses-confirmar" role="group" aria-label="Confirmar saída dos outros aparelhos" aria-describedby="ses-conf-c-corpo"><p class="ses-confirmar__titulo" id="ses-conf-c-t">Sair dos outros aparelhos?</p><p class="ap-p" id="ses-conf-c-corpo">Você continua conectado neste aparelho. Os 2 outros aparelhos vão precisar entrar de novo.</p><div class="ms-confirmar__acoes"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" aria-disabled="true" aria-busy="true">Cancelar</button><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" aria-disabled="true" aria-busy="true">Saindo…</button></div></div></div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C85 · Confirmação inline SS-02 — «Sair dos outros aparelhos?» (sem &lt;dialog&gt;)</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ms-confirmar ses-confirmar" role="group"
+     aria-label="Confirmar saída dos outros aparelhos" aria-describedby="ses-conf-corpo"&gt;
+  &lt;p class="ses-confirmar__titulo"&gt;Sair dos outros aparelhos?&lt;/p&gt;
+  &lt;p class="ap-p" id="ses-conf-corpo"&gt;Você continua conectado neste aparelho. …&lt;/p&gt;
+  &lt;p class="ap-note ses-confirmar__nota"&gt;Se algum deles tiver coisa ainda não enviada na mesa, isso se perde.&lt;/p&gt;
+  &lt;div class="ms-confirmar__acoes"&gt;
+    &lt;button … autofocus&gt;Cancelar&lt;/button&gt;
+    &lt;button …&gt;Sair dos outros aparelhos (2)&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul><li><code>role="group"</code> (<b>não</b> <code>dialog</code>/<code>aria-modal</code>): não prende o foco nem bloqueia o resto da página.</li><li>Foco inicial em <b>[Cancelar]</b> (<code>autofocus</code>); <code>Esc</code> fecha e devolve o foco ao gatilho, que reaparece.</li><li>Ocupado: os dois botões recebem <code>aria-disabled="true"</code> + <code>aria-busy="true"</code> (nunca <code>disabled</code>).</li></ul></div>
+      <div><h4>Medidas [V] (SES2)</h4><ul><li>Alvos 48: <code>data-medir="ses-conf-cancelar"</code> e <code>data-medir="ses-conf-confirmar</code>.</li><li>Texto <code>--cor-texto</code> × <code>--cor-superficie-2</code> 13,01 / 17,14 · corpo <code>--cor-texto-2</code> 7,99 / 10,37 · nota <code>--cor-texto-3</code> 5,44 / 7,02 · borda × cartão 3,57 / 3,84.</li><li>360: 2 botões empilhados (302×48 cada) · 1280: lado a lado (262×48 cada). Altura do grupo em B: 794 (360) / 556 (1280).</li></ul></div>
+      <div><h4>Consumo</h4><ul><li>Classes: <code>.ses-confirmar</code>, <code>.ses-confirmar__titulo</code>, <code>.ses-confirmar__nota</code> + <code>.ms-confirmar</code>, <code>.ms-confirmar__acoes</code>, <code>.ap-p</code>, <code>.ap-note</code>.</li><li>Tokens: <code>--ses-confirmar-fundo</code>, <code>--ses-confirmar-borda</code>; foco × S2 9,98 / 6,49.</li></ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C86 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c86" aria-labelledby="c86-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C86</p>
+    <h3 id="c86-t">Estado A · carregando — esqueleto de 2 linhas</h3>
+    <p class="ds-comp__desc">Enquanto <code>GET /api/auth/sessions</code> não responde: <b>esqueleto de 2 linhas</b> (atual + 1 outro) dentro do bloco, com texto visível «Carregando onde você está conectado…», <code>role="status"</code>, <code>aria-busy="true"</code> e <code>aria-label="Carregando onde você está conectado"</code>. <b>Sem spinner</b> e sem botão; a região viva (<code>.ms-sr</code>) já existe, vazia. As linhas têm altura <code>--ses-esqueleto-linha</code> (134 px em 360 · 107 px em 1280) para que a troca para B (1 outro) seja de <b>1 px</b>.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C86 · Estado A · carregando — esqueleto de 2 linhas">
+    <div class="ds-estado"><span class="ds-estado__rotulo">A · carregando (esqueleto de 2 linhas) — 360 e 1280</span>
+      <div style="width:100%;max-width:600px"><div style="max-width:600px"><section class="ms-conta-sec ses-bloco" id="ses-a-demo" aria-labelledby="ses-a-demo-t" data-variante="B"><h2 class="ms-conta-sec__titulo ses-bloco__titulo" id="ses-a-demo-t" tabindex="-1">Onde você está conectado</h2><div class="ses-esqueleto" role="status" aria-busy="true" aria-label="Carregando onde você está conectado"><p class="ap-p ses-esqueleto__texto">Carregando onde você está conectado…</p><div class="ses-esqueleto__linhas" aria-hidden="true"><div class="ses-esqueleto__linha"><span class="ms-esqueleto ms-esqueleto--titulo"></span><span class="ms-esqueleto ms-esqueleto--texto"></span></div><div class="ses-esqueleto__linha"><span class="ms-esqueleto ms-esqueleto--titulo"></span><span class="ms-esqueleto ms-esqueleto--texto"></span><span class="ms-esqueleto ms-esqueleto--botao"></span></div></div></div></section></div></div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C86 · Estado A · carregando — esqueleto de 2 linhas</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ses-esqueleto" role="status" aria-busy="true"
+     aria-label="Carregando onde você está conectado"&gt;
+  &lt;p class="ap-p ses-esqueleto__texto"&gt;Carregando onde você está conectado…&lt;/p&gt;
+  &lt;div class="ses-esqueleto__linhas" aria-hidden="true"&gt;
+    &lt;div class="ses-esqueleto__linha"&gt;…esqueleto…&lt;/div&gt;
+    &lt;div class="ses-esqueleto__linha"&gt;…esqueleto…&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul><li><code>role="status"</code> + <code>aria-busy="true"</code> no contêiner do esqueleto; <code>aria-label</code> «Carregando onde você está conectado»; o texto visível repete a informação.</li><li>Nada focável dentro do esqueleto; as linhas decorativas ficam <code>aria-hidden</code>.</li></ul></div>
+      <div><h4>Medidas [V] (SES2)</h4><ul><li>Altura do bloco em A: 458 px (360) · 369 px (1280); A → B (1 outro) = <b>458 → 459</b> (360) e <b>369 → 368</b> (1280): <b>salto de 1 px</b>.</li><li>Linha do esqueleto: <code>--ses-esqueleto-linha</code> 134 / 107 px; divisória <code>--ses-divisoria</code>.</li></ul></div>
+      <div><h4>Consumo</h4><ul><li>Classes: <code>.ses-esqueleto</code>, <code>__texto</code>, <code>__linhas</code>, <code>__linha</code> + <code>.ms-esqueleto--titulo/--texto/--botao</code>.</li><li>Sem spinner e sem animação: sob <code>prefers-reduced-motion</code> nada se move.</li></ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C87 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c87" aria-labelledby="c87-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C87</p>
+    <h3 id="c87-t">Estado D · erro de carga — AlertaAuth inline no bloco</h3>
+    <p class="ds-comp__desc">Quando a carga falha (rede ou 5xx): um <b>alerta inline</b> (o <code>AlertaAuth</code> existente, <code>role="alert"</code>, <code>tabindex="-1"</code>, com <code>foco={false}</code>) <b>dentro do bloco</b> — ícone <code>#i-alerta</code>, título, texto e <b>[Tentar de novo]</b> (secundário 48). <b>Offline</b> (<code>erro.status === 0</code>): tom de aviso, «Sem conexão» / «Ver os aparelhos conectados precisa de conexão. Nada mudou.». <b>5xx</b>: «Não consegui ver seus aparelhos» / «Nada mudou. Tente de novo em instantes.». Um alerta por vez; some no sucesso; além do bloco, <code>/conta</code> segue normal.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C87 · Estado D · erro de carga — AlertaAuth inline no bloco">
+    <div class="ds-estado"><span class="ds-estado__rotulo">D · offline (rede) — aviso + [Tentar de novo]</span>
+      <div style="width:100%;max-width:600px"><div class="ms-alerta ms-alerta--aviso ms-alerta--auth ses-erro" role="alert" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-alerta"></use></svg><div class="ms-alerta__corpo"><p class="ms-alerta__titulo">Sem conexão</p><p class="ms-alerta__texto">Ver os aparelhos conectados precisa de conexão. Nada mudou.</p><div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48" data-medir="ses-tentar">Tentar de novo</button></div></div></div></div>
+    </div>    <div class="ds-estado"><span class="ds-estado__rotulo">D · 5xx — erro + [Tentar de novo]</span>
+      <div style="width:100%;max-width:600px"><div class="ms-alerta ms-alerta--auth ses-erro" role="alert" tabindex="-1"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-alerta"></use></svg><div class="ms-alerta__corpo"><p class="ms-alerta__titulo">Não consegui ver seus aparelhos</p><p class="ms-alerta__texto">Nada mudou. Tente de novo em instantes.</p><div class="ms-alerta__acao"><button type="button" class="ms-btn ms-btn--secundario ms-btn--48">Tentar de novo</button></div></div></div></div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C87 · Estado D · erro de carga — AlertaAuth inline no bloco</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ms-alerta ms-alerta--aviso ms-alerta--auth ses-erro" role="alert" tabindex="-1"&gt;
+  &lt;svg class="ms-icone" aria-hidden="true"&gt;&lt;use href="#i-alerta"/&gt;&lt;/svg&gt;
+  &lt;div class="ms-alerta__corpo"&gt;
+    &lt;p class="ms-alerta__titulo"&gt;Sem conexão&lt;/p&gt;
+    &lt;p class="ms-alerta__texto"&gt;Ver os aparelhos conectados precisa de conexão. Nada mudou.&lt;/p&gt;
+    &lt;div class="ms-alerta__acao"&gt;&lt;button …&gt;Tentar de novo&lt;/button&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul><li><code>role="alert"</code> + <code>tabindex="-1"</code>; <code>foco={false}</code> — o foco inicial da tela continua no <code>h1</code> e vai para [Tentar de novo] pelo Tab.</li><li>Offline usa <code>--aviso</code> (não é erro do usuário); 5xx usa o alerta de erro padrão.</li><li>Um alerta por vez; [Tentar de novo] repete a mesma chamada e, no sucesso, o alerta some.</li></ul></div>
+      <div><h4>Medidas [V] (SES2)</h4><ul><li>Alvo 48: <code>data-medir="ses-tentar"</code>.</li><li>Título <code>--cor-aviso</code> × <code>--cor-aviso-fundo</code> 9,61 / 6,10 · texto <code>--cor-texto</code> × aviso-fundo 12,65 / 15,47 · título <code>--cor-erro</code> × erro-fundo 8,45 / 6,22 · borda aviso × cartão 3,67 / 3,56 · borda erro × cartão 3,25 / 4,45.</li></ul></div>
+      <div><h4>Consumo</h4><ul><li>Classes: <code>.ses-erro</code> + <code>.ms-alerta</code>, <code>--aviso</code>/<code>--auth</code>, <code>__icone</code>, <code>__corpo</code>, <code>__titulo</code>, <code>__texto</code>, <code>__acao</code>.</li><li>Reusa o <code>AlertaAuth</code> de <code>app\web\src\components\auth.jsx</code> — nenhum alerta novo.</li></ul></div>
+    </div>
+  </details>
+</article>
+
+<!-- C88 ------------------------------------------------------------------ -->
+<article class="ds-comp" id="c88" aria-labelledby="c88-t">
+  <div class="ds-comp__cab">
+    <p class="ds-comp__cod">C88</p>
+    <h3 id="c88-t">Estado F · 429 «Aguarde N s» (não-live) + região viva única</h3>
+    <p class="ds-comp__desc">No <b>429</b> (<code>Retry-After</code>): a mensagem «Muitas tentativas. Aguarde N s e tente de novo.» aparece em <code>.ms-alerta.ms-alerta--aviso.ses-espera</code> — <b>tom de aviso</b>, ícone <code>#i-info</code> em <code>--cor-aviso</code> (nunca o <code>#i-alerta</code> vermelho) e <b>sem <code>role</code> nem <code>aria-live</code></b>, porque o texto muda 1×/s (contagem local <code>setInterval</code> de 1 s até zerar). O anúncio sai <b>uma só vez</b> pela <b>região viva única</b> do bloco (<code>.ms-sr</code> <code>role="status" aria-live="polite" aria-atomic="true"</code>, no fim do <code>&lt;section&gt;</code>) — a mesma que anuncia «Você saiu de …» e «Esse aparelho já não estava conectado…». A contagem não anima.</p>
+  </div>
+  <div class="ds-palco ds-palco--coluna" role="group" aria-label="C88 · Estado F · 429 «Aguarde N s» (não-live) + região viva única">
+    <div class="ds-estado"><span class="ds-estado__rotulo">F · 429 — aviso não-live (à esquerda) e a região viva (fora da tela) descrita no rodapé</span>
+      <div style="width:100%;max-width:600px"><div class="ms-alerta ms-alerta--aviso ses-espera"><svg class="ms-icone" aria-hidden="true" focusable="false"><use href="#i-info"></use></svg><div class="ms-alerta__corpo"><p class="ms-alerta__texto ms-alerta__texto--unico">Muitas tentativas. Aguarde 27 s e tente de novo.</p></div></div><p class="ap-note" style="margin-top:10px">Região viva (fora da tela, <code>.ms-sr</code>): <i>«Muitas tentativas. Aguarde 27 s e tente de novo.»</i> — 1 anúncio por 429.</p></div>
+    </div>
+  </div>
+  <details class="ds-anatomia">
+    <summary>Anatomia e consumo — C88 · Estado F · 429 «Aguarde N s» (não-live) + região viva única</summary>
+    <div class="ds-anatomia__corpo">
+      <div><h4>Estrutura</h4><pre><code>&lt;div class="ms-alerta ms-alerta--aviso ses-espera"&gt;       &lt;!-- SEM role/aria-live --&gt;
+  &lt;svg class="ms-icone" aria-hidden="true"&gt;&lt;use href="#i-info"/&gt;&lt;/svg&gt;
+  &lt;div class="ms-alerta__corpo"&gt;&lt;p class="ms-alerta__texto ms-alerta__texto--unico"&gt;Muitas tentativas. Aguarde 27 s e tente de novo.&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;!-- no fim do bloco, uma única região viva: --&gt;
+&lt;div class="ms-sr" role="status" aria-live="polite" aria-atomic="true"&gt;Muitas tentativas. Aguarde 27 s e tente de novo.&lt;/div&gt;</code></pre></div>
+      <div><h4>ARIA e teclado</h4><ul><li>O contador é <b>um elemento não-live</b>; o anúncio acontece <b>1×</b> pela região viva (REV26-11): <code>MutationObserver</code> vê 1 mutação por 429.</li><li>Ícone = <code>#i-info</code> (não <code>#i-alerta</code>); o texto muda 1×/s sem ser lido de novo.</li><li>Ao zerar, o botão volta a ficar habilitado (perde <code>aria-disabled</code>/<code>aria-busy</code>).</li></ul></div>
+      <div><h4>Medidas [V] (SES2)</h4><ul><li>Texto <code>--cor-texto</code> × <code>--cor-aviso-fundo</code> 12,65 / 15,47 · ícone <code>--cor-aviso</code> × aviso-fundo 9,61 / 6,10 · borda <code>--cor-aviso-borda</code> × cartão 3,67 / 3,56 (UI ✓).</li><li>Sem animação na contagem; <code>prefers-reduced-motion</code> não muda nada porque nada anima.</li></ul></div>
+      <div><h4>Consumo</h4><ul><li>Classes: <code>.ses-espera</code>, <code>.ses-vivo</code> (região viva, <code>.ms-sr</code>); <code>.ms-alerta--aviso</code>, <code>.ms-alerta__texto--unico</code>.</li><li>O texto é o mesmo de <code>mensagem429(err)</code> de <code>components/auth.jsx</code>.</li></ul></div>
+    </div>
+  </details>
+</article>
 
 </section>
 
@@ -9439,16 +9992,16 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
   <h2 id="verificacao-t">7 · Verificação — o que foi medido e o que ficou «Não verificado»</h2>
   <p class="ds-p"><b>Como este arquivo foi conferido:</b> servido por <code>python3 -m http.server</code> e aberto em <b>Chrome headless 159</b> em três larguras — <b>1440×1000</b> (desktop), <b>390×844</b> e <b>360×800</b> (emulação de dispositivo via CDP, 1×) — com o JS executando e recarga sem cache a cada ajuste. Contraste e alvos são calculados no próprio arquivo (<code>getComputedStyle</code> e <code>getBoundingClientRect</code>), <b>nos dois temas</b>: o JS mede com a página no escuro, repete com <code>data-tema="claro"</code> e devolve o tema escolhido na sequência. Os números foram lidos do navegador para o registro do card (<code>window.__medicao</code>).</p>
   <div class="ds-resumo" aria-label="Resumo da verificação">
-    <div><span>Tokens no <code>:root</code></span><b data-total-tokens>134</b></div>
-    <div><span>Componentes (C1–C78, menos o C53)</span><b data-total-componentes>77</b></div>
-    <div><span>Pares de contraste por tema</span><b>102 × 2</b></div>
-    <div><span>Alvos medidos por tema</span><b>74 × 2</b></div>
+    <div><span>Tokens no <code>:root</code></span><b data-total-tokens>143</b></div>
+    <div><span>Componentes (C1–C88, menos o C53)</span><b data-total-componentes>87</b></div>
+    <div><span>Pares de contraste por tema</span><b>107 × 2</b></div>
+    <div><span>Alvos medidos por tema</span><b>79 × 2</b></div>
     <div><span>Recursos externos</span><b>0</b></div>
   </div>
   <ul class="ds-lista-solta">
-    <li><b>Contraste — escuro:</b> 102 pares medidos no navegador (53 do DS + 7 do Auth v2 + 8 da exclusão de conta + 7 do convite por e-mail + 2 da landing + 11 de Sua conta e membros — M2, C59–C65 + 2 da barra de topo: C66 hover e destino atual em hover); <b>0 falhas</b>; menor razão de texto <b>4,68:1</b> (texto terciário sobre S3); menor razão de UI <b>3,17:1</b> (borda da caixa de consequência sobre fundo de erro / borda do selo de sucesso sobre fundo de sucesso); desabilitado isento em 4,07:1 (S2) e 4,89:1 (fundo); Google: rótulo 14,47:1 e borda 5,50:1 / 5,97:1. Os pares novos de texto do M2 mínimos: [Remover da mesa] cheio 5,93:1 e [Sair da campanha] contorno sobre fundo 7,25:1; de UI: marca do checkbox 9,32:1 (S1) e selo Mestre 6,97:1 (primária suave).</li>
-    <li><b>Contraste — claro:</b> os mesmos 102 pares com <code>html[data-tema="claro"]</code>; <b>0 falhas</b>; menor razão de texto <b>4,65:1</b> ([Sair da campanha] contorno sobre fundo — <code>--cor-destrutivo-borda</code> sobre <code>--cor-fundo</code>, C63; o lacre é o mesmo nos dois temas: 5,93:1 no [Remover da mesa] cheio e 4,92:1 no texto sobre destrutivo em hover, acima do [Revogar] em hover sobre fundo de erro a 4,88:1); menor razão de UI <b>3,27:1</b> (divisor forte sobre fundo); desabilitado isento em 3,35:1 (S2) e 2,70:1 (fundo do select travado). O âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel (1,73:1) — por isso o claro usa âmbar fundo <code>#82540a</code> (5,11:1 no fundo, 6,41:1 de texto claro sobre ele).</li>
-    <li><b>Alvos:</b> 74 elementos medidos com <code>getBoundingClientRect()</code> em cada tema (18 do DS + 5 do Auth v2: tema 44×44, Google 48, [Mostrar] 44×44, ação do alerta 44 e botão-link 44 + 8 da exclusão de conta: botão destrutivo 48, select 48, linha «Falta» 44, ação do diálogo 48, selo 44×44, [Entrar] 48, [Sua conta] 48 e [Sair] 48 + 11 do convite: campo de e-mail 48, «Mais opções» 44, [Enviar convite] 48, [Atualizar] 44, [Reenviar] 44, [Revogar] 44, [Convidar de novo] 44, [Revogar convite] 48, [Cancelar] 44 e as duas ações públicas 48 + 6 da landing: marca 44, botão de tema 44×44, [Criar conta] 48, [Entrar] 48, link legal do rodapé 44 e [Tentar de novo] 48 + 11 de Sua conta e membros (M2): [Trocar senha] 48, [Sair] 48, [Transferir mestre] 48, [Remover] 48, [Cancelar] (remover) 44, [Remover da mesa] 48, checkbox «Sair depois» (rótulo inteiro, ≥ 52), [Cancelar] (transferir) 44, [Transferir mestre] 48, [Sair da campanha] 48 e [Abrir Ajustes] 48 + 5 do topo: ← Campanhas 44, tema 44×44, Ajuda 44×44, ⚙ Configurações 44×44 e «&lt; Mesa» 69×44); menor lado <b>44 px</b>; <b>0 abaixo</b> do mínimo nos dois temas. No dock de 360 px: 5 × 72 × 56.</li>
+    <li><b>Contraste — escuro:</b> 107 pares medidos no navegador (53 do DS + 7 do Auth v2 + 8 da exclusão de conta + 7 do convite por e-mail + 2 da landing + 11 de Sua conta e membros — M2, C59–C65 + 2 da barra de topo: C66 hover e destino atual em hover + 5 das sessões / aparelhos — SES2/SES3, C79–C88: selo texto 9,72, selo fundo × cartão 9,32 e × fundo 10,10, borda do SS-02 × cartão 3,57 e fundo do SS-02 × cartão isento); <b>0 falhas</b>; menor razão de texto <b>4,68:1</b> (texto terciário sobre S3); menor razão de UI <b>3,17:1</b> (borda da caixa de consequência sobre fundo de erro / borda do selo de sucesso sobre fundo de sucesso); desabilitado isento em 4,07:1 (S2) e 4,89:1 (fundo); Google: rótulo 14,47:1 e borda 5,50:1 / 5,97:1. Os pares novos de texto do M2 mínimos: [Remover da mesa] cheio 5,93:1 e [Sair da campanha] contorno sobre fundo 7,25:1; de UI: marca do checkbox 9,32:1 (S1) e selo Mestre 6,97:1 (primária suave).</li>
+    <li><b>Contraste — claro:</b> os mesmos 107 pares com <code>html[data-tema="claro"]</code>; <b>0 falhas</b>; menor razão de texto <b>4,65:1</b> ([Sair da campanha] contorno sobre fundo — <code>--cor-destrutivo-borda</code> sobre <code>--cor-fundo</code>, C63; o lacre é o mesmo nos dois temas: 5,93:1 no [Remover da mesa] cheio e 4,92:1 no texto sobre destrutivo em hover, acima do [Revogar] em hover sobre fundo de erro a 4,88:1); menor razão de UI <b>3,27:1</b> (divisor forte sobre fundo); desabilitado isento em 3,35:1 (S2) e 2,70:1 (fundo do select travado). O âmbar de chama <code>#f0b24a</code> não passa AA como texto sobre papel (1,73:1) — por isso o claro usa âmbar fundo <code>#82540a</code> (5,11:1 no fundo, 6,41:1 de texto claro sobre ele).</li>
+    <li><b>Alvos:</b> 79 elementos medidos com <code>getBoundingClientRect()</code> em cada tema (18 do DS + 5 do Auth v2: tema 44×44, Google 48, [Mostrar] 44×44, ação do alerta 44 e botão-link 44 + 8 da exclusão de conta: botão destrutivo 48, select 48, linha «Falta» 44, ação do diálogo 48, selo 44×44, [Entrar] 48, [Sua conta] 48 e [Sair] 48 + 11 do convite: campo de e-mail 48, «Mais opções» 44, [Enviar convite] 48, [Atualizar] 44, [Reenviar] 44, [Revogar] 44, [Convidar de novo] 44, [Revogar convite] 48, [Cancelar] 44 e as duas ações públicas 48 + 6 da landing: marca 44, botão de tema 44×44, [Criar conta] 48, [Entrar] 48, link legal do rodapé 44 e [Tentar de novo] 48 + 5 das sessões (SES2): [Sair deste aparelho] 48, [Sair dos outros aparelhos (N)] 48, [Cancelar] do SS-02 48, [Sair dos outros aparelhos (2)] do SS-02 48 e [Tentar de novo] do erro de carga 44 + 11 de Sua conta e membros (M2): [Trocar senha] 48, [Sair] 48, [Transferir mestre] 48, [Remover] 48, [Cancelar] (remover) 44, [Remover da mesa] 48, checkbox «Sair depois» (rótulo inteiro, ≥ 52), [Cancelar] (transferir) 44, [Transferir mestre] 48, [Sair da campanha] 48 e [Abrir Ajustes] 48 + 5 do topo: ← Campanhas 44, tema 44×44, Ajuda 44×44, ⚙ Configurações 44×44 e «&lt; Mesa» 69×44); menor lado <b>44 px</b>; <b>0 abaixo</b> do mínimo nos dois temas. No dock de 360 px: 5 × 72 × 56.</li>
     <li><b>Tema claro e C22:</b> clicar «Claro» na barra fixa ou no C22 troca <code>data-tema</code> no <code>&lt;html&gt;</code> (fundo computado <code>rgb(236,227,208)</code>), migra <code>aria-pressed</code> nos dois controles e grava <code>localStorage.mestral.tema="claro"</code>; setas ←/→ movem e selecionam; recarregando com o mesmo perfil a página já vem com <code>&lt;html data-tema="claro"&gt;</code> (script do <code>&lt;head&gt;</code>, antes do paint) e os controles sincronizados. Sem escolha salva, o padrão é o escuro. Nada de <code>prefers-color-scheme</code> automático.</li>
     <li><b>Sem recursos externos:</b> nenhuma requisição fora do próprio arquivo; CSS, JS e sprite SVG inline; fontes do sistema; o único <code>data:</code> é o chevron do <code>&lt;select&gt;</code>.</li>
     <li><b>Layout:</b> sem rolagem horizontal no documento em 1440, 390 e 360 px, nos dois temas (barra fixa com o alternador de tema cabe em 360: 62 px de altura, botões 90×44 e 81×44); tabelas e blocos de código rolam dentro do próprio contêiner quando não cabem; o compositor de duas linhas cabe em 360 px sem quebrar (48 + 48).</li>
@@ -9458,9 +10011,9 @@ Termos: https://mestral-rpg.com.br/termos</code></pre>
     <li><b>C33–C41 · Exclusão de conta (E2):</b> 9 fichas novas (C33 moldura, C34 perigo, C35 consequências, C36 cartão de mesa, C37 linha «Falta», C38 confirmar, C39 diálogo fora do fluxo, C40 tela final, C41 deltas), todas com palco de estados nos dois temas e anatomia; CSS copiado de <code>ux/16-auth-account-delete-ui/css/extensoes-ds.css</code> (+ <code>.ms-btn--quebra</code> e o ajuste do campo <code>:disabled</code>); 1 token novo em 2.13 (<code>--largura-conta-cartao</code>). O C39 tem demonstração viva (<code>showModal()</code>, foco inicial em [Cancelar], <kbd>Esc</kbd>) e fica <b>fora do fluxo</b> — o ED-26 fixa página (SC-01 → SC-02 → SC-03).</li>
     <li><b>C42–C50 · Convite por e-mail (G2/G3):</b> 9 fichas novas (C42 moldura da aba Convites, C43 formulário convidar, C44 bloco «Convite enviado» uniforme, C45 seção/lista, C46 linha de convite com os 5 status + cooldown, C47 confirmação inline de revogar, C48 cartão de dados da prévia, C49 aviso de sessão (a/b/c) e C50 tela «não vale mais»), todas com palco nos dois temas e anatomia; CSS copiado de <code>ux/18-invite-email-ui/css/extensoes-convite.css</code> (+ <code>.ms-btn--perigo</code>, chevron claro do select e <code>.ms-btn.is-foco</code>); 1 token novo em 2.14 (<code>--largura-convite-cartao</code>: 560px). Os palcos de tema claro usam <code>data-tema="claro"</code> no próprio palco (o bloco de tokens do claro vale para <code>html[data-tema="claro"]</code> e para qualquer <code>[data-tema="claro"]</code>).</li>
     <li><b>C51–C58 · Landing `/` (H1/H2/H3):</b> 7 fichas novas (C51 tela/cabeçalho/skip-link, C52 herói com os 2 CTAs 48 + prancha 148, C54 4 blocos de valor, C55 fecho, C56 rodapé legal, C57 faixa offline/erro, C58 boot — C53 seção/prova <b>retirado</b>, LA-10), todas com palco nos dois temas (360 e 720) e anatomia; CSS copiado de <code>ux/20-landing-ui/css/extensoes-landing.css</code> (H2 FIX4); 8 tokens novos em 2.15 (só px; nenhuma cor nova; sem sobrescrita no claro); 2 pares de contraste novos (link do rodapé em hover / S1 e borda do secundário / fundo — 77 pares, 0 falhas) e 6 alvos novos (48 no total). A landing não tem <code>&lt;figure&gt;</code>/<code>&lt;img&gt;</code>; o tema claro/escuro usa os mesmos tokens e o <code>theme-color</code> troca antes do paint no app.</li>
-        <li><b>C66–C70 · Barra de topo (IB2/IB3):</b> 5 fichas novas — C66 botão de topo só-ícone (44×44, glifo 24, 5 estados + desabilitado inexistente), C67 barra da campanha com 3 botões (tema → Ajuda → ⚙), C68 jogo de ícones do topo (<code>#i-engrenagem</code> refeito, <code>#i-sol</code>/<code>#i-lua</code> refeitos, <code>#i-ajuda</code> ajustado, <code>#i-seta-esquerda</code> mantido — cheios em <code>fill="currentColor"</code>, D-IB2-02), C69 «&lt; Mesa» (<code>.voltar-link</code> reutilizado acima das sub-abas/kicker, não sticky), C70 barra pública/conta com o tema; CSS do delta <code>ux\25-barra-topo-icones-ui\css\extensoes-topo.css</code>; 3 tokens novos em 2.18 (só px); 2 pares de contraste e 5 alvos novos (102 pares · 64 alvos, 0 falhas); aritmética do topo medida no IB2: 8,85/9,77 repouso, 13,01/17,14 hover, 6,97/5,33 atual, 11,05/6,12 foco, 9,60/8,34 «&lt; Mesa»; 0 alvos &lt; 44; 0 overflow.</li>
+        <li><b>C66–C70 · Barra de topo (IB2/IB3):</b> 5 fichas novas — C66 botão de topo só-ícone (44×44, glifo 24, 5 estados + desabilitado inexistente), C67 barra da campanha com 3 botões (tema → Ajuda → ⚙), C68 jogo de ícones do topo (<code>#i-engrenagem</code> refeito, <code>#i-sol</code>/<code>#i-lua</code> refeitos, <code>#i-ajuda</code> ajustado, <code>#i-seta-esquerda</code> mantido — cheios em <code>fill="currentColor"</code>, D-IB2-02), C69 «&lt; Mesa» (<code>.voltar-link</code> reutilizado acima das sub-abas/kicker, não sticky), C70 barra pública/conta com o tema; CSS do delta <code>ux\25-barra-topo-icones-ui\css\extensoes-topo.css</code>; 3 tokens novos em 2.18 (só px); 2 pares de contraste e 5 alvos novos (90 pares · 64 alvos, 0 falhas); aritmética do topo medida no IB2: 8,85/9,77 repouso, 13,01/17,14 hover, 6,97/5,33 atual, 11,05/6,12 foco, 9,60/8,34 «&lt; Mesa»; 0 alvos &lt; 44; 0 overflow.</li>
         <li><b>C59–C65 · Sua conta e membros (M2):</b> 7 fichas novas (C59 seção «Sua conta» com e-mail somente leitura e grade 2 colunas, C60 selo de papel «Mestre/Jogador», C61 linha de membro com estados carregando/vazio/erro/offline, C62 confirmação inline de membro + checkbox, C63 bloco «Sair da mesa/campanha», C64 aviso de sessão expirada e C65 cartão OG 1200×630 — peça única escura, sem <code>&lt;figure&gt;</code> de prova), todas com palco dos dois temas (360 e ≥ 720) e anatomia; CSS copiado de <code>ux\22-conta-membros-ui\css\extensoes-conta-membros.css</code> (C59–C65); 1 token novo em 2.16 (<code>--largura-conta-ampla</code>: 980px) e 5 tokens locais <code>--og-*</code> no escopo <code>.ms-og</code> em 2.17 — fora do <code>:root</code> e do tema; 11 pares de contraste novos (88 no total, 0 falhas) e 11 alvos novos (59 no total).</li>
-<li><b>C71–C78 · Notificações push (PU2):</b> 8 fichas novas (C71 interruptor 52×30/alvo 48, C72 linha de tipo de aviso, C73 banner de permissão contextual, C74 painel «Como desbloquear», C75 faixa de reativação, C76 estado informativo discreto E/F/G, C77 bloco «Notificações» em Sua conta A–I e C78 linha «outros aparelhos»), todas com palco nos dois temas e anatomia; CSS copiado de <code>ux\27-push-ui\css\extensoes-push.css</code>; 10 tokens novos em 2.19 (nenhum hex novo; 6 são apelidos de tokens existentes — sem sobrescrita no claro) e 12 pares de contraste + 10 alvos novos (102 pares · 74 alvos, 0 falhas; texto mínimo 4,68 / 4,65 e UI 3,17 / 3,27 iguais ao estado anterior); 0 overflow em 1440 e 360; <code>node --check</code> OK; nenhuma <code>&lt;p&gt;undefined&lt;/p&gt;</code> e nenhum <code>&lt;use&gt;</code> novo zerado.</li>
+        <li><b>C79–C88 · Sessões / aparelhos em «Sua conta» (SES2/SES3):</b> 10 fichas novas — C79 bloco «Onde você está conectado», C80 lista com divisórias, C81 linha de sessão (atual · outro · saindo), C82 selo «Este aparelho», C83 botão «Sair deste aparelho», C84 ação em massa + vazio C + nota TX-03, C85 confirmação inline SS-02, C86 esqueleto (A), C87 erro de carga (D) e C88 429 não-live + região viva única; CSS copiado de <code>ux\29-sessions-ui\css\extensoes-sessoes.css</code> (adaptado o <code>.ms-conta-sec.ses-bloco</code> do DS); 8 tokens novos em 2.19 (9 declarações no <code>:root</code>, nenhum hex novo); 5 pares de contraste e 5 alvos novos (combinado com o push do PU3: 107 pares · 79 alvos, 0 falhas); nenhum <code>disabled</code> nos botões do bloco (ocupado = <code>aria-disabled</code> + <code>aria-busy</code>).</li>
 <li><b>C23 · marca e splash:</b> hexágono = <code>#i-dado</code> (mesmos <code>path</code> do sprite) + wordmark «Mestral» em <code>--fonte-titulo</code> <code>--t-3xl</code>; símbolo em <code>--cor-primaria</code> sobre <code>--cor-fundo</code> (10,10:1 escuro · 5,11:1 claro, pares já medidos na tabela 3); canais do símbolo ≥ 3:1 nos dois temas. Splash: <code>--splash-duracao: 1000ms</code>, 1× por sessão, dispensável (toque/clique/Enter/Esc/Espaço), <code>prefers-reduced-motion</code> sem animação — revalidado no protótipo (<code>evidencia/pos-splash.md</code>).</li>
   </ul>
   <h3 class="ds-sub">Não verificado (e por quê)</h3>
