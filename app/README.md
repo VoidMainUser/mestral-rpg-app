@@ -77,7 +77,7 @@ npm test -w web           # Vitest + jsdom, app/web/test (app/web/package.json:1
 npm run smoke             # health+setup+campanha+WS+rolagem reais (app/scripts/smoke.mjs)
 ```
 
-Contagem ao vivo em 31/12/2026: **server 32 arquivos · 229/229** e **web 22 arquivos · 223/223** (`npm test -w server` / `npm test -w web`). Modo watch: `test:watch` em `app/server/package.json:14` / `app/web/package.json:14` (ou `npx vitest <arquivo>`). Tradução do catálogo: `node server/scripts/catalog-ptbr.mjs --check` e `npm run lint:i18n -w server` (gate do overlay — `app/server/package.json`).
+Contagem ao vivo em 31/12/2026: **server 32 arquivos · 235/235** e **web 24 arquivos · 241/241** (`npm test -w server` / `npm test -w web`; a contagem web inclui o WIP `aj2-viewport.test.jsx`, 7 testes, no worktree). Modo watch: `test:watch` em `app/server/package.json:14` / `app/web/package.json:14` (ou `npx vitest <arquivo>`). Tradução do catálogo: `node server/scripts/catalog-ptbr.mjs --check` e `npm run lint:i18n -w server` (gate do overlay — `app/server/package.json`).
 
 ### E2E (Playwright, `app/e2e/`)
 
@@ -106,12 +106,12 @@ O build do web (`app/web/package.json:11`) é `make-icons` + `vite build` + `pwa
 | Caminho | O quê |
 |---|---|
 | `app/server/src/` | Fastify 5 + `routes/*.route.js` (20 arquivos, **88 rotas** registradas; +2 de teste do mailer só em `NODE_ENV=test/e2e`), `ws.js`, domínio (`db.js`, `auth.js`, `access.js`, `events.js`, `combat.js`, `sheets.js`, `google-auth.js`, `mailer.js`, `catalog-i18n.js`…) |
-| `app/server/migrations/` | 001–014 (SQL aplicado no boot, `db.js:31-46`; 014 = auth v2) |
+| `app/server/migrations/` | 001–015 (SQL aplicado no boot, `db.js:31-46`; 014 = auth v2, 015 = rótulo da rolagem) |
 | `app/server/catalog/` | Snapshot SRD 5.2.1 versionado (manifest + `srd-5.2.1.json`) + overlay `pt-BR/` (`catalog.pt-BR.json`, `manifest.pt-BR.json`, `glossario.json`, `nomes-canonicos-EN.json`) |
-| `app/server/test/` | Vitest do servidor (32 arquivos, 229 testes) |
+| `app/server/test/` | Vitest do servidor (32 arquivos, 235 testes) |
 | `app/web/src/` | React 19 + Vite 8 (telas, contexto, `api.js`, `ws.js`, `outbox.js`, `pwa.js`) |
 | `app/web/sw/` + `scripts/` | Service worker (template + build PWA) e ícones |
-| `app/web/test/` | Vitest + jsdom do web (22 arquivos, 223 testes) |
+| `app/web/test/` | Vitest + jsdom do web (24 arquivos, 241 testes) |
 | `app/e2e/` | Playwright versionado (helpers + 18 specs `01`–`18`) |
 | `app/scripts/` | `build`, `smoke`, `backup`, `restore`, `start-runtime`; server: `catalog-ptbr.mjs`, `i18n-lint.mjs` |
 | `app/Dockerfile` · `fly.toml` · `litestream.yml` | Deploy Fly (ver `docs/operacao/runbook.md`) |

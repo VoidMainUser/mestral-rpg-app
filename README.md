@@ -39,7 +39,7 @@ Variáveis do servidor: `PORT` (padrão 3000), `HOST`, `DATA_DIR` (padrão `./da
 
 ```bash
 cd C:/Users/jonna/Documents/mestral-rpg-ui-driven/app
-npm test                    # server: 32 arquivos · 229/229 testes; web: 22 arquivos · 223/223 testes (real, 31/12/2026)
+npm test                    # server: 32 arquivos · 235/235 testes; web: 24 arquivos · 241/241 testes (real, 31/12/2026)
 npm run smoke               # fluxo real: health, setup, campanha, WS subscribe, rolagem -> SMOKE OK
 ```
 
@@ -92,7 +92,7 @@ Os artefatos da Fase A estão publicados no GitHub Pages (branch `main`, pasta r
 | Caminho | O que contém |
 |---|---|
 | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server` | Servidor de produção — Fastify 5 + SQLite WAL, migrações 001–015, **88 rotas HTTP** + `/ws`, catálogo SRD (snapshot EN + overlay `pt-BR`), testes (32 arquivos · 235) |
-| `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\web` | Interface de produção — React 19 + Vite 8 + PWA sem biblioteca, **50 rotas + 404** (`app/web/src/router.js`), tema claro (global no topo), ícones do topo, splash, offline/outbox, i18n do catálogo, testes (22 arquivos · 223) e `dist\` |
+| `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\web` | Interface de produção — React 19 + Vite 8 + PWA sem biblioteca, **50 rotas + 404** (`app/web/src/router.js`), tema claro (global no topo), ícones do topo, splash, offline/outbox, i18n do catálogo, testes (24 arquivos · 241; inclui o WIP `aj2-viewport.test.jsx` no worktree) e `dist\` |
 | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs` | Documentação da Fase B (`fase-b\`: arquitetura, contrato de API, modelo de dados, plano, paridade, segurança, implementação servidor/web, deploy; `auth-v2\`: arquitetura/contrato/modelo/implementação/segurança do auth v2; `traducao-srd\`: proposta e revisões da tradução) |
 | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\` | Fase A — inventário, pesquisa, jornadas, arquitetura de informação, wireframes, design system, mockups, protótipo, critérios de aceite, revisão crítica, morte, V/D, splash |
 | `C:\Users\jonna\Documents\mestral-rpg-ui-driven\decisoes\` | ADRs 0001–0023 (Fase A: 0001–0009; Fase B: 0010–0015; auth v2/domínio/convite/conta: 0016–0023) |
@@ -216,7 +216,7 @@ python3 -m http.server 8106 --directory C:/Users/jonna/Documents/mestral-rpg-ui-
 | ADRs | **23** (ADR-0001…0009 Fase A + ADR-0010…0015 Fase B + ADR-0016…0023 auth v2/domínio/convite/conta) |
 | Critérios de aceite | 106 (AC-001…AC-106) |
 | API | **88 rotas HTTP** + 1 WS (`/ws`) (`app/server/test/contrato-rotas.test.js`; +2 rotas `/api/test/mail-outbox` só em `NODE_ENV=test/e2e`) |
-| Testes | **server 32 arquivos · 229/229** · **web 22 arquivos · 223/223** (real, 31/12/2026) · e2e 18 specs versionados × 2 projetos |
+| Testes | **server 32 arquivos · 235/235** · **web 24 arquivos · 241/241** (real, 31/12/2026; a contagem web inclui o WIP `aj2-viewport.test.jsx`, 7 testes, no worktree) · e2e 18 specs versionados × 2 projetos |
 | Paridade final (23 linhas) | **OK 20 · PARCIAL 3 · FALHA 0 · SEM TESTE 0** |
 | Achados B4 (F1–F7) | 7 → 7 resolvidos (BF/FF) |
 | Achados B5 (S-01…S-10) | 10 → 10 resolvidos (BF/FF) |
@@ -268,6 +268,6 @@ python3 -m http.server 8106 --directory C:/Users/jonna/Documents/mestral-rpg-ui-
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-1\revisao-final.md` → gate final B6 (R2-01…R2-17) e confirmação de fidelidade visual.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\docs\fase-b\paridade-final.md` · `seguranca.md` · `contrato-api.md` · `arquitetura.md` · `auth-v2\` · `traducao-srd\proposta.md` → matriz de paridade (Fase B + auth v2), achados S-*, contrato (88 rotas + WS), arquitetura, auth v2 e tradução.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\evidencia\fase-b\` → QA B4, correções BF/FF, revalidação e2e, GitHub, Fly e 111 PNG.
-- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server` · `app\web` → código de produção e suítes (229 + 223 testes, medido em 31/12/2026).
+- `C:\Users\jonna\Documents\mestral-rpg-ui-driven\app\server` · `app\web` → código de produção e suítes (235 + 241 testes, medido em 31/12/2026).
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\gate-0\relatorio.md` → Gate 0, decisões ratificadas e 13 itens originais da Fase A.
 - `C:\Users\jonna\Documents\mestral-rpg-ui-driven\ux\` → pacote UX aprovado (protótipo, critérios, revisão, morte, V/D, splash).

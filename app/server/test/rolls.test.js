@@ -235,6 +235,38 @@ describe('rolagem com autoridade do servidor', () => {
     expect(after).toBe(before)
   })
 
+  it('RL1: sanitizacao remove bidi/zero-width/C0/DEL/NEL/U+2028-2029 (sonda do RL3); rotulo normal intacto', async () => {
+    // Sonda do RL3 (REV22-03): U+2028, U+202E, U+000B, U+007F e U+0085 saem limpos
+    rngQueue.push(9)
+    const probe = await roll(p1Tok, {
+      expression: '1d20',
+      label: 'Furti\u2028vidade\u202ebidi\u000bvt\u007fdel\u0085nel',
+    })
+    expect(probe.statusCode).toBe(201)
+    expect(probe.json().event.payload.label).toBe('Furtividadebidivtdelnel')
+    expect(probe.json().roll.label).toBe('Furtividadebidivtdelnel')
+    expect(ctx.db.prepare('SELECT label FROM rolls WHERE id = ?').get(probe.json().roll.id).label).toBe(
+      'Furtividadebidivtdelnel',
+    )
+
+    // zero-width (U+200B-U+200F), bidi (U+202A-U+202E, U+2066-U+2069) e C0 nao listados (U+0001, U+001F)
+    rngQueue.push(10)
+    const invisiveis = await roll(p1Tok, {
+      expression: '1d20',
+      label: '\u200b\u200c\u200d\u200e\u200fPer\u202a\u202b\u202c\u202d\u202ecep\u2066\u2067\u2068\u2069\u0001\u001fcao',
+    })
+    expect(invisiveis.statusCode).toBe(201)
+    expect(invisiveis.json().event.payload.label).toBe('Percepcao')
+    expect(invisiveis.json().roll.label).toBe('Percepcao')
+
+    // caso normal: rotulo comum (com acento e espaco interno) so sofre trim
+    rngQueue.push(11)
+    const normal = await roll(p1Tok, { expression: '1d20', label: '  Percepção (visão)  ' })
+    expect(normal.statusCode).toBe(201)
+    expect(normal.json().event.payload.label).toBe('Percepção (visão)')
+    expect(normal.json().roll.label).toBe('Percepção (visão)')
+  })
+
   it('RL1: retry idempotente devolve o label persistido (nao depende do corpo do retry)', async () => {
     rngQueue.push(16)
     const first = await roll(p1Tok, { expression: '1d20', label: 'Percepcao', requestId: 'rl1-idem-1' })

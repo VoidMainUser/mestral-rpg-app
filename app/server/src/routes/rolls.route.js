@@ -8,14 +8,14 @@ import { resolveRequestId } from '../request-id.js'
 
 // RL1: rótulo opcional da rolagem (`label`) — cosmético no feed (ex.:
 // «Furtividade · 17»), NÃO participa do resultado/ADR-0014. Regras: string
-// (não-string → 400 `invalid_input`); remove `[\r\n\t\0]` (nunca quebra
-// linha/cartão no feed); `trim`; vazio → `null` (sem chave no payload/DTO,
-// igual a hoje); após sanitizar, > 60 chars → 400 `invalid_input`. Ausente
-// ou `null` é retrocompatível (mesma resposta de antes).
+// (não-string → 400 `invalid_input`); remove controles invisíveis — C0
+// \u0000-\u001f, DEL \u007f, U+0085, U+2028/U+2029, zero-width
+// \u200b-\u200f e bidi (\u202a-\u202e, \u2066-\u2069) — depois `trim`;
+// vazio → `null`; > 60 após sanitizar → 400. Ausente/`null` = igual a hoje.
 export const ROLL_LABEL_MAX = 60
 const rollLabelSchema = z
   .string()
-  .transform((raw) => raw.replace(/[\r\n\t\u0000]/g, '').trim())
+  .transform((raw) => raw.replace(/[\u0000-\u001f\u007f\u0085\u2028\u2029\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim())
   .refine((value) => value.length <= ROLL_LABEL_MAX)
   .transform((value) => (value === '' ? null : value))
   .nullish()
