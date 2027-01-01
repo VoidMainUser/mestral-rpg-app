@@ -224,7 +224,10 @@ test.describe('SES5 · sessões ativas em Sua conta', () => {
     await ctx.close()
   })
 
-  test('401 no GET das sessões (sessão morta antes de montar): mesmo fluxo global, sem alerta do bloco', async ({ browser, request, state }, testInfo) => {
+  /* FIX-R3(B): o GET do bloco de sessões NÃO dispara o logout global em 401 (só a
+     sessão principal, /api/auth/me, faz isso). Usuário stubado/inválido → o bloco some
+     e a página /conta continua de pé. */
+  test('401 no GET das sessões (usuário stubado/inválido): o bloco some e a sessão principal NÃO cai', async ({ browser, request, state }, testInfo) => {
     const conta = await contaComSessoes(request, state, { uas: [UA_WINDOWS] })
     const { ctx, page } = await contextoComCookie(browser, state, conta.cookies[0], testInfo)
     await page.route('**/api/auth/sessions', (route) => {
@@ -233,13 +236,14 @@ test.describe('SES5 · sessões ativas em Sua conta', () => {
     })
     await gotoRetry(page, '/conta', {})
     await dismissSplash(page)
-    await expect(page).toHaveURL(/\/entrar\?/, { timeout: 15_000 })
-    await expect(page.getByText('Sua sessão expirou.')).toBeVisible({ timeout: 15_000 })
-    await expect(page).not.toHaveURL(/motivo=/)
-    expect(new URL(page.url()).searchParams.get('voltar')).toBe('/conta')
-    // nenhum alerta do bloco (o 401 é do fluxo global, não do bloco)
+    await expect(page.getByRole('heading', { name: 'Sua conta', level: 1 })).toBeVisible({ timeout: 15_000 })
+    await expect(page.locator(BLOCO)).toHaveCount(0)
     await expect(page.locator(`${BLOCO} .ms-alerta`)).toHaveCount(0)
     await expect(page.locator(`${BLOCO} .ses-erro`)).toHaveCount(0)
+    // não caiu para /entrar nem mostrou aviso de sessão expirada
+    await page.waitForTimeout(600)
+    await expect(page).toHaveURL(/\/conta$/)
+    await expect(page.getByText('Sua sessão expirou.')).toHaveCount(0)
     await ctx.close()
   })
 

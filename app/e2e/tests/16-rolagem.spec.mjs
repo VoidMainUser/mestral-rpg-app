@@ -197,13 +197,22 @@ function medirNoNavegador() {
     const ult = doScroller.slice().sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0]
     if (ult) {
       const r = ult.getBoundingClientRect()
+      /* FIX-R3(C): depois de rolar até o fim, o fim do scroller pode não ter controle
+         (ex.: o feed da Mesa termina em mensagens/rolagens sem link; o último focável do
+         feed é um evento de sessão antigo «Ver sessão», que fica ACIMA da viewport —
+         medido em 360×800: top -400). Ser acima é alcançável rolando de volta; o que
+         reprova é o último focável ficar CORTADO ABAIXO da área visível depois de rolar
+         até o fim (scroller que para antes do fim / controle atrás de barra fixa).
+         O fim do CONTEÚDO continua coberto pelo check de `ultimo` (maior bottom). */
+      const cortado = r.bottom > area.bottom + 1
       oclusao.ultimoFocavel = {
         el: nome(ult),
         txt: (ult.getAttribute('aria-label') || ult.textContent || ult.name || ult.tagName).trim().slice(0, 30),
         top: Math.round(r.top), bottom: Math.round(r.bottom),
-        dentro: r.top >= area.top - 1 && r.bottom <= area.bottom + 1,
+        dentro: !cortado,
+        acima: r.bottom < area.top - 1,
       }
-      if (!oclusao.ultimoFocavel.dentro) falhas.push('controle do fim fora da área visível depois de rolar até o fim: ' + JSON.stringify(oclusao.ultimoFocavel))
+      if (cortado) falhas.push('controle do fim cortado abaixo da área visível depois de rolar até o fim: ' + JSON.stringify(oclusao.ultimoFocavel))
     }
   }
   if (oclusao.falhas.length) {

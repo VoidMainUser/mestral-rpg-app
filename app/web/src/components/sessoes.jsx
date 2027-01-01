@@ -6,7 +6,9 @@
                                                    sistema, rotulo, criadaEm, ultimoUsoEm }], total }
      DELETE /api/auth/sessions/:id             → 204 (idempotente) | 404 | 409 current_session | 429
      POST   /api/auth/sessions/revoke-others   → corpo {} → { revogadas }
-   401 em qualquer chamada → fluxo global (api.js dispara `mestral:nao-autorizado`).
+   401 no GET (carga/foco/recarga) é tratado LOCALMENTE: o bloco some e o logout global
+   NÃO dispara (FIX-R3(B) — só a sessão principal, /api/auth/me, leva a /entrar).
+   As ações (DELETE/revoke-others) seguem no fluxo global de 401.
    Estado ocupado = aria-disabled + aria-busy + guarda no clique (NUNCA `disabled`: REV26-02). */
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from './ui.jsx'
@@ -101,7 +103,7 @@ function Meta({ s }) {
    C79 · BLOCO «ONDE VOCÊ ESTÁ CONECTADO» (SS-01 A–I · SS-02 A–D)
    ===================================================================== */
 export function SecaoSessoes() {
-  const [estado, setEstado] = useState('carregando') // carregando (A) | ok (B/C/F/S) | erro (D)
+  const [estado, setEstado] = useState('carregando') // carregando (A) | ok (B/C/F/S) | erro (D) | oculto (401)
   const [erroCarga, setErroCarga] = useState(null) // 'offline' | '5xx'
   const [sessoes, setSessoes] = useState([])
   const [saindo, setSaindo] = useState({}) // { [id]: true } — linha revogando (E)
@@ -146,7 +148,7 @@ export function SecaoSessoes() {
     let vivo = true
     ;(async () => {
       try {
-        const r = await get('/api/auth/sessions')
+        const r = await get('/api/auth/sessions', { noAuthRedirect: true })
         if (!vivo) return
         const lista = Array.isArray(r?.sessions) ? r.sessions : []
         setSessoes(lista)
@@ -156,8 +158,9 @@ export function SecaoSessoes() {
         if (focarAposCarga.current) { focarAposCarga.current = false; pedirFoco('h2') }
       } catch (err) {
         if (!vivo) return
-        /* 401: api.js já disparou `mestral:nao-autorizado` → fluxo global (ADR-0022 §6) */
-        if (err?.status === 401) return
+        /* FIX-R3(B): 401 no bloco NÃO dispara o logout global (só a sessão principal,
+           /api/auth/me, faz isso). Usuário stubado/inválido → o bloco some. */
+        if (err?.status === 401) { setEstado('oculto'); return }
         setErroCarga(err?.status === 0 ? 'offline' : '5xx')
         setEstado('erro')
         /* REV36-02: o foco vai para [Tentar de novo] (ux\28\04 §4 / 03 §8 / 09 §5.3) */
@@ -183,7 +186,7 @@ export function SecaoSessoes() {
         ultimoFocoRef.current = agora
         atualizandoRef.current = true
         try {
-          const r = await get('/api/auth/sessions')
+          const r = await get('/api/auth/sessions', { noAuthRedirect: true })
           if (!montado || !Array.isArray(r?.sessions)) return
           const lista = r.sessions
           const anterior = totalRef.current
@@ -194,7 +197,10 @@ export function SecaoSessoes() {
               ? 'A lista foi atualizada: 1 aparelho conectado.'
               : 'A lista foi atualizada: ' + lista.length + ' aparelhos conectados.')
           }
-        } catch { /* silencioso: falha no foco não troca a tela (401 já dispara o fluxo global em api.js) */ }
+        } catch (err) {
+          /* silencioso: falha no foco não troca a tela; 401 local → bloco some (FIX-R3(B)) */
+          if (montado && err?.status === 401) setEstado('oculto')
+        }
       } catch { /* best-effort */ } finally { atualizandoRef.current = false }
     }
     const onVisivel = () => { if (document.visibilityState === 'visible') aoVoltar() }
@@ -229,12 +235,14 @@ export function SecaoSessoes() {
   }, [foco])
 
   /* GET silencioso depois de cada revogação (a lista do servidor manda);
-     falha aqui não troca a tela — 401 já dispara o fluxo global em api.js. */
+     falha aqui não troca a tela — 401 local faz o bloco sumir (FIX-R3(B)). */
   async function recarregarLista() {
     try {
-      const r = await get('/api/auth/sessions')
+      const r = await get('/api/auth/sessions', { noAuthRedirect: true })
       if (Array.isArray(r?.sessions)) { setSessoes(r.sessions); totalRef.current = r.sessions.length }
-    } catch { /* silencioso */ }
+    } catch (err) {
+      if (err?.status === 401) setEstado('oculto')
+    }
   }
 
   function iniciarEspera(err) {
@@ -368,6 +376,10 @@ export function SecaoSessoes() {
         : confirmar ? 'S' : espera > 0 ? 'F' : 'B'
   const avisoEspera = espera > 0 ? <AvisoEspera segundos={espera} /> : null
   const rotuloDe = (s) => (s.rotulo ? String(s.rotulo) : 'Aparelho desconhecido')
+
+  /* FIX-R3(B): 401 no GET do bloco (usuário stubado/inválido) → o bloco não aparece
+     e a sessão principal continua quem decide o logout. */
+  if (estado === 'oculto') return null
 
   return (
     <section className="conta-sec ses-bloco" id="conta-sessoes" aria-labelledby="conta-sessoes-t" data-variante={variante}>

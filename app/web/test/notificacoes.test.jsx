@@ -561,14 +561,18 @@ describe('NP-01 · FIX-PU5 (REV35-02/06/07/10/17, AC-431/AC-432)', () => {
     expect(amb.chamadas.subscribe).toHaveLength(0)
   })
 
-  it('AC-432 (401 no GET /api/push/status): o bloco não cria alerta próprio (R7 — o fluxo global de sessão cuida)', async () => {
+  it('AC-432 (401 no GET /api/push/status): o bloco não cria alerta próprio e não dispara o logout global (FIX-R3(B))', async () => {
+    const evento = vi.fn()
+    window.addEventListener('mestral:nao-autorizado', evento)
     amb = criarAmbiente({ permission: 'default' }); amb.instalar()
     amb.rotas.GET['/api/push/status'] = { status: 401, body: { error: 'unauthorized' } }
     render(<Notificacoes />)
-    await waitFor(() => expect(variante()).toBe('H'))
+    await waitFor(() => expect(bloco()).toBeNull())
     await new Promise((r) => setTimeout(r, 20))
-    expect(variante()).toBe('H')
-    expect(bloco().querySelector('[role="alert"]')).toBeNull()
+    expect(bloco()).toBeNull()
+    expect(evento).not.toHaveBeenCalled()
     expect(screen.queryByText('Não consegui abrir suas notificações')).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+    window.removeEventListener('mestral:nao-autorizado', evento)
   })
 })

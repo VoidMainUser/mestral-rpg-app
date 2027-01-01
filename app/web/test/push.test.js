@@ -441,6 +441,42 @@ describe('limparPushLocal() — F-13 (logout/exclusão depois do 2xx)', () => {
     await new Promise((r) => setTimeout(r, 20))
     expect(gets()).toBe(2)
   })
+
+  /* FIX-R3(A): `navigator.serviceWorker.ready` nunca resolve com o SW bloqueado
+     (`serviceWorkers: 'block'` no e2e) ou sem registro — o logout ficava preso. */
+  it('FIX-R3(A): ready que nunca resolve + sem registro — limparPushLocal termina no teto e apaga as chaves', async () => {
+    await preparar({ permission: 'granted' })
+    Object.defineProperty(window.navigator, 'serviceWorker', {
+      configurable: true,
+      value: { ready: new Promise(() => {}), getRegistration: async () => undefined, addEventListener() {}, removeEventListener() {} },
+    })
+    localStorage.setItem('mestral.push.id', 'ps-1')
+    localStorage.setItem('mestral.push.ativou', '1')
+    const t0 = Date.now()
+    await P.limparPushLocal({ desinscrever: true })
+    expect(Date.now() - t0).toBeLessThan(1500)
+    expect(localStorage.getItem('mestral.push.id')).toBeNull()
+    expect(localStorage.getItem('mestral.push.ativou')).toBeNull()
+  })
+
+  it('FIX-R3(A): obterAssinatura devolve null sem SW registrado (não espera ready indefinidamente)', async () => {
+    await preparar({ permission: 'granted' })
+    Object.defineProperty(window.navigator, 'serviceWorker', {
+      configurable: true,
+      value: { ready: new Promise(() => {}), getRegistration: async () => undefined },
+    })
+    const t0 = Date.now()
+    expect(await P.obterAssinatura(30)).toBeNull()
+    expect(Date.now() - t0).toBeLessThan(1000)
+  })
+
+  it('FIX-R3(A): navegador sem navigator.serviceWorker — limparPushLocal termina na hora', async () => {
+    await preparar({ permission: 'granted' })
+    Object.defineProperty(window.navigator, 'serviceWorker', { configurable: true, value: undefined })
+    localStorage.setItem('mestral.push.id', 'ps-1')
+    await P.limparPushLocal({ desinscrever: true })
+    expect(localStorage.getItem('mestral.push.id')).toBeNull()
+  })
 })
 
 describe('REV35-01 · fallback do notificationclick: mensagem NAVEGAR do SW', () => {

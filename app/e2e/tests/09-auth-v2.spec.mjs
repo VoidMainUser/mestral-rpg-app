@@ -51,6 +51,37 @@ test.describe('auth v2 — cadastro, confirmação e recuperação', () => {
     await ctx.close()
   })
 
+  /* FIX-R3(A): regressão do CI — `auth.sair()` esperava `navigator.serviceWorker.ready`,
+     que NUNCA resolve com o SW bloqueado (`serviceWorkers: 'block'`) nem sem registro.
+     Aqui o `ready` é substituído por uma promessa pendente para sempre e
+     `getRegistration()` devolve undefined (navegador sem SW): o logout tem de chegar
+     em /entrar?motivo=saiu sem depender do push. */
+  test('Sair com SW bloqueado/sem registro (ready pendente): chega em /entrar?motivo=saiu', async ({ browser, request, state }, testInfo) => {
+    const email = `semsw-${Date.now()}@e2e.local`
+    const conta = await criarContaVerificada(request, state, { email, name: 'Conta Sem SW' })
+    const ctx = await novoCtx(browser, state, testInfo.project.use.viewport)
+    await ctx.addInitScript(() => {
+      try { localStorage.setItem('mestral.push.id', 'ps-logout-sem-sw') } catch { /* ignora */ }
+      try {
+        const sw = navigator.serviceWorker
+        if (!sw) return
+        Object.defineProperty(sw, 'ready', { configurable: true, get: () => new Promise(() => {}) })
+        try { sw.getRegistration = async () => undefined } catch { /* ignora */ }
+      } catch { /* ignora */ }
+    })
+    await ctx.addCookies([{ name: 'mestral_sid', value: conta.cookie.split('=')[1], url: state.baseURL }])
+    const page = await ctx.newPage()
+    await gotoRetry(page, '/conta', {})
+    await dismissSplash(page)
+    await expect(page.getByRole('heading', { name: 'Sua conta', level: 1 })).toBeVisible({ timeout: 15_000 })
+    await page.getByRole('button', { name: /^Sair$/ }).click()
+    await expect(page).toHaveURL(/\/entrar\?motivo=saiu/, { timeout: 15_000 })
+    await dismissSplash(page)
+    await expect(page.getByText('Você saiu.')).toBeVisible()
+    expect(await page.evaluate(() => localStorage.getItem('mestral.push.id'))).toBeNull()
+    await ctx.close()
+  })
+
   test('esqueci minha senha → link enviado uniforme → redefinir → login com a nova senha', async ({ browser, request, state }, testInfo) => {
     testInfo.setTimeout(180_000)
     const vp = testInfo.project.use.viewport

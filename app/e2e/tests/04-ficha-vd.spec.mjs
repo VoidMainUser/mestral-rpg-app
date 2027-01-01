@@ -35,9 +35,15 @@ test.describe('ficha, template e V/D', () => {
     await gotoRetry(playerPage, `/c/${state.campaignId}/mesa`, {})
     await dismissSplash(playerPage)
     await expect(playerPage.getByRole('log', { name: /Feed da mesa/ })).toBeVisible({ timeout: 15_000 })
-    // RL2: o botão da ficha manda o rótulo (nome da perícia/salvaguarda) no POST …/rolls e o feed mostra o rótulo
+    // RL2: o botão da ficha manda o rótulo (nome da perícia/salvaguarda) no POST …/rolls e o feed mostra o rótulo.
+    // FIX-R3(E): o retry do Playwright reexecuta o teste contra o MESMO banco — a rolagem
+    // da tentativa anterior já está no feed (2 eventos legítimos com o mesmo rótulo).
+    // O critério é o cartão de rolagem mais recente do feed trazer o rótulo (em vez de
+    // exigir um único `getByText`, que vira strict-mode violation na 2ª tentativa).
     const feed = playerPage.getByRole('log', { name: /Feed da mesa/ })
-    await expect(feed.getByText('Salvaguarda de Força')).toBeVisible({ timeout: 15_000 })
+    const ultimaDoRotulo = feed.locator('article.ms-evento--rolagem .ms-evento__titulo.ms-rolagem__rotulo', { hasText: 'Salvaguarda de Força' }).last()
+    await expect(ultimaDoRotulo).toBeVisible({ timeout: 15_000 })
+    await expect(ultimaDoRotulo).toHaveText('Salvaguarda de Força')
   })
 
   test('Vantagem na Mesa (2d20kh1) mostra o dado descartado', async ({ playerPage, state }) => {

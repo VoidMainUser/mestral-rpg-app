@@ -225,13 +225,29 @@ describe('bloco «Onde você está conectado» (C79–C88) — estados', () => {
     expect(s.fn).toHaveBeenCalled()
   })
 
-  it('401 no GET: nenhum alerta do bloco e dispara o fluxo global (mestral:nao-autorizado)', async () => {
+  it('401 no GET (FIX-R3(B)): o bloco some e NÃO dispara o logout global', async () => {
     const evento = vi.fn()
     window.addEventListener('mestral:nao-autorizado', evento)
-    servidor({ carregar: () => resp(401, { error: 'unauthorized' }) })
+    const s = servidor({ carregar: () => resp(401, { error: 'unauthorized' }) })
     render(<SecaoSessoes />)
-    await waitFor(() => expect(evento).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(s.fn).toHaveBeenCalled())
+    await waitFor(() => expect(bloco()).toBeNull())
     expect(screen.queryByRole('alert')).toBeNull()
+    expect(evento).not.toHaveBeenCalled()
+    window.removeEventListener('mestral:nao-autorizado', evento)
+  })
+
+  it('401 no GET da revalidação de foco (FIX-R3(B)): o bloco some sem disparar o logout global', async () => {
+    const evento = vi.fn()
+    window.addEventListener('mestral:nao-autorizado', evento)
+    let n = 0
+    const s = servidor({ carregar: () => (++n === 1 ? resp(200, { sessions: lista('C'), total: 1 }) : resp(401, { error: 'unauthorized' })) })
+    render(<SecaoSessoes />)
+    await waitFor(() => expect(bloco()).not.toBeNull())
+    await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+    await waitFor(() => expect(bloco()).toBeNull())
+    expect(s.fn.mock.calls.length).toBeGreaterThanOrEqual(2)
+    expect(evento).not.toHaveBeenCalled()
     window.removeEventListener('mestral:nao-autorizado', evento)
   })
 

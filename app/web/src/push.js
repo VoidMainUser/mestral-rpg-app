@@ -160,16 +160,38 @@ export function chaveParaBytes(b64url) {
 }
 
 /* --------- acesso ao PushManager (só com suporte) --------- */
-async function registroServiceWorker() {
+/* FIX-R3(A): `navigator.serviceWorker.ready` NUNCA resolve quando o SW está
+   bloqueado/ausente (contextos `serviceWorkers: 'block'` do e2e, navegador sem
+   suporte/registro). O logout esperava por ele e ficava preso em /conta. Aqui:
+   1) `getRegistration()` (imediato, devolve undefined quando não há registro);
+   2) só sem registro, `ready` com teto curto (ESPERA_SW_MS) — nunca indefinido.
+   Sem registro/ PushManager → erro `sem_suporte` (os chamadores tratam como null). */
+export const ESPERA_SW_MS = 500
+/* Teto do logout: `sair()` aguarda esta limpeza — curto de propósito. */
+export const ESPERA_LOGOUT_MS = 200
+async function registroServiceWorker(esperaMs = ESPERA_SW_MS) {
   if (typeof navigator === 'undefined' || !navigator.serviceWorker) throw Object.assign(new Error('sem service worker'), { code: 'sem_suporte' })
-  const reg = await navigator.serviceWorker.ready
+  const sw = navigator.serviceWorker
+  let reg = null
+  try { if (typeof sw.getRegistration === 'function') reg = await sw.getRegistration() } catch { reg = null }
+  if (!reg) {
+    let timer = null
+    try {
+      reg = await Promise.race([
+        Promise.resolve(sw.ready),
+        new Promise((_, rej) => {
+          timer = setTimeout(() => rej(Object.assign(new Error('sem service worker ativo'), { code: 'sem_suporte' })), Math.max(0, Number(esperaMs) || 0))
+        }),
+      ])
+    } catch { reg = null } finally { if (timer) clearTimeout(timer) }
+  }
   if (!reg || !reg.pushManager) throw Object.assign(new Error('sem push manager'), { code: 'sem_suporte' })
   return reg
 }
 
-export async function obterAssinatura() {
+export async function obterAssinatura(esperaMs = ESPERA_SW_MS) {
   try {
-    const reg = await registroServiceWorker()
+    const reg = await registroServiceWorker(esperaMs)
     return (await reg.pushManager.getSubscription()) || null
   } catch { return null }
 }
@@ -385,10 +407,9 @@ export async function reativar() {
 /* F-13 · limpeza local (logout depois do 204, ou exclusão da conta depois do 2xx).
    Não chama /api: o servidor já revogou (logout com { pushId }) ou apagou em cascata. */
 export async function limparPushLocal({ desinscrever = true } = {}) {
-  if (desinscrever) {
-    const sub = await obterAssinatura()
-    if (sub) { try { await sub.unsubscribe() } catch { /* ignora */ } }
-  }
+  /* FIX-R3(A): as chaves locais saem PRIMEIRO — o logout nunca pode depender do
+     push/SW. A desinscrição no navegador é best-effort e com teto curto (sem SW
+     registrado `obterAssinatura` devolve null em ≤ ESPERA_LOGOUT_MS). */
   apagar(CH_ID)
   apagar(CH_ATIVOU)
   apagar(CH_DISPENSADO)
@@ -398,6 +419,10 @@ export async function limparPushLocal({ desinscrever = true } = {}) {
   /* REV35-16: libera o lock do boot — sair e entrar de novo com a mesma conta
      na mesma aba (sem recarregar) precisa re-sincronizar e re-registrar o listener */
   iniciadoPara = null
+  if (desinscrever) {
+    const sub = await obterAssinatura(ESPERA_LOGOUT_MS)
+    if (sub) { try { await sub.unsubscribe() } catch { /* ignora */ } }
+  }
 }
 
 /* --------- estado da faixa NP-05 (assinável, como pwa.js) --------- */

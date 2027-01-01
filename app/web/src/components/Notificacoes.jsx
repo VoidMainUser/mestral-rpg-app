@@ -46,13 +46,16 @@ export function Notificacoes() {
   const carregar = useCallback(async (silencioso = false) => {
     if (!silencioso) { setFase('carregando'); setErroCarga(null) }
     try {
-      const st = await get('/api/push/status')
+      /* FIX-R3(B): 401 no GET do bloco é LOCAL — não dispara o logout global
+         (só a sessão principal, /api/auth/me, faz isso). Usuário stubado/inválido:
+         o bloco some (fase 'oculto'). */
+      const st = await get('/api/push/status', { noAuthRedirect: true })
       setDados(st && typeof st === 'object' ? st : null)
       setFase('pronto')
       setErroCarga(null)
       return st
     } catch (err) {
-      if (err && err.status === 401) return null /* 401: fluxo global de sessão (R7) */
+      if (err && err.status === 401) { setFase('oculto'); return null }
       if (silencioso) return null
       if (err && err.code === 'too_many_requests') { setEspera(err.retryAfter || 60); setErroCarga('rate') }
       else if (err && (err.offline || err.status === 0)) setErroCarga('offline')
@@ -367,6 +370,10 @@ export function Notificacoes() {
   /* REV35-07: C com faixa 'parou' e sem outro alerta na memória */
   const alertaReligar = religarFalhou && !alerta ? { texto: P.TEXTOS.religarFalhou, retry: religar } : null
   const alertaGeral = (alerta && !alerta.alvo) ? alerta : alertaReligar
+
+  /* FIX-R3(B): 401 no GET /api/push/status → o bloco não aparece (sem alerta próprio
+     e sem disparar o logout global da sessão). */
+  if (fase === 'oculto') return null
 
   return (
     <section className="conta-sec push-bloco" id="conta-notificacoes" aria-labelledby="conta-notif-t" data-variante={variante} data-testid="notificacoes">

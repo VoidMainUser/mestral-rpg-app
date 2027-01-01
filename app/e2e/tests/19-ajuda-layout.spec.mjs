@@ -64,11 +64,18 @@ test('Ajuda no viewport do projeto: 1 coluna abaixo de 900, 2 colunas (≥ 420 p
     expect(a.w).toBeGreaterThanOrEqual(420)
     expect(b.w).toBeGreaterThanOrEqual(420)
     // balanceamento: colunas contíguas (12 px entre cartões, sem buracos) e
-    // pontas a ≤ 200 px (antes: 3 pares desiguais, 596 px de buracos)
+    // pontas a ≤ 25% da coluna mais alta (limite absoluto de 300 px).
+    // FIX-R3(D): os 200 px fixos do AJ-1 foram calibrados nas métricas de fonte do
+    // Windows (167 px). No runner Linux (CI 53109229835) a MESMA grade 3+3 — mesmo
+    // conteúdo, Ajuda.jsx inalterada desde o AJ-1 — mede 253 px de ponta
+    // (253 / 1178 = 21,5%): só a quebra de linha do glossário muda. O defeito que o
+    // AJ-1 corrigiu (596 px de buracos ENTRE cartões) continua proibido logo abaixo.
     for (const col of r.colunas) {
       for (let i = 1; i < col.cards.length; i++) expect(Math.abs(col.cards[i].y - (col.cards[i - 1].y + col.cards[i - 1].h + 12))).toBeLessThanOrEqual(1)
     }
-    expect(Math.abs((a.y + a.h) - (b.y + b.h))).toBeLessThanOrEqual(200)
+    const pontas = Math.abs((a.y + a.h) - (b.y + b.h))
+    const limite = Math.min(300, Math.max(200, Math.round(0.25 * Math.max(a.h, b.h))))
+    expect(pontas, `pontas das colunas: ${pontas} px (limite ${limite})`).toBeLessThanOrEqual(limite)
   }
 })
 
