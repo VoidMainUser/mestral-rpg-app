@@ -15,6 +15,8 @@ import { z } from 'zod'
 import { requireAuth } from '../auth.js'
 import { parseBody } from '../validation.js'
 import {
+  PUSH_DEVICES_ITENS_FACTOR,
+  PUSH_MAX_SUBSCRIPTIONS_PER_USER,
   PUSH_TYPES,
   countActiveDevices,
   getPrefs,
@@ -72,6 +74,13 @@ export default async function pushRoutes(app, { ctx }) {
   const { db, config, pushNotifier } = ctx
   const nowIso = () => new Date().toISOString()
   const allowedHosts = config.pushAllowedHostSuffixes ?? []
+  // REV30-04 (FIX-PU4): teto de assinaturas ATIVAS por usuario (env
+  // `PUSH_MAX_SUBSCRIPTIONS_PER_USER`, padrao 10). `itens` do /status e
+  // limitado a `2 x teto` (teto de ativas + teto de revogadas retidas).
+  const maxSubscriptions = Number.isFinite(config.pushMaxSubscriptionsPerUser) && config.pushMaxSubscriptionsPerUser >= 1
+    ? Math.floor(config.pushMaxSubscriptionsPerUser)
+    : PUSH_MAX_SUBSCRIPTIONS_PER_USER
+  const maxDevicesItens = maxSubscriptions * PUSH_DEVICES_ITENS_FACTOR
 
   const endpointSchema = z
     .string()
@@ -121,6 +130,7 @@ export default async function pushRoutes(app, { ctx }) {
   // tem linha — o servidor NAO inventa {true,true,true}; sem linha = nenhum
   // tipo ligado no envio. `aparelhos.total` conta so os ativos; `itens` traz
   // ativos e revogados (revogado:boolean) — id fora da lista = ausente.
+  // REV30-04 (FIX-PU4): `total` <= teto e `itens` limitado a `2 x teto`.
   app.get('/api/push/status', { preHandler: requireAuth(db) }, async (request) => {
     const configured = pushNotifier?.configured === true
     return {
@@ -129,7 +139,7 @@ export default async function pushRoutes(app, { ctx }) {
       prefs: getPrefs(db, request.user.id),
       aparelhos: {
         total: countActiveDevices(db, request.user.id),
-        itens: listDevices(db, request.user.id),
+        itens: listDevices(db, request.user.id, maxDevicesItens),
       },
     }
   })
@@ -149,6 +159,7 @@ export default async function pushRoutes(app, { ctx }) {
           auth: data.keys.auth,
         },
         nowIso(),
+        { maxActive: maxSubscriptions },
       )
       return reply.code(result.created ? 201 : 200).send({ id: result.id })
     },

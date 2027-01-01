@@ -26,11 +26,21 @@ import { createFixedWindowLimiter } from './ratelimit.js'
 
 export const PUSH_TYPES = Object.freeze(['convites', 'vez', 'sessao'])
 // REV24-01 (FIX-PU1): usuario SEM linha em `notification_prefs` nao recebe
-// NADA — "default ausente = nenhum tipo ligado". As prefs nascem de um
-// `PUT /api/push/prefs` (ou das `prefs` iniciais do `POST /subscriptions`),
-// nunca por omissao implicita nos tres tipos.
+// NADA — "default ausente = nenhum tipo ligado". As prefs nascem SO de um
+// `PUT /api/push/prefs` (o `POST /subscriptions` nao grava prefs), nunca por
+// omissao implicita nos tres tipos.
 export const PUSH_NO_PREFS = Object.freeze({ convites: false, vez: false, sessao: false })
 export const PUSH_ICON = '/icons/icon-192.png'
+// REV30-04 (FIX-PU4): teto de assinaturas ATIVAS por usuario. Ao passar do
+// teto (POST de um endpoint novo, ou re-POST que revive uma revogada), a
+// ativa mais antiga (`created_at ASC, id ASC`) e revogada — determinista.
+// As revogadas retidas tambem ficam limitadas ao teto (as mais antigas por
+// `revoked_at` sao apagadas), entao a tabela fica em no maximo `2 x teto`
+// linhas por usuario e `GET /api/push/status` nunca devolve mais que isso.
+export const PUSH_MAX_SUBSCRIPTIONS_PER_USER = 10
+export const PUSH_DEVICES_ITENS_FACTOR = 2
+// REV30-03 (FIX-PU4): teto de entradas do dedupe de `vez` em memoria.
+export const VEZ_DEDUPE_MAX_ENTRIES = 1000
 
 const TITLE_MAX = 60
 const BODY_MAX = 120
@@ -90,7 +100,7 @@ export function buildConviteNotification({ campaignId, campanha, nome, inviteId 
   return {
     title: campaignTitle('Convite aceito em «%s»', campanha),
     body: inviteBody(nome),
-    tag: `convite-${inviteId}`,
+    tag: `convite-${inviteId ?? ''}`,
     icon: PUSH_ICON,
     data: {
       url: `/c/${campaignId}/campanha`,
@@ -147,16 +157,20 @@ export function listActiveSubscriptions(db, userId) {
 // com `revogado` — o cliente distingue "revogado" (`revogado:true`) de
 // "ausente" (id fora da lista: a linha foi apagada por 404/410) e so faz
 // re-POST no ausente. `countActiveDevices` e o numero de aparelhos ativos.
-export function listDevices(db, userId) {
+// REV30-04 (FIX-PU4): `limit` (o cap de linhas por usuario = `2 x teto`) —
+// a lista nunca cresce sem limite (`LIMIT -1` = sem limite, so para chamadas
+// internas). As linhas ativas e as revogadas retidas cabem no teto.
+export function listDevices(db, userId, limit = null) {
   return db
     .prepare(
       `SELECT id, created_at AS criadoEm, last_seen_at AS ultimoUsoEm,
               CASE WHEN revoked_at IS NULL THEN 0 ELSE 1 END AS revogado
          FROM push_subscriptions
         WHERE user_id = ?
-        ORDER BY created_at ASC, id ASC`,
+        ORDER BY created_at ASC, id ASC
+        LIMIT ?`,
     )
-    .all(userId)
+    .all(userId, Number.isFinite(limit) && limit >= 0 ? Math.floor(limit) : -1)
     .map((row) => ({
       id: row.id,
       criadoEm: row.criadoEm,
@@ -172,28 +186,93 @@ export function countActiveDevices(db, userId) {
   return Number(row?.n ?? 0)
 }
 
+// REV30-04 (FIX-PU4): aplica o teto de assinaturas ativas por usuario.
+// - Ativas acima do teto: revoga as MAIS ANTIGAS (`created_at ASC, id ASC`),
+//   nunca o `keepId` (a que acabou de ser assinada/revivida). Se nunca houver
+//   como expulsar (teto <= 0), nao mexe.
+// - Revogadas retidas: no maximo o teto (as mais antigas por `revoked_at ASC,
+//   created_at ASC, id ASC` sao apagadas) — a tabela nao cresce sem limite.
+// Devolve quantas ativas foram revogadas.
+function enforceActiveCap(db, userId, nowIso, maxActive, keepId = null) {
+  const activeIds = db
+    .prepare(
+      `SELECT id FROM push_subscriptions
+        WHERE user_id = ? AND revoked_at IS NULL
+        ORDER BY created_at ASC, id ASC`,
+    )
+    .all(userId)
+    .map((row) => row.id)
+  let revoked = 0
+  const overflow = activeIds.length - maxActive
+  if (overflow > 0) {
+    const evictable = activeIds.filter((id) => id !== keepId)
+    for (const id of evictable.slice(0, overflow)) {
+      db.prepare('UPDATE push_subscriptions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL').run(
+        nowIso,
+        id,
+      )
+      revoked += 1
+    }
+  }
+  const revokedIds = db
+    .prepare(
+      `SELECT id FROM push_subscriptions
+        WHERE user_id = ? AND revoked_at IS NOT NULL
+        ORDER BY revoked_at ASC, created_at ASC, id ASC`,
+    )
+    .all(userId)
+    .map((row) => row.id)
+  const excess = revokedIds.length - maxActive
+  if (excess > 0) {
+    for (const id of revokedIds.slice(0, excess)) {
+      db.prepare('DELETE FROM push_subscriptions WHERE id = ?').run(id)
+    }
+  }
+  return revoked
+}
+
 // Upsert pelo `endpoint` (unico): o mesmo navegador re-assina -> mesma linha,
 // mesmo id. Endpoint que existia revogado volta a valer. Endpoint que estava
 // com outro usuario passa para o usuario atual (o portador da assinatura do
 // navegador e quem esta logado nele) — nunca ha leitura cruzada. NAO grava
 // prefs (a linha de `notification_prefs` nasce no `PUT /api/push/prefs`).
-export function upsertSubscription(db, userId, { endpoint, p256dh, auth }, nowIso) {
-  const existing = db.prepare('SELECT id FROM push_subscriptions WHERE endpoint = ?').get(endpoint)
-  if (existing) {
-    db.prepare(
-      `UPDATE push_subscriptions
-          SET user_id = ?, p256dh = ?, auth = ?, revoked_at = NULL, last_seen_at = ?
-        WHERE id = ?`,
-    ).run(userId, p256dh, auth, nowIso, existing.id)
-    return { id: existing.id, created: false }
-  }
-  const id = randomUUID()
-  db.prepare(
-    `INSERT INTO push_subscriptions
-       (id, user_id, endpoint, p256dh, auth, created_at, last_seen_at, revoked_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, NULL)`,
-  ).run(id, userId, endpoint, p256dh, auth, nowIso, nowIso)
-  return { id, created: true }
+// REV30-04 (FIX-PU4): depois do upsert aplica o teto (`maxActive`, padrao
+// `PUSH_MAX_SUBSCRIPTIONS_PER_USER`) — a assinatura nova/revivida nunca e a
+// expulsa; a ativa mais antiga vira `revogado:true`.
+export function upsertSubscription(
+  db,
+  userId,
+  { endpoint, p256dh, auth },
+  nowIso,
+  { maxActive = PUSH_MAX_SUBSCRIPTIONS_PER_USER } = {},
+) {
+  const cap =
+    Number.isFinite(maxActive) && maxActive >= 1 ? Math.floor(maxActive) : PUSH_MAX_SUBSCRIPTIONS_PER_USER
+  const apply = db.transaction(() => {
+    const existing = db.prepare('SELECT id FROM push_subscriptions WHERE endpoint = ?').get(endpoint)
+    let id
+    let created
+    if (existing) {
+      db.prepare(
+        `UPDATE push_subscriptions
+            SET user_id = ?, p256dh = ?, auth = ?, revoked_at = NULL, last_seen_at = ?
+          WHERE id = ?`,
+      ).run(userId, p256dh, auth, nowIso, existing.id)
+      id = existing.id
+      created = false
+    } else {
+      id = randomUUID()
+      db.prepare(
+        `INSERT INTO push_subscriptions
+           (id, user_id, endpoint, p256dh, auth, created_at, last_seen_at, revoked_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, NULL)`,
+      ).run(id, userId, endpoint, p256dh, auth, nowIso, nowIso)
+      created = true
+    }
+    const revoked = enforceActiveCap(db, userId, nowIso, cap, id)
+    return { id, created, revoked }
+  })
+  return apply.immediate()
 }
 
 // Id de outro usuario (ou inexistente) -> 'not_found' (404, sem oraculo).
@@ -226,7 +305,7 @@ export function revokeOtherSubscriptions(db, userId, keepId, nowIso) {
 }
 
 // REV24-01: `null` = usuario sem linha de prefs (nada ligado; o status expoe
-// `prefs:null` + `prefsDefinidas:false` em vez de inventar defaults).
+// `prefs:null` em vez de inventar defaults).
 export function getPrefs(db, userId) {
   const row = db
     .prepare('SELECT convites, vez, sessao FROM notification_prefs WHERE user_id = ?')
@@ -282,6 +361,67 @@ export function createWebPushTransport({ config }) {
 
 // ---------------------------------------------------------------- despachante
 
+// REV30-03 (FIX-PU4): dedupe de `vez` em memoria COM poda. Antes o `Map`
+// crescia para sempre (1 entrada por combate/rodada/combatente/usuario).
+// Agora: (1) TTL por entrada — expirada e apagada no acesso; (2) varredura
+// preguicosa no padrao do ratelimit.js (`maybePrune`, no maximo 1x por
+// janela `ttlMs`); (3) teto de tamanho — acima de `maxEntries` saem as
+// entradas mais antigas (o `Map` preserva a ordem de insercao; `mark`
+// re-insere no fim, entao e um LRU por ordem de marcacao). `ttlMs <= 0`
+// desliga o dedupe (`PUSH_VEZ_DEDUPE_SECONDS=0`) e nada e guardado.
+export function createVezDedupe({ ttlMs = 30000, maxEntries = VEZ_DEDUPE_MAX_ENTRIES } = {}) {
+  const entries = new Map()
+  const sweepIntervalMs = Math.max(ttlMs, 1000)
+  let lastPruneAt = null
+
+  function pruneExpired(current) {
+    for (const [key, until] of entries) {
+      if (until <= current) entries.delete(key)
+    }
+  }
+
+  function maybePrune(current) {
+    if (ttlMs <= 0) return
+    if (lastPruneAt !== null && current - lastPruneAt < sweepIntervalMs) return
+    const shouldPrune = lastPruneAt !== null
+    lastPruneAt = current
+    if (shouldPrune) pruneExpired(current)
+  }
+
+  function isSuppressed(key, current) {
+    maybePrune(current)
+    const until = entries.get(key)
+    if (until === undefined) return false
+    if (until <= current) {
+      entries.delete(key)
+      return false
+    }
+    return true
+  }
+
+  function mark(key, current) {
+    if (ttlMs <= 0) return
+    entries.delete(key)
+    entries.set(key, current + ttlMs)
+    while (entries.size > maxEntries) {
+      const oldest = entries.keys().next().value
+      entries.delete(oldest)
+    }
+  }
+
+  return {
+    isSuppressed,
+    mark,
+    prune(current) {
+      pruneExpired(current)
+      lastPruneAt = current
+    },
+    size() {
+      return entries.size
+    },
+  }
+}
+
 export function createPushNotifier({
   db,
   config = {},
@@ -302,7 +442,7 @@ export function createPushNotifier({
     ipWindowMs: 60000,
     ipMax: UNBOUNDED_IP,
   })
-  const vezDedupe = new Map()
+  const vezDedupe = createVezDedupe({ ttlMs: vezDedupeMs })
   const inFlight = new Set()
   let disabledLogged = false
 
@@ -393,8 +533,7 @@ export function createPushNotifier({
     if (prefs[tipo] !== true) return 0
     const current = nowMs()
     if (dedupeKey) {
-      const until = vezDedupe.get(dedupeKey)
-      if (until !== undefined && until > current) return 0
+      if (vezDedupe.isSuppressed(dedupeKey, current)) return 0
     }
     const subscriptions = listActiveSubscriptions(db, userId)
     if (subscriptions.length === 0) return 0
@@ -403,7 +542,7 @@ export function createPushNotifier({
       log('warn', { user_id: userId, tipo, outcome: 'rate_limited' }, 'push.skipped')
       return 0
     }
-    if (dedupeKey) vezDedupe.set(dedupeKey, current + vezDedupeMs)
+    if (dedupeKey) vezDedupe.mark(dedupeKey, current)
     const payloadJson = JSON.stringify(notification)
     let sent = 0
     for (const subscription of subscriptions) {
@@ -445,7 +584,7 @@ export function createPushNotifier({
         campaignId,
         campanha: campaign?.name,
         nome: acceptedByName,
-        inviteId: inviteId ?? '',
+        inviteId: inviteId ?? null,
       })
       let total = 0
       for (const userId of recipients) {
@@ -540,5 +679,9 @@ export function createPushNotifier({
     notifyCombatTurn,
     notifySessionSaved,
     idle,
+    // REV30-03 (FIX-PU4): tamanho do dedupe de `vez` (testes de poda).
+    vezDedupeSize() {
+      return vezDedupe.size()
+    },
   }
 }

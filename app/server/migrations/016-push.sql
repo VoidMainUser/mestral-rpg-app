@@ -8,8 +8,8 @@
 --    (ADR-0019).
 -- 2) notification_prefs: preferencias por usuario e tipo (convites | vez |
 --    sessao). REV24-01 (FIX-PU1): DEFAULT 0 — sem linha (e linha criada sem
---    as colunas) = NENHUM tipo ligado; as prefs nascem do PUT /api/push/prefs
---    ou das `prefs` iniciais do POST /api/push/subscriptions.
+--    as colunas) = NENHUM tipo ligado; as prefs nascem SO do PUT
+--    /api/push/prefs (o POST /api/push/subscriptions nao grava prefs).
 --    Vale para todos os aparelhos do usuario.
 -- Nada mais e tocado (eventos/feed/rotas herdadas ficam iguais).
 -- Idempotencia: o runner (db.js) registra esta migracao em

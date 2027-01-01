@@ -36,7 +36,7 @@ npm run dev:web   # Vite na :5173 (app/web/package.json:10) com proxy /api e /ws
 
 O proxy de dev está em `app/web/vite.config.js:6-12` (`/api` → `http://localhost:3000`, `/ws` → `ws://localhost:3000` com `ws:true`; porta 5173). O servidor (`server/src/server.js`) sobe na porta `PORT` (padrão 3000) e serve `app/web/dist` quando existe (`STATIC_DIR`, `server/src/config.js:36`).
 
-Base descartável: aponte `DATA_DIR` para um diretório temporário — o banco nasce em `<DATA_DIR>/mestral.db`, migrações 001–016 aplicadas no boot (`server/src/db.js:18-71`).
+Base descartável: aponte `DATA_DIR` para um diretório temporário — o banco nasce em `<DATA_DIR>/mestral.db`, migrações 001–017 aplicadas no boot (`server/src/db.js:18-71`).
 
 ## Variáveis de ambiente (servidor)
 
@@ -77,7 +77,7 @@ npm test -w web           # Vitest + jsdom, app/web/test (app/web/package.json:1
 npm run smoke             # health+setup+campanha+WS+rolagem reais (app/scripts/smoke.mjs)
 ```
 
-Contagem ao vivo em 31/12/2026: **server 33 arquivos · 269/269** e **web 24 arquivos · 241/241** (`npm test -w server` / `npm test -w web`; a contagem web inclui o WIP `aj2-viewport.test.jsx`, 7 testes, no worktree). Modo watch: `test:watch` em `app/server/package.json:14` / `app/web/package.json:14` (ou `npx vitest <arquivo>`). Tradução do catálogo: `node server/scripts/catalog-ptbr.mjs --check` e `npm run lint:i18n -w server` (gate do overlay — `app/server/package.json`).
+Contagem ao vivo em 01/01/2027: **server 35 arquivos · 319/319** e **web 24 arquivos · 241/241** (`npm test -w server` / `npm test -w web`; a contagem web inclui o WIP `aj2-viewport.test.jsx`, 7 testes, no worktree). Modo watch: `test:watch` em `app/server/package.json:14` / `app/web/package.json:14` (ou `npx vitest <arquivo>`). Tradução do catálogo: `node server/scripts/catalog-ptbr.mjs --check` e `npm run lint:i18n -w server` (gate do overlay — `app/server/package.json`).
 
 ### E2E (Playwright, `app/e2e/`)
 
@@ -105,10 +105,10 @@ O build do web (`app/web/package.json:11`) é `make-icons` + `vite build` + `pwa
 
 | Caminho | O quê |
 |---|---|
-| `app/server/src/` | Fastify 5 + `routes/*.route.js` (20 arquivos, **88 rotas** registradas; +2 de teste do mailer só em `NODE_ENV=test/e2e`), `ws.js`, domínio (`db.js`, `auth.js`, `access.js`, `events.js`, `combat.js`, `sheets.js`, `google-auth.js`, `mailer.js`, `catalog-i18n.js`…) |
-| `app/server/migrations/` | 001–016 (SQL aplicado no boot, `db.js:31-46`; 014 = auth v2, 015 = rótulo da rolagem, 016 = Web Push) |
+| `app/server/src/` | Fastify 5 + `routes/*.route.js` (20 arquivos, **96 rotas** registradas; +2 de teste do mailer só em `NODE_ENV=test/e2e`), `ws.js`, domínio (`db.js`, `auth.js`, `access.js`, `events.js`, `combat.js`, `sheets.js`, `google-auth.js`, `mailer.js`, `catalog-i18n.js`…) |
+| `app/server/migrations/` | 001–017 (SQL aplicado no boot, `db.js:31-46`; 014 = auth v2, 015 = rótulo da rolagem, 016 = Web Push, 017 = UA das sessões) |
 | `app/server/catalog/` | Snapshot SRD 5.2.1 versionado (manifest + `srd-5.2.1.json`) + overlay `pt-BR/` (`catalog.pt-BR.json`, `manifest.pt-BR.json`, `glossario.json`, `nomes-canonicos-EN.json`) |
-| `app/server/test/` | Vitest do servidor (33 arquivos, 269 testes) |
+| `app/server/test/` | Vitest do servidor (35 arquivos, 319 testes) |
 | `app/web/src/` | React 19 + Vite 8 (telas, contexto, `api.js`, `ws.js`, `outbox.js`, `pwa.js`) |
 | `app/web/sw/` + `scripts/` | Service worker (template + build PWA) e ícones |
 | `app/web/test/` | Vitest + jsdom do web (24 arquivos, 241 testes) |

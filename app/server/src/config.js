@@ -207,6 +207,10 @@ export function loadConfig(env = process.env) {
   const pushMaxPerUserPerMinute = positiveOr(env.PUSH_MAX_PER_USER_PER_MINUTE, 20)
   const pushVezDedupeSeconds = nonNegativeOr(env.PUSH_VEZ_DEDUPE_SECONDS, 30)
   const pushTtlSeconds = positiveOr(env.PUSH_TTL_SECONDS, 600)
+  // REV30-04 (FIX-PU4): teto de assinaturas ATIVAS por usuario (default 10).
+  // Acima do teto a ativa mais antiga vira `revogado:true`; `itens` do /status
+  // fica limitado a `2 x teto`.
+  const pushMaxSubscriptionsPerUser = positiveOr(env.PUSH_MAX_SUBSCRIPTIONS_PER_USER, 10)
   // Retencao da assinatura revogada (dias): aparece como `revogado:true` no
   // status ate ser expurgada (vira "ausente"); 0 = expurgo imediato.
   const pushRetentionDays = nonNegativeOr(env.PUSH_RETENTION_DAYS, 7)
@@ -273,6 +277,7 @@ export function loadConfig(env = process.env) {
     pushMaxPerUserPerMinute,
     pushVezDedupeSeconds,
     pushTtlSeconds,
+    pushMaxSubscriptionsPerUser,
     pushRetentionDays,
     pushAllowedHostSuffixes,
     bodyLimit: BODY_LIMIT,

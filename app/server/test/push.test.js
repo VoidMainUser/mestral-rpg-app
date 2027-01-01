@@ -16,6 +16,7 @@ import {
   buildConviteNotification,
   buildSessaoNotification,
   buildVezNotification,
+  createVezDedupe,
   truncate,
 } from '../src/push.js'
 
@@ -1083,6 +1084,21 @@ describe('push — despacho nos eventos (transporte stubado)', () => {
       await localCtx.cleanup()
     }
   })
+
+  it('REV30-11 (FIX-PU4): sem inviteId o payload sai com data.inviteId:null (nunca string vazia)', async () => {
+    const team = await setupTeam(ctx, { name: 'Mesa Sem Convite' })
+    transport.calls.length = 0
+    await ctx.app.pushNotifier.notifyInviteAccepted({
+      campaignId: team.campaignId,
+      actorUserId: team.gm.id,
+      inviterUserId: team.player.id,
+      acceptedByName: 'Sem Id',
+    })
+    await ctx.app.pushNotifier.idle()
+    expect(transport.calls).toHaveLength(1)
+    expect(transport.calls[0].payload.tag).toBe('convite-')
+    expect(transport.calls[0].payload.data.inviteId).toBeNull()
+  })
 })
 
 describe('push — REV24-03 (FIX-PU1): logout com `{ pushId }` revoga a assinatura do aparelho', () => {
@@ -1130,7 +1146,7 @@ describe('push — REV24-03 (FIX-PU1): logout com `{ pushId }` revoga a assinatu
     expect(status.aparelhos.itens[0]).toMatchObject({ id: sub.id, revogado: false })
   })
 
-  it('pushId de outro usuario e ignorado (204, sem oraculo); corpo invalido -> 400 sem revogar nada', async () => {
+  it('pushId de outro usuario e ignorado (204, sem oraculo); corpo invalido -> 204 sem revogar nada', async () => {
     const a = seedUser(ctx.db, { name: 'Dono' })
     const b = seedUser(ctx.db, { name: 'Outro' })
     const aTok = sessionFor(ctx.db, a.id).token
@@ -1193,5 +1209,221 @@ describe('push — housekeeping: assinatura revogada fica retida 7 dias e depois
     } finally {
       await ctx2.cleanup()
     }
+  })
+})
+
+describe('push — REV30 (FIX-PU4): dedupe podado, teto de assinaturas e PUSH_ALLOWED_HOSTS', () => {
+  it('REV30-03: dedupe de `vez` expira por TTL, e podado na varredura e tem teto de entradas (nao cresce sem limite)', () => {
+    const dedupe = createVezDedupe({ ttlMs: 30000, maxEntries: 5 })
+    const t0 = 1_000_000
+
+    // TTL por entrada: dentro da janela suprime; no limite, o acesso apaga e libera
+    dedupe.mark('k1', t0)
+    expect(dedupe.isSuppressed('k1', t0 + 1)).toBe(true)
+    expect(dedupe.size()).toBe(1)
+    expect(dedupe.isSuppressed('k1', t0 + 30000)).toBe(false)
+    expect(dedupe.size()).toBe(0)
+
+    // teto de tamanho: 50 chaves distintas -> nunca passa de maxEntries
+    for (let i = 0; i < 50; i += 1) dedupe.mark(`vez:${i}`, t0)
+    expect(dedupe.size()).toBe(5)
+    // as mais antigas saem; as mais recentes ficam (ordem de marcacao = LRU)
+    expect(dedupe.isSuppressed('vez:49', t0 + 1)).toBe(true)
+    expect(dedupe.isSuppressed('vez:0', t0 + 1)).toBe(false)
+
+    // varredura preguicosa (padrao ratelimit): apos a janela, o acesso poda tudo
+    const t1 = t0 + 40000
+    for (let i = 0; i < 50; i += 1) dedupe.mark(`x:${i}`, t1)
+    expect(dedupe.size()).toBe(5)
+    expect(dedupe.isSuppressed('x:999', t1 + 30005)).toBe(false)
+    expect(dedupe.size()).toBe(0)
+
+    // ttlMs = 0 (`PUSH_VEZ_DEDUPE_SECONDS=0`) desliga: nada e guardado
+    const off = createVezDedupe({ ttlMs: 0 })
+    off.mark('k', t0)
+    expect(off.size()).toBe(0)
+    expect(off.isSuppressed('k', t0 + 1)).toBe(false)
+  })
+
+  it('REV30-04: teto de ativas por usuario (PUSH_MAX_SUBSCRIPTIONS_PER_USER) — a mais antiga vira revogada; linhas e `itens` limitados', async () => {
+    const localCtx = await createTestContext({ env: { PUSH_MAX_SUBSCRIPTIONS_PER_USER: '3' } })
+    try {
+      expect(localCtx.config.pushMaxSubscriptionsPerUser).toBe(3)
+      const user = seedUser(localCtx.db, { name: 'Muitos Aparelhos' })
+      const tok = sessionFor(localCtx.db, user.id).token
+      const subs = []
+      for (let i = 0; i < 3; i += 1) {
+        const sub = await subscribe(localCtx, tok, `https://fcm.googleapis.com/fcm/send/ap-${i}`)
+        subs.push(sub)
+        // created_at deterministico: ap-0 e a ativa mais antiga
+        localCtx.db
+          .prepare('UPDATE push_subscriptions SET created_at = ? WHERE id = ?')
+          .run(`2027-01-01T00:00:0${i}.000Z`, sub.id)
+      }
+      let status = (await call(localCtx, 'GET', '/api/push/status', tok)).json()
+      expect(status.aparelhos.total).toBe(3)
+
+      // 4o POST (endpoint novo, acima do teto) -> 201; a ativa MAIS ANTIGA e revogada
+      const quarto = await subscribe(localCtx, tok, 'https://fcm.googleapis.com/fcm/send/ap-3')
+      expect(quarto.statusCode).toBe(201)
+      status = (await call(localCtx, 'GET', '/api/push/status', tok)).json()
+      expect(status.aparelhos.total).toBe(3)
+      expect(status.aparelhos.itens.filter((i) => i.revogado).map((i) => i.id)).toEqual([subs[0].id])
+      expect(
+        status.aparelhos.itens
+          .filter((i) => !i.revogado)
+          .map((i) => i.id)
+          .sort(),
+      ).toEqual([subs[1].id, subs[2].id, quarto.id].sort())
+
+      // re-POST de um endpoint ja ativo nao expulsa ninguem (upsert, 200)
+      const re = await call(localCtx, 'POST', '/api/push/subscriptions', tok, fakeSubscription(subs[1].endpoint))
+      expect(re.statusCode).toBe(200)
+      status = (await call(localCtx, 'GET', '/api/push/status', tok)).json()
+      expect(status.aparelhos.total).toBe(3)
+      expect(status.aparelhos.itens.filter((i) => i.revogado)).toHaveLength(1)
+
+      // Linhas por usuario limitadas a 2 x teto (3 ativas + 3 revogadas retidas)
+      for (let i = 4; i < 12; i += 1) {
+        await subscribe(localCtx, tok, `https://fcm.googleapis.com/fcm/send/ap-${i}`)
+      }
+      const rows = localCtx.db
+        .prepare('SELECT COUNT(*) AS n FROM push_subscriptions WHERE user_id = ?')
+        .get(user.id).n
+      expect(rows).toBeLessThanOrEqual(6)
+      status = (await call(localCtx, 'GET', '/api/push/status', tok)).json()
+      expect(status.aparelhos.total).toBe(3)
+      expect(status.aparelhos.itens.length).toBeLessThanOrEqual(6)
+      expect(status.aparelhos.itens.filter((i) => i.revogado).length).toBeLessThanOrEqual(3)
+    } finally {
+      await localCtx.cleanup()
+    }
+  })
+
+  it('REV30-04: 11o POST com o teto padrao (10 ativas) -> 201 e a mais antiga fica revogada', async () => {
+    const localCtx = await createTestContext()
+    try {
+      expect(localCtx.config.pushMaxSubscriptionsPerUser).toBe(10)
+      const user = seedUser(localCtx.db, { name: 'Onze Aparelhos' })
+      const tok = sessionFor(localCtx.db, user.id).token
+      const ids = []
+      for (let i = 0; i < 10; i += 1) {
+        const sub = await subscribe(localCtx, tok, `https://fcm.googleapis.com/fcm/send/pad-${i}`)
+        ids.push(sub.id)
+        localCtx.db
+          .prepare('UPDATE push_subscriptions SET created_at = ? WHERE id = ?')
+          .run(`2027-02-01T00:00:${String(i).padStart(2, '0')}.000Z`, sub.id)
+      }
+      const decimoPrimeiro = await subscribe(localCtx, tok, 'https://fcm.googleapis.com/fcm/send/pad-10')
+      expect(decimoPrimeiro.statusCode).toBe(201)
+      const status = (await call(localCtx, 'GET', '/api/push/status', tok)).json()
+      expect(status.aparelhos.total).toBe(10)
+      expect(status.aparelhos.itens).toHaveLength(11)
+      expect(
+        status.aparelhos.itens
+          .filter((i) => i.revogado)
+          .map((i) => i.id),
+      ).toEqual([ids[0]])
+    } finally {
+      await localCtx.cleanup()
+    }
+  })
+
+  it('REV30-12: PUSH_ALLOWED_HOSTS custom aceita o sufixo proprio e continua recusando os da lista padrao', async () => {
+    const localCtx = await createTestContext({ env: { PUSH_ALLOWED_HOSTS: 'meu.push.example' } })
+    try {
+      expect(localCtx.config.pushAllowedHostSuffixes).toEqual(['meu.push.example'])
+      const user = seedUser(localCtx.db, { name: 'Host Custom' })
+      const tok = sessionFor(localCtx.db, user.id).token
+      const ok = await call(
+        localCtx,
+        'POST',
+        '/api/push/subscriptions',
+        tok,
+        fakeSubscription('https://a.meu.push.example/x'),
+      )
+      expect(ok.statusCode).toBe(201)
+      const fcm = await call(
+        localCtx,
+        'POST',
+        '/api/push/subscriptions',
+        tok,
+        fakeSubscription('https://fcm.googleapis.com/fcm/send/x'),
+      )
+      expect(fcm.statusCode).toBe(400)
+      expect(fcm.json()).toEqual({ error: 'invalid_input' })
+    } finally {
+      await localCtx.cleanup()
+    }
+  })
+
+  it('REV30-12: PUSH_ALLOWED_HOSTS=* aceita host publico arbitrario, mas ainda recusa http, IP literal e localhost', async () => {
+    const localCtx = await createTestContext({ env: { PUSH_ALLOWED_HOSTS: '*' } })
+    try {
+      expect(localCtx.config.pushAllowedHostSuffixes).toEqual(['*'])
+      const user = seedUser(localCtx.db, { name: 'Host Estrela' })
+      const tok = sessionFor(localCtx.db, user.id).token
+      const ok = await call(
+        localCtx,
+        'POST',
+        '/api/push/subscriptions',
+        tok,
+        fakeSubscription('https://outro-servico.example/x'),
+      )
+      expect(ok.statusCode).toBe(201)
+      for (const endpoint of [
+        'http://outro-servico.example/x',
+        'https://127.0.0.1/x',
+        'https://localhost/x',
+        'https://app.local/x',
+        'https://interno.internal/x',
+      ]) {
+        const bad = await call(localCtx, 'POST', '/api/push/subscriptions', tok, fakeSubscription(endpoint))
+        expect(bad.statusCode, endpoint).toBe(400)
+      }
+    } finally {
+      await localCtx.cleanup()
+    }
+  })
+
+  it('REV30-12: PUSH_ALLOWED_HOSTS vazio usa a lista padrao (fcm sim, host fora nao)', async () => {
+    const localCtx = await createTestContext({ env: { PUSH_ALLOWED_HOSTS: '' } })
+    try {
+      expect(localCtx.config.pushAllowedHostSuffixes).toEqual([
+        'fcm.googleapis.com',
+        'push.apple.com',
+        'push.services.mozilla.com',
+        'notify.windows.com',
+      ])
+      const user = seedUser(localCtx.db, { name: 'Host Padrao' })
+      const tok = sessionFor(localCtx.db, user.id).token
+      const ok = await call(
+        localCtx,
+        'POST',
+        '/api/push/subscriptions',
+        tok,
+        fakeSubscription('https://fcm.googleapis.com/fcm/send/x'),
+      )
+      expect(ok.statusCode).toBe(201)
+      const fora = await call(
+        localCtx,
+        'POST',
+        '/api/push/subscriptions',
+        tok,
+        fakeSubscription('https://outro-servico.example/x'),
+      )
+      expect(fora.statusCode).toBe(400)
+    } finally {
+      await localCtx.cleanup()
+    }
+  })
+
+  it('REV30-11: buildConviteNotification sem inviteId -> data.inviteId:null e tag convite- (nunca string vazia)', () => {
+    const sem = buildConviteNotification({ campaignId: 'c1', campanha: 'Mesa', nome: 'Ana', inviteId: null })
+    expect(sem.tag).toBe('convite-')
+    expect(sem.data.inviteId).toBeNull()
+    const com = buildConviteNotification({ campaignId: 'c1', campanha: 'Mesa', nome: 'Ana', inviteId: 'inv-9' })
+    expect(com.tag).toBe('convite-inv-9')
+    expect(com.data.inviteId).toBe('inv-9')
   })
 })
