@@ -38,8 +38,8 @@
 
 ## 3 · Publicação (GitHub Pages)
 
-- Commit `docs(ux): ajustes da revisao R23 (SES3 artefatos)` + push ff para `origin/main`; as 4 páginas publicadas em `https://voidmainuser.github.io/mestral-rpg-app/ux/…/index.html` responderam **200** e com **sha256 == HEAD** (`git show HEAD:<arquivo>`) — valores conferidos no fechamento do card (`kanban_comment`/`metadata`).
-- Tamanhos/sha256 locais (== HEAD): `04` 595 383 B · `ac12899809a7db37e5596b278a150dbd7dfea56e434ebfda6a9e92056dac0029`; `05` 1 034 789 B · `9497eea7240aa685fad38dbc3bc96f0c7fe9744f0730cc77e002cde0233f84f4`; `06` 523 431 B · `d623cfb12b94304814e9956b0db1d2e2cba87755846d07ccfc19b8a9ae969e8c`; `07` 820 693 B · `ce262d42a7055b7dd07338520f1dc5547cc4f26b9ebd123b1205aa7e92941659`.
+- Commit `23d858a` — `docs(ux): ajustes da revisao R23 (SES3 artefatos)` — + push ff (`5102384..23d858a`) para `origin/main` (o push levou junto `6a5a3e8`, de outro card, que já estava no `main` local). As 4 páginas publicadas em `https://voidmainuser.github.io/mestral-rpg-app/ux/…/index.html` responderam **200** e com **sha256 == HEAD** (`git show HEAD:<arquivo>`, blob LF): hub `/` = 200.
+- Tamanhos/sha256 das páginas (== HEAD == baixado do Pages, `curl` 2027-01-01): `04` 595 383 B · `ac12899809a7db37e5596b278a150dbd7dfea56e434ebfda6a9e92056dac0029`; `05` 1 024 050 B · `5b30d323ea2b550166df3c6b406098ae3cc228643d2877345d6f9bed69543205`; `06` 517 327 B · `c7ee20414185b1f13dbd25e821e12cf35621b4a6f982eb348511093cbcc49990`; `07` 813 534 B · `6673de3786e70e16ec76680e192a8876a533a764f284621f2c8c66083aa71060`.
 
 ## 4 · O que não mudou / limites
 

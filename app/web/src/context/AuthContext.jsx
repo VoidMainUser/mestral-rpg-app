@@ -3,6 +3,7 @@ import { api, get, limparCacheLocal, guardarSessaoLocal, lerSessaoLocal, limparS
 import { limparFila, limparFilaLegada, lerFila } from '../outbox.js'
 import { limparAjudaLocal } from '../help.js'
 import { limparCachesSW } from '../pwa.js'
+import { iniciarPush, limparPushLocal, lerId as lerPushId } from '../push.js'
 import { useToast } from '../components/ui.jsx'
 
 const AuthCtx = createContext(null)
@@ -124,6 +125,13 @@ export function AuthProvider({ children }) {
 
   useEffect(() => { iniciar() }, [iniciar])
 
+  /* PU5 · re-sincronização silenciosa do Web Push: 1× por boot depois do login
+     (repara só com mestral.push.id presente + granted + ativou='1'; nunca pede
+     permissão; retenta ao voltar `online`). Em rota pública não roda. */
+  useEffect(() => {
+    if (estado.user && estado.user.id) { try { iniciarPush(estado.user.id) } catch { /* ignora */ } }
+  }, [estado.user])
+
   /* rede do navegador: expõe o estado real e revalida a sessão quando volta ao ar */
   useEffect(() => {
     const onOnline = () => {
@@ -181,8 +189,14 @@ export function AuthProvider({ children }) {
      lança para a tela mostrar «Nada mudou. Tente de novo.» — nada é limpo. */
   const sair = useCallback(async () => {
     const uid = ref.current.user?.id
-    await api('/api/auth/logout', { method: 'POST', noAuthRedirect: true })
+    /* F-13/PU-60: com mestral.push.id presente, o logout leva { pushId } e o servidor
+       revoga ESTA assinatura na mesma requisição (sempre 204). Se o logout falhar
+       (rede/5xx/429), nada muda — nem a assinatura nem as chaves locais. */
+    const pushId = lerPushId()
+    await api('/api/auth/logout', { method: 'POST', body: pushId ? { pushId } : undefined, noAuthRedirect: true })
     limparLocal(uid)
+    /* depois do 204: desassina localmente (best-effort) e apaga as chaves mestral.push.* */
+    try { await limparPushLocal({ desinscrever: true }) } catch { /* ignora */ }
     try { limparSessaoLocal() } catch { /* ignora */ }
     setEstado((s) => ({ ...s, user: null, campanhas: [], offlineBoot: false, sessaoExpirada: false }))
   }, [limparLocal])
@@ -191,6 +205,8 @@ export function AuthProvider({ children }) {
   const esquecerSessao = useCallback(() => {
     const uid = ref.current.user?.id
     limparLocal(uid)
+    /* excluir a conta: cleanup local do push depois do 2xx (cascata no servidor) */
+    try { limparPushLocal({ desinscrever: true }) } catch { /* ignora */ }
     try { limparSessaoLocal() } catch { /* ignora */ }
     setEstado((s) => ({ ...s, setupRequired: false, user: null, campanhas: [], erro: null, offlineBoot: false, sessaoExpirada: false }))
   }, [limparLocal])
