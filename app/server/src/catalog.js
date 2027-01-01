@@ -219,6 +219,10 @@ function buildCatalogIndex(snapshot, overlayEntries = new Map()) {
         namePtNorm: normalizeText(namePt),
         textNorm,
         textPtNorm: ptParts.join('\u0000'),
+        // FIX-SEARCH: o registro participa da tradução (tem alguma prosa/campo
+        // PT no overlay) mesmo quando o `nomePt` fica de fora por decisão
+        // (`nomes-canonicos-EN.json`) — é isso que dá força ao alias dele.
+        translated: ptParts.length > 0,
         summary: catalogEntrySummary(type, record),
         sortName: nameNorm,
       }
@@ -262,59 +266,84 @@ function recordIndex(record) {
   return slug || 'item'
 }
 
-// Pontuação (menor = melhor). Duas famílias: NOME (0–8) e TEXTO (9–11) —
+// Pontuação (menor = melhor). Duas famílias: NOME (0–9) e TEXTO (10–12) —
 // qualquer acerto de nome vence qualquer menção em texto.
-//   0–2  nome EN direto (exato / prefixo / inclusão)
-//   3–5  nome PT do overlay (exato / prefixo / inclusão)
-//   6–8  nome via alias pt-BR → EN (exato / prefixo / inclusão)
-//   9    texto EN direto
-//   10   texto PT do overlay
-//   11   texto via alias
-// Acerto direto de NOME EN vence o nome PT e o alias; um acerto só de texto
-// (fraco) perde para o nome traduzido. REV31-01: acerto de NOME via alias
-// (6–8) nunca vence o nome PT exato (3) — «escudo» devolve
-// `equipment/shield` («Escudo») em 1º, não os homônimos EN sem tradução
-// (`spells/shield`, `magic-items/shield`), e «armadura» abre com as armaduras
-// em vez de `magic-items/armor`.
-const TEXT_MATCH_SCORE = 9
-const TEXT_PT_MATCH_SCORE = 10
+//   0–2   nome EN direto (exato / prefixo / inclusão)
+//   3     nome PT exato do overlay
+//   4     alias pt-BR → EN EXATO de registro TRADUZIDO (FIX-SEARCH)
+//   5–6   nome PT do overlay (prefixo / inclusão)
+//   7–9   nome via alias pt-BR → EN (exato / prefixo / inclusão)
+//   10    texto EN direto
+//   11    texto PT do overlay
+//   12    texto via alias
+//
+// Regras que fixam essa ordem (com teste em `test/catalog-i18n.test.js`):
+// - REV31-01: acerto de NOME PT exato (3) vence o alias EN (4) — «escudo»
+//   devolve `equipment/shield` («Escudo») em 1º, não os homônimos EN sem
+//   tradução (`spells/shield`, `magic-items/shield`), e «armadura» abre com as
+//   armaduras em vez de `magic-items/armor`.
+// - FIX-SEARCH: o alias pontua 4 (acima do nome PT de prefixo 5 e de inclusão
+//   6) quando o registro PARTICIPA da tradução (`translated`: tem prosa/campo
+//   PT no overlay) e o nome EN dele é exatamente o termo — é o caso de
+//   `spells/fireball`, cujo `nomePt` fica de fora por decisão de
+//   `nomes-canonicos-EN.json`. Assim «bola de fogo» → `fireball` (4) vence
+//   «Bola de Fogo com Atraso» (`spells/delayed-blast-fireball`, nome PT
+//   prefixo, 5). Registro sem tradução nenhuma (fora das fases entregues, ex.:
+//   `magic-items/*`) não ganha a promoção: o alias dele continua em 7 e o
+//   nome PT (3–6) segue à frente.
+const SCORE = Object.freeze({
+  EN_NAME_EXACT: 0,
+  EN_NAME_PREFIX: 1,
+  EN_NAME_INCLUDES: 2,
+  PT_NAME_EXACT: 3,
+  ALIAS_EXACT_TRANSLATED: 4,
+  PT_NAME_PREFIX: 5,
+  PT_NAME_INCLUDES: 6,
+  ALIAS_NAME_EXACT: 7,
+  ALIAS_NAME_PREFIX: 8,
+  ALIAS_NAME_INCLUDES: 9,
+  TEXT_EN: 10,
+  TEXT_PT: 11,
+  TEXT_ALIAS: 12,
+})
 
 function scoreEntry(entry, normalizedQuery) {
   const { nameNorm, textNorm, namePtNorm, textPtNorm } = entry
-  if (nameNorm === normalizedQuery) return 0
-  if (nameNorm.startsWith(normalizedQuery)) return 1
-  if (nameNorm.includes(normalizedQuery)) return 2
+  if (nameNorm === normalizedQuery) return SCORE.EN_NAME_EXACT
+  if (nameNorm.startsWith(normalizedQuery)) return SCORE.EN_NAME_PREFIX
+  if (nameNorm.includes(normalizedQuery)) return SCORE.EN_NAME_INCLUDES
   if (namePtNorm !== '') {
-    if (namePtNorm === normalizedQuery) return 3
-    if (namePtNorm.startsWith(normalizedQuery)) return 4
-    if (namePtNorm.includes(normalizedQuery)) return 5
+    if (namePtNorm === normalizedQuery) return SCORE.PT_NAME_EXACT
+    if (namePtNorm.startsWith(normalizedQuery)) return SCORE.PT_NAME_PREFIX
+    if (namePtNorm.includes(normalizedQuery)) return SCORE.PT_NAME_INCLUDES
   }
-  if (textNorm.includes(normalizedQuery)) return TEXT_MATCH_SCORE
-  if (textPtNorm !== '' && textPtNorm.includes(normalizedQuery)) return TEXT_PT_MATCH_SCORE
+  if (textNorm.includes(normalizedQuery)) return SCORE.TEXT_EN
+  if (textPtNorm !== '' && textPtNorm.includes(normalizedQuery)) return SCORE.TEXT_PT
   return -1
 }
 
-// Fallback pt-BR → EN (BE-09): nome EN atrás de um termo pt-BR. A banda de
-// NOME via alias (6–8) fica abaixo do nome PT do overlay (3–5) e acima de
-// qualquer acerto só de texto (9–11) — ver o bloco de pontuação acima.
+// Fallback pt-BR → EN (BE-09): nome EN atrás de um termo pt-BR. Ver o bloco de
+// pontuação acima: só o acerto EXATO de um registro traduzido sobe (4);
+// prefixo/inclusão por alias ficam em 8/9, depois de todo nome PT.
 function scoreEntryWithAliases(entry, aliasTerms) {
+  const { nameNorm, textNorm, translated } = entry
   let best = -1
   for (const needle of aliasTerms) {
-    const { nameNorm, textNorm } = entry
     let score = -1
-    if (nameNorm === needle) score = 6
-    else if (nameNorm.startsWith(needle)) score = 7
-    else if (nameNorm.includes(needle)) score = 8
-    else if (textNorm.includes(needle)) score = 11
+    if (nameNorm === needle) {
+      score = translated ? SCORE.ALIAS_EXACT_TRANSLATED : SCORE.ALIAS_NAME_EXACT
+    } else if (nameNorm.startsWith(needle)) score = SCORE.ALIAS_NAME_PREFIX
+    else if (nameNorm.includes(needle)) score = SCORE.ALIAS_NAME_INCLUDES
+    else if (textNorm.includes(needle)) score = SCORE.TEXT_ALIAS
     if (score !== -1 && (best === -1 || score < best)) best = score
   }
   return best
 }
 
-// Um acerto "forte" é o nome do registro (direto). Só nesse caso os aliases
-// pt-BR ficam de fora — um termo que já nomeia um registro do snapshot não é
-// traduzido por cima (ex.: catálogo com nomes em pt-BR).
-const NAME_MATCH_MAX_SCORE = 2
+// Um acerto "forte" é o nome do registro (direto, em EN). Só nesse caso os
+// aliases pt-BR ficam de fora — um termo que já nomeia um registro do snapshot
+// não é traduzido por cima (ex.: catálogo com nomes em pt-BR).
+const NAME_MATCH_MAX_SCORE = SCORE.EN_NAME_INCLUDES
 
 export function catalogEntrySummary(type, record) {
   switch (type) {

@@ -284,16 +284,21 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
     // com equipment/shield via alias escudo→shield e ganhavam pelo TYPE_ORDER.
     const escudo = searchCatalog({ q: 'escudo', limit: 10 })
     expect(escudo.results[0]).toMatchObject({ type: 'equipment', index: 'shield', name: 'Shield', nomePt: 'Escudo' })
-    // PT-15 (fase 6): `spells/fire-shield` («Escudo de Fogo», nv 4) passa a disputar o termo e entra em 2º;
-    // `spells/shield-of-faith` («Escudo da Fé») desce para 3º.
-    expect(escudo.results[1]).toMatchObject({ type: 'spells', index: 'fire-shield', nomePt: 'Escudo de Fogo' })
-    expect(escudo.results[2]).toMatchObject({ type: 'spells', index: 'shield-of-faith', nomePt: 'Escudo da Fé' })
+    // FIX-SEARCH: `spells/shield` é registro TRADUZIDO (prosa PT no overlay; só o nome ficou EN por
+    // decisão de `nomes-canonicos-EN.json`) e casa o alias exato `escudo` = `shield` (faixa 4) —
+    // sobe para 2º, acima dos nomes PT mais longos `Escudo de Fogo` / `Escudo da Fé` (prefixo, 5),
+    // que passam a 3º e 4º. A exigência do REV31-01 segue: `equipment/shield` (nome PT exato) em 1º.
+    expect(escudo.results[1]).toMatchObject({ type: 'spells', index: 'shield', nomePt: null })
+    expect(escudo.results[2]).toMatchObject({ type: 'spells', index: 'fire-shield', nomePt: 'Escudo de Fogo' })
+    expect(escudo.results[3]).toMatchObject({ type: 'spells', index: 'shield-of-faith', nomePt: 'Escudo da Fé' })
     const names = escudo.results.map((item) => `${item.type}/${item.index}`)
     expect(names).toContain('spells/shield')
     expect(names).toContain('magic-items/shield')
-    // Os homônimos EN continuam acháveis, mas depois do item de nome PT exato.
+    // Os homônimos EN continuam acháveis, mas depois do item de nome PT exato — e o homônimo de
+    // `magic-items` (registro SEM tradução, alias fraco) também cai depois de todo acerto de nome PT.
     expect(names.indexOf('spells/shield')).toBeGreaterThan(0)
     expect(names.indexOf('magic-items/shield')).toBeGreaterThan(names.indexOf('spells/shield'))
+    expect(names.indexOf('magic-items/shield')).toBeGreaterThan(names.indexOf('spells/shield-of-faith'))
     // Filtro por tipo continua com equipment/shield em 1º.
     const onlyEquipment = searchCatalog({ q: 'escudo', type: 'equipment', limit: 5 })
     expect(onlyEquipment.results[0]).toMatchObject({ type: 'equipment', index: 'shield', nomePt: 'Escudo' })
@@ -326,10 +331,11 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
   it('REV31-01 — regressões: «bola de fogo» (alias), «fogo» (alias atrás de nome PT) e busca EN intactas', () => {
     clearCatalogCache()
     const bola = searchCatalog({ q: 'bola de fogo', limit: 5 })
-    // PT-15 (fase 6): `spells/delayed-blast-fireball` («Bola de Fogo com Atraso») tem o termo no `nomePt` e
-    // passa a 1º; `spells/fireball` (nome canônico EN, sem `nomePt`) segue achável pelo alias pt-BR, em 2º.
-    expect(bola.results[0]).toMatchObject({ type: 'spells', index: 'delayed-blast-fireball', nomePt: 'Bola de Fogo com Atraso' })
-    expect(bola.results[1]).toMatchObject({ type: 'spells', index: 'fireball', name: 'Fireball' })
+    // FIX-SEARCH: `spells/fireball` volta a 1º — o alias exato `bola de fogo` = `fireball` (faixa 4,
+    // registro traduzido) vence o nome PT mais longo «Bola de Fogo com Atraso» (prefixo, faixa 5) de
+    // `spells/delayed-blast-fireball`, que segue em 2º.
+    expect(bola.results[0]).toMatchObject({ type: 'spells', index: 'fireball', name: 'Fireball' })
+    expect(bola.results[1]).toMatchObject({ type: 'spells', index: 'delayed-blast-fireball', nomePt: 'Bola de Fogo com Atraso' })
     // Sem nome PT na disputa, o alias mantém a força antiga (fire-shield/fire-storm/flame-strike no topo).
     const fogo = searchCatalog({ q: 'fogo', limit: 12 }).results.map((item) => `${item.type}/${item.index}`)
     expect(fogo[0]).toBe('spells/faerie-fire')
@@ -345,6 +351,65 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
     expect(armor.results[0]).toMatchObject({ type: 'magic-items', index: 'armor' })
     const fireball = searchCatalog({ q: 'fireball', type: 'spells', limit: 3 })
     expect(fireball.results[0]).toMatchObject({ index: 'fireball', name: 'Fireball' })
+  })
+
+  it('FIX-SEARCH — «bola de fogo»: alias exato de registro traduzido vence nome PT mais longo (prefixo)', () => {
+    clearCatalogCache()
+    // Causa: `spells/fireball` não tem `nomePt` (o nome fica em EN por decisão de
+    // `nomes-canonicos-EN.json`), então «bola de fogo» só o alcança pelo alias pt-BR → EN;
+    // `spells/delayed-blast-fireball` tem `nomePt` «Bola de Fogo com Atraso» e casava por prefixo.
+    // Antes as faixas eram PT (3–5) sempre à frente do alias (6–8) → delayed-blast em 1º.
+    const bola = searchCatalog({ q: 'bola de fogo', limit: 5 })
+    expect(bola.results[0]).toMatchObject({ type: 'spells', index: 'fireball', name: 'Fireball', nomePt: null })
+    expect(bola.results[1]).toMatchObject({
+      type: 'spells',
+      index: 'delayed-blast-fireball',
+      nomePt: 'Bola de Fogo com Atraso',
+    })
+    expect(bola.total).toBe(18)
+    // Filtro por tipo devolve o mesmo 1º lugar (o ranking não depende do recorte).
+    const onlySpells = searchCatalog({ q: 'bola de fogo', type: 'spells', limit: 5 })
+    expect(onlySpells.total).toBe(2)
+    expect(onlySpells.results[0]).toMatchObject({ index: 'fireball' })
+    // Caixa e acento não mudam a ordem (normalização).
+    expect(searchCatalog({ q: 'Bola de Fogo', limit: 5 }).results[0]).toMatchObject({ index: 'fireball' })
+    expect(searchCatalog({ q: 'BOLA DE FOGO', limit: 5 }).results[0]).toMatchObject({ index: 'fireball' })
+    // Mesmo critério numa consulta cujo nome PT candidato é bem mais longo: «curar ferimentos».
+    const cura = searchCatalog({ q: 'curar ferimentos', limit: 5 })
+    expect(cura.results[0]).toMatchObject({ type: 'spells', index: 'cure-wounds', nomePt: null })
+    expect(cura.results[1]).toMatchObject({
+      type: 'spells',
+      index: 'mass-cure-wounds',
+      nomePt: 'Curar Ferimentos em Massa',
+    })
+    // Nome PT exato continua vencendo o alias (REV31-01): «caido» e
+    // «palavra curativa» abrem com o registro de nome PT.
+    expect(searchCatalog({ q: 'caido', limit: 3 }).results[0]).toMatchObject({
+      type: 'conditions',
+      index: 'prone',
+      nomePt: 'Caído',
+    })
+    expect(searchCatalog({ q: 'palavra curativa', limit: 3 }).results[0]).toMatchObject({
+      type: 'spells',
+      index: 'healing-word',
+    })
+    // Alias de registro SEM tradução (magic-items/*) não sobe: fica atrás de todo nome PT.
+    const escudo = searchCatalog({ q: 'escudo', limit: 10 }).results.map((item) => `${item.type}/${item.index}`)
+    expect(escudo[0]).toBe('equipment/shield')
+    expect(escudo.indexOf('magic-items/shield')).toBeGreaterThan(escudo.indexOf('spells/shield-of-faith'))
+    // Busca EN intacta: «fireball» (nome EN exato) segue em 1º e «wish» também.
+    expect(searchCatalog({ q: 'fireball', limit: 5 }).results[0]).toMatchObject({
+      type: 'spells',
+      index: 'fireball',
+    })
+    expect(searchCatalog({ q: 'fireball', type: 'spells', limit: 3 }).results[0]).toMatchObject({
+      index: 'fireball',
+    })
+    expect(searchCatalog({ q: 'wish', limit: 3 }).results[0]).toMatchObject({
+      type: 'spells',
+      index: 'wish',
+      nomePt: 'Desejo',
+    })
   })
 
   it('REV31-02/03/04 — 3 strings do equipment da fase 3 (corrimão, sílex, tampa)', () => {

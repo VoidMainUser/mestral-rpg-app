@@ -125,6 +125,25 @@ describe('catalogo — rotas', () => {
     expect(license.json().license).toBe('CC BY 4.0')
   })
 
+  it('GET /api/catalog/search?q=bola de fogo devolve spells/fireball em 1º (FIX-SEARCH)', async () => {
+    const user = seedUser(ctx.db)
+    const token = sessionFor(ctx.db, user.id).token
+    const res = await ctx.app.inject({
+      method: 'GET',
+      url: `/api/catalog/search?q=${encodeURIComponent('bola de fogo')}&limit=5`,
+      headers: authHeaders(token),
+    })
+    expect(res.statusCode).toBe(200)
+    const body = res.json()
+    expect(body.query).toBe('bola de fogo')
+    expect(body.results[0]).toMatchObject({ type: 'spells', index: 'fireball', name: 'Fireball', nomePt: null })
+    expect(body.results[1]).toMatchObject({
+      type: 'spells',
+      index: 'delayed-blast-fireball',
+      nomePt: 'Bola de Fogo com Atraso',
+    })
+  })
+
   it('convite/rota de campanha continua exigindo membro', async () => {
     const gm = seedUser(ctx.db, { name: 'GM' })
     const outsider = seedUser(ctx.db, { name: 'Fora' })
