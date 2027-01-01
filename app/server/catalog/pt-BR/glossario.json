@@ -14,7 +14,8 @@
     "fase2": "Fase 2 (magias nv 0–3, 183 registros): decisões de termo aplicadas — nomes de magias fora da lista canônica recebem nomePt (ex.: Acid Arrow → «Flecha Ácida»); as 5 magias da lista canônica (Fireball, Cure Wounds, Shield, Magic Missile, Fire Bolt) ficam sem nomePt; referências a magias já traduzidas usam o nome PT («Detectar Magia», «Rajada de Vento», «Tranca Arcana»…) e magias fora da fase 2 ficam em EN (Hallow, Raise Dead, Polymorph).",
     "fase1b": "Fase 1b (PT-7; restante da fase 1 da proposta — 18 perícias, 8 maestrias de arma, 17 talentos, 9 espécies): (1) perícias: `nomePt` idêntico aos rótulos de `SKILLS` em `server/src/rulesets/dnd5e-2024/srd.js:12-31` (Acrobacia, Adestrar Animais, Arcanismo, Atletismo, Enganação, História, Intuição, Intimidação, Investigação, Medicina, Natureza, Percepção, Atuação, Persuasão, Religião, Prestidigitação, Furtividade, Sobrevivência); (2) espécies: o registro de `species` não tem `description` no snapshot (os traços são referências a `traits`, categoria fora desta fase) → só `nomePt`, com os nomes PT da ficha (`app/web/src/ficha/dados.js:109-117`, `:255-256`: Draconato, Anão, Elfo, Gnomo, Golias, Pequenino, Humano, Orc, Tiefling); (3) maestrias de arma: `nomePt` novo (Fender, Raspar, Corte Rápido, Empurrar, Debilitar, Desacelerar, Derrubar, Atormentar) — os rótulos de `MASTERIES` em `srd.js:117-158` seguem em EN; o texto PT usa pés («5 pés», «10 pés») e não a conversão em metros dos resumos do ruleset; (4) talentos: `Boon of …` → «Dádiva de …», `Ability Score Increase` → «Aumento de Valor de Atributo», `Attack Advantage` → «Vantagem de Ataque»; propriedades de arma Light/Two-Handed/Versatile → Leve/Duas Mãos/Versátil; armaduras Leve/Média/Pesada; tipos de dano Bludgeoning/Piercing/Slashing/Psychic/Radiant → contundente/perfurante/cortante/psíquico/radiante (maiúsculos quando substantivo, como na fase 2); opções do Ataque Desarmado Dano/Agarrar; classes Clérigo/Druida/Mago.",
     "fase3": "Fase 3 (PT-9; armas e equipamento — 182 registros de `equipment`, proposta.md:57): (1) `nomePt` para os 182 itens (51 armas/armaduras + 82 itens com descrição + 49 ferramentas/focos/munição), com a grafia da mesa brasileira (Battleaxe → «Machado de batalha», Shield → «Escudo» — aprovado em `nomePtAprovado` do nomes-canonicos-EN.json, porque «Shield» é também o nome canônico da magia; a magia `spells/shield` segue sem nomePt). (2) `descricaoPt` só nos 82 itens com `description` no snapshot; armas e armaduras não têm prosa (só mecânica: `damage`, `properties`, `mastery`, `armor_class`), então só `nomePt` — como `species` na fase 1b. (3) Grafia EN mantida em três nomes próprios: Glaive, Dragonchess e Three-Dragon Ante; «Perfume» e «Robe» coincidem com o PT. (4) Termos fixos desta fase: Utilize action → «ação de Utilizar»; Holy Symbol → «Símbolo Sagrado»; Spellcasting Focus → «Foco de Conjuração»; Material components → «componentes Materiais»; Spell Scroll → «Pergaminho de magia»; Potion of Healing → «Poção de cura»; Holy Water → «Água benta»; Rations → «Rações»; Cleric/Paladin → Clérigo/Paladino; Fiend/Undead/Humanoid → Corruptor/Morto-vivo/Humanoide; Indifferent → Indiferente; attack bonus → «bônus de ataque»; Simple Melee weapon → «arma corpo a corpo simples». (5) Propriedades de arma e as 8 maestrias ficam nas seções `propriedadesDeArma` e `maestriasDeArma` (campos mecânicos, EN no snapshot; o overlay não os traduz). (6) Referências de seção do livro: «Glossário de Regras» (Rules Glossary), «Caixa de Ferramentas de Jogo» (Gameplay Toolbox), «Desnutrição» (Malnutrition). (7) Unidades sem conversão: libras (pounds), pés, galões, pintas, onças; `equipment/bottle-glass` preserva o artefato do EN «11/2 pintas» (o original grafa 11/2 em vez de 1½); o erro de grafia «10-footsquare» de `equipment/ball-bearings` virou «10 pés quadrados»; o artefato «Lamp (5 SP)» de `equipment/ladder` é preservado literalmente (a sigla SP está em `siglas`). (8) `notes` de `equipment/lance` é ARRAY (`[\"Two-handed unless mounted\"]`) e o validador só aceita `notes` string (catalog-i18n.js:124) — fica só EN; registrado como lacuna do validador, fora do overlay.",
-    "fase4": "Fase 4 (PT-11; monstros comuns — `monsters` CR ≤ 5, 251 de 341 registros, proposta.md:58): (1) o overlay traduz SÓ os campos de prosa `campos` (`special_abilities[i].desc`, `actions[i].desc`, `reactions[i].desc`, `bonus_actions[i].desc`, `legendary_actions[i].desc` — 773 campos em 251 monstros); o snapshot não tem `description` em `monsters`, então não há `descricaoPt` nesta categoria. (2) `nomePt` para 245 dos 251 monstros (grafia da mesa: Esqueleto, Zumbi, Lobo atroz, Urso-pardo, Homem-lobo, Bruxa verde, Filhote de dragão vermelho…); os 6 restantes ficam EN, sem `nomePt`, porque a mesa fala assim ou são nomes canônicos: Owlbear (lista canônica, sem `nomePtAprovado`), Wight, Ghast, Stirge, Dretch e Grimlock. (3) NOMES DE HABILIDADE/AÇÃO ficam em EN (`name` dos blocos: Multiattack, Bite, Rend, Scimitar, Spellcasting, Petrifying Gaze…): o validador só aceita traduzir o `desc` (`catalog-i18n.js:54-56`), e o texto PT cita o nome EN («dois ataques de Rend», «usa Multiattack»). (4) Cabeçalhos padronizados: `Melee Attack Roll:` → «Jogada de ataque corpo a corpo:»; `Ranged Attack Roll:` → «Jogada de ataque à distância:»; `Melee or Ranged Attack Roll:` → «Jogada de ataque corpo a corpo ou à distância:»; `Hit:` → «Acerto:»; `Miss:` → «Erro:»; `X Saving Throw:` → «Teste de resistência de X:»; `Failure:`/`Success:` → «Falha:»/«Sucesso:»; `First Failure:`/`Second Failure:` → «Primeira falha:»/«Segunda falha:»; `Failure or Success:` → «Falha ou sucesso:»; `Hit or Miss:` → «Acerto ou erro:»; `Trigger:`/`Response:` → «Gatilho:»/«Resposta:». (5) Unidades e dados sem conversão: `5 ft.` → «5 pés», `range 80/320 ft.` → «alcance 80/320 pés», `10-foot Cube` → «Cubo de 10 pés», `1d8 + 3` e `7 (1d8 + 3)` idênticos, `CD` para `DC`, `CA` para `AC`, `PV`/`pontos de vida` para `HP`/`Hit Points`. (6) Condições, tamanhos e tipos de dano seguem o glossário: «condição Caído», «criatura Média ou menor», «de dano cortante»; tipos de criatura em maiúscula quando substantivo («um Humanoide», «um Morto-vivo»). (7) Referências a magias: magia da fase 2 (nv 0–3) usa o `nomePt` do overlay (Bênção, Palavra Curativa, Detectar Magia, Restauração Menor, Santuário, Disfarçar-se, Encontrar Familiar, Identificar, Localizar Objeto, Servo Invisível, Presságio…); magia de nv 4+ fica em EN (Charm Monster, Dream, Etherealness, Scrying, Dominate Person). (8) `GM` → «Mestre»; `Dash` → «ação de Disparada» (glossário), `Disengage` → «ação de Desengajar», `Hide` → «ação de Esconder-se». (9) Nomes de monstro no corpo do texto em minúscula («o lobo», «a aranha gigante»); sem `nomePt` ficam EN («o owlbear»). (10) Termos novos desta fase em `termos`: Bloodied→Sangrando, Cone/Cone, Line→Linha, Sphere→Esfera, Cube→Cubo, Cylinder→Cilindro, escape DC→CD para escapar, Half damage→Metade do dano, Total Cover→Cobertura Total, Disengage→Desengajar, Hide action→ação de Esconder-se, Ethereal Plane→Plano Etéreo, Material Plane→Plano Material, Swarm→Enxame, Stable→estável, GM→Mestre, Trigger→Gatilho, Response→Resposta, First Failure→Primeira falha, Second Failure→Segunda falha, Telepathy→telepatia, Critical Hit→Acerto Crítico, Long Jump→salto em distância, High Jump→salto em altura, In sunlight→à luz do sol. (11) 18 monstros têm `nomePt` idêntico ao próprio `name` EN — Ankheg, Berserker, Bulette, Chuul, Couatl, Doppelganger, Ettercap, Ettin, Grick, Magmin, Merrow, Otyugh, Piranha, Quasit, Roper, Troll, Worg e Xorn — e o `nomePt` foi mantido (como «Perfume» e «Robe» na fase 3; o lint aceita porque nenhum deles está na lista canônica); na lista de busca a UI mostra «Troll (Troll)» (`Biblioteca.jsx:334`) — consequência aceita e registrada no FIX-PT-F (REV34-08). (12) FIX-PT-F (revisão PT-12, 2027-01-01 — REV34-02…05): harmonizações de léxico aplicadas ao overlay — `running start` → «corrida preparatória» (mantido «corrida inicial» onde o EN diz «a 10-foot running start»); «salto em distância»/«salto em altura» em minúscula na prosa (termo do glossário); `(round down)` → «(arredondando para baixo)»; `takes the … action` → «realiza a ação de …»; `must finish a Long Rest` → «concluir um Descanso Longo»; `requiring no (spell|Material) components` → «sem exigir componentes de magia|Materiais»; apóstrofo reto em «d'água»; tipos de criatura em maiúscula como substantivo (`Morto-vivo`, `Mortos-vivos`, `Humanoide`), como em (6)."
+    "fase4": "Fase 4 (PT-11; monstros comuns — `monsters` CR ≤ 5, 251 de 341 registros, proposta.md:58): (1) o overlay traduz SÓ os campos de prosa `campos` (`special_abilities[i].desc`, `actions[i].desc`, `reactions[i].desc`, `bonus_actions[i].desc`, `legendary_actions[i].desc` — 773 campos em 251 monstros); o snapshot não tem `description` em `monsters`, então não há `descricaoPt` nesta categoria. (2) `nomePt` para 245 dos 251 monstros (grafia da mesa: Esqueleto, Zumbi, Lobo atroz, Urso-pardo, Homem-lobo, Bruxa verde, Filhote de dragão vermelho…); os 6 restantes ficam EN, sem `nomePt`, porque a mesa fala assim ou são nomes canônicos: Owlbear (lista canônica, sem `nomePtAprovado`), Wight, Ghast, Stirge, Dretch e Grimlock. (3) NOMES DE HABILIDADE/AÇÃO ficam em EN (`name` dos blocos: Multiattack, Bite, Rend, Scimitar, Spellcasting, Petrifying Gaze…): o validador só aceita traduzir o `desc` (`catalog-i18n.js:54-56`), e o texto PT cita o nome EN («dois ataques de Rend», «usa Multiattack»). (4) Cabeçalhos padronizados: `Melee Attack Roll:` → «Jogada de ataque corpo a corpo:»; `Ranged Attack Roll:` → «Jogada de ataque à distância:»; `Melee or Ranged Attack Roll:` → «Jogada de ataque corpo a corpo ou à distância:»; `Hit:` → «Acerto:»; `Miss:` → «Erro:»; `X Saving Throw:` → «Teste de resistência de X:»; `Failure:`/`Success:` → «Falha:»/«Sucesso:»; `First Failure:`/`Second Failure:` → «Primeira falha:»/«Segunda falha:»; `Failure or Success:` → «Falha ou sucesso:»; `Hit or Miss:` → «Acerto ou erro:»; `Trigger:`/`Response:` → «Gatilho:»/«Resposta:». (5) Unidades e dados sem conversão: `5 ft.` → «5 pés», `range 80/320 ft.` → «alcance 80/320 pés», `10-foot Cube` → «Cubo de 10 pés», `1d8 + 3` e `7 (1d8 + 3)` idênticos, `CD` para `DC`, `CA` para `AC`, `PV`/`pontos de vida` para `HP`/`Hit Points`. (6) Condições, tamanhos e tipos de dano seguem o glossário: «condição Caído», «criatura Média ou menor», «de dano cortante»; tipos de criatura em maiúscula quando substantivo («um Humanoide», «um Morto-vivo»). (7) Referências a magias: magia da fase 2 (nv 0–3) usa o `nomePt` do overlay (Bênção, Palavra Curativa, Detectar Magia, Restauração Menor, Santuário, Disfarçar-se, Encontrar Familiar, Identificar, Localizar Objeto, Servo Invisível, Presságio…); magia de nv 4+ fica em EN (Charm Monster, Dream, Etherealness, Scrying, Dominate Person). (8) `GM` → «Mestre»; `Dash` → «ação de Disparada» (glossário), `Disengage` → «ação de Desengajar», `Hide` → «ação de Esconder-se». (9) Nomes de monstro no corpo do texto em minúscula («o lobo», «a aranha gigante»); sem `nomePt` ficam EN («o owlbear»). (10) Termos novos desta fase em `termos`: Bloodied→Sangrando, Cone/Cone, Line→Linha, Sphere→Esfera, Cube→Cubo, Cylinder→Cilindro, escape DC→CD para escapar, Half damage→Metade do dano, Total Cover→Cobertura Total, Disengage→Desengajar, Hide action→ação de Esconder-se, Ethereal Plane→Plano Etéreo, Material Plane→Plano Material, Swarm→Enxame, Stable→estável, GM→Mestre, Trigger→Gatilho, Response→Resposta, First Failure→Primeira falha, Second Failure→Segunda falha, Telepathy→telepatia, Critical Hit→Acerto Crítico, Long Jump→salto em distância, High Jump→salto em altura, In sunlight→à luz do sol. (11) 18 monstros têm `nomePt` idêntico ao próprio `name` EN — Ankheg, Berserker, Bulette, Chuul, Couatl, Doppelganger, Ettercap, Ettin, Grick, Magmin, Merrow, Otyugh, Piranha, Quasit, Roper, Troll, Worg e Xorn — e o `nomePt` foi mantido (como «Perfume» e «Robe» na fase 3; o lint aceita porque nenhum deles está na lista canônica); na lista de busca a UI mostra «Troll (Troll)» (`Biblioteca.jsx:334`) — consequência aceita e registrada no FIX-PT-F (REV34-08). (12) FIX-PT-F (revisão PT-12, 2027-01-01 — REV34-02…05): harmonizações de léxico aplicadas ao overlay — `running start` → «corrida preparatória» (mantido «corrida inicial» onde o EN diz «a 10-foot running start»); «salto em distância»/«salto em altura» em minúscula na prosa (termo do glossário); `(round down)` → «(arredondando para baixo)»; `takes the … action` → «realiza a ação de …»; `must finish a Long Rest` → «concluir um Descanso Longo»; `requiring no (spell|Material) components` → «sem exigir componentes de magia|Materiais»; apóstrofo reto em «d'água»; tipos de criatura em maiúscula como substantivo (`Morto-vivo`, `Mortos-vivos`, `Humanoide`), como em (6).",
+    "fase5": "Fase 5c (PT-13; monstros com CR > 5 — `monsters` 90 de 341 registros, proposta.md:59 e :64, recorte 5c das subfases 5a–5d): (1) o overlay traduz SÓ os campos de prosa `campos` (`special_abilities[i].desc`, `actions[i].desc`, `reactions[i].desc`, `bonus_actions[i].desc`, `legendary_actions[i].desc` — 617 campos em 90 monstros; 159+330+11+32+85); `monsters` não tem `description` no snapshot, então 0 `descricaoPt`. (2) `nomePt` em 65 dos 90 monstros (dragões `Dragão <cor> jovem/adulto/ancião`, `Diabo de ossos`, `Diabo das correntes`, `Diabo chifrudo`, `Diabo de gelo`, `Diabo do poço`, `Gigante das nuvens/pedras`, `Gigante do fogo/do gelo/da tempestade`, `Golem de argila/ferro/pedra`, `Naga guardiã`, `Naga espiritual`, `Vampiro, forma de vampiro/morcego/névoa`, `Esfinge do Saber`/`Esfinge do Valor`, `Senhor das múmias`, `Tartaruga-dragão`, `Verme púrpura`, `Primata gigante`, `Mamute`, `Tiranossauro Rex`, `Guardião escudo`, `Perseguidor invisível`, `Capitão pirata`, `Arquimago`, `Mago`, `Assassino`, `Quimera`, `Hidra`, `Erínias`). (3) 25 monstros ficam SEM `nomePt` (EN mantido) — 24 auto-homônimos (o nome PT da mesa é o próprio EN: Aboleth, Balor, Behir, Cloaker, Deva, Djinni, Drider, Efreeti, Glabrezu, Hezrou, Kraken, Lich, Marilith, Medusa, Nalfeshnee, Oni, Planetar, Rakshasa, Remorhaz, Roc, Solar, Treant, Vrock, Wyvern) + `tarrasque` (nome da lista `nomes-canonicos-EN.json`, sem `nomePtAprovado`, como `owlbear` na fase 4). Decisão diferente da fase 4 (REV34-08, que manteve os 18 auto-homônimos com `nomePt`): aqui o auto-homônimo não ganha `nomePt`, para a lista de busca não mostrar «Lich (Lich)». (4) NOMES DE HABILIDADE/AÇÃO ficam em EN (`name` dos blocos: Multiattack, Rend, Bite, Spellcasting, Legendary Resistance, Frightful Presence, Shape-Shift, Swallow, Pincer, Breath names — Sleep Breath, Fire Breath, Weakening Breath…): o validador só aceita traduzir o `desc` (`catalog-i18n.js:54-56`), e o texto PT cita o nome EN («dois ataques de Rend», «usa Multiattack»). (5) Cabeçalhos e padrões de frase: os mesmos da fase 4 (`regras.fase4` (4)); nesta fase ocorrem `Melee Attack Roll:` 100, `Ranged Attack Roll:` 18, `Melee or Ranged Attack Roll:` 5, `Hit:` 123, `X Saving Throw:` 115, `Failure:`/`Success:`, `First/Second Failure:`, `Failure or Success:` 22, `Hit or Miss:` 2, `Trigger:`/`Response:` 8/7. (6) Unidades e dados sem conversão: `5 ft.` → «5 pés», `range 120 ft.` → «alcance 120 pés», `80/320 pés`, `1d8 + 4` e `7 (1d8 + 4)` idênticos, `CD` para `DC`, `CA` para `AC`, `PV`/`pontos de vida` para `HP`/`Hit Points`; `−` (U+2212), `–` (U+2013) e `—` (U+2014) preservados como no EN (`−2 na CA`, `1–5`, `Resposta — Teste de resistência de Sabedoria:`); `5+`/`20+` mantidos. (7) Condições, tamanhos, tipos de dano e tipos de criatura seguem o glossário (`condição Agarrado`, `criatura Enorme ou menor`, `de dano necrótico`, `um Humanoide`, `um Morto-vivo`). (8) Referências a magias: nv 0–3 usa o `nomePt` da fase 2 (Flecha Ácida, Medo, Estilhaçar, Invisibilidade, Raio Escaldante, Raio Guia, Névoa Obscurecente, Espinho Mental, Restauração Menor, Remover Maldição, Escuridão, Fogo Feérico, Teia, Comando, Contramágica, Passo Enevoado, Faca de Gelo, Lentidão, Enfeitiçar Pessoa) mesmo com sufixo de versão («Espinho Mental (versão de nível 4)»); nv 4+ e canônicas ficam EN (Hold Monster, Wall of Fire, Wall of Ice, Dispel Evil and Good, Teleport, Wish, Fireball, Shield, Cure Wounds, Magic Missile). `(level 3 version)` → «(versão de nível 3)». (9) Sujeito do monstro no texto: o EN usa o substantivo do sujeito («the dragon», «the devil», «the giant», «the naga», «the mummy», «the vampire», «the sphinx», «the golem», «the guardian»), traduzido pelo `nomePt` em minúscula com o artigo/gênero do nome PT (`o dragão`, `o diabo`, `o gigante`, `a naga`, `a múmia`, `o vampiro`, `a esfinge`, `o golem`, `o guardião escudo`, `a tartaruga-dragão`); sem `nomePt` fica EN (`o lich`, `o kraken`, `o tarrasque`). (10) Termos novos desta fase em `termos`: to hit with spell attacks→para acertar com ataques de magia, spell attacks→ataques de magia, Hit Point maximum→máximo de pontos de vida, hover→pairando, no action required→não exige ação, Nine Hells→Nove Infernos, Abyss→Abismo, Far Realm→Reino Distante, Mount Celestia→Monte Celestia, demiplane→semiplano, lair→covil, spirit jar→frasco de espírito, Somatic→Somático, running water→água corrente, resting place→local de descanso, wearer→portador, weaknesses→fraquezas. (11) Revisão editorial própria harmonizou 40 ajustes de string (fase 5c) com as fórmulas da fase 4 já no overlay: Shape-Shift/Misty Escape/Bite/Charm/Stake to the Heart/Deathless Strike das 3 formas do vampiro com texto único; `willing recipient` → «destinatário voluntário»; «não pode realizar Reações; o Deslocamento dele fica reduzido à metade; e ele pode realizar uma ação ou uma ação bônus no turno dele, não ambas» (Slowing Breath); «…(CD N para escapar), e tem a condição Impedido até que o agarrão termine»; «Este efeito termina para o alvo… realizar uma ação para acordá-lo»; «Após 1 minuto, ele tem sucesso automaticamente»; «encerrando o efeito em si mesmo em um sucesso»; «para manter a Concentração»; «sempre que faz um teste de habilidade»; «não esteja atualmente afetada»; «O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend» (18 dragões) e as demais frases idênticas entre criaturas (detalhe campo a campo em `evidencia/pos-fase-b/pt13-fase5.md` §5)."
   },
   "termos": [
     {
@@ -661,6 +662,108 @@
       "pt": "à luz do sol",
       "ocorrenciasSnapshot": 17,
       "nota": "«Enquanto estiver à luz do sol» (`While in sunlight`). Fase 4 (PT-11, monstros CR ≤ 5): 7 ocorrência(s) em 773 campos de prosa."
+    },
+    {
+      "en": "to hit with spell attacks",
+      "pt": "para acertar com ataques de magia",
+      "ocorrenciasSnapshot": 13,
+      "nota": "«… (CD de resistência de magia 17, +9 para acertar com ataques de magia):» (`spell save DC 17, +9 to hit with spell attacks`). Fase 5c (PT-13, monstros CR > 5): 11 ocorrência(s) em 617 campos de prosa."
+    },
+    {
+      "en": "spell attacks",
+      "pt": "ataques de magia",
+      "ocorrenciasSnapshot": 13,
+      "nota": "«+13 para acertar com ataques de magia». Fase 5c (PT-13, monstros CR > 5): 11 ocorrência(s) em 617 campos de prosa."
+    },
+    {
+      "en": "Hit Point maximum",
+      "pt": "máximo de pontos de vida",
+      "ocorrenciasSnapshot": 26,
+      "nota": "«o máximo de pontos de vida do alvo diminui em um valor igual ao dano sofrido». Fase 5c (PT-13, monstros CR > 5): 4 ocorrência(s) em 617 campos de prosa."
+    },
+    {
+      "en": "hover",
+      "pt": "pairando",
+      "ocorrenciasSnapshot": 14,
+      "nota": "«Deslocamento de Voo 20 pés [pairando]» (`Fly Speed 20 ft. [hover]`) — colchetes preservados. Fase 5c (PT-13, monstros CR > 5): 3 ocorrência(s) em 617 campos de prosa."
+    },
+    {
+      "en": "no action required",
+      "pt": "não exige ação",
+      "ocorrenciasSnapshot": 26,
+      "nota": "«o vampiro usa Shape-Shift para se tornar névoa (não exige ação)». Fase 5c (PT-13, monstros CR > 5): 3 ocorrência(s) em 617 campos de prosa."
+    },
+    {
+      "en": "Nine Hells",
+      "pt": "Nove Infernos",
+      "ocorrenciasSnapshot": 20,
+      "nota": "«Se o diabo morrer fora dos Nove Infernos…». Fase 5c (PT-13, monstros CR > 5): 14 ocorrência(s) em 617 campos de prosa."
+    },
+    {
+      "en": "Abyss",
+      "pt": "Abismo",
+      "ocorrenciasSnapshot": 14,
+      "nota": "«Se o hezrou morrer fora do Abismo…». Fase 5c (PT-13, monstros CR > 5): 12 ocorrência(s) em 617 campos de prosa."
+    },
+    {
+      "en": "Far Realm",
+      "pt": "Reino Distante",
+      "ocorrenciasSnapshot": 1,
+      "nota": "«…no Reino Distante ou em outro local escolhido pelo Mestre» (`in the Far Realm`). Fase 5c (PT-13, monstros CR > 5): 1 ocorrência(s) em 617 campos de prosa."
+    },
+    {
+      "en": "Mount Celestia",
+      "pt": "Monte Celestia",
+      "ocorrenciasSnapshot": 8,
+      "nota": "«…em qualquer lugar do Monte Celestia» (`somewhere on Mount Celestia`). Fase 5c (PT-13, monstros CR > 5): 6 ocorrência(s) em 617 campos de prosa."
+    },
+    {
+      "en": "demiplane",
+      "pt": "semiplano",
+      "ocorrenciasSnapshot": 18,
+      "nota": "«…um semiplano de sua criação» (`a demiplane`). Fase 5c (PT-13, monstros CR > 5): 2 ocorrência(s) em 617 campos de prosa."
+    },
+    {
+      "en": "lair",
+      "pt": "covil",
+      "ocorrenciasSnapshot": 3,
+      "nota": "«…dentro do covil do lich» (`within the lich’s lair`). Fase 5c (PT-13, monstros CR > 5): 2 ocorrência(s) em 617 campos de prosa."
+    },
+    {
+      "en": "spirit jar",
+      "pt": "frasco de espírito",
+      "ocorrenciasSnapshot": 1,
+      "nota": "«…se tiver um frasco de espírito» (`if it has a spirit jar`, `monsters/lich`). Fase 5c (PT-13, monstros CR > 5): 1 ocorrência(s) em 617 campos de prosa."
+    },
+    {
+      "en": "Somatic",
+      "pt": "Somático",
+      "ocorrenciasSnapshot": 5,
+      "nota": "«sem exigir componentes Somáticos ou Materiais» (`requiring no Somatic or Material components`). Fase 5c (PT-13, monstros CR > 5): 2 ocorrência(s) em 617 campos de prosa."
+    },
+    {
+      "en": "running water",
+      "pt": "água corrente",
+      "ocorrenciasSnapshot": 7,
+      "nota": "«…se terminar seu turno em água corrente» (`in running water`); `running water` também em «nem em água corrente». Fase 5c (PT-13, monstros CR > 5): 6 ocorrência(s) em 617 campos de prosa."
+    },
+    {
+      "en": "resting place",
+      "pt": "local de descanso",
+      "ocorrenciasSnapshot": 12,
+      "nota": "«…fora do seu local de descanso» (`outside its resting place`). Fase 5c (PT-13, monstros CR > 5): 12 ocorrência(s) em 617 campos de prosa."
+    },
+    {
+      "en": "wearer",
+      "pt": "portador",
+      "ocorrenciasSnapshot": 9,
+      "nota": "«…o portador deve conjurar a magia no guardião» (`the wearer must cast the spell on the guardian`). Fase 5c (PT-13, monstros CR > 5): 7 ocorrência(s) em 617 campos de prosa."
+    },
+    {
+      "en": "weaknesses",
+      "pt": "fraquezas",
+      "ocorrenciasSnapshot": 5,
+      "nota": "«Aqui estão as fraquezas do vampiro:» (`The vampire has these weaknesses:`), igual à fase 4 (`vampire-spawn`). Fase 5c (PT-13, monstros CR > 5): 3 ocorrência(s) em 617 campos de prosa."
     }
   ],
   "termosProibidosNoPt": [
@@ -684,9 +787,9 @@
     ],
     "caixa": "insensível",
     "limiteDePalavra": true,
-    "aplicaSe": "36 termos da fase 2 (recontados no FIX-PT-D, REV21-02) + 20 termos da fase 1b (PT-7) + 16 termos da fase 3 (PT-9) + 25 termos da fase 4 (PT-11, 2027-01-01), todos pelo método `prosa`; os 24 termos da fase 1 mantêm os números da proposta §5.1 (contagem bruta de então)",
+    "aplicaSe": "36 termos da fase 2 (recontados no FIX-PT-D, REV21-02) + 20 termos da fase 1b (PT-7) + 16 termos da fase 3 (PT-9) + 25 termos da fase 4 (PT-11, 2027-01-01) + 17 termos da fase 5c (PT-13, 2027-01-01), todos pelo método `prosa`; os 24 termos da fase 1 mantêm os números da proposta §5.1 (contagem bruta de então)",
     "recontadoEm": "2027-01-01",
-    "card": "FIX-PT-D (REV21-02); PT-9 (fase 3); PT-11 (fase 4); FIX-PT-F (notas da fase 4 recontadas em 773 campos de prosa)"
+    "card": "FIX-PT-D (REV21-02); PT-9 (fase 3); PT-11 (fase 4); FIX-PT-F (notas da fase 4 recontadas em 773 campos de prosa); PT-13 (fase 5c)"
   },
   "siglas": {
     "nota": "Siglas e abreviações usadas no texto PT-BR do overlay. CA, CD e PV vêm da ficha e das regras (regras.consistencia) e já aparecem em termos[].abreviacao; MOD, RES, XP, ND e BP foram registradas no FIX-PT-D (REV21-03) a partir do bloco de estatísticas de spells/find-steed (campos.higher_level). `MOD` coincide com o cabeçalho EN (MOD = modificador); `RES` substitui `SAVE`, `BP` substitui `PB` (Proficiency Bonus), `ND` substitui `CR` e `XP` é a mesma sigla nos dois idiomas.",

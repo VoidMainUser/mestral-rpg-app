@@ -3814,6 +3814,1048 @@
         "special_abilities[0].desc": "Se o dano reduzir o zumbi a 0 pontos de vida, ele faz um teste de resistência de Constituição (CD 5 mais o dano sofrido), a menos que o dano seja radiante ou venha de um Acerto Crítico. Em um sucesso, o zumbi cai para 1 ponto de vida em vez disso.",
         "actions[0].desc": "Jogada de ataque corpo a corpo: +3, alcance 5 pés. Acerto: 5 (1d8 + 1) de dano contundente."
       }
+    },
+    "monsters/aboleth": {
+      "campos": {
+        "special_abilities[0].desc": "O aboleth pode respirar ar e água.",
+        "special_abilities[1].desc": "Se for destruído, o aboleth ganha um novo corpo em 5d10 dias, revivendo com todos os seus pontos de vida no Reino Distante ou em outro local escolhido pelo Mestre.",
+        "special_abilities[2].desc": "Se o aboleth falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "special_abilities[3].desc": "Enquanto estiver submerso, o aboleth é cercado por muco. Teste de resistência de Constituição: CD 14, cada criatura em uma Emanação de 5 pés originada do aboleth no final do turno do aboleth. Falha: O alvo é amaldiçoado. Até que a maldição termine, a pele do alvo fica viscosa, o alvo pode respirar ar e água, e não pode recuperar pontos de vida a menos que esteja submerso. Enquanto a criatura amaldiçoada estiver fora de um corpo d'água, a criatura sofre 6 (1d12) de dano de ácido no final de cada 10 minutos, a menos que umidade seja aplicada à sua pele antes de esses minutos passarem.",
+        "special_abilities[4].desc": "Se uma criatura que o aboleth pode ver se comunicar telepaticamente com o aboleth, o aboleth fica sabendo dos maiores desejos da criatura.",
+        "actions[0].desc": "O aboleth realiza dois ataques de Tentacle e usa Consume Memories ou Dominate Mind, se disponível.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +9, alcance 15 pés. Acerto: 12 (2d6 + 5) de dano contundente. Se o alvo for uma criatura Grande ou menor, ele tem a condição Agarrado (CD 14 para escapar) por um de quatro tentáculos.",
+        "actions[2].desc": "Teste de resistência de Inteligência: CD 16, uma criatura a até 30 pés que esteja Enfeitiçada ou Agarrada pelo aboleth. Falha: 10 (3d6) de dano psíquico. Sucesso: Metade do dano. Falha ou sucesso: O aboleth obtém as memórias do alvo se o alvo for um Humanoide e for reduzido a 0 pontos de vida por esta ação.",
+        "actions[3].desc": "Teste de resistência de Sabedoria: CD 16, uma criatura que o aboleth pode ver a até 30 pés. Falha: O alvo tem a condição Enfeitiçado até que o aboleth morra ou esteja em um plano de existência diferente do alvo. Enquanto Enfeitiçado, o alvo age como um aliado do aboleth e está sob o controle dele enquanto estiver a até 60 pés dele. Além disso, o aboleth e o alvo podem se comunicar telepaticamente entre si a qualquer distância. O alvo repete o teste de resistência sempre que sofrer dano, bem como após cada 24 horas que passar a pelo menos 1 milha de distância do aboleth, encerrando o efeito em si mesmo em um sucesso.",
+        "legendary_actions[0].desc": "O aboleth realiza um ataque de Tentacle.",
+        "legendary_actions[1].desc": "Se o aboleth tiver pelo menos uma criatura Enfeitiçada ou Agarrada, ele usa Consume Memories e recupera 5 (1d10) pontos de vida."
+      }
+    },
+    "monsters/adult-black-dragon": {
+      "nomePt": "Dragão negro adulto",
+      "campos": {
+        "special_abilities[0].desc": "O dragão pode respirar ar e água.",
+        "special_abilities[1].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de Spellcasting para conjurar Flecha Ácida (versão de nível 3).",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +11, alcance 10 pés. Acerto: 13 (2d6 + 6) de dano cortante mais 4 (1d8) de dano de ácido.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 18, cada criatura em uma Linha de 60 pés de comprimento e 5 pés de largura. Falha: 54 (12d8) de dano de ácido. Sucesso: Metade do dano.",
+        "actions[3].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 17, +9 para acertar com ataques de magia):",
+        "legendary_actions[0].desc": "Teste de resistência de Destreza: CD 17, uma criatura que o dragão pode ver a até 120 pés. Falha: 22 (4d10) de dano de veneno, e o alvo tem desvantagem em testes de resistência para manter a Concentração até o final do próximo turno dele. Falha ou sucesso: O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "O dragão usa Spellcasting para conjurar Medo. O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[2].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend."
+      }
+    },
+    "monsters/adult-blue-dragon": {
+      "nomePt": "Dragão azul adulto",
+      "campos": {
+        "special_abilities[0].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de Spellcasting para conjurar Estilhaçar.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +12, alcance 10 pés. Acerto: 16 (2d8 + 7) de dano cortante mais 5 (1d10) de dano de relâmpago.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 19, cada criatura em uma Linha de 90 pés de comprimento e 5 pés de largura. Falha: 60 (11d10) de dano de relâmpago. Sucesso: Metade do dano.",
+        "actions[3].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 18):",
+        "legendary_actions[0].desc": "O dragão usa Spellcasting para conjurar Invisibilidade em si mesmo, e pode voar até metade do seu Deslocamento de Voo. O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "O dragão usa Spellcasting para conjurar Estilhaçar. O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[2].desc": "O dragão realiza um ataque de Rend."
+      }
+    },
+    "monsters/adult-brass-dragon": {
+      "nomePt": "Dragão de latão adulto",
+      "campos": {
+        "special_abilities[0].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de (A) Sleep Breath ou (B) Spellcasting para conjurar Raio Escaldante.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +11, alcance 10 pés. Acerto: 17 (2d10 + 6) de dano cortante mais 4 (1d8) de dano de fogo.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 18, cada criatura em uma Linha de 60 pés de comprimento e 5 pés de largura. Falha: 45 (10d8) de dano de fogo. Sucesso: Metade do dano.",
+        "actions[3].desc": "Teste de resistência de Constituição: CD 18, cada criatura em um Cone de 60 pés. Falha: O alvo tem a condição Incapacitado até o final do próximo turno dele, momento em que repete o teste de resistência. Segunda falha: O alvo tem a condição Inconsciente por 10 minutos. Este efeito termina para o alvo se ele sofrer dano ou se uma criatura a até 5 pés dele realizar uma ação para acordá-lo.",
+        "actions[4].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 16):",
+        "legendary_actions[0].desc": "O dragão usa Spellcasting para conjurar Raio Escaldante.",
+        "legendary_actions[1].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend.",
+        "legendary_actions[2].desc": "Teste de resistência de Destreza: CD 16, uma criatura que o dragão pode ver a até 120 pés. Falha: 27 (6d8) de dano de fogo, e o Deslocamento do alvo fica reduzido à metade até o final do próximo turno dele. Falha ou sucesso: O dragão não pode realizar esta ação novamente até o início do próximo turno dele."
+      }
+    },
+    "monsters/adult-bronze-dragon": {
+      "nomePt": "Dragão de bronze adulto",
+      "campos": {
+        "special_abilities[0].desc": "O dragão pode respirar ar e água.",
+        "special_abilities[1].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de (A) Repulsion Breath ou (B) Spellcasting para conjurar Raio Guia (versão de nível 2).",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +12, alcance 10 pés. Acerto: 16 (2d8 + 7) de dano cortante mais 5 (1d10) de dano de relâmpago.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 19, cada criatura em uma Linha de 90 pés de comprimento e 5 pés de largura. Falha: 55 (10d10) de dano de relâmpago. Sucesso: Metade do dano.",
+        "actions[3].desc": "Teste de resistência de Força: CD 19, cada criatura em um Cone de 30 pés. Falha: O alvo é empurrado até 60 pés em linha reta para longe do dragão e tem a condição Caído.",
+        "actions[4].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 17, +10 para acertar com ataques de magia):",
+        "legendary_actions[0].desc": "O dragão usa Spellcasting para conjurar Raio Guia (versão de nível 2).",
+        "legendary_actions[1].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend.",
+        "legendary_actions[2].desc": "Teste de resistência de Constituição: CD 17, cada criatura em uma Esfera de 20 pés de raio centrada em um ponto que o dragão pode ver a até 90 pés. Falha: 10 (3d6) de dano trovejante, e o alvo tem a condição Surdo até o final do próximo turno dele."
+      }
+    },
+    "monsters/adult-copper-dragon": {
+      "nomePt": "Dragão de cobre adulto",
+      "campos": {
+        "special_abilities[0].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de (A) Slowing Breath ou (B) Spellcasting para conjurar Espinho Mental (versão de nível 4).",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +11, alcance 10 pés. Acerto: 17 (2d10 + 6) de dano cortante mais 4 (1d8) de dano de ácido.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 18, cada criatura em uma Linha de 60 pés de comprimento e 5 pés de largura. Falha: 54 (12d8) de dano de ácido. Sucesso: Metade do dano.",
+        "actions[3].desc": "Teste de resistência de Constituição: CD 18, cada criatura em um Cone de 60 pés. Falha: O alvo não pode realizar Reações; o Deslocamento dele fica reduzido à metade; e ele pode realizar uma ação ou uma ação bônus no turno dele, não ambas. Este efeito dura até o final do próximo turno dele.",
+        "actions[4].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 17):",
+        "legendary_actions[0].desc": "Teste de resistência de Carisma: CD 17, uma criatura que o dragão pode ver a até 90 pés. Falha: 24 (7d6) de dano psíquico. Até o final do próximo turno dele, o alvo rola 1d6 sempre que faz um teste de habilidade ou uma jogada de ataque e subtrai o número rolado do Teste de d20. Falha ou sucesso: O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "O dragão usa Spellcasting para conjurar Espinho Mental (versão de nível 4). O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[2].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend."
+      }
+    },
+    "monsters/adult-gold-dragon": {
+      "nomePt": "Dragão de ouro adulto",
+      "campos": {
+        "special_abilities[0].desc": "O dragão pode respirar ar e água.",
+        "special_abilities[1].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de (A) Spellcasting para conjurar Raio Guia (versão de nível 2) ou (B) Weakening Breath.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +14, alcance 10 pés. Acerto: 17 (2d8 + 8) de dano cortante mais 4 (1d8) de dano de fogo.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 21, cada criatura em um Cone de 60 pés. Falha: 66 (12d10) de dano de fogo. Sucesso: Metade do dano.",
+        "actions[3].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 21, +13 para acertar com ataques de magia):",
+        "actions[4].desc": "Teste de resistência de Força: CD 21, cada criatura que não esteja atualmente afetada por este sopro em um Cone de 60 pés. Falha: O alvo tem desvantagem em Testes de d20 baseados em Força e subtrai 3 (1d6) de suas jogadas de dano. Ele repete o teste de resistência no final de cada um dos seus turnos, encerrando o efeito em si mesmo em um sucesso. Após 1 minuto, ele tem sucesso automaticamente.",
+        "legendary_actions[0].desc": "Teste de resistência de Carisma: CD 21, uma criatura que o dragão pode ver a até 120 pés. Falha: 10 (3d6) de dano de força, e o alvo tem a condição Incapacitado e é transportado para um semiplano inofensivo até o início do próximo turno do dragão, momento em que reaparece em um espaço desocupado à escolha do dragão a até 120 pés dele. Falha ou sucesso: O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "O dragão usa Spellcasting para conjurar Raio Guia (versão de nível 2).",
+        "legendary_actions[2].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend."
+      }
+    },
+    "monsters/adult-green-dragon": {
+      "nomePt": "Dragão verde adulto",
+      "campos": {
+        "special_abilities[0].desc": "O dragão pode respirar ar e água.",
+        "special_abilities[1].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de Spellcasting para conjurar Espinho Mental (versão de nível 3).",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +11, alcance 10 pés. Acerto: 15 (2d8 + 6) de dano cortante mais 7 (2d6) de dano de veneno.",
+        "actions[2].desc": "Teste de resistência de Constituição: CD 18, cada criatura em um Cone de 60 pés. Falha: 56 (16d6) de dano de veneno. Sucesso: Metade do dano.",
+        "actions[3].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 17):",
+        "legendary_actions[0].desc": "O dragão usa Spellcasting para conjurar Espinho Mental (versão de nível 3).",
+        "legendary_actions[1].desc": "Teste de resistência de Constituição: CD 17, cada criatura em uma Esfera de 20 pés de raio centrada em um ponto que o dragão pode ver a até 90 pés. Falha: 7 (2d6) de dano de veneno, e o alvo sofre uma penalidade de −2 na CA até o final do próximo turno dele. Falha ou sucesso: O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[2].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend."
+      }
+    },
+    "monsters/adult-red-dragon": {
+      "nomePt": "Dragão vermelho adulto",
+      "campos": {
+        "special_abilities[0].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de Spellcasting para conjurar Raio Escaldante.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +14, alcance 10 pés. Acerto: 13 (1d10 + 8) de dano cortante mais 5 (2d4) de dano de fogo.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 21, cada criatura em um Cone de 60 pés. Falha: 59 (17d6) de dano de fogo. Sucesso: Metade do dano.",
+        "actions[3].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 20, +12 para acertar com ataques de magia):",
+        "legendary_actions[0].desc": "O dragão usa Spellcasting para conjurar Comando (versão de nível 2). O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "O dragão usa Spellcasting para conjurar Raio Escaldante. O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[2].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend."
+      }
+    },
+    "monsters/adult-silver-dragon": {
+      "nomePt": "Dragão de prata adulto",
+      "campos": {
+        "special_abilities[0].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de (A) Paralyzing Breath ou (B) Spellcasting para conjurar Faca de Gelo.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +13, alcance 10 pés. Acerto: 17 (2d8 + 8) de dano cortante mais 4 (1d8) de dano de frio.",
+        "actions[2].desc": "Teste de resistência de Constituição: CD 20, cada criatura em um Cone de 60 pés. Falha: 54 (12d8) de dano de frio. Sucesso: Metade do dano.",
+        "actions[3].desc": "Teste de resistência de Constituição: CD 20, cada criatura em um Cone de 60 pés. Primeira falha: O alvo tem a condição Incapacitado até o final do próximo turno dele, quando repete o teste de resistência. Segunda falha: O alvo tem a condição Paralisado e repete o teste de resistência no final de cada um dos seus turnos, encerrando o efeito em si mesmo em um sucesso. Após 1 minuto, ele tem sucesso automaticamente.",
+        "actions[4].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 19, +11 para acertar com ataques de magia):",
+        "legendary_actions[0].desc": "O dragão usa Spellcasting para conjurar Hold Monster. O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "Teste de resistência de Destreza: CD 19, cada criatura em uma Linha de 60 pés de comprimento e 10 pés de largura. Falha: 14 (4d6) de dano de frio, e o alvo é empurrado até 30 pés em linha reta para longe do dragão. Sucesso: Apenas metade do dano. Falha ou sucesso: O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[2].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend."
+      }
+    },
+    "monsters/adult-white-dragon": {
+      "nomePt": "Dragão branco adulto",
+      "campos": {
+        "special_abilities[0].desc": "O dragão pode se mover sobre e escalar superfícies geladas sem precisar fazer um teste de habilidade. Além disso, Terreno Difícil composto de gelo ou neve não lhe custa movimento extra.",
+        "special_abilities[1].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +11, alcance 10 pés. Acerto: 13 (2d6 + 6) de dano cortante mais 4 (1d8) de dano de frio.",
+        "actions[2].desc": "Teste de resistência de Constituição: CD 19, cada criatura em um Cone de 60 pés. Falha: 54 (12d8) de dano de frio. Sucesso: Metade do dano.",
+        "legendary_actions[0].desc": "Teste de resistência de Constituição: CD 14, cada criatura em uma Esfera de 30 pés de raio centrada em um ponto que o dragão pode ver a até 120 pés. Falha: 7 (2d6) de dano de frio, e o Deslocamento do alvo é 0 até o final do próximo turno do alvo. Falha ou sucesso: O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "O dragão conjura Medo, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 14). O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[2].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend."
+      }
+    },
+    "monsters/ancient-black-dragon": {
+      "nomePt": "Dragão negro ancião",
+      "campos": {
+        "special_abilities[0].desc": "O dragão pode respirar ar e água.",
+        "special_abilities[1].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de Spellcasting para conjurar Flecha Ácida (versão de nível 4).",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +15, alcance 15 pés. Acerto: 17 (2d8 + 8) de dano cortante mais 9 (2d8) de dano de ácido.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 22, cada criatura em uma Linha de 90 pés de comprimento e 10 pés de largura. Falha: 67 (15d8) de dano de ácido. Sucesso: Metade do dano.",
+        "actions[3].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 21, +13 para acertar com ataques de magia):",
+        "legendary_actions[0].desc": "Teste de resistência de Destreza: CD 21, uma criatura que o dragão pode ver a até 120 pés. Falha: 33 (6d10) de dano de veneno, e o alvo tem desvantagem em testes de resistência para manter a Concentração até o final do próximo turno dele. Falha ou sucesso: O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "O dragão usa Spellcasting para conjurar Medo. O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[2].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend."
+      }
+    },
+    "monsters/ancient-blue-dragon": {
+      "nomePt": "Dragão azul ancião",
+      "campos": {
+        "special_abilities[0].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de Spellcasting para conjurar Estilhaçar (versão de nível 3).",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +16, alcance 15 pés. Acerto: 18 (2d8 + 9) de dano cortante mais 11 (2d10) de dano de relâmpago.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 23, cada criatura em uma Linha de 120 pés de comprimento e 10 pés de largura. Falha: 88 (16d10) de dano de relâmpago. Sucesso: Metade do dano.",
+        "actions[3].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 22):",
+        "legendary_actions[0].desc": "O dragão usa Spellcasting para conjurar Invisibilidade em si mesmo, e pode voar até metade do seu Deslocamento de Voo. O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "O dragão usa Spellcasting para conjurar Estilhaçar (versão de nível 3). O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[2].desc": "O dragão realiza um ataque de Rend."
+      }
+    },
+    "monsters/ancient-brass-dragon": {
+      "nomePt": "Dragão de latão ancião",
+      "campos": {
+        "special_abilities[0].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de (A) Sleep Breath ou (B) Spellcasting para conjurar Raio Escaldante (versão de nível 3).",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +14, alcance 15 pés. Acerto: 19 (2d10 + 8) de dano cortante mais 7 (2d6) de dano de fogo.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 21, cada criatura em uma Linha de 90 pés de comprimento e 5 pés de largura. Falha: 58 (13d8) de dano de fogo. Sucesso: Metade do dano.",
+        "actions[3].desc": "Teste de resistência de Constituição: CD 21, cada criatura em um Cone de 90 pés. Falha: O alvo tem a condição Incapacitado até o final do próximo turno dele, momento em que repete o teste de resistência. Segunda falha: O alvo tem a condição Inconsciente por 10 minutos. Este efeito termina para o alvo se ele sofrer dano ou se uma criatura a até 5 pés dele realizar uma ação para acordá-lo.",
+        "actions[4].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 20):",
+        "legendary_actions[0].desc": "O dragão usa Spellcasting para conjurar Raio Escaldante (versão de nível 3).",
+        "legendary_actions[1].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend.",
+        "legendary_actions[2].desc": "Teste de resistência de Destreza: CD 20, uma criatura que o dragão pode ver a até 120 pés. Falha: 36 (8d8) de dano de fogo, e o Deslocamento do alvo fica reduzido à metade até o final do próximo turno dele. Falha ou sucesso: O dragão não pode realizar esta ação novamente até o início do próximo turno dele."
+      }
+    },
+    "monsters/ancient-bronze-dragon": {
+      "nomePt": "Dragão de bronze ancião",
+      "campos": {
+        "special_abilities[0].desc": "O dragão pode respirar ar e água.",
+        "special_abilities[1].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de (A) Repulsion Breath ou (B) Spellcasting para conjurar Raio Guia (versão de nível 2).",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +16, alcance 15 pés. Acerto: 18 (2d8 + 9) de dano cortante mais 9 (2d8) de dano de relâmpago.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 23, cada criatura em uma Linha de 120 pés de comprimento e 10 pés de largura. Falha: 82 (15d10) de dano de relâmpago. Sucesso: Metade do dano.",
+        "actions[3].desc": "Teste de resistência de Força: CD 23, cada criatura em um Cone de 30 pés. Falha: O alvo é empurrado até 60 pés em linha reta para longe do dragão e tem a condição Caído.",
+        "actions[4].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 22, +14 para acertar com ataques de magia):",
+        "legendary_actions[0].desc": "O dragão usa Spellcasting para conjurar Raio Guia (versão de nível 2).",
+        "legendary_actions[1].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend.",
+        "legendary_actions[2].desc": "Teste de resistência de Constituição: CD 22, cada criatura em uma Esfera de 20 pés de raio centrada em um ponto que o dragão pode ver a até 120 pés. Falha: 13 (3d8) de dano trovejante, e o alvo tem a condição Surdo até o final do próximo turno dele."
+      }
+    },
+    "monsters/ancient-copper-dragon": {
+      "nomePt": "Dragão de cobre ancião",
+      "campos": {
+        "special_abilities[0].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de (A) Slowing Breath ou (B) Spellcasting para conjurar Espinho Mental (versão de nível 5).",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +15, alcance 15 pés. Acerto: 19 (2d10 + 8) de dano cortante mais 9 (2d8) de dano de ácido.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 22, cada criatura em uma Linha de 90 pés de comprimento e 10 pés de largura. Falha: 63 (14d8) de dano de ácido. Sucesso: Metade do dano.",
+        "actions[3].desc": "Teste de resistência de Constituição: CD 22, cada criatura em um Cone de 90 pés. Falha: O alvo não pode realizar Reações; o Deslocamento dele fica reduzido à metade; e ele pode realizar uma ação ou uma ação bônus no turno dele, não ambas. Este efeito dura até o final do próximo turno dele.",
+        "actions[4].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 21):",
+        "legendary_actions[0].desc": "Teste de resistência de Carisma: CD 21, uma criatura que o dragão pode ver a até 120 pés. Falha: 31 (9d6) de dano psíquico. Até o final do próximo turno dele, o alvo rola 1d8 sempre que faz um teste de habilidade ou uma jogada de ataque e subtrai o número rolado do Teste de d20. Falha ou sucesso: O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "O dragão usa Spellcasting para conjurar Espinho Mental (versão de nível 4). O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[2].desc": "O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[3].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend."
+      }
+    },
+    "monsters/ancient-gold-dragon": {
+      "nomePt": "Dragão de ouro ancião",
+      "campos": {
+        "special_abilities[0].desc": "O dragão pode respirar ar e água.",
+        "special_abilities[1].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de (A) Spellcasting para conjurar Raio Guia (versão de nível 4) ou (B) Weakening Breath.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +17 para acertar, alcance 15 pés. Acerto: 19 (2d8 + 10) de dano cortante mais 9 (2d8) de dano de fogo.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 24, cada criatura em um Cone de 90 pés. Falha: 71 (13d10) de dano de fogo. Sucesso: Metade do dano.",
+        "actions[3].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 24, +16 para acertar com ataques de magia):",
+        "actions[4].desc": "Teste de resistência de Força: CD 24, cada criatura que não esteja atualmente afetada por este sopro em um Cone de 90 pés. Falha: O alvo tem desvantagem em Testes de d20 baseados em Força e subtrai 5 (1d10) de suas jogadas de dano. Ele repete o teste de resistência no final de cada um dos seus turnos, encerrando o efeito em si mesmo em um sucesso. Após 1 minuto, ele tem sucesso automaticamente.",
+        "legendary_actions[0].desc": "Teste de resistência de Carisma: CD 24, uma criatura que o dragão pode ver a até 120 pés. Falha: 24 (7d6) de dano de força, e o alvo tem a condição Incapacitado e é transportado para um semiplano inofensivo até o início do próximo turno do dragão, momento em que ele reaparece em um espaço desocupado à escolha do dragão a até 120 pés do dragão. Falha ou sucesso: O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "O dragão usa Spellcasting para conjurar Raio Guia (versão de nível 4).",
+        "legendary_actions[2].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend."
+      }
+    },
+    "monsters/ancient-green-dragon": {
+      "nomePt": "Dragão verde ancião",
+      "campos": {
+        "special_abilities[0].desc": "O dragão pode respirar ar e água.",
+        "special_abilities[1].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de Spellcasting para conjurar Espinho Mental (versão de nível 5).",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +15, alcance 15 pés. Acerto: 17 (2d8 + 8) de dano cortante mais 10 (3d6) de dano de veneno.",
+        "actions[2].desc": "Teste de resistência de Constituição: CD 22, cada criatura em um Cone de 90 pés. Falha: 77 (22d6) de dano de veneno. Sucesso: Metade do dano.",
+        "actions[3].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 21):",
+        "legendary_actions[0].desc": "O dragão usa Spellcasting para conjurar Espinho Mental (versão de nível 5).",
+        "legendary_actions[1].desc": "Teste de resistência de Constituição: CD 21, cada criatura em uma Esfera de 30 pés de raio centrada em um ponto que o dragão pode ver a até 90 pés. Falha: 17 (5d6) de dano de veneno, e o alvo sofre uma penalidade de −2 na CA até o final do próximo turno dele. Falha ou sucesso: O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[2].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend."
+      }
+    },
+    "monsters/ancient-red-dragon": {
+      "nomePt": "Dragão vermelho ancião",
+      "campos": {
+        "special_abilities[0].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de Spellcasting para conjurar Raio Escaldante (versão de nível 3).",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +17, alcance 15 pés. Acerto: 19 (2d8 + 10) de dano cortante mais 10 (3d6) de dano de fogo.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 24, cada criatura em um Cone de 90 pés. Falha: 91 (26d6) de dano de fogo. Sucesso: Metade do dano.",
+        "actions[3].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 23, +15 para acertar com ataques de magia):",
+        "legendary_actions[0].desc": "O dragão usa Spellcasting para conjurar Comando (versão de nível 2). O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "O dragão usa Spellcasting para conjurar Raio Escaldante (versão de nível 3). O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[2].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend."
+      }
+    },
+    "monsters/ancient-silver-dragon": {
+      "nomePt": "Dragão de prata ancião",
+      "campos": {
+        "special_abilities[0].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de (A) Paralyzing Breath ou (B) Spellcasting para conjurar Faca de Gelo (versão de nível 2).",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +17, alcance 15 pés. Acerto: 19 (2d8 + 10) de dano cortante mais 9 (2d8) de dano de frio.",
+        "actions[2].desc": "Teste de resistência de Constituição: CD 24, cada criatura em um Cone de 90 pés. Falha: 67 (15d8) de dano de frio. Sucesso: Metade do dano.",
+        "actions[3].desc": "Teste de resistência de Constituição: CD 24, cada criatura em um Cone de 90 pés. Primeira falha: O alvo tem a condição Incapacitado até o final do próximo turno dele, quando repete o teste de resistência. Segunda falha: O alvo tem a condição Paralisado e repete o teste de resistência no final de cada um dos seus turnos, encerrando o efeito em si mesmo em um sucesso. Após 1 minuto, ele tem sucesso automaticamente.",
+        "actions[4].desc": "O dragão conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 23, +15 para acertar com ataques de magia):",
+        "legendary_actions[0].desc": "O dragão usa Spellcasting para conjurar Hold Monster. O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "Teste de resistência de Destreza: CD 23, cada criatura em uma Linha de 60 pés de comprimento e 10 pés de largura. Falha: 14 (4d6) de dano de frio, e o alvo é empurrado até 30 pés em linha reta para longe do dragão. Sucesso: Apenas metade do dano. Falha ou sucesso: O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[2].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend."
+      }
+    },
+    "monsters/ancient-white-dragon": {
+      "nomePt": "Dragão branco ancião",
+      "campos": {
+        "special_abilities[0].desc": "O dragão pode se mover sobre e escalar superfícies geladas sem precisar fazer um teste de habilidade. Além disso, Terreno Difícil composto de gelo ou neve não lhe custa movimento extra.",
+        "special_abilities[1].desc": "Se o dragão falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +14, alcance 15 pés. Acerto: 17 (2d8 + 8) de dano cortante mais 7 (2d6) de dano de frio.",
+        "actions[2].desc": "Teste de resistência de Constituição: CD 22, cada criatura em um Cone de 90 pés. Falha: 63 (14d8) de dano de frio. Sucesso: Metade do dano.",
+        "legendary_actions[0].desc": "Teste de resistência de Constituição: CD 20, cada criatura em uma Esfera de 30 pés de raio centrada em um ponto que o dragão pode ver a até 120 pés. Falha: 14 (4d6) de dano de frio, e o Deslocamento do alvo é 0 até o final do próximo turno do alvo. Falha ou sucesso: O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "O dragão conjura Medo, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 18). O dragão não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[2].desc": "O dragão se move até metade do seu Deslocamento e realiza um ataque de Rend."
+      }
+    },
+    "monsters/archmage": {
+      "nomePt": "Arquimago",
+      "campos": {
+        "special_abilities[0].desc": "O arquimago tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "actions[0].desc": "O arquimago realiza quatro ataques de Arcane Burst.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo ou à distância: +9, alcance 5 pés ou alcance 150 pés. Acerto: 27 (4d10 + 5) de dano de força.",
+        "actions[2].desc": "O arquimago conjura uma das seguintes magias, usando Inteligência como atributo de conjuração (CD de resistência de magia 17):",
+        "reactions[0].desc": "O arquimago conjura Contramágica ou Shield em resposta ao gatilho da magia, usando o mesmo atributo de conjuração que Spellcasting.",
+        "bonus_actions[0].desc": "O mago conjura Passo Enevoado, usando o mesmo atributo de conjuração que Spellcasting."
+      }
+    },
+    "monsters/assassin": {
+      "nomePt": "Assassino",
+      "campos": {
+        "special_abilities[0].desc": "Se o assassino estiver sujeito a um efeito que permita a ele fazer um teste de resistência de Destreza para sofrer apenas metade do dano, o assassino em vez disso não sofre dano se tiver sucesso no teste de resistência e sofre apenas metade do dano se falhar. Ele não pode usar este traço se tiver a condição Incapacitado.",
+        "actions[0].desc": "O assassino realiza três ataques, usando Espada curta ou Besta leve em qualquer combinação.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 5 pés. Acerto: 7 (1d6 + 4) de dano perfurante mais 17 (5d6) de dano de veneno, e o alvo tem a condição Envenenado até o início do próximo turno do assassino.",
+        "actions[2].desc": "Jogada de ataque à distância: +7, alcance 80/320 pés. Acerto: 8 (1d8 + 4) de dano perfurante mais 21 (6d6) de dano de veneno.",
+        "bonus_actions[0].desc": "O assassino realiza a ação de Disparada, a ação de Desengajar ou a ação de Esconder-se."
+      }
+    },
+    "monsters/balor": {
+      "campos": {
+        "special_abilities[0].desc": "O balor explode quando morre. Teste de resistência de Destreza: CD 20, cada criatura em uma Emanação de 30 pés originada do balor. Falha: 31 (9d6) de dano de fogo mais 31 (9d6) de dano de força. Sucesso: Metade do dano. Falha ou sucesso: Se o balor morrer fora do Abismo, ele ganha um novo corpo instantaneamente, revivendo com todos os seus pontos de vida em algum lugar do Abismo.",
+        "special_abilities[1].desc": "No final de cada um dos turnos do balor, cada criatura em uma Emanação de 5 pés originada do balor sofre 13 (3d8) de dano de fogo.",
+        "special_abilities[2].desc": "Se o balor falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "special_abilities[3].desc": "O balor tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "actions[0].desc": "O balor realiza um ataque de Flame Whip e um ataque de Lightning Blade.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +14, alcance 30 pés. Acerto: 18 (3d6 + 8) de dano de força mais 17 (5d6) de dano de fogo. Se o alvo for uma criatura Enorme ou menor, o balor puxa o alvo até 25 pés em linha reta em direção a si, e o alvo tem a condição Caído.",
+        "actions[2].desc": "Jogada de ataque corpo a corpo: +14, alcance 10 pés. Acerto: 21 (3d8 + 8) de dano de força mais 22 (4d10) de dano de relâmpago, e o alvo não pode realizar reações até o início do próximo turno do balor.",
+        "bonus_actions[0].desc": "O balor teleporta a si mesmo ou um demônio voluntário a até 10 pés dele por até 60 pés, até um espaço desocupado que o balor pode ver."
+      }
+    },
+    "monsters/behir": {
+      "campos": {
+        "actions[0].desc": "O behir realiza um ataque de Bite e usa Constrict.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +10, alcance 10 pés. Acerto: 19 (2d12 + 6) de dano perfurante mais 11 (2d10) de dano de relâmpago.",
+        "actions[2].desc": "Teste de resistência de Força: CD 18, uma criatura Grande ou menor que o behir pode ver a até 5 pés. Falha: 28 (5d8 + 6) de dano contundente. O alvo tem a condição Agarrado (CD 16 para escapar), e tem a condição Impedido até que o agarrão termine.",
+        "actions[3].desc": "Teste de resistência de Destreza: CD 16, cada criatura em uma Linha de 90 pés de comprimento e 5 pés de largura. Falha: 66 (12d10) de dano de relâmpago. Sucesso: Metade do dano.",
+        "bonus_actions[0].desc": "Teste de resistência de Destreza: CD 18, uma criatura Grande ou menor Agarrada pelo behir (o behir pode ter apenas uma criatura engolida por vez). Falha: O behir engole o alvo, que não está mais Agarrado. Enquanto estiver engolida, a criatura tem as condições Cego e Impedido, tem Cobertura Total contra ataques e outros efeitos fora do behir, e sofre 21 (6d6) de dano de ácido no início de cada um dos turnos do behir. Se o behir sofrer 30 de dano ou mais em um único turno da criatura engolida, o behir deve ter sucesso em um teste de resistência de Constituição de CD 14 no final desse turno ou regurgitar a criatura, que cai em um espaço a até 10 pés do behir e tem a condição Caído. Se o behir morrer, uma criatura engolida não fica mais Impedida e pode escapar do cadáver usando 15 pés de movimento, saindo com a condição Caído."
+      }
+    },
+    "monsters/bone-devil": {
+      "nomePt": "Diabo de ossos",
+      "campos": {
+        "special_abilities[0].desc": "Se o diabo morrer fora dos Nove Infernos, seu corpo desaparece em fumaça sulfurosa, e ele ganha um novo corpo instantaneamente, revivendo com todos os seus pontos de vida em algum lugar dos Nove Infernos.",
+        "special_abilities[1].desc": "O diabo tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "actions[0].desc": "O diabo realiza dois ataques de Claw e um ataque de Infernal Sting.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +8, alcance 10 pés. Acerto: 13 (2d8 + 4) de dano cortante.",
+        "actions[2].desc": "Jogada de ataque corpo a corpo: +8, alcance 10 pés. Acerto: 15 (2d10 + 4) de dano perfurante mais 18 (4d8) de dano de veneno, e o alvo tem a condição Envenenado até o início do próximo turno do diabo. Enquanto Envenenado, o alvo não pode recuperar pontos de vida."
+      }
+    },
+    "monsters/chain-devil": {
+      "nomePt": "Diabo das correntes",
+      "campos": {
+        "special_abilities[0].desc": "Se o diabo morrer fora dos Nove Infernos, seu corpo desaparece em fumaça sulfurosa, e ele ganha um novo corpo instantaneamente, revivendo com todos os seus pontos de vida em algum lugar dos Nove Infernos.",
+        "special_abilities[1].desc": "O diabo tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "actions[0].desc": "O diabo realiza dois ataques de Chain e usa Conjure Infernal Chain.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 10 pés. Acerto: 11 (2d6 + 4) de dano cortante. Se o alvo for uma criatura Grande ou menor, ele tem a condição Agarrado (CD 14 para escapar) por uma de duas correntes, e tem a condição Impedido até que o agarrão termine.",
+        "actions[2].desc": "O diabo conjura uma corrente de fogo para amarrar uma criatura. Teste de resistência de Destreza: CD 15, uma criatura que o diabo pode ver a até 60 pés. Falha: 9 (2d4 + 4) de dano de fogo, e o alvo tem a condição Impedido até o final do próximo turno do diabo, momento em que a corrente desaparece. Se o alvo for Grande ou menor, o diabo move o alvo até 30 pés em linha reta em direção a si mesmo. Sucesso: A corrente desaparece.",
+        "reactions[0].desc": "Gatilho: Uma criatura que o diabo pode ver inicia o turno dela a até 30 pés do diabo e pode ver o diabo. Resposta — Teste de resistência de Sabedoria: CD 15, a criatura que acionou o gatilho. Falha: O alvo tem a condição Amedrontado até o final do turno dele. Sucesso: O alvo é imune ao Unnerving Gaze deste diabo por 24 horas."
+      }
+    },
+    "monsters/chimera": {
+      "nomePt": "Quimera",
+      "campos": {
+        "actions[0].desc": "A quimera realiza um ataque de Ram, um ataque de Bite e um ataque de Claw. Ela pode substituir o ataque de Claw por um uso de Fire Breath, se disponível.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 5 pés. Acerto: 11 (2d6 + 4) de dano perfurante, ou 18 (4d6 + 4) de dano perfurante se a quimera tiver tido vantagem na jogada de ataque.",
+        "actions[2].desc": "Jogada de ataque corpo a corpo: +7, alcance 5 pés. Acerto: 7 (1d6 + 4) de dano cortante.",
+        "actions[3].desc": "Jogada de ataque corpo a corpo: +7, alcance 5 pés. Acerto: 10 (1d12 + 4) de dano contundente. Se o alvo for uma criatura Média ou menor, ele tem a condição Caído.",
+        "actions[4].desc": "Teste de resistência de Destreza: CD 15, cada criatura em um Cone de 15 pés. Falha: 31 (7d8) de dano de fogo. Sucesso: Metade do dano."
+      }
+    },
+    "monsters/clay-golem": {
+      "nomePt": "Golem de argila",
+      "campos": {
+        "special_abilities[0].desc": "Sempre que o golem for submetido a dano de ácido, ele não sofre dano e, em vez disso, recupera uma quantidade de pontos de vida igual ao dano de ácido causado.",
+        "special_abilities[1].desc": "Sempre que o golem começa seu turno Sangrando, role 1d6. Em um 6, o golem fica furioso. Em cada um dos seus turnos enquanto estiver furioso, o golem ataca a criatura mais próxima que ele pode ver. Se nenhuma criatura estiver próxima o bastante para se mover até ela e atacar, o golem ataca um objeto. Uma vez que o golem fica furioso, ele continua furioso até ser destruído ou até não estar mais Sangrando.",
+        "special_abilities[2].desc": "O golem não pode se transformar.",
+        "special_abilities[3].desc": "O golem tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "actions[0].desc": "O golem realiza dois ataques de Slam, ou realiza três ataques de Slam se tiver usado Hasten neste turno.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +9, alcance 5 pés. Acerto: 10 (1d10 + 5) de dano contundente mais 6 (1d12) de dano de ácido, e o máximo de pontos de vida do alvo diminui em um valor igual ao dano de ácido sofrido.",
+        "bonus_actions[0].desc": "O golem realiza as ações de Disparada e Desengajar."
+      }
+    },
+    "monsters/cloaker": {
+      "campos": {
+        "special_abilities[0].desc": "Enquanto estiver em luz plena, o cloaker tem desvantagem em jogadas de ataque.",
+        "actions[0].desc": "O cloaker realiza um ataque de Attach e dois ataques de Tail.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +6, alcance 5 pés. Acerto: 13 (3d6 + 3) de dano perfurante. Se o alvo for uma criatura Grande ou menor, o cloaker se gruda a ele. Enquanto o cloaker estiver grudado, o alvo tem a condição Cego, e o cloaker não pode realizar ataques de Attach contra outros alvos. Além disso, o cloaker reduz pela metade o dano que sofre (arredondando para baixo), e o alvo sofre a mesma quantidade de dano. O cloaker pode se desgrudar gastando 5 pés de movimento. O alvo ou uma criatura a até 5 pés dele pode realizar uma ação para tentar desgrudar o cloaker, fazendo isso ao ter sucesso em um teste de Força (Atletismo) de CD 14.",
+        "actions[2].desc": "Jogada de ataque corpo a corpo: +6, alcance 10 pés. Acerto: 8 (1d10 + 3) de dano cortante.",
+        "bonus_actions[0].desc": "Teste de resistência de Sabedoria: CD 13, cada criatura em uma Emanação de 60 pés originada do cloaker. Falha: O alvo tem a condição Amedrontado até o final do próximo turno do cloaker. Sucesso: O alvo é imune ao Moan deste cloaker pelas próximas 24 horas.",
+        "bonus_actions[1].desc": "O cloaker conjura a magia Imagem Espelhada, sem exigir componentes de magia e usando Sabedoria como atributo de conjuração. A magia termina mais cedo se o cloaker iniciar ou terminar o turno dele em luz plena."
+      }
+    },
+    "monsters/cloud-giant": {
+      "nomePt": "Gigante das nuvens",
+      "campos": {
+        "actions[0].desc": "O gigante realiza dois ataques, usando Thunderous Mace ou Thundercloud em qualquer combinação. Ele pode substituir um ataque por um uso de Spellcasting para conjurar Névoa Obscurecente.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +12, alcance 10 pés. Acerto: 21 (3d8 + 8) de dano contundente mais 7 (2d6) de dano trovejante.",
+        "actions[2].desc": "Jogada de ataque à distância: +12, alcance 240 pés. Acerto: 18 (3d6 + 8) de dano trovejante, e o alvo tem a condição Incapacitado até o final do próximo turno dele.",
+        "actions[3].desc": "O gigante conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 15):",
+        "bonus_actions[0].desc": "O gigante conjura a magia Passo Enevoado, usando o mesmo atributo de conjuração que Spellcasting."
+      }
+    },
+    "monsters/deva": {
+      "campos": {
+        "special_abilities[0].desc": "Se o deva morrer fora do Monte Celestia, seu corpo desaparece, e ele ganha um novo corpo instantaneamente, revivendo com todos os seus pontos de vida em algum lugar do Monte Celestia.",
+        "special_abilities[1].desc": "O deva tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "actions[0].desc": "O deva realiza dois ataques de Holy Mace.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +8, alcance 5 pés. Acerto: 7 (1d6 + 4) de dano contundente mais 18 (4d8) de dano radiante.",
+        "actions[2].desc": "O deva conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 17):",
+        "bonus_actions[0].desc": "O deva conjura Cure Wounds, Restauração Menor ou Remover Maldição, usando o mesmo atributo de conjuração que Spellcasting."
+      }
+    },
+    "monsters/djinni": {
+      "campos": {
+        "special_abilities[0].desc": "Se o djinni morrer fora do Plano Elemental do Ar, seu corpo se dissolve em névoa, e ele ganha um novo corpo em 1d4 dias, revivendo com todos os seus pontos de vida em algum lugar do Plano do Ar.",
+        "special_abilities[1].desc": "O djinni tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "special_abilities[2].desc": "O djinni tem 30 por cento de chance de conhecer a magia Wish. Se o djinni a conhecer, ele só pode conjurá-la em nome de uma criatura que não seja um gênio e que comunique um desejo de uma forma que o djinni consiga entender. Se o djinni conjurar a magia para a criatura, ele não sofre nenhum dos efeitos de estresse da magia. Uma vez que o djinni a tenha conjurado três vezes, ele não pode fazer isso novamente por 365 dias.",
+        "actions[0].desc": "O djinni realiza três ataques, usando Storm Blade ou Storm Bolt em qualquer combinação.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +9, alcance 5 pés. Acerto: 12 (2d6 + 5) de dano cortante mais 7 (2d6) de dano de relâmpago.",
+        "actions[2].desc": "Jogada de ataque à distância: +9, alcance 120 pés. Acerto: 13 (3d8) de dano trovejante. Se o alvo for uma criatura Grande ou menor, ele tem a condição Caído.",
+        "actions[3].desc": "O djinni conjura um redemoinho em um ponto que ele pode ver a até 120 pés. O redemoinho preenche um Cilindro de 20 pés de raio e 60 pés de altura centrado nesse ponto. O redemoinho dura até que a Concentração do djinni nele termine. O djinni pode mover o redemoinho até 20 pés no início de cada um dos seus turnos. Sempre que o redemoinho entrar no espaço de uma criatura ou uma criatura entrar no redemoinho, essa criatura fica sujeita ao efeito a seguir. Teste de resistência de Força: CD 17 (uma criatura faz este teste de resistência apenas uma vez por turno, e o djinni não é afetado). Falha: Enquanto estiver no redemoinho, o alvo tem a condição Impedido e se move com o redemoinho. No início de cada um dos seus turnos, o alvo Impedido sofre 21 (6d6) de dano trovejante. No final de cada um dos seus turnos, o alvo repete o teste de resistência, encerrando o efeito em si mesmo em um sucesso.",
+        "actions[4].desc": "O djinni conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 17):"
+      }
+    },
+    "monsters/dragon-turtle": {
+      "nomePt": "Tartaruga-dragão",
+      "campos": {
+        "special_abilities[0].desc": "A tartaruga-dragão pode respirar ar e água.",
+        "actions[0].desc": "A tartaruga-dragão realiza três ataques de Bite. Ela pode substituir um ataque por um ataque de Tail.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +13, alcance 15 pés. Acerto: 23 (3d10 + 7) de dano perfurante mais 7 (2d6) de dano de fogo. Estar debaixo d'água não concede Resistência a esse dano de fogo.",
+        "actions[2].desc": "Jogada de ataque corpo a corpo: +13, alcance 15 pés. Acerto: 18 (2d10 + 7) de dano contundente. Se o alvo for uma criatura Enorme ou menor, ele tem a condição Caído.",
+        "actions[3].desc": "Teste de resistência de Constituição: CD 19, cada criatura em um Cone de 60 pés. Falha: 56 (16d6) de dano de fogo. Sucesso: Metade do dano. Falha ou sucesso: Estar debaixo d'água não concede Resistência a esse dano de fogo."
+      }
+    },
+    "monsters/drider": {
+      "campos": {
+        "special_abilities[0].desc": "O drider pode escalar superfícies difíceis, incluindo tetos, sem precisar fazer um teste de habilidade.",
+        "special_abilities[1].desc": "Enquanto estiver à luz do sol, o drider tem desvantagem em testes de habilidade e jogadas de ataque.",
+        "special_abilities[2].desc": "O drider ignora restrições de movimento causadas por teias, e o drider sabe a localização de qualquer outra criatura em contato com a mesma teia.",
+        "actions[0].desc": "O drider realiza três ataques, usando Foreleg ou Poison Burst em qualquer combinação.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 10 pés. Acerto: 13 (2d8 + 4) de dano perfurante.",
+        "actions[2].desc": "Jogada de ataque à distância: +6, alcance 120 pés. Acerto: 13 (3d6 + 3) de dano de veneno.",
+        "bonus_actions[0].desc": "O drider conjura Escuridão, Fogo Feérico ou Teia, sem exigir componentes Materiais e usando Sabedoria como atributo de conjuração (CD de resistência de magia 14)."
+      }
+    },
+    "monsters/efreeti": {
+      "campos": {
+        "special_abilities[0].desc": "Se o efreeti morrer fora do Plano Elemental do Fogo, seu corpo se dissolve em cinzas, e ele ganha um novo corpo em 1d4 dias, revivendo com todos os seus pontos de vida em algum lugar do Plano do Fogo.",
+        "special_abilities[1].desc": "O efreeti tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "special_abilities[2].desc": "O efreeti tem 30 por cento de chance de conhecer a magia Wish. Se o efreeti a conhecer, ele só pode conjurá-la em nome de uma criatura que não seja um gênio e que comunique um desejo de uma forma que o efreeti possa entender. Se o efreeti conjurar a magia para a criatura, ele não sofre nada do estresse da magia. Depois de conjurá-la três vezes, o efreeti não pode fazê-lo novamente por 365 dias.",
+        "actions[0].desc": "O efreeti realiza três ataques, usando Heated Blade ou Hurl Flame em qualquer combinação.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +10, alcance 5 pés. Acerto: 13 (2d6 + 6) de dano cortante mais 13 (2d12) de dano de fogo.",
+        "actions[2].desc": "Jogada de ataque à distância: +8, alcance 120 pés. Acerto: 24 (7d6) de dano de fogo.",
+        "actions[3].desc": "O efreeti conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 16):"
+      }
+    },
+    "monsters/erinyes": {
+      "nomePt": "Erínias",
+      "campos": {
+        "special_abilities[0].desc": "Se a erínias morrer fora dos Nove Infernos, seu corpo desaparece em fumaça sulfurosa, e ela ganha um novo corpo instantaneamente, revivendo com todos os seus pontos de vida em algum lugar dos Nove Infernos.",
+        "special_abilities[1].desc": "A erínias tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "special_abilities[2].desc": "A erínias tem uma corda mágica. Enquanto a empunhar, a erínias pode usar a ação Entangling Rope. A corda tem CA 20, 90 pontos de vida e Imunidade a dano de veneno e psíquico. A corda se transforma em poeira se for reduzida a 0 pontos de vida, se estiver a 5+ pés de distância da erínias por 1 hora ou mais, ou se a erínias morrer. Se a corda for danificada ou destruída, a erínias pode restaurá-la por completo ao concluir um Descanso Curto ou Longo.",
+        "actions[0].desc": "A erínias realiza três ataques de Withering Sword e pode usar Entangling Rope.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +8, alcance 5 pés. Acerto: 13 (2d8 + 4) de dano cortante mais 11 (2d10) de dano necrótico.",
+        "actions[2].desc": "Teste de resistência de Força: CD 16, uma criatura que a erínias pode ver a até 120 pés. Falha: 14 (4d6) de dano de força, e o alvo tem a condição Impedido até que a corda seja destruída, a erínias use uma ação bônus para soltar o alvo, ou a erínias use Entangling Rope novamente.",
+        "reactions[0].desc": "Gatilho: A erínias é atingida por uma jogada de ataque corpo a corpo enquanto empunha uma arma. Resposta: A erínias adiciona 4 à sua CA contra esse ataque, possivelmente fazendo o ataque errar."
+      }
+    },
+    "monsters/fire-giant": {
+      "nomePt": "Gigante do fogo",
+      "campos": {
+        "actions[0].desc": "O gigante realiza dois ataques, usando Flame Sword ou Hammer Throw em qualquer combinação.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +11, alcance 10 pés. Acerto: 21 (4d6 + 7) de dano cortante mais 10 (3d6) de dano de fogo.",
+        "actions[2].desc": "Jogada de ataque à distância: +11, alcance 60/240 pés. Acerto: 23 (3d10 + 7) de dano contundente mais 4 (1d8) de dano de fogo, e o alvo é empurrado até 15 pés em linha reta para longe do gigante e tem desvantagem na próxima jogada de ataque que fizer antes do final do próximo turno dele."
+      }
+    },
+    "monsters/frost-giant": {
+      "nomePt": "Gigante do gelo",
+      "campos": {
+        "actions[0].desc": "O gigante realiza dois ataques, usando Frost Axe ou Great Bow em qualquer combinação.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +9, alcance 10 pés. Acerto: 19 (2d12 + 6) de dano cortante mais 9 (2d8) de dano de frio.",
+        "actions[2].desc": "Jogada de ataque à distância: +9, alcance 150/600 pés. Acerto: 17 (2d10 + 6) de dano perfurante mais 7 (2d6) de dano de frio, e o Deslocamento do alvo diminui em 10 pés até o final do próximo turno dele.",
+        "bonus_actions[0].desc": "O gigante ou uma criatura de sua escolha que possa vê-lo ou ouvi-lo ganha 16 (2d10 + 5) pontos de vida temporários e tem vantagem em jogadas de ataque até o início do próximo turno do gigante."
+      }
+    },
+    "monsters/giant-ape": {
+      "nomePt": "Primata gigante",
+      "campos": {
+        "actions[0].desc": "O primata realiza dois ataques de Fist.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +9, alcance 10 pés. Acerto: 22 (3d10 + 6) de dano contundente.",
+        "actions[2].desc": "O primata arremessa uma pedra em um ponto que ele pode ver a até 90 pés. Teste de resistência de Destreza: CD 17, cada criatura em uma Esfera de 5 pés de raio centrada nesse ponto. Falha: 24 (7d6) de dano contundente. Se o alvo for uma criatura Grande ou menor, ele tem a condição Caído. Sucesso: Apenas metade do dano.",
+        "bonus_actions[0].desc": "O primata salta até 30 pés gastando 10 pés de movimento."
+      }
+    },
+    "monsters/glabrezu": {
+      "campos": {
+        "special_abilities[0].desc": "Se o glabrezu morrer fora do Abismo, seu corpo se dissolve em icor, e ele ganha um novo corpo instantaneamente, revivendo com todos os seus pontos de vida em algum lugar do Abismo.",
+        "special_abilities[1].desc": "O glabrezu tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "actions[0].desc": "O glabrezu realiza dois ataques de Pincer e usa Pummel ou Spellcasting.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +9, alcance 10 pés. Acerto: 16 (2d10 + 5) de dano cortante. Se o alvo for uma criatura Média ou menor, ele tem a condição Agarrado (CD 15 para escapar) por uma de suas duas pinças.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 17, uma criatura Agarrada pelo glabrezu. Falha: 15 (3d6 + 5) de dano contundente. Sucesso: Metade do dano.",
+        "actions[3].desc": "O glabrezu conjura uma das seguintes magias, sem exigir componentes Materiais e usando Inteligência como atributo de conjuração (CD de resistência de magia 16):"
+      }
+    },
+    "monsters/guardian-naga": {
+      "nomePt": "Naga guardiã",
+      "campos": {
+        "special_abilities[0].desc": "Se a naga morrer, ela retorna à vida em 1d6 dias e recupera todos os seus pontos de vida, a menos que Dispel Evil and Good seja conjurada sobre seus restos.",
+        "actions[0].desc": "A naga realiza dois ataques de Bite. Ela pode substituir qualquer ataque por um uso de Poisonous Spittle.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +8, alcance 10 pés. Acerto: 17 (2d12 + 4) de dano perfurante mais 22 (4d10) de dano de veneno.",
+        "actions[2].desc": "Teste de resistência de Constituição: CD 16, uma criatura que a naga pode ver a até 60 pés. Falha: 31 (7d8) de dano de veneno, e o alvo tem a condição Cego até o início do próximo turno da naga. Sucesso: Apenas metade do dano.",
+        "actions[3].desc": "A naga conjura uma das seguintes magias, sem exigir componentes Somáticos ou Materiais e usando Sabedoria como atributo de conjuração (CD de resistência de magia 16):"
+      }
+    },
+    "monsters/hezrou": {
+      "campos": {
+        "special_abilities[0].desc": "Se o hezrou morrer fora do Abismo, o corpo dele se dissolve em icor, e ele ganha um novo corpo instantaneamente, revivendo com todos os seus pontos de vida em algum lugar do Abismo.",
+        "special_abilities[1].desc": "O hezrou tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "special_abilities[2].desc": "Teste de resistência de Constituição: CD 16, qualquer criatura que inicie o turno dela em uma Emanação de 10 pés originada do hezrou. Falha: O alvo tem a condição Envenenado até o início do próximo turno dele.",
+        "actions[0].desc": "O hezrou realiza três ataques de Rend.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 5 pés. Acerto: 6 (1d4 + 4) de dano cortante mais 9 (2d8) de dano de veneno.",
+        "bonus_actions[0].desc": "O hezrou salta até 30 pés gastando 10 pés de movimento."
+      }
+    },
+    "monsters/horned-devil": {
+      "nomePt": "Diabo chifrudo",
+      "campos": {
+        "special_abilities[0].desc": "Se o diabo morrer fora dos Nove Infernos, seu corpo desaparece em fumaça sulfurosa, e ele ganha um novo corpo instantaneamente, revivendo com todos os seus pontos de vida em algum lugar dos Nove Infernos.",
+        "special_abilities[1].desc": "O diabo tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "actions[0].desc": "O diabo realiza três ataques, usando Searing Fork ou Hurl Flame em qualquer combinação. Ele pode substituir um ataque por um uso de Infernal Tail.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +10, alcance 10 pés. Acerto: 15 (2d8 + 6) de dano perfurante mais 9 (2d8) de dano de fogo.",
+        "actions[2].desc": "Jogada de ataque à distância: +8, alcance 150 pés. Acerto: 26 (5d8 + 4) de dano de fogo. Se o alvo for um objeto inflamável que não esteja sendo vestido ou carregado, ele começa a queimar.",
+        "actions[3].desc": "Teste de resistência de Destreza: CD 17, uma criatura que o diabo pode ver a até 10 pés. Falha: 10 (1d8 + 6) de dano necrótico, e o alvo recebe uma ferida infernal se ele não tiver uma. Enquanto ferido, o alvo perde 10 (3d6) pontos de vida no início de cada um dos seus turnos. A ferida se fecha depois de 1 minuto, depois que uma magia restaura pontos de vida ao alvo, ou depois que o alvo ou uma criatura a até 5 pés dele gasta uma ação para estancar a ferida, tendo sucesso em um teste de Sabedoria (Medicina) de CD 17."
+      }
+    },
+    "monsters/hydra": {
+      "nomePt": "Hidra",
+      "campos": {
+        "special_abilities[0].desc": "A hidra pode prender a respiração por 1 hora.",
+        "special_abilities[1].desc": "A hidra tem cinco cabeças. Sempre que a hidra sofre 25 de dano ou mais em um único turno, uma de suas cabeças morre. A hidra morre se todas as suas cabeças morrerem. No final de cada um dos seus turnos, quando ela tem pelo menos uma cabeça viva, a hidra cria duas cabeças para cada cabeça dela que morreu desde o último turno dela, a menos que tenha sofrido dano de fogo desde o último turno dela. A hidra recupera 20 pontos de vida quando cria novas cabeças.",
+        "special_abilities[2].desc": "Para cada cabeça que a hidra tem além de uma, ela ganha uma Reação extra que pode ser usada apenas para Ataques de Oportunidade.",
+        "actions[0].desc": "A hidra realiza tantos ataques de Bite quantas cabeças ela tem.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +8, alcance 10 pés. Acerto: 10 (1d10 + 5) de dano perfurante."
+      }
+    },
+    "monsters/ice-devil": {
+      "nomePt": "Diabo de gelo",
+      "campos": {
+        "special_abilities[0].desc": "Se o diabo morrer fora dos Nove Infernos, seu corpo desaparece em fumaça sulfurosa, e ele ganha um novo corpo instantaneamente, revivendo com todos os seus pontos de vida em algum lugar dos Nove Infernos.",
+        "special_abilities[1].desc": "O diabo tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "actions[0].desc": "O diabo realiza três ataques de Ice Spear. Ele pode substituir um ataque por um ataque de Tail.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo ou à distância: +10, alcance 5 pés ou alcance 30/120 pés. Acerto: 14 (2d8 + 5) de dano perfurante mais 10 (3d6) de dano de frio. Até o final do próximo turno dele, o alvo não pode realizar uma ação bônus ou uma Reação, o Deslocamento dele diminui em 10 pés, e ele pode se mover ou realizar uma ação no turno dele, não ambos. Acerto ou erro: A lança retorna magicamente à mão do diabo imediatamente após um ataque à distância.",
+        "actions[2].desc": "Jogada de ataque corpo a corpo: +10, alcance 10 pés. Acerto: 15 (3d6 + 5) de dano contundente mais 18 (4d8) de dano de frio.",
+        "actions[3].desc": "O diabo conjura Wall of Ice (versão de nível 8), sem exigir componentes de magia e usando Inteligência como atributo de conjuração (CD de resistência de magia 17)."
+      }
+    },
+    "monsters/invisible-stalker": {
+      "nomePt": "Perseguidor invisível",
+      "campos": {
+        "special_abilities[0].desc": "O perseguidor invisível pode entrar no espaço de um inimigo e parar ali. Ele pode se mover por um espaço tão estreito quanto 1 polegada sem gastar movimento extra para isso.",
+        "special_abilities[1].desc": "O perseguidor invisível tem a condição Invisível.",
+        "actions[0].desc": "O perseguidor invisível realiza três ataques de Wind Swipe. Ele pode substituir um ataque por um uso de Vortex.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 5 pés. Acerto: 11 (2d6 + 4) de dano de força.",
+        "actions[2].desc": "Teste de resistência de Constituição: CD 14, uma criatura Grande ou menor no espaço do perseguidor invisível. Falha: 7 (1d8 + 3) de dano trovejante, e o alvo tem a condição Agarrado (CD 13 para escapar). Até o agarrão terminar, o alvo não pode conjurar magias com um componente Verbal e sofre 7 (2d6) de dano trovejante no início de cada um dos turnos do perseguidor invisível."
+      }
+    },
+    "monsters/iron-golem": {
+      "nomePt": "Golem de ferro",
+      "campos": {
+        "special_abilities[0].desc": "Sempre que o golem é submetido a dano de fogo, ele recupera um número de pontos de vida igual ao dano de fogo sofrido.",
+        "special_abilities[1].desc": "O golem não pode se transformar.",
+        "special_abilities[2].desc": "O golem tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "actions[0].desc": "O golem realiza dois ataques, usando Bladed Arm ou Fiery Bolt em qualquer combinação.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +12, alcance 10 pés. Acerto: 20 (3d8 + 7) de dano cortante mais 10 (3d6) de dano de fogo.",
+        "actions[2].desc": "Jogada de ataque à distância: +10, alcance 120 pés. Acerto: 36 (8d8) de dano de fogo.",
+        "actions[3].desc": "Teste de resistência de Constituição: CD 18, cada criatura em um Cone de 60 pés. Falha: 55 (10d10) de dano de veneno. Sucesso: Metade do dano."
+      }
+    },
+    "monsters/kraken": {
+      "campos": {
+        "special_abilities[0].desc": "O kraken pode respirar ar e água.",
+        "special_abilities[1].desc": "Se o kraken falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "special_abilities[2].desc": "Todo dano que o kraken causa a objetos e estruturas é dobrado.",
+        "actions[0].desc": "O kraken realiza dois ataques de Tentacle e usa Fling, Lightning Strike ou Swallow.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +17, alcance 30 pés. Acerto: 24 (4d6 + 10) de dano contundente. O alvo tem a condição Agarrado (CD 20 para escapar) por um de dez tentáculos e tem a condição Impedido até que o agarrão termine.",
+        "actions[2].desc": "O kraken arremessa uma criatura Grande ou menor Agarrada por ele para um espaço que ele pode ver a até 60 pés dele que não esteja no ar. Teste de resistência de Destreza: CD 25, a criatura arremessada e cada criatura no espaço de destino. Falha: 18 (4d8) de dano contundente, e o alvo tem a condição Caído. Sucesso: Apenas metade do dano.",
+        "actions[3].desc": "Teste de resistência de Destreza: CD 23, uma criatura que o kraken pode ver a até 120 pés. Falha: 33 (6d10) de dano de relâmpago. Sucesso: Metade do dano.",
+        "actions[4].desc": "Teste de resistência de Destreza: CD 25, uma criatura Agarrada pelo kraken (ele pode ter até quatro criaturas engolidas por vez). Falha: 23 (3d8 + 10) de dano perfurante. Se o alvo for uma criatura Grande ou menor, ele é engolido e não fica mais Agarrado. Uma criatura engolida tem a condição Impedido, tem Cobertura Total contra ataques e outros efeitos fora do kraken e sofre 24 (7d6) de dano de ácido no início de cada um dos seus turnos. Se o kraken sofrer 50 de dano ou mais em um único turno de uma criatura dentro dele, o kraken deve ter sucesso em um teste de resistência de Constituição de CD 25 no final desse turno ou regurgitar todas as criaturas engolidas, cada uma caindo em um espaço a até 10 pés do kraken com a condição Caído. Se o kraken morrer, qualquer criatura engolida não tem mais a condição Impedido e pode escapar do cadáver usando 15 pés de movimento, saindo com a condição Caído.",
+        "legendary_actions[0].desc": "O kraken usa Lightning Strike.",
+        "legendary_actions[1].desc": "Teste de resistência de Constituição: CD 23, cada criatura em uma Emanação de 15 pés originada do kraken enquanto ele está debaixo d'água. Falha: O alvo tem as condições Cego e Envenenado até o final do próximo turno do kraken. O kraken então se move até o seu Deslocamento. Falha ou sucesso: O kraken não pode realizar esta ação novamente até o início do próximo turno dele."
+      }
+    },
+    "monsters/lich": {
+      "campos": {
+        "special_abilities[0].desc": "Se o lich falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "special_abilities[1].desc": "Se for destruído, o lich se reforma em 1d10 dias se tiver um frasco de espírito, revivendo com todos os seus pontos de vida. O novo corpo aparece em um espaço desocupado dentro do covil do lich.",
+        "actions[0].desc": "O lich realiza três ataques, usando Eldritch Burst ou Paralyzing Touch em qualquer combinação.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo ou à distância: +12, alcance 5 pés ou alcance 120 pés. Acerto: 31 (4d12 + 5) de dano de força.",
+        "actions[2].desc": "Jogada de ataque corpo a corpo: +12, alcance 5 pés. Acerto: 15 (3d6 + 5) de dano de frio, e o alvo tem a condição Paralisado até o início do próximo turno do lich.",
+        "actions[3].desc": "O lich conjura uma das seguintes magias, usando Inteligência como atributo de conjuração (CD de resistência de magia 20):",
+        "reactions[0].desc": "O lich conjura Contramágica ou Shield em resposta ao gatilho da magia, usando o mesmo atributo de conjuração que Spellcasting.",
+        "legendary_actions[0].desc": "O lich se teleporta até 60 pés para um espaço desocupado que ele pode ver, e cada criatura a até 10 pés do espaço que ele deixou sofre 11 (2d10) de dano necrótico.",
+        "legendary_actions[1].desc": "Teste de resistência de Constituição: CD 20, cada criatura que não seja um Morto-vivo em uma Emanação de 20 pés originada do lich. Falha: 31 (9d6) de dano necrótico. Sucesso: Metade do dano. Falha ou sucesso: O lich não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[2].desc": "O lich conjura Medo, usando o mesmo atributo de conjuração que Spellcasting. O lich não pode realizar esta ação novamente até o início do próximo turno dele."
+      }
+    },
+    "monsters/mage": {
+      "nomePt": "Mago",
+      "campos": {
+        "actions[0].desc": "O mago realiza três ataques de Arcane Burst.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo ou à distância: +6, alcance 5 pés ou alcance 120 pés. Acerto: 16 (3d8 + 3) de dano de força.",
+        "actions[2].desc": "O mago conjura uma das seguintes magias, usando Inteligência como atributo de conjuração (CD de resistência de magia 14):",
+        "reactions[0].desc": "O mago conjura Contramágica ou Shield em resposta ao gatilho da magia, usando o mesmo atributo de conjuração que Spellcasting.",
+        "bonus_actions[0].desc": "O mago conjura Passo Enevoado, usando o mesmo atributo de conjuração que Spellcasting."
+      }
+    },
+    "monsters/mammoth": {
+      "nomePt": "Mamute",
+      "campos": {
+        "actions[0].desc": "O mamute realiza dois ataques de Gore.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +10, alcance 10 pés. Acerto: 18 (2d10 + 7) de dano perfurante. Se o alvo for uma criatura Enorme ou menor e o mamute tiver se movido 20+ pés em linha reta em direção a ele imediatamente antes do acerto, o alvo tem a condição Caído.",
+        "bonus_actions[0].desc": "Teste de resistência de Destreza: CD 18, uma criatura a até 5 pés que tenha a condição Caído. Falha: 29 (4d10 + 7) de dano contundente. Sucesso: Metade do dano."
+      }
+    },
+    "monsters/marilith": {
+      "campos": {
+        "special_abilities[0].desc": "Se a marilith morre fora do Abismo, seu corpo se dissolve em icor, e ela ganha um novo corpo instantaneamente, revivendo com todos os seus pontos de vida em algum lugar do Abismo.",
+        "special_abilities[1].desc": "A marilith tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "special_abilities[2].desc": "A marilith pode realizar uma reação em cada turno de combate.",
+        "actions[0].desc": "A marilith realiza seis ataques de Pact Blade e usa Constrict.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +10, alcance 5 pés. Acerto: 10 (1d10 + 5) de dano cortante mais 7 (2d6) de dano necrótico.",
+        "actions[2].desc": "Teste de resistência de Força: CD 17, uma criatura Média ou menor que a marilith pode ver a até 5 pés. Falha: 15 (2d10 + 4) de dano contundente. O alvo tem a condição Agarrado (CD 14 para escapar), e tem a condição Impedido até que o agarrão termine.",
+        "reactions[0].desc": "Gatilho: A marilith é atingida por uma jogada de ataque corpo a corpo enquanto empunha uma arma. Resposta: A marilith soma 5 à sua CA contra esse ataque, possivelmente fazendo-o errar.",
+        "bonus_actions[0].desc": "A marilith teleporta até 120 pés para um espaço desocupado que ela pode ver."
+      }
+    },
+    "monsters/medusa": {
+      "campos": {
+        "actions[0].desc": "A medusa realiza dois ataques de Claw e um ataque de Snake Hair, ou realiza três ataques de Poison Ray.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +6, alcance 5 pés. Acerto: 10 (2d6 + 3) de dano cortante.",
+        "actions[2].desc": "Jogada de ataque corpo a corpo: +6, alcance 5 pés. Acerto: 5 (1d4 + 3) de dano perfurante mais 14 (4d6) de dano de veneno.",
+        "actions[3].desc": "Jogada de ataque à distância: +5, alcance 150 pés. Acerto: 11 (2d8 + 2) de dano de veneno.",
+        "bonus_actions[0].desc": "Teste de resistência de Constituição: CD 13, cada criatura em um Cone de 30 pés. Se a medusa vir seu reflexo no Cone, a medusa deve fazer este teste de resistência. Primeira falha: O alvo tem a condição Impedido e repete o teste de resistência no final do próximo turno dele se ainda estiver Impedido, encerrando o efeito em si mesmo em um sucesso. Segunda falha: O alvo tem a condição Petrificado em vez da condição Impedido."
+      }
+    },
+    "monsters/mummy-lord": {
+      "nomePt": "Senhor das múmias",
+      "campos": {
+        "special_abilities[0].desc": "Se a múmia falhar em um teste de resistência, ela pode escolher ter sucesso em vez disso.",
+        "special_abilities[1].desc": "A múmia tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "special_abilities[2].desc": "Se for destruída, a múmia ganha um novo corpo em 24 horas se seu coração estiver intacto, revivendo com todos os seus pontos de vida. O novo corpo aparece em um espaço desocupado dentro do covil da múmia. O coração é um objeto Minúsculo que tem CA 17, PV 10 e Imunidade a todo dano, exceto fogo.",
+        "actions[0].desc": "A múmia realiza um ataque de Rotting Fist ou Channel Negative Energy e usa Dreadful Glare.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +9, alcance 5 pés. Acerto: 15 (2d10 + 4) de dano contundente mais 10 (3d6) de dano necrótico. Se o alvo for uma criatura, ela é amaldiçoada. Enquanto amaldiçoado, o alvo não pode recuperar pontos de vida, não ganha nenhum benefício por concluir um Descanso Longo, e seu máximo de pontos de vida diminui em 10 (3d6) a cada 24 horas decorridas. Uma criatura morre e se transforma em pó se for reduzida a 0 pontos de vida por este ataque.",
+        "actions[2].desc": "Jogada de ataque à distância: +9, alcance 60 pés. Acerto: 25 (6d6 + 4) de dano necrótico.",
+        "actions[3].desc": "Teste de resistência de Sabedoria: CD 17, uma criatura que a múmia pode ver a até 60 pés. Falha: 25 (6d6 + 4) de dano psíquico, e o alvo tem a condição Paralisado até o final do próximo turno da múmia.",
+        "actions[4].desc": "A múmia conjura uma das seguintes magias, sem exigir componentes Materiais e usando Sabedoria como atributo de conjuração (CD de resistência de magia 17, +9 para acertar com ataques de magia):",
+        "reactions[0].desc": "Gatilho: A múmia é atingida por uma jogada de ataque. Resposta: A múmia adiciona 2 à sua CA contra o ataque, possivelmente fazendo com que o ataque erre, e a múmia se teletransporta até 60 pés para um espaço desocupado que ela pode ver. Cada criatura à escolha dela que ela pode ver a até 5 pés do espaço de destino tem a condição Cego até o final do próximo turno da múmia.",
+        "legendary_actions[0].desc": "A múmia conjura Comando (versão de nível 2), usando o mesmo atributo de conjuração que Spellcasting. A múmia não pode realizar esta ação novamente até o início do próximo turno dela.",
+        "legendary_actions[1].desc": "A múmia usa Dreadful Glare. A múmia não pode realizar esta ação novamente até o início do próximo turno dela.",
+        "legendary_actions[2].desc": "A múmia realiza um ataque de Rotting Fist ou Channel Negative Energy."
+      }
+    },
+    "monsters/nalfeshnee": {
+      "campos": {
+        "special_abilities[0].desc": "Se o nalfeshnee morrer fora do Abismo, seu corpo se dissolve em icor, e ele ganha um novo corpo instantaneamente, revivendo com todos os seus pontos de vida em algum lugar do Abismo.",
+        "special_abilities[1].desc": "O nalfeshnee tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "actions[0].desc": "O nalfeshnee realiza três ataques de Rend.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +10, alcance 10 pés. Acerto: 16 (2d10 + 5) de dano cortante mais 11 (2d10) de dano de força.",
+        "actions[2].desc": "O nalfeshnee se teleporta até 120 pés para um espaço desocupado que ele pode ver.",
+        "reactions[0].desc": "Gatilho: Outra criatura que o nalfeshnee pode ver termina seu movimento a até 120 pés do nalfeshnee. Resposta: O nalfeshnee usa Teleport, mas seu espaço de destino deve estar a até 10 pés da criatura que acionou o gatilho.",
+        "bonus_actions[0].desc": "Teste de resistência de Sabedoria: CD 15, cada criatura em uma Emanação de 15 pés originada do nalfeshnee. Falha: 28 (8d6) de dano psíquico, e o alvo tem a condição Amedrontado por 1 minuto, até sofrer dano, ou até terminar seu turno com o nalfeshnee fora de sua linha de visão. Sucesso: O alvo é imune ao Horror Nimbus deste nalfeshnee por 24 horas."
+      }
+    },
+    "monsters/oni": {
+      "campos": {
+        "special_abilities[0].desc": "O oni recupera 10 pontos de vida no início de cada um dos seus turnos se ele tiver pelo menos 1 ponto de vida.",
+        "actions[0].desc": "O oni realiza dois ataques de Claw ou de Nightmare Ray. Ele pode substituir um ataque por um uso de Spellcasting.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 10 pés. Acerto: 10 (1d12 + 4) de dano cortante mais 9 (2d8) de dano necrótico.",
+        "actions[2].desc": "Jogada de ataque à distância: +5, alcance 60 pés. Acerto: 9 (2d6 + 2) de dano psíquico, e o alvo tem a condição Amedrontado até o início do próximo turno do oni.",
+        "actions[3].desc": "O oni se transforma em um Humanoide Pequeno ou Médio ou em um Gigante Grande, ou retorna à sua forma verdadeira. Exceto pelo tamanho, suas estatísticas de jogo são as mesmas em cada forma. Qualquer equipamento que ele esteja vestindo ou carregando não é transformado.",
+        "actions[4].desc": "O oni conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 13):",
+        "bonus_actions[0].desc": "O oni conjura Invisibilidade em si mesmo, sem exigir componentes de magia e usando o mesmo atributo de conjuração que Spellcasting."
+      }
+    },
+    "monsters/pirate-captain": {
+      "nomePt": "Capitão pirata",
+      "campos": {
+        "actions[0].desc": "O capitão pirata realiza três ataques, usando Rapier ou Pistol em qualquer combinação.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 5 pés. Acerto: 13 (2d8 + 4) de dano perfurante, e o capitão pirata tem vantagem na próxima jogada de ataque que ele realizar antes do final deste turno.",
+        "actions[2].desc": "Jogada de ataque à distância: +7, alcance 30/90 pés. Acerto: 15 (2d10 + 4) de dano perfurante.",
+        "reactions[0].desc": "Gatilho: O capitão pirata é atingido por uma jogada de ataque corpo a corpo enquanto empunha uma arma. Resposta: O capitão pirata adiciona 3 à sua CA contra esse ataque, possivelmente fazendo o ataque errar. Em um erro, o capitão pirata realiza um ataque de Rapier contra a criatura que acionou o gatilho, se ela estiver ao alcance."
+      }
+    },
+    "monsters/pit-fiend": {
+      "nomePt": "Diabo do poço",
+      "campos": {
+        "special_abilities[0].desc": "Se o diabo do poço morre fora dos Nove Infernos, seu corpo desaparece em fumaça sulfurosa, e ele ganha um novo corpo instantaneamente, revivendo com todos os seus pontos de vida em algum lugar dos Nove Infernos.",
+        "special_abilities[1].desc": "O diabo do poço emana uma aura em uma Emanação de 20 pés enquanto não tem a condição Incapacitado. Teste de resistência de Sabedoria: CD 21, qualquer inimigo que inicie seu turno na aura. Falha: O alvo tem a condição Amedrontado até o início do próximo turno dele. Sucesso: O alvo é imune à aura deste diabo do poço por 24 horas.",
+        "special_abilities[2].desc": "Se o diabo do poço falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "special_abilities[3].desc": "O diabo do poço tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "actions[0].desc": "O diabo do poço realiza um ataque de Bite, dois ataques de Devilish Claw e um ataque de Fiery Mace.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +14, alcance 10 pés. Acerto: 18 (3d6 + 8) de dano perfurante. Se o alvo for uma criatura, ele deve fazer o teste de resistência a seguir. Teste de resistência de Constituição: CD 21. Falha: O alvo tem a condição Envenenado. Enquanto Envenenado, o alvo não pode recuperar pontos de vida e sofre 21 (6d6) de dano de veneno no início de cada um dos seus turnos, e repete o teste de resistência no final de cada um dos seus turnos, encerrando o efeito em si mesmo em um sucesso. Após 1 minuto, ele tem sucesso automaticamente.",
+        "actions[2].desc": "Jogada de ataque corpo a corpo: +14, alcance 10 pés. Acerto: 26 (4d8 + 8) de dano necrótico.",
+        "actions[3].desc": "Jogada de ataque corpo a corpo: +14, alcance 10 pés. Acerto: 22 (4d6 + 8) de dano de força mais 21 (6d6) de dano de fogo.",
+        "actions[4].desc": "O diabo do poço conjura Fireball (versão de nível 5) duas vezes, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 21). Ele pode substituir um Fireball por Hold Monster (versão de nível 7) ou Wall of Fire."
+      }
+    },
+    "monsters/planetar": {
+      "campos": {
+        "special_abilities[0].desc": "O planetar sabe quando ouve uma mentira.",
+        "special_abilities[1].desc": "Se o planetar morre fora do Monte Celestia, seu corpo desaparece, e ele ganha um novo corpo instantaneamente, revivendo com todos os seus pontos de vida em algum lugar do Monte Celestia.",
+        "special_abilities[2].desc": "O planetar tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "actions[0].desc": "O planetar realiza três ataques de Radiant Sword ou usa Holy Burst duas vezes.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +12, alcance 10 pés. Acerto: 14 (2d6 + 7) de dano cortante mais 18 (4d8) de dano radiante.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 20, cada inimigo em uma Esfera de 20 pés de raio centrada em um ponto que o planetar pode ver a até 120 pés. Falha: 24 (7d6) de dano radiante. Sucesso: Metade do dano.",
+        "actions[3].desc": "O planetar conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 20):",
+        "bonus_actions[0].desc": "O planetar conjura Cure Wounds, Invisibilidade, Restauração Menor ou Remover Maldição, usando o mesmo atributo de conjuração que Spellcasting."
+      }
+    },
+    "monsters/purple-worm": {
+      "nomePt": "Verme púrpura",
+      "campos": {
+        "special_abilities[0].desc": "O verme púrpura pode escavar através de rocha sólida a metade do seu Deslocamento de Escavação e deixa em seu rastro um túnel de 10 pés de diâmetro.",
+        "actions[0].desc": "O verme púrpura realiza um ataque de Bite e um ataque de Tail Stinger.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +14, alcance 10 pés. Acerto: 22 (3d8 + 9) de dano perfurante. Se o alvo for uma criatura Grande ou menor, ele tem a condição Agarrado (CD 19 para escapar), e tem a condição Impedido até que o agarrão termine.",
+        "actions[2].desc": "Jogada de ataque corpo a corpo: +14, alcance 10 pés. Acerto: 16 (2d6 + 9) de dano perfurante mais 35 (10d6) de dano de veneno.",
+        "bonus_actions[0].desc": "Teste de resistência de Força: CD 19, uma criatura Grande ou menor Agarrada pelo verme (ele pode ter até três criaturas engolidas por vez). Falha: O verme engole o alvo, e a condição Agarrado termina. Uma criatura engolida tem as condições Cego e Impedido, tem Cobertura Total contra ataques e outros efeitos fora do verme, e sofre 17 (5d6) de dano de ácido no início de cada um dos turnos do verme. Se o verme sofrer 30 de dano ou mais em um único turno de uma criatura dentro dele, o verme deve ter sucesso em um teste de resistência de Constituição de CD 21 no final daquele turno ou regurgitar todas as criaturas engolidas, cada uma das quais cai em um espaço a até 5 pés do verme e tem a condição Caído. Se o verme morrer, qualquer criatura engolida não fica mais Impedida e pode escapar do cadáver usando 20 pés de movimento, saindo com a condição Caído."
+      }
+    },
+    "monsters/rakshasa": {
+      "campos": {
+        "special_abilities[0].desc": "O rakshasa tem sucesso automático em testes de resistência contra magias e outros efeitos mágicos, e as jogadas de ataque de magias erram automaticamente contra ele. Sem a permissão do rakshasa, nenhuma magia pode observar o rakshasa à distância ou detectar seus pensamentos, tipo de criatura ou tendência.",
+        "special_abilities[1].desc": "Se o rakshasa morrer fora dos Nove Infernos, seu corpo se transforma em icor, e ele ganha um novo corpo instantaneamente, revivendo com todos os seus pontos de vida em algum lugar dos Nove Infernos.",
+        "actions[0].desc": "O rakshasa realiza três ataques de Cursed Touch.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +10, alcance 5 pés. Acerto: 12 (2d6 + 5) de dano cortante mais 19 (3d12) de dano necrótico. Se o alvo for uma criatura, ela é amaldiçoada. Enquanto amaldiçoado, o alvo não obtém nenhum benefício ao concluir um Descanso Curto ou Longo.",
+        "actions[2].desc": "Teste de resistência de Sabedoria: CD 18, cada inimigo em uma Emanação de 30 pés originada do rakshasa. Falha: 28 (8d6) de dano psíquico, e o alvo tem as condições Amedrontado e Incapacitado até o início do próximo turno do rakshasa.",
+        "actions[3].desc": "O rakshasa conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 18):"
+      }
+    },
+    "monsters/remorhaz": {
+      "campos": {
+        "special_abilities[0].desc": "No final de cada um dos turnos do remorhaz, cada criatura em uma Emanação de 5 pés originada do remorhaz sofre 16 (3d10) de dano de fogo.",
+        "actions[0].desc": "Jogada de ataque corpo a corpo: +11, alcance 10 pés. Acerto: 18 (2d10 + 7) de dano perfurante mais 14 (4d6) de dano de fogo. Se o alvo for uma criatura Grande ou menor, ele tem a condição Agarrado (CD 17 para escapar), e tem a condição Impedido até que o agarrão termine.",
+        "bonus_actions[0].desc": "Teste de resistência de Força: CD 19, uma criatura Grande ou menor Agarrada pelo remorhaz (ele pode ter até duas criaturas engolidas ao mesmo tempo). Falha: O alvo é engolido pelo remorhaz, e a condição Agarrado termina. Uma criatura engolida tem as condições Cego e Impedido, tem Cobertura Total contra ataques e outros efeitos fora do remorhaz, e sofre 10 (3d6) de dano de ácido mais 10 (3d6) de dano de fogo no início de cada um dos turnos do remorhaz. Se o remorhaz sofrer 30 de dano ou mais em um único turno vindo de uma criatura dentro dele, ele deve ter sucesso em um teste de resistência de Constituição de CD 15 no final desse turno ou regurgitar todas as criaturas engolidas, cada uma das quais cai em um espaço a até 5 pés do remorhaz e tem a condição Caído. Se o remorhaz morrer, qualquer criatura engolida não tem mais a condição Impedido e pode escapar do cadáver usando 15 pés de movimento, saindo Caída."
+      }
+    },
+    "monsters/roc": {
+      "campos": {
+        "actions[0].desc": "O roc realiza dois ataques de Beak. Ele pode substituir um ataque por um ataque de Talons.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +13, alcance 10 pés. Acerto: 28 (3d12 + 9) de dano perfurante.",
+        "actions[2].desc": "Jogada de ataque corpo a corpo: +13, alcance 5 pés. Acerto: 23 (4d6 + 9) de dano cortante. Se o alvo for uma criatura Enorme ou menor, ele tem a condição Agarrado (CD 19 para escapar) por ambas as garras, e tem a condição Impedido até que o agarrão termine.",
+        "bonus_actions[0].desc": "Se o roc tiver uma criatura Agarrada, ele voa até metade de seu Deslocamento de Voo sem provocar Ataques de Oportunidade e solta essa criatura."
+      }
+    },
+    "monsters/shield-guardian": {
+      "nomePt": "Guardião escudo",
+      "campos": {
+        "special_abilities[0].desc": "O guardião escudo está magicamente ligado a um amuleto. Enquanto o guardião escudo e seu amuleto estiverem no mesmo plano de existência, o portador do amuleto pode chamar o guardião escudo telepaticamente para viajar até ele, e o guardião escudo sabe a distância e a direção até o amuleto. Se o guardião escudo estiver a até 60 pés do portador do amuleto, metade de qualquer dano que o portador sofrer (arredondando para cima) é transferida para o guardião escudo.",
+        "special_abilities[1].desc": "O guardião escudo recupera 10 pontos de vida no início de cada um dos seus turnos se ele tiver pelo menos 1 ponto de vida.",
+        "special_abilities[2].desc": "Um conjurador que vestir o amuleto do guardião escudo pode fazer com que o guardião escudo armazene uma magia de nível 4 ou inferior. Para isso, o portador deve conjurar a magia no guardião escudo enquanto estiver a até 5 pés dele. A magia não tem efeito, mas fica armazenada dentro do guardião escudo. Qualquer magia armazenada anteriormente se perde quando uma nova magia é armazenada. O guardião escudo pode conjurar a magia armazenada com quaisquer parâmetros definidos pelo conjurador original, sem exigir componentes de magia e usando o atributo de conjuração do conjurador. A magia armazenada se perde então.",
+        "actions[0].desc": "O guardião escudo realiza dois ataques de Fist.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 10 pés. Acerto: 11 (2d6 + 4) de dano contundente mais 7 (2d6) de dano de força.",
+        "reactions[0].desc": "Gatilho: Uma jogada de ataque atinge o portador do amuleto do guardião escudo enquanto o portador está a até 5 pés do guardião escudo. Resposta: O portador ganha um bônus de +5 na CA, inclusive contra o ataque que acionou o gatilho, possivelmente fazendo-o errar, até o início do próximo turno do guardião escudo."
+      }
+    },
+    "monsters/solar": {
+      "campos": {
+        "special_abilities[0].desc": "O solar sabe quando ouve uma mentira.",
+        "special_abilities[1].desc": "Se o solar morrer fora do Monte Celestia, o corpo dele desaparece e ele ganha instantaneamente um novo corpo, revivendo com todos os seus pontos de vida em algum lugar do Monte Celestia.",
+        "special_abilities[2].desc": "Se o solar falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "special_abilities[3].desc": "O solar tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "actions[0].desc": "O solar realiza dois ataques de Flying Sword. Ele pode substituir um ataque por um uso de Slaying Bow.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo ou à distância: +15, alcance 10 pés ou alcance 120 pés. Acerto: 22 (4d6 + 8) de dano cortante mais 36 (8d8) de dano radiante. Acerto ou erro: A espada retorna magicamente à mão do solar ou flutua a até 5 pés do solar imediatamente depois de um ataque à distância.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 21, uma criatura que o solar pode ver a até 600 pés. Falha: Se a criatura tiver 100 pontos de vida ou menos, ela morre. Caso contrário, sofre 24 (4d8 + 6) de dano perfurante mais 36 (8d8) de dano radiante.",
+        "actions[3].desc": "O solar conjura uma das seguintes magias, sem exigir componentes Materiais e usando Carisma como atributo de conjuração (CD de resistência de magia 25):",
+        "bonus_actions[0].desc": "O solar conjura Cure Wounds (versão de nível 2), Restauração Menor ou Remover Maldição, usando o mesmo atributo de conjuração que Spellcasting.",
+        "legendary_actions[0].desc": "Teste de resistência de Constituição: CD 25, uma criatura que o solar pode ver a até 120 pés. Falha: O alvo tem a condição Cego por 1 minuto. Falha ou sucesso: O solar não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "O solar se teleporta até 60 pés para um espaço desocupado que ele pode ver. Teste de resistência de Destreza: CD 25, cada criatura em uma Emanação de 10 pés originada do solar em seu espaço de destino. Falha: 11 (2d10) de dano radiante. Sucesso: Metade do dano."
+      }
+    },
+    "monsters/sphinx-of-lore": {
+      "nomePt": "Esfinge do Saber",
+      "campos": {
+        "special_abilities[0].desc": "Nenhuma magia pode observar a esfinge à distância ou detectar seus pensamentos sem a permissão dela. Testes de Sabedoria (Intuição) feitos para determinar suas intenções ou sinceridade são feitos com desvantagem.",
+        "special_abilities[1].desc": "Se a esfinge falhar em um teste de resistência, ela pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "A esfinge realiza três ataques de Claw.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +8, alcance 5 pés. Acerto: 14 (3d6 + 4) de dano cortante.",
+        "actions[2].desc": "Teste de resistência de Sabedoria: CD 16, cada inimigo em uma Emanação de 300 pés originada da esfinge. Falha: 35 (10d6) de dano psíquico, e o alvo tem a condição Incapacitado até o início do próximo turno da esfinge.",
+        "actions[3].desc": "A esfinge conjura uma das seguintes magias, sem exigir componentes Materiais e usando Inteligência como atributo de conjuração (CD de resistência de magia 16):",
+        "legendary_actions[0].desc": "A esfinge pode teleportar até 30 pés para um espaço desocupado que ela pode ver e realiza um ataque de Claw.",
+        "legendary_actions[1].desc": "Teste de resistência de Constituição: CD 16, uma criatura que a esfinge pode ver a até 120 pés. Falha: O alvo ganha 1 nível de Exaustão. Enquanto o alvo tiver quaisquer níveis de Exaustão, ele parece 3d10 anos mais velho. Falha ou sucesso: A esfinge não pode realizar esta ação novamente até o início do próximo turno dela."
+      }
+    },
+    "monsters/sphinx-of-valor": {
+      "nomePt": "Esfinge do Valor",
+      "campos": {
+        "special_abilities[0].desc": "Nenhuma magia pode observar a esfinge à distância ou detectar seus pensamentos sem a permissão dela. Testes de Sabedoria (Intuição) feitos para determinar suas intenções ou sinceridade são feitos com desvantagem.",
+        "special_abilities[1].desc": "Se a esfinge falhar em um teste de resistência, ela pode escolher ter sucesso em vez disso.",
+        "actions[0].desc": "A esfinge realiza dois ataques de Claw e usa Roar.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +12, alcance 5 pés. Acerto: 20 (4d6 + 6) de dano cortante.",
+        "actions[2].desc": "A esfinge emite um rugido mágico. Sempre que ela ruge, o rugido tem um efeito diferente, conforme detalhado a seguir (a sequência é redefinida quando ela realiza um Descanso Longo):",
+        "actions[3].desc": "Teste de resistência de Sabedoria: CD 20, cada inimigo em uma Emanação de 500 pés originada da esfinge. Falha: O alvo tem a condição Amedrontado por 1 minuto.",
+        "actions[4].desc": "Teste de resistência de Sabedoria: CD 20, cada inimigo em uma Emanação de 500 pés originada da esfinge. Falha: O alvo tem a condição Paralisado e repete o teste de resistência no final de cada um dos seus turnos, encerrando o efeito em si mesmo em um sucesso. Após 1 minuto, ele tem sucesso automaticamente.",
+        "actions[5].desc": "Teste de resistência de Constituição: CD 20, cada inimigo em uma Emanação de 500 pés originada da esfinge. Falha: 44 (8d10) de dano trovejante, e o alvo tem a condição Caído. Sucesso: Apenas metade do dano.",
+        "actions[6].desc": "A esfinge conjura uma das seguintes magias, sem exigir componentes Materiais e usando Sabedoria como atributo de conjuração (CD de resistência de magia 20):",
+        "legendary_actions[0].desc": "A esfinge pode teleportar até 30 pés para um espaço desocupado que ela pode ver e realiza um ataque de Claw.",
+        "legendary_actions[1].desc": "Teste de resistência de Constituição: CD 16, uma criatura que a esfinge pode ver a até 120 pés. Falha: O alvo ganha 1 nível de Exaustão. Enquanto o alvo tiver quaisquer níveis de Exaustão, ele parece 3d10 anos mais velho. Falha ou sucesso: A esfinge não pode realizar esta ação novamente até o início do próximo turno dela."
+      }
+    },
+    "monsters/spirit-naga": {
+      "nomePt": "Naga espiritual",
+      "campos": {
+        "special_abilities[0].desc": "Se ela morrer, a naga retorna à vida em 1d6 dias e recupera todos os seus pontos de vida. Apenas uma magia Wish pode impedir este traço de funcionar.",
+        "actions[0].desc": "A naga realiza três ataques, usando Bite ou Necrotic Ray em qualquer combinação.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 10 pés. Acerto: 7 (1d6 + 4) de dano perfurante mais 14 (4d6) de dano de veneno.",
+        "actions[2].desc": "Jogada de ataque à distância: +6, alcance 60 pés. Acerto: 21 (6d6) de dano necrótico.",
+        "actions[3].desc": "A naga conjura uma das seguintes magias, sem exigir componentes Somáticos ou Materiais e usando Inteligência como atributo de conjuração (CD de resistência de magia 14):"
+      }
+    },
+    "monsters/stone-giant": {
+      "nomePt": "Gigante das pedras",
+      "campos": {
+        "actions[0].desc": "O gigante realiza dois ataques, usando Stone Club ou Boulder em qualquer combinação.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +9, alcance 15 pés. Acerto: 22 (3d10 + 6) de dano contundente.",
+        "actions[2].desc": "Jogada de ataque à distância: +9, alcance 60/240 pés. Acerto: 15 (2d8 + 6) de dano contundente. Se o alvo for uma criatura Grande ou menor, ele tem a condição Caído.",
+        "reactions[0].desc": "Gatilho: O gigante é atingido por uma jogada de ataque à distância e sofre dano contundente, perfurante ou cortante dela. Resposta: O gigante reduz o dano que sofre do ataque em 11 (1d10 + 6), e se esse dano for reduzido a 0, o gigante pode redirecionar parte da força do ataque. Teste de resistência de Destreza: CD 17, uma criatura que o gigante pode ver a até 60 pés. Falha: 11 (1d10 + 6) de dano de força."
+      }
+    },
+    "monsters/stone-golem": {
+      "nomePt": "Golem de pedra",
+      "campos": {
+        "special_abilities[0].desc": "O golem não pode se transformar.",
+        "special_abilities[1].desc": "O golem tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "actions[0].desc": "O golem realiza dois ataques, usando Slam ou Force Bolt em qualquer combinação.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +10, alcance 5 pés. Acerto: 15 (2d8 + 6) de dano contundente mais 9 (2d8) de dano de força.",
+        "actions[2].desc": "Jogada de ataque à distância: +9, alcance 120 pés. Acerto: 22 (4d10) de dano de força.",
+        "bonus_actions[0].desc": "O golem conjura a magia Lentidão, sem exigir componentes de magia e usando Constituição como atributo de conjuração (CD de resistência de magia 17)."
+      }
+    },
+    "monsters/storm-giant": {
+      "nomePt": "Gigante da tempestade",
+      "campos": {
+        "special_abilities[0].desc": "O gigante pode respirar ar e água.",
+        "actions[0].desc": "O gigante realiza dois ataques, usando Storm Sword ou Thunderbolt em qualquer combinação.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +14, alcance 10 pés. Acerto: 23 (4d6 + 9) de dano cortante mais 13 (3d8) de dano de relâmpago.",
+        "actions[2].desc": "Jogada de ataque à distância: +14, alcance 500 pés. Acerto: 22 (2d12 + 9) de dano de relâmpago, e o alvo tem as condições Cego e Surdo até o início do próximo turno do gigante.",
+        "actions[3].desc": "Teste de resistência de Destreza: CD 18, cada criatura em um Cilindro de 10 pés de raio e 40 pés de altura originado de um ponto que o gigante pode ver a até 500 pés. Falha: 55 (10d10) de dano de relâmpago. Sucesso: Metade do dano.",
+        "actions[4].desc": "O gigante conjura uma das seguintes magias, sem exigir componentes Materiais e usando Sabedoria como atributo de conjuração (CD de resistência de magia 18):"
+      }
+    },
+    "monsters/tarrasque": {
+      "campos": {
+        "special_abilities[0].desc": "Se o tarrasque falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "special_abilities[1].desc": "O tarrasque tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "special_abilities[2].desc": "Se o tarrasque for alvo de uma magia Magic Missile ou de uma magia que exige uma jogada de ataque à distância, role 1d6. Em um 1–5, o tarrasque não é afetado. Em um 6, o tarrasque não é afetado e reflete a magia, transformando o conjurador no alvo.",
+        "special_abilities[3].desc": "Todo dano que o tarrasque causa a objetos e estruturas é dobrado.",
+        "actions[0].desc": "O tarrasque realiza um ataque de Bite e três outros ataques, usando Claw ou Tail em qualquer combinação.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +19, alcance 15 pés. Acerto: 36 (4d12 + 10) de dano perfurante, e o alvo tem a condição Agarrado (CD 20 para escapar). Até que o agarrão termine, o alvo tem a condição Impedido e não pode se teleportar.",
+        "actions[2].desc": "Jogada de ataque corpo a corpo: +19, alcance 15 pés. Acerto: 28 (4d8 + 10) de dano cortante.",
+        "actions[3].desc": "Jogada de ataque corpo a corpo: +19, alcance 30 pés. Acerto: 23 (3d8 + 10) de dano contundente. Se o alvo for uma criatura Enorme ou menor, ele tem a condição Caído.",
+        "actions[4].desc": "Teste de resistência de Constituição: CD 27, cada criatura e cada objeto que não esteja sendo vestido ou carregado em um Cone de 150 pés. Falha: 78 (12d12) de dano trovejante, e o alvo tem as condições Surdo e Amedrontado até o final do próximo turno dele. Sucesso: Apenas metade do dano.",
+        "bonus_actions[0].desc": "Teste de resistência de Força: CD 27, uma criatura Grande ou menor Agarrada pelo tarrasque (ele pode ter até seis criaturas engolidas por vez). Falha: O alvo é engolido e a condição Agarrado termina. Uma criatura engolida tem as condições Cego e Impedido e não pode se teleportar, tem Cobertura Total contra ataques e outros efeitos fora do tarrasque e sofre 56 (16d6) de dano de ácido no início de cada um dos turnos do tarrasque. Se o tarrasque sofrer 60 de dano ou mais em um único turno de uma criatura dentro dele, o tarrasque deve ter sucesso em um teste de resistência de Constituição de CD 20 no final desse turno ou regurgitar todas as criaturas engolidas, cada uma caindo em um espaço a até 10 pés do tarrasque e tendo a condição Caído. Se o tarrasque morrer, qualquer criatura engolida não tem mais a condição Impedido e pode escapar do cadáver usando 20 pés de movimento, saindo com a condição Caído.",
+        "legendary_actions[0].desc": "O tarrasque se move até metade do seu Deslocamento e realiza um ataque de Claw ou Tail.",
+        "legendary_actions[1].desc": "O tarrasque se move até o seu Deslocamento. No final desse movimento, o tarrasque cria uma onda de choque instantânea em uma Emanação de 60 pés originada dele. As criaturas nessa área perdem a Concentração e, se forem Média ou menor, têm a condição Caído. O tarrasque não pode realizar esta ação novamente até o início do próximo turno dele."
+      }
+    },
+    "monsters/treant": {
+      "campos": {
+        "special_abilities[0].desc": "O treant causa dano dobrado a objetos e estruturas.",
+        "actions[0].desc": "O treant realiza dois ataques de Slam.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +10, alcance 5 pés. Acerto: 16 (3d6 + 6) de dano contundente.",
+        "actions[2].desc": "Jogada de ataque à distância: +10, alcance 180 pés. Acerto: 28 (4d10 + 6) de dano perfurante.",
+        "actions[3].desc": "O treant anima magicamente até duas árvores que ele pode ver a até 60 pés dele. Cada árvore usa o bloco de estatísticas do Treant, exceto por ter valores de Inteligência e Carisma iguais a 1, não conseguir falar e não possuir esta ação. A árvore age imediatamente depois do treant, na mesma contagem de Iniciativa, e obedece ao treant. Uma árvore permanece animada por 1 dia ou até morrer, até o treant morrer ou até estar a mais de 120 pés do treant. A árvore então cria raízes, se possível."
+      }
+    },
+    "monsters/tyrannosaurus-rex": {
+      "nomePt": "Tiranossauro Rex",
+      "campos": {
+        "actions[0].desc": "O tiranossauro realiza um ataque de Bite e um ataque de Tail.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +10, alcance 10 pés. Acerto: 33 (4d12 + 7) de dano perfurante. Se o alvo for uma criatura Grande ou menor, ele tem a condição Agarrado (CD 17 para escapar). Enquanto Agarrado, o alvo tem a condição Impedido e não pode ser alvo do Tail do tiranossauro.",
+        "actions[2].desc": "Jogada de ataque corpo a corpo: +10, alcance 15 pés. Acerto: 25 (4d8 + 7) de dano contundente. Se o alvo for uma criatura Enorme ou menor, ele tem a condição Caído."
+      }
+    },
+    "monsters/vampire-bat": {
+      "nomePt": "Vampiro, forma de morcego",
+      "campos": {
+        "special_abilities[0].desc": "Se o vampiro falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "special_abilities[1].desc": "Se o vampiro cair para 0 pontos de vida fora do seu local de descanso, o vampiro usa Shape-Shift para se tornar névoa (não exige ação). Se ele não puder usar ShapeShift, ele é destruído. Enquanto tiver 0 pontos de vida na forma de névoa, ele não pode retornar à sua forma de vampiro, e deve chegar ao seu local de descanso em até 2 horas ou será destruído. Uma vez em seu local de descanso, ele retorna à sua forma de vampiro e tem a condição Paralisado até recuperar quaisquer pontos de vida, e recupera 1 ponto de vida depois de passar 1 hora lá.",
+        "special_abilities[2].desc": "O vampiro pode escalar superfícies difíceis, incluindo ao longo de tetos, sem precisar fazer um teste de habilidade.",
+        "special_abilities[3].desc": "Aqui estão as fraquezas do vampiro:",
+        "special_abilities[4].desc": "O vampiro não pode entrar em uma residência sem um convite de um ocupante.",
+        "special_abilities[5].desc": "O vampiro sofre 20 de dano de ácido se terminar seu turno em água corrente.",
+        "special_abilities[6].desc": "Se uma arma que causa dano perfurante for cravada no coração do vampiro enquanto ele tem a condição Incapacitado em seu local de descanso, o vampiro tem a condição Paralisado até que a arma seja removida.",
+        "special_abilities[7].desc": "O vampiro sofre 20 de dano radiante se começar seu turno à luz do sol. Enquanto estiver à luz do sol, ele tem desvantagem em jogadas de ataque e testes de habilidade.",
+        "actions[0].desc": "Teste de resistência de Constituição: CD 17, uma criatura a até 5 pés que seja voluntária ou que tenha a condição Agarrado, Incapacitado ou Impedido. Falha: 6 (1d4 + 4) de dano perfurante mais 13 (3d8) de dano necrótico. O máximo de pontos de vida do alvo diminui em um valor igual ao dano necrótico sofrido, e o vampiro recupera pontos de vida iguais a esse valor. Um Humanoide reduzido a 0 pontos de vida por este dano e depois enterrado se ergue ao pôr do sol seguinte como uma Cria de vampiro sob o controle do vampiro.",
+        "bonus_actions[0].desc": "O vampiro conjura Enfeitiçar Pessoa, sem exigir componentes de magia e usando Carisma como atributo de conjuração (CD de resistência de magia 17), e a duração é de 24 horas. O alvo Enfeitiçado é um destinatário voluntário do Bite do vampiro, cujo dano não encerra a magia. Quando a magia termina, o alvo não sabe que foi Enfeitiçado pelo vampiro.",
+        "bonus_actions[1].desc": "Se o vampiro não estiver à luz do sol ou em água corrente, ele se transforma em um morcego Minúsculo (Deslocamento 5 pés, Deslocamento de Voo 30 pés) ou em uma nuvem de névoa Média (Deslocamento 5 pés, Deslocamento de Voo 20 pés [pairando]), ou retorna à sua forma de vampiro. Qualquer coisa que ele esteja vestindo se transforma com ele. Na forma de morcego, o vampiro não pode falar. Suas estatísticas de jogo, exceto pelo seu tamanho e Deslocamento, não mudam. Na forma de névoa, o vampiro não pode realizar ações, falar ou manipular objetos. Ele não tem peso e pode entrar no espaço de um inimigo e parar ali. Se o ar puder passar por um espaço, a névoa também pode, mas ela não pode passar através de líquido. Ele tem Resistência a todo dano, exceto o dano que sofre da luz do sol.",
+        "legendary_actions[0].desc": "O vampiro conjura Comando, sem exigir componentes de magia e usando Carisma como atributo de conjuração (CD de resistência de magia 17). O vampiro não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "O vampiro se move até metade do seu Deslocamento e realiza um ataque de Grave Strike."
+      }
+    },
+    "monsters/vampire-mist": {
+      "nomePt": "Vampiro, forma de névoa",
+      "campos": {
+        "special_abilities[0].desc": "Se o vampiro falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "special_abilities[1].desc": "Se o vampiro cair para 0 pontos de vida fora do seu local de descanso, o vampiro usa Shape-Shift para se tornar névoa (não exige ação). Se ele não puder usar ShapeShift, ele é destruído. Enquanto tiver 0 pontos de vida na forma de névoa, ele não pode retornar à sua forma de vampiro, e deve chegar ao seu local de descanso em até 2 horas ou será destruído. Uma vez em seu local de descanso, ele retorna à sua forma de vampiro e tem a condição Paralisado até recuperar quaisquer pontos de vida, e recupera 1 ponto de vida depois de passar 1 hora lá.",
+        "special_abilities[2].desc": "O vampiro pode escalar superfícies difíceis, incluindo ao longo de tetos, sem precisar fazer um teste de habilidade.",
+        "special_abilities[3].desc": "Aqui estão as fraquezas do vampiro:",
+        "special_abilities[4].desc": "O vampiro não pode entrar em uma residência sem um convite de um ocupante.",
+        "special_abilities[5].desc": "O vampiro sofre 20 de dano de ácido se terminar seu turno em água corrente.",
+        "special_abilities[6].desc": "Se uma arma que causa dano perfurante for cravada no coração do vampiro enquanto ele tem a condição Incapacitado em seu local de descanso, o vampiro tem a condição Paralisado até que a arma seja removida.",
+        "special_abilities[7].desc": "O vampiro sofre 20 de dano radiante se começar seu turno à luz do sol. Enquanto estiver à luz do sol, ele tem desvantagem em jogadas de ataque e testes de habilidade.",
+        "bonus_actions[0].desc": "O vampiro conjura Enfeitiçar Pessoa, sem exigir componentes de magia e usando Carisma como atributo de conjuração (CD de resistência de magia 17), e a duração é de 24 horas. O alvo Enfeitiçado é um destinatário voluntário do Bite do vampiro, cujo dano não encerra a magia. Quando a magia termina, o alvo não sabe que foi Enfeitiçado pelo vampiro.",
+        "bonus_actions[1].desc": "Se o vampiro não estiver à luz do sol ou em água corrente, ele se transforma em um morcego Minúsculo (Deslocamento 5 pés, Deslocamento de Voo 30 pés) ou em uma nuvem de névoa Média (Deslocamento 5 pés, Deslocamento de Voo 20 pés [pairando]), ou retorna à sua forma de vampiro. Qualquer coisa que ele esteja vestindo se transforma com ele. Na forma de morcego, o vampiro não pode falar. Suas estatísticas de jogo, exceto pelo seu tamanho e Deslocamento, não mudam. Na forma de névoa, o vampiro não pode realizar ações, falar ou manipular objetos. Ele não tem peso e pode entrar no espaço de um inimigo e parar ali. Se o ar puder passar por um espaço, a névoa também pode, mas ela não pode passar através de líquido. Ele tem Resistência a todo dano, exceto o dano que sofre da luz do sol.",
+        "legendary_actions[0].desc": "O vampiro conjura Comando, sem exigir componentes de magia e usando Carisma como atributo de conjuração (CD de resistência de magia 17). O vampiro não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "O vampiro se move até metade do seu Deslocamento e realiza um ataque de Grave Strike."
+      }
+    },
+    "monsters/vampire-vampire": {
+      "nomePt": "Vampiro, forma de vampiro",
+      "campos": {
+        "special_abilities[0].desc": "Se o vampiro falhar em um teste de resistência, ele pode escolher ter sucesso em vez disso.",
+        "special_abilities[1].desc": "Se o vampiro cair para 0 pontos de vida fora do seu local de descanso, o vampiro usa Shape-Shift para se tornar névoa (não exige ação). Se ele não puder usar ShapeShift, ele é destruído. Enquanto tiver 0 pontos de vida na forma de névoa, ele não pode retornar à sua forma de vampiro, e deve chegar ao seu local de descanso em até 2 horas ou será destruído. Uma vez em seu local de descanso, ele retorna à sua forma de vampiro e tem a condição Paralisado até recuperar quaisquer pontos de vida, e recupera 1 ponto de vida depois de passar 1 hora lá.",
+        "special_abilities[2].desc": "O vampiro pode escalar superfícies difíceis, incluindo ao longo de tetos, sem precisar fazer um teste de habilidade.",
+        "special_abilities[3].desc": "Aqui estão as fraquezas do vampiro:",
+        "special_abilities[4].desc": "O vampiro não pode entrar em uma residência sem um convite de um ocupante.",
+        "special_abilities[5].desc": "O vampiro sofre 20 de dano de ácido se terminar seu turno em água corrente.",
+        "special_abilities[6].desc": "Se uma arma que causa dano perfurante for cravada no coração do vampiro enquanto ele tem a condição Incapacitado em seu local de descanso, o vampiro tem a condição Paralisado até que a arma seja removida.",
+        "special_abilities[7].desc": "O vampiro sofre 20 de dano radiante se começar seu turno à luz do sol. Enquanto estiver à luz do sol, ele tem desvantagem em jogadas de ataque e testes de habilidade.",
+        "actions[0].desc": "O vampiro realiza dois ataques de Grave Strike e usa Bite.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +9, alcance 5 pés. Acerto: 8 (1d8 + 4) de dano contundente mais 7 (2d6) de dano necrótico. Se o alvo for uma criatura Grande ou menor, ele tem a condição Agarrado (CD 14 para escapar) por uma de duas mãos.",
+        "actions[2].desc": "Teste de resistência de Constituição: CD 17, uma criatura a até 5 pés que seja voluntária ou que tenha a condição Agarrado, Incapacitado ou Impedido. Falha: 6 (1d4 + 4) de dano perfurante mais 13 (3d8) de dano necrótico. O máximo de pontos de vida do alvo diminui em um valor igual ao dano necrótico sofrido, e o vampiro recupera pontos de vida iguais a esse valor. Um Humanoide reduzido a 0 pontos de vida por este dano e depois enterrado se ergue ao pôr do sol seguinte como uma Cria de vampiro sob o controle do vampiro.",
+        "bonus_actions[0].desc": "O vampiro conjura Enfeitiçar Pessoa, sem exigir componentes de magia e usando Carisma como atributo de conjuração (CD de resistência de magia 17), e a duração é de 24 horas. O alvo Enfeitiçado é um destinatário voluntário do Bite do vampiro, cujo dano não encerra a magia. Quando a magia termina, o alvo não sabe que foi Enfeitiçado pelo vampiro.",
+        "bonus_actions[1].desc": "Se o vampiro não estiver à luz do sol ou em água corrente, ele se transforma em um morcego Minúsculo (Deslocamento 5 pés, Deslocamento de Voo 30 pés) ou em uma nuvem de névoa Média (Deslocamento 5 pés, Deslocamento de Voo 20 pés [pairando]), ou retorna à sua forma de vampiro. Qualquer coisa que ele esteja vestindo se transforma com ele. Na forma de morcego, o vampiro não pode falar. Suas estatísticas de jogo, exceto pelo seu tamanho e Deslocamento, não mudam. Na forma de névoa, o vampiro não pode realizar ações, falar ou manipular objetos. Ele não tem peso e pode entrar no espaço de um inimigo e parar ali. Se o ar puder passar por um espaço, a névoa também pode, mas ela não pode passar através de líquido. Ele tem Resistência a todo dano, exceto o dano que sofre da luz do sol.",
+        "legendary_actions[0].desc": "O vampiro conjura Comando, sem exigir componentes de magia e usando Carisma como atributo de conjuração (CD de resistência de magia 17). O vampiro não pode realizar esta ação novamente até o início do próximo turno dele.",
+        "legendary_actions[1].desc": "O vampiro se move até metade do seu Deslocamento e realiza um ataque de Grave Strike."
+      }
+    },
+    "monsters/vrock": {
+      "campos": {
+        "special_abilities[0].desc": "Se o vrock morrer fora do Abismo, o corpo dele se dissolve em icor, e ele ganha um novo corpo instantaneamente, revivendo com todos os seus pontos de vida em algum lugar do Abismo.",
+        "special_abilities[1].desc": "O vrock tem vantagem em testes de resistência contra magias e outros efeitos mágicos.",
+        "actions[0].desc": "O vrock realiza dois ataques de Shred.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +6, alcance 5 pés. Acerto: 10 (2d6 + 3) de dano perfurante mais 10 (3d6) de dano de veneno.",
+        "actions[2].desc": "Teste de resistência de Constituição: CD 15, cada criatura em uma Emanação de 20 pés originada do vrock. Falha: O alvo tem a condição Envenenado e repete o teste de resistência no final de cada um dos seus turnos, encerrando o efeito em si mesmo em um sucesso. Enquanto Envenenado, o alvo sofre 5 (1d10) de dano de veneno no início de cada um dos seus turnos. Despejar um frasco de Água benta no alvo encerra o efeito mais cedo.",
+        "actions[3].desc": "Teste de resistência de Constituição: CD 15, cada criatura em uma Emanação de 20 pés originada do vrock (demônios têm sucesso automaticamente). Falha: 10 (3d6) de dano trovejante, e o alvo tem a condição Atordoado até o final do próximo turno do vrock."
+      }
+    },
+    "monsters/wyvern": {
+      "campos": {
+        "actions[0].desc": "O wyvern realiza um ataque de Bite e um ataque de Sting.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 5 pés. Acerto: 13 (2d8 + 4) de dano perfurante.",
+        "actions[2].desc": "Jogada de ataque corpo a corpo: +7, alcance 10 pés. Acerto: 11 (2d6 + 4) de dano perfurante mais 24 (7d6) de dano de veneno, e o alvo tem a condição Envenenado até o início do próximo turno do wyvern."
+      }
+    },
+    "monsters/young-black-dragon": {
+      "nomePt": "Dragão negro jovem",
+      "campos": {
+        "special_abilities[0].desc": "O dragão pode respirar ar e água.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 10 pés. Acerto: 9 (2d4 + 4) de dano cortante mais 3 (1d6) de dano de ácido.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 14, cada criatura em uma Linha de 30 pés de comprimento e 5 pés de largura. Falha: 49 (14d6) de dano de ácido. Sucesso: Metade do dano."
+      }
+    },
+    "monsters/young-blue-dragon": {
+      "nomePt": "Dragão azul jovem",
+      "campos": {
+        "actions[0].desc": "O dragão realiza três ataques de Rend.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +9, alcance 10 pés. Acerto: 12 (2d6 + 5) de dano cortante mais 5 (1d10) de dano de relâmpago.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 16, cada criatura em uma Linha de 60 pés de comprimento e 5 pés de largura. Falha: 55 (10d10) de dano de relâmpago. Sucesso: Metade do dano."
+      }
+    },
+    "monsters/young-brass-dragon": {
+      "nomePt": "Dragão de latão jovem",
+      "campos": {
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir dois ataques por um uso de Sleep Breath.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 10 pés. Acerto: 15 (2d10 + 4) de dano cortante.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 14, cada criatura em uma Linha de 40 pés de comprimento e 5 pés de largura. Falha: 38 (11d6) de dano de fogo. Sucesso: Metade do dano.",
+        "actions[3].desc": "Teste de resistência de Constituição: CD 14, cada criatura em um Cone de 30 pés. Falha: O alvo tem a condição Incapacitado até o final do próximo turno dele, momento em que repete o teste de resistência. Segunda falha: O alvo tem a condição Inconsciente por 1 minuto. Este efeito termina para o alvo se ele sofrer dano ou se uma criatura a até 5 pés dele realizar uma ação para acordá-lo."
+      }
+    },
+    "monsters/young-bronze-dragon": {
+      "nomePt": "Dragão de bronze jovem",
+      "campos": {
+        "special_abilities[0].desc": "O dragão pode respirar ar e água.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de Repulsion Breath.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +8, alcance 10 pés. Acerto: 16 (2d10 + 5) de dano cortante.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 15, cada criatura em uma Linha de 60 pés de comprimento e 5 pés de largura. Falha: 49 (9d10) de dano de relâmpago. Sucesso: Metade do dano.",
+        "actions[3].desc": "Teste de resistência de Força: CD 15, cada criatura em um Cone de 30 pés. Falha: O alvo é empurrado até 40 pés em linha reta para longe do dragão e tem a condição Caído."
+      }
+    },
+    "monsters/young-copper-dragon": {
+      "nomePt": "Dragão de cobre jovem",
+      "campos": {
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de Slowing Breath.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 10 pés. Acerto: 15 (2d10 + 4) de dano cortante.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 14, cada criatura em uma Linha de 40 pés de comprimento e 5 pés de largura. Falha: 40 (9d8) de dano de ácido. Sucesso: Metade do dano.",
+        "actions[3].desc": "Teste de resistência de Constituição: CD 14, cada criatura em um Cone de 30 pés. Falha: O alvo não pode realizar Reações; o Deslocamento dele fica reduzido à metade; e ele pode realizar uma ação ou uma ação bônus no turno dele, não ambas. Este efeito dura até o final do próximo turno dele."
+      }
+    },
+    "monsters/young-gold-dragon": {
+      "nomePt": "Dragão de ouro jovem",
+      "campos": {
+        "special_abilities[0].desc": "O dragão pode respirar ar e água.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de Weakening Breath.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +10, alcance 10 pés. Acerto: 17 (2d10 + 6) de dano cortante.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 17, cada criatura em um Cone de 30 pés. Falha: 55 (10d10) de dano de fogo. Sucesso: Metade do dano.",
+        "actions[3].desc": "Teste de resistência de Força: CD 17, cada criatura que não esteja atualmente afetada por este sopro em um Cone de 30 pés. Falha: O alvo tem desvantagem em Testes de d20 baseados em Força e subtrai 3 (1d6) de suas jogadas de dano. Ele repete o teste de resistência no final de cada um dos seus turnos, encerrando o efeito em si mesmo em um sucesso. Após 1 minuto, ele tem sucesso automaticamente."
+      }
+    },
+    "monsters/young-green-dragon": {
+      "nomePt": "Dragão verde jovem",
+      "campos": {
+        "special_abilities[0].desc": "O dragão pode respirar ar e água.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 10 pés. Acerto: 11 (2d6 + 4) de dano cortante mais 7 (2d6) de dano de veneno.",
+        "actions[2].desc": "Teste de resistência de Constituição: CD 14, cada criatura em um Cone de 30 pés. Falha: 42 (12d6) de dano de veneno. Sucesso: Metade do dano."
+      }
+    },
+    "monsters/young-red-dragon": {
+      "nomePt": "Dragão vermelho jovem",
+      "campos": {
+        "actions[0].desc": "O dragão realiza três ataques de Rend.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +10, alcance 10 pés. Acerto: 13 (2d6 + 6) de dano cortante mais 3 (1d6) de dano de fogo.",
+        "actions[2].desc": "Teste de resistência de Destreza: CD 17, cada criatura em um Cone de 30 pés. Falha: 56 (16d6) de dano de fogo. Sucesso: Metade do dano."
+      }
+    },
+    "monsters/young-silver-dragon": {
+      "nomePt": "Dragão de prata jovem",
+      "campos": {
+        "actions[0].desc": "O dragão realiza três ataques de Rend. Ele pode substituir um ataque por um uso de Paralyzing Breath.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +10, alcance 10 pés. Acerto: 15 (2d8 + 6) de dano cortante.",
+        "actions[2].desc": "Teste de resistência de Constituição: CD 17, cada criatura em um Cone de 30 pés. Falha: 49 (11d8) de dano de frio. Sucesso: Metade do dano.",
+        "actions[3].desc": "Teste de resistência de Constituição: CD 17, cada criatura em um Cone de 30 pés. Primeira falha: O alvo tem a condição Incapacitado até o final do próximo turno dele, quando repete o teste de resistência. Segunda falha: O alvo tem a condição Paralisado e repete o teste de resistência no final de cada um dos seus turnos, encerrando o efeito em si mesmo em um sucesso. Após 1 minuto, ele tem sucesso automaticamente."
+      }
+    },
+    "monsters/young-white-dragon": {
+      "nomePt": "Dragão branco jovem",
+      "campos": {
+        "special_abilities[0].desc": "O dragão pode se mover sobre e escalar superfícies geladas sem precisar fazer um teste de habilidade. Além disso, Terreno Difícil composto de gelo ou neve não lhe custa movimento extra.",
+        "actions[0].desc": "O dragão realiza três ataques de Rend.",
+        "actions[1].desc": "Jogada de ataque corpo a corpo: +7, alcance 10 pés. Acerto: 9 (2d4 + 4) de dano cortante mais 2 (1d4) de dano de frio.",
+        "actions[2].desc": "Teste de resistência de Constituição: CD 15, cada criatura em um Cone de 30 pés. Falha: 40 (9d8) de dano de frio. Sucesso: Metade do dano."
+      }
     }
   }
 }

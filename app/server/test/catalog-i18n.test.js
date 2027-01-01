@@ -116,8 +116,8 @@ const SAMPLE_OVERLAY = overlayDocument({
   },
 })
 
-describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 183 magias nv 0–3 + 52 registros da fase 1b + 182 de equipamento da fase 3 + 251 monstros CR ≤ 5 da fase 4 traduzidos)', () => {
-  it('overlay real valida, tem 683 entradas (15 condições + 183 magias nv 0–3 + 52 da fase 1b + 182 equipamentos da fase 3 + 251 monstros CR ≤ 5 da fase 4) e o snapshot segue intocado (hash 20cab21f…)', () => {
+describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 183 magias nv 0–3 + 52 registros da fase 1b + 182 de equipamento da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c traduzidos)', () => {
+  it('overlay real valida, tem 773 entradas (15 condições + 183 magias nv 0–3 + 52 da fase 1b + 182 equipamentos da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c) e o snapshot segue intocado (hash 20cab21f…)', () => {
     clearCatalogCache()
     expect(SNAPSHOT_SHA256.startsWith('20cab21f')).toBe(true)
     const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'))
@@ -129,10 +129,10 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 1
     const overlayJson = JSON.parse(overlayBytes.toString('utf8'))
     const REAL_ENTRY_IDS = Object.keys(overlayJson.entries)
     const REAL_ENTRIES = REAL_ENTRY_IDS.length
-    expect(REAL_ENTRIES).toBe(683)
+    expect(REAL_ENTRIES).toBe(773)
     // fases entregues: 15 condições (PT-3) + 183 magias nv 0–3 (PT-5) + 52 da fase 1b (PT-7: 18 perícias,
     // 8 maestrias de arma, 17 talentos, 9 espécies) + 182 de equipamento da fase 3 (PT-9) + 251 monstros
-    // CR ≤ 5 da fase 4 (PT-11); nada além disso.
+    // CR ≤ 5 da fase 4 (PT-11) + 90 monstros CR > 5 da fase 5c (PT-13) = 341 monstros; nada além disso.
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('conditions/'))).toHaveLength(15)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('spells/'))).toHaveLength(183)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('skills/'))).toHaveLength(18)
@@ -140,7 +140,7 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 1
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('feats/'))).toHaveLength(17)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('species/'))).toHaveLength(9)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('equipment/'))).toHaveLength(182)
-    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('monsters/'))).toHaveLength(251)
+    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('monsters/'))).toHaveLength(341)
     expect(
       REAL_ENTRY_IDS.every((id) =>
         [
@@ -224,7 +224,7 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 1
     expect(prone.i18n).toMatchObject({ locale: 'pt-BR', nomePt: 'Caído' })
     expect(prone.description).toBe(rawRecord('conditions', 'prone').description)
     // PT-11 (fase 4): monstro CR ≤ 5 tem texto PT-BR nos campos `campos`; a mecânica e a prosa EN do
-    // snapshot seguem exatamente iguais. Monstro fora do recorte (CR 10) continua «só EN».
+    // snapshot seguem exatamente iguais.
     const goblinWarrior = getCatalogEntry('monsters', 'goblin-warrior')
     expect(goblinWarrior.name).toBe('Goblin Warrior')
     expect(goblinWarrior.i18n).toMatchObject({ locale: 'pt-BR', nomePt: 'Goblin guerreiro' })
@@ -233,9 +233,27 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 1
     expect(goblinWarrior.challenge_rating).toBe(rawRecord('monsters', 'goblin-warrior').challenge_rating)
     const owlbear = getCatalogEntry('monsters', 'owlbear')
     expect(Object.hasOwn(owlbear.i18n, 'nomePt')).toBe(false)
+    // PT-13 (fase 5c): monstro CR > 5 também tem texto PT-BR nos `campos` (monsters 341/341: CR ≤ 5 + CR > 5).
+    const adultRedDragon = getCatalogEntry('monsters', 'adult-red-dragon')
+    expect(adultRedDragon.name).toBe('Adult Red Dragon')
+    expect(adultRedDragon.i18n).toMatchObject({ locale: 'pt-BR', nomePt: 'Dragão vermelho adulto' })
+    expect(typeof adultRedDragon.i18n.campos['legendary_actions[0].desc']).toBe('string')
+    expect(adultRedDragon.actions[0].desc).toBe(rawRecord('monsters', 'adult-red-dragon').actions[0].desc)
+    expect(adultRedDragon.challenge_rating).toBe(rawRecord('monsters', 'adult-red-dragon').challenge_rating)
+    // CR 10: auto-homônimo (nome PT = EN) fica sem `nomePt`, como decidido em `regras.fase5`.
     const aboleth = getCatalogEntry('monsters', 'aboleth')
     expect(aboleth.name).toBe('Aboleth')
-    expect(Object.hasOwn(aboleth, 'i18n')).toBe(false)
+    expect(aboleth.i18n).toMatchObject({ locale: 'pt-BR' })
+    expect(Object.hasOwn(aboleth.i18n, 'nomePt')).toBe(false)
+    expect(typeof aboleth.i18n.campos['special_abilities[0].desc']).toBe('string')
+    // Tarrasque está na lista canônica EN (sem `nomePtAprovado`): fica sem `nomePt`.
+    const tarrasque = getCatalogEntry('monsters', 'tarrasque')
+    expect(tarrasque.name).toBe('Tarrasque')
+    expect(Object.hasOwn(tarrasque.i18n, 'nomePt')).toBe(false)
+    // Categoria fora das fases entregues (magic-items) continua «só EN»: sem bloco i18n.
+    const magicArmor = getCatalogEntry('magic-items', 'armor')
+    expect(magicArmor.name).toBe('Armor')
+    expect(Object.hasOwn(magicArmor, 'i18n')).toBe(false)
 
     const byName = searchCatalog({ q: 'fireball', type: 'spells', limit: 5 })
     expect(byName.results[0]).toMatchObject({ index: 'fireball', name: 'Fireball', nomePt: null })
