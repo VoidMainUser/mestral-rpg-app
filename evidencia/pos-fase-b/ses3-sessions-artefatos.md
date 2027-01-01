@@ -91,9 +91,10 @@ Scripts de medição (scratch do agente, fora do repositório): `chk_ds.mjs`, `c
 ## 7 · Publicação (GitHub Pages)
 
 - **Commit:** `docs(ux): sessoes ativas nos artefatos` sobre `90c49e9` (HEAD da `main` no fechamento); **push fast-forward** para `origin main`. O commit leva os 10 arquivos dos artefatos + esta evidência (não leva `ux\27`, `ux\29`, `app\` nem a evidência do PU3).
-- **URLs conferidas após o push** (`curl -sS -o /dev/null -w '%{http_code}'` + `sha256sum` da URL × `git show HEAD:<path>`):
-  - `https://voidmainuser.github.io/mestral-rpg-app/ux/04-wireframes/`
-  - `https://voidmainuser.github.io/mestral-rpg-app/ux/05-design-system/`
-  - `https://voidmainuser.github.io/mestral-rpg-app/ux/06-mockups/`
-  - `https://voidmainuser.github.io/mestral-rpg-app/ux/07-prototipo/`
+- **URLs conferidas após o push** (`curl -sS` em 2027-01-01, `http_code` + `sha256sum` do arquivo baixado × `git show HEAD:<path> | sha256sum`) — **todas HTTP 200 e sha256 idêntico ao HEAD `3219c03`**:
+  - `https://voidmainuser.github.io/mestral-rpg-app/ux/04-wireframes/index.html` — 200 · `411d5e4264ce64a1c5f75fbaafb03af085d20fe714c7ed83322b9cd96f6787ed` (595 240 B) · **SAME**
+  - `https://voidmainuser.github.io/mestral-rpg-app/ux/05-design-system/index.html` — 200 · `7a919ed215f7eba48ec93849f04506de0e24cf7c7ff5a20aa0ae965af65cc296` (1 023 961 B) · **SAME**
+  - `https://voidmainuser.github.io/mestral-rpg-app/ux/06-mockups/index.html` — 200 · `8dac58190ddb61c550fb15f2b313eee9b11a5ad2dda9729cf2fbb12d08f6f005` (517 291 B) · **SAME**
+  - `https://voidmainuser.github.io/mestral-rpg-app/ux/07-prototipo/index.html` — 200 · `fafb765c39b01f222202c45b70ebc64ca4fb00d09a5b8940386f4de2f545632b` (812 469 B) · **SAME**
+  - Hub: `https://voidmainuser.github.io/mestral-rpg-app/` — 200.
 - **Resultado registrado no `metadata` do card (`pages_ok`, `http`, `sha256`, `commits`).** Domínio canônico: `https://mestral-rpg.com.br`.
