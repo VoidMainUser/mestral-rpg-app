@@ -299,8 +299,11 @@ export function Catalogo() {
           <ul className="cat-tipos">
             {tipos.map((t) => (
               <li key={t.type}>
-                <button type="button" className="ms-chip cat-tipo" onClick={() => porTipo(t.type)} aria-label={t.label + ': ' + t.count + ' registros no catálogo'}>
-                  <b>{t.label}</b><span>{t.count}</span>
+                {/* A11Y-01 (WCAG 2.5.3): o nome acessível começa pelo texto visível
+                    («Magias 339»). O espaço entre <b> e <span> é o espaço visível do
+                    texto — em flex o nó de espaço não afeta o layout (gap 6 px). */}
+                <button type="button" className="ms-chip cat-tipo" onClick={() => porTipo(t.type)} aria-label={t.label + ' ' + t.count + ' registros no catálogo'}>
+                  <b>{t.label}</b> <span>{t.count}</span>
                 </button>
               </li>
             ))}

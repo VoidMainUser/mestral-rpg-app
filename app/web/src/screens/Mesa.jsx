@@ -244,6 +244,9 @@ export function Mesa() {
 
   return (
     <CampaignShell aba="mesa" classeCorpo="mesa-corpo" classeCol="mesa-col">
+      {/* A11Y-03: a Mesa é a única tela sem título de página — h1 só para leitor
+          (a Mesa não tem título visível que duplique esta linha). */}
+      <h1 className="ap-h1 ms-sr">Mesa</h1>
       {sub}
       <div className="mesa-feed" id="feed-mesa" role="log" aria-label="Feed da mesa" ref={feedRef}>
         {feed}

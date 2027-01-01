@@ -44,12 +44,14 @@ export function Compositor({
         </div>
       ) : null}
       <form className="ms-compositor__linha" onSubmit={(e) => { e.preventDefault(); onEnviar && onEnviar() }} noValidate>
+        {/* A11Y-02 (WCAG 2.5.3): o nome acessível começa pelo texto visível
+            «Para: a mesa ▾» (no sussurro, contém «Para: … <nome>»). */}
         <button
           type="button"
           className={'ms-chip' + (sussurro ? ' ms-chip--ligado' : '')}
           onClick={onAbrirDest}
           aria-haspopup="dialog"
-          aria-label={'Destinatário: ' + (sussurro ? 'sussurro para ' + destNome : 'a mesa')}
+          aria-label={'Para: ' + (sussurro ? 'sussurro para ' + destNome : 'a mesa')}
         >
           {sussurro ? <Icon n="cadeado" s={16} /> : null}
           {sussurro ? 'Para: ' + destNome + ' ▾' : 'Para: a mesa ▾'}

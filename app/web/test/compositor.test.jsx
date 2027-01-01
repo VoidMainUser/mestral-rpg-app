@@ -13,7 +13,7 @@ function baseProps(extra = {}) {
 describe('Compositor de 2 linhas', () => {
   it('linha 1: destino, campo de mensagem e Enviar secundário (ícone 44 px) — «Rolar» é a única primária', () => {
     render(<Compositor {...baseProps()} />)
-    expect(screen.getByRole('button', { name: /Destinatário: a mesa/ })).toHaveTextContent('Para: a mesa ▾')
+    expect(screen.getByRole('button', { name: 'Para: a mesa' })).toHaveTextContent('Para: a mesa ▾')
     expect(screen.getByRole('textbox', { name: 'Mensagem' })).toHaveAttribute('placeholder', 'Escreva para a mesa…')
     const enviar = screen.getByRole('button', { name: 'Enviar mensagem' })
     expect(enviar).toHaveClass('ms-btn--secundario')
@@ -40,7 +40,7 @@ describe('Compositor de 2 linhas', () => {
     expect(props.onAbrirExpr).toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: /CD: sem CD/ }))
     expect(props.onAbrirCd).toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: /Destinatário/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Para:/ }))
     expect(props.onAbrirDest).toHaveBeenCalled()
   })
 
@@ -72,7 +72,7 @@ describe('Compositor de 2 linhas', () => {
     render(<Compositor {...baseProps({ dest: 'u-gm', destinos: destinosPlayer })} />)
     expect(screen.getByRole('textbox', { name: 'Mensagem' })).toHaveAttribute('placeholder', 'Sussurro para o mestre — só vocês dois veem')
     expect(screen.getByText(/Só você e o mestre veem este sussurro/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Destinatário: sussurro para o mestre/ })).toHaveClass('ms-chip--ligado')
+    expect(screen.getByRole('button', { name: 'Para: sussurro para o mestre' })).toHaveClass('ms-chip--ligado')
   })
 
   it('mostra a fila offline quando há itens guardados', () => {

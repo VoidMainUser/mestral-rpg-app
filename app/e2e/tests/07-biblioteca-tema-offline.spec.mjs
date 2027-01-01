@@ -83,14 +83,14 @@ test.describe('tema, offline e teclado', () => {
   test('Esc fecha diálogo e devolve o foco ao gatilho', async ({ gmPage, state }) => {
     await gotoRetry(gmPage, `/c/${state.campaignId}/mesa`, {})
     await dismissSplash(gmPage)
-    const gatilho = gmPage.getByRole('button', { name: /Destinatário:/ })
+    const gatilho = gmPage.getByRole('button', { name: /^Para: a mesa/ })
     await gatilho.click()
     await expect(gmPage.getByRole('dialog')).toBeVisible({ timeout: 15_000 })
     await gmPage.keyboard.press('Escape')
     await expect(gmPage.getByRole('dialog')).toBeHidden({ timeout: 15_000 })
     // foco volta ao gatilho (R2-09 pós-FF)
     const focado = await gmPage.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName)
-    expect(focado).toMatch(/Destinatário/)
+    expect(focado).toMatch(/^Para: a mesa/)
     void state
   })
 

@@ -1108,4 +1108,29 @@ html[data-tema="claro"] .ds-scrim{ background: rgba(60,48,28,.42); }
   .ms-splash, .ms-splash .ms-marca, .ms-splash.is-saindo{ animation: none; }
 }
 
+/* =====================================================================
+   A11Y-07 · MAIS CONTRASTE (prefers-contrast: more)
+   Preferência do sistema (Windows Alto Contraste / macOS Aumentar
+   contraste). Reforça texto secundário/terciário e bordas de campo nos
+   dois temas — só tokens, nenhum componente novo. Cada par novo é igual
+   ou mais forte que o do tema base (≥ 4,5:1 texto / ≥ 3:1 borda);
+   os 90 pares da auditoria A11Y1 continuam passando.
+   Não substitui `forced-colors` (cores do sistema): o app já funciona
+   lá sem ajustes (A11Y1 §6).
+   ===================================================================== */
+@media (prefers-contrast: more){
+  :root{
+    --cor-texto-2: #e2d8c2;
+    --cor-texto-3: #c9bda4;
+    --cor-linha: #5c5342;
+    --cor-borda-campo: #b7a688;
+  }
+  html[data-tema="claro"]{
+    --cor-texto-2: #2c2418;
+    --cor-texto-3: #3a3124;
+    --cor-linha: #a99a7e;
+    --cor-borda-campo: #5c4e38;
+  }
+}
+
 

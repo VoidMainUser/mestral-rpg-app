@@ -67,7 +67,8 @@ export function Ajuda() {
             </div>
             <p className="ap-note" id="tema-status" role="status">{tema === 'claro' ? 'Claro selecionado — vale só neste aparelho.' : 'Escuro selecionado (padrão) — vale só neste aparelho.'}</p>
             <p className="ap-note"><b>Escuro é o padrão</b> (noite de jogo); «Claro» é a opção para dia ou luz forte. A escolha fica guardada neste dispositivo (<code>localStorage · mestral.tema</code>), é aplicada antes do primeiro paint e não vai para o servidor. Vale para todos os papéis.</p>
-            <div className="mesa-instalar ajuda-instalar" aria-labelledby="ajuda-inst-t">
+            {/* A11Y-05: aria-labelledby exige role/section — paridade com Mesa.jsx:61. */}
+            <section className="mesa-instalar ajuda-instalar" aria-labelledby="ajuda-inst-t">
               <p className="ap-p"><b id="ajuda-inst-t">Instalar o app</b></p>
               {pwa.instalado ? (
                 <p className="ap-note" role="status">O Mestral já está aberto como app neste aparelho.</p>
@@ -88,7 +89,7 @@ export function Ajuda() {
                 </>
               )}
               <p className="ap-note">Instalado, o Mestral abre numa janela própria e o que já foi carregado continua legível offline. Para remover: desinstale o app e use «Limpar dados do site» no navegador.</p>
-            </div>
+            </section>
           </section>
           <section className="ms-cartao ajuda-sec">
             <h2 className="ap-h3">Rever apontamentos</h2>

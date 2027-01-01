@@ -225,6 +225,10 @@ export function CampaignShell({ aba, children, rodape, classeCorpo, classeCol })
   const path = rotaAtualPath().split('?')[0]
   const naAjuda = /\/ajuda\/?$/.test(path)
   const nasConfig = /\/c\/[^/]+\/campanha(\/(convites|ajustes))?\/?$/.test(path)
+  /* A11Y-04: a Ajuda é destino próprio (botão «?» marcado por aria-current) e recebe
+     `aba` só como ORIGEM (para o «Voltar para …») — nenhuma aba/dock pode ficar
+     marcado como página atual junto com o botão Ajuda. */
+  const abaAtiva = naAjuda ? null : aba
   return (
     <div className="app" data-shell="1">
       <a className="ms-skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -256,7 +260,7 @@ export function CampaignShell({ aba, children, rodape, classeCorpo, classeCol })
           </Link>
         </div>
       </header>
-      <AbasDesktop ativa={aba} />
+      <AbasDesktop ativa={abaAtiva} />
       <div className="app-banners" id="banners">
         <Banners />
       </div>
@@ -264,7 +268,7 @@ export function CampaignShell({ aba, children, rodape, classeCorpo, classeCol })
         <div className={'app-col' + (classeCol ? ' ' + classeCol : '')}>{children}</div>
       </main>
       {rodape}
-      <DockCelular ativa={aba} />
+      <DockCelular ativa={abaAtiva} />
     </div>
   )
 }

@@ -49,7 +49,7 @@ test.describe('mesa ao vivo', () => {
     test.skip(!state.visitor?.cookie, 'sem terceiro semeado')
     const segredo = `sussurro-e2e-${Date.now()}`
     await abrirMesa(gmPage, state)
-    await gmPage.getByRole('button', { name: /Destinatário:/ }).click()
+    await gmPage.getByRole('button', { name: /^Para: a mesa/ }).click()
     await gmPage.getByRole('button', { name: new RegExp(`Sussurro para ${state.player.name}`) }).click()
     await gmPage.getByRole('textbox', { name: 'Mensagem' }).fill(segredo)
     await gmPage.keyboard.press('Enter')
