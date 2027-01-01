@@ -54,4 +54,14 @@
 
 ## 5 · Fechamento (commit, Pages)
 
-_(preenchido após commit/push)_
+- **Commit 1:** `fe0bdb4` — `docs(ux): registra 204 idempotente nas sessoes (REV36-04) e alinha o texto de foco` (15 arquivos: 9 de `ux/28-sessions/`, 5 de `ux/29-sessions-ui/`, esta evidência; +96/−27; 0 binários, 0 arquivos de `app/`).
+- **Push:** `git push origin main` → **fast-forward** `e3ab81f..fe0bdb4` (inclui o `c1fb48a` PT-16 que já estava commitado localmente por outro card). `git rev-parse HEAD origin/main` → `fe0bdb41142cb1083fd245efc80b1c3b5bc74b22` nos dois.
+- **GitHub Pages (HTTP + sha256 == HEAD, após ~35 s):** todos **200** e `sha256(download) == sha256(git show HEAD:<path>)` exatamente (LF, sem normalizar):
+  - `/ux/28-sessions/02-analysis/02-fluxos-e-estados.md` → `f7829c2bb12ac192…`
+  - `/ux/28-sessions/02-analysis/06-criterios-aceite-ses.md` → `9f088bff2a2a647a…`
+  - `/ux/29-sessions-ui/02-analysis/06-handoff-ses3-ses5.md` → `7b775a4530308d18…`
+  - `/ux/29-sessions-ui/02-analysis/05-decisoes-e-divergencias.md` → `9d7cd984459406f3…`
+  - `/ux/29-sessions-ui/index.html` → `de3b13350a44ead3…`
+  - `/evidencia/pos-fase-b/fixux-ses.md` → `047ba493054ec64d…`
+  `pages_ok = true`.
+- **Nota de ambiente:** `curl -o <arquivo>` no Git Bash deu `rc=23` (como já registrado em `github-pages.md`); o HTTP foi lido com `python3 urllib` (mesmo host `voidmainuser.github.io`).
