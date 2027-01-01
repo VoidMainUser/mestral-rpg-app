@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, waitFor, fireEvent } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react'
 import { PushFaixa } from '../src/components/PushFaixa.jsx'
 import { PushBanner } from '../src/components/PushBanner.jsx'
 import * as P from '../src/push.js'
@@ -207,5 +207,133 @@ describe('NP-02 · banner contextual (AC-394..398, AC-420..427)', () => {
     expect(JSON.parse(put[1].body)).toEqual({ convites: false, vez: true, sessao: false })
     expect(document.querySelector('.push-banner-feedback')).toHaveTextContent('Avisos ativados neste aparelho.')
     expect(localStorage.getItem('mestral.push.ativou')).toBe('1')
+  })
+})
+
+/* =====================================================================
+   FIX-PU5 · REV35-03/04/13/14/17 — ajustes do R-PU5 (faixa e banner)
+   ===================================================================== */
+describe('FIX-PU5 · foco, regiões vivas e aria-disabled (REV35-03/04/13/14/17)', () => {
+  function montarBannerH1(opts = {}, momento = 'PM-2') {
+    const amb = montarAmbiente(opts)
+    amb.rotas.GET['/api/push/status'] = { status: 200, body: { configurado: true, vapidPublicKey: VAPID, prefs: null, aparelhos: { total: 0, itens: [] } } }
+    return { amb, ...render(<main><h1>Combate</h1><PushBanner momento={momento} ativo /></main>) }
+  }
+
+  it('REV35-03: banner com PUT /prefs falhando — o foco vai ao conteúdo (h1), nunca ao body; e [Tentar de novo] some com o alerta', async () => {
+    const amb = montarAmbiente({ permission: 'default', reply: 'granted' })
+    amb.rotas.GET['/api/push/status'] = { status: 200, body: { configurado: true, vapidPublicKey: VAPID, prefs: null, aparelhos: { total: 0, itens: [] } } }
+    amb.rotas.POST['/api/push/subscriptions'] = { status: 201, body: { id: 'ps-1' } }
+    let puts = 0
+    amb.rotas.PUT['/api/push/prefs'] = () => {
+      puts += 1
+      if (puts === 1) return { status: 500, body: { error: 'internal_error' } }
+      return { status: 200, body: { prefs: { convites: false, vez: true, sessao: false } } }
+    }
+    render(<main><h1>Combate</h1><PushBanner momento="PM-2" ativo /></main>)
+    await screen.findByRole('region', { name: 'Avisar quando for sua vez?' })
+    const botao = screen.getByRole('button', { name: 'Ativar avisos neste aparelho' })
+    botao.focus()
+    fireEvent.click(botao)
+    await waitFor(() => expect(screen.getByText('Os avisos foram ativados, mas não consegui salvar o que você quer receber. Tente de novo.')).toBeInTheDocument())
+    await waitFor(() => expect(document.activeElement && document.activeElement.tagName).toBe('H1'))
+    expect(document.activeElement).not.toBe(document.body)
+    /* o alerta de prefs-falhou sai quando o PUT finalmente salva */
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    await waitFor(() => expect(screen.queryByText('Os avisos foram ativados, mas não consegui salvar o que você quer receber. Tente de novo.')).toBeNull())
+    expect(document.querySelector('.push-banner-erro')).toBeNull()
+    expect(document.querySelector('.push-banner-feedback')).toHaveTextContent('Avisos ativados neste aparelho.')
+  })
+
+  it('REV35-04: [Fechar aviso] da faixa devolve o foco ao conteúdo (h1), nunca ao body', async () => {
+    const amb = montarAmbiente({ permission: 'granted' })
+    amb.rotas.GET['/api/push/status'] = { status: 200, body: { configurado: true, vapidPublicKey: VAPID, prefs: null, aparelhos: { total: 0, itens: [] } } }
+    amb.rotas.POST['/api/push/subscriptions'] = { status: 500, body: { error: 'internal_error' } }
+    localStorage.setItem('mestral.push.ativou', '1')
+    localStorage.setItem('mestral.push.id', 'ps-sumiu')
+    expect((await P.sincronizar()).resultado).toBe('erro')
+
+    render(<main><h1>Mesa</h1><PushFaixa /></main>)
+    const fechar = screen.getByRole('button', { name: 'Fechar aviso' })
+    fechar.focus()
+    fireEvent.click(fechar)
+    await waitFor(() => expect(document.querySelector('[data-banner="push-reativar"]')).toBeNull())
+    await waitFor(() => expect(document.activeElement && document.activeElement.tagName).toBe('H1'))
+    expect(document.activeElement).not.toBe(document.body)
+  })
+
+  it('REV35-04: [Reativar] com sucesso devolve o foco ao conteúdo (h1), nunca ao body', async () => {
+    const amb = montarAmbiente({ permission: 'granted' })
+    amb.rotas.GET['/api/push/status'] = { status: 200, body: { configurado: true, vapidPublicKey: VAPID, prefs: null, aparelhos: { total: 0, itens: [] } } }
+    let postOk = false
+    amb.rotas.POST['/api/push/subscriptions'] = () => (postOk ? { status: 201, body: { id: 'ps-voltou' } } : { status: 500, body: { error: 'internal_error' } })
+    localStorage.setItem('mestral.push.ativou', '1')
+    localStorage.setItem('mestral.push.id', 'ps-sumiu')
+    expect((await P.sincronizar()).resultado).toBe('erro')
+
+    render(<main><h1>Mesa</h1><PushFaixa /></main>)
+    postOk = true
+    const reativar = screen.getByRole('button', { name: 'Reativar avisos neste aparelho' })
+    reativar.focus()
+    fireEvent.click(reativar)
+    await waitFor(() => expect(document.querySelector('[data-banner="push-reativado"]')).toBeTruthy())
+    await waitFor(() => expect(document.activeElement && document.activeElement.tagName).toBe('H1'))
+    expect(document.activeElement).not.toBe(document.body)
+  })
+
+  it('REV35-13: no banner bloqueado o texto de alerta não é uma segunda região viva (sem role=status aninhado no role=alert)', async () => {
+    montarBannerH1({ permission: 'default', reply: 'denied' })
+    await screen.findByRole('region', { name: 'Avisar quando for sua vez?' })
+    fireEvent.click(screen.getByRole('button', { name: 'Ativar avisos neste aparelho' }))
+    await waitFor(() => expect(document.querySelector('.push-banner--bloqueado')).toBeTruthy())
+    const bloq = document.querySelector('.push-banner--bloqueado')
+    expect(bloq).toHaveAttribute('role', 'alert')
+    fireEvent.click(screen.getByRole('button', { name: /Como desbloquear/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Já desbloqueei, verificar' }))
+    await waitFor(() => expect(bloq.querySelector('.push-banner-erro')).toBeTruthy())
+    const aviso = bloq.querySelector('.push-banner-erro')
+    expect(aviso).toHaveTextContent(/Ainda está bloqueado\./)
+    expect(aviso).not.toHaveAttribute('role')
+    expect(aviso).toHaveAttribute('aria-live', 'off')
+    expect(bloq.querySelector('[role="status"]')).toBeNull()
+  })
+
+  it('REV35-14: [Reativar] usa aria-busy + aria-disabled (sem disabled), mantém o foco e ignora o clique duplo', async () => {
+    const amb = montarAmbiente({ permission: 'granted' })
+    amb.rotas.GET['/api/push/status'] = { status: 200, body: { configurado: true, vapidPublicKey: VAPID, prefs: null, aparelhos: { total: 0, itens: [] } } }
+    let soltar = null
+    let primeiro = true
+    amb.rotas.POST['/api/push/subscriptions'] = () => {
+      if (primeiro) { primeiro = false; return { status: 500, body: { error: 'internal_error' } } }
+      return new Promise((res) => { soltar = () => res({ status: 201, body: { id: 'ps-voltou' } }) })
+    }
+    localStorage.setItem('mestral.push.ativou', '1')
+    localStorage.setItem('mestral.push.id', 'ps-sumiu')
+    expect((await P.sincronizar()).resultado).toBe('erro')
+
+    render(<PushFaixa />)
+    const btn = screen.getByRole('button', { name: 'Reativar avisos neste aparelho' })
+    expect(btn).not.toHaveAttribute('disabled')
+    const posts = () => amb.fetchMock.mock.calls.filter(([u, i]) => String(u) === '/api/push/subscriptions' && i.method === 'POST').length
+    const antes = posts()
+    btn.focus()
+    fireEvent.click(btn)
+    await waitFor(() => expect(btn).toHaveAttribute('aria-busy', 'true'))
+    expect(btn).toHaveAttribute('aria-disabled', 'true')
+    expect(btn).not.toHaveAttribute('disabled')
+    expect(document.activeElement).toBe(btn) /* o foco não cai no body ao desabilitar */
+    fireEvent.click(btn)
+    await act(async () => { soltar && soltar() })
+    await waitFor(() => expect(document.querySelector('[data-banner="push-reativado"]')).toBeTruthy())
+    expect(posts()).toBe(antes + 1)
+  })
+
+  it('REV35-17: suporte some entre o status e o clique — alerta «Este navegador não recebe notificações…» em vez de clique mudo', async () => {
+    const { amb } = montarBannerH1({ permission: 'default' })
+    await screen.findByRole('region', { name: 'Avisar quando for sua vez?' })
+    vi.stubGlobal('PushManager', undefined)
+    fireEvent.click(screen.getByRole('button', { name: 'Ativar avisos neste aparelho' }))
+    await waitFor(() => expect(screen.getByText('Este navegador não recebe notificações do Mestral. Tente no Chrome, Edge, Firefox ou Safari atualizados.')).toBeInTheDocument())
+    expect(amb.chamadas.requestPermission).toBe(0)
   })
 })

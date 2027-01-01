@@ -18,6 +18,7 @@
 
 import { get, post, put, del } from './api.js'
 import { emModoApp } from './pwa.js'
+import { navegar } from './router.js'
 
 export const CH_ID = 'mestral.push.id'
 export const CH_ATIVOU = 'mestral.push.ativou'
@@ -287,7 +288,9 @@ export async function desativarEste() {
     const status = (err && err.status) || 0
     if (status === 404) { apagar(CH_PENDENTE); return { resultado: 'ok', pendente: false } }
     if (status === 401) { gravar(CH_PENDENTE, id); return { resultado: 'expirado', pendente: true } }
-    if (status === 429) return { resultado: 'rate', erro: err, pendente: true }
+    /* REV35-05: o 429 também guarda a pendência — senão o id some de todo lugar
+       (nem o logout manda { pushId }) e a linha fica ativa no servidor */
+    if (status === 429) { gravar(CH_PENDENTE, id); return { resultado: 'rate', erro: err, pendente: true } }
     gravar(CH_PENDENTE, id)
     return { resultado: 'ok', pendente: true }
   }
@@ -392,6 +395,9 @@ export async function limparPushLocal({ desinscrever = true } = {}) {
   apagar(CH_PENDENTE)
   for (const m of MOMENTOS_CH) apagar(CH_VISTO(m))
   avisarFaixa(null)
+  /* REV35-16: libera o lock do boot — sair e entrar de novo com a mesma conta
+     na mesma aba (sem recarregar) precisa re-sincronizar e re-registrar o listener */
+  iniciadoPara = null
 }
 
 /* --------- estado da faixa NP-05 (assinável, como pwa.js) --------- */
@@ -420,7 +426,13 @@ export function iniciarPush(uid) {
   if (typeof navigator !== 'undefined' && navigator.serviceWorker && 'addEventListener' in navigator.serviceWorker && !listenerMensagem) {
     listenerMensagem = (ev) => {
       const d = ev && ev.data
-      if (d && d.type === 'PUSH_RESUBSCRITO' && d.id) gravarId(String(d.id))
+      if (!d) return
+      if (d.type === 'PUSH_RESUBSCRITO' && d.id) gravarId(String(d.id))
+      /* REV35-01: fallback do notificationclick quando client.navigate() falha
+         (aba não controlada pelo SW) — o SW manda { type:'NAVEGAR', url } */
+      if (d.type === 'NAVEGAR' && typeof d.url === 'string' && d.url.charAt(0) === '/' && d.url.charAt(1) !== '/') {
+        try { navegar(d.url) } catch { try { location.assign(d.url) } catch { /* ignora */ } }
+      }
     }
     try { navigator.serviceWorker.addEventListener('message', listenerMensagem) } catch { /* ignora */ }
   }

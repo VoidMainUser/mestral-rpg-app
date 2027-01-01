@@ -78,7 +78,7 @@ async function stubPush(page, { permission = 'default', reply = 'granted', semSu
 
 /* --------- /api/push/* falso e com estado (em memória, no processo do teste) --------- */
 function criarApiPush(inicial = {}) {
-  const estado = { configurado: true, vapidPublicKey: VAPID, prefs: null, itens: [], seq: 0, falhaStatus: 0, falhaPost: 0, chamadas: [], ...inicial }
+  const estado = { configurado: true, vapidPublicKey: VAPID, prefs: null, itens: [], seq: 0, falhaStatus: 0, falhaStatusRetry: 30, falhaPost: 0, falhaPut: 0, falhaPutRetry: 30, chamadas: [], ...inicial }
   const ativos = () => estado.itens.filter((i) => !i.revogado).length
   const corpoStatus = () => ({
     configurado: estado.configurado,
@@ -86,7 +86,7 @@ function criarApiPush(inicial = {}) {
     prefs: estado.prefs,
     aparelhos: { total: ativos(), itens: estado.itens.map((i) => ({ id: i.id, criadoEm: '2027-01-01T00:00:00.000Z', ultimoUsoEm: null, revogado: !!i.revogado })) },
   })
-  const json = (route, code, body) => route.fulfill({ status: code, contentType: 'application/json', body: JSON.stringify(body) })
+  const json = (route, code, body, headers = {}) => route.fulfill({ status: code, contentType: 'application/json', body: JSON.stringify(body), headers })
   async function instalar(page) {
     await page.route('**/api/push/**', async (route) => {
       const req = route.request()
@@ -96,7 +96,10 @@ function criarApiPush(inicial = {}) {
       try { corpo = req.postData() ? JSON.parse(req.postData()) : null } catch { corpo = null }
       estado.chamadas.push({ metodo: m, caminho: p, corpo })
       if (p === '/api/push/status' && m === 'GET') {
-        if (estado.falhaStatus) return json(route, estado.falhaStatus, { error: estado.falhaStatus === 429 ? 'too_many_requests' : 'internal_error' })
+        if (estado.falhaStatus) {
+          const h = estado.falhaStatus === 429 ? { 'retry-after': String(estado.falhaStatusRetry || 30) } : {}
+          return json(route, estado.falhaStatus, { error: estado.falhaStatus === 429 ? 'too_many_requests' : 'internal_error' }, h)
+        }
         return json(route, 200, corpoStatus())
       }
       if (p === '/api/push/subscriptions' && m === 'POST') {
@@ -111,6 +114,10 @@ function criarApiPush(inicial = {}) {
       if (p === '/api/push/prefs' && m === 'PUT') {
         const b = corpo || {}
         if (typeof b.convites !== 'boolean' || typeof b.vez !== 'boolean' || typeof b.sessao !== 'boolean') return json(route, 400, { error: 'invalid_input' })
+        if (estado.falhaPut) {
+          const h = estado.falhaPut === 429 ? { 'retry-after': String(estado.falhaPutRetry || 30) } : {}
+          return json(route, estado.falhaPut, { error: estado.falhaPut === 429 ? 'too_many_requests' : 'internal_error' }, h)
+        }
         estado.prefs = { convites: b.convites, vez: b.vez, sessao: b.sessao }
         return json(route, 200, { prefs: estado.prefs })
       }
@@ -138,13 +145,15 @@ const blocoNotif = (page) => page.locator('#conta-notificacoes')
 
 test.describe('PU5 · Web Push (stub, sem push real)', () => {
   test('AC-392: permissão default e configurado — abrir as rotas e esperar NÃO chama requestPermission nem subscribe', async ({ gmPage, state }) => {
+    test.setTimeout(150_000)
     await stubPush(gmPage, { permission: 'default' })
     const api = await criarApiPush().instalar(gmPage)
     const rotas = ['/', '/entrar', '/campanhas', `/c/${state.campaignId}/mesa`, `/c/${state.campaignId}/combate`, `/c/${state.campaignId}/caderno/sessoes`]
     for (const r of rotas) {
       await gotoRetry(gmPage, r)
       await dismissSplash(gmPage)
-      await gmPage.waitForTimeout(r === '/campanhas' ? 5000 : 800)
+      /* AC-392 (REV35-15): 5 s de janela em TODAS as rotas (não só /campanhas) */
+      await gmPage.waitForTimeout(5000)
     }
     const stub = await gmPage.evaluate(() => window.__pushStub.chamadas)
     expect(stub.requestPermission).toBe(0)
@@ -421,6 +430,8 @@ test.describe('PU5 · Web Push (stub, sem push real)', () => {
     await gmPage.getByRole('button', { name: 'Reativar avisos neste aparelho' }).click()
     await expect(faixa).toHaveCount(0, { timeout: 20_000 })
     await expect(gmPage.locator('[data-banner="push-reativado"]')).toContainText('Avisos reativados neste aparelho.')
+    /* REV35-04: o botão focado sumiu com a faixa — o foco vai ao conteúdo, nunca ao body */
+    await expect.poll(async () => gmPage.evaluate(() => document.activeElement && document.activeElement.tagName)).not.toBe('BODY')
     const post = api.chamadas.find((c) => c.metodo === 'POST' && c.caminho === '/api/push/subscriptions')
     expect(post).toBeTruthy()
   })
@@ -464,6 +475,206 @@ test.describe('PU5 · Web Push (stub, sem push real)', () => {
       expect(api.chamadas.filter((c) => c.metodo === 'DELETE' && c.caminho.includes('ps-logout'))).toEqual([])
     } finally {
       await ctx.close()
+    }
+  })
+})
+
+/* =====================================================================
+   FIX-PU5 · REV35-08 — boot (AC-449/AC-450), 429 (AC-431), 401 (AC-432),
+   B com prefs:null reaberto (AC-414) e religar em /conta (§5.2.1 passo 6).
+   ===================================================================== */
+test.describe('PU5 · FIX-PU5 (REV35-08): boot, 429, 401, prefs null e religar', () => {
+  test('AC-449/AC-450 (boot C): ativou=1 sem mestral.push.id — 0 chamadas a /api/push/* e 0 subscribe', async ({ gmPage, state }) => {
+    test.setTimeout(90_000)
+    await stubPush(gmPage, { permission: 'granted', comAssinatura: false })
+    await gmPage.addInitScript(() => {
+      localStorage.setItem('mestral.push.ativou', '1')
+      localStorage.removeItem('mestral.push.id')
+    })
+    const api = await criarApiPush().instalar(gmPage)
+    await gotoRetry(gmPage, `/c/${state.campaignId}/mesa`)
+    await dismissSplash(gmPage)
+    await gmPage.waitForTimeout(2500)
+    const stub = await gmPage.evaluate(() => window.__pushStub.chamadas)
+    expect(stub.requestPermission).toBe(0)
+    expect(stub.subscribe).toBe(0)
+    /* estado C legítimo: o boot não consulta nem escreve /api/push/* */
+    expect(api.chamadas.filter((c) => c.caminho.startsWith('/api/push/'))).toEqual([])
+  })
+
+  test('AC-450 (boot revogado): id em itens com revogado:true — limpa chaves, unsubscribe 1 e 0 POST', async ({ gmPage, state }) => {
+    test.setTimeout(90_000)
+    await stubPush(gmPage, { permission: 'granted', comAssinatura: true })
+    await gmPage.addInitScript(() => {
+      localStorage.setItem('mestral.push.id', 'ps-rev')
+      localStorage.setItem('mestral.push.ativou', '1')
+    })
+    const api = await criarApiPush({ itens: [{ id: 'ps-rev', endpoint: ENDPOINT_FIXO, revogado: true }], seq: 1 }).instalar(gmPage)
+    await gotoRetry(gmPage, `/c/${state.campaignId}/mesa`)
+    await dismissSplash(gmPage)
+    await expect.poll(async () => gmPage.evaluate(() => localStorage.getItem('mestral.push.id')), { timeout: 20_000 }).toBeNull()
+    const depois = await gmPage.evaluate(() => ({ ativou: localStorage.getItem('mestral.push.ativou'), unsub: window.__pushStub.chamadas.unsubscribe }))
+    expect(depois.ativou).toBeNull()
+    expect(depois.unsub).toBe(1)
+    expect(api.chamadas.some((c) => c.metodo === 'GET' && c.caminho === '/api/push/status')).toBe(true)
+    expect(api.chamadas.filter((c) => c.metodo === 'POST')).toEqual([])
+  })
+
+  test('AC-449 (boot reparo): getSubscription() nula — 1 subscribe + 1 POST e 0 requestPermission', async ({ gmPage, state }) => {
+    test.setTimeout(90_000)
+    await stubPush(gmPage, { permission: 'granted', comAssinatura: false })
+    await gmPage.addInitScript(() => {
+      localStorage.setItem('mestral.push.id', 'ps-ok')
+      localStorage.setItem('mestral.push.ativou', '1')
+    })
+    const api = await criarApiPush({ itens: [{ id: 'ps-ok', endpoint: ENDPOINT_FIXO, revogado: false }], seq: 1 }).instalar(gmPage)
+    await gotoRetry(gmPage, `/c/${state.campaignId}/mesa`)
+    await dismissSplash(gmPage)
+    await expect.poll(async () => api.chamadas.filter((c) => c.metodo === 'POST' && c.caminho === '/api/push/subscriptions').length, { timeout: 20_000 }).toBe(1)
+    const stub = await gmPage.evaluate(() => window.__pushStub.chamadas)
+    expect(stub.requestPermission).toBe(0)
+    expect(stub.subscribe).toBe(1)
+    await expect.poll(async () => gmPage.evaluate(() => localStorage.getItem('mestral.push.id'))).toBe('ps-ok')
+    expect(api.chamadas.some((c) => c.caminho === '/api/push/prefs')).toBe(false)
+  })
+
+  test('AC-431: 429 com Retry-After no PUT de um tipo — alerta fora do role=status e 3 tipos + mestre indisponíveis na contagem', async ({ gmPage }) => {
+    test.setTimeout(90_000)
+    await stubPush(gmPage, { permission: 'granted', comAssinatura: true })
+    await gmPage.addInitScript(() => {
+      localStorage.setItem('mestral.push.id', 'ps-1')
+      localStorage.setItem('mestral.push.ativou', '1')
+    })
+    const api = await criarApiPush({ prefs: { convites: true, vez: true, sessao: true }, itens: [{ id: 'ps-1', endpoint: ENDPOINT_FIXO, revogado: false }], seq: 1 }).instalar(gmPage)
+    await gotoRetry(gmPage, '/conta')
+    await dismissSplash(gmPage)
+    const bloco = blocoNotif(gmPage)
+    await expect(bloco).toHaveAttribute('data-variante', 'B', { timeout: 20_000 })
+    api.falhaPut = 429
+    api.falhaPutRetry = 30
+    const tipos = bloco.locator('.push-tipo__btn')
+    await tipos.nth(0).click()
+    await expect(bloco.locator('.ms-alerta[role="alert"]')).toContainText('Muitas tentativas. Aguarde 30 s e tente de novo.')
+    for (let i = 0; i < 3; i += 1) await expect(tipos.nth(i)).toBeDisabled()
+    await expect(gmPage.locator('#conta-notif-mestre')).toHaveAttribute('aria-disabled', 'true')
+    /* AC-431: o 429 nunca aparece no role=status */
+    await expect(bloco.locator('#conta-notif-feedback')).toHaveText('')
+    await expect(bloco.locator('#conta-notif-feedback')).not.toContainText('Muitas tentativas')
+  })
+
+  test('AC-432: 401 em /api/push/status — o bloco não cria alerta próprio (fluxo global de sessão cuida)', async ({ gmPage }) => {
+    test.setTimeout(60_000)
+    await stubPush(gmPage, { permission: 'default' })
+    await criarApiPush({ falhaStatus: 401 }).instalar(gmPage)
+    await gotoRetry(gmPage, '/conta')
+    await dismissSplash(gmPage)
+    await gmPage.waitForTimeout(2000)
+    await expect(gmPage.getByText('Não consegui abrir suas notificações')).toHaveCount(0)
+    await expect(gmPage.locator('#conta-notificacoes [role="alert"]')).toHaveCount(0)
+  })
+
+  test('AC-414 (REV35-06): B com prefs:null reaberto em /conta mostra o alerta e [Tentar de novo] salva os 3 tipos', async ({ gmPage }) => {
+    test.setTimeout(90_000)
+    await stubPush(gmPage, { permission: 'granted', comAssinatura: true })
+    await gmPage.addInitScript(() => {
+      localStorage.setItem('mestral.push.id', 'ps-1')
+      localStorage.setItem('mestral.push.ativou', '1')
+    })
+    const api = await criarApiPush({ prefs: null, itens: [{ id: 'ps-1', endpoint: ENDPOINT_FIXO, revogado: false }], seq: 1 }).instalar(gmPage)
+    await gotoRetry(gmPage, '/conta')
+    await dismissSplash(gmPage)
+    const bloco = blocoNotif(gmPage)
+    await expect(bloco).toHaveAttribute('data-variante', 'B', { timeout: 20_000 })
+    await expect(bloco.locator('.ms-alerta[role="alert"]')).toContainText('Os avisos foram ativados, mas não consegui salvar o que você quer receber.')
+    const tipos = bloco.locator('.push-tipo__btn')
+    for (let i = 0; i < 3; i += 1) await expect(tipos.nth(i)).toBeDisabled()
+    await bloco.getByRole('button', { name: 'Tentar de novo' }).click()
+    await expect(tipos.nth(0)).toBeEnabled({ timeout: 20_000 })
+    await expect(bloco.locator('.ms-alerta[role="alert"]')).toHaveCount(0)
+    await expect(tipos.nth(0)).toHaveAttribute('aria-checked', 'true')
+    const put = api.chamadas.find((c) => c.metodo === 'PUT' && c.caminho === '/api/push/prefs')
+    expect(put.corpo).toEqual({ convites: true, vez: true, sessao: true })
+  })
+
+  test('AC-449/§5.2.1 passo 6 (REV35-07): reparo do boot falhou e a conta abre /conta — «Não consegui religar…» + [Tentar de novo] religa', async ({ gmPage }) => {
+    test.setTimeout(90_000)
+    await stubPush(gmPage, { permission: 'granted', comAssinatura: false })
+    await gmPage.addInitScript(() => {
+      localStorage.setItem('mestral.push.id', 'ps-sumiu')
+      localStorage.setItem('mestral.push.ativou', '1')
+    })
+    const api = await criarApiPush({ prefs: { convites: true, vez: true, sessao: true }, falhaPost: 500 }).instalar(gmPage)
+    await gotoRetry(gmPage, '/conta')
+    await dismissSplash(gmPage)
+    const bloco = blocoNotif(gmPage)
+    await expect(bloco).toHaveAttribute('data-variante', 'C', { timeout: 20_000 })
+    await expect(bloco.locator('.ms-alerta[role="alert"]')).toContainText('Não consegui religar os avisos deste aparelho. Tente de novo.')
+    api.falhaPost = 0
+    await bloco.getByRole('button', { name: 'Tentar de novo' }).click()
+    await expect(bloco).toHaveAttribute('data-variante', 'B', { timeout: 20_000 })
+    await expect(bloco.locator('.ms-alerta[role="alert"]')).toHaveCount(0)
+    await expect(bloco.locator('.push-tipo__btn').nth(0)).toBeEnabled()
+  })
+
+  test('AC-418 (REV35-02): [Desativar nos outros aparelhos] — a linha C78 some e o foco fica no bloco (switch mestre)', async ({ gmPage }) => {
+    test.setTimeout(90_000)
+    await stubPush(gmPage, { permission: 'granted', comAssinatura: true })
+    await gmPage.addInitScript(() => {
+      localStorage.setItem('mestral.push.id', 'ps-1')
+      localStorage.setItem('mestral.push.ativou', '1')
+    })
+    const api = await criarApiPush({
+      prefs: { convites: true, vez: true, sessao: true },
+      itens: [
+        { id: 'ps-1', endpoint: ENDPOINT_FIXO, revogado: false },
+        { id: 'ps-2', endpoint: 'https://fcm.googleapis.com/fcm/send/e2e-push-outro', revogado: false },
+      ],
+      seq: 2,
+    }).instalar(gmPage)
+    await gotoRetry(gmPage, '/conta')
+    await dismissSplash(gmPage)
+    const bloco = blocoNotif(gmPage)
+    await expect(bloco).toHaveAttribute('data-variante', 'B', { timeout: 20_000 })
+    const btn = bloco.getByRole('button', { name: 'Desativar avisos nos outros aparelhos' })
+    await expect(btn).toBeVisible()
+    await btn.focus()
+    await btn.click()
+    await expect(bloco.locator('.push-outros')).toHaveCount(0, { timeout: 20_000 })
+    await expect.poll(async () => gmPage.evaluate(() => document.activeElement && document.activeElement.id), { timeout: 20_000 }).toBe('conta-notif-mestre')
+    expect(await gmPage.evaluate(() => document.activeElement === document.body)).toBe(false)
+    const revoke = api.chamadas.find((c) => c.metodo === 'POST' && c.caminho === '/api/push/subscriptions/revoke-others')
+    expect(revoke.corpo).toEqual({ keep: 'ps-1' })
+  })
+
+  test('AC-414/AC-427 (REV35-03): banner com PUT /prefs falhando — alerta com [Tentar de novo] e o foco vai ao conteúdo (nunca ao body)', async ({ playerPage, request, state }) => {
+    test.setTimeout(120_000)
+    test.skip(!state.characterId, 'ficha não semeada')
+    const H = { cookie: state.gm.cookie, 'content-type': 'application/json', origin: state.baseURL }
+    await request.post(`${state.baseURL}/api/campaigns/${state.campaignId}/combat/end`, { headers: H, data: {} }).catch(() => {})
+    const ini = await request.post(`${state.baseURL}/api/campaigns/${state.campaignId}/combat/from-sheets`, {
+      headers: H, data: { title: 'Combate push prefs-falhou', characterIds: [state.characterId], requestId: 'e2e-push-prefsf-' + Date.now() },
+    })
+    expect([200, 201], await ini.text()).toContain(ini.status())
+    try {
+      await stubPush(playerPage, { permission: 'default', reply: 'granted' })
+      const api = await criarApiPush({ falhaPut: 500 }).instalar(playerPage)
+      await gotoRetry(playerPage, `/c/${state.campaignId}/combate`)
+      await dismissSplash(playerPage)
+      const banner = playerPage.locator('.push-banner[data-pm="PM-2"]')
+      await expect(banner).toBeVisible({ timeout: 20_000 })
+      const botao = banner.getByRole('button', { name: 'Ativar avisos neste aparelho' })
+      await botao.focus()
+      await botao.click()
+      await expect(banner).toHaveCount(0, { timeout: 20_000 })
+      await expect(playerPage.locator('.push-banner-erro[role="alert"]')).toContainText('Os avisos foram ativados, mas não consegui salvar o que você quer receber. Tente de novo.')
+      await expect.poll(async () => playerPage.evaluate(() => document.activeElement && document.activeElement.tagName), { timeout: 20_000 }).toBe('H1')
+      expect(await playerPage.evaluate(() => document.activeElement === document.body)).toBe(false)
+      api.falhaPut = 0
+      await playerPage.locator('.push-banner-erro[role="alert"]').getByRole('button', { name: 'Tentar de novo' }).click()
+      await expect(playerPage.locator('.push-banner-erro[role="alert"]')).toHaveCount(0, { timeout: 20_000 })
+      await expect(playerPage.locator('.push-banner-feedback')).toHaveText('Avisos ativados neste aparelho.')
+    } finally {
+      await request.post(`${state.baseURL}/api/campaigns/${state.campaignId}/combat/end`, { headers: H, data: {} }).catch(() => {})
     }
   })
 })

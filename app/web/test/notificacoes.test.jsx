@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, waitFor, fireEvent, act } from '@testing-library/react'
 import { Notificacoes } from '../src/components/Notificacoes.jsx'
+import * as P from '../src/push.js'
 
 /* =====================================================================
    C77 · NP-01 — bloco «Notificações» (A–I) com Notification/PushManager/
@@ -82,7 +83,7 @@ const switchMestre = () => document.getElementById('conta-notif-mestre')
 const switchesTipo = () => Array.from(document.querySelectorAll('.push-tipo__btn'))
 const linhaEstado = () => document.getElementById('conta-notif-estado')
 
-beforeEach(() => { localStorage.clear() })
+beforeEach(() => { localStorage.clear(); P._reiniciarParaTestes() })
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
 describe('NP-01 · carregamento e estados de suporte (AC-392/399/400/401/408/409/410)', () => {
@@ -440,5 +441,134 @@ describe('NP-01 · F-09 (AC-403/AC-452) e ordem do bloco (AC-404)', () => {
     const sec = screen.getByRole('region', { name: 'Notificações' })
     expect(sec).toHaveAttribute('aria-labelledby', 'conta-notif-t')
     expect(screen.getByRole('heading', { level: 2, name: 'Notificações' })).toBeInTheDocument()
+  })
+})
+
+/* =====================================================================
+   FIX-PU5 · REV35-02/06/07/10/17 e AC-432 (401) — ajustes do R-PU5
+   ===================================================================== */
+describe('NP-01 · FIX-PU5 (REV35-02/06/07/10/17, AC-431/AC-432)', () => {
+  it('REV35-02: ao revogar nos outros e a linha C78 sumir, o foco vai ao switch mestre (nunca ao body)', async () => {
+    amb = criarAmbiente({ permission: 'granted' }); amb.instalar()
+    localStorage.setItem('mestral.push.id', 'ps-1')
+    localStorage.setItem('mestral.push.ativou', '1')
+    let n = 0
+    amb.rotas.GET['/api/push/status'] = () => {
+      n += 1
+      return {
+        status: 200,
+        body: {
+          ...STATUS_BASE,
+          prefs: { convites: true, vez: true, sessao: true },
+          aparelhos: n === 1
+            ? { total: 2, itens: [{ id: 'ps-1', revogado: false }, { id: 'ps-2', revogado: false }] }
+            : { total: 1, itens: [{ id: 'ps-1', revogado: false }] },
+        },
+      }
+    }
+    amb.rotas.POST['/api/push/subscriptions/revoke-others'] = { status: 200, body: { revogadas: 1 } }
+    render(<Notificacoes />)
+    await waitFor(() => expect(variante()).toBe('B'))
+    const botao = screen.getByRole('button', { name: 'Desativar avisos nos outros aparelhos' })
+    botao.focus()
+    expect(document.activeElement).toBe(botao)
+    fireEvent.click(botao)
+    await waitFor(() => expect(document.querySelector('.push-outros')).toBeNull())
+    await waitFor(() => expect(document.activeElement).toBe(switchMestre()))
+    expect(document.activeElement).not.toBe(document.body)
+  })
+
+  it('REV35-06: B com prefs:null reaberto mostra o alerta de AC-414 derivado do estado + [Tentar de novo] salva os 3 tipos', async () => {
+    amb = criarAmbiente({ permission: 'granted' }); amb.instalar()
+    localStorage.setItem('mestral.push.id', 'ps-1')
+    localStorage.setItem('mestral.push.ativou', '1')
+    let prefs = null
+    amb.rotas.GET['/api/push/status'] = () => ({ status: 200, body: { ...STATUS_BASE, prefs, aparelhos: { total: 1, itens: [{ id: 'ps-1', revogado: false }] } } })
+    amb.rotas.PUT['/api/push/prefs'] = (init) => { prefs = JSON.parse(init.body); return { status: 200, body: { prefs } } }
+    render(<Notificacoes />)
+    await waitFor(() => expect(variante()).toBe('B'))
+    expect(screen.getByText('Os avisos foram ativados, mas não consegui salvar o que você quer receber. Tente de novo.')).toBeInTheDocument()
+    for (const s of switchesTipo()) { expect(s).toBeDisabled(); expect(s).toHaveAttribute('aria-checked', 'false') }
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    await waitFor(() => expect(switchesTipo()[0]).not.toBeDisabled())
+    const put = amb.fetchMock.mock.calls.find(([u]) => String(u) === '/api/push/prefs')
+    expect(JSON.parse(put[1].body)).toEqual({ convites: true, vez: true, sessao: true })
+    expect(screen.queryByText('Os avisos foram ativados, mas não consegui salvar o que você quer receber. Tente de novo.')).toBeNull()
+    expect(switchesTipo()[0]).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('REV35-07: C com faixa «parou» (reparo do boot falhou) — role=alert com religarFalhou + [Tentar de novo] religa o aparelho', async () => {
+    amb = criarAmbiente({ permission: 'granted' }); amb.instalar()
+    localStorage.setItem('mestral.push.ativou', '1')
+    localStorage.setItem('mestral.push.id', 'ps-sumiu')
+    let postOk = false
+    let temVoltou = false
+    amb.rotas.GET['/api/push/status'] = () => ({
+      status: 200,
+      body: {
+        ...STATUS_BASE,
+        prefs: { convites: true, vez: true, sessao: true },
+        aparelhos: temVoltou ? { total: 1, itens: [{ id: 'ps-voltou', revogado: false }] } : { total: 0, itens: [] },
+      },
+    })
+    amb.rotas.POST['/api/push/subscriptions'] = () => {
+      if (!postOk) return { status: 500, body: { error: 'internal_error' } }
+      temVoltou = true
+      return { status: 201, body: { id: 'ps-voltou' } }
+    }
+    expect((await P.sincronizar()).resultado).toBe('erro')
+    expect(P.lerFaixaPush()).toBe('parou')
+
+    render(<Notificacoes />)
+    await waitFor(() => expect(variante()).toBe('C'))
+    await waitFor(() => expect(screen.getByText('Não consegui religar os avisos deste aparelho. Tente de novo.')).toBeInTheDocument())
+    expect(bloco().querySelector('.ms-alerta[role="alert"]')).toHaveTextContent('Não consegui religar os avisos deste aparelho. Tente de novo.')
+
+    postOk = true
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    await waitFor(() => expect(variante()).toBe('B'))
+    expect(document.getElementById('conta-notif-feedback')).toHaveTextContent('Avisos reativados neste aparelho.')
+    expect(screen.queryByText('Não consegui religar os avisos deste aparelho. Tente de novo.')).toBeNull()
+    expect(P.lerFaixaPush()).toBeNull()
+    expect(amb.chamadas.requestPermission).toBe(0)
+  })
+
+  it('REV35-10 (AC-431): 429 no PUT de um tipo — alerta role=alert com taxaMsg, 3 tipos disabled, feedback vazio', async () => {
+    amb = criarAmbiente({ permission: 'granted' }); amb.instalar()
+    localStorage.setItem('mestral.push.id', 'ps-1')
+    localStorage.setItem('mestral.push.ativou', '1')
+    amb.rotas.GET['/api/push/status'] = { status: 200, body: { ...STATUS_BASE, prefs: { convites: true, vez: true, sessao: true }, aparelhos: { total: 1, itens: [{ id: 'ps-1', revogado: false }] } } }
+    amb.rotas.PUT['/api/push/prefs'] = { status: 429, headers: { 'retry-after': '30' }, body: { error: 'too_many_requests' } }
+    render(<Notificacoes />)
+    await waitFor(() => expect(variante()).toBe('B'))
+    fireEvent.click(switchesTipo()[0])
+    await waitFor(() => expect(screen.getByText('Muitas tentativas. Aguarde 30 s e tente de novo.')).toBeInTheDocument())
+    for (const s of switchesTipo()) { expect(s).toBeDisabled(); expect(s).toHaveAttribute('aria-disabled', 'true') }
+    expect(switchMestre()).toHaveAttribute('aria-disabled', 'true')
+    /* AC-431: o 429 vive no role=alert, nunca no role=status */
+    expect(document.getElementById('conta-notif-feedback')).toHaveTextContent('')
+    expect(bloco().querySelector('.ms-alerta[role="alert"]')).toHaveTextContent('Muitas tentativas. Aguarde 30 s e tente de novo.')
+  })
+
+  it('REV35-17: ativar() devolve indisponivel (status sem vapidPublicKey) — o clique mostra alerta em vez de ficar mudo', async () => {
+    amb = criarAmbiente({ permission: 'default' }); amb.instalar()
+    amb.rotas.GET['/api/push/status'] = { status: 200, body: { configurado: true, vapidPublicKey: null, prefs: null, aparelhos: { total: 0, itens: [] } } }
+    render(<Notificacoes />)
+    await waitFor(() => expect(variante()).toBe('A'))
+    fireEvent.click(switchMestre())
+    await waitFor(() => expect(screen.getByText('As notificações estão indisponíveis no momento.')).toBeInTheDocument())
+    expect(amb.chamadas.requestPermission).toBe(0)
+    expect(amb.chamadas.subscribe).toHaveLength(0)
+  })
+
+  it('AC-432 (401 no GET /api/push/status): o bloco não cria alerta próprio (R7 — o fluxo global de sessão cuida)', async () => {
+    amb = criarAmbiente({ permission: 'default' }); amb.instalar()
+    amb.rotas.GET['/api/push/status'] = { status: 401, body: { error: 'unauthorized' } }
+    render(<Notificacoes />)
+    await waitFor(() => expect(variante()).toBe('H'))
+    await new Promise((r) => setTimeout(r, 20))
+    expect(variante()).toBe('H')
+    expect(bloco().querySelector('[role="alert"]')).toBeNull()
+    expect(screen.queryByText('Não consegui abrir suas notificações')).toBeNull()
   })
 })

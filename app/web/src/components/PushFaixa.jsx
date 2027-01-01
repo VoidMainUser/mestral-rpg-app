@@ -2,6 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { Icon } from './ui.jsx'
 import * as P from '../push.js'
 
+/* devolve o foco ao conteúdo quando a faixa some (REV35-04 — nunca o body) */
+function focarInicioDoConteudo() {
+  try {
+    const h1 = document.querySelector('.app-col h1, main h1, h1')
+    if (!h1) return
+    if (!h1.hasAttribute('tabindex')) h1.setAttribute('tabindex', '-1')
+    h1.focus({ preventScroll: true })
+  } catch { /* ignora */ }
+}
+
 /* =====================================================================
    C75 · NP-05 — faixa «Este aparelho parou de receber avisos.» (na campanha)
    Aparece em qualquer /c/:id/* quando ativou='1' e a re-sincronização do boot
@@ -18,7 +28,7 @@ export function PushFaixa() {
   const [ocupado, setOcupado] = useState(false)
   const [aberto, setAberto] = useState(false)
   const [alerta, setAlerta] = useState('')
-  const [reaivado, setReativado] = useState(false)
+  const [reativado, setReativado] = useState(false)
   const btnDesbloqRef = useRef(null)
 
   useEffect(() => P.assinarFaixaPush(setFaixa), [])
@@ -55,7 +65,7 @@ export function PushFaixa() {
   const parou = ativou && faixaEfetiva === 'parou'
   const visivel = !fechada && (bloqueado || parou)
   if (!visivel) {
-    return reaivado ? (
+    return reativado ? (
       <div className="app-banner ms-banner ms-banner--sucesso push-faixa" role="status" data-banner="push-reativado">
         <Icon n="check" s={18} />
         <div className="ms-banner__corpo">{P.TEXTOS.reativado}</div>
@@ -71,6 +81,8 @@ export function PushFaixa() {
     if (r.resultado === 'reativado') {
       setReativado(true)
       setAlerta('')
+      /* REV35-04: o [Reativar] focado é desmontado com a faixa — foco ao conteúdo */
+      setTimeout(focarInicioDoConteudo, 0)
       return
     }
     if (r.resultado === 'bloqueado') { setPermissao('denied'); return }
@@ -93,6 +105,8 @@ export function PushFaixa() {
     setFechada(true)
     setAberto(false)
     setAlerta('')
+    /* REV35-04: quem fechou (× / Entendi) perde o foco junto com a faixa */
+    setTimeout(focarInicioDoConteudo, 0)
   }
 
   if (bloqueado) {
@@ -139,8 +153,8 @@ export function PushFaixa() {
           className="ms-btn ms-btn--secundario push-faixa__reativar"
           aria-label="Reativar avisos neste aparelho"
           aria-busy={ocupado || undefined}
+          aria-disabled={ocupado ? 'true' : undefined}
           onClick={reativar}
-          disabled={ocupado}
         >
           Reativar
         </button>

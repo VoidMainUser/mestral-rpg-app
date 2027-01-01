@@ -85,6 +85,7 @@ export function PushBanner({ momento, ativo = true, onAtivado }) {
     try {
       await P.salvarPrefs(alvo)
       P.gravarAtivou()
+      setAlertaPrefs(null) /* REV35-06: o alerta de prefs-falhou sai quando o PUT finalmente salva */
       setEstado('oculto')
       setFeedback(P.TEXTOS.ativado)
       focarInicioDoConteudo()
@@ -126,6 +127,14 @@ export function PushBanner({ momento, ativo = true, onAtivado }) {
       setFeedback(P.TEXTOS.ativado)
       // O banner sai (avisos ativos) mas o PUT falhou: o alerta aparece no lugar com [Tentar de novo]
       setEstadoAlertaPrefs(alvo)
+      /* REV35-03: o botão focado foi desmontado com o banner — devolve o foco ao conteúdo */
+      focarInicioDoConteudo()
+    } else if (r.resultado === 'indisponivel') {
+      /* REV35-17: clique sem feedback quando falta vapidPublicKey no status */
+      setAlerta({ texto: P.TEXTOS.indisponivel, retry: null })
+    } else if (r.resultado === 'sem-suporte') {
+      /* REV35-17: suporte sumiu entre o status e o clique */
+      setAlerta({ texto: P.TEXTOS.semSuporte, retry: null })
     } else if (r.resultado === 'erro') {
       tratarErro(r.erro, ativarPeloBanner)
     }
@@ -142,6 +151,8 @@ export function PushBanner({ momento, ativo = true, onAtivado }) {
     setEstado('oculto')
     setAlerta(null)
     setAberto(false)
+    /* o botão focado é desmontado com o banner: foco vai ao conteúdo, nunca ao body */
+    focarInicioDoConteudo()
   }
 
   function entendi() {
@@ -149,6 +160,7 @@ export function PushBanner({ momento, ativo = true, onAtivado }) {
     setEstado('oculto')
     setAlerta(null)
     setAberto(false)
+    focarInicioDoConteudo()
   }
 
   async function verificarDesbloqueio() {
@@ -243,7 +255,7 @@ export function PushBanner({ momento, ativo = true, onAtivado }) {
               Como desbloquear<span className="push-seta" aria-hidden="true"><Icon n="seta-baixo" s={18} /></span>
             </button>
           </div>
-          {alerta ? <p className="ap-nota push-banner-erro" role="status">{alerta.texto}</p> : null}
+          {alerta ? <p className="ap-nota push-banner-erro" aria-live="off">{alerta.texto}</p> : null}
           <div className="push-desbloq__painel" id="push-desbloq-p" role="region" aria-labelledby="push-desbloq-b" hidden={!aberto} onKeyDown={aoTeclar}>
             <p className="ap-p">{P.instrucaoDesbloqueio()}</p>
             <div className="push-desbloq__acoes">

@@ -209,14 +209,24 @@ self.addEventListener('push', (event) => {
   let dados = null
   try { dados = event.data ? event.data.json() : null } catch (e) { dados = null }
   if (!dados || typeof dados !== 'object' || typeof dados.title !== 'string' || !dados.title) return
-  event.waitUntil(self.registration.showNotification(dados.title, opcoesNotificacao(dados)))
+  /* REV35-11: «nunca lança» cobre também a rejeição de showNotification (permissão
+     revogada no meio, tag inválida) — sem isso vira unhandled rejection no SW */
+  const mostrada = self.registration.showNotification(dados.title, opcoesNotificacao(dados))
+  event.waitUntil(mostrada && typeof mostrada.catch === 'function' ? mostrada.catch(() => {}) : Promise.resolve())
 })
+
+/* REV35-12: só rota interna do próprio app — nunca `//outro.host` (protocol-relative) */
+function urlDoApp(u) {
+  if (typeof u !== 'string' || u.charAt(0) !== '/' || u.charAt(1) === '/') return null
+  try { return new URL(u, self.location.origin).origin === self.location.origin ? u : null } catch (e) { return null }
+}
 
 self.addEventListener('notificationclick', (event) => {
   const n = event.notification
   let alvo = '/'
   try {
-    if (n && n.data && typeof n.data.url === 'string' && n.data.url.charAt(0) === '/') alvo = n.data.url
+    const daNotificacao = n && n.data ? urlDoApp(n.data.url) : null
+    if (daNotificacao) alvo = daNotificacao
   } catch (e) { alvo = '/' }
   try { if (n) n.close() } catch (e) { /* ignora */ }
   event.waitUntil((async () => {

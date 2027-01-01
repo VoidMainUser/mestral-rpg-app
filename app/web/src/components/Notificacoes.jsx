@@ -36,7 +36,10 @@ export function Notificacoes() {
   const [aberto, setAberto] = useState(false)
   const [espera, setEspera] = useState(0)
   const [veioDeNegacao, setVeioDeNegacao] = useState(false)
+  const [faixaPush, setFaixaPush] = useState(() => P.lerFaixaPush())
   const btnDesbloqRef = useRef(null)
+  const mestreRef = useRef(null)
+  const tituloRef = useRef(null)
 
   const fb = useCallback((texto) => setFeedback((f) => ({ texto, n: f.n + 1 })), [])
 
@@ -60,6 +63,11 @@ export function Notificacoes() {
   }, [])
 
   useEffect(() => { carregar() }, [carregar])
+
+  /* REV35-07: a faixa NP-05 é proibida em /conta (AC-448), então o bloco
+     observa o estado do módulo: variante C + faixa 'parou' → alerta com
+     TEXTOS.religarFalhou + [Tentar de novo] (handoff §5.2.1 passo 6). */
+  useEffect(() => P.assinarFaixaPush((v) => setFaixaPush(v)), [])
 
   /* AC-452 (F-09): desbloqueou no navegador fora do app → ao voltar para a aba
      relê a permissão e troca D → C/A sem recarregar e SEM pedir de novo. */
@@ -115,6 +123,11 @@ export function Notificacoes() {
   const vive = variante === 'A' || variante === 'B' || variante === 'C' || variante === 'D'
   const tiposHabilitados = vive && !bloqueado && prefs !== null && total > 0
   const notaTipos = vive && !bloqueado && total === 0
+  /* REV35-06: B com prefs:null é ESTADO (não só transição) — reabrir /conta
+     precisa mostrar o alerta de AC-414 + [Tentar de novo] derivado do estado */
+  const prefsSemSalvar = variante === 'B' && prefs === null
+  /* REV35-07: reparo do boot falhou (faixa 'parou') e o usuário está em /conta */
+  const religarFalhou = variante === 'C' && faixaPush === 'parou'
 
   /* ---------- ações ---------- */
   function tratarErroAtivar(erro, retry) {
@@ -155,6 +168,12 @@ export function Notificacoes() {
       setPermissao('granted')
       await carregar(true)
       setAlerta({ texto: P.TEXTOS.prefsFalhou, alvo: { convites: true, vez: true, sessao: true }, retry: () => tentarSalvarPrefs({ convites: true, vez: true, sessao: true }) })
+    } else if (r.resultado === 'indisponivel') {
+      /* REV35-17: sem vapidPublicKey o clique não pode ficar mudo (AC-401) */
+      setAlerta({ texto: P.TEXTOS.indisponivel, retry: null })
+    } else if (r.resultado === 'sem-suporte') {
+      /* REV35-17: o suporte mudou entre abrir e clicar → o bloco vira E/F */
+      setSuporte(r.suporte || P.detectarSuporte())
     } else if (r.resultado === 'erro') {
       tratarErroAtivar(r.erro, ativarAgora)
     }
@@ -178,6 +197,36 @@ export function Notificacoes() {
       } else {
         setAlerta({ texto: P.TEXTOS.prefsFalhou, alvo, retry: () => tentarSalvarPrefs(alvo) })
       }
+    } finally { setOcupado(false) }
+  }
+
+  /* REV35-07 · religa o aparelho pela própria conta (o reparo do boot falhou;
+     a faixa NP-05 não vive em /conta) — sem prompt: a permissão já é granted */
+  async function religar() {
+    if (ocupado || espera > 0) return
+    setOcupado(true); setAlerta(null)
+    try {
+      const r = await P.reativar()
+      if (r.resultado === 'reativado') {
+        await carregar(true)
+        fb(P.TEXTOS.reativado)
+      } else if (r.resultado === 'bloqueado') {
+        setPermissao('denied')
+      } else if (r.resultado === 'expirado') {
+        /* 401: fluxo global */
+      } else if (r.resultado === 'indisponivel') {
+        setAlerta({ texto: P.TEXTOS.indisponivel })
+      } else if (r.erro && (r.erro.code === 'too_many_requests' || r.erro.status === 429)) {
+        const n = r.erro.retryAfter || 60
+        setEspera(n)
+        setAlerta({ texto: P.taxaMsg(n), retry: null })
+      } else if (r.erro && (r.erro.offline || r.erro.status === 0)) {
+        setAlerta({ texto: P.TEXTOS.ativarOffline, retry: religar })
+      } else {
+        setAlerta({ texto: P.TEXTOS.religarFalhou, retry: religar })
+      }
+    } catch (err) {
+      setAlerta({ texto: P.TEXTOS.religarFalhou, retry: religar })
     } finally { setOcupado(false) }
   }
 
@@ -240,6 +289,8 @@ export function Notificacoes() {
       if (r.revogadas === 0) fb(P.TEXTOS.nenhumOutro)
       else fb(keep ? P.TEXTOS.desativadosOutros : P.TEXTOS.desativadosTodos)
       await carregar(true)
+      /* REV35-02: a linha C78 some e leva junto o botão focado → o foco fica no bloco */
+      focarSePerdido()
     } catch (err) {
       if (err && (err.code === 'too_many_requests' || err.status === 429)) {
         const n = err.retryAfter || 60
@@ -279,6 +330,21 @@ export function Notificacoes() {
     }
   }
 
+  /* REV35-02: quando o controle focado é desmontado o navegador joga o foco no
+     body — aqui ele volta para o switch mestre (ou para o h2 do bloco). */
+  function focarSePerdido() {
+    setTimeout(() => {
+      try {
+        const ativo = document.activeElement
+        if (ativo && ativo !== document.body && document.body.contains(ativo)) return
+        const destino = (mestreRef.current && document.body.contains(mestreRef.current))
+          ? mestreRef.current
+          : tituloRef.current
+        if (destino) destino.focus({ preventScroll: true })
+      } catch { /* ignora */ }
+    }, 0)
+  }
+
   const linhaEstado = variante === 'A' ? P.TEXTOS.estadoA
     : variante === 'B' ? P.TEXTOS.estadoB
       : variante === 'C' ? P.TEXTOS.estadoC
@@ -291,10 +357,20 @@ export function Notificacoes() {
     : (outrosQtd === 1 ? 'Você recebe avisos em 1 aparelho.' : 'Você recebe avisos em ' + outrosQtd + ' aparelhos.')
 
   const ocupadoGeral = ocupado || espera > 0
+  /* REV35-06: B com prefs:null — alerta + [Tentar de novo] derivados do estado
+     (o alerta explícito da transição, quando existe, tem precedência) */
+  const alertaPrefs = variante === 'B'
+    ? ((alerta && alerta.alvo && alerta.retry)
+      ? alerta
+      : (prefsSemSalvar ? { texto: P.TEXTOS.prefsFalhou, retry: () => tentarSalvarPrefs({ convites: true, vez: true, sessao: true }) } : null))
+    : null
+  /* REV35-07: C com faixa 'parou' e sem outro alerta na memória */
+  const alertaReligar = religarFalhou && !alerta ? { texto: P.TEXTOS.religarFalhou, retry: religar } : null
+  const alertaGeral = (alerta && !alerta.alvo) ? alerta : alertaReligar
 
   return (
     <section className="conta-sec push-bloco" id="conta-notificacoes" aria-labelledby="conta-notif-t" data-variante={variante} data-testid="notificacoes">
-      <h2 className="conta-sec__titulo" id="conta-notif-t">Notificações</h2>
+      <h2 className="conta-sec__titulo" id="conta-notif-t" ref={tituloRef} tabIndex={-1}>Notificações</h2>
 
       {(variante === 'A' || variante === 'B' || variante === 'C' || variante === 'D' || variante === 'H') ? (
         <p className="ap-p push-apoio">{P.TEXTOS.apoio}</p>
@@ -353,6 +429,7 @@ export function Notificacoes() {
               type="button"
               className="push-switch"
               id="conta-notif-mestre"
+              ref={mestreRef}
               role="switch"
               aria-checked={variante === 'B' ? 'true' : 'false'}
               aria-describedby="conta-notif-estado"
@@ -404,28 +481,29 @@ export function Notificacoes() {
             </>
           ) : null}
 
-          {/* B com prefs: null (POST ok + PUT falhou — PU-23): alerta + [Tentar de novo] (repete SÓ o PUT) */}
-          {variante === 'B' && alerta && alerta.alvo && alerta.retry ? (
+          {/* B com prefs: null (POST ok + PUT falhou — PU-23): alerta + [Tentar de novo] (repete SÓ o PUT).
+              Derivado do estado desde REV35-06: reabrir /conta em B com prefs:null também mostra. */}
+          {alertaPrefs ? (
             <div className="ms-alerta ms-alerta--auth ms-alerta--status push-alerta" role="alert" aria-atomic="true">
               <Icon n="alerta" s={20} />
               <div className="ms-alerta__corpo">
-                <p className="ms-alerta__texto ms-alerta__texto--unico">{alerta.texto}</p>
+                <p className="ms-alerta__texto ms-alerta__texto--unico">{alertaPrefs.texto}</p>
                 <div className="ms-alerta__acao">
-                  <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={alerta.retry} disabled={ocupado || espera > 0}>Tentar de novo</button>
+                  <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={alertaPrefs.retry} disabled={ocupado || espera > 0}>Tentar de novo</button>
                 </div>
               </div>
             </div>
           ) : null}
 
-          {/* erro das demais ações do bloco (role=alert, sem roubar o foco do controle) */}
-          {alerta && !alerta.alvo ? (
+          {/* erro das demais ações do bloco + reparo falho em C (REV35-07): role=alert, sem roubar o foco do controle */}
+          {alertaGeral ? (
             <div className="ms-alerta ms-alerta--auth ms-alerta--status push-alerta" role="alert" aria-atomic="true">
               <Icon n="alerta" s={20} />
               <div className="ms-alerta__corpo">
-                <p className="ms-alerta__texto ms-alerta__texto--unico">{alerta.texto}</p>
-                {alerta.retry ? (
+                <p className="ms-alerta__texto ms-alerta__texto--unico">{alertaGeral.texto}</p>
+                {alertaGeral.retry ? (
                   <div className="ms-alerta__acao">
-                    <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={alerta.retry} disabled={ocupado || espera > 0}>Tentar de novo</button>
+                    <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={alertaGeral.retry} disabled={ocupado || espera > 0}>Tentar de novo</button>
                   </div>
                 ) : null}
               </div>
@@ -448,8 +526,8 @@ export function Notificacoes() {
                     aria-checked={marcado ? 'true' : 'false'}
                     aria-describedby={'conta-notif-' + t.id + '-d'}
                     aria-busy={emCurso || undefined}
-                    aria-disabled={emCurso && tiposHabilitados ? 'true' : undefined}
-                    disabled={!tiposHabilitados || outroEmCurso}
+                    aria-disabled={(emCurso && tiposHabilitados) || espera > 0 ? 'true' : undefined}
+                    disabled={!tiposHabilitados || outroEmCurso || espera > 0}
                     onClick={() => alternarTipo(t.id)}
                   >
                     <span className="push-tipo__rotulo">{t.rotulo}</span>

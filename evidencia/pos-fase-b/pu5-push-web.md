@@ -3,6 +3,7 @@
 - **Card:** PU5 · **Data:** 2027-01-01 · **Depende de:** PU3 (artefatos, `90c49e9`) e PU4 (`ee76718`: `/api/push/*`, `vapidPublicKey`, `prefs`, `aparelhos`).
 - **Fonte da verdade usada:** `ux\26-push\02` (fluxos F-01…F-15, matriz de estados §2, regras R1–R7) e `ux\26-push\03` (copy) + `ux\26-push\09` §5 (deltas por arquivo, algoritmo do boot §5.2.1) + `docs\fase-b\contrato-api.md` §11. **Não copiei markup do protótipo/mockup do PU3** (aviso do orchestrator R-PU3): no `prefs: null` os 3 tipos saem `aria-checked="false"` + `disabled` (o protótipo/mockup erravam com `Convites aceitos` ligado em switch disabled).
 - **Escopo:** `app\web\` e `app\e2e\`. **Não toquei:** `app\server\`, `web\` do original (nunca lido), `ux\*`. **Sem push real, sem `kanban_create`, commits locais (sem push).**
+- **Nota de correção (FIX-PU5 · REV35-09, 01/01/2027):** a **fiação** listada em §1 — `AuthContext.jsx` (`iniciarPush`/`{pushId}` no logout/`limparPushLocal`/`esquecerSessao`), `Conta.jsx` (`<Notificacoes />`) e `index.html` (`push.css`) — **não** entrou no commit `e1a55aa` do PU5; veio em **`3a13839`** («docs(ux): fecha a evidencia do FIX-SES3…», card SES3, 9 s antes). `git show e1a55aa` mostra só `push.js`, componentes, CSS, SW, testes e spec. Ver `evidencia\pos-fase-b\fixpu5-r35.md` §1 (REV35-09).
 
 ## 1 · Arquivos
 

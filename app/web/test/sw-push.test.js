@@ -13,7 +13,7 @@ const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const ORIGEM = 'https://mestral-rpg.com.br'
 const VAPID = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'
 
-function carregarSW({ janelas = [], fetchImpl = null } = {}) {
+function carregarSW({ janelas = [], fetchImpl = null, mostradaRejeita = false } = {}) {
   const template = readFileSync(resolve(WEB, 'sw', 'sw-template.js'), 'utf8')
   const codigo = template.replace('__VERSION__', 'abc123abc123').replace('__PRECACHE__', JSON.stringify(['/', '/index.html']))
   const ouvintes = {}
@@ -26,7 +26,10 @@ function carregarSW({ janelas = [], fetchImpl = null } = {}) {
     addEventListener: (tipo, cb) => { (ouvintes[tipo] ||= []).push(cb) },
     skipWaiting: vi.fn(),
     registration: {
-      showNotification: vi.fn(async (titulo, opcoes) => { mostradas.push({ titulo, opcoes }) }),
+      showNotification: vi.fn(async (titulo, opcoes) => {
+        if (mostradaRejeita) throw new Error('NotAllowedError')
+        mostradas.push({ titulo, opcoes })
+      }),
       pushManager: { subscribe: vi.fn(async (opcoes) => ({ toJSON: () => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/novo', expirationTime: null, keys: { p256dh: 'p256dh-novo', auth: 'auth-novo' } }), opcoes })) },
     },
     clients: {
@@ -112,6 +115,13 @@ describe('SW — payloads de push (AC-434/AC-435)', () => {
     await sw.disparar('push', { data: { json: () => ({ title: 'Oi 2' }) } })
     expect(sw.mostradas[1].opcoes.badge).toBeUndefined()
   })
+
+  it('REV35-11: showNotification rejeitando não vira unhandled rejection (waitUntil resolve)', async () => {
+    const sw = carregarSW({ mostradaRejeita: true })
+    await expect(sw.disparar('push', { data: { json: () => ({ title: 'Vai falhar', body: 'x' }) } })).resolves.toBeDefined()
+    expect(sw.self.registration.showNotification).toHaveBeenCalledTimes(1)
+    expect(sw.mostradas).toHaveLength(0)
+  })
 })
 
 describe('SW — notificationclick (AC-437)', () => {
@@ -146,6 +156,22 @@ describe('SW — notificationclick (AC-437)', () => {
     await sw.disparar('notificationclick', { notification: { data: {}, close: vi.fn() } })
     expect(outra.focus).not.toHaveBeenCalled()
     expect(sw.abertas).toEqual(['/'])
+  })
+
+  it('REV35-12: data.url protocol-relative (//outro.host) ou absoluto externo é ignorado → abre a raiz', async () => {
+    const sw = carregarSW({ janelas: [] })
+    await sw.disparar('notificationclick', { notification: { data: { url: '//outro.host/x' }, close: vi.fn() } })
+    await sw.disparar('notificationclick', { notification: { data: { url: 'https://outro.host/x' }, close: vi.fn() } })
+    expect(sw.abertas).toEqual(['/', '/'])
+    expect(sw.abertas.join('')).not.toContain('outro.host')
+  })
+
+  it('REV35-01: quando client.navigate() falha (aba não controlada), o SW manda { type: NAVEGAR, url } à página', async () => {
+    const janela = { url: ORIGEM + '/campanhas', focus: vi.fn(async () => {}), navigate: vi.fn(async () => { throw new Error('InvalidStateError') }), postMessage: vi.fn() }
+    const sw = carregarSW({ janelas: [janela] })
+    await sw.disparar('notificationclick', { notification: { data: { url: '/c/cr/combate' }, close: vi.fn() } })
+    expect(janela.focus).toHaveBeenCalled()
+    expect(janela.postMessage).toHaveBeenCalledWith({ type: 'NAVEGAR', url: '/c/cr/combate' })
   })
 })
 

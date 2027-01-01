@@ -58,7 +58,12 @@ function criarAmbiente({ permission = 'default', reply = 'granted', assinaturaLo
     static get permission() { return estado.perm }
     static requestPermission() { chamadas.requestPermission += 1; estado.perm = estado.reply; return Promise.resolve(estado.reply) }
   }
-  const fakeSW = { ready: Promise.resolve(reg), addEventListener() {}, removeEventListener() {} }
+  const swOuvintes = {}
+  const fakeSW = {
+    ready: Promise.resolve(reg),
+    addEventListener(tipo, cb) { (swOuvintes[tipo] ||= []).push(cb) },
+    removeEventListener() {},
+  }
 
   function instalar() {
     vi.stubGlobal('fetch', fetchMock)
@@ -71,7 +76,7 @@ function criarAmbiente({ permission = 'default', reply = 'granted', assinaturaLo
     Object.defineProperty(window.navigator, 'serviceWorker', { configurable: true, value: fakeSW })
   }
 
-  return { estado, chamadas, reg, rotas, fetchMock, instalar, novaSub }
+  return { estado, chamadas, reg, rotas, fetchMock, instalar, novaSub, swOuvintes }
 }
 
 let P
@@ -262,6 +267,23 @@ describe('desativarEste() / desativarOutros() / pendência (F-05/F-06)', () => {
     expect(await P.desativarOutros('ps-1')).toEqual({ revogadas: 1 })
     expect(await P.desativarOutros(null)).toEqual({ revogadas: 2 })
   })
+
+  it('REV35-05: DELETE 429 guarda mestral.push.pendenteRemocao (o id não some) e processarPendencia reenvia', async () => {
+    await preparar({ permission: 'granted' })
+    localStorage.setItem('mestral.push.id', 'ps-429')
+    amb.reg.pushManager._sub = amb.novaSub()
+    amb.rotas.DEL['/api/push/subscriptions/ps-429'] = { status: 429, headers: { 'retry-after': '30' }, body: { error: 'too_many_requests' } }
+
+    const r = await P.desativarEste()
+    expect(r).toMatchObject({ resultado: 'rate', pendente: true })
+    expect(r.erro.retryAfter).toBe(30)
+    expect(localStorage.getItem('mestral.push.id')).toBeNull()
+    expect(localStorage.getItem('mestral.push.pendenteRemocao')).toBe('ps-429')
+
+    amb.rotas.DEL['/api/push/subscriptions/ps-429'] = { status: 204 }
+    expect(await P.processarPendencia()).toBe(true)
+    expect(localStorage.getItem('mestral.push.pendenteRemocao')).toBeNull()
+  })
 })
 
 describe('sincronizar() — reparo silencioso do boot (F-08/F-14, PU-58/59)', () => {
@@ -394,5 +416,60 @@ describe('limparPushLocal() — F-13 (logout/exclusão depois do 2xx)', () => {
       expect(localStorage.getItem(k), k).toBeNull()
     }
     expect(amb.fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('REV35-16: libera o lock do boot — entrar de novo com a mesma conta na mesma aba re-sincroniza', async () => {
+    await preparar({ permission: 'granted' })
+    localStorage.setItem('mestral.push.ativou', '1')
+    localStorage.setItem('mestral.push.id', 'ps-1')
+    amb.reg.pushManager._sub = amb.novaSub()
+    amb.rotas.GET['/api/push/status'] = { status: 200, body: { configurado: true, vapidPublicKey: VAPID, prefs: null, aparelhos: { total: 1, itens: [{ id: 'ps-1', revogado: false }] } } }
+    const gets = () => amb.fetchMock.mock.calls.filter(([u]) => String(u) === '/api/push/status').length
+
+    P.iniciarPush('u-1')
+    await new Promise((r) => setTimeout(r, 20))
+    expect(gets()).toBe(1)
+    P.iniciarPush('u-1')
+    await new Promise((r) => setTimeout(r, 20))
+    expect(gets()).toBe(1) /* lock por boot: a mesma conta não re-sincroniza */
+
+    await P.limparPushLocal({ desinscrever: false })
+    localStorage.setItem('mestral.push.ativou', '1')
+    localStorage.setItem('mestral.push.id', 'ps-1')
+    amb.reg.pushManager._sub = amb.novaSub()
+    P.iniciarPush('u-1')
+    await new Promise((r) => setTimeout(r, 20))
+    expect(gets()).toBe(2)
+  })
+})
+
+describe('REV35-01 · fallback do notificationclick: mensagem NAVEGAR do SW', () => {
+  it('iniciarPush escuta { type: NAVEGAR, url } e navega o roteador (e ignora URL externa/protocol-relative)', async () => {
+    await preparar({ permission: 'granted' })
+    const navegou = []
+    const ouvir = (ev) => navegou.push(ev.detail && ev.detail.url)
+    window.addEventListener('mestral:navegar', ouvir)
+    try {
+      P.iniciarPush('u-nav')
+      expect(amb.swOuvintes.message).toHaveLength(1)
+      amb.swOuvintes.message[0]({ data: { type: 'NAVEGAR', url: '/c/cr/combate' } })
+      expect(window.location.pathname).toBe('/c/cr/combate')
+      expect(navegou).toEqual(['/c/cr/combate'])
+
+      amb.swOuvintes.message[0]({ data: { type: 'NAVEGAR', url: '//outro.host/x' } })
+      amb.swOuvintes.message[0]({ data: { type: 'NAVEGAR', url: 'https://outro.host/x' } })
+      amb.swOuvintes.message[0]({ data: null })
+      expect(window.location.pathname).toBe('/c/cr/combate')
+      expect(navegou).toHaveLength(1)
+    } finally {
+      window.removeEventListener('mestral:navegar', ouvir)
+    }
+  })
+
+  it('PUSH_RESUBSCRITO continua gravando o id novo', async () => {
+    await preparar({ permission: 'granted' })
+    P.iniciarPush('u-resub')
+    amb.swOuvintes.message[0]({ data: { type: 'PUSH_RESUBSCRITO', id: 'ps-novo' } })
+    expect(localStorage.getItem('mestral.push.id')).toBe('ps-novo')
   })
 })
