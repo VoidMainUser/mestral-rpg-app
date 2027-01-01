@@ -40,6 +40,8 @@
 - **`prefers-reduced-motion`:** as regras do `extensoes-push.css` (switch sem transição) foram copiadas no DS; o protótipo herda as mesmas classes — não revalidado por emulação neste card (vem medido no PU2: 0 falhas).
 - **Não verificado:** leitor de tela real, iOS/iPad físico, notificação do SO real (o `sw.js` é do PU5), Firefox/Safari.
 
-## 5 · Publicação
+## 5 · Publicação (GitHub Pages)
 
-Ver `metadata` do card (`commits`, `pages_ok`, `pages_sha`).
+- **Commit:** `docs(ux): notificacoes push nos artefatos` → `90c49e9` (sobre `61dfee4`, fast-forward em `main`). O delta dos artefatos (`ux/03…08`) entrou pelo índice fatiado no mesmo push.
+- **Push:** `git push origin main` (ff, `61dfee4..90c49e9`).
+- **Conferido:** `200` + **sha256 == HEAD** em `https://voidmainuser.github.io/mestral-rpg-app/ux/04-wireframes/index.html` (595 240 B), `/ux/05-design-system/index.html` (1 023 961 B), `/ux/06-mockups/index.html` (517 291 B), `/ux/07-prototipo/index.html` (812 469 B) e `/evidencia/pos-fase-b/pu3-push-artefatos.md` (8 520 B).
