@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CampaignShell, VoltarLink } from '../components/Shells.jsx'
 import { Avatar, BlocoErro, Campo, Dialogo, EsqueletoLinhas, Icon, Selo, SubAbas, Vazio, corDe, useRecurso, useToast } from '../components/ui.jsx'
 import { AlertaAuth, StatusBanner, CampoTexto, BotaoEnviar } from '../components/auth.jsx'
+import { PushBanner } from '../components/PushBanner.jsx'
 import { useCampanha } from '../context/CampaignContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { navegar } from '../router.js'
@@ -566,6 +567,8 @@ export function Convites() {
           <button type="button" className="ms-btn ms-btn--secundario ms-btn--48" onClick={() => { setEnviado(null); (emailRef.current || {}).focus?.() }}>Enviar outro convite</button>
         </StatusBanner>
       ) : null}
+      {/* NP-02 PM-1: só depois do envio bem-sucedido de um convite (nunca ao abrir a tela) */}
+      <PushBanner momento="PM-1" ativo={!!enviado && !enviado.erro} />
       {avisoLista ? <StatusBanner tipo="info" texto={avisoLista} compacto /> : null}
       {erroForm ? <AlertaAuth tipo="erro" titulo={erroForm.titulo} texto={erroForm.texto} /> : null}
       {erroAcao ? <AlertaAuth tipo="erro" texto={erroAcao} foco={false} /> : null}

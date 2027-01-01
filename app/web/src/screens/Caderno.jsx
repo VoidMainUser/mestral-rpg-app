@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CampaignShell, Apontamento, VoltarLink } from '../components/Shells.jsx'
+import { PushBanner } from '../components/PushBanner.jsx'
 import { BlocoErro, Campo, Dialogo, EsqueletoLinhas, Icon, Selo, SubAbas, Vazio, useRecurso, useToast } from '../components/ui.jsx'
 import { useCampanha } from '../context/CampaignContext.jsx'
 import { navegar } from '../router.js'
@@ -349,6 +350,7 @@ export function SessoesLista() {
               </div>
               {camp.gm ? <Link className="ms-btn ms-btn--primario ms-btn--48" to={'/c/' + camp.cid + '/caderno/sessoes/nova'}><Icon n="mais" s={18} />Registrar sessão</Link> : null}
             </div>
+            <PushBanner momento="PM-3" ativo={!camp.gm && lista.length >= 1} />
             {!camp.onlineParaEscrita ? <p className="ap-nota off-nota"><Icon n="info" s={14} /> Sem conexão: lista guardada no aparelho.{camp.gm ? ' Escrever precisa de conexão.' : ''}</p> : null}
             {!lista.length ? (
               <div className="ms-cartao">

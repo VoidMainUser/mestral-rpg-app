@@ -5,6 +5,7 @@ import { useCampanha } from '../context/CampaignContext.jsx'
 import { apontamentoDispensado, dispensarApontamento, APONTAMENTOS } from '../help.js'
 import { lerEstadoPWA, assinarPWA, aplicarAtualizacao } from '../pwa.js'
 import { temaAtual, definirTema, assinarTema } from '../theme.js'
+import { PushFaixa } from './PushFaixa.jsx'
 
 export function usePWA() {
   const [st, setSt] = useState(lerEstadoPWA())
@@ -192,6 +193,7 @@ function Banners() {
           <div className="ms-banner__corpo"><b>Conexão restabelecida.</b> Sincronizando os itens guardados…</div>
         </div>
       ) : null}
+      <PushFaixa />
       {pwa.podeAtualizar && !adiado ? (
         <div className="app-banner ms-banner ms-banner--info" role="status" aria-live="polite">
           <Icon n="atualizar" s={18} />

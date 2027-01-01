@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CampaignShell, Apontamento, VoltarLink } from '../components/Shells.jsx'
+import { PushBanner } from '../components/PushBanner.jsx'
 import { BlocoErro, Caixa, Campo, Contador3x3, Dialogo, EsqueletoLinhas, Icon, Selo, Vazio, useToast } from '../components/ui.jsx'
 import { useCampanha } from '../context/CampaignContext.jsx'
 import { navegar } from '../router.js'
@@ -128,6 +129,10 @@ export function Combate() {
 
   const rodape = barra ? <div className="cb-barra app-barra"><div className="cb-barra__in">{barra}</div></div> : null
 
+  /* NP-02 PM-2 (FIX-PU1/REV24-13): jogador elegível = combate ativo E personagem do
+     jogador vinculado a um combatente (combatants[].characterId → ownerUserId === uid). */
+  const elegivelVez = !camp.gm && !!cb && combatentes.some((c) => c.characterId && camp.personagens.some((p) => p.id === c.characterId && p.ownerUserId === camp.uid))
+
   return (
     <CampaignShell aba="combate" rodape={rodape}>
       <Apontamento aba="combate" />
@@ -143,6 +148,7 @@ export function Combate() {
           </button>
         ) : null}
       </div>
+      <PushBanner momento="PM-2" ativo={elegivelVez} />
       {!camp.onlineParaEscrita ? <p className="ap-nota off-nota"><Icon n="info" s={14} /> Sem conexão: última leitura guardada no aparelho. {camp.gm ? 'Os botões do mestre precisam de conexão.' : 'Você continua lendo ordem e turno.'}</p> : null}
       {atualMorrendo && linkedAtual ? (
         <div className="ms-banner cb-banner-dying" role="status" aria-live="polite">

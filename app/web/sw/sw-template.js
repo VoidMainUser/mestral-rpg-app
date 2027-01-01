@@ -183,3 +183,86 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(cacheFirst(req))
   }
 })
+
+/* =====================================================================
+   Web Push (PU5) — o servidor monta title/body/tag/icon/data
+   (contrato-api §11.2); aqui só exibimos e abrimos a rota certa.
+   Nada acima (install/activate/message/fetch) muda.
+   ===================================================================== */
+const PUSH_ICONE = '/icons/icon-192.png'
+
+function opcoesNotificacao(dados) {
+  const opcoes = {
+    body: typeof dados.body === 'string' ? dados.body : '',
+    icon: typeof dados.icon === 'string' && dados.icon ? dados.icon : PUSH_ICONE,
+    data: (dados.data && typeof dados.data === 'object') ? dados.data : {},
+    renotify: false,
+    requireInteraction: false,
+    silent: false,
+  }
+  if (typeof dados.tag === 'string' && dados.tag) opcoes.tag = dados.tag
+  if (typeof dados.badge === 'string' && dados.badge) opcoes.badge = dados.badge
+  return opcoes
+}
+
+self.addEventListener('push', (event) => {
+  let dados = null
+  try { dados = event.data ? event.data.json() : null } catch (e) { dados = null }
+  if (!dados || typeof dados !== 'object' || typeof dados.title !== 'string' || !dados.title) return
+  event.waitUntil(self.registration.showNotification(dados.title, opcoesNotificacao(dados)))
+})
+
+self.addEventListener('notificationclick', (event) => {
+  const n = event.notification
+  let alvo = '/'
+  try {
+    if (n && n.data && typeof n.data.url === 'string' && n.data.url.charAt(0) === '/') alvo = n.data.url
+  } catch (e) { alvo = '/' }
+  try { if (n) n.close() } catch (e) { /* ignora */ }
+  event.waitUntil((async () => {
+    const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    for (const c of janelas) {
+      try {
+        const u = new URL(c.url)
+        if (u.origin !== self.location.origin) continue
+        await c.focus()
+        /* já está na rota: só foco, sem recarregar (não interrompe edição) */
+        if (u.pathname + u.search === alvo) return
+        try { await c.navigate(alvo) } catch (e) { c.postMessage({ type: 'NAVEGAR', url: alvo }) }
+        return
+      } catch (e) { /* tenta a próxima janela */ }
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(alvo)
+  })())
+})
+
+/* pushsubscriptionchange: o navegador trocou a assinatura. Re-subscreve com a
+   mesma chave (ou a do /status) e reenvia ao servidor (upsert por endpoint);
+   o id novo volta às abas abertas (PUSH_RESUBSCRITO). Sem retry — o próximo boot
+   repara (sincronizar). */
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil((async () => {
+    try {
+      const r = await fetch('/api/push/status', { credentials: 'same-origin' })
+      if (!r || !r.ok) return
+      const st = await r.json()
+      if (!st || !st.configurado || !st.vapidPublicKey) return
+      const antiga = event.oldSubscription
+      const chave = (antiga && antiga.options && antiga.options.applicationServerKey) || st.vapidPublicKey
+      const nova = await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chave })
+      const j = (typeof nova.toJSON === 'function') ? nova.toJSON() : { endpoint: nova.endpoint, expirationTime: nova.expirationTime || null, keys: nova.keys || {} }
+      const res = await fetch('/api/push/subscriptions', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ endpoint: j.endpoint, expirationTime: (j.expirationTime === undefined ? null : j.expirationTime), keys: { p256dh: j.keys && j.keys.p256dh, auth: j.keys && j.keys.auth } }),
+      })
+      if (!res || !res.ok) return
+      const corpo = await res.json().catch(() => null)
+      if (corpo && corpo.id) {
+        const lista = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+        for (const c of lista) { try { c.postMessage({ type: 'PUSH_RESUBSCRITO', id: corpo.id }) } catch (e) { /* ignora */ } }
+      }
+    } catch (e) { /* sem retry */ }
+  })())
+})
