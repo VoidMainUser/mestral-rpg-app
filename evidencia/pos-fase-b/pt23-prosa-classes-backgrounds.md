@@ -17,7 +17,7 @@ Probe com as funções do próprio validador (`isOverlayProsePath`/`resolveProse
 |---|---:|---:|---:|---:|
 | `spellcasting.info[].desc[]` | 8 classes | 72 | 13.528 | 15.158 |
 | `starting_equipment_options[].desc` | 12 classes | 12 | 1.374 | 1.518 |
-| `proficiency_choices[].desc` | 11 classes + 4 backgrounds | 15 | 1.153 | 1.227 |
+| `proficiency_choices[].desc` | 12 classes + 1 background (`soldier`) = 13 | 15 | 1.153 | 1.227 |
 | `equipment_options[].desc` | 4 backgrounds | 4 | 481 | 515 |
 | `primary_ability.desc` | 12 classes | 12 | 147 | 136 |
 | `starting_equipment_options[].from.options[].items[].choice.desc` | 1 (monk) | 1 | 37 | 45 |
