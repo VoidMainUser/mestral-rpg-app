@@ -1,9 +1,14 @@
 // PT-2 · overlay pt-BR: nome canônico EN sempre visível + PT-BR de apoio,
 // busca em PT/EN com destaque, ficha com «Ver original em inglês» e página
 // Licença com a nota de alteração (CC BY 4.0). Rodada real (servidor + web).
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { test, expect, dismissSplash, expectNoHorizontalOverflow, gotoRetry } from '../helpers/fixtures.mjs'
 
 const C = (state) => state.campaignId
+// catálogo real do app (somente leitura): snapshot SRD + overlay pt-BR
+const CATALOG_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'server', 'catalog')
 
 async function buscar(page, termo) {
   const campo = page.getByPlaceholder(/Nome em inglês/)
@@ -82,87 +87,115 @@ test.describe('PT-2 · tradução de apoio PT-BR no catálogo e na Licença', ()
     await expectNoHorizontalOverflow(gmPage)
   })
 
-  // FIX-PT-C · REV21-01: o «item sem tradução» passou a ser uma magia FORA da
-  // fase 2 (Wish, nv 9 — `spells/wish` não tem `i18n` no catalog.pt-BR.json);
-  // Fireball (nv 3) ganhou tradução na fase 2 e tem bloco próprio abaixo.
-  // FIX-R3(F): a fase 6 (d4ce920) traduziu TODAS as magias nv 4–9 — Wish agora
-  // tem `nomePt: "Desejo"` + `descricaoPt` (e o título vira «Wish (Desejo)»).
-  // O item sem nenhuma entrada no overlay pt-BR (929 entradas, HEAD) passa a ser
-  // um item mágico: `magic-items/defender` (os 277 itens mágicos não têm
-  // `nomePt`/`descricaoPt`/`i18n` — conferido no overlay do HEAD).
-  // FIX-E2E18: o PT-17 (`2c8a70d`, fase 7 — magic-items A–L) deu
-  // `nomePt: "Defensora"` + `descricaoPt` a `magic-items/defender` (a lista
-  // passou a mostrar «Defender (Defensora)» e a ficha ganhou `section.cat-pt`).
-  // O exemplo passou a ser um item mágico FORA do recorte A–L, de M–Z:
-  // `magic-items/vorpal-sword` — conferido no overlay do HEAD (1.052 entradas;
-  // 154 de 277 itens mágicos ainda sem `nomePt`/`descricaoPt`/`i18n`, e
-  // `vorpal-sword` não tem chave no overlay). O contrato do servidor fixa o
-  // mesmo id como «só EN»: `app/server/test/catalog-i18n.test.js`
-  // (`getCatalogEntry('magic-items', 'vorpal-sword')` sem `i18n`).
-  // FIX-E2E18b: o PT-19 (`2821d4d`, fase 7 — magic-items M–Z) fechou os 277
-  // itens mágicos: `magic-items/vorpal-sword` agora tem `nomePt: "Espada
-  // vorpal"` + `descricaoPt` (a lista mostra «Vorpal Sword (Espada vorpal)» e a
-  // ficha ganhou `section.cat-pt`) → o exemplo «sem tradução» passa a ser uma
-  // CLASSE, fora de qualquer fase do overlay: `classes/fighter`.
-  // `app/server/catalog/pt-BR/catalog.pt-BR.json` (HEAD, 1.206 entradas) não tem
-  // NENHUMA entrada de `classes` (só conditions 15, spells 339, skills 18,
-  // weapon-masteries 8, feats 17, species 9, equipment 182, monsters 341 e
-  // magic-items 277) e `getCatalogEntry('classes','fighter')` devolve o registro
-  // do snapshot sem `i18n` (sem `nomePt`/`descricaoPt`). `searchCatalog({q:
-  // 'fighter'})` → 2 resultados: `classes/fighter` (nome exato, 1º, resumo
-  // «Dado de vida d10», rótulo «Classes») e `subclasses/champion` — a busca em
-  // PT «guerreiro» acha `classes/fighter` por alias pt→EN (14 resultados; Fighter
-  // é o 7º, entre warriors de monstros) e a linha mostra só «Fighter», sem
-  // `.cat-nome-pt` — não há nome PT no overlay para a classe.
-  test('item sem tradução (Fighter, classe sem entrada no overlay) mostra só o EN na lista e na ficha, sem bloco PT', async ({ gmPage, state }) => {
+  // FIX-E2E18c · REV42-01 (PT-22): o overlay pt-BR fechou 1.326/1.326 — TODOS
+  // os registros do snapshot (1.326, 14 categorias) têm bloco `i18n`; a fase 8
+  // (PT-21, `8c2bded`) traduziu os últimos 120 (classes 12, subclasses 12,
+  // subspecies 24, backgrounds 4, traits 68) e `classes/fighter` ganhou
+  // `nomePt: "Guerreiro"`. O cenário «item sem tradução (Fighter, classe sem
+  // entrada no overlay)» ficou sem objeto (4.º ciclo do formato: FIX-PT-C
+  // `magic-items/defender` → FIX-R3(F) `spells/wish` → FIX-E2E18 `magic-items/
+  // vorpal-sword` → FIX-E2E18b `classes/fighter`) — não há mais NENHUM registro
+  // só-EN no catálogo real. Em vez de caçar um exemplo que já não existe:
+  //   (1) o teste de cobertura assere os 1.326/1.326: overlay × snapshot (mesmos
+  //       ids, 0 faltando/sobrando, toda entrada com texto de apoio) e
+  //       `entry.i18n` não nulo (locale pt-BR) em cada um dos 1.326 GETs
+  //       `/api/catalog/entries/:type/:index` do servidor real da suíte;
+  //   (2) o teste de UI usa a última categoria traduzida (`classes/fighter`):
+  //       «Fighter (Guerreiro)» na lista (EN + PT, realce no termo digitado) e
+  //       o nome PT-BR de apoio (`.cat-nome-pt-linha`) na ficha.
+  // O fallback «sem entrada no overlay → só EN» NÃO ficou descoberto: é
+  // contrato unitário do servidor (`app/server/test/catalog-i18n.test.js` —
+  // `makeCatalogFixture`/`writeOverlay` com 1 item sem entrada → `i18n` null;
+  // «GET entries de item sem tradução: i18n null e record EN intacto») e da web
+  // (`app/web/test/pt2-catalogo.test.jsx` — «item sem tradução na busca fica só
+  // com o nome EN (sem parênteses nem bloco PT)»).
+  test('cobertura do overlay pt-BR (1.326/1.326): todo registro do snapshot tem bloco i18n no arquivo e na API do servidor', async ({ state, request }, testInfo) => {
+    // a) arquivo: overlay e snapshot têm exatamente os mesmos ids
+    const snapshot = JSON.parse(readFileSync(join(CATALOG_DIR, 'srd-5.2.1.json'), 'utf8'))
+    const overlay = JSON.parse(readFileSync(join(CATALOG_DIR, 'pt-BR', 'catalog.pt-BR.json'), 'utf8'))
+    const idsSnapshot = Object.entries(snapshot.categories).flatMap(([tipo, registros]) => registros.map((r) => tipo + '/' + r.index))
+    const idsOverlay = Object.keys(overlay.entries)
+    const noSnapshot = new Set(idsSnapshot)
+    const noOverlay = new Set(idsOverlay)
+    expect(idsSnapshot).toHaveLength(1326)
+    expect(idsOverlay).toHaveLength(1326)
+    expect(idsOverlay.filter((id) => !noSnapshot.has(id))).toEqual([])
+    expect(idsSnapshot.filter((id) => !noOverlay.has(id))).toEqual([])
+    // cada entrada do overlay traz texto de apoio (nomePt, descricaoPt ou campos)
+    const vazias = idsOverlay.filter((id) => {
+      const e = overlay.entries[id]
+      return !e.nomePt && !e.descricaoPt && !Object.keys(e.campos || {}).length
+    })
+    expect(vazias).toEqual([])
+
+    // b) API: o servidor real da suíte devolve `entry.i18n` (locale pt-BR, com
+    //    texto) para os 1.326 registros — nenhum fica só-EN
+    const h = { headers: { cookie: state.gm.cookie } }
+    const faltando = []
+    const porTipo = {}
+    let proximo = 0
+    const operarias = Array.from({ length: 12 }, async () => {
+      while (proximo < idsOverlay.length) {
+        const id = idsOverlay[proximo]
+        proximo += 1
+        const corte = id.indexOf('/')
+        const tipo = id.slice(0, corte)
+        const indice = id.slice(corte + 1)
+        const r = await request.get(`${state.baseURL}/api/catalog/entries/${tipo}/${encodeURIComponent(indice)}`, h)
+        if (r.status() !== 200) { faltando.push(id + ' HTTP ' + r.status()); continue }
+        const i18n = (await r.json())?.entry?.i18n
+        const temTexto = !!i18n && i18n.locale === 'pt-BR' && !!(i18n.nomePt || i18n.descricaoPt || Object.keys(i18n.campos || {}).length)
+        if (!temTexto) faltando.push(id + ' i18n=' + JSON.stringify(i18n))
+        porTipo[tipo] = (porTipo[tipo] || 0) + 1
+      }
+    })
+    await Promise.all(operarias)
+    console.log('PT2 cobertura ' + JSON.stringify({ p: testInfo.project.name, total: idsOverlay.length, categorias: Object.keys(porTipo).length, faltando: faltando.length, porTipo }))
+    expect(faltando).toEqual([])
+    expect(porTipo).toEqual({
+      spells: 339, 'magic-items': 277, equipment: 182, monsters: 341, classes: 12, subclasses: 12,
+      species: 9, subspecies: 24, backgrounds: 4, feats: 17, conditions: 15, 'weapon-masteries': 8, skills: 18, traits: 68,
+    })
+  })
+
+  test('classe traduzida na fase 8 (Fighter → «Fighter (Guerreiro)»): busca em EN/PT com realce no nome PT e ficha com o nome PT-BR de apoio', async ({ gmPage, state }) => {
     await gotoRetry(gmPage, `/c/${C(state)}/biblioteca`, {})
     await dismissSplash(gmPage)
     await expect(gmPage.getByRole('heading', { name: 'Catálogo' })).toBeVisible({ timeout: 20_000 })
 
     await buscar(gmPage, 'fighter')
-    // busca «fighter» → 2 resultados; o 1º é o nome exato da classe
-    const linha = gmPage.locator('a.ms-lista__linha').filter({ has: gmPage.locator('.ms-lista__titulo', { hasText: /^Fighter$/ }) }).first()
+    const linha = gmPage.locator('a.ms-lista__linha').filter({ has: gmPage.locator('.ms-lista__titulo', { hasText: /^Fighter/ }) }).first()
     await expect(linha).toBeVisible({ timeout: 20_000 })
     const titulo = linha.locator('.ms-lista__titulo')
-    await expect(titulo).toHaveText('Fighter')
+    // nome canônico EN sempre visível; PT-BR de apoio entre parênteses
+    await expect(titulo).toHaveText('Fighter (Guerreiro)')
     await expect(titulo.locator('[lang="en"]')).toHaveText('Fighter')
-    await expect(titulo.locator('.cat-nome-pt')).toHaveCount(0)
-    await expect(titulo.locator('mark.cat-realce')).toHaveText('Fighter')
+    await expect(titulo.locator('.cat-nome-pt')).toHaveText(' (Guerreiro)')
+    await expect(titulo.locator('[lang="en"] mark.cat-realce')).toHaveText('Fighter')
     // linha: categoria «Classes» + resumo do catálogo («Dado de vida d10»)
     await expect(linha.locator('.cat-tipo-rot')).toHaveText('Classes')
     await expect(linha.locator('.ms-lista__meta')).toHaveText('Dado de vida d10')
     await expect(linha).toHaveAttribute('href', `/c/${C(state)}/biblioteca/catalogo/classes/fighter`)
 
-    // busca em PT («guerreiro») → alias pt→EN acha a classe (7º de 14), e a linha
-    // continua só com o nome EN «Fighter» (sem parênteses PT)
+    // busca em PT («guerreiro»): o 1º resultado é a classe (nome PT exato) e o
+    // realce cai no nome PT entre parênteses
     await buscar(gmPage, 'guerreiro')
-    await expect(gmPage.getByRole('status')).toContainText('14 resultados')
-    const linhaPt = gmPage.locator('a.ms-lista__linha').filter({ has: gmPage.locator('.ms-lista__titulo', { hasText: /^Fighter$/ }) }).first()
+    const linhaPt = gmPage.locator('a.ms-lista__linha').filter({ has: gmPage.locator('.ms-lista__titulo', { hasText: /^Fighter/ }) }).first()
     await expect(linhaPt).toBeVisible({ timeout: 20_000 })
-    await expect(linhaPt.locator('.ms-lista__titulo')).toHaveText('Fighter')
-    await expect(linhaPt.locator('.cat-nome-pt')).toHaveCount(0)
+    await expect(gmPage.locator('a.ms-lista__linha').first().locator('.ms-lista__titulo')).toHaveText('Fighter (Guerreiro)')
+    await expect(linhaPt.locator('.ms-lista__titulo .cat-nome-pt mark.cat-realce')).toHaveText('Guerreiro')
 
     await linhaPt.click()
     await expect(gmPage.getByRole('heading', { level: 1, name: 'Fighter' })).toBeVisible({ timeout: 20_000 })
     await expect(gmPage.getByRole('heading', { level: 1 })).toHaveText('Fighter')
     await expect(gmPage.locator('p.ap-kicker')).toHaveText('Classes · SRD 5.2.1')
-    await expect(gmPage.getByRole('heading', { name: 'Texto do SRD (inglês)' })).toBeVisible()
-    await expect(gmPage.locator('section.cat-pt')).toHaveCount(0)
-    await expect(gmPage.locator('.cat-nome-pt-linha')).toHaveCount(0)
-    await expect(gmPage.getByText('Ver original em inglês')).toHaveCount(0)
-    // cartão do registro: resumo do catálogo («Dado de vida d10»)
-    await expect(gmPage.locator('main .ms-cartao p.ap-p').first()).toHaveText('Dado de vida d10')
-    // o cartão EN traz o registro do snapshot (o `record` da classe, com `name:
-    // Fighter`). FIX-E2E18b: o `textoSrd` (app/web/src/screens/Biblioteca.jsx:76-130)
-    // não tem ramo para `classes` — o registro de classe sai como o JSON do
-    // snapshot (10.382 chars no fighter) em «Texto do SRD (inglês)». É anterior e
-    // independe da tradução (103 registros: classes 12, backgrounds 4, equipment
-    // 87); registrado como observação na evidência — o teste aqui não afirma
-    // «não JSON cru» (essa asserção fica com o caso de item mágico/magia).
-    const textoEn = gmPage.locator('main section.ms-cartao p.sr-text[lang="en"]').first()
-    await expect(textoEn).toBeVisible()
-    await expect(textoEn).toContainText('Fighter')
-    expect((await textoEn.textContent()).trim().length).toBeGreaterThan(0)
+    // ficha: subtítulo «PT-BR · Nome em português: Guerreiro» (o `i18n` da
+    // classe hoje só tem `nomePt` — `classes` não tem prosa traduzível, REV42-02;
+    // por isso o teste não fixa qual bloco de corpo aparece abaixo)
+    const subtitulo = gmPage.locator('.cat-nome-pt-linha')
+    await expect(subtitulo).toBeVisible()
+    await expect(subtitulo).toContainText('PT-BR')
+    await expect(subtitulo).toContainText('Guerreiro')
     await expectNoHorizontalOverflow(gmPage)
   })
 
