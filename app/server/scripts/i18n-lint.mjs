@@ -10,15 +10,20 @@
 //   - Campos mecânicos: o overlay só tem texto (o validador estrito do
 //     `catalog-i18n.js` já recusa chave mecânica/path inválido; aqui roda a
 //     leitura estrita antes do lint).
-//   - Invariantes de texto, por campo traduzido (descricaoPt × description
+//   - Invariantes de texto, por campo traduzido (descricaoPt × description/desc
 //     do EN; cada campo de `campos` × o path correspondente do EN):
 //       · multiconjunto de expressões de dado (`\d+d\d+(kh|kl)?\d*`) do EN ⊆ PT;
 //       · multiconjunto de números (`\d+`) do EN ⊆ PT;
 //       · nomes canônicos EN (`nomes-canonicos-EN.json`) preservados no PT
-//         (ocorrências no EN ≤ ocorrências no PT) e `nomePt` só aprovado em
-//         `nomePtAprovado`;
+//         (ocorrências no EN ≤ ocorrências no PT; o `nomePtAprovado` do nome
+//         vale também no corpo do texto, e a ocorrência dentro de um nome mais
+//         longo do snapshot — «Mass Cure Wounds» contém «Cure Wounds» — é de
+//         outro nome) e `nomePt` só aprovado em `nomePtAprovado`;
 //       · `termosProibidosNoPt` (glossário) ausentes do PT, por `\b`;
 //       · texto não vazio e sem placeholder (TODO/TBD/FIXME/{{...}}).
+//   - Descrição EN em array (`desc` dos itens mágicos, REV40-02): `descricaoPt`
+//     é comparada linha a linha (número de linhas EN = PT e os invariantes
+//     acima em cada linha).
 //   - Paridade PT: todo id do overlay existe no snapshot (leitura estrita);
 //     sha256 do snapshot inalterado (o `loadCatalog` valida o manifest).
 //
@@ -75,12 +80,15 @@ function recordIdMap(snapshot) {
   return records
 }
 
-// Texto EN de um registro: `description` (string) ou, para tipos com descrição
-// em array (itens mágicos), as strings do array unidas por quebra de linha.
+// Texto EN de um registro: `description` (string ou array) ou, para tipos com
+// descrição em `desc` (itens mágicos — array de strings, REV40-02), as strings
+// do array unidas por quebra de linha.
 function recordDescriptionEN(record) {
-  const value = record?.description
-  if (typeof value === 'string') return value
-  if (Array.isArray(value)) return value.filter((item) => typeof item === 'string').join('\n')
+  for (const key of ['description', 'desc']) {
+    const value = record?.[key]
+    if (typeof value === 'string') return value
+    if (Array.isArray(value)) return value.filter((item) => typeof item === 'string').join('\n')
+  }
   return ''
 }
 
@@ -96,11 +104,55 @@ function resolveProse(record, path) {
   return isPlainObject(item) && typeof item[textKey] === 'string' ? item[textKey] : ''
 }
 
-// Compara EN × PT de um campo traduzido. Devolve lista de violações.
-function checkProsePair({ id, field, enText, ptText, forbiddenTerms, canonicalNames, add }) {
+// Regras de nome canônico a partir do glossário/lista:
+//   - `approvedPt`: `nomePtAprovado[name]` (ex.: Shield → «Escudo») vale também
+//     no corpo do texto — a ocorrência do PT aprovado conta como preservação;
+//   - `longerNames`: nomes de registros do snapshot que contêm o canônico como
+//     substring (ex.: «Mass Cure Wounds» ⊃ «Cure Wounds»). Uma ocorrência
+//     dentro do nome mais longo é daquele outro nome, não do canônico.
+function canonicalNameRules(canonical, snapshot) {
+  const names = Array.isArray(canonical?.nomes) ? canonical.nomes : []
+  const approved = isPlainObject(canonical?.nomePtAprovado) ? canonical.nomePtAprovado : {}
+  const snapshotNames = []
+  for (const entry of CATALOG_TYPES) {
+    const list = snapshot?.categories?.[entry.type]
+    if (!Array.isArray(list)) continue
+    for (const record of list) {
+      if (isPlainObject(record) && typeof record.name === 'string' && record.name !== '') {
+        snapshotNames.push(record.name)
+      }
+    }
+  }
+  return names.map((name) => ({
+    name,
+    approvedPt: typeof approved[name] === 'string' ? approved[name] : null,
+    longerNames: [...new Set(snapshotNames.filter((other) => other !== name && other.includes(name)))],
+  }))
+}
+
+function maskLongerNames(text, rule) {
+  let masked = String(text)
+  for (const longer of rule.longerNames) masked = masked.split(longer).join(' ')
+  return masked
+}
+
+function checkEnCanonical({ id, field, enText, ptText, rule, add }) {
+  const enCount = countOccurrences(maskLongerNames(enText, rule), rule.name)
+  if (enCount === 0) return
+  const ptMasked = maskLongerNames(ptText, rule)
+  const ptCount =
+    countOccurrences(ptMasked, rule.name) + (rule.approvedPt ? countOccurrences(ptMasked, rule.approvedPt) : 0)
+  if (ptCount < enCount) {
+    add(id, 'nome_canonico_ausente', `${field}: «${rule.name}» EN=${enCount} PT=${ptCount}`)
+  }
+}
+
+// Vazio/placeholder/termo proibido do glossário: independem do EN.
+// Devolve false quando o texto está vazio (não há o que comparar depois).
+function checkTextHygiene({ id, field, ptText, forbiddenTerms, add }) {
   if (typeof ptText !== 'string' || ptText.trim() === '') {
     add(id, 'texto_vazio', field)
-    return
+    return false
   }
   if (PLACEHOLDER_PATTERN.test(ptText)) {
     add(id, 'texto_placeholder', field)
@@ -109,6 +161,11 @@ function checkProsePair({ id, field, enText, ptText, forbiddenTerms, canonicalNa
     const pattern = new RegExp(`(?<![A-Za-z])${escapeRegex(term)}(?![A-Za-z])`, 'i')
     if (pattern.test(ptText)) add(id, 'termo_proibido_no_pt', `${field}: ${term}`)
   }
+  return true
+}
+
+// Invariantes EN ⊆ PT (dados, números, nomes canônicos) de um par de textos.
+function checkInvariants({ id, field, enText, ptText, canonicalRules, add }) {
   for (const [kind, pattern, code] of [
     ['dado', DICE_PATTERN, 'dado_ausente'],
     ['numero', NUMBER_PATTERN, 'numero_ausente'],
@@ -120,13 +177,42 @@ function checkProsePair({ id, field, enText, ptText, forbiddenTerms, canonicalNa
       if (missing > 0) add(id, code, `${field}: ${kind} «${value}» EN=${count} PT=${ptCounts.get(value) ?? 0}`)
     }
   }
-  for (const name of canonicalNames) {
-    const enCount = countOccurrences(enText, name)
-    if (enCount === 0) continue
-    const ptCount = countOccurrences(ptText, name)
-    if (ptCount < enCount) {
-      add(id, 'nome_canonico_ausente', `${field}: «${name}» EN=${enCount} PT=${ptCount}`)
-    }
+  for (const rule of canonicalRules) {
+    checkEnCanonical({ id, field, enText, ptText, rule, add })
+  }
+}
+
+// Compara EN × PT de um campo traduzido (texto corrido). Devolve lista de violações.
+function checkProsePair({ id, field, enText, ptText, forbiddenTerms, canonicalRules, add }) {
+  if (!checkTextHygiene({ id, field, ptText, forbiddenTerms, add })) return
+  checkInvariants({ id, field, enText: enText ?? '', ptText, canonicalRules, add })
+}
+
+// Descrição (descricaoPt) linha a linha: o EN pode ser um array de strings
+// (`desc` dos itens mágicos) ou um texto com quebras; o PT precisa ter o
+// mesmo número de linhas e cada linha passa pelos invariantes de EN ⊆ PT.
+function checkDescriptionLines({ id, field, enText, ptText, canonicalRules, add }) {
+  if (enText === '') return
+  const enLines = enText.split('\n')
+  const ptLines = ptText.split('\n')
+  if (enLines.length !== ptLines.length) {
+    add(id, 'linhas_divergentes', `${field}: linhas EN=${enLines.length} PT=${ptLines.length}`)
+    checkInvariants({ id, field, enText, ptText, canonicalRules, add })
+    return
+  }
+  if (enLines.length === 1) {
+    checkInvariants({ id, field, enText, ptText, canonicalRules, add })
+    return
+  }
+  for (let i = 0; i < enLines.length; i += 1) {
+    checkInvariants({
+      id,
+      field: `${field}[${i + 1}]`,
+      enText: enLines[i],
+      ptText: ptLines[i],
+      canonicalRules,
+      add,
+    })
   }
 }
 
@@ -138,6 +224,7 @@ export function lintOverlayInvariants({ entries, snapshot, glossary, canonical }
   const approvedNames = new Set(
     isPlainObject(canonical?.nomePtAprovado) ? Object.keys(canonical.nomePtAprovado) : [],
   )
+  const canonicalRules = canonicalNameRules(canonical, snapshot)
   const forbiddenTerms = Array.isArray(glossary?.termosProibidosNoPt)
     ? glossary.termosProibidosNoPt
     : []
@@ -168,16 +255,23 @@ export function lintOverlayInvariants({ entries, snapshot, glossary, canonical }
       }
     }
     if (descricaoPt !== null) {
-      checkProsePair({
-        id,
-        field: 'descricaoPt',
-        enText: recordDescriptionEN(record),
-        ptText: descricaoPt,
-        forbiddenTerms,
-        canonicalNames,
-        approvedNames,
-        add,
-      })
+      if (checkTextHygiene({ id, field: 'descricaoPt', ptText: descricaoPt, forbiddenTerms, add })) {
+        const enText = recordDescriptionEN(record)
+        if (enText === '') {
+          // EN sem prosa (registro só com nome): só os invariantes que não
+          // dependem do EN se aplicam.
+          checkInvariants({ id, field: 'descricaoPt', enText, ptText: descricaoPt, canonicalRules, add })
+        } else {
+          checkDescriptionLines({
+            id,
+            field: 'descricaoPt',
+            enText,
+            ptText: descricaoPt,
+            canonicalRules,
+            add,
+          })
+        }
+      }
     }
     for (const [path, value] of Object.entries(campos)) {
       checkProsePair({
@@ -186,8 +280,7 @@ export function lintOverlayInvariants({ entries, snapshot, glossary, canonical }
         enText: resolveProse(record, path),
         ptText: value,
         forbiddenTerms,
-        canonicalNames,
-        approvedNames,
+        canonicalRules,
         add,
       })
     }
