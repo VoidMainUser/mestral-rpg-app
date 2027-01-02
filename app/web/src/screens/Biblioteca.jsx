@@ -419,26 +419,158 @@ const ROTULO_BLOCO_PT = {
   features: 'Características',
 }
 
+/* FIX-BLOCOSPT · REV43 (observação R-PT-23): o PT-23 pôs 122 caminhos de prosa
+   aninhada em `classes`/`backgrounds` e o cartão PT passou a mostrá-los como
+   caminho cru (`spellcasting.info[0].desc[0]`, `primary_ability.desc`,
+   `proficiency_choices · #1`). Aqui cada template de caminho ganha rótulo
+   legível em PT — só apresentação: o texto de cada bloco continua sendo o do
+   overlay (`i18n.campos`), sem trocar dado, ordem de leitura ou tradução. */
+const NOME_INFO_CONJURACAO_PT = {
+  /* `spellcasting.info[].name` do snapshot (EN canônico) → nome PT do bloco. */
+  'Cantrips': 'Truques',
+  'Changing Your Prepared Spells': 'Trocar as magias preparadas',
+  'Prepared Spells of Level 1+': 'Magias preparadas de 1º nível ou superior',
+  'Spell Slots': 'Espaços de magia',
+  'Spellcasting Ability': 'Habilidade de conjuração',
+  'Spellcasting Focus': 'Foco de conjuração',
+}
+/* Segmento de caminho → palavra PT: último recurso para um caminho fora da
+   tabela (`rotuloGenericoPt`) — o caminho cru nunca chega à tela. */
+const SEGMENTO_PT = {
+  desc: 'descrição', description: 'descrição', name: 'nome', summary: 'resumo', notes: 'notas',
+  higher_level: 'nível superior',
+  primary_ability: 'característica principal',
+  proficiency_choices: 'escolhas de proficiência',
+  starting_equipment_options: 'equipamento inicial',
+  equipment_options: 'equipamento',
+  multi_classing: 'multiclasse',
+  spellcasting: 'conjuração',
+  info: 'informações',
+  from: 'alternativas',
+  options: 'alternativa',
+  option: 'opção',
+  items: 'itens',
+  item: 'item',
+  choice: 'escolha',
+  features: 'características',
+  actions: 'ações',
+  bonus_actions: 'ações bônus',
+  reactions: 'reações',
+  legendary_actions: 'ações lendárias',
+  special_abilities: 'habilidades especiais',
+}
+
+function rotuloGenericoPt(caminho) {
+  const partes = []
+  for (const bruto of String(caminho).split('.')) {
+    const m = /^([A-Za-z_]\w*)((?:\[\d+\])*)$/.exec(bruto)
+    if (!m) continue
+    const seg = m[1]
+    const nome = SEGMENTO_PT[seg] || seg.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ').toLowerCase()
+    if (nome) partes.push(nome)
+    for (const indice of m[2].matchAll(/\[(\d+)\]/g)) partes.push('nº ' + (Number(indice[1]) + 1))
+  }
+  if (!partes.length) return 'Informação adicional'
+  const rotulo = partes.join(' — ')
+  return rotulo.charAt(0).toUpperCase() + rotulo.slice(1)
+}
+
+/* Ordem de leitura (só dos caminhos novos): característica principal → escolhas
+   de proficiência → conjuração → equipamento inicial → equipamento →
+   multiclasse. O resto (monstros, magias…) cai na família 70 e mantém a ordem
+   do overlay, porque o desempate é a posição original da chave. */
+const FAMILIA_CAMINHO = [
+  [/^primary_ability\./, 10],
+  [/^proficiency_choices\[/, 20],
+  [/^spellcasting\.info\[/, 30],
+  [/^starting_equipment_options\[/, 40],
+  [/^equipment_options\[/, 50],
+  [/^multi_classing\./, 60],
+]
+function familiaDoCaminho(caminho) {
+  for (const [padrao, familia] of FAMILIA_CAMINHO) if (padrao.test(caminho)) return familia
+  return 70
+}
+
+/* Rótulo legível de um caminho de `i18n.campos`. `ctx.nProf` é quantos
+   `proficiency_choices[].desc` existem no registro (com 2+, a opção nº importa). */
+function rotuloDoCaminhoPt(caminho, entry, ctx = {}) {
+  const record = entry?.record || {}
+  let m
+  if (caminho === 'primary_ability.desc') return 'Característica principal — descrição'
+  if ((m = /^proficiency_choices\[(\d+)\]\.desc$/.exec(caminho))) {
+    const n = Number(m[1]) + 1
+    return (ctx.nProf || 1) > 1 ? 'Escolhas de proficiência — opção ' + n : 'Escolhas de proficiência — descrição'
+  }
+  if ((m = /^proficiency_choices\[(\d+)\]\.from\.options\[(\d+)\]\.choice\.desc$/.exec(caminho))) {
+    return 'Escolhas de proficiência — opção ' + (Number(m[1]) + 1) + ' · alternativa ' + (Number(m[2]) + 1)
+  }
+  if ((m = /^starting_equipment_options\[(\d+)\]\.desc$/.exec(caminho))) {
+    return 'Equipamento inicial — opção ' + (Number(m[1]) + 1)
+  }
+  if ((m = /^starting_equipment_options\[(\d+)\]\.from\.options\[(\d+)\]\.items\[(\d+)\]\.choice\.desc$/.exec(caminho))) {
+    return 'Equipamento inicial — opção ' + (Number(m[1]) + 1) + ' · item ' + (Number(m[3]) + 1) + ' · escolha'
+  }
+  if ((m = /^starting_equipment_options\[(\d+)\]\.from\.options\[(\d+)\]\.items\[(\d+)\]\.choice\.from\.options\[(\d+)\]\.choice\.desc$/.exec(caminho))) {
+    return 'Equipamento inicial — opção ' + (Number(m[1]) + 1) + ' · item ' + (Number(m[3]) + 1) + ' · alternativa ' + (Number(m[4]) + 1)
+  }
+  if ((m = /^equipment_options\[(\d+)\]\.desc$/.exec(caminho))) return 'Equipamento — opção ' + (Number(m[1]) + 1)
+  if ((m = /^multi_classing\.proficiency_choices\[(\d+)\]\.desc$/.exec(caminho))) {
+    return 'Multiclasse — escolha de proficiência ' + (Number(m[1]) + 1)
+  }
+  if (ROTULO_CAMPO_PT[caminho]) return ROTULO_CAMPO_PT[caminho]
+  /* Blocos de monstro (`actions[0].desc` …): nome do bloco + nome EN do item
+     (ex.: «Ações · Tentacle»), como aprovado na REV34. */
+  if ((m = /^([a-z_]+)\[(\d+)\]\.(?:desc|description)$/.exec(caminho))) {
+    const [, bloco, indice] = m
+    const item = record?.[bloco]?.[Number(indice)]
+    const nomeBloco = ROTULO_BLOCO_PT[bloco] || SEGMENTO_PT[bloco] || rotuloGenericoPt(bloco)
+    return nomeBloco + (item?.name ? ' · ' + item.name : ' · opção ' + (Number(indice) + 1))
+  }
+  return rotuloGenericoPt(caminho)
+}
+
 /* Monta os blocos de leitura em PT a partir de `entry.i18n` (null/ausente →
-   nenhum bloco: a tela segue só em EN). Rótulo dos blocos estruturados usa o
-   nome do bloco em EN + o nome do item (ex.: «Ações · Tentacle»), nunca troca
-   o caminho mecânico nem o conteúdo original. */
-function blocosPt(entry) {
+   nenhum bloco: a tela segue só em EN). Cada bloco: `{ chave, rotulo, texto,
+   secao }` — `secao` agrupa os blocos de conjuração (ordem do `info[]`). */
+export function blocosPt(entry) {
   const i18n = entry?.i18n
   if (!i18n) return []
+  const record = entry?.record || {}
+  const campos = i18n.campos || {}
+  const chaves = Object.keys(campos)
+  const nProf = chaves.filter((c) => /^proficiency_choices\[\d+\]\.desc$/.test(c)).length
   const blocos = []
-  if (i18n.descricaoPt) blocos.push({ chave: 'descricaoPt', rotulo: 'Descrição (PT-BR)', texto: i18n.descricaoPt })
-  for (const [caminho, texto] of Object.entries(i18n.campos || {})) {
-    let rotulo = ROTULO_CAMPO_PT[caminho] || caminho
-    const m = /^([a-z_]+)\[(\d+)\]\.(?:desc|description)$/.exec(caminho)
+  const conjuracao = new Map()
+
+  chaves.forEach((caminho, ordem) => {
+    const texto = campos[caminho]
+    /* `spellcasting.info[i].desc[j]`: os parágrafos de um mesmo bloco de
+       informação (ex.: «Truques») viram UM bloco, sob a seção «Conjuração». */
+    const m = /^spellcasting\.info\[(\d+)\]\.desc(?:\[(\d+)\])?$/.exec(caminho)
     if (m) {
-      const [, bloco, indice] = m
-      const item = entry?.record?.[bloco]?.[Number(indice)]
-      rotulo = (ROTULO_BLOCO_PT[bloco] || bloco) + (item?.name ? ' · ' + item.name : ' · #' + (Number(indice) + 1))
+      const i = Number(m[1])
+      let bloco = conjuracao.get(i)
+      if (!bloco) {
+        const info = record?.spellcasting?.info?.[i]
+        const nome = info?.name ? (NOME_INFO_CONJURACAO_PT[info.name] || String(info.name)) : 'Informações ' + (i + 1)
+        bloco = { chave: 'conjuracao:' + i, rotulo: nome, secao: 'Conjuração', texto: [], ordem, familia: 30 }
+        conjuracao.set(i, bloco)
+        blocos.push(bloco)
+      }
+      bloco.texto.push(texto)
+      return
     }
-    blocos.push({ chave: caminho, rotulo, texto })
-  }
-  return blocos
+    blocos.push({ chave: caminho, rotulo: rotuloDoCaminhoPt(caminho, entry, { nProf }), texto, ordem, familia: familiaDoCaminho(caminho) })
+  })
+
+  const ordenados = blocos
+    .map((b) => ({ ...b, texto: Array.isArray(b.texto) ? b.texto.filter(Boolean).join('\n\n') : b.texto }))
+    .sort((a, b) => (a.familia - b.familia) || (a.ordem - b.ordem))
+  const saida = []
+  if (i18n.descricaoPt) saida.push({ chave: 'descricaoPt', rotulo: 'Descrição (PT-BR)', texto: i18n.descricaoPt, secao: null })
+  for (const b of ordenados) saida.push({ chave: b.chave, rotulo: b.rotulo, texto: b.texto, secao: b.secao || null })
+  return saida
 }
 
 /* FIX-PT-B / REV15-04 — «exibir traduções»: preferência local (padrão ligado).
@@ -661,11 +793,16 @@ export function RegistroCatalogo({ tipo, slug }) {
             <section className="ms-cartao cat-pt">
               <h2 className="ms-cartao__titulo"><span className="cat-selo-pt">PT-BR</span> Tradução de apoio</h2>
               <p className="ap-nota">Tradução de apoio para leitura, feita a partir do inglês do SRD 5.2.1. O nome canônico em inglês e os campos mecânicos continuam em inglês — o texto original do SRD está sempre disponível abaixo.</p>
-              {blocos.map((b) => (
-                <div key={b.chave} className="cat-pt__bloco">
-                  <h3 className="cat-pt__rotulo">{b.rotulo}</h3>
-                  <p className="ap-p sr-text nota-pre">{b.texto}</p>
-                </div>
+              {blocos.map((b, i) => (
+                <Fragment key={b.chave}>
+                  {/* FIX-BLOCOSPT: os blocos de `spellcasting.info[]` saem sob a
+                      seção «Conjuração», na ordem de nível do `info[]`. */}
+                  {b.secao && b.secao !== blocos[i - 1]?.secao ? <h3 className="cat-pt__secao">{b.secao}</h3> : null}
+                  <div className="cat-pt__bloco">
+                    {b.secao ? <h4 className="cat-pt__rotulo">{b.rotulo}</h4> : <h3 className="cat-pt__rotulo">{b.rotulo}</h3>}
+                    <p className="ap-p sr-text nota-pre">{b.texto}</p>
+                  </div>
+                </Fragment>
               ))}
               <details className="cat-origem">
                 <summary>Ver original em inglês</summary>

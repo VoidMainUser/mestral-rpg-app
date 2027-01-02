@@ -464,13 +464,15 @@ describe('FIX-TEXTSRD · RegistroCatalogo — o EN exibido na ficha (dados reais
     expect(en).not.toMatch(JSON_CRU)
   })
 
-  it('classes/fighter (sem cartão PT — i18n só nomePt): «Texto do SRD (inglês)» é texto legível, não JSON', async () => {
+  it('classes/fighter (com cartão PT desde o PT-23): «Ver original em inglês» é texto legível, não JSON', async () => {
     stubFetch({ '/api/catalog/entries/classes/fighter': entradaReal('classes', 'fighter') })
     render(<ToastProvider><AuthProvider><RegistroCatalogo tipo="classes" slug="fighter" /></AuthProvider></ToastProvider>)
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Fighter'))
-    expect(screen.getByRole('heading', { name: 'Texto do SRD (inglês)' })).toBeTruthy()
-    expect(document.querySelector('.cat-pt')).toBeNull()
-    const en = textoEnSemPt()
+    // FIX-BLOCOSPT: o overlay do PT-23 deu `campos` ao fighter — o cartão PT existe
+    // (rótulos legíveis em test/fix-blocospt.test.jsx) e o EN mora no <details>.
+    expect(document.querySelector('.cat-pt')).not.toBeNull()
+    expect(screen.getByText('Ver original em inglês')).toBeTruthy()
+    const en = textoOriginal()
     expect(en).toContain('Fighter — d10 Hit Die · Primary Ability: Strength or Dexterity')
     expect(en).toContain('Proficiencies: All armor, Shields, Simple Weapons, Martial Weapons')
     expect(en).toContain('\nStarting Equipment\n- (a) Chain Mail, Greatsword')
