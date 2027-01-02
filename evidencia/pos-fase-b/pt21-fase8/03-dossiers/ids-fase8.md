@@ -2,24 +2,24 @@
 
 Gerado do snapshot `app/server/catalog/srd-5.2.1.json` × overlay `app/server/catalog/pt-BR/catalog.pt-BR.json` (ordem de `index` dentro de cada categoria; os 5 blocos novos vão no fim do overlay, depois de `magic-items/wings-of-flying`). Contagem conferida: classes **12**, subclasses **12**, subspecies **24**, backgrounds **4**, traits **68** = **120** entradas novas (1.206 → **1.326**).
 
-**Coluna «prosa (chars EN → PT)» (corrigida no FIX-PT-K, REV42-06):** o primeiro número é o comprimento do campo no **snapshot EN** (`description`) e o segundo o do `descricaoPt` no **overlay PT** (`catalog.pt-BR.json`) — ex.: `subclasses/champion` 308c EN → 336c PT. As 80 linhas com `descricaoPt` (12 `subclasses` + 68 `traits`) seguem este formato; `campos.summary` e `campos.features[i].description` (só `subclasses`) aparecem listados sem contagem (volumes em `evidencia\pos-fase-b\pt21-fase8.md` e `03-dossiers\validacao.md`).
+**Coluna «prosa (chars EN → PT)» (corrigida no FIX-PT-K, REV42-06):** o primeiro número é o comprimento do campo no **snapshot EN** (`description`) e o segundo o do `descricaoPt` no **overlay PT** (`catalog.pt-BR.json`) — ex.: `subclasses/champion` 308c EN → 336c PT. **Atualização (PT-23, `3e4cb96`):** as 16 linhas de `classes` (12) e `backgrounds` (4) que diziam «só `nomePt`: sem campo de prosa» têm agora `campos` — total **122 caminhos / 16.813 chars EN → 18.713 chars PT** (`evidencia/pos-fase-b/pt23-prosa-classes-backgrounds.md`; `regras.fase8b` do glossário); `subspecies` (24) seguem só com `nomePt`. As 80 linhas com `descricaoPt` (12 `subclasses` + 68 `traits`) seguem este formato; `campos.summary` e `campos.features[i].description` (só `subclasses`) aparecem listados sem contagem (volumes em `evidencia\pos-fase-b\pt21-fase8.md` e `03-dossiers\validacao.md`).
 
 ## `classes` — 12 registros
 
 | id | name (EN) | nomePt | prosa (chars EN → PT) |
 |---|---|---|---|
-| `classes/barbarian` | Barbarian | Bárbaro | — (só `nomePt`: sem campo de prosa)  |
-| `classes/bard` | Bard | Bardo | — (só `nomePt`: sem campo de prosa)  |
-| `classes/cleric` | Cleric | Clérigo | — (só `nomePt`: sem campo de prosa)  |
-| `classes/druid` | Druid | Druida | — (só `nomePt`: sem campo de prosa)  |
-| `classes/fighter` | Fighter | Guerreiro | — (só `nomePt`: sem campo de prosa)  |
-| `classes/monk` | Monk | Monge | — (só `nomePt`: sem campo de prosa)  |
-| `classes/paladin` | Paladin | Paladino | — (só `nomePt`: sem campo de prosa)  |
-| `classes/ranger` | Ranger | Patrulheiro | — (só `nomePt`: sem campo de prosa)  |
-| `classes/rogue` | Rogue | Ladino | — (só `nomePt`: sem campo de prosa)  |
-| `classes/sorcerer` | Sorcerer | Feiticeiro | — (só `nomePt`: sem campo de prosa)  |
-| `classes/warlock` | Warlock | Bruxo | — (só `nomePt`: sem campo de prosa)  |
-| `classes/wizard` | Wizard | Mago | — (só `nomePt`: sem campo de prosa)  |
+| `classes/barbarian` | Barbarian | Bárbaro | `campos` 3 caminhos: 156c EN → 174c PT |
+| `classes/bard` | Bard | Bardo | `campos` 16 caminhos: 1.958c EN → 2.180c PT |
+| `classes/cleric` | Cleric | Clérigo | `campos` 13 caminhos: 1.975c EN → 2.202c PT |
+| `classes/druid` | Druid | Druida | `campos` 13 caminhos: 2.015c EN → 2.246c PT |
+| `classes/fighter` | Fighter | Guerreiro | `campos` 3 caminhos: 334c EN → 378c PT |
+| `classes/monk` | Monk | Monge | `campos` 9 caminhos: 399c EN → 457c PT |
+| `classes/paladin` | Paladin | Paladino | `campos` 10 caminhos: 1.520c EN → 1.722c PT |
+| `classes/ranger` | Ranger | Patrulheiro | `campos` 10 caminhos: 1.593c EN → 1.852c PT |
+| `classes/rogue` | Rogue | Ladino | `campos` 3 caminhos: 265c EN → 278c PT |
+| `classes/sorcerer` | Sorcerer | Feiticeiro | `campos` 12 caminhos: 1.932c EN → 2.184c PT |
+| `classes/warlock` | Warlock | Bruxo | `campos` 13 caminhos: 2.187c EN → 2.339c PT |
+| `classes/wizard` | Wizard | Mago | `campos` 12 caminhos: 1.951c EN → 2.129c PT |
 
 ## `subclasses` — 12 registros
 
@@ -71,10 +71,10 @@ Gerado do snapshot `app/server/catalog/srd-5.2.1.json` × overlay `app/server/ca
 
 | id | name (EN) | nomePt | prosa (chars EN → PT) |
 |---|---|---|---|
-| `backgrounds/acolyte` | Acolyte | Acólito | — (só `nomePt`: sem campo de prosa)  |
-| `backgrounds/criminal` | Criminal | Criminoso | — (só `nomePt`: sem campo de prosa)  |
-| `backgrounds/sage` | Sage | Sábio | — (só `nomePt`: sem campo de prosa)  |
-| `backgrounds/soldier` | Soldier | Soldado | — (só `nomePt`: sem campo de prosa)  |
+| `backgrounds/acolyte` | Acolyte | Acólito | `campos` 1 caminho: 120c EN → 128c PT |
+| `backgrounds/criminal` | Criminal | Criminoso | `campos` 1 caminho: 105c EN → 119c PT |
+| `backgrounds/sage` | Sage | Sábio | `campos` 1 caminho: 120c EN → 119c PT |
+| `backgrounds/soldier` | Soldier | Soldado | `campos` 2 caminhos: 183c EN → 206c PT |
 
 ## `traits` — 68 registros
 
