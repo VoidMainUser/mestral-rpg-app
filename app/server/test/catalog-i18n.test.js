@@ -116,8 +116,8 @@ const SAMPLE_OVERLAY = overlayDocument({
   },
 })
 
-describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 339 magias (183 nv 0–3 da fase 2 + 156 nv 4–9 da fase 6) + 52 registros da fase 1b + 182 de equipamento da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c + 277 itens mágicos da fase 7/7b — 123 do recorte A–L + 154 do recorte M–Z traduzidos)', () => {
-  it('overlay real valida, tem 1206 entradas (15 condições + 339 magias — 183 nv 0–3 + 156 nv 4–9 — + 52 da fase 1b + 182 equipamentos da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c + 277 itens mágicos da fase 7/7b) e o snapshot segue intocado (hash 20cab21f…)', () => {
+describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 339 magias (183 nv 0–3 da fase 2 + 156 nv 4–9 da fase 6) + 52 registros da fase 1b + 182 de equipamento da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c + 277 itens mágicos da fase 7/7b — 123 do recorte A–L + 154 do recorte M–Z traduzidos + 120 da fase 8 (PT-21: classes 12, subclasses 12, subspecies 24, backgrounds 4, traits 68))', () => {
+  it('overlay real valida, tem 1326 entradas (15 condições + 339 magias — 183 nv 0–3 + 156 nv 4–9 — + 52 da fase 1b + 182 equipamentos da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c + 277 itens mágicos da fase 7/7b + 120 da fase 8 — classes, subclasses, subspecies, backgrounds e traits; 1.326 = todos os registros do snapshot) e o snapshot segue intocado (hash 20cab21f…)', () => {
     clearCatalogCache()
     expect(SNAPSHOT_SHA256.startsWith('20cab21f')).toBe(true)
     const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'))
@@ -129,13 +129,15 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
     const overlayJson = JSON.parse(overlayBytes.toString('utf8'))
     const REAL_ENTRY_IDS = Object.keys(overlayJson.entries)
     const REAL_ENTRIES = REAL_ENTRY_IDS.length
-    expect(REAL_ENTRIES).toBe(1206)
+    expect(REAL_ENTRIES).toBe(1326)
     // fases entregues: 15 condições (PT-3) + 183 magias nv 0–3 (PT-5) + 52 da fase 1b (PT-7: 18 perícias,
     // 8 maestrias de arma, 17 talentos, 9 espécies) + 182 de equipamento da fase 3 (PT-9) + 251 monstros
     // CR ≤ 5 da fase 4 (PT-11) + 90 monstros CR > 5 da fase 5c (PT-13) = 341 monstros + 156 magias nv 4–9
     // da fase 6 (PT-15) = 339 magias (categoria `spells` 339/339) + 123 itens mágicos do recorte A–L da
     // fase 7 (PT-17, 5a-1: `magic-items` A–L + horn-of-valhalla-1 = 122 + 1) + 154 itens mágicos do
-    // recorte M–Z da fase 7b (PT-19, 5a-2: 1052 + 154 = 1206; `magic-items` 277/277); nada além disso.
+    // recorte M–Z da fase 7b (PT-19, 5a-2: 1052 + 154 = 1206; `magic-items` 277/277) + 120 registros
+    // da fase 8 (PT-21: `classes` 12, `subclasses` 12, `subspecies` 24, `backgrounds` 4, `traits` 68 —
+    // a última leva de registros só-EN; 1206 + 120 = 1326 = todos os registros do snapshot, 14 categorias).
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('conditions/'))).toHaveLength(15)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('spells/'))).toHaveLength(339)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('skills/'))).toHaveLength(18)
@@ -145,6 +147,11 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('equipment/'))).toHaveLength(182)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('magic-items/'))).toHaveLength(277)
     expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('monsters/'))).toHaveLength(341)
+    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('classes/'))).toHaveLength(12)
+    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('subclasses/'))).toHaveLength(12)
+    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('subspecies/'))).toHaveLength(24)
+    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('backgrounds/'))).toHaveLength(4)
+    expect(REAL_ENTRY_IDS.filter((id) => id.startsWith('traits/'))).toHaveLength(68)
     expect(
       REAL_ENTRY_IDS.every((id) =>
         [
@@ -157,6 +164,11 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
           'equipment/',
           'magic-items/',
           'monsters/',
+          'classes/',
+          'subclasses/',
+          'subspecies/',
+          'backgrounds/',
+          'traits/',
         ].some((prefix) => id.startsWith(prefix)),
       ),
     ).toBe(true)
@@ -296,6 +308,60 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
     expect(byConditionAlias.results.some((item) => item.index === 'prone')).toBe(true)
     const proneByNamePt = searchCatalog({ q: 'prone', type: 'conditions', limit: 5 })
     expect(proneByNamePt.results[0]).toMatchObject({ index: 'prone', name: 'Prone', nomePt: 'Caído' })
+  })
+
+  it('PT-21 (fase 8) — classes/subclasses/subspecies/backgrounds/traits: nomePt onde há nome, prosa só onde o snapshot tem campo de prosa', () => {
+    clearCatalogCache()
+    // `classes`/`subspecies`/`backgrounds` não têm `description`/`desc` no snapshot → só `nomePt`
+    // (`spellcasting.info[].desc[]`, `equipment_options[].desc` etc. ficam fora da lista fechada de
+    // paths de prosa do validador, `catalog-i18n.js:40-56`).
+    const fighter = getCatalogEntry('classes', 'fighter')
+    expect(fighter.name).toBe('Fighter')
+    expect(fighter.i18n).toEqual({ locale: 'pt-BR', nomePt: 'Guerreiro' })
+    expect(fighter.hit_die).toBe(rawRecord('classes', 'fighter').hit_die)
+    expect(getCatalogEntry('subspecies', 'draconic-ancestor-black').i18n).toEqual({
+      locale: 'pt-BR',
+      nomePt: 'Ancestral dracônico: Negro',
+    })
+    expect(getCatalogEntry('backgrounds', 'acolyte').i18n).toEqual({
+      locale: 'pt-BR',
+      nomePt: 'Acólito',
+    })
+    // `subclasses` tem `description` (→ `descricaoPt`), `summary` e `features[i].description` (→ `campos`).
+    const lifeDomain = getCatalogEntry('subclasses', 'life-domain')
+    expect(lifeDomain.name).toBe('Life Domain')
+    expect(lifeDomain.i18n).toMatchObject({ locale: 'pt-BR', nomePt: 'Domínio da Vida' })
+    expect(lifeDomain.i18n.descricaoPt).toContain('O Domínio da Vida concentra-se na energia positiva')
+    expect(lifeDomain.i18n.campos.summary).toBe('Acalme as feridas do mundo')
+    expect(Object.keys(lifeDomain.i18n.campos)).toHaveLength(6) // summary + features[0..4]
+    expect(lifeDomain.i18n.campos['features[1].description']).toContain('Magias do Domínio da Vida')
+    expect(lifeDomain.features[1].description).toBe(rawRecord('subclasses', 'life-domain').features[1].description)
+    expect(lifeDomain.description).toBe(rawRecord('subclasses', 'life-domain').description)
+    // `traits` tem `description` (→ `descricaoPt`) e `nomePt`; `Fire Bolt` é nome canônico EN sem
+    // `nomePtAprovado` → `traits/lineage-spell-fire-bolt` fica sem `nomePt` (só `descricaoPt`).
+    const stonecunning = getCatalogEntry('traits', 'stonecunning')
+    expect(stonecunning.i18n).toMatchObject({ locale: 'pt-BR', nomePt: 'Conhecimento da pedra' })
+    expect(stonecunning.i18n.descricaoPt).toContain('Sentido Sísmico com alcance de 60 pés')
+    expect(stonecunning.description).toBe(rawRecord('traits', 'stonecunning').description)
+    const fireBoltTrait = getCatalogEntry('traits', 'lineage-spell-fire-bolt')
+    expect(fireBoltTrait.name).toBe('Fire Bolt')
+    expect(fireBoltTrait.i18n).toEqual({ locale: 'pt-BR', descricaoPt: 'Você conhece a magia Fire Bolt.' })
+    expect(getCatalogEntry('traits', 'draconic-breath-weapon-fire').i18n.nomePt).toBe('Arma de sopro: fogo')
+    // Busca: nome EN continua 1º; o nome PT novo acha as duas categorias de nome igual.
+    const guerreiro = searchCatalog({ q: 'guerreiro', limit: 3 }).results.map((item) => `${item.type}/${item.index}`)
+    expect(guerreiro[0]).toBe('classes/fighter')
+    const barbaro = searchCatalog({ q: 'bárbaro', limit: 3 }).results.map((item) => `${item.type}/${item.index}`)
+    expect(barbaro.slice(0, 2)).toEqual(['classes/barbarian', 'subclasses/path-of-the-berserker'])
+    expect(searchCatalog({ q: 'evocador', limit: 3 }).results[0]).toMatchObject({
+      type: 'subclasses',
+      index: 'evoker',
+      nomePt: 'Evocador',
+    })
+    expect(searchCatalog({ q: 'fighter', limit: 3 }).results[0]).toMatchObject({
+      type: 'classes',
+      index: 'fighter',
+      nomePt: 'Guerreiro',
+    })
   })
 
   it('REV31-01 — «escudo» abre com os nomes PT exatos (nome PT exato vence o alias escudo→shield)', () => {

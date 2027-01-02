@@ -109,10 +109,10 @@ function codes(result) {
 }
 
 describe('FIX-PT-A — lint de invariantes (proposta §6.3)', () => {
-  it('passa nas 1206 entradas reais (15 condições + 339 magias — 183 nv 0–3 + 156 nv 4–9 — + 52 da fase 1b + 182 equipamentos da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c + 277 itens mágicos da fase 7/7b — 123 A–L + 154 M–Z; checked=1206, 0 violações, snapshot intacto)', () => {
+  it('passa nas 1326 entradas reais (15 condições + 339 magias — 183 nv 0–3 + 156 nv 4–9 — + 52 da fase 1b + 182 equipamentos da fase 3 + 251 monstros CR ≤ 5 da fase 4 + 90 monstros CR > 5 da fase 5c + 277 itens mágicos da fase 7/7b — 123 A–L + 154 M–Z + 120 da fase 8 — classes 12, subclasses 12, subspecies 24, backgrounds 4, traits 68; checked=1326, 0 violações, snapshot intacto)', () => {
     const result = lintCatalogDir({ catalogDir: REAL_CATALOG_DIR })
     expect(result.absent).toBe(false)
-    expect(result.checked).toBe(1206)
+    expect(result.checked).toBe(1326)
     expect(result.violations).toEqual([])
     expect(result.ok).toBe(true)
     expect(result.snapshotSha256).toBe(SNAPSHOT_SHA256)
@@ -238,7 +238,7 @@ describe('FIX-PT-A — lint de invariantes (proposta §6.3)', () => {
   it('CLI: exit 0 no catálogo real e exit 1 num overlay sintético com número alterado', () => {
     const ok = spawnSync(process.execPath, [SCRIPT_PATH], { encoding: 'utf8' })
     expect(ok.status).toBe(0)
-    expect(ok.stdout).toContain('invariantes ok: 1206/1206')
+    expect(ok.stdout).toContain('invariantes ok: 1326/1326')
 
     const dir = mkdtempSync(join(tmpdir(), 'mestral-lint-'))
     fixtures.push(dir)
@@ -286,10 +286,10 @@ describe('REV40-02 — magic-items (`desc` array) entra na comparação EN×PT',
   const PT_STAFF_OF_HEALING =
     'Cajado\nEste cajado tem 10 cargas. Enquanto segura o cajado, você pode conjurar uma das magias da tabela a seguir a partir dele, usando seu modificador de atributo de conjuração. A tabela indica quantas cargas você deve gastar para conjurar a magia.\n| Magia | Custo em cargas |\n|---|---|\n| Cure Wounds | 1 carga por nível de magia (máximo de 4 para uma magia de nível 4) |\n| Restauração Menor | 2 |\n| Curar Ferimentos em Massa | 5 |\n**_Recuperação de cargas._** O cajado recupera 1d6 + 4 cargas gastas diariamente ao amanhecer. Se você gastar a última carga, role 1d20. Em um 1, o cajado desaparece em um clarão de luz, perdido para sempre.'
 
-  it('catálogo real: 1206/1206, 0 violações e 0 falso positivo nos 277 itens mágicos', () => {
+  it('catálogo real: 1326/1326, 0 violações e 0 falso positivo nos 277 itens mágicos', () => {
     const result = lintCatalogDir({ catalogDir: REAL_CATALOG_DIR })
     expect(result.ok).toBe(true)
-    expect(result.checked).toBe(1206)
+    expect(result.checked).toBe(1326)
     expect(result.violations).toEqual([])
     expect(result.violations.filter((v) => v.id.startsWith('magic-items/'))).toEqual([])
   })

@@ -6716,6 +6716,539 @@
     "magic-items/wings-of-flying": {
       "nomePt": "Asas de voo",
       "descricaoPt": "Item maravilhoso\nEnquanto usa este manto, você pode realizar uma ação de Magia para transformar o manto em um par de asas em suas costas. As asas duram por 1 hora ou até que você encerre o efeito antecipadamente como uma ação de Magia. As asas concedem a você um Deslocamento de Voo de 60 pés. Se você estiver no ar quando as asas desaparecerem, você cai. Quando as asas desaparecem, você não pode usá-las novamente por 1d12 horas."
+    },
+    "classes/barbarian": {
+      "nomePt": "Bárbaro"
+    },
+    "classes/bard": {
+      "nomePt": "Bardo"
+    },
+    "classes/cleric": {
+      "nomePt": "Clérigo"
+    },
+    "classes/druid": {
+      "nomePt": "Druida"
+    },
+    "classes/fighter": {
+      "nomePt": "Guerreiro"
+    },
+    "classes/monk": {
+      "nomePt": "Monge"
+    },
+    "classes/paladin": {
+      "nomePt": "Paladino"
+    },
+    "classes/ranger": {
+      "nomePt": "Patrulheiro"
+    },
+    "classes/rogue": {
+      "nomePt": "Ladino"
+    },
+    "classes/sorcerer": {
+      "nomePt": "Feiticeiro"
+    },
+    "classes/warlock": {
+      "nomePt": "Bruxo"
+    },
+    "classes/wizard": {
+      "nomePt": "Mago"
+    },
+    "subclasses/champion": {
+      "nomePt": "Campeão",
+      "descricaoPt": "O Campeão concentra-se no desenvolvimento da destreza marcial em uma busca incansável pela vitória. Os campeões combinam treinamento rigoroso com excelência física para desferir golpes devastadores, resistir ao perigo e conquistar glória. Seja em competições atléticas ou em batalhas sangrentas, os campeões almejam a coroa do vencedor.",
+      "campos": {
+        "summary": "Busque a excelência física em combate",
+        "features[0].description": "Suas jogadas de ataque com armas e Ataques Desarmados podem acertar criticamente com um resultado 19 ou 20 no d20.",
+        "features[1].description": "Graças ao seu atletismo, você tem vantagem nas jogadas de Iniciativa e em testes de Força (Atletismo).\n  Além disso, imediatamente depois de acertar criticamente, você pode se mover até metade do seu Deslocamento sem provocar Ataques de Oportunidade.",
+        "features[2].description": "Você ganha outro talento de Estilo de Luta à sua escolha.",
+        "features[3].description": "A emoção da batalha o impulsiona rumo à vitória. Durante o combate, você pode dar a si mesmo Inspiração Heroica sempre que começar seu turno sem ela.",
+        "features[4].description": "Suas jogadas de ataque com armas e Ataques Desarmados agora podem acertar criticamente com um resultado 18-20 no d20.",
+        "features[5].description": "Você atinge o auge da resiliência em batalha, recebendo os seguintes benefícios.\n  Desafiar a Morte. Você tem vantagem em Testes de Resistência contra Morte. Além disso, quando você rola 18-20 em um Teste de Resistência contra Morte, você ganha o benefício de ter rolado 20 nele.\n  Ímpeto Heroico. No início de cada um dos seus turnos, você recupera pontos de vida iguais a 5 mais o seu modificador de Constituição se estiver Sangrando e tiver pelo menos 1 ponto de vida."
+      }
+    },
+    "subclasses/circle-of-the-land": {
+      "nomePt": "Círculo da Terra",
+      "descricaoPt": "O Círculo da Terra reúne místicos e sábios que protegem conhecimentos e ritos antigos. Esses druidas se reúnem em círculos sagrados de árvores ou pedras eretas para sussurrar segredos primordiais em Druídico. Os membros mais sábios do círculo presidem como os principais sacerdotes de suas comunidades.",
+      "campos": {
+        "summary": "Celebre a conexão com o mundo natural",
+        "features[0].description": "Sempre que você termina um Descanso Longo, escolha um tipo de terra: árida, polar, temperada ou tropical. Consulte a tabela abaixo correspondente ao tipo escolhido; você tem preparadas as magias listadas para o seu nível de Druida e inferiores.\nTerra Árida\nNível de Druida Magias do Círculo\n3 Desfocar, Mãos Flamejantes, Fire Bolt\n5 Fireball\n7 Murchar\n9 Parede de Pedra\nTerra Polar\nNível de Druida Magias do Círculo\n3 Névoa Obscurecente, Imobilizar Pessoa, Raio de Gelo\n5 Tempestade de Granizo\n7 Tempestade de Gelo\n9 Cone de Frio\nTerra Temperada\nNível de Druida Magias do Círculo\n3 Passo Enevoado, Toque Chocante, Sono\n5 Relâmpago\n7 Liberdade de Movimento\n9 Passo entre Árvores\nTerra Tropical\nNível de Druida Magias do Círculo\n3 Respingo Ácido, Raio de Doença, Teia\n5 Nuvem Fétida\n7 Polimorfia\n9 Praga de Insetos",
+        "features[1].description": "Como uma ação de Magia, você pode gastar uma utilização de Forma Selvagem e escolher um ponto a até 60 pés de você. Flores que dão vitalidade e espinhos que drenam vida aparecem por um instante em uma Esfera de 10 pés de raio centrada nesse ponto. Cada criatura à sua escolha na Esfera deve fazer um teste de resistência de Constituição contra a sua CD de resistência de magia, sofrendo 2d6 de dano necrótico em uma falha ou metade desse dano em um sucesso. Uma criatura à sua escolha nessa área recupera 2d6 pontos de vida.\n  O dano e a cura aumentam em 1d6 quando você alcança os níveis de Druida 10 (3d6) e 14 (4d6).",
+        "features[2].description": "Você pode conjurar uma das magias de nível 1+ que tem preparadas com sua característica Magias do Círculo sem gastar um espaço de magia, e deve terminar um Descanso Longo antes de fazer isso novamente.\n  Além disso, quando você termina um Descanso Curto, pode escolher espaços de magia gastos para recuperar. Os espaços de magia podem ter um nível combinado igual ou menor que a metade do seu nível de Druida (arredondando para cima), e nenhum deles pode ser de nível 6+. Por exemplo, se você for um druida de nível 6, pode recuperar até três níveis de espaços de magia. Você pode recuperar um espaço de magia de nível 3, um de nível 2 e um de nível 1, ou três de nível 1. Depois de recuperar espaços de magia com esta característica, você não pode fazer isso novamente até terminar um Descanso Longo.",
+        "features[3].description": "Você é imune à condição Envenenado e tem resistência a um tipo de dano associado à sua escolha atual de terra na característica Magias do Círculo, conforme mostrado na tabela Nature’s Ward.\nNature’s Ward\nTipo de Terra Resistência\nÁrida Fogo\nPolar Frio\nTipo de Terra Resistência\nTemperada Relâmpago\nTropical Veneno",
+        "features[4].description": "Como uma ação de Magia, você pode gastar uma utilização de Forma Selvagem e fazer árvores e vinhas espectrais aparecerem em um Cubo de 15 pés no solo a até 120 pés de você. Elas permanecem ali por 1 minuto ou até você ficar com a condição Incapacitado ou morrer. Você e seus aliados têm Cobertura Média enquanto estiverem nessa área, e seus aliados ganham a resistência atual do seu Nature's Ward enquanto estiverem ali.\n  Como uma ação bônus, você pode mover o Cubo até 60 pés para solo a até 120 pés de você."
+      }
+    },
+    "subclasses/college-of-lore": {
+      "nomePt": "Colégio do Conhecimento",
+      "descricaoPt": "Os bardos do Colégio do Conhecimento colecionam magias e segredos de fontes diversas, como tomos eruditos, ritos místicos e histórias camponesas. Os membros do colégio se reúnem em bibliotecas e universidades para compartilhar seu saber uns com os outros. Também se encontram em festivais ou eventos de Estado, onde podem expor a corrupção, desfazer mentiras e caçoar de figuras de autoridade convencidas demais.",
+      "campos": {
+        "summary": "Mergulhe nas profundezas do conhecimento mágico",
+        "features[0].description": "Você ganha proficiência em três perícias à sua escolha.",
+        "features[1].description": "Você aprende a usar sua sagacidade para distrair, confundir e, de outro modo, minar sobrenaturalmente a confiança e a competência dos outros. Quando uma criatura que você pode ver a até 60 pés de você faz uma jogada de dano ou tem sucesso em um teste de habilidade ou jogada de ataque, você pode usar uma reação para gastar uma utilização de Inspiração de Bardo; role seu dado de Inspiração de Bardo e subtraia o número obtido da rolagem da criatura, reduzindo o dano ou transformando o sucesso em falha.",
+        "features[2].description": "Você aprende duas magias à sua escolha. Essas magias podem vir da lista de magias de Clérigo, Druida ou Mago, ou de qualquer combinação delas (veja a seção da classe para a lista de magias). Uma magia escolhida deve ser um truque ou uma magia para a qual você tenha espaços de magia, conforme mostrado na tabela de Características do Bardo.\n  Você sempre tem as magias escolhidas preparadas e, sempre que ganhar um nível de Bardo, pode substituir uma das magias por outra que atenda a esses requisitos.",
+        "features[3].description": "Quando você faz um teste de habilidade ou uma jogada de ataque e falha, você pode gastar uma utilização de Inspiração de Bardo; role o dado de Inspiração de Bardo e adicione o número obtido ao d20, transformando potencialmente a falha em sucesso. Em uma falha, a Inspiração de Bardo não é gasta."
+      }
+    },
+    "subclasses/draconic-sorcery": {
+      "nomePt": "Feitiçaria Dracônica",
+      "descricaoPt": "Sua magia inata vem do dom de um dragão. Talvez um dragão ancião diante da morte tenha legado parte de seu poder mágico a você ou a seu ancestral. Você pode ter absorvido magia de um local impregnado com o poder dos dragões. Ou talvez tenha manuseado um tesouro retirado da pilha de um dragão, impregnado de poder dracônico. Ou pode ter um dragão como ancestral.",
+      "campos": {
+        "summary": "Respire a magia dos dragões",
+        "features[0].description": "A magia em seu corpo manifesta traços físicos do seu dom dracônico. Seu máximo de pontos de vida aumenta em 3, e aumenta em 1 sempre que você ganha outro nível de Feiticeiro.\n  Partes de você também são cobertas por escamas semelhantes às de dragão. Enquanto você não estiver usando armadura, sua Classe de Armadura base é igual a 10 mais seus modificadores de Destreza e Carisma.",
+        "features[1].description": "Quando você alcançar um nível de Feiticeiro especificado na tabela de Magias Dracônicas, você passa a ter sempre as magias listadas preparadas.\nMagias Dracônicas\nFeiticeiro\nNível Magias\n3 Alterar-se, Orbe Cromático, Comando,\nSopro do Dragão\n5 Medo, Voo\n7 Olho Arcano, Enfeitiçar Monstro\n9 Conhecimento de Lendas, Convocar Dragão",
+        "features[2].description": "Sua magia dracônica tem afinidade com um tipo de dano associado aos dragões. Escolha um desses tipos: ácido, frio, fogo, relâmpago ou veneno.\n  Você tem resistência a esse tipo de dano e, quando você conjura uma magia que causa dano desse tipo, pode somar seu modificador de Carisma a uma jogada de dano dessa magia.",
+        "features[3].description": "Como uma ação bônus, você pode fazer asas dracônicas aparecerem em suas costas. As asas duram 1 hora ou até você dispensá-las (não exige ação). Pela duração, você tem um Deslocamento de Voo de 60 pés.\n  Depois de usar esta característica, você não pode usá-la novamente até terminar um Descanso Longo, a menos que gaste 3 Pontos de Feitiçaria (não exige ação) para recuperar o uso dela.",
+        "features[4].description": "Você pode conjurar Convocar Dragão sem um componente Material. Você também pode conjurá-la uma vez sem um espaço de magia e recupera a capacidade de conjurá-la dessa forma quando termina um Descanso Longo.\n  Sempre que você começar a conjurar a magia, você pode modificá-la para que não exija concentração. Se fizer isso, a duração da magia se torna 1 minuto para essa conjuração."
+      }
+    },
+    "subclasses/evoker": {
+      "nomePt": "Evocador",
+      "descricaoPt": "Seus estudos se concentram na magia que cria efeitos elementais poderosos, como frio cortante, chamas abrasadoras, trovões retumbantes, relâmpagos crepitantes e ácido corrosivo. Alguns evocadores encontram trabalho em forças militares, servindo como artilharia para explodir exércitos à distância. Outros usam seu poder para proteger os demais, enquanto alguns buscam o próprio benefício.",
+      "campos": {
+        "summary": "Crie efeitos elementais explosivos",
+        "features[0].description": "Escolha duas magias de Mago da escola de Evocação, cada uma delas de nível não superior a 2, e adicione-as gratuitamente ao seu grimório.\n  Além disso, sempre que você ganhar acesso a um novo nível de espaços de magia nesta classe, você pode adicionar gratuitamente uma magia de Mago da escola de Evocação ao seu grimório. A magia escolhida deve ser de um nível para o qual você tenha espaços de magia.",
+        "features[1].description": "Seus truques que causam dano afetam até criaturas que evitam o grosso do efeito. Quando você conjura um truque em uma criatura e erra a jogada de ataque ou o alvo tem sucesso em um teste de resistência contra o truque, o alvo sofre metade do dano do truque (se houver), mas não sofre nenhum efeito adicional do truque.",
+        "features[2].description": "Você pode criar bolsões de relativa segurança dentro dos efeitos das suas evocações. Quando você conjura uma magia de Evocação que afeta outras criaturas que você pode ver, você pode escolher um número delas igual a 1 mais o nível da magia. As criaturas escolhidas têm sucesso automaticamente nos testes de resistência contra a magia e não sofrem dano se normalmente sofreriam metade do dano em um sucesso.",
+        "features[3].description": "Sempre que você conjurar uma magia de Mago da escola de Evocação, você pode somar seu modificador de Inteligência a uma jogada de dano dessa magia.",
+        "features[4].description": "Você pode aumentar o poder das suas magias. Quando você conjura uma magia de Mago com um espaço de magia de níveis 1-5 que causa dano, você pode causar o dano máximo com essa magia no turno em que a conjurar.\n  Na primeira vez que fizer isso, você não sofre nenhum efeito adverso. Se você usar esta característica novamente antes de terminar um Descanso Longo, você sofre 2d12 de dano necrótico para cada nível do espaço de magia imediatamente depois de conjurá-la. Este dano ignora resistência e imunidade.\n  Cada vez que você usar esta característica novamente antes de terminar um Descanso Longo, o dano necrótico por nível de magia aumenta em 1d12."
+      }
+    },
+    "subclasses/fiend-patron": {
+      "nomePt": "Patrono Corruptor",
+      "descricaoPt": "Seu pacto se baseia nos Planos Inferiores, os reinos da perdição. Você pode firmar um acordo com um senhor dos demônios, um arquidiabo ou outro corruptor especialmente poderoso. Os objetivos desse patrono são malignos (a corrupção ou a destruição de todas as coisas, incluindo, em última análise, você), e seu caminho é definido pelo quanto você se opõe a esses objetivos.",
+      "campos": {
+        "summary": "Faça um pacto com os Planos Inferiores",
+        "features[0].description": "Quando você reduz um inimigo a 0 pontos de vida, você ganha pontos de vida temporários iguais ao seu modificador de Carisma mais seu nível de Bruxo (mínimo de 1 ponto de vida temporário). Você também ganha este benefício se outra pessoa reduzir a 0 pontos de vida um inimigo a até 10 pés de você.",
+        "features[1].description": "A magia do seu patrono garante que você sempre tenha certas magias prontas; quando você alcançar um nível de Bruxo especificado na tabela de Magias do Corruptor, você passa a ter sempre as magias listadas preparadas.\nMagias do Corruptor\nNível de Bruxo Magias\n3 Mãos Flamejantes, Comando,\nRaio Escaldante, Sugestão\n5 Fireball, Nuvem Fétida\n7 Escudo de Fogo, Parede de Fogo\n9 Geas, Praga de Insetos",
+        "features[2].description": "Você pode invocar seu patrono corruptor para alterar o destino a seu favor. Quando você faz um teste de habilidade ou um teste de resistência, você pode usar esta característica para adicionar 1d10 à sua rolagem. Você pode fazer isso depois de ver a rolagem, mas antes que qualquer efeito da rolagem ocorra.\n  Você pode usar esta característica um número de vezes igual ao seu modificador de Carisma (mínimo de uma vez), mas não pode usá-la mais de uma vez por rolagem. Você recupera todos os usos gastos quando termina um Descanso Longo.",
+        "features[3].description": "Escolha um tipo de dano, diferente de força, sempre que você terminar um Descanso Curto ou Longo. Você tem resistência a esse tipo de dano até escolher outro diferente com esta característica.",
+        "features[4].description": "Uma vez por turno, quando você acerta uma criatura com uma jogada de ataque, você pode tentar transportar instantaneamente o alvo pelos Planos Inferiores. O alvo deve ser bem-sucedido em um teste de resistência de Carisma contra a sua CD de resistência de magia, ou o alvo desaparece e é arremessado por uma paisagem de pesadelo. O alvo sofre 8d10 de dano psíquico se não for um Corruptor, e fica com a condição Incapacitado até o final do seu próximo turno, quando retorna ao espaço que ocupava antes ou ao espaço desocupado mais próximo.\n  Depois de usar esta característica, você não pode usá-la novamente até terminar um Descanso Longo, a menos que gaste um espaço de magia de Magia de Pacto (não exige ação) para recuperar o uso dela."
+      }
+    },
+    "subclasses/hunter": {
+      "nomePt": "Caçador",
+      "descricaoPt": "Você espreita suas presas nas áreas selvagens e em outros lugares, usando suas habilidades como Caçador para proteger a natureza e as pessoas em toda parte de forças que as destruiriam.",
+      "campos": {
+        "summary": "Proteja a natureza e as pessoas da destruição",
+        "features[0].description": "Você pode invocar as forças da natureza para revelar certos pontos fortes e fracos da sua presa. Enquanto uma criatura estiver marcada pela sua Marca do Caçador, você sabe se essa criatura tem quaisquer imunidades, resistências ou vulnerabilidades e, se tiver, você sabe quais são.",
+        "features[1].description": "Você ganha uma das opções de característica a seguir, à sua escolha. Sempre que você terminar um Descanso Curto ou Longo, pode substituir a opção escolhida pela outra.\n  Abatedor de Colosso. Sua tenacidade pode desgastar até os inimigos mais resistentes. Quando você acerta uma criatura com uma arma, a arma causa 1d8 de dano extra ao alvo se ele estiver com menos pontos de vida do que o máximo. Você pode causar esse dano extra apenas uma vez por turno.\n  Quebra-Horda. Uma vez em cada um dos seus turnos, quando você faz um ataque com uma arma, você pode fazer outro ataque com a mesma arma contra uma criatura diferente que esteja a até 5 pés do alvo original, que esteja ao alcance da arma e que você não tenha atacado neste turno.",
+        "features[2].description": "Você ganha uma das opções de característica a seguir, à sua escolha. Sempre que você terminar um Descanso Curto ou Longo, pode substituir a opção escolhida pela outra.\n  Fugir da Horda. Ataques de Oportunidade têm desvantagem contra você.\n  Defesa contra Ataques Múltiplos. Quando uma criatura acerta você com uma jogada de ataque, essa criatura tem desvantagem em todas as outras jogadas de ataque contra você neste turno.",
+        "features[3].description": "Uma vez por turno, quando você causa dano a uma criatura marcada pela sua Marca do Caçador, você também pode causar o dano extra dessa magia a uma criatura diferente que você pode ver a até 30 pés da primeira criatura.",
+        "features[4].description": "Quando você sofre dano, você pode usar uma reação para dar a si mesmo resistência a esse dano e a qualquer outro dano do mesmo tipo até o final do turno atual."
+      }
+    },
+    "subclasses/life-domain": {
+      "nomePt": "Domínio da Vida",
+      "descricaoPt": "O Domínio da Vida concentra-se na energia positiva que ajuda a sustentar toda a vida no multiverso. Os clérigos que recorrem a esse domínio são mestres da cura, usando essa força vital para curar muitas feridas.\n  A própria existência depende da energia positiva associada a este domínio, por isso um clérigo de quase qualquer tradição religiosa pode escolhê-lo. Este domínio está particularmente associado a divindades da agricultura, deuses da cura ou da resistência e deuses do lar e da comunidade. Ordens religiosas de cura também buscam a magia deste domínio.",
+      "campos": {
+        "summary": "Acalme as feridas do mundo",
+        "features[0].description": "Quando uma magia que você conjura com um espaço de magia restaura pontos de vida de uma criatura, essa criatura recupera pontos de vida adicionais no turno em que você conjura a magia. Os pontos de vida adicionais são iguais a 2 mais o nível do espaço de magia.",
+        "features[1].description": "Sua conexão com este domínio divino garante que você sempre tenha certas magias prontas. Quando você alcançar um nível de Clérigo especificado na tabela de Magias do Domínio da Vida, você passa a ter sempre as magias listadas preparadas.\nMagias do Domínio da Vida\nNível de Clérigo\nMagias Preparadas\n3 Auxílio, Bênção, Cure Wounds,\nRestauração Menor\n5 Palavra Curativa em Massa, Revivificar\n7 Aura de Vida, Proteção contra a Morte\n9 Restauração Maior, Curar Ferimentos em Massa",
+        "features[2].description": "Como uma ação de Magia, você apresenta seu Símbolo Sagrado e gasta uma utilização de Canalizar Divindade para evocar energia curativa que pode restaurar uma quantidade de pontos de vida igual a cinco vezes o seu nível de Clérigo. Escolha criaturas Sangrando a até 30 pés de você (o que pode incluir você) e divida esses pontos de vida entre elas. Esta característica não pode restaurar uma criatura a mais da metade do máximo de pontos de vida dela.",
+        "features[3].description": "As magias de cura que você conjura em outros também curam você. Imediatamente depois de conjurar uma magia com um espaço de magia que restaura pontos de vida de uma ou mais criaturas além de você, você recupera pontos de vida iguais a 2 mais o nível do espaço de magia.",
+        "features[4].description": "Quando você normalmente rolaria um ou mais dados para restaurar pontos de vida de uma criatura com uma magia ou Canalizar Divindade, não role esses dados para a cura; em vez disso, use o maior número possível em cada dado. Por exemplo, em vez de restaurar 2d6 pontos de vida de uma criatura com uma magia, você restaura 12."
+      }
+    },
+    "subclasses/oath-of-devotion": {
+      "nomePt": "Juramento de Devoção",
+      "descricaoPt": "O Juramento de Devoção vincula paladinos aos ideais de justiça e ordem. Esses paladinos correspondem ao arquétipo do cavaleiro de armadura reluzente. Eles se impõem os mais altos padrões de conduta e, alguns, para o bem ou para o mal, impõem os mesmos padrões ao resto do mundo.\n  Muitos dos que fazem esse juramento são devotos de deuses da lei e do bem e usam os preceitos de seus deuses como\nmedida de devoção pessoal. Outros têm os anjos como ideais e incorporam imagens de asas angelicais a seus elmos ou brasões.\nEsses paladinos compartilham os seguintes preceitos:\n- Que sua palavra seja sua promessa.\n- Proteja os fracos e nunca tema agir.\n- Que seus atos honrados sirvam de exemplo.",
+      "campos": {
+        "summary": "Sustente os ideais de justiça e ordem",
+        "features[0].description": "A magia do seu juramento garante que você sempre tenha certas magias prontas; quando você alcançar um nível de Paladino especificado na tabela de Magias do Juramento de Devoção, você passa a ter sempre as magias listadas preparadas.\n\nMagias do Juramento de Devoção\nNível de Paladino / Magias\n3 / Proteção contra o Bem e o Mal, Escudo da Fé\n5 / Auxílio, Zona da Verdade\n9 / Farol de Esperança, Dissipar Magia\n13 / Liberdade de Movimento, Guardião da Fé\n17 / Comunhão, Golpe de Chama",
+        "features[1].description": "Quando você realiza a ação de Ataque, você pode gastar uma utilização de Canalizar Divindade para imbuir uma arma corpo a corpo que esteja segurando com energia positiva. Por 10 minutos ou até você usar esta característica novamente, você soma seu modificador de Carisma às jogadas de ataque que faz com essa arma (bônus mínimo de +1) e, cada vez que acerta com ela, você a faz causar o tipo de dano normal dela ou dano radiante.\n  A arma também emite luz plena em um raio de 20 pés e luz penumbra 20 pés além disso.\n  Você pode encerrar este efeito antes do fim (não exige ação). Este efeito também termina se você não estiver empunhando a arma.",
+        "features[2].description": "Você e seus aliados têm imunidade à condição Enfeitiçado enquanto estiverem em sua Aura de Proteção. Se um aliado Enfeitiçado entrar na aura, essa condição não tem efeito sobre esse aliado enquanto ele estiver lá.",
+        "features[3].description": "Seu golpe mágico agora irradia energia protetora. Sempre que você conjurar Castigo Divino, você e seus aliados têm Cobertura Média enquanto estiverem em sua Aura de Proteção.\nA aura tem este benefício até o início do seu próximo turno.",
+        "features[4].description": "Como uma ação bônus, você pode imbuir sua Aura de Proteção com poder sagrado, concedendo os benefícios abaixo por 10 minutos ou até encerrá-los (não exige ação). Depois de usar esta característica, você não pode usá-la novamente até terminar um Descanso Longo. Você também pode recuperar o uso dela gastando um espaço de magia de nível 5 (não exige ação).\n  Proteção Sagrada. Você tem vantagem em qualquer teste de resistência que seja forçado a fazer por um Corruptor ou um Morto-vivo.\n  Dano Radiante. Sempre que um inimigo começar o turno dele na aura, essa criatura sofre dano radiante igual ao seu modificador de Carisma mais seu Bônus de Proficiência.\n  Luz do Sol. A aura é preenchida com luz plena que é luz do sol."
+      }
+    },
+    "subclasses/path-of-the-berserker": {
+      "nomePt": "Caminho do Berserker",
+      "descricaoPt": "Os bárbaros que seguem o Caminho do Berserker direcionam sua Fúria principalmente para a violência. Seu caminho é de fúria sem freios, e eles vibram com o caos da batalha ao permitir que sua Fúria os domine e os fortaleça.",
+      "campos": {
+        "summary": "Canalize a Fúria em fúria violenta",
+        "features[0].description": "Se você usar Ataque Imprudente enquanto sua Fúria estiver ativa, você causa dano extra ao primeiro alvo que acertar no seu turno com um ataque baseado em Força. Para determinar o dano extra, role uma quantidade de d6 igual ao seu bônus de dano de Fúria e some-os. O dano tem o mesmo tipo da arma ou do Ataque Desarmado usado no ataque.",
+        "features[1].description": "Você tem imunidade às condições Enfeitiçado e Amedrontado enquanto sua Fúria estiver ativa. Se você estiver Enfeitiçado ou Amedrontado ao entrar em Fúria, a condição termina em você.",
+        "features[2].description": "Quando você sofre dano de uma criatura que esteja a até 5 pés de você, você pode usar uma reação para fazer um ataque corpo a corpo contra essa criatura, usando uma arma ou um Ataque Desarmado.",
+        "features[3].description": "Como uma ação bônus, você pode espalhar terror com sua presença ameaçadora e seu poder primordial.\nAo fazer isso, cada criatura à sua escolha em uma Emanação de 30 pés com origem em você deve fazer um teste de resistência de Sabedoria (CD 8 mais o modificador de Força e seu Bônus de Proficiência). Em uma falha, a criatura fica com a condição Amedrontado por 1 minuto. No final de cada turno da criatura Amedrontada, ela repete o teste, encerrando o efeito em si mesma em um sucesso.\n  Depois de usar esta característica, você não pode usá-la novamente até terminar um Descanso Longo, a menos que gaste uma utilização de Fúria (não exige ação) para recuperar o uso dela."
+      }
+    },
+    "subclasses/thief": {
+      "nomePt": "Ladrão",
+      "descricaoPt": "Uma mistura de arrombador, caçador de tesouros e explorador, você é o exemplo perfeito do aventureiro. Além de melhorar sua agilidade e furtividade, você ganha habilidades úteis para se aventurar em ruínas e obter o máximo proveito dos itens mágicos que encontrar lá.",
+      "campos": {
+        "summary": "Cace tesouros como um aventureiro clássico",
+        "features[0].description": "Como uma ação bônus, você pode fazer uma das coisas a seguir.\n  Prestidigitação. Faça um teste de Destreza (Prestidigitação) para abrir uma fechadura ou desarmar uma armadilha com Ferramentas de ladrão, ou para bater carteira.\n  Usar um Objeto. Realize a ação de Utilizar ou a ação de Magia para usar um item mágico que exija essa ação.",
+        "features[1].description": "Você treinou para entrar em lugares especialmente difíceis de alcançar, o que lhe concede estes benefícios.\n  Escalador. Você ganha um Deslocamento de Escalada igual ao seu Deslocamento.\n  Saltador. Você pode determinar sua distância de salto usando Destreza em vez de Força.",
+        "features[2].description": "Você ganha a seguinte opção de Golpe Astuto.\n  Ataque Furtivo (Custo: 1d6). Se você tiver a condição Invisível da ação de Esconder-se, este ataque não encerra essa condição em você se você terminar o turno atrás de Cobertura de Três Quartos ou Cobertura Total.",
+        "features[3].description": "Você aprendeu a aproveitar ao máximo o uso de itens mágicos, o que lhe concede os seguintes benefícios.\n  Sintonia. Você pode estar em sintonia com até quatro itens mágicos ao mesmo tempo.\n  Cargas. Sempre que você usar uma propriedade de item mágico que gaste cargas, role 1d6. Em um resultado 6, você usa a propriedade sem gastar as cargas.\n  Pergaminhos. Você pode usar qualquer Pergaminho de magia, usando Inteligência como seu atributo de conjuração para a magia. Se a magia for um truque ou uma magia de nível 1, você pode conjurá-la com confiança. Se o pergaminho contiver uma magia de nível superior, você deve primeiro ser bem-sucedido em um teste de Inteligência (Arcanismo) (CD 10 mais o nível da magia). Em um teste bem-sucedido, você conjura a magia do pergaminho. Em um teste falho, o pergaminho se desintegra.",
+        "features[4].description": "Você é perito em preparar emboscadas e escapar rapidamente do perigo. Você pode ter dois turnos durante a primeira rodada de qualquer combate. Você joga seu primeiro turno na sua Iniciativa normal e o segundo turno na sua Iniciativa menos 10."
+      }
+    },
+    "subclasses/warrior-of-the-open-hand": {
+      "nomePt": "Guerreiro da Mão Aberta",
+      "descricaoPt": "Os guerreiros da Mão Aberta são mestres do combate desarmado. Eles aprendem técnicas para empurrar e derrubar seus oponentes e manipular a própria energia para se protegerem de danos.",
+      "campos": {
+        "summary": "Domine as técnicas de combate desarmado",
+        "features[0].description": "Sempre que você acertar uma criatura com um ataque concedido pela sua Rajada de Golpes, você pode impor um dos seguintes efeitos a esse alvo.\n  Confundir. O alvo não pode fazer Ataques de Oportunidade até o início do próximo turno dele.\n Empurrar. O alvo deve ser bem-sucedido em um teste de resistência de Força ou é empurrado até 15 pés para longe de você.\n  Derrubar. O alvo deve ser bem-sucedido em um teste de resistência de Destreza ou fica com a condição Caído.",
+        "features[1].description": "Você ganha a capacidade de curar a si mesmo. Como uma ação bônus, você pode rolar seu dado de Artes Marciais. Você recupera uma quantidade de pontos de vida igual ao número obtido\nmais o seu modificador de Sabedoria (mínimo de 1 ponto de vida recuperado).\n  Você pode usar esta característica um número de vezes igual ao seu modificador de Sabedoria (mínimo de uma vez), e você recupera todos os usos gastos quando termina um Descanso Longo.",
+        "features[2].description": "Quando você realiza uma ação bônus que não seja Passo do Vento, você também pode usar Passo do Vento imediatamente depois dessa ação bônus.",
+        "features[3].description": "Você ganha a capacidade de instalar vibrações letais no corpo de alguém. Quando você acerta uma criatura com um Ataque Desarmado, você pode gastar 4 Pontos de Foco para iniciar essas vibrações imperceptíveis, que duram\npor um número de dias igual ao seu nível de Monge. As vibrações são inofensivas, a menos que você realize uma ação para encerrá-las. Como alternativa, quando você realiza a ação de Ataque no seu turno, você pode abrir mão de um dos ataques para encerrar as vibrações. Para encerrá-las, você e o alvo devem estar no mesmo plano de existência. Quando você as encerra, o alvo deve fazer um teste de resistência de Constituição, sofrendo 10d12 de dano de força em uma falha ou metade desse dano em um sucesso.\n  Você pode ter apenas uma criatura sob o efeito desta característica por vez. Você pode encerrar as vibrações sem causar dano (não exige ação)."
+      }
+    },
+    "subspecies/draconic-ancestor-black": {
+      "nomePt": "Ancestral dracônico: Negro"
+    },
+    "subspecies/draconic-ancestor-blue": {
+      "nomePt": "Ancestral dracônico: Azul"
+    },
+    "subspecies/draconic-ancestor-brass": {
+      "nomePt": "Ancestral dracônico: Latão"
+    },
+    "subspecies/draconic-ancestor-bronze": {
+      "nomePt": "Ancestral dracônico: Bronze"
+    },
+    "subspecies/draconic-ancestor-copper": {
+      "nomePt": "Ancestral dracônico: Cobre"
+    },
+    "subspecies/draconic-ancestor-gold": {
+      "nomePt": "Ancestral dracônico: Ouro"
+    },
+    "subspecies/draconic-ancestor-green": {
+      "nomePt": "Ancestral dracônico: Verde"
+    },
+    "subspecies/draconic-ancestor-red": {
+      "nomePt": "Ancestral dracônico: Vermelho"
+    },
+    "subspecies/draconic-ancestor-silver": {
+      "nomePt": "Ancestral dracônico: Prata"
+    },
+    "subspecies/draconic-ancestor-white": {
+      "nomePt": "Ancestral dracônico: Branco"
+    },
+    "subspecies/elven-lineage-drow": {
+      "nomePt": "Linhagem élfica: Drow"
+    },
+    "subspecies/elven-lineage-high-elf": {
+      "nomePt": "Linhagem élfica: Alto elfo"
+    },
+    "subspecies/elven-lineage-wood-elf": {
+      "nomePt": "Linhagem élfica: Elfo da floresta"
+    },
+    "subspecies/fiendish-legacy-abyssal": {
+      "nomePt": "Legado corruptor: Abissal"
+    },
+    "subspecies/fiendish-legacy-chthonic": {
+      "nomePt": "Legado corruptor: Ctônico"
+    },
+    "subspecies/fiendish-legacy-infernal": {
+      "nomePt": "Legado corruptor: Infernal"
+    },
+    "subspecies/giant-ancestry-clouds-jaunt": {
+      "nomePt": "Ancestralidade gigante: Escapada da nuvem"
+    },
+    "subspecies/giant-ancestry-fires-burn": {
+      "nomePt": "Ancestralidade gigante: Queimadura do fogo"
+    },
+    "subspecies/giant-ancestry-frosts-chill": {
+      "nomePt": "Ancestralidade gigante: Frieza do gelo"
+    },
+    "subspecies/giant-ancestry-hills-tumble": {
+      "nomePt": "Ancestralidade gigante: Tombo da colina"
+    },
+    "subspecies/giant-ancestry-stones-endurance": {
+      "nomePt": "Ancestralidade gigante: Vigor da pedra"
+    },
+    "subspecies/giant-ancestry-storms-thunder": {
+      "nomePt": "Ancestralidade gigante: Trovão da tempestade"
+    },
+    "subspecies/gnomish-lineage-forest-gnome": {
+      "nomePt": "Linhagem gnômica: Gnomo da floresta"
+    },
+    "subspecies/gnomish-lineage-rock-gnome": {
+      "nomePt": "Linhagem gnômica: Gnomo das rochas"
+    },
+    "backgrounds/acolyte": {
+      "nomePt": "Acólito"
+    },
+    "backgrounds/criminal": {
+      "nomePt": "Criminoso"
+    },
+    "backgrounds/sage": {
+      "nomePt": "Sábio"
+    },
+    "backgrounds/soldier": {
+      "nomePt": "Soldado"
+    },
+    "traits/adrenaline-rush": {
+      "nomePt": "Ímpeto de adrenalina",
+      "descricaoPt": "Você pode realizar a ação de Disparada como uma ação bônus. Ao fazer isso, você ganha uma quantidade de pontos de vida temporários igual ao seu Bônus de Proficiência.\nVocê pode usar este traço um número de vezes igual ao seu Bônus de Proficiência, e você recupera todos os usos gastos quando termina um Descanso Curto ou Longo."
+    },
+    "traits/brave": {
+      "nomePt": "Corajoso",
+      "descricaoPt": "Você tem vantagem em testes de resistência que faz para evitar ou encerrar a condição Amedrontado."
+    },
+    "traits/darkvision-120": {
+      "nomePt": "Visão no Escuro (120 pés)",
+      "descricaoPt": "Você tem Visão no Escuro com alcance de 120 pés."
+    },
+    "traits/darkvision-60": {
+      "nomePt": "Visão no Escuro (60 pés)",
+      "descricaoPt": "Você tem Visão no Escuro com alcance de 60 pés."
+    },
+    "traits/draconic-ancestry": {
+      "nomePt": "Ancestralidade dracônica",
+      "descricaoPt": "Sua linhagem descende de um progenitor dragão. Escolha o tipo de dragão na tabela de Ancestrais dracônicos. Sua escolha afeta seus traços Arma de sopro e Resistência a dano, bem como sua aparência.\nAncestrais dracônicos\nDragão / Tipo de dano\nNegro / Ácido\nAzul / Relâmpago\nLatão / Fogo\nBronze / Relâmpago\nCobre / Ácido\nVerde / Veneno\nOuro / Fogo\nVermelho / Fogo\nPrata / Frio\nBranco / Frio"
+    },
+    "traits/draconic-breath-weapon-acid": {
+      "nomePt": "Arma de sopro: ácido",
+      "descricaoPt": "Quando você realiza a ação de Ataque no seu turno, você pode substituir um dos seus ataques por uma exalação de energia mágica em um Cone de 15 pés ou em uma Linha de 30 pés com 5 pés de largura (escolha a forma a cada vez). Cada criatura nessa área deve fazer um teste de resistência de Destreza (CD 8 mais o modificador de Constituição e seu Bônus de Proficiência). Em uma falha, a criatura sofre 1d10 de dano de ácido. Em um sucesso, a criatura sofre metade desse dano. Esse dano aumenta em 1d10 quando você alcança os níveis de personagem 5 (2d10), 11 (3d10) e 17 (4d10).\nVocê pode usar a Arma de sopro um número de vezes igual ao seu Bônus de Proficiência, e você recupera todos os usos gastos quando termina um Descanso Longo."
+    },
+    "traits/draconic-breath-weapon-cold": {
+      "nomePt": "Arma de sopro: frio",
+      "descricaoPt": "Quando você realiza a ação de Ataque no seu turno, você pode substituir um dos seus ataques por uma exalação de energia mágica em um Cone de 15 pés ou em uma Linha de 30 pés com 5 pés de largura (escolha a forma a cada vez). Cada criatura nessa área deve fazer um teste de resistência de Destreza (CD 8 mais o modificador de Constituição e seu Bônus de Proficiência). Em uma falha, a criatura sofre 1d10 de dano de frio. Em um sucesso, a criatura sofre metade desse dano. Esse dano aumenta em 1d10 quando você alcança os níveis de personagem 5 (2d10), 11 (3d10) e 17 (4d10).\nVocê pode usar a Arma de sopro um número de vezes igual ao seu Bônus de Proficiência, e você recupera todos os usos gastos quando termina um Descanso Longo."
+    },
+    "traits/draconic-breath-weapon-fire": {
+      "nomePt": "Arma de sopro: fogo",
+      "descricaoPt": "Quando você realiza a ação de Ataque no seu turno, você pode substituir um dos seus ataques por uma exalação de energia mágica em um Cone de 15 pés ou em uma Linha de 30 pés com 5 pés de largura (escolha a forma a cada vez). Cada criatura nessa área deve fazer um teste de resistência de Destreza (CD 8 mais o modificador de Constituição e seu Bônus de Proficiência). Em uma falha, a criatura sofre 1d10 de dano de fogo. Em um sucesso, a criatura sofre metade desse dano. Esse dano aumenta em 1d10 quando você alcança os níveis de personagem 5 (2d10), 11 (3d10) e 17 (4d10).\nVocê pode usar a Arma de sopro um número de vezes igual ao seu Bônus de Proficiência, e você recupera todos os usos gastos quando termina um Descanso Longo."
+    },
+    "traits/draconic-breath-weapon-lightning": {
+      "nomePt": "Arma de sopro: relâmpago",
+      "descricaoPt": "Quando você realiza a ação de Ataque no seu turno, você pode substituir um dos seus ataques por uma exalação de energia mágica em um Cone de 15 pés ou em uma Linha de 30 pés com 5 pés de largura (escolha a forma a cada vez). Cada criatura nessa área deve fazer um teste de resistência de Destreza (CD 8 mais o modificador de Constituição e seu Bônus de Proficiência). Em uma falha, a criatura sofre 1d10 de dano de relâmpago. Em um sucesso, a criatura sofre metade desse dano. Esse dano aumenta em 1d10 quando você alcança os níveis de personagem 5 (2d10), 11 (3d10) e 17 (4d10).\nVocê pode usar a Arma de sopro um número de vezes igual ao seu Bônus de Proficiência, e você recupera todos os usos gastos quando termina um Descanso Longo."
+    },
+    "traits/draconic-breath-weapon-poison": {
+      "nomePt": "Arma de sopro: veneno",
+      "descricaoPt": "Quando você realiza a ação de Ataque no seu turno, você pode substituir um dos seus ataques por uma exalação de energia mágica em um Cone de 15 pés ou em uma Linha de 30 pés com 5 pés de largura (escolha a forma a cada vez). Cada criatura nessa área deve fazer um teste de resistência de Destreza (CD 8 mais o modificador de Constituição e seu Bônus de Proficiência). Em uma falha, a criatura sofre 1d10 de dano de veneno. Em um sucesso, a criatura sofre metade desse dano. Esse dano aumenta em 1d10 quando você alcança os níveis de personagem 5 (2d10), 11 (3d10) e 17 (4d10).\nVocê pode usar a Arma de sopro um número de vezes igual ao seu Bônus de Proficiência, e você recupera todos os usos gastos quando termina um Descanso Longo."
+    },
+    "traits/draconic-damage-resistance-acid": {
+      "nomePt": "Resistência a dano: ácido",
+      "descricaoPt": "Você tem resistência a dano de ácido, conforme determinado pelo seu traço Ancestralidade dracônica."
+    },
+    "traits/draconic-damage-resistance-cold": {
+      "nomePt": "Resistência a dano: frio",
+      "descricaoPt": "Você tem resistência a dano de frio, conforme determinado pelo seu traço Ancestralidade dracônica."
+    },
+    "traits/draconic-damage-resistance-fire": {
+      "nomePt": "Resistência a dano: fogo",
+      "descricaoPt": "Você tem resistência a dano de fogo, conforme determinado pelo seu traço Ancestralidade dracônica."
+    },
+    "traits/draconic-damage-resistance-lightning": {
+      "nomePt": "Resistência a dano: relâmpago",
+      "descricaoPt": "Você tem resistência a dano de relâmpago, conforme determinado pelo seu traço Ancestralidade dracônica."
+    },
+    "traits/draconic-damage-resistance-poison": {
+      "nomePt": "Resistência a dano: veneno",
+      "descricaoPt": "Você tem resistência a dano de veneno, conforme determinado pelo seu traço Ancestralidade dracônica."
+    },
+    "traits/draconic-flight": {
+      "nomePt": "Voo dracônico",
+      "descricaoPt": "Quando você alcança o nível de personagem 5, você pode canalizar magia dracônica para ganhar voo temporário. Como uma ação bônus, você faz crescer asas espectrais em suas costas que duram 10 minutos ou até você recolher as asas (não exige ação) ou ficar com a condição Incapacitado. Durante esse tempo, você tem um Deslocamento de Voo igual ao seu Deslocamento. Suas asas parecem ser feitas da mesma energia da sua Arma de sopro. Depois de usar este traço, você não pode usá-lo novamente até terminar um Descanso Longo."
+    },
+    "traits/dwarven-resilience": {
+      "nomePt": "Resiliência anã",
+      "descricaoPt": "Você tem resistência a dano de veneno. Você também tem vantagem em testes de resistência que faz para evitar ou encerrar a condição Envenenado."
+    },
+    "traits/dwarven-toughness": {
+      "nomePt": "Robustez anã",
+      "descricaoPt": "Seu máximo de pontos de vida aumenta em 1, e aumenta em 1 novamente sempre que você ganha um nível."
+    },
+    "traits/elven-lineage": {
+      "nomePt": "Linhagem élfica",
+      "descricaoPt": "Você faz parte de uma linhagem que lhe concede habilidades sobrenaturais. Escolha uma linhagem na tabela de Linhagens élficas. Você ganha o benefício de nível 1 dessa linhagem.\nQuando você alcança os níveis de personagem 3 e 5, você aprende uma magia de nível superior, conforme mostrado na tabela.\nVocê sempre tem essa magia preparada. Você pode conjurá-la uma vez sem um espaço de magia e recupera a capacidade de conjurá-la dessa forma quando termina um Descanso Longo. Você também pode conjurar a magia usando quaisquer espaços de magia que tenha do nível apropriado.\nLinhagens élficas\nDrow\nNível 1. O alcance da sua Visão no Escuro aumenta para 120 pés. Você também conhece o truque Luzes Dançantes.\nNível 3. Fogo Feérico\nNível 5. Escuridão\nAlto elfo\nNível 1. Você conhece o truque Prestidigitação. Sempre que você termina um Descanso Longo, pode substituir esse truque por outro truque da lista de magias de Mago.\nNível 3. Detectar Magia\nNível 5. Passo Enevoado\nElfo da floresta\nNível 1. Seu Deslocamento aumenta para 35 pés. Você também conhece o truque Druidismo.\nNível 3. Passos Longos\nNível 5. Passar sem Deixar Rastro\nInteligência, Sabedoria ou Carisma é seu atributo de conjuração para as magias que você conjura com este traço (escolha o atributo ao selecionar a linhagem)."
+    },
+    "traits/fey-ancestry": {
+      "nomePt": "Ancestralidade feérica",
+      "descricaoPt": "Você tem vantagem em testes de resistência que faz para evitar ou encerrar a condição Enfeitiçado."
+    },
+    "traits/fiendish-legacy": {
+      "nomePt": "Legado corruptor",
+      "descricaoPt": "Você é o destinatário de um legado que lhe concede habilidades sobrenaturais. Escolha um legado na tabela de Legados corruptores. Você ganha o benefício de nível 1 do legado escolhido.\nQuando você alcança os níveis de personagem 3 e 5, você aprende uma magia de nível superior, conforme mostrado na tabela.\nVocê sempre tem essa magia preparada. Você pode conjurá-la uma vez sem um espaço de magia e recupera a capacidade de conjurá-la dessa forma quando termina um Descanso Longo. Você também pode conjurar a magia usando quaisquer espaços de magia que tenha do nível apropriado.\nInteligência, Sabedoria ou Carisma é seu atributo de conjuração para as magias que você conjura com este traço (escolha o atributo ao selecionar o legado).\nLegados corruptores\nAbissal.\nNível 1. Você tem resistência a dano de veneno. Você também conhece o truque Rajada de Veneno.\nNível 3. Raio de Doença\nNível 5. Imobilizar Pessoa\nCtônico.\nNível 1. Você tem resistência a dano necrótico. Você também conhece o truque Toque Gélido.\nNível 3. Vida Falsa\nNível 5. Raio de Enfraquecimento\nInfernal.\nNível 1. Você tem resistência a dano de fogo. Você também conhece o truque Fire Bolt.\nNível 3. Repreensão Infernal\nNível 5. Escuridão"
+    },
+    "traits/giant-ancestry": {
+      "nomePt": "Ancestralidade gigante",
+      "descricaoPt": "Você é descendente de gigantes. Escolha um dos seguintes benefícios — uma dádiva sobrenatural da sua ancestralidade; você pode usar o benefício escolhido um número de vezes igual ao seu Bônus de Proficiência, e você recupera todos os usos gastos quando termina um Descanso Longo:\nEscapada da nuvem (gigante das nuvens). Como uma ação bônus, você se teletransporta magicamente até 30 pés para um espaço desocupado que você pode ver.\nQueimadura do fogo (gigante do fogo). Quando você acerta um alvo com uma jogada de ataque e causa dano a ele, você também pode causar 1d10 de dano de fogo a esse alvo.\nFrieza do gelo (gigante do gelo). Quando você acerta um alvo com uma jogada de ataque e causa dano a ele, você também pode causar 1d6 de dano de frio a esse alvo e reduzir o Deslocamento dele em 10 pés até o início do seu próximo turno.\nTombo da colina (gigante das colinas). Quando você acerta uma criatura Grande ou menor com uma jogada de ataque e causa dano a ela, você pode dar a esse alvo a condição Caído.\nVigor da pedra (gigante das pedras). Quando você sofre dano, você pode usar uma reação para rolar 1d12. Some seu modificador de Constituição ao número obtido e reduza o dano por esse total.\nTrovão da tempestade (gigante da tempestade). Quando você sofre dano de uma criatura a até 60 pés de você, você pode usar uma reação para causar 1d8 de dano trovejante a essa criatura."
+    },
+    "traits/giant-ancestry-clouds-jaunt": {
+      "nomePt": "Ancestralidade gigante: Escapada da nuvem",
+      "descricaoPt": "Como uma ação bônus, você se teletransporta magicamente até 30 pés para um espaço desocupado que você pode ver."
+    },
+    "traits/giant-ancestry-fires-burn": {
+      "nomePt": "Ancestralidade gigante: Queimadura do fogo",
+      "descricaoPt": "Quando você acerta um alvo com uma jogada de ataque e causa dano a ele, você também pode causar 1d10 de dano de fogo a esse alvo."
+    },
+    "traits/giant-ancestry-frosts-chill": {
+      "nomePt": "Ancestralidade gigante: Frieza do gelo",
+      "descricaoPt": "Quando você acerta um alvo com uma jogada de ataque e causa dano a ele, você também pode causar 1d6 de dano de frio a esse alvo e reduzir o Deslocamento dele em 10 pés até o início do seu próximo turno."
+    },
+    "traits/giant-ancestry-hills-tumble": {
+      "nomePt": "Ancestralidade gigante: Tombo da colina",
+      "descricaoPt": "Quando você acerta uma criatura Grande ou menor com uma jogada de ataque e causa dano a ela, você pode dar a esse alvo a condição Caído."
+    },
+    "traits/giant-ancestry-stones-endurance": {
+      "nomePt": "Ancestralidade gigante: Vigor da pedra",
+      "descricaoPt": "Quando você sofre dano, você pode usar uma reação para rolar 1d12. Some seu modificador de Constituição ao número obtido e reduza o dano por esse total."
+    },
+    "traits/giant-ancestry-storms-thunder": {
+      "nomePt": "Ancestralidade gigante: Trovão da tempestade",
+      "descricaoPt": "Quando você sofre dano de uma criatura a até 60 pés de você, você pode usar uma reação para causar 1d8 de dano trovejante a essa criatura."
+    },
+    "traits/gnomish-cunning": {
+      "nomePt": "Astúcia gnômica",
+      "descricaoPt": "Você tem vantagem em testes de resistência de Inteligência, Sabedoria e Carisma."
+    },
+    "traits/gnomish-lineage": {
+      "nomePt": "Linhagem gnômica",
+      "descricaoPt": "Você faz parte de uma linhagem que lhe concede habilidades sobrenaturais. Escolha uma das opções a seguir; qualquer uma que escolher, Inteligência, Sabedoria ou Carisma é seu atributo de conjuração para as magias que você conjura com este traço (escolha o atributo ao selecionar a linhagem):\nGnomo da floresta. Você conhece o truque Ilusão Menor. Você também sempre tem a magia Falar com Animais preparada. Você pode conjurá-la sem um espaço de magia um número de vezes igual ao seu Bônus de Proficiência, e você recupera todos os usos gastos quando termina um Descanso Longo. Você também pode usar quaisquer espaços de magia que tenha para conjurar a magia.\nGnomo das rochas. Você conhece os truques Consertar e Prestidigitação. Além disso, você pode gastar 10 minutos conjurando Prestidigitação para criar um dispositivo mecânico Minúsculo (CA 5, 1 PV), como um brinquedo, um acendedor de fogo ou uma caixa de música. Quando você cria o dispositivo, você determina a função dele escolhendo um efeito de Prestidigitação; o dispositivo produz esse efeito sempre que você ou outra criatura realizar uma ação bônus para ativá-lo com um toque. Se o efeito escolhido tiver opções internas, você escolhe uma dessas opções para o dispositivo ao criá-lo.\nPor exemplo, se você escolher o efeito de acender-apagar fogo da magia, você determina se o dispositivo acende ou apaga o fogo; o dispositivo não faz as duas coisas. Você pode ter três desses dispositivos em existência ao mesmo tempo, e cada um se desfaz 8 horas após sua criação ou quando você o desmonta com um toque como uma ação de Utilizar."
+    },
+    "traits/gnomish-lineage-forest-gnome": {
+      "nomePt": "Linhagem gnômica: Gnomo da floresta",
+      "descricaoPt": "Você sempre tem a magia Falar com Animais preparada. Você pode conjurá-la sem um espaço de magia um número de vezes igual ao seu Bônus de Proficiência, e você recupera todos os usos gastos quando termina um Descanso Longo. Você também pode usar quaisquer espaços de magia que tenha para conjurar a magia."
+    },
+    "traits/gnomish-lineage-rock-gnome": {
+      "nomePt": "Linhagem gnômica: Gnomo das rochas",
+      "descricaoPt": "Você conhece o truque Prestidigitação. Além disso, você pode gastar 10 minutos conjurando Prestidigitação para criar um dispositivo mecânico Minúsculo (CA 5, 1 PV), como um brinquedo, um acendedor de fogo ou uma caixa de música. Quando você cria o dispositivo, você determina a função dele escolhendo um efeito de Prestidigitação; o dispositivo produz esse efeito sempre que você ou outra criatura realizar uma ação bônus para ativá-lo com um toque. Se o efeito escolhido tiver opções internas, você escolhe uma dessas opções para o dispositivo ao criá-lo. Por exemplo, se você escolher o efeito de acender-apagar fogo da magia, você determina se o dispositivo acende ou apaga o fogo; o dispositivo não faz as duas coisas. Você pode ter três desses dispositivos em existência ao mesmo tempo, e cada um se desfaz 8 horas após sua criação ou quando você o desmonta com um toque como uma ação de Utilizar."
+    },
+    "traits/halfling-nimbleness": {
+      "nomePt": "Agilidade do pequenino",
+      "descricaoPt": "Você pode se mover pelo espaço de qualquer criatura que seja um tamanho maior que o seu, mas não pode parar no mesmo espaço."
+    },
+    "traits/high-elf-cantrip-versatility": {
+      "nomePt": "Alto elfo: Versatilidade de truque",
+      "descricaoPt": "Você conhece o truque Prestidigitação. Sempre que você termina um Descanso Longo, pode substituir esse truque por outro truque da lista de magias de Mago."
+    },
+    "traits/keen-senses": {
+      "nomePt": "Sentidos aguçados",
+      "descricaoPt": "Você tem proficiência na perícia Intuição, Percepção ou Sobrevivência."
+    },
+    "traits/large-form": {
+      "nomePt": "Forma grande",
+      "descricaoPt": "A partir do nível de personagem 5, você pode mudar seu tamanho para Grande como uma ação bônus, se estiver em um espaço grande o bastante. Esta transformação dura 10 minutos ou até você encerrá-la (não exige ação). Durante essa duração, você tem vantagem em testes de Força e seu Deslocamento aumenta em 10 pés. Depois de usar este traço, você não pode usá-lo novamente até terminar um Descanso Longo."
+    },
+    "traits/lineage-resistance-fire": {
+      "nomePt": "Resistência a dano: fogo",
+      "descricaoPt": "Você tem resistência a dano de fogo."
+    },
+    "traits/lineage-resistance-necrotic": {
+      "nomePt": "Resistência a dano: necrótico",
+      "descricaoPt": "Você tem resistência a dano necrótico."
+    },
+    "traits/lineage-resistance-poison": {
+      "nomePt": "Resistência a dano: veneno",
+      "descricaoPt": "Você tem resistência a dano de veneno."
+    },
+    "traits/lineage-spell-chill-touch": {
+      "nomePt": "Toque Gélido",
+      "descricaoPt": "Você conhece a magia Toque Gélido."
+    },
+    "traits/lineage-spell-dancing-lights": {
+      "nomePt": "Luzes Dançantes",
+      "descricaoPt": "Você conhece a magia Luzes Dançantes."
+    },
+    "traits/lineage-spell-darkness": {
+      "nomePt": "Escuridão",
+      "descricaoPt": "Você conhece a magia Escuridão."
+    },
+    "traits/lineage-spell-detect-magic": {
+      "nomePt": "Detectar Magia",
+      "descricaoPt": "Você conhece a magia Detectar Magia."
+    },
+    "traits/lineage-spell-druidcraft": {
+      "nomePt": "Druidismo",
+      "descricaoPt": "Você conhece o truque Druidismo."
+    },
+    "traits/lineage-spell-faerie-fire": {
+      "nomePt": "Fogo Feérico",
+      "descricaoPt": "Você conhece a magia Fogo Feérico."
+    },
+    "traits/lineage-spell-false-life": {
+      "nomePt": "Vida Falsa",
+      "descricaoPt": "Você conhece a magia Vida Falsa."
+    },
+    "traits/lineage-spell-fire-bolt": {
+      "descricaoPt": "Você conhece a magia Fire Bolt."
+    },
+    "traits/lineage-spell-hellish-rebuke": {
+      "nomePt": "Repreensão Infernal",
+      "descricaoPt": "Você conhece a magia Repreensão Infernal."
+    },
+    "traits/lineage-spell-hold-person": {
+      "nomePt": "Imobilizar Pessoa",
+      "descricaoPt": "Você conhece a magia Imobilizar Pessoa."
+    },
+    "traits/lineage-spell-longstrider": {
+      "nomePt": "Passos Longos",
+      "descricaoPt": "Você aprende a magia Passos Longos."
+    },
+    "traits/lineage-spell-mending": {
+      "nomePt": "Consertar",
+      "descricaoPt": "Você conhece o truque Consertar."
+    },
+    "traits/lineage-spell-minor-illusion": {
+      "nomePt": "Ilusão Menor",
+      "descricaoPt": "Você conhece a magia Ilusão Menor."
+    },
+    "traits/lineage-spell-misty-step": {
+      "nomePt": "Passo Enevoado",
+      "descricaoPt": "Você conhece a magia Passo Enevoado."
+    },
+    "traits/lineage-spell-pass-without-trace": {
+      "nomePt": "Passar sem Deixar Rastro",
+      "descricaoPt": "Você aprende a magia Passar sem Deixar Rastro."
+    },
+    "traits/lineage-spell-poison-spray": {
+      "nomePt": "Rajada de Veneno",
+      "descricaoPt": "Você conhece a magia Rajada de Veneno."
+    },
+    "traits/lineage-spell-ray-of-enfeeblement": {
+      "nomePt": "Raio de Enfraquecimento",
+      "descricaoPt": "Você conhece a magia Raio de Enfraquecimento."
+    },
+    "traits/lineage-spell-ray-of-sickness": {
+      "nomePt": "Raio de Doença",
+      "descricaoPt": "Você conhece a magia Raio de Doença."
+    },
+    "traits/luck": {
+      "nomePt": "Sorte",
+      "descricaoPt": "Quando você rola um 1 no d20 de um Teste de d20, você pode rolar o dado novamente e deve usar a nova rolagem."
+    },
+    "traits/naturally-stealthy": {
+      "nomePt": "Furtividade natural",
+      "descricaoPt": "Você pode realizar a ação de Esconder-se mesmo quando estiver obscurecido apenas por uma criatura que seja pelo menos um tamanho maior que você."
+    },
+    "traits/otherworldly-presence": {
+      "nomePt": "Presença sobrenatural",
+      "descricaoPt": "Você conhece o truque Taumaturgia. Quando você o conjura com este traço, a magia usa o mesmo atributo de conjuração que você usa para o seu traço Legado corruptor."
+    },
+    "traits/powerful-build": {
+      "nomePt": "Porte poderoso",
+      "descricaoPt": "Você tem vantagem em qualquer teste de habilidade que fizer para encerrar a condição Agarrado. Você também conta como um tamanho maior ao determinar sua capacidade de carga."
+    },
+    "traits/relentless-endurance": {
+      "nomePt": "Vigor incansável",
+      "descricaoPt": "Quando você é reduzido a 0 pontos de vida, mas não morre na hora, você pode cair para 1 ponto de vida em vez disso. Depois de usar este traço, você não pode fazer isso novamente até terminar um Descanso Longo."
+    },
+    "traits/resourceful": {
+      "nomePt": "Engenhoso",
+      "descricaoPt": "Você ganha Inspiração Heroica sempre que termina um Descanso Longo."
+    },
+    "traits/skillful": {
+      "nomePt": "Habilidoso",
+      "descricaoPt": "Você ganha proficiência em uma perícia à sua escolha."
+    },
+    "traits/stonecunning": {
+      "nomePt": "Conhecimento da pedra",
+      "descricaoPt": "Como uma ação bônus, você ganha Sentido Sísmico com alcance de 60 pés por 10 minutos. Você deve estar sobre uma superfície de pedra ou tocando uma superfície de pedra para usar este Sentido Sísmico. A pedra pode ser natural ou trabalhada.\nVocê pode usar esta ação bônus um número de vezes igual ao seu Bônus de Proficiência, e você recupera todos os usos gastos quando termina um Descanso Longo."
+    },
+    "traits/trance": {
+      "nomePt": "Transe",
+      "descricaoPt": "Você não precisa dormir, e magia não pode fazer você dormir. Você pode terminar um Descanso Longo em 4 horas se passar essas horas em uma meditação semelhante a um transe, durante a qual você mantém a consciência."
+    },
+    "traits/versatile": {
+      "nomePt": "Versátil",
+      "descricaoPt": "Você ganha um talento de Origem à sua escolha (veja \"Talentos\"). Habilidoso é recomendado."
+    },
+    "traits/wood-elf-speed-increase": {
+      "nomePt": "Elfo da floresta: Aumento de deslocamento",
+      "descricaoPt": "Seu Deslocamento aumenta para 35 pés."
     }
   }
 }
