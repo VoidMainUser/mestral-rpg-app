@@ -73,8 +73,237 @@ function valDesloc(record) {
   if (typeof sp === 'object') return Object.entries(sp).map(([k, v]) => (k === 'walk' ? v : k + ' ' + v)).join(', ')
   return String(sp)
 }
-function textoSrd(record) {
+/* FIX-TEXTSRD · REV42-07 — o «Ver original em inglês» (textoSrd) só conhecia o
+   statblock de monstro e a prosa solta (`description`/`desc`). As 5 categorias
+   novas do catálogo (fase 8) caíam no ramo errado: `subclasses` saía só com
+   `description` (sem `summary` nem `features[]`); `subspecies`/`species`, por
+   terem array `traits[]`, entravam no ramo monstro («AC — · HP — · Speed —»);
+   `classes`/`backgrounds` despejavam o JSON cru do snapshot. Aqui cada uma
+   ganha um ramo próprio, em texto EN conciso (sem JSON, sem statblock falso).
+   O cartão PT (`blocosPt`) continua sendo o apoio de leitura; nada aqui o
+   substitui nem traduz — é o original em inglês. */
+function nomeRef(v) {
+  if (v == null) return ''
+  if (typeof v === 'string') return v
+  if (Array.isArray(v)) return v.map(nomeRef).filter(Boolean).join(', ')
+  if (typeof v === 'object') return v.name || v.desc || ''
+  return String(v)
+}
+
+function textoLegivel(v) {
+  if (v == null) return ''
+  if (typeof v === 'string') return v
+  if (typeof v === 'number' || typeof v === 'boolean') return String(v)
+  if (Array.isArray(v)) return v.map(textoLegivel).filter(Boolean).join('\n')
+  if (typeof v === 'object') {
+    if (typeof v.desc === 'string') return v.desc
+    if (typeof v.description === 'string') return v.description
+    if (v.name) return v.name
+  }
+  return ''
+}
+
+/* Bloco no estilo do statblock: linha em branco, título, `- item` por linha. */
+function blocoLinhas(linhas, titulo, itens, paraLinha) {
+  const out = (Array.isArray(itens) ? itens : []).map(paraLinha).filter(Boolean)
+  if (!out.length) return
+  if (linhas.length && linhas[linhas.length - 1] !== '') linhas.push('')
+  linhas.push(titulo)
+  for (const l of out) linhas.push('- ' + l)
+}
+
+function linhaTrait(t) {
+  if (typeof t === 'string') return t
+  if (!t || typeof t !== 'object') return ''
+  const desc = textoLegivel(t.description || t.desc)
+  return (t.name || '') + (t.level != null ? ' (Level ' + t.level + ')' : '') + (desc ? (t.name ? '. ' : '') + desc : '')
+}
+
+/* Equipamento inicial em texto legível: `equipment_options[].desc` (snapshot
+   2024, backgrounds/classes), `starting_equipment_options[].desc` (classes),
+   `starting_equipment[{ quantity, equipment: { name } }]` e `equipment[]`
+   (formas antigas 2014). Nunca o objeto `from`/`options_array` cru. */
+function linhasEquip(record) {
+  const out = []
+  const opts = Array.isArray(record.equipment_options)
+    ? record.equipment_options
+    : (Array.isArray(record.starting_equipment_options) ? record.starting_equipment_options : [])
+  for (const o of opts) {
+    const t = textoLegivel(o)
+    if (t) out.push(t)
+  }
+  const se = Array.isArray(record.starting_equipment) ? record.starting_equipment : []
+  for (const it of se) {
+    const nome = it?.equipment?.name || it?.name
+    if (nome) out.push((it.quantity && it.quantity > 1 ? it.quantity + ' × ' : '') + nome)
+  }
+  if (out.length) return out
+  if (typeof record.equipment === 'string' && record.equipment) return [record.equipment]
+  if (Array.isArray(record.equipment)) return record.equipment.map(textoLegivel).filter(Boolean)
+  return out
+}
+
+/* subclasses → `Name — Class` + summary (tagline) + description + Features[] */
+function textoSubclasse(r) {
+  const linhas = []
+  const classe = nomeRef(r.class)
+  if (r.name) linhas.push(r.name + (classe ? ' — ' + classe : ''))
+  if (r.summary) linhas.push(r.summary)
+  for (const campo of ['description', 'desc']) {
+    const t = textoLegivel(r[campo])
+    if (t) linhas.push('', t)
+  }
+  blocoLinhas(linhas, 'Features', r.features, (f) => {
+    if (typeof f === 'string') return f
+    if (!f || typeof f !== 'object') return ''
+    const desc = textoLegivel(f.description || f.desc)
+    return (f.name || '') + (f.level != null ? ' (Level ' + f.level + ')' : '') + (desc ? (f.name ? '. ' : '') + desc : '')
+  })
+  return linhas.join('\n')
+}
+
+/* subspecies → ramo próprio: sem AC/HP/Speed (não é monstro); `traits[]` são
+   referências (index/name/level) — lista de traços, não linha de statblock. */
+function textoSubespecie(r) {
+  const linhas = []
+  const cab = [nomeRef(r.species), nomeRef(r.damage_type)].filter(Boolean).join(' · ')
+  if (r.name) linhas.push(r.name + (cab ? ' — ' + cab : ''))
+  for (const campo of ['description', 'desc']) {
+    const t = textoLegivel(r[campo])
+    if (t) linhas.push('', t)
+  }
+  blocoLinhas(linhas, 'Traits', r.traits, linhaTrait)
+  return linhas.join('\n')
+}
+
+/* species → mesma correção de ramo (o registro também tem `traits[]`): tipo,
+   tamanho, deslocamento, traços e as subespécies referenciadas. */
+function textoEspecie(r) {
+  const linhas = []
+  const cab = [r.type, r.size].filter(Boolean).join(', ')
+  if (r.name) linhas.push(r.name + (cab ? ' — ' + cab : ''))
+  if (r.speed != null) linhas.push('Speed ' + (typeof r.speed === 'number' ? r.speed + ' ft.' : textoLegivel(r.speed)))
+  if (r.size_options?.desc) linhas.push('Size: ' + textoLegivel(r.size_options))
+  for (const campo of ['description', 'desc']) {
+    const t = textoLegivel(r[campo])
+    if (t) linhas.push('', t)
+  }
+  blocoLinhas(linhas, 'Traits', r.traits, linhaTrait)
+  blocoLinhas(linhas, 'Subspecies', r.subspecies, nomeRef)
+  return linhas.join('\n')
+}
+
+/* classes → cabeçalho mecânico (dado de vida, habilidade primária), description
+   quando houver, proficiências, escolhas, equipamento inicial e spellcasting
+   (`info[].desc[]`). `class_levels`/`multi_classing` ficam de fora (concise). */
+function textoClasse(r) {
+  const linhas = []
+  const cab = []
+  if (r.hit_die != null) cab.push('d' + r.hit_die + ' Hit Die')
+  const pa = r.primary_ability?.desc || nomeRef(r.primary_ability)
+  if (pa) cab.push('Primary Ability: ' + pa)
+  if (r.name) linhas.push(r.name + (cab.length ? ' — ' + cab.join(' · ') : ''))
+  for (const campo of ['description', 'desc']) {
+    const t = textoLegivel(r[campo])
+    if (t) linhas.push('', t)
+  }
+  const st = [...new Set((Array.isArray(r.saving_throws) ? r.saving_throws : []).map(nomeRef).filter(Boolean))]
+  const profs = (Array.isArray(r.proficiencies) ? r.proficiencies : [])
+    .map(nomeRef)
+    .filter(Boolean)
+    .filter((n) => !(/Saving Throw:/i.test(n) && st.length))
+  const campos = []
+  if (profs.length) campos.push('Proficiencies: ' + profs.join(', '))
+  if (st.length) campos.push('Saving Throws: ' + st.join(', '))
+  if (campos.length) linhas.push('', ...campos)
+  blocoLinhas(linhas, 'Proficiency Choices', r.proficiency_choices, textoLegivel)
+  const equip = linhasEquip(r)
+  if (equip.length) blocoLinhas(linhas, 'Starting Equipment', equip, (x) => x)
+  const sp = r.spellcasting
+  if (sp && typeof sp === 'object') {
+    const hab = nomeRef(sp.spellcasting_ability)
+    const infos = Array.isArray(sp.info) ? sp.info : []
+    const out = infos.map((i) => {
+      if (typeof i === 'string') return i
+      if (!i || typeof i !== 'object') return ''
+      const descs = Array.isArray(i.desc) ? i.desc.map(textoLegivel).filter(Boolean) : [textoLegivel(i.desc)].filter(Boolean)
+      const corpo = descs.join('\n')
+      return (i.name || '') + (corpo ? (i.name ? '. ' : '') + corpo : '')
+    })
+    if (out.length) blocoLinhas(linhas, 'Spellcasting' + (hab ? ' (' + hab + ')' : ''), out, (x) => x)
+  }
+  return linhas.join('\n')
+}
+
+/* backgrounds → `ability_scores`, `feat`, proficiências (2024: `proficiencies`
+   como «Skill: …»/«Tool: …»; 2014: `skill_proficiencies`/`tool_proficiency`),
+   escolhas e `equipment_options`/`equipment`. */
+function textoAntecedente(r) {
+  const linhas = []
+  if (r.name) linhas.push(r.name)
+  for (const campo of ['description', 'desc']) {
+    const t = textoLegivel(r[campo])
+    if (t) linhas.push('', t)
+  }
+  const campos = []
+  const hab = Array.isArray(r.ability_scores)
+    ? r.ability_scores.map(nomeRef).filter(Boolean)
+    : (r.ability_scores && typeof r.ability_scores === 'object'
+      ? Object.entries(r.ability_scores).filter(([, v]) => v).map(([k, v]) => k.toUpperCase() + (typeof v === 'number' ? ' +' + v : ''))
+      : [])
+  if (hab.length) campos.push('Ability Scores: ' + hab.join(', '))
+  const feat = r.feat && typeof r.feat === 'object'
+    ? (r.feat.name || '') + (r.feat.note ? ' (' + r.feat.note + ')' : '')
+    : textoLegivel(r.feat)
+  if (feat) campos.push('Feat: ' + feat)
+  const skills = []
+  const tools = []
+  const outras = []
+  for (const p of (Array.isArray(r.proficiencies) ? r.proficiencies : [])) {
+    const n = nomeRef(p)
+    if (!n) continue
+    if (/^Skill:\s*/i.test(n)) skills.push(n.replace(/^Skill:\s*/i, ''))
+    else if (/^Tool:\s*/i.test(n)) tools.push(n.replace(/^Tool:\s*/i, ''))
+    else outras.push(n)
+  }
+  if (Array.isArray(r.skill_proficiencies)) {
+    for (const s of r.skill_proficiencies) if (typeof s === 'string' && s) skills.push(s)
+  } else if (typeof r.skill_proficiencies === 'string' && r.skill_proficiencies) {
+    skills.push(r.skill_proficiencies)
+  }
+  if (typeof r.tool_proficiency === 'string' && r.tool_proficiency) tools.push(r.tool_proficiency)
+  const uniq = (arr) => [...new Set(arr)]
+  if (outras.length) campos.push('Proficiencies: ' + uniq(outras).join(', '))
+  if (skills.length) campos.push('Skill Proficiencies: ' + uniq(skills).join(', '))
+  if (tools.length) campos.push('Tool Proficiency: ' + uniq(tools).join(', '))
+  if (typeof r.languages === 'string' && r.languages) campos.push('Languages: ' + r.languages)
+  if (campos.length) linhas.push('', ...campos)
+  blocoLinhas(linhas, 'Proficiency Choices', r.proficiency_choices, textoLegivel)
+  const equip = linhasEquip(r)
+  if (equip.length) blocoLinhas(linhas, 'Equipment', equip, (x) => x)
+  return linhas.join('\n')
+}
+
+/* Quando o chamador não passa o tipo (chamadas diretas/antigas), a categoria
+   nova sai pela forma do registro — antes do ramo monstro, que era o que
+   capturava `subspecies`/`species` pelo array `traits[]`. */
+function tipoDoRegistro(record) {
+  if (Array.isArray(record.features) && record.class) return 'subclasses'
+  if (record.species && Array.isArray(record.traits) && record.hit_points === undefined && record.armor_class === undefined) return 'subspecies'
+  if (Array.isArray(record.traits) && record.hit_points === undefined && record.armor_class === undefined && (record.size !== undefined || record.speed !== undefined)) return 'species'
+  if (record.hit_die !== undefined || (record.primary_ability && record.proficiencies)) return 'classes'
+  if (record.ability_scores && (record.proficiencies || record.equipment_options || record.skill_proficiencies)) return 'backgrounds'
+  return null
+}
+
+export function textoSrd(record, tipo) {
   if (!record) return ''
+  const cat = tipo || tipoDoRegistro(record)
+  if (cat === 'subclasses') return textoSubclasse(record)
+  if (cat === 'subspecies') return textoSubespecie(record)
+  if (cat === 'species') return textoEspecie(record)
+  if (cat === 'classes') return textoClasse(record)
+  if (cat === 'backgrounds') return textoAntecedente(record)
   /* FIX-MON-UI · REV34-01: o registro de monstro do SRD 5.2.1 não tem `traits`
      — as habilidades ficam em `special_abilities`. Sem isso o «Ver original em
      inglês» (textoSrd) não imprimia o bloco EN que o cartão PT já mostrava. */
@@ -378,7 +607,9 @@ export function RegistroCatalogo({ tipo, slug }) {
   const entry = dados?.entry
   const i18n = entry?.i18n || null
   const blocos = useMemo(() => blocosPt(entry), [entry])
-  const textoEn = useMemo(() => (entry ? textoSrd(entry.record) : ''), [entry])
+  /* FIX-TEXTSRD · REV42-07: o tipo da categoria decide o ramo EN (subclasses,
+     subspecies, species, classes, backgrounds; monstro segue o statblock). */
+  const textoEn = useMemo(() => (entry ? textoSrd(entry.record, entry.type) : ''), [entry])
   const jaCopiado = useMemo(() => {
     if (salvo) return salvo
     if (!entry) return null
