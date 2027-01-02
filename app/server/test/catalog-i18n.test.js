@@ -12,7 +12,9 @@ import {
 import {
   CatalogI18nError,
   buildOverlayManifest,
+  isOverlayProsePath,
   readOverlayStrict,
+  resolveProsePath,
   validateOverlayDocument,
 } from '../src/catalog-i18n.js'
 import { CatalogError } from '../src/catalog.js'
@@ -313,8 +315,9 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
   it('PT-21 (fase 8) — classes/subclasses/subspecies/backgrounds/traits: nomePt onde há nome, prosa só onde o snapshot tem campo de prosa', () => {
     clearCatalogCache()
     // `classes`/`subspecies`/`backgrounds` não têm `description`/`desc` no snapshot → só `nomePt`
-    // (`spellcasting.info[].desc[]`, `equipment_options[].desc` etc. ficam fora da lista fechada de
-    // paths de prosa do validador, `catalog-i18n.js:40-56`).
+    // no overlay real. A prosa deles (`spellcasting.info[].desc[]`, `equipment_options[].desc`…)
+    // passou a ter path aceito em 01/01/2027 (REV42-02, `OVERLAY_PROSE_DEEP_PATHS`) — mas o
+    // overlay ainda não traz essa prosa (0 chars PT); `FIX-I18N-PATHS` só abriu a leitura.
     const fighter = getCatalogEntry('classes', 'fighter')
     expect(fighter.name).toBe('Fighter')
     expect(fighter.i18n).toEqual({ locale: 'pt-BR', nomePt: 'Guerreiro' })
@@ -1093,5 +1096,316 @@ describe('PT-1 — rotas /api/catalog (aditivas, 200 com EN, nunca 503 por overl
       process.env.CATALOG_DIR = overlayDir
       clearCatalogCache()
     }
+  })
+})
+
+// REV42-02 (PT-22) — `classes` e `backgrounds` não têm `description`/`desc` no
+// topo: a prosa mora em campos aninhados (`spellcasting.info[].desc[]`,
+// `proficiency_choices[].desc`, `starting_equipment_options[].desc`,
+// `primary_ability.desc`, `equipment_options[].desc`…). O validador estrito
+// passou a aceitar esses paths (lista fechada, `OVERLAY_PROSE_DEEP_PATHS`),
+// sem afrouxar os existentes. Aqui o overlay NÃO é tocado — os testes de (a)/(b)
+// usam fixture; o overlay real só entra na regressão e na medição.
+describe('REV42-02 — prosa aninhada de classes e backgrounds: paths aceitos no overlay (FIX-I18N-PATHS)', () => {
+  // Prosa PT fictícia (fixture): só para provar que o path resolve PT e que o
+  // EN/mecânica seguem intactos. Os textos EN vêm do snapshot real.
+  const DEEP_ENTRIES = {
+    'classes/bard': {
+      nomePt: 'Bardo',
+      campos: {
+        'primary_ability.desc': 'Carisma',
+        'proficiency_choices[0].desc': 'Escolha quaisquer 3 perícias',
+        'proficiency_choices[1].desc': 'Três instrumentos musicais de sua escolha',
+        'starting_equipment_options[0].desc':
+          '(a) Armadura de couro, 2 Adagas, Instrumento musical de sua escolha, Pacote de artista e 19 PO; ou (b) 90 PO',
+        'multi_classing.proficiency_choices[0].desc': 'perícia',
+        'multi_classing.proficiency_choices[1].desc': 'instrumento musical',
+        'spellcasting.info[0].desc[0]':
+          'Você conhece dois truques de sua escolha da lista de magias de Bardo.',
+        'spellcasting.info[0].desc[1]':
+          'Sempre que você ganha um nível de Bardo, pode trocar um de seus truques por outro truque da lista.',
+        'spellcasting.info[1].desc[0]':
+          'A tabela de Características de Bardo mostra quantos espaços de magia você tem para conjurar suas magias de nível 1+.',
+      },
+    },
+    'classes/monk': {
+      campos: {
+        'proficiency_choices[1].from.options[0].choice.desc': 'ferramentas de artesão',
+        'proficiency_choices[1].from.options[1].choice.desc': 'instrumento musical',
+        'starting_equipment_options[0].from.options[0].items[2].choice.desc':
+          'Ferramentas de artesão ou instrumento musical',
+        'starting_equipment_options[0].from.options[0].items[2].choice.from.options[0].choice.desc':
+          'Uma ferramenta de artesão',
+        'starting_equipment_options[0].from.options[0].items[2].choice.from.options[1].choice.desc':
+          'Um instrumento musical',
+      },
+    },
+    'classes/fighter': {
+      // só nomePt: prova o fallback EN da prosa (registro sem campos novos).
+      nomePt: 'Guerreiro',
+    },
+    'backgrounds/acolyte': {
+      nomePt: 'Acólito',
+      campos: {
+        'equipment_options[0].desc':
+          'Escolha A ou B: (A) Suprimentos de calígrafo, Livro (orações), Símbolo sagrado, Pergaminho (10 folhas), Túnica, 8 PO; ou (B) 50 PO',
+      },
+    },
+    'backgrounds/soldier': {
+      campos: {
+        'proficiency_choices[0].desc':
+          'Escolha um tipo de conjunto de jogos (veja "Equipamento")',
+      },
+    },
+  }
+  // Mesmo overlay + os 3 ids do SAMPLE_OVERLAY (regressão de paths antigos).
+  const COMBINED = overlayDocument({ ...SAMPLE_OVERLAY.entries, ...DEEP_ENTRIES })
+
+  function strictResult(entries) {
+    const fixtureDir = makeCatalogFixture()
+    writeOverlay(fixtureDir, overlayDocument(entries))
+    try {
+      const result = readOverlayStrict({
+        catalogDir: fixtureDir,
+        snapshot: RAW_SNAPSHOT,
+        snapshotSha256: SNAPSHOT_SHA256,
+      })
+      return { result, error: null, fixtureDir }
+    } catch (error) {
+      return { result: null, error, fixtureDir }
+    }
+  }
+
+  let dir
+  beforeAll(() => {
+    dir = makeCatalogFixture()
+    writeOverlay(dir, COMBINED)
+    clearCatalogCache()
+  })
+
+  it('(a) validador estrito aceita os 9 templates novos (122 caminhos no snapshot) e resolve PT', () => {
+    clearCatalogCache()
+    const entries = readOverlayStrict({
+      catalogDir: dir,
+      snapshot: RAW_SNAPSHOT,
+      snapshotSha256: SNAPSHOT_SHA256,
+    }).entries
+    expect(entries.size).toBe(8) // bard, monk, fighter, acolyte, soldier + prone, fireball, aboleth
+    expect(entries.get('classes/bard').campos['spellcasting.info[0].desc[0]']).toBe(
+      DEEP_ENTRIES['classes/bard'].campos['spellcasting.info[0].desc[0]'],
+    )
+    expect(entries.get('backgrounds/acolyte').campos['equipment_options[0].desc']).toBe(
+      DEEP_ENTRIES['backgrounds/acolyte'].campos['equipment_options[0].desc'],
+    )
+  })
+
+  it('(a) classes/bard: spellcasting.info[].desc[], proficiency_choices, starting_equipment_options e primary_ability em PT; EN e mecânica intactos', () => {
+    clearCatalogCache()
+    const raw = rawRecord('classes', 'bard')
+    const bard = getCatalogEntry('classes', 'bard', { catalogDir: dir })
+    expect(bard.i18n.locale).toBe('pt-BR')
+    expect(bard.i18n.nomePt).toBe('Bardo')
+    for (const [path, pt] of Object.entries(DEEP_ENTRIES['classes/bard'].campos)) {
+      expect(bard.i18n.campos[path]).toBe(pt)
+      // O caminho existe no snapshot com prosa EN (é o mesmo texto que a UI mostra).
+      expect(typeof resolveProsePath(raw, path)).toBe('string')
+      expect(resolveProsePath(raw, path).length).toBeGreaterThan(0)
+    }
+    // A prosa EN e os nomes de bloco (`spellcasting.info[].name`) continuam English.
+    expect(bard.spellcasting.info[0].desc[0]).toBe(raw.spellcasting.info[0].desc[0])
+    expect(bard.spellcasting.info[0].name).toBe('Cantrips')
+    expect(bard.proficiency_choices[0].desc).toBe(raw.proficiency_choices[0].desc)
+    expect(bard.starting_equipment_options[0].desc).toBe(raw.starting_equipment_options[0].desc)
+    expect(bard.primary_ability.desc).toBe(raw.primary_ability.desc)
+    // Mecânica intacta: cópia sem `i18n` é deep-equal ao registro do snapshot.
+    const { i18n, ...withoutI18n } = bard
+    expect(withoutI18n).toEqual(raw)
+    expect(Object.hasOwn(raw, 'i18n')).toBe(false)
+  })
+
+  it('(a) classes/monk: choice.desc nos 3 níveis de aninhamento; backgrounds/acolyte e soldier: equipment_options/equipamento', () => {
+    clearCatalogCache()
+    const rawMonk = rawRecord('classes', 'monk')
+    const monk = getCatalogEntry('classes', 'monk', { catalogDir: dir })
+    expect(monk.i18n.campos).toEqual(DEEP_ENTRIES['classes/monk'].campos)
+    expect(monk.proficiency_choices[1].from.options[0].choice.desc).toBe(
+      rawMonk.proficiency_choices[1].from.options[0].choice.desc,
+    )
+    expect({ ...monk, i18n: undefined }).toEqual({ ...rawMonk, i18n: undefined })
+    const acolyte = getCatalogEntry('backgrounds', 'acolyte', { catalogDir: dir })
+    expect(acolyte.i18n).toEqual({
+      locale: 'pt-BR',
+      nomePt: 'Acólito',
+      campos: DEEP_ENTRIES['backgrounds/acolyte'].campos,
+    })
+    expect(acolyte.equipment_options[0].desc).toBe(rawRecord('backgrounds', 'acolyte').equipment_options[0].desc)
+    const soldier = getCatalogEntry('backgrounds', 'soldier', { catalogDir: dir })
+    expect(soldier.i18n).toEqual({
+      locale: 'pt-BR',
+      campos: DEEP_ENTRIES['backgrounds/soldier'].campos,
+    })
+    expect(soldier.proficiency_choices[0].desc).toBe(
+      rawRecord('backgrounds', 'soldier').proficiency_choices[0].desc,
+    )
+  })
+
+  it('(b) fallback EN: registro sem campos novos (só nomePt) e registro sem entrada ficam só com o EN', () => {
+    clearCatalogCache()
+    const fighter = getCatalogEntry('classes', 'fighter', { catalogDir: dir })
+    expect(fighter.i18n).toEqual({ locale: 'pt-BR', nomePt: 'Guerreiro' })
+    expect(fighter.proficiency_choices[0].desc).toBe(rawRecord('classes', 'fighter').proficiency_choices[0].desc)
+    expect(fighter.starting_equipment_options[0].desc).toBe(
+      rawRecord('classes', 'fighter').starting_equipment_options[0].desc,
+    )
+    // Overlay real (sem fixture): classes/backgrounds seguem só com nomePt — a prosa é EN.
+    clearCatalogCache()
+    const realBard = getCatalogEntry('classes', 'bard', { catalogDir: REAL_CATALOG_DIR })
+    expect(realBard.i18n).toEqual({ locale: 'pt-BR', nomePt: 'Bardo' })
+    expect(realBard.i18n.campos).toBeUndefined()
+    expect(realBard.spellcasting.info[2].desc[0]).toBe(
+      rawRecord('classes', 'bard').spellcasting.info[2].desc[0],
+    )
+    const realSage = getCatalogEntry('backgrounds', 'sage', { catalogDir: REAL_CATALOG_DIR })
+    expect(realSage.i18n).toEqual({ locale: 'pt-BR', nomePt: 'Sábio' })
+  })
+
+  it('(c) regressão: spells/fireball e conditions/prone no MESMO overlay seguem idênticos (paths antigos intactos)', () => {
+    clearCatalogCache()
+    const fireball = getCatalogEntry('spells', 'fireball', { catalogDir: dir })
+    expect(fireball.i18n).toEqual({
+      locale: 'pt-BR',
+      descricaoPt: SAMPLE_OVERLAY.entries['spells/fireball'].descricaoPt,
+      campos: SAMPLE_OVERLAY.entries['spells/fireball'].campos,
+    })
+    const rawFireball = rawRecord('spells', 'fireball')
+    expect(fireball.description).toBe(rawFireball.description)
+    expect(fireball.higher_level).toBe(rawFireball.higher_level)
+    const prone = getCatalogEntry('conditions', 'prone', { catalogDir: dir })
+    expect(prone.i18n).toEqual({
+      locale: 'pt-BR',
+      nomePt: 'Caído',
+      descricaoPt: SAMPLE_OVERLAY.entries['conditions/prone'].descricaoPt,
+    })
+    const aboleth = getCatalogEntry('monsters', 'aboleth', { catalogDir: dir })
+    expect(aboleth.i18n.campos).toEqual(SAMPLE_OVERLAY.entries['monsters/aboleth'].campos)
+    // Real: condições e magias seguem com o mesmo bloco i18n de antes.
+    clearCatalogCache()
+    expect(getCatalogEntry('conditions', 'prone', { catalogDir: REAL_CATALOG_DIR }).i18n.nomePt).toBe('Caído')
+    expect(
+      getCatalogEntry('spells', 'fireball', { catalogDir: REAL_CATALOG_DIR }).i18n.campos.higher_level,
+    ).toContain('1d6')
+  })
+
+  it('(d) path fora da lista fechada ou inexistente no registro continua recusado (overlay_invalid_path)', () => {
+    const cases = [
+      ['classes/bard', 'spellcasting.info[0].name', 'Truques'], // não está na lista (cabeçalho do bloco)
+      ['classes/bard', 'spellcasting.info[9].desc[0]', 'Fora da faixa'], // info inexistente
+      ['classes/bard', 'spellcasting.info[0].desc[9]', 'Fora da faixa'], // parágrafo inexistente
+      ['classes/bard', 'spellcasting.info[0].desc', 'Array, não string'], // array não é folha
+      ['classes/bard', 'equipment_options[0].desc', 'Path de backgrounds'], // existe em background, não em class
+      ['backgrounds/acolyte', 'starting_equipment_options[0].desc', 'Path de classes'],
+      ['backgrounds/acolyte', 'primary_ability.desc', 'Path de classes'],
+      ['classes/bard', 'name', 'Bardo'], // chave mecânica
+      ['classes/bard', 'hit_die.desc', '10'], // não é prosa
+      ['classes/bard', 'spellcasting.info[0].desc[0].x', 'Subcampo'], // não está na lista
+      ['backgrounds/acolyte', 'equipment_options[0].desc[1]', 'Subcampo'], // não está na lista
+      ['classes/monk', 'proficiency_choices[9].from.options[0].choice.desc', 'Fora da faixa'],
+    ]
+    for (const [id, path, value] of cases) {
+      const { result, error } = strictResult({ [id]: { campos: { [path]: value } } })
+      expect(result).toBeNull()
+      expect(error).toBeInstanceOf(CatalogI18nError)
+      expect(error.code).toBe('overlay_invalid_path')
+      expect(error.detail).toBe(`${id}:${path}`)
+    }
+  })
+
+  it('resolveProsePath/isOverlayProsePath: escalar, array de 1º nível e aninhado; só propriedade própria', () => {
+    const bard = rawRecord('classes', 'bard')
+    const acolyte = rawRecord('backgrounds', 'acolyte')
+    // Escalar + array de 1º nível (paths antigos, mesma leitura de antes).
+    expect(resolveProsePath(rawRecord('spells', 'fireball'), 'higher_level')).toBe(
+      rawRecord('spells', 'fireball').higher_level,
+    )
+    expect(resolveProsePath(rawRecord('monsters', 'aboleth'), 'actions[0].desc')).toBe(
+      rawRecord('monsters', 'aboleth').actions[0].desc,
+    )
+    // Aninhados novos.
+    expect(resolveProsePath(bard, 'spellcasting.info[0].desc[0]')).toBe(bard.spellcasting.info[0].desc[0])
+    expect(resolveProsePath(bard, 'primary_ability.desc')).toBe(bard.primary_ability.desc)
+    expect(resolveProsePath(acolyte, 'equipment_options[0].desc')).toBe(acolyte.equipment_options[0].desc)
+    // Não-folha, inexistente, protótipo: undefined.
+    expect(resolveProsePath(bard, 'spellcasting.info[0].desc')).toBeUndefined()
+    expect(resolveProsePath(bard, 'spellcasting.info[0].name')).toBe('Cantrips')
+    expect(resolveProsePath(bard, 'equipment_options[0].desc')).toBeUndefined()
+    expect(resolveProsePath(bard, '__proto__.x')).toBeUndefined()
+    expect(resolveProsePath(bard, 'constructor')).toBeUndefined()
+    expect(resolveProsePath(bard, 'spellcasting.info[0].desc[0].x')).toBeUndefined()
+    expect(resolveProsePath(null, 'primary_ability.desc')).toBeUndefined()
+    // Lista fechada.
+    expect(isOverlayProsePath('spellcasting.info[0].desc[0]')).toBe(true)
+    expect(isOverlayProsePath('equipment_options[0].desc')).toBe(true)
+    expect(isOverlayProsePath('actions[0].desc')).toBe(true)
+    expect(isOverlayProsePath('higher_level')).toBe(true)
+    expect(isOverlayProsePath('spellcasting.info[0].name')).toBe(false)
+    expect(isOverlayProsePath('name')).toBe(false)
+    expect(isOverlayProsePath('spellcasting.info[].desc[]')).toBe(true) // template puro ok
+  })
+
+  it('catálogo real: os 9 templates cobrem 122 caminhos / 16.813 chars de prosa EN (classes 117/16.285 + backgrounds 5/528) e o overlay real ainda não traz nenhum deles', () => {
+    clearCatalogCache()
+    const totals = {}
+    for (const type of ['classes', 'backgrounds']) {
+      const covered = { paths: 0, chars: 0, records: new Set(), templates: new Set() }
+      for (const record of RAW_SNAPSHOT.categories[type]) {
+        const leaves = []
+        const walk = (node, path) => {
+          if (typeof node === 'string') return leaves.push([path, node])
+          if (Array.isArray(node)) return node.forEach((v, i) => walk(v, `${path}[${i}]`))
+          if (node && typeof node === 'object') {
+            for (const key of Object.keys(node)) walk(node[key], path ? `${path}.${key}` : key)
+          }
+        }
+        walk(record, '')
+        for (const [path, value] of leaves) {
+          if (!isOverlayProsePath(path)) continue
+          if (resolveProsePath(record, path) === undefined) continue
+          covered.paths += 1
+          covered.chars += value.length
+          covered.records.add(record.index)
+          covered.templates.add(path.replace(/\[\d+\]/g, '[]'))
+        }
+      }
+      totals[type] = covered
+    }
+    expect(totals.classes.paths).toBe(117)
+    expect(totals.classes.chars).toBe(16285)
+    expect(totals.classes.records.size).toBe(12)
+    expect([...totals.classes.templates].sort()).toEqual([
+      'multi_classing.proficiency_choices[].desc',
+      'primary_ability.desc',
+      'proficiency_choices[].desc',
+      'proficiency_choices[].from.options[].choice.desc',
+      'spellcasting.info[].desc[]',
+      'starting_equipment_options[].desc',
+      'starting_equipment_options[].from.options[].items[].choice.desc',
+      'starting_equipment_options[].from.options[].items[].choice.from.options[].choice.desc',
+    ])
+    expect(totals.backgrounds.paths).toBe(5)
+    expect(totals.backgrounds.chars).toBe(528)
+    expect(totals.backgrounds.records.size).toBe(4)
+    expect([...totals.backgrounds.templates].sort()).toEqual([
+      'equipment_options[].desc',
+      'proficiency_choices[].desc',
+    ])
+    // Overlay real: nenhum desses caminhos tem PT hoje (só `nomePt` nos 16 registros).
+    const overlay = JSON.parse(readFileSync(join(PT_DIR, 'catalog.pt-BR.json'), 'utf8'))
+    let ptChars = 0
+    for (const [id, entry] of Object.entries(overlay.entries)) {
+      if (!/^(classes|backgrounds)\//.test(id)) continue
+      expect(Object.keys(entry)).toEqual(['nomePt'])
+      for (const value of Object.values(entry.campos ?? {})) ptChars += value.length
+    }
+    expect(ptChars).toBe(0)
   })
 })

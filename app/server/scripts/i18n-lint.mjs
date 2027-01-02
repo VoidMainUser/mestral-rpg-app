@@ -35,9 +35,9 @@ import { loadCatalog } from '../src/catalog.js'
 import { CATALOG_TYPES } from '../src/catalog-snapshot.js'
 import {
   CatalogI18nError,
-  OVERLAY_PROSE_FIELDS,
   overlayPaths,
   readOverlayStrict,
+  resolveProsePath,
 } from '../src/catalog-i18n.js'
 import { isPlainObject } from '../src/validation.js'
 
@@ -46,7 +46,6 @@ const DEFAULT_CATALOG_DIR = fileURLToPath(new URL('../catalog/', import.meta.url
 export const DICE_PATTERN = /\d+d\d+(?:(?:kh|kl)\d*)?/gi
 export const NUMBER_PATTERN = /\d+/g
 const PLACEHOLDER_PATTERN = /\b(?:TODO|TBD|FIXME|XXX)\b|\{\{|\}\}/
-const PROSE_ARRAY_PATH = /^([a-z_]+)\[(\d+)\]\.(desc|description)$/
 
 function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -92,16 +91,13 @@ function recordDescriptionEN(record) {
   return ''
 }
 
+// Texto EN de um caminho de prosa de `campos`. Usa o MESMO resolvedor do
+// validador estrito (`catalog-i18n.js`): escalar (`higher_level`), array de 1º
+// nível (`actions[0].desc`) ou aninhado (`spellcasting.info[0].desc[1]`,
+// `equipment_options[0].desc` — REV42-02). Caminho inexistente → '' (sem
+// invariantes EN×PT; a leitura estrita já recusou o overlay antes do lint).
 function resolveProse(record, path) {
-  if (OVERLAY_PROSE_FIELDS.includes(path)) {
-    return typeof record?.[path] === 'string' ? record[path] : ''
-  }
-  const match = PROSE_ARRAY_PATH.exec(path)
-  if (!match) return ''
-  const [, arrayName, rawIndex, textKey] = match
-  const array = record?.[arrayName]
-  const item = Array.isArray(array) ? array[Number(rawIndex)] : undefined
-  return isPlainObject(item) && typeof item[textKey] === 'string' ? item[textKey] : ''
+  return resolveProsePath(record, path) ?? ''
 }
 
 // Regras de nome canônico a partir do glossário/lista:

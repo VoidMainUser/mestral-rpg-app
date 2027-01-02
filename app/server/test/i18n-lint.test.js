@@ -390,3 +390,142 @@ describe('REV40-02 — magic-items (`desc` array) entra na comparação EN×PT',
     expect(list.filter((c) => c === 'numero_ausente:spells/fireball')).toHaveLength(2)
   })
 })
+
+// REV42-02 (FIX-I18N-PATHS) — paths aninhados de `classes`/`backgrounds` no
+// lint. Antes o `resolveProse` local só conhecia escalar (`higher_level`) e
+// `array[i].desc` de 1º nível (regex `^([a-z_]+)\[(\d+)\]\.(desc|description)$`);
+// `spellcasting.info[0].desc[0]` e `equipment_options[0].desc` davam EN `''` →
+// `checkProsePair` passava em branco (só a higiene do PT rodava). Agora o lint
+// usa o MESMO `resolveProsePath` do validador estrito (`catalog-i18n.js`).
+describe('REV42-02 — paths de prosa aninhados (classes/backgrounds) entram na comparação EN×PT', () => {
+  const DEEP_SNAPSHOT = {
+    categories: {
+      classes: [
+        {
+          index: 'bard',
+          name: 'Bard',
+          primary_ability: { desc: 'Charisma' },
+          proficiency_choices: [{ desc: 'Choose any 3 skills' }],
+          spellcasting: {
+            info: [
+              {
+                name: 'Cantrips',
+                desc: [
+                  'You know two cantrips of your choice from the Bard spell list.',
+                  'Whenever you gain a Bard level, you can replace one of your cantrips. You regain 1d6 uses when you finish a Long Rest.',
+                ],
+              },
+            ],
+          },
+        },
+      ],
+      backgrounds: [
+        {
+          index: 'acolyte',
+          name: 'Acolyte',
+          equipment_options: [
+            {
+              desc: "Choose A or B: (A) Calligrapher's Supplies, Book (prayers), 8 GP; or (B) 50 GP",
+            },
+          ],
+        },
+      ],
+    },
+  }
+
+  function lintDeep(entries) {
+    return lintOverlayInvariants({
+      entries,
+      snapshot: DEEP_SNAPSHOT,
+      glossary: GLOSSARY,
+      canonical: CANONICAL,
+    })
+  }
+
+  const PT_OK = {
+    'classes/bard': {
+      nomePt: 'Bardo',
+      campos: {
+        'primary_ability.desc': 'Carisma',
+        'proficiency_choices[0].desc': 'Escolha quaisquer 3 perícias',
+        'spellcasting.info[0].desc[0]':
+          'Você conhece dois truques de sua escolha da lista de magias de Bardo.',
+        'spellcasting.info[0].desc[1]':
+          'Sempre que você ganha um nível de Bardo, pode trocar um de seus truques. Você recupera 1d6 usos ao terminar um Descanso Longo.',
+      },
+    },
+    'backgrounds/acolyte': {
+      nomePt: 'Acólito',
+      campos: {
+        'equipment_options[0].desc':
+          "Escolha A ou B: (A) Suprimentos de calígrafo, Livro (orações), 8 PO; ou (B) 50 PO",
+      },
+    },
+  }
+
+  it('aceita o PT correto dos paths aninhados (spellcasting.info[0].desc[], primary_ability.desc, equipment_options[0].desc) — 0 violações', () => {
+    const result = lintDeep(PT_OK)
+    expect(result.violations).toEqual([])
+    expect(result.ok).toBe(true)
+    expect(result.checked).toBe(2)
+  })
+
+  it('falha quando o dado do EN some no PT de spellcasting.info[0].desc[1] (1d6 → sem 1d6) — antes passava em branco (EN vazio)', () => {
+    const result = lintDeep({
+      'classes/bard': {
+        campos: {
+          'spellcasting.info[0].desc[1]':
+            'Sempre que você ganha um nível de Bardo, pode trocar um de seus truques. Você recupera usos ao terminar um Descanso Longo.',
+        },
+      },
+    })
+    expect(result.ok).toBe(false)
+    expect(codes(result)).toEqual([
+      'dado_ausente:classes/bard',
+      'numero_ausente:classes/bard',
+      'numero_ausente:classes/bard',
+    ])
+    expect(result.violations.map((v) => v.detail)).toEqual([
+      'campos.spellcasting.info[0].desc[1]: dado «1d6» EN=1 PT=0',
+      'campos.spellcasting.info[0].desc[1]: numero «1» EN=1 PT=0',
+      'campos.spellcasting.info[0].desc[1]: numero «6» EN=1 PT=0',
+    ])
+  })
+
+  it('falha quando o número do EN some no PT de equipment_options[0].desc (8 GP → sem 8)', () => {
+    const result = lintDeep({
+      'backgrounds/acolyte': {
+        campos: {
+          'equipment_options[0].desc':
+            "Escolha A ou B: (A) Suprimentos de calígrafo, Livro (orações), PO; ou (B) 50 PO",
+        },
+      },
+    })
+    expect(result.ok).toBe(false)
+    expect(codes(result)).toEqual(['numero_ausente:backgrounds/acolyte'])
+    expect(result.violations.map((v) => v.detail)).toEqual([
+      'campos.equipment_options[0].desc: numero «8» EN=1 PT=0',
+    ])
+  })
+
+  it('path aninhado também passa pela higiene do PT (termo proibido do glossário)', () => {
+    const result = lintDeep({
+      'classes/bard': {
+        campos: {
+          'spellcasting.info[0].desc[0]':
+            'Você conhece dois truques de sua escolha com advantage da lista de magias de Bardo.',
+        },
+      },
+    })
+    expect(result.ok).toBe(false)
+    expect(codes(result)).toEqual(['termo_proibido_no_pt:classes/bard'])
+    expect(result.violations[0].detail).toBe('campos.spellcasting.info[0].desc[0]: advantage')
+  })
+
+  it('catálogo real continua 1326/1326 com 0 violações depois de ligar os paths aninhados (0 prosa PT nesses campos hoje)', () => {
+    const result = lintCatalogDir({ catalogDir: REAL_CATALOG_DIR })
+    expect(result.ok).toBe(true)
+    expect(result.checked).toBe(1326)
+    expect(result.violations).toEqual([])
+  })
+})

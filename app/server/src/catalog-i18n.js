@@ -30,7 +30,8 @@ export const OVERLAY_SCHEMA_VERSION = 1
 export const OVERLAY_ENTRY_KEYS = Object.freeze(['nomePt', 'descricaoPt', 'campos'])
 
 // Caminhos de prosa aceitos em `campos` (lista fechada, conferida contra o
-// snapshot em 31/12/2026). Ajuste em relação ao rascunho da proposta (§4):
+// snapshot em 31/12/2026; a lista aninhada de classes/backgrounds entrou em
+// 01/01/2027 — REV42-02). Ajuste em relação ao rascunho da proposta (§4):
 // no snapshot real os blocos de monstro usam `desc` (não `description`) e
 // `magic-items` tem `desc` como ARRAY de strings (traduzido por
 // `descricaoPt`, não por `campos`); `bonus_actions` também existe.
@@ -54,6 +55,70 @@ export const OVERLAY_PROSE_ARRAYS = Object.freeze([
 const PROSE_ARRAY_PATH = new RegExp(
   `^(${OVERLAY_PROSE_ARRAYS.join('|')})\\[(\\d+)\\]\\.(desc|description)$`,
 )
+
+// REV42-02 — prosa aninhada de `classes` e `backgrounds`: esses tipos não têm
+// `description`/`desc` no topo; a prosa mora em campos aninhados (e
+// `spellcasting.info[].desc` é ARRAY de strings — cada parágrafo é um caminho
+// próprio). Lista fechada, na forma-modelo (sem índices) — conferida contra o
+// snapshot em 01/01/2027; o caminho concreto (`[0]`) precisa existir e ser
+// string no registro do snapshot. Cobre os 16.285 chars de prosa de `classes`
+// (spellcasting.info[].desc[] 13.528 + starting_equipment_options[].desc 1.374
+// + proficiency_choices[].desc 1.106 + primary_ability.desc 147 + 4 `*.desc`
+// aninhados 130) e os 528 chars de `backgrounds` (equipment_options[].desc
+// 481 + proficiency_choices[].desc 47).
+export const OVERLAY_PROSE_DEEP_PATHS = Object.freeze([
+  'primary_ability.desc',
+  'proficiency_choices[].desc',
+  'proficiency_choices[].from.options[].choice.desc',
+  'starting_equipment_options[].desc',
+  'starting_equipment_options[].from.options[].items[].choice.desc',
+  'starting_equipment_options[].from.options[].items[].choice.from.options[].choice.desc',
+  'multi_classing.proficiency_choices[].desc',
+  'spellcasting.info[].desc[]',
+  'equipment_options[].desc',
+])
+
+// Segmento de caminho: `campo` ou `campo[0]` ou `campo[0][1]`.
+const PROSE_PATH_SEGMENT = /^([a-z_]+)((?:\[\d+\])*)$/
+const INDEX_PATTERN = /\[(\d+)\]/g
+
+// Template de um caminho (`actions[0].desc` → `actions[].desc`): é a chave da
+// lista fechada (`OVERLAY_PROSE_ARRAYS`/`OVERLAY_PROSE_DEEP_PATHS`).
+export function prosePathTemplate(path) {
+  return typeof path === 'string' ? path.replace(/\[\d+\]/g, '[]') : ''
+}
+
+// Resolve um caminho de prosa contra o registro do snapshot (`higher_level`,
+// `actions[0].desc`, `spellcasting.info[0].desc[1]`…). Devolve a string EN ou
+// `undefined` quando o caminho não existe/não é string. Só lê propriedade
+// própria (nada de protótipo) — é a mesma leitura usada pelo validador e pelo
+// lint de invariantes (EN×PT).
+export function resolveProsePath(record, path) {
+  if (typeof path !== 'string' || path === '') return undefined
+  let node = record
+  for (const segment of path.split('.')) {
+    const match = PROSE_PATH_SEGMENT.exec(segment)
+    if (!match) return undefined
+    if (node === null || typeof node !== 'object' || !Object.hasOwn(node, match[1])) {
+      return undefined
+    }
+    node = node[match[1]]
+    for (const index of match[2].matchAll(INDEX_PATTERN)) {
+      if (!Array.isArray(node)) return undefined
+      node = node[Number(index[1])]
+    }
+  }
+  return typeof node === 'string' ? node : undefined
+}
+
+// Caminho de prosa aceito pelo overlay (está na lista fechada): escalar,
+// array de 1º nível (`OVERLAY_PROSE_ARRAYS`) ou aninhado (REV42-02).
+export function isOverlayProsePath(path) {
+  if (typeof path !== 'string') return false
+  if (OVERLAY_PROSE_FIELDS.includes(path)) return true
+  if (PROSE_ARRAY_PATH.test(path)) return true
+  return OVERLAY_PROSE_DEEP_PATHS.includes(prosePathTemplate(path))
+}
 
 export const OVERLAY_TEXT_LIMITS = Object.freeze({
   nomePt: 120,
@@ -119,18 +184,10 @@ function validateCampos({ campos, record, id }) {
   if (!isPlainObject(campos)) fail('overlay_invalid_value', `${id}:campos`)
   const result = {}
   for (const [path, value] of Object.entries(campos)) {
-    const scalar = OVERLAY_PROSE_FIELDS.includes(path)
-    if (scalar) {
-      if (typeof record[path] !== 'string') fail('overlay_invalid_path', `${id}:${path}`)
-    } else {
-      const match = PROSE_ARRAY_PATH.exec(path)
-      if (!match) fail('overlay_invalid_path', `${id}:${path}`)
-      const [, arrayName, rawIndex, textKey] = match
-      const array = record[arrayName]
-      const item = Array.isArray(array) ? array[Number(rawIndex)] : undefined
-      if (!isPlainObject(item) || typeof item[textKey] !== 'string') {
-        fail('overlay_invalid_path', `${id}:${path}`)
-      }
+    // Caminho tem de estar na lista fechada E existir como string no registro
+    // do snapshot (escalar, array de 1º nível ou aninhado — REV42-02).
+    if (!isOverlayProsePath(path) || resolveProsePath(record, path) === undefined) {
+      fail('overlay_invalid_path', `${id}:${path}`)
     }
     validateTextField(value, {
       code: 'overlay_invalid_value',
