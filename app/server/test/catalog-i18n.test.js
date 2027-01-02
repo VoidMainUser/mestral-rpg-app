@@ -315,21 +315,26 @@ describe('PT-1 — dados reais do repositório (overlay real: 15 condições + 3
   it('PT-21 (fase 8) — classes/subclasses/subspecies/backgrounds/traits: nomePt onde há nome, prosa só onde o snapshot tem campo de prosa', () => {
     clearCatalogCache()
     // `classes`/`subspecies`/`backgrounds` não têm `description`/`desc` no snapshot → só `nomePt`
-    // no overlay real. A prosa deles (`spellcasting.info[].desc[]`, `equipment_options[].desc`…)
-    // passou a ter path aceito em 01/01/2027 (REV42-02, `OVERLAY_PROSE_DEEP_PATHS`) — mas o
-    // overlay ainda não traz essa prosa (0 chars PT); `FIX-I18N-PATHS` só abriu a leitura.
+    // como prosa própria. A prosa ANINHADA de `classes`/`backgrounds` (`spellcasting.info[].desc[]`,
+    // `equipment_options[].desc`…) tem path aceito desde 01/01/2027 (REV42-02,
+    // `OVERLAY_PROSE_DEEP_PATHS`) e `campos` preenchido desde o PT-23 (122 caminhos, 16 registros).
     const fighter = getCatalogEntry('classes', 'fighter')
     expect(fighter.name).toBe('Fighter')
-    expect(fighter.i18n).toEqual({ locale: 'pt-BR', nomePt: 'Guerreiro' })
+    expect(fighter.i18n).toMatchObject({ locale: 'pt-BR', nomePt: 'Guerreiro' })
+    expect(Object.keys(fighter.i18n.campos)).toHaveLength(3) // PT-23: primary_ability + 2 escolhas
+    expect(fighter.i18n.campos['primary_ability.desc']).toBe('Força ou Destreza')
     expect(fighter.hit_die).toBe(rawRecord('classes', 'fighter').hit_die)
     expect(getCatalogEntry('subspecies', 'draconic-ancestor-black').i18n).toEqual({
       locale: 'pt-BR',
       nomePt: 'Ancestral dracônico: Negro',
     })
-    expect(getCatalogEntry('backgrounds', 'acolyte').i18n).toEqual({
+    expect(getCatalogEntry('backgrounds', 'acolyte').i18n).toMatchObject({
       locale: 'pt-BR',
       nomePt: 'Acólito',
     })
+    expect(Object.keys(getCatalogEntry('backgrounds', 'acolyte').i18n.campos)).toEqual([
+      'equipment_options[0].desc',
+    ])
     // `subclasses` tem `description` (→ `descricaoPt`), `summary` e `features[i].description` (→ `campos`).
     const lifeDomain = getCatalogEntry('subclasses', 'life-domain')
     expect(lifeDomain.name).toBe('Life Domain')
@@ -1257,16 +1262,21 @@ describe('REV42-02 — prosa aninhada de classes e backgrounds: paths aceitos no
     expect(fighter.starting_equipment_options[0].desc).toBe(
       rawRecord('classes', 'fighter').starting_equipment_options[0].desc,
     )
-    // Overlay real (sem fixture): classes/backgrounds seguem só com nomePt — a prosa é EN.
+    // Overlay real (sem fixture): PT-23 traduziu a prosa aninhada — `campos` nos 16 registros.
     clearCatalogCache()
     const realBard = getCatalogEntry('classes', 'bard', { catalogDir: REAL_CATALOG_DIR })
-    expect(realBard.i18n).toEqual({ locale: 'pt-BR', nomePt: 'Bardo' })
-    expect(realBard.i18n.campos).toBeUndefined()
+    expect(realBard.i18n).toMatchObject({ locale: 'pt-BR', nomePt: 'Bardo' })
+    expect(Object.keys(realBard.i18n.campos)).toHaveLength(16)
+    expect(realBard.i18n.campos['spellcasting.info[2].desc[0]']).toContain(
+      'Você prepara a lista de magias de nível 1+',
+    )
+    // o EN do snapshot segue intocado (o PT vive só no i18n)
     expect(realBard.spellcasting.info[2].desc[0]).toBe(
       rawRecord('classes', 'bard').spellcasting.info[2].desc[0],
     )
     const realSage = getCatalogEntry('backgrounds', 'sage', { catalogDir: REAL_CATALOG_DIR })
-    expect(realSage.i18n).toEqual({ locale: 'pt-BR', nomePt: 'Sábio' })
+    expect(realSage.i18n).toMatchObject({ locale: 'pt-BR', nomePt: 'Sábio' })
+    expect(Object.keys(realSage.i18n.campos)).toEqual(['equipment_options[0].desc'])
   })
 
   it('(c) regressão: spells/fireball e conditions/prone no MESMO overlay seguem idênticos (paths antigos intactos)', () => {
@@ -1352,7 +1362,7 @@ describe('REV42-02 — prosa aninhada de classes e backgrounds: paths aceitos no
     expect(isOverlayProsePath('spellcasting.info[].desc[]')).toBe(true) // template puro ok
   })
 
-  it('catálogo real: os 9 templates cobrem 122 caminhos / 16.813 chars de prosa EN (classes 117/16.285 + backgrounds 5/528) e o overlay real ainda não traz nenhum deles', () => {
+  it('catálogo real: os 9 templates cobrem 122 caminhos / 16.813 chars de prosa EN (classes 117/16.285 + backgrounds 5/528) e o overlay real traz PT nos 122 (PT-23)', () => {
     clearCatalogCache()
     const totals = {}
     for (const type of ['classes', 'backgrounds']) {
@@ -1398,14 +1408,22 @@ describe('REV42-02 — prosa aninhada de classes e backgrounds: paths aceitos no
       'equipment_options[].desc',
       'proficiency_choices[].desc',
     ])
-    // Overlay real: nenhum desses caminhos tem PT hoje (só `nomePt` nos 16 registros).
+    // Overlay real (PT-23): os 16 registros trazem `campos` — 122 caminhos com PT.
     const overlay = JSON.parse(readFileSync(join(PT_DIR, 'catalog.pt-BR.json'), 'utf8'))
     let ptChars = 0
+    let ptPaths = 0
+    let records = 0
     for (const [id, entry] of Object.entries(overlay.entries)) {
       if (!/^(classes|backgrounds)\//.test(id)) continue
-      expect(Object.keys(entry)).toEqual(['nomePt'])
-      for (const value of Object.values(entry.campos ?? {})) ptChars += value.length
+      records += 1
+      expect(Object.keys(entry)).toEqual(['nomePt', 'campos'])
+      for (const value of Object.values(entry.campos ?? {})) {
+        ptPaths += 1
+        ptChars += value.length
+      }
     }
-    expect(ptChars).toBe(0)
+    expect(records).toBe(16)
+    expect(ptPaths).toBe(122)
+    expect(ptChars).toBe(18713)
   })
 })

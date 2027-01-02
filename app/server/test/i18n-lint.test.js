@@ -522,7 +522,7 @@ describe('REV42-02 — paths de prosa aninhados (classes/backgrounds) entram na 
     expect(result.violations[0].detail).toBe('campos.spellcasting.info[0].desc[0]: advantage')
   })
 
-  it('catálogo real continua 1326/1326 com 0 violações depois de ligar os paths aninhados (0 prosa PT nesses campos hoje)', () => {
+  it('catálogo real continua 1326/1326 com 0 violações com os paths aninhados ligados e a prosa PT do PT-23 (122 caminhos em classes/backgrounds)', () => {
     const result = lintCatalogDir({ catalogDir: REAL_CATALOG_DIR })
     expect(result.ok).toBe(true)
     expect(result.checked).toBe(1326)

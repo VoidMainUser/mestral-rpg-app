@@ -6718,40 +6718,181 @@
       "descricaoPt": "Item maravilhoso\nEnquanto usa este manto, você pode realizar uma ação de Magia para transformar o manto em um par de asas em suas costas. As asas duram por 1 hora ou até que você encerre o efeito antecipadamente como uma ação de Magia. As asas concedem a você um Deslocamento de Voo de 60 pés. Se você estiver no ar quando as asas desaparecerem, você cai. Quando as asas desaparecem, você não pode usá-las novamente por 1d12 horas."
     },
     "classes/barbarian": {
-      "nomePt": "Bárbaro"
+      "nomePt": "Bárbaro",
+      "campos": {
+        "primary_ability.desc": "Força",
+        "proficiency_choices[0].desc": "Escolha 2: Adestrar Animais, Atletismo, Intimidação, Natureza, Percepção ou Sobrevivência",
+        "starting_equipment_options[0].desc": "(a) Machado grande, 4 Machados de mão, Pacote de explorador e 15 PO ou (b) 75 PO"
+      }
     },
     "classes/bard": {
-      "nomePt": "Bardo"
+      "nomePt": "Bardo",
+      "campos": {
+        "multi_classing.proficiency_choices[0].desc": "perícia",
+        "multi_classing.proficiency_choices[1].desc": "instrumento musical",
+        "primary_ability.desc": "Carisma",
+        "proficiency_choices[0].desc": "Escolha 3 perícias quaisquer",
+        "proficiency_choices[1].desc": "Três instrumentos musicais à sua escolha",
+        "spellcasting.info[0].desc[0]": "Você conhece dois truques à sua escolha da lista de magias de Bardo. Luzes Dançantes e Zombaria Cruel são recomendadas.",
+        "spellcasting.info[0].desc[1]": "Sempre que você ganha um nível de Bardo, pode substituir um dos seus truques por outro truque à sua escolha da lista de magias de Bardo.",
+        "spellcasting.info[0].desc[2]": "Quando você atinge os níveis 4 e 10 de Bardo, aprende outro truque à sua escolha da lista de magias de Bardo, conforme mostrado na coluna Truques da tabela de Características do Bardo.",
+        "spellcasting.info[1].desc[0]": "A tabela de Características do Bardo mostra quantos espaços de magia você tem para conjurar suas magias de nível 1+. Você recupera todos os espaços gastos quando conclui um Descanso Longo.",
+        "spellcasting.info[2].desc[0]": "Você prepara a lista de magias de nível 1+ disponíveis para você conjurar com esta característica. Para começar, escolha quatro magias de nível 1 da lista de magias de Bardo. Enfeitiçar Pessoa, Leque Cromático, Sussurros Dissonantes e Palavra Curativa são recomendadas.",
+        "spellcasting.info[2].desc[1]": "O número de magias na sua lista aumenta conforme você ganha níveis de Bardo, conforme mostrado na coluna Magias Preparadas da tabela de Características do Bardo. Sempre que esse número aumentar, escolha magias adicionais da lista de magias de Bardo até que o número de magias na sua lista corresponda ao número na tabela. As magias escolhidas devem ser de um nível para o qual você tenha espaços de magia. Por exemplo, se você é um Bardo de nível 3, sua lista de magias preparadas pode incluir seis magias de níveis 1 e 2 em qualquer combinação.",
+        "spellcasting.info[2].desc[2]": "Se outra característica de Bardo lhe conceder magias que você sempre tem preparadas, essas magias não contam para o número de magias que você pode preparar com esta característica, mas, fora isso, contam como magias de Bardo para você.",
+        "spellcasting.info[3].desc[0]": "Sempre que você ganha um nível de Bardo, pode substituir uma magia da sua lista por outra magia de Bardo para a qual você tenha espaços de magia.",
+        "spellcasting.info[4].desc[0]": "Carisma é seu atributo de conjuração para suas magias de Bardo.",
+        "spellcasting.info[5].desc[0]": "Você pode usar um Instrumento musical como Foco de Conjuração para suas magias de Bardo.",
+        "starting_equipment_options[0].desc": "(a) Armadura de couro, 2 Adagas, Instrumento musical à sua escolha, Pacote de artista e 19 PO; ou (b) 90 PO"
+      }
     },
     "classes/cleric": {
-      "nomePt": "Clérigo"
+      "nomePt": "Clérigo",
+      "campos": {
+        "primary_ability.desc": "Sabedoria",
+        "proficiency_choices[0].desc": "Escolha 2: História, Intuição, Medicina, Persuasão ou Religião",
+        "spellcasting.info[0].desc[0]": "Você conhece três truques à sua escolha da lista de magias de Clérigo. Orientação, Chama Sagrada e Taumaturgia são recomendados.",
+        "spellcasting.info[0].desc[1]": "Sempre que você ganha um nível de Clérigo, pode substituir um dos seus truques por outro truque à sua escolha da lista de magias de Clérigo.",
+        "spellcasting.info[0].desc[2]": "Quando você atinge os níveis 4 e 10 de Clérigo, pode aprender outro truque à sua escolha da lista de magias de Clérigo, conforme mostrado na coluna Truques da tabela de Características do Clérigo.",
+        "spellcasting.info[1].desc[0]": "A tabela de Características do Clérigo mostra quantos espaços de magia você tem para conjurar suas magias de nível 1+. Você recupera todos os espaços gastos quando conclui um Descanso Longo.",
+        "spellcasting.info[2].desc[0]": "Você prepara a lista de magias de nível 1+ disponíveis para você conjurar com esta característica. Para começar, escolha quatro magias de nível 1 da lista de magias de Clérigo. Bênção, Cure Wounds, Raio Guia e Escudo da Fé são recomendadas.",
+        "spellcasting.info[2].desc[1]": "O número de magias na sua lista aumenta conforme você ganha níveis de Clérigo, conforme mostrado na coluna Magias Preparadas da tabela de Características do Clérigo. Sempre que esse número aumentar, escolha magias adicionais da lista de magias de Clérigo até que o número de magias na sua lista corresponda ao número na tabela. As magias escolhidas devem ser de um nível para o qual você tenha espaços de magia. Por exemplo, se você é um Clérigo de nível 3, sua lista de magias preparadas pode incluir seis magias de níveis 1 e 2 em qualquer combinação.",
+        "spellcasting.info[2].desc[2]": "Se outra característica de Clérigo lhe conceder magias que você sempre tem preparadas, essas magias não contam para o número de magias que você pode preparar com esta característica, mas, fora isso, contam como magias de Clérigo para você.",
+        "spellcasting.info[3].desc[0]": "Sempre que você conclui um Descanso Longo, pode mudar sua lista de magias preparadas, substituindo qualquer uma das magias dela por outras magias de Clérigo para as quais você tenha espaços de magia.",
+        "spellcasting.info[4].desc[0]": "Sabedoria é seu atributo de conjuração para suas magias de Clérigo.",
+        "spellcasting.info[5].desc[0]": "Você pode usar um Símbolo Sagrado como Foco de Conjuração para suas magias de Clérigo.",
+        "starting_equipment_options[0].desc": "(a) Camisa de malha, Escudo, Maça, Símbolo Sagrado, Pacote de sacerdote e 7 PO; ou (b) 110 PO"
+      }
     },
     "classes/druid": {
-      "nomePt": "Druida"
+      "nomePt": "Druida",
+      "campos": {
+        "primary_ability.desc": "Sabedoria",
+        "proficiency_choices[0].desc": "Escolha 2: Arcanismo, Adestrar Animais, Intuição, Medicina, Natureza, Percepção, Religião ou Sobrevivência",
+        "spellcasting.info[0].desc[0]": "Você conhece dois truques à sua escolha da lista de magias de Druida. Druidismo e Produzir Chama são recomendados.",
+        "spellcasting.info[0].desc[1]": "Sempre que você ganha um nível de Druida, pode substituir um dos seus truques por outro truque à sua escolha da lista de magias de Druida.",
+        "spellcasting.info[0].desc[2]": "Quando você atinge os níveis 4 e 10 de Druida, aprende outro truque à sua escolha da lista de magias de Druida, conforme mostrado na coluna Truques da tabela de Características do Druida.",
+        "spellcasting.info[1].desc[0]": "A tabela de Características do Druida mostra quantos espaços de magia você tem para conjurar suas magias de nível 1+. Você recupera todos os espaços gastos quando conclui um Descanso Longo.",
+        "spellcasting.info[2].desc[0]": "Você prepara a lista de magias de nível 1+ disponíveis para você conjurar com esta característica. Para começar, escolha quatro magias de nível 1 da lista de magias de Druida. Amizade Animal, Cure Wounds, Fogo Feérico e Onda Trovejante são recomendadas.",
+        "spellcasting.info[2].desc[1]": "O número de magias na sua lista aumenta conforme você ganha níveis de Druida, conforme mostrado na coluna Magias Preparadas da tabela de Características do Druida. Sempre que esse número aumentar, escolha magias adicionais da lista de magias de Druida até que o número de magias na sua lista corresponda ao número na tabela. As magias escolhidas devem ser de um nível para o qual você tenha espaços de magia. Por exemplo, se você é um Druida de nível 3, sua lista de magias preparadas pode incluir seis magias de níveis 1 e 2 em qualquer combinação.",
+        "spellcasting.info[2].desc[2]": "Se outra característica de Druida lhe conceder magias que você sempre tem preparadas, essas magias não contam para o número de magias que você pode preparar com esta característica, mas, fora isso, contam como magias de Druida para você.",
+        "spellcasting.info[3].desc[0]": "Sempre que você conclui um Descanso Longo, pode mudar sua lista de magias preparadas, substituindo qualquer uma das magias por outras magias de Druida para as quais você tenha espaços de magia.",
+        "spellcasting.info[4].desc[0]": "Sabedoria é seu atributo de conjuração para suas magias de Druida.",
+        "spellcasting.info[5].desc[0]": "Você pode usar um Foco druídico como Foco de Conjuração para suas magias de Druida.",
+        "starting_equipment_options[0].desc": "(a) Armadura de couro, Escudo, Foice, Foco druídico (Bordão), Pacote de explorador, Kit de herbalismo e 9 PO; ou (a) 50 PO"
+      }
     },
     "classes/fighter": {
-      "nomePt": "Guerreiro"
+      "nomePt": "Guerreiro",
+      "campos": {
+        "primary_ability.desc": "Força ou Destreza",
+        "proficiency_choices[0].desc": "Escolha 2: Acrobacia, Adestrar Animais, Atletismo, História, Intuição, Intimidação, Persuasão, Percepção ou Sobrevivência",
+        "starting_equipment_options[0].desc": "(a) Cota de malha, Espada grande, Mangual, 8 Azagaias, Pacote de explorador de masmorras e 4 PO; (b) Armadura de couro batido, Cimitarra, Espada curta, Arco longo, 20 Flechas, Aljava, Pacote de explorador de masmorras e 11 PO; ou (c) 155 PO"
+      }
     },
     "classes/monk": {
-      "nomePt": "Monge"
+      "nomePt": "Monge",
+      "campos": {
+        "primary_ability.desc": "Destreza e Sabedoria",
+        "proficiency_choices[0].desc": "Escolha 2: Acrobacia, Atletismo, História, Intuição, Religião ou Furtividade",
+        "proficiency_choices[1].desc": "Escolha um tipo de ferramentas de artesão ou um instrumento musical",
+        "proficiency_choices[1].from.options[0].choice.desc": "ferramentas de artesão",
+        "proficiency_choices[1].from.options[1].choice.desc": "instrumento musical",
+        "starting_equipment_options[0].desc": "(a) Lança, 5 Adagas, Ferramentas de Artesão ou Instrumento Musical escolhidos para a proficiência de ferramenta acima, Pacote de explorador e 11 PO; ou (b) 50 PO",
+        "starting_equipment_options[0].from.options[0].items[2].choice.desc": "Ferramentas de Artesão ou Instrumento Musical",
+        "starting_equipment_options[0].from.options[0].items[2].choice.from.options[0].choice.desc": "Uma Ferramenta de Artesão",
+        "starting_equipment_options[0].from.options[0].items[2].choice.from.options[1].choice.desc": "Um Instrumento Musical"
+      }
     },
     "classes/paladin": {
-      "nomePt": "Paladino"
+      "nomePt": "Paladino",
+      "campos": {
+        "primary_ability.desc": "Força e Carisma",
+        "proficiency_choices[0].desc": "Escolha 2: Atletismo, Intuição, Intimidação, Medicina, Persuasão ou Religião",
+        "spellcasting.info[0].desc[0]": "A tabela de Características do Paladino mostra quantos espaços de magia você tem para conjurar suas magias de nível 1+. Você recupera todos os espaços gastos quando conclui um Descanso Longo.",
+        "spellcasting.info[1].desc[0]": "Você prepara a lista de magias de nível 1+ disponíveis para você conjurar com esta característica. Para começar, escolha duas magias de nível 1 de Paladino. Heroísmo e Castigo Flamejante são recomendadas.",
+        "spellcasting.info[1].desc[1]": "O número de magias na sua lista aumenta conforme você ganha níveis de Paladino, conforme mostrado na coluna Magias Preparadas da tabela de Características do Paladino. Sempre que esse número aumentar, escolha magias adicionais de Paladino até que o número de magias na sua lista corresponda ao número na tabela de Características do Paladino. As magias escolhidas devem ser de um nível para o qual você tenha espaços de magia. Por exemplo, se você é um Paladino de nível 5, sua lista de magias preparadas pode incluir seis magias de Paladino de nível 1 ou 2 em qualquer combinação.",
+        "spellcasting.info[1].desc[2]": "Se outra característica de Paladino lhe conceder magias que você sempre tem preparadas, essas magias não contam para o número de magias que você pode preparar com esta característica, mas, fora isso, contam como magias de Paladino para você.",
+        "spellcasting.info[2].desc[0]": "Sempre que você conclui um Descanso Longo, pode substituir uma magia da sua lista por outra magia de Paladino para a qual você tenha espaços de magia.",
+        "spellcasting.info[3].desc[0]": "Carisma é seu atributo de conjuração para suas magias de Paladino.",
+        "spellcasting.info[4].desc[0]": "Você pode usar um Símbolo Sagrado como Foco de Conjuração para suas magias de Paladino.",
+        "starting_equipment_options[0].desc": "(a) Cota de malha, Escudo, Espada longa, 6 Azagaias, Símbolo Sagrado, Pacote de sacerdote e 9 PO; ou (b) 150 PO"
+      }
     },
     "classes/ranger": {
-      "nomePt": "Patrulheiro"
+      "nomePt": "Patrulheiro",
+      "campos": {
+        "primary_ability.desc": "Destreza e Sabedoria",
+        "proficiency_choices[0].desc": "Escolha 3: Adestrar Animais, Atletismo, Intuição, Investigação, Natureza, Percepção, Furtividade ou Sobrevivência",
+        "spellcasting.info[0].desc[0]": "A tabela de Características do Patrulheiro mostra quantos espaços de magia você tem para conjurar suas magias de nível 1+. Você recupera todos os espaços gastos quando conclui um Descanso Longo.",
+        "spellcasting.info[1].desc[0]": "Você prepara a lista de magias de nível 1+ disponíveis para você conjurar com esta característica. Para começar, escolha duas magias de nível 1 de Patrulheiro. Cure Wounds e Golpe Enredante são recomendadas.",
+        "spellcasting.info[1].desc[1]": "O número de magias na sua lista aumenta conforme você ganha níveis de Patrulheiro, conforme mostrado na coluna Magias Preparadas da tabela de Características do Patrulheiro. Sempre que esse número aumentar, escolha magias adicionais de Patrulheiro até que o número de magias na sua lista corresponda ao número na tabela de Características do Patrulheiro. As magias escolhidas devem ser de um nível para o qual você tenha espaços de magia. Por exemplo, se você é um Patrulheiro de nível 5, sua lista de magias preparadas pode incluir seis magias de Patrulheiro de nível 1 ou 2 em qualquer combinação.",
+        "spellcasting.info[1].desc[2]": "Se outra característica de Patrulheiro lhe conceder magias que você sempre tem preparadas, essas magias não contam para o número de magias que você pode preparar com esta característica, mas, fora isso, contam como magias de Patrulheiro para você.",
+        "spellcasting.info[2].desc[0]": "Sempre que você conclui um Descanso Longo, pode substituir uma magia da sua lista por outra magia de Patrulheiro para a qual você tenha espaços de magia.",
+        "spellcasting.info[3].desc[0]": "Sabedoria é seu atributo de conjuração para suas magias de Patrulheiro.",
+        "spellcasting.info[4].desc[0]": "Você pode usar um Foco druídico como Foco de Conjuração para suas magias de Patrulheiro.",
+        "starting_equipment_options[0].desc": "(a) Armadura de couro batido, Cimitarra, Espada curta, Arco longo, 20 Flechas, Aljava, Foco druídico (ramo de visco), Pacote de explorador e 7 PO; ou (b) 150 PO"
+      }
     },
     "classes/rogue": {
-      "nomePt": "Ladino"
+      "nomePt": "Ladino",
+      "campos": {
+        "primary_ability.desc": "Destreza",
+        "proficiency_choices[0].desc": "Escolha 4: Acrobacia, Atletismo, Enganação, Intuição, Intimidação, Investigação, Percepção, Persuasão, Prestidigitação ou Furtividade",
+        "starting_equipment_options[0].desc": "(a) Armadura de couro, 2 Adagas, Espada curta, Arco curto, 20 Flechas, Aljava, Ferramentas de ladrão, Pacote de ladrão e 8 PO; (b) 100 PO"
+      }
     },
     "classes/sorcerer": {
-      "nomePt": "Feiticeiro"
+      "nomePt": "Feiticeiro",
+      "campos": {
+        "primary_ability.desc": "Carisma",
+        "proficiency_choices[0].desc": "Escolha 2: Arcanismo, Enganação, Intuição, Intimidação, Persuasão ou Religião",
+        "spellcasting.info[0].desc[0]": "Você conhece quatro truques de Feiticeiro à sua escolha. Luz, Prestidigitação, Toque Chocante e Explosão Feiticeira são recomendados. Sempre que você ganha um nível de Feiticeiro, pode substituir um dos truques desta característica por outro truque de Feiticeiro à sua escolha.",
+        "spellcasting.info[0].desc[1]": "Quando você atinge os níveis 4 e 10 de Feiticeiro, aprende outro truque de Feiticeiro à sua escolha, conforme mostrado na coluna Truques da tabela de Características do Feiticeiro.",
+        "spellcasting.info[1].desc[0]": "A tabela de Características do Feiticeiro mostra quantos espaços de magia você tem para conjurar suas magias de nível 1+. Você recupera todos os espaços de magia gastos quando conclui um Descanso Longo.",
+        "spellcasting.info[2].desc[0]": "Você prepara a lista de magias de nível 1+ disponíveis para você conjurar com esta característica. Para começar, escolha duas magias de nível 1 de Feiticeiro. Mãos Flamejantes e Detectar Magia são recomendadas.",
+        "spellcasting.info[2].desc[1]": "O número de magias na sua lista aumenta conforme você ganha níveis de Feiticeiro, conforme mostrado na coluna Magias Preparadas da tabela de Características do Feiticeiro. Sempre que esse número aumentar, escolha magias adicionais de Feiticeiro até que o número de magias na sua lista corresponda ao número na tabela de Características do Feiticeiro. As magias escolhidas devem ser de um nível para o qual você tenha espaços de magia. Por exemplo, se você é um Feiticeiro de nível 3, sua lista de magias preparadas pode incluir seis magias de nível 1 ou 2 em qualquer combinação.",
+        "spellcasting.info[2].desc[2]": "Se outra característica de Feiticeiro lhe conceder magias que você sempre tem preparadas, essas magias não contam para o número de magias que você pode preparar com esta característica, mas, fora isso, contam como magias de Feiticeiro para você.",
+        "spellcasting.info[3].desc[0]": "Sempre que você ganha um nível de Feiticeiro, pode substituir uma magia da sua lista por outra magia de Feiticeiro para a qual você tenha espaços de magia.",
+        "spellcasting.info[4].desc[0]": "Carisma é seu atributo de conjuração para suas magias de Feiticeiro.",
+        "spellcasting.info[5].desc[0]": "Você pode usar um Foco arcano como Foco de Conjuração para suas magias de Feiticeiro.",
+        "starting_equipment_options[0].desc": "(a) Lança, 2 Adagas, Foco arcano (cristal), Pacote de explorador de masmorras e 28 PO; ou (b) 50 PO"
+      }
     },
     "classes/warlock": {
-      "nomePt": "Bruxo"
+      "nomePt": "Bruxo",
+      "campos": {
+        "primary_ability.desc": "Carisma",
+        "proficiency_choices[0].desc": "Escolha 2: entre Arcanismo, Enganação, História, Intimidação, Investigação, Natureza ou Religião",
+        "spellcasting.info[0].desc[0]": "Você conhece dois truques de Bruxo de sua. Rajada Mística e Prestidigitação são recomendados. Sempre que você ganha um nível de Bruxo, pode substituir um dos truques desta característica por outro truque de Bruxo à sua escolha.",
+        "spellcasting.info[0].desc[1]": "Quando você atinge os níveis 4 e 10 de Bruxo, aprende outro truque de Bruxo à sua escolha, conforme mostrado na coluna Truques da tabela de Características do Bruxo.",
+        "spellcasting.info[1].desc[0]": "A tabela do Bruxo mostra quantos espaços de magia você tem para conjurar suas magias de Bruxo de níveis 1-5. A tabela também mostra qual é o nível desses espaços, que são todos do mesmo nível. Você recupera todos os espaços de Magia de Pacto gastos quando conclui um Descanso Curto ou Longo.",
+        "spellcasting.info[1].desc[1]": "Por exemplo, quando você é um Bruxo de nível 5, você tem dois espaços de magia de nível 3. Para conjurar a magia de nível 1 Enfeitiçar Pessoa, você deve gastar um desses espaços, e a conjura como uma magia de nível 3.",
+        "spellcasting.info[2].desc[0]": "Você prepara a lista de magias de nível 1+ disponíveis para você conjurar com esta característica. Para começar, escolha duas magias de nível 1 de Bruxo. Enfeitiçar Pessoa e Hex são recomendadas.",
+        "spellcasting.info[2].desc[1]": "O número de magias na sua lista aumenta conforme você ganha níveis de Bruxo, conforme mostrado na coluna Magias Preparadas da tabela de Características do Bruxo. Sempre que esse número aumentar, escolha magias adicionais de Bruxo até que o número de magias na sua lista corresponda ao número na tabela. As magias escolhidas devem ser de um nível não superior ao mostrado na coluna Nível do Espaço da tabela para o seu nível. Quando você atinge o nível 6, por exemplo, aprende uma nova magia de Bruxo, que pode ser de níveis 1-3.",
+        "spellcasting.info[2].desc[2]": "Se outra característica de Bruxo lhe conceder magias que você sempre tem preparadas, essas magias não contam para o número de magias que você pode preparar com esta característica, mas, fora isso, contam como magias de Bruxo para você.",
+        "spellcasting.info[3].desc[0]": "Sempre que você ganha um nível de Bruxo, pode substituir uma magia da sua lista por outra magia de Bruxo de um nível elegível.",
+        "spellcasting.info[4].desc[0]": "Carisma é seu atributo de conjuração para suas magias de Bruxo.",
+        "spellcasting.info[5].desc[0]": "Você pode usar um Foco arcano como Foco de Conjuração para suas magias de Bruxo.",
+        "starting_equipment_options[0].desc": "(a) Armadura de couro, Foice, 2 Adagas, Foco arcano (orbe), Livro, Pacote de estudioso e 15 PO; ou (b) 100 PO"
+      }
     },
     "classes/wizard": {
-      "nomePt": "Mago"
+      "nomePt": "Mago",
+      "campos": {
+        "primary_ability.desc": "Inteligência",
+        "proficiency_choices[0].desc": "Escolha 2: Arcanismo, História, Intuição, Investigação, Medicina, Natureza ou Religião",
+        "spellcasting.info[0].desc[0]": "Você conhece três truques de Mago à sua escolha. Luz, Mão Mágica e Raio de Gelo são recomendados. Sempre que você conclui um Descanso Longo, pode substituir um dos truques desta característica por outro truque de Mago à sua escolha.",
+        "spellcasting.info[0].desc[1]": "Quando você atinge os níveis 4 e 10 de Mago, aprende outro truque de Mago à sua escolha, conforme mostrado na coluna Truques da tabela de Características do Mago.",
+        "spellcasting.info[1].desc[0]": "A tabela de Características do Mago mostra quantos espaços de magia você tem para conjurar suas magias de nível 1+. Você recupera todos os espaços gastos quando conclui um Descanso Longo.",
+        "spellcasting.info[2].desc[0]": "Você prepara a lista de magias de nível 1+ disponíveis para você conjurar com esta característica. Para isso, escolha duas magias de nível quatro do seu livro de magias. As magias escolhidas devem ser de um nível para o qual você tenha espaços de magia.",
+        "spellcasting.info[2].desc[1]": "O número de magias na sua lista aumenta conforme você ganha níveis de Mago, conforme mostrado na coluna Magias Preparadas da tabela de Características do Mago. Sempre que esse número aumentar, escolha magias adicionais de Mago até que o número de magias na sua lista corresponda ao número na tabela. As magias escolhidas devem ser de um nível para o qual você tenha espaços de magia. Por exemplo, se você é um Mago de nível 3, sua lista de magias preparadas pode incluir seis magias de níveis 1 e 2 em qualquer combinação, escolhidas do seu livro de magias.",
+        "spellcasting.info[2].desc[2]": "Se outra característica de Mago lhe conceder magias que você sempre tem preparadas, essas magias não contam para o número de magias que você pode preparar com esta característica, mas, fora isso, contam como magias de Mago para você.",
+        "spellcasting.info[3].desc[0]": "Sempre que você conclui um Descanso Longo, pode mudar sua lista de magias preparadas, substituindo qualquer uma das magias dela por magias do seu livro de magias.",
+        "spellcasting.info[4].desc[0]": "Inteligência é seu atributo de conjuração para suas magias de Mago.",
+        "spellcasting.info[5].desc[0]": "Você pode usar um Foco arcano como Foco de Conjuração para suas magias de Mago.",
+        "starting_equipment_options[0].desc": "(a) 2 Adagas, Foco arcano (Bordão), Robe, Livro de magias, Pacote de estudioso e 5 PO; ou (b) 55 PO"
+      }
     },
     "subclasses/champion": {
       "nomePt": "Campeão",
@@ -6968,16 +7109,29 @@
       "nomePt": "Linhagem gnômica: Gnomo das rochas"
     },
     "backgrounds/acolyte": {
-      "nomePt": "Acólito"
+      "nomePt": "Acólito",
+      "campos": {
+        "equipment_options[0].desc": "Escolha A ou B: (A) Suprimentos de calígrafo, Livro (orações), Símbolo Sagrado, Pergaminho (10 folhas), Robe, 8 PO; ou (B) 50 PO"
+      }
     },
     "backgrounds/criminal": {
-      "nomePt": "Criminoso"
+      "nomePt": "Criminoso",
+      "campos": {
+        "equipment_options[0].desc": "Escolha A ou B: (A) 2 Adagas, Ferramentas de ladrão, Pé de cabra, 2 Algibeiras, Roupas de viajante, 16 PO; ou (B) 50 PO"
+      }
     },
     "backgrounds/sage": {
-      "nomePt": "Sábio"
+      "nomePt": "Sábio",
+      "campos": {
+        "equipment_options[0].desc": "Escolha A ou B: (A) Bordão, Suprimentos de calígrafo, Livro (história), Pergaminho (8 folhas), Robe, 8 PO; ou (B) 50 PO"
+      }
     },
     "backgrounds/soldier": {
-      "nomePt": "Soldado"
+      "nomePt": "Soldado",
+      "campos": {
+        "equipment_options[0].desc": "Escolha A ou B: (A) Lança, Arco curto, 20 Flechas, Conjunto de jogos (o mesmo de acima), Kit de cura, Aljava, Roupas de viajante, 14 PO; ou (B) 50 PO",
+        "proficiency_choices[0].desc": "Escolha um tipo de Conjunto de jogos (veja \"Equipamento\")"
+      }
     },
     "traits/adrenaline-rush": {
       "nomePt": "Ímpeto de adrenalina",
