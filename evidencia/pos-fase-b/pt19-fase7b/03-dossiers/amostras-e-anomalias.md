@@ -162,7 +162,7 @@ Recorte: 154 itens (`magic-items/mace-of-disruption` … `magic-items/wings-of-f
 
 **Termos proibidos no PT (`saving throw`, `spell slot`, `advantage`, `disadvantage`):** 0.
 
-**Nomes canônicos EN (`nomes-canonicos-EN.json`):** `Bag of Holding` 2 = 2 · `Fireball` 8 = 8 · `Magic Missile` 3 = 3 · `Cure Wounds` 3 → 2 (a 3ª ocorrência EN é o composto `Mass Cure Wounds` → «Curar Ferimentos em Massa») · `Shield` 29 → 1 (a magia na tabela do Cajado dos magos; as outras 28 são o escudo físico item → «Escudo») · `Fire Bolt`, `Tarrasque`, `Owlbear` 0 = 0.
+**Nomes canônicos EN (`nomes-canonicos-EN.json`):** `Bag of Holding` 2 = 2 · `Fireball` 8 = 8 · `Magic Missile` 3 = 3 · `Cure Wounds` 3 → 2 (a 3ª ocorrência EN é o composto `Mass Cure Wounds` → «Curar Ferimentos em Massa») · `Shield` 29 → 0 (as 29 são o escudo físico → «Escudo»; a magia *Shield* não ocorre no recorte — corrigido no FIX-PT-J, REV41-08) · `Fire Bolt`, `Tarrasque`, `Owlbear` 0 = 0.
 
 ## Números do recorte
 
